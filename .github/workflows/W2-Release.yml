@@ -44,11 +44,14 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version-file: .tool-versions
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .tool-versions
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Verify release tag, package, adapters, and performance
         run: pnpm run release:check -- --tag "$GITHUB_REF_NAME" --require-tag --require-clean
         env:
-          ASTRO_AEO_ADAPTER_RUNTIMES: node,cloudflare,deno
+          ASTRO_AEO_ADAPTER_RUNTIMES: node,cloudflare,deno,bun
       - name: Publish to npm with OIDC and provenance
         run: npm publish --provenance --access public

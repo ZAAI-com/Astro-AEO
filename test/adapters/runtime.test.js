@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { join } from 'node:path';
-import { checkDenoVersion } from '../../scripts/check-deno-version.mjs';
+import { checkRuntimeVersion } from '../../scripts/check-runtime-version.mjs';
 import {
   ASTRO_BIN,
   buildAdapter,
@@ -13,11 +13,11 @@ import {
 } from './helpers.js';
 
 const explicitRuntimes = process.env.ASTRO_AEO_ADAPTER_RUNTIMES;
-const selected = new Set((explicitRuntimes ?? 'node,cloudflare,deno').split(',').map((name) => name.trim()));
-const unknownRuntimes = [...selected].filter((name) => !['node', 'cloudflare', 'deno'].includes(name));
+const selected = new Set((explicitRuntimes ?? 'node,cloudflare,deno,bun').split(',').map((name) => name.trim()));
+const unknownRuntimes = [...selected].filter((name) => !['node', 'cloudflare', 'deno', 'bun'].includes(name));
 if (selected.has('') || unknownRuntimes.length > 0) {
   throw new Error(
-    `ASTRO_AEO_ADAPTER_RUNTIMES must contain node, cloudflare, or deno; received ${
+    `ASTRO_AEO_ADAPTER_RUNTIMES must contain node, cloudflare, deno, or bun; received ${
       explicitRuntimes ?? ''
     }`,
   );
@@ -113,6 +113,7 @@ const runtimes = [
   },
   {
     name: 'deno',
+    pinned: true,
     origin: 'http://127.0.0.1:4513',
     base: 'http://127.0.0.1:4513/docs',
     available: executableAvailable('deno'),
@@ -125,6 +126,21 @@ const runtimes = [
         '--allow-env',
         join(fixture('deno'), 'dist/server/entry.mjs'),
       ]);
+    },
+  },
+  {
+    // Astro has no official Bun adapter. Bun deployments run the Node
+    // adapter's standalone server, so this leg serves the Node fixture's build.
+    name: 'bun',
+    fixture: 'node',
+    pinned: true,
+    origin: 'http://127.0.0.1:4574',
+    base: 'http://127.0.0.1:4574/docs',
+    available: executableAvailable('bun'),
+    start() {
+      return startProcess('bun', [join(fixture('node'), 'dist/server/entry.mjs')], {
+        env: { HOST: '127.0.0.1', PORT: '4574' },
+      });
     },
   },
 ];
@@ -140,8 +156,8 @@ for (const runtime of runtimes) {
       if (!runtime.available) {
         throw new Error(`${runtime.name} was explicitly selected but its local runtime is unavailable`);
       }
-      if (runtime.name === 'deno') checkDenoVersion();
-      buildAdapter(runtime.name);
+      if (runtime.pinned) checkRuntimeVersion(runtime.name);
+      buildAdapter(runtime.fixture ?? runtime.name);
       server = runtime.start();
       await waitForReady(runtime.base, server);
     });
@@ -453,7 +469,7 @@ for (const runtime of runtimes) {
     test('redirect negotiation uses the Markdown URL only for a strict preference', async () => {
       await stopProcess(server?.child);
       server = undefined;
-      buildAdapter(runtime.name, { config: 'astro.redirect.config.mjs' });
+      buildAdapter(runtime.fixture ?? runtime.name, { config: 'astro.redirect.config.mjs' });
       server = runtime.start();
       await waitForReady(runtime.base, server);
 

@@ -1331,7 +1331,8 @@ Astro, because a static endpoint path carrying a file extension is already exemp
 that exemption to dynamic endpoint patterns, so companions work there too.
 
 Release gates build Node, Cloudflare, Deno, Vercel, and Netlify fixtures. The full request
-contract runs locally for Node, Cloudflare in workerd, and Deno. The emitted Vercel and Netlify
+contract runs locally for Node, Cloudflare in workerd, Deno, and Bun (serving the Node adapter's
+standalone build, since Astro has no official Bun adapter). The emitted Vercel and Netlify
 handlers run in process against a smaller set: `.md` `GET`, `HEAD` and `304`, the runtime
 artifacts, `robots.txt` passthrough, and the Markdown `404` for an unknown `.md`. Separate
 assertions verify that Vercel routes runtime artifacts to `_render` before its catch-all 404 fallback
@@ -2061,7 +2062,7 @@ pnpm run demo:build    # build the demo site
 pnpm run demo:validate # run the validator CLI on the demo build
 pnpm run test:ssr      # adapter e2e (builds and boots @astrojs/node)
 pnpm run test:trailing # always/never/ignore under a base path on the Node adapter
-pnpm run test:adapters # build five adapters; request-test Node, workerd, and Deno
+pnpm run test:adapters # build five adapters; request-test Node, workerd, Deno, and Bun
 pnpm run release:check # schema, compatibility, tarball, adapters, and benchmarks
 ```
 

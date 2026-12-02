@@ -252,7 +252,9 @@ plain ESM with no package build step.
 - `pnpm run typecheck` checks source JSDoc with the current compiler. `pnpm run test:types` checks
   the published exports and declarations through `fixtures/types-consumer` on TypeScript 5.5.
 - `pnpm run test:adapters` builds Node, Cloudflare, Deno, Vercel, and Netlify fixtures and runs the
-  local request contract for Node, workerd, and Deno. Vercel and Netlify are build and artifact
+  local request contract for Node, workerd, Deno, and Bun. Bun serves the Node fixture's build
+  (Astro has no official Bun adapter). Deno and Bun are pinned exactly in `.tool-versions` and
+  checked by `scripts/check-runtime-version.mjs`. Vercel and Netlify are build and artifact
   checks only.
 
 ## Development commands

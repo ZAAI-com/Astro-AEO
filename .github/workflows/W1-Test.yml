@@ -27,6 +27,9 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version-file: .tool-versions
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .tool-versions
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       # Run the publication gate before tagging on a fresh runner. Tag and
@@ -34,7 +37,7 @@ jobs:
       - name: Verify the full candidate without publishing
         run: pnpm run release:check -- --require-clean
         env:
-          ASTRO_AEO_ADAPTER_RUNTIMES: node,cloudflare,deno
+          ASTRO_AEO_ADAPTER_RUNTIMES: node,cloudflare,deno,bun
 
   test:
     name: test (astro ${{ matrix.astro }})
@@ -93,7 +96,7 @@ jobs:
         if: matrix.astro == '7'
         run: pnpm run test:ssr
       # Provider packages intentionally target the latest Astro only. Node,
-      # Cloudflare, and Deno emit runnable server entries; Vercel and Netlify
+      # Cloudflare, and Deno emit runnable server entries (Bun reuses Node's); Vercel and Netlify
       # are validated through their provider artifact formats.
       - name: Build all supported adapters (astro 7 leg only)
         if: matrix.astro == '7'
@@ -114,11 +117,14 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version-file: .tool-versions
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .tool-versions
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Request contract on Node, workerd, and Deno
+      - name: Request contract on Node, workerd, Deno, and Bun
         env:
-          ASTRO_AEO_ADAPTER_RUNTIMES: node,cloudflare,deno
+          ASTRO_AEO_ADAPTER_RUNTIMES: node,cloudflare,deno,bun
         run: pnpm run test:adapters:runtime
 
   edge-runtime:
