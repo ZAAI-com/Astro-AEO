@@ -1,0 +1,23 @@
+recipes/emdash-cloudflare/package.json
+  s_9c46ff2fbfe6eb::t_af16b8474e674a 27
+package.json
+  s_9c46ff2fbfe6eb::t_af16b8474e674a 196
+pnpm-lock.yaml
+  s_9c46ff2fbfe6eb::t_8390283a6a6228 32,56,97-98,612-613,624-625,636-637,648-649,660-661,666-667,669-670,5085-5086,6588-6589,6593-6594,6598,6726,6730,6735,7359,7363,7365,7367,7371,7383,7389,7395,7401,7407,7410,7412,7666,7668,7670,7682,9452,9494,12285,12290,13985,13987-13991,13993,13996-13997,14003,14007,14009
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b971550627efabb3420c38de0128d48682a085ad",
+  "prompts": {},
+  "sessions": {
+    "s_9c46ff2fbfe6eb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6a1ad138-efaf-46e9-be28-0d03884b6b31",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
