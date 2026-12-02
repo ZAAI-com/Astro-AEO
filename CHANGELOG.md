@@ -10,6 +10,15 @@ aliases that 1.x accepted with a deprecation warning and raises the floors to As
 (`apiVersion: 1`), CLI commands and components are unchanged: a canonical configuration builds the
 same bytes on 2.0.0 as on 1.6.1. See "Migrating to 2.0" in the README.
 
+Benchmark regression explanation: Astro-AEO's share of the Cloudflare server bundle grows from
+1,305,826 to 1,592,236 raw bytes (306,547 to 366,100 gzip) against the 1.6.0 baseline because
+`linkedom` 0.18.15 replaces `cssom` with `cssomnom` and its bundled `linkedom/worker` grows from
+411,521 to 692,635 bytes; Astro-AEO's own code adds about 5 KB. The Node bundle share is unchanged
+(533,287 to 534,070 bytes) because the Node adapter leaves dependencies external. Fresh 1.6.x
+installs already resolve `linkedom` 0.18.15 through `^0.18.13`, so pinning the older release would
+not shield existing users and would keep the unmaintained `cssom`. Every absolute ceiling still
+holds: the Cloudflare bundle is 2,172,244 raw and 525,698 gzip bytes, and Worker startup is 70.9 ms.
+
 ### Behavior changes worth reading before upgrading
 
 - A configuration that still uses a 1.0 key (`include`, `exclude`, `respectNoindex`,
