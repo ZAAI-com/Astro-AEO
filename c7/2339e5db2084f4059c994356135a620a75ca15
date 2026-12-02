@@ -1,0 +1,19 @@
+.tool-versions
+  s_9c46ff2fbfe6eb::t_294f8763b14ed6 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c72339e5db2084f4059c994356135a620a75ca15",
+  "prompts": {},
+  "sessions": {
+    "s_9c46ff2fbfe6eb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6a1ad138-efaf-46e9-be28-0d03884b6b31",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
