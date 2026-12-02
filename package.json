@@ -193,7 +193,7 @@
     "typescript": "^7.0.2",
     "typescript-floor": "npm:typescript@5.5.4",
     "vitest": "^5.1.2",
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.170.0"
   },
   "scripts": {
     "test": "vitest run",
