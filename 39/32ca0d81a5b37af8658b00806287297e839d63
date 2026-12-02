@@ -1,0 +1,22 @@
+.github/workflows/W1-Test.yml
+  s_5de3ff3252d51f::t_1269d6a4ad7e84 230-243,258-259
+CHANGELOG.md
+  s_5de3ff3252d51f::t_1269d6a4ad7e84 33-38,56-58
+  s_5de3ff3252d51f::t_1623e21ad1c029 59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3932ca0d81a5b37af8658b00806287297e839d63",
+  "prompts": {},
+  "sessions": {
+    "s_5de3ff3252d51f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1faca-12b0-70b0-9122-b91fe9fb9ad5",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
