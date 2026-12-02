@@ -5,7 +5,7 @@
   "type": "module",
   "dependencies": {
     "@astrojs/node": "^11.1.14",
-    "@astrojs/starlight": "0.43.1",
+    "@astrojs/starlight": "0.43.2",
     "astro": "^7.4.13"
   }
 }
