@@ -37,7 +37,8 @@ canonical replacement.
 | Astro 6.2.2 + Node adapter 10.0.6 + Node 22.12.0 | Direct authenticated Markdown and build output supported; live inventory corpora fail closed with 503. |
 | Astro 6.3.0 + Node adapter 10.1.0 + Node 22.12.0 | Disposable rewrite state enables serial anonymous live corpora for rewriteable pages. |
 | Astro 7.2.0 + Node adapter 11.1.0, and Astro 7.3.1 + Node adapter 11.1.5 + Node 24 | Pinned request-state boundaries in CI. |
-| Astro 6, 7 | Default output and declaration consumers in CI; Node 22.12.0, 24, 26 run plain public imports and the default suite, build e2e included. |
+| Astro 7.4.13 + Node adapter 11.1.14 + Node 24 | Pinned Host-trust boundary in CI: from Astro 7.4 the Node adapter keeps the request `Host` only for `security.allowedDomains`, so the fixture lists its site host. Astro 7.4 requires Node 22.23.4 or newer. |
+| Astro 6, 7 | Default output and declaration consumers in CI. Node 22.12.0, 24 and 26 run plain public imports and the default suite, build e2e included: Node 24 and 26 on the locked Astro 7, Node 22.12.0 on Astro 6 with Vite 7, because Astro 7.4 requires Node 22.23.4. |
 | Node, workerd, Deno | Local request contracts. Deno is pinned exactly in `.tool-versions`; a different installed version fails the contract. |
 | Vercel and Netlify | Local emitted-handler contracts and build/artifact checks, not deployed certification. |
 | Git and tarball dependencies | Plain ESM source, Astro builds, optional-peer isolation, TypeScript 5.5 and JS/JSDoc consumers. Git evidence names the tested committed revision. |

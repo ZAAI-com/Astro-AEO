@@ -26,6 +26,12 @@ jobs:
           - astro: 7.3.1
             adapter: 11.1.5
             node: 24
+          # Pin the Host-trust change: from 7.4 the Node adapter rebuilds the
+          # request URL from Host only for security.allowedDomains, and 7.4
+          # requires Node 22.23.4 or newer.
+          - astro: 7.4.13
+            adapter: 11.1.14
+            node: 24
     steps:
       - uses: actions/checkout@v7
         with:

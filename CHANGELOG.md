@@ -55,7 +55,11 @@ same bytes on 2.0.0 as on 1.6.1. See "Migrating to 2.0" in the README.
 
 ### Dependencies
 
-- Update `@astrojs/sitemap` to 3.7.5, `linkedom` to 0.18.15, `schema-dts` to 2.1.0 and `turndown` to 7.2.5.
+- Update `@astrojs/sitemap` to 3.7.6, `linkedom` to 0.18.15, `schema-dts` to 2.1.0 and `turndown` to 7.2.5.
+- Development only, with no effect on the published package: Vitest 5, `@astrojs/react` 7,
+  Changesets 3, wrangler 4.170, EmDash 1.6 and Starlight 0.43.
+- The recipes now depend on `astro-aeo` `^2.0.0`, and the `ssr` recipe lists its site in
+  `security.allowedDomains`.
 
 ## 1.6.1
 

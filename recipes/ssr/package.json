@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "astro": "^7.4.13",
-    "astro-aeo": "^1.4.0",
+    "astro-aeo": "^2.0.0",
     "@astrojs/node": "^11.1.14"
   }
 }
