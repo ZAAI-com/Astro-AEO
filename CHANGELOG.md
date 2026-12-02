@@ -30,6 +30,12 @@ same bytes on 2.0.0 as on 1.6.1. See "Migrating to 2.0" in the README.
   locks are still never reclaimed based on a local PID check. Cache lock warnings include
   sanitized failure causes and lock facts, and failed removals are reported without exposing
   paths, PIDs, hostnames or nonces.
+- With the Node adapter on Astro 6 or Astro 7.4, add the site and any configured locale hosts to
+  `security.allowedDomains`. Otherwise Astro can see `localhost` instead of the request host, and
+  request-time `llms.txt`, `llms-full.txt` and corpus paths can return 404. Node builds with a
+  request-time corpus now warn about missing hostnames and show the configuration to add.
+- On Cloudflare Workers, revalidating catalogs now finish their background refresh through
+  `locals.cfContext.waitUntil`, so newly published entries can appear after the `revalidate` window.
 
 ### Major Changes
 
@@ -46,6 +52,10 @@ same bytes on 2.0.0 as on 1.6.1. See "Migrating to 2.0" in the README.
 - The flat `AeoPageRecord` fields (`url`, `mdHref`, `title`, `description`, `markdown`,
   `lastModified`, `aeoTokens`) and `source.strategy` are retained as stable fields and are no
   longer marked deprecated.
+
+### Dependencies
+
+- Update `@astrojs/sitemap` to 3.7.5, `linkedom` to 0.18.15, `schema-dts` to 2.1.0 and `turndown` to 7.2.5.
 
 ## 1.6.1
 

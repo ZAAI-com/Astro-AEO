@@ -227,6 +227,20 @@ jobs:
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      # Astro 7.4 requires Node >=22.23.4. Test our Node floor with Astro 6 and Vite 7.
+      - name: Pin Astro and Vite for the Node floor
+        if: matrix.node == '22.12.0'
+        run: pnpm add -D astro@6 vite@7
+      - name: Report the Astro and Vite pairing under test
+        if: matrix.node == '22.12.0'
+        run: |
+          node --input-type=module -e "
+          import { createRequire } from 'node:module';
+          const require = createRequire(import.meta.url);
+          const astro = require('astro/package.json');
+          const vite = createRequire(require.resolve('astro/package.json'))('vite/package.json');
+          console.log('Astro ' + astro.version + ' resolves Vite ' + vite.version);
+          "
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
@@ -241,9 +255,8 @@ jobs:
       # the fixtures instead, which import them the way a project does.
       - name: Smoke import the published JavaScript subpaths
         run: node --input-type=module -e "await Promise.all(['astro-aeo', 'astro-aeo/page', 'astro-aeo/extract', 'astro-aeo/schema', 'astro-aeo/content', 'astro-aeo/starlight', 'astro-aeo/emdash', 'astro-aeo/emdash/catalog', 'astro-aeo/analytics', 'astro-aeo/edge', 'astro-aeo/edge/cloudflare', 'astro-aeo/edge/netlify', 'astro-aeo/edge/vercel', 'astro-aeo/mdx', 'astro-aeo/defuddle'].map((s) => import(s)))"
-      # The whole default suite, build e2e included: the installed Astro 7's own
-      # engines.node floor is 22.12.0, the same as this package's. Run it through
-      # pnpm's bin shim rather than vitest.mjs: the shim sets NODE_PATH, which the
+      # Run the whole default suite, build e2e included, through pnpm's bin shim
+      # rather than vitest.mjs: the shim sets NODE_PATH, which the
       # Starlight fixture's bundled native Markdown binding needs to resolve.
       - name: Default test suite under Node ${{ matrix.node }}
         run: node_modules/.bin/vitest run
