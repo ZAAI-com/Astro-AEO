@@ -178,6 +178,24 @@ describe('assertNoRemovedKeys', () => {
     expect(message).toContain(MIGRATION_GUIDE);
   });
 
+  test('prints a class instance that contains itself as a placeholder, not the fallback', () => {
+    class Line {
+      constructor() {
+        this.text = 'Allow: /';
+        this.self = this;
+      }
+    }
+    const message = errorText(() => assertNoRemovedKeys({ robotsTxt: { extraLines: [new Line()] } }));
+    expect(message).toContain('extraLines: [{"text":"Allow: /","self":undefined /* circular */}],');
+    expect(message).toContain('Circular values are printed as placeholders, copy those by hand.');
+    expect(message).not.toContain('could not be printed');
+  });
+
+  test('keeps an object-valued mapped key on one line', () => {
+    const message = errorText(() => assertNoRemovedKeys({ sitemap: { enabled: { a: 1, b: [2, 3] } } }));
+    expect(message).toContain('  sitemap.enabled -> discovery.sitemap.mode ({ a: 1, b: [2, 3], } becomes "auto")\n');
+  });
+
   test('prints a value shared by two keys in full, since it is not circular', () => {
     const shared = ['/docs'];
     const message = errorText(() => assertNoRemovedKeys({ robotsTxt: { allow: shared, disallow: [shared] } }));

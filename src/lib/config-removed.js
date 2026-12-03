@@ -195,7 +195,11 @@ function mappedNote(move, value) {
 function describeMapped(move, value) {
   const mapped = /** @type {(v: any) => any} */ (move.map)(value);
   const state = renderState();
-  return `${renderMigrationValue(value, 0, state)} becomes ${renderMigrationValue(mapped, 0, state)}`;
+  // One line, so an object value cannot break the `from -> to` list. Strings are
+  // JSON-escaped, so every newline here is layout.
+  /** @param {any} entry */
+  const inline = (entry) => renderMigrationValue(entry, 0, state).replace(/\n\s*/g, ' ');
+  return `${inline(value)} becomes ${inline(mapped)}`;
 }
 
 /**
@@ -342,8 +346,35 @@ function renderMigrationValue(value, depth, state) {
       state.seen.delete(value);
     }
   }
-  const json = JSON.stringify(value);
-  return json === undefined ? 'undefined' : json;
+  return stringifyOther(value, state);
+}
+
+/** Stands in for a cycle inside `JSON.stringify`; no configuration string holds it. */
+const CIRCULAR = '\u0000astro-aeo-circular\u0000';
+
+/**
+ * Class instances and other non-plain values print as JSON (so `toJSON` still
+ * applies). A cycle inside one prints the circular placeholder instead of throwing.
+ * @param {any} value
+ * @param {RenderState} state
+ * @returns {string}
+ */
+function stringifyOther(value, state) {
+  /** @type {object[]} */
+  const path = [];
+  const json = JSON.stringify(value, function (_key, next) {
+    if (typeof next !== 'object' || next === null) return next;
+    // `this` is the object holding `next`; drop entries that are no longer above it.
+    while (path.length > 0 && path[path.length - 1] !== this) path.pop();
+    if (path.includes(next)) {
+      state.hasCircular = true;
+      return CIRCULAR;
+    }
+    path.push(next);
+    return next;
+  });
+  if (json === undefined) return 'undefined';
+  return json.replaceAll(JSON.stringify(CIRCULAR), 'undefined /* circular */');
 }
 
 /**
