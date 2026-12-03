@@ -3,7 +3,7 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import { renderMarkdownDocument } from '../core/render/markdown-doc.js';
 import { pageMarkdown } from '../core/render/page-markdown.js';
 import { hasMarkdownCompanion } from '../core/render/markdown-companion.js';
-import { mdPathnameFor } from '../core/page-model.js';
+import { mdPathnameFor } from '../page/page-model.js';
 import { normalizeOrigin } from '../shared/locale.js';
 import {
   hasMarkdownAlternateLink,
@@ -17,7 +17,7 @@ export { hasMarkdownAlternateLink, matchMarkdownAlternateLinks };
  * Write .md companion files and inject <link rel="alternate" type="text/markdown">
  * into each page's <head>.
  *
- * @param {import('../build/collect.js').PageInfo[]} pages
+ * @param {import('../page/build/collect.js').PageInfo[]} pages
  * @param {import('../index.js').ResolvedAstroAeoConfig} config
  * @param {ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter>} writer
  * @param {{ siteUrl?: string; diagnostics?: import('../index.js').Diagnostic[]; cache?: import('../cache/stage-cache.js').StageCache }} [options]
@@ -79,7 +79,7 @@ export function emitDotMd(pages, config, writer, options = {}) {
 /**
  * Inject (or, in 'always' mode, normalize) the markdown alternate link in a
  * page's <head>. Idempotent in 'auto' mode.
- * @param {import('../build/collect.js').PageInfo} page
+ * @param {import('../page/build/collect.js').PageInfo} page
  * @param {'auto'|'always'} mode
  * @param {ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter>} writer
  */

@@ -2,7 +2,7 @@
 import { AeoConfigError } from '../shared/errors.js';
 import { isPlainObject, getPath } from '../shared/object-path.js';
 import { cloneJsonValue } from '../shared/json-value.js';
-import { isPageVersion } from '../core/page-version.js';
+import { isPageVersion } from '../page/page-version.js';
 
 /** Validate scalar options before defaults can hide malformed input. @param {any} config */
 export function validateScalarOptions(config) {

@@ -5,7 +5,7 @@ import { extractMarkdown } from '../extract/extractor.js';
 import { extractMetaContent, extractPageMeta, makeTitleStripper } from './page-meta.js';
 import { isIncluded, normalizePath } from '../shared/match.js';
 import { parseDocument } from '../shared/html/html-document.js';
-import { readMarker, removeMarkers, stripMarkersFromHtml } from './extract/marker.js';
+import { readMarker, removeMarkers, stripMarkersFromHtml } from './page-marker.js';
 import { authoredCanonical, configuredCanonical, stableCanonical } from '../shared/html/canonical.js';
 import { resolveMarkdownWithRenderers } from '../renderers/markdown-renderers.js';
 import { sourceKindFor } from './source-kind.js';

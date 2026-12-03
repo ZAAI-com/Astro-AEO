@@ -6,7 +6,7 @@ const WORDS = Array.from({ length: 60 }, (_, index) => `word${index}`).join(' ')
 
 /** @param {Record<string, unknown>} overrides */
 function record(overrides) {
-  return /** @type {import('../core/page-model.js').AeoPageRecord} */ (/** @type {unknown} */ ({
+  return /** @type {import('../page/page-model.js').AeoPageRecord} */ (/** @type {unknown} */ ({
     pathname: '/',
     title: 'Home',
     description: 'A description',

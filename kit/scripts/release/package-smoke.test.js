@@ -61,7 +61,7 @@ describe('package contents derived from this repository', () => {
 
   test('fails when a test file, a tsconfig.json or repository tooling is present', () => {
     const extra = [
-      'src/core/page-model.test.js',
+      'src/page/page-model.test.js',
       'src/tsconfig.json',
       'kit/scripts/lib/paths.mjs',
       'docs/guide.md',
@@ -72,7 +72,7 @@ describe('package contents derived from this repository', () => {
       requirements,
     });
     expect(errors).toEqual([
-      'forbidden package file is present: src/core/page-model.test.js (a test file)',
+      'forbidden package file is present: src/page/page-model.test.js (a test file)',
       'forbidden package file is present: src/tsconfig.json (a TypeScript project file)',
       'forbidden package file is present: kit/scripts/lib/paths.mjs (repository tooling, not package code)',
       'forbidden package file is present: docs/guide.md (repository tooling, not package code)',

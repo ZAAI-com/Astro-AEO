@@ -8,12 +8,12 @@ import {
   RUNTIME_MARKDOWN_RENDERER_LOADERS,
   RUNTIME_PLUGIN_LOADERS,
 } from './config.js';
-import { mdPathnameFor, pagePathForMdPath, basePrefix } from '../core/page-model.js';
+import { mdPathnameFor, pagePathForMdPath, basePrefix } from '../page/page-model.js';
 import { inspectRootPathname, isIncluded, normalizePath } from '../shared/match.js';
 import { exactPathnameIdentity, matchesExactPathname } from '../output/artifact-path.js';
-import { extractPageMeta } from '../core/page-meta.js';
-import { COLLECT_FLAG, stripMarkersFromHtml } from '../core/extract/marker.js';
-import { stripAeoHeadMarkers } from '../core/head.js';
+import { extractPageMeta } from '../page/page-meta.js';
+import { COLLECT_FLAG, stripMarkersFromHtml } from '../page/page-marker.js';
+import { stripAeoHeadMarkers } from '../semantic/head.js';
 import { withMarkdownAlternateLink } from '../core/alternate-link.js';
 import { prefersMarkdown } from '../shared/http/negotiate.js';
 import {

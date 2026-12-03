@@ -1,11 +1,11 @@
 // @ts-check
 import { extname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { isPageVersion, isVersionGroup } from '../core/page-version.js';
-import { normalizeCatalogPathname, normalizePath } from '../shared/match.js';
-import { pageCatalogIdentity } from '../core/page-identity.js';
-import { toIsoTimestamp } from '../core/page-model.js';
-import { normalizeOrigin } from '../shared/locale.js';
+import { isPageVersion, isVersionGroup } from '../page-version.js';
+import { normalizeCatalogPathname, normalizePath } from '../../shared/match.js';
+import { pageCatalogIdentity } from '../page-identity.js';
+import { toIsoTimestamp } from '../page-model.js';
+import { normalizeOrigin } from '../../shared/locale.js';
 
 /**
  * Loading the page catalogs a project configured.
@@ -65,7 +65,7 @@ export function resolveCatalogSpecifier(specifier, projectRoot) {
  * @param {{ module: string; revalidate?: number | false }[]} catalogs
  * @param {string} projectRoot
  * @param {{ warn: (m: string) => void }} logger
- * @param {import('../index.js').Diagnostic[]} [diagnostics]
+ * @param {import('../../index.js').Diagnostic[]} [diagnostics]
  * @param {(specifier: string) => Promise<any>} [load]
  * @returns {Promise<LoadedCatalogModule[]>}
  */
@@ -141,12 +141,12 @@ function localCatalogExtension(module, specifier) {
  * @param {{ module: string }[]} catalogs
  * @param {(specifier: string) => Promise<any>} load
  * @param {{ warn: (m: string) => void }} logger
- * @param {import('../page.js').CatalogContext} context
- * @param {import('../index.js').Diagnostic[]} [diagnostics]
- * @returns {Promise<{ pages: import('../page.js').PageDescriptor[]; inventoryComplete: boolean }>}
+ * @param {import('../../page.js').CatalogContext} context
+ * @param {import('../../index.js').Diagnostic[]} [diagnostics]
+ * @returns {Promise<{ pages: import('../../page.js').PageDescriptor[]; inventoryComplete: boolean }>}
  */
 export async function loadCatalogPages(catalogs, load, logger, context, diagnostics = []) {
-  /** @type {import('../page.js').PageDescriptor[]} */
+  /** @type {import('../../page.js').PageDescriptor[]} */
   const pages = [];
   const seen = new Set();
   let inventoryComplete = true;
@@ -289,7 +289,7 @@ export async function loadCatalogPages(catalogs, load, logger, context, diagnost
 }
 
 /**
- * @param {import('../index.js').Diagnostic[]} diagnostics
+ * @param {import('../../index.js').Diagnostic[]} diagnostics
  * @param {{ warn: (m: string) => void }} logger
  * @param {{ code: string; message: string; pathname?: string; sourcePath?: string }} finding
  */
@@ -302,8 +302,8 @@ function reportCatalogDiagnostic(diagnostics, logger, finding) {
  * Enrich concrete routes with descriptors, then append catalog-only routes.
  * Concrete discovery owns the route; a descriptor supplies facts Astro does not.
  * @param {{ pathname: string }[]} concrete
- * @param {import('../page.js').PageDescriptor[]} catalog
- * @returns {import('../page.js').PageDescriptor[]}
+ * @param {import('../../page.js').PageDescriptor[]} catalog
+ * @returns {import('../../page.js').PageDescriptor[]}
  */
 export function mergeCatalogPages(concrete, catalog) {
   const merged = new Map();

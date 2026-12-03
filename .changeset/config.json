@@ -10,7 +10,6 @@
   "ignore": [],
   "changedFilePatterns": [
     "src/**",
-    "components/**",
     "bin/**",
     "cli/**",
     "schema/**",

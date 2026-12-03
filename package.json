@@ -99,7 +99,6 @@
   },
   "files": [
     "src",
-    "components",
     "bin",
     "cli",
     "schema",

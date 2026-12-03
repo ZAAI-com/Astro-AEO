@@ -1,5 +1,5 @@
 // @ts-check
-import { isPageVersion, isVersionGroup } from './page-version.js';
+import { isPageVersion, isVersionGroup } from '../page/page-version.js';
 import { inspectRootPathname } from '../shared/match.js';
 import { corpusVersions } from './corpus-topology.js';
 

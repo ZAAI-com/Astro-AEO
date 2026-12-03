@@ -934,4 +934,4 @@ function warnUnknownKeys(value, shape, logger, path = '') {
 }
 
 export { assertExactPathname };
-export { resolveSiteMeta } from './core/site-meta.js';
+export { resolveSiteMeta } from './page/site-meta.js';

@@ -1,7 +1,7 @@
 // @ts-check
 import { writeFileSync } from 'node:fs';
-import { stripMarkersFromHtml } from '../core/extract/marker.js';
-import { stripAeoHeadMarkers } from '../core/head.js';
+import { stripMarkersFromHtml } from '../page/page-marker.js';
+import { stripAeoHeadMarkers } from '../semantic/head.js';
 
 /**
  * Remove every source marker from the build output.
@@ -14,7 +14,7 @@ import { stripAeoHeadMarkers } from '../core/head.js';
  * not more.
  *
  * @param {{ pathname: string }[]} rawPages
- * @param {ReturnType<typeof import('../sources/dist-html.js').createDistHtmlSource>} source
+ * @param {ReturnType<typeof import('../page/build/dist-html.js').createDistHtmlSource>} source
  * @param {ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter>} [writer]
  * @returns {number} files rewritten
  */

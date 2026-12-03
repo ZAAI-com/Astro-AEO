@@ -3,18 +3,18 @@ import { join } from 'node:path';
 import { isAbsolute, resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createTurndown } from '../extract/html-to-md.js';
-import { makeTitleStripper } from '../core/page-meta.js';
-import { buildPage, mdPathnameFor, toIsoTimestamp } from '../core/page-model.js';
-import { createDistHtmlSource } from '../sources/dist-html.js';
-import { getGitLastModified } from '../lib/git-mtime.js';
-import { normalizePath } from '../shared/match.js';
-import { stripMarkersFromHtml } from '../core/extract/marker.js';
-import { hasFunction } from '../cache/stage-cache.js';
+import { createTurndown } from '../../extract/html-to-md.js';
+import { makeTitleStripper } from '../page-meta.js';
+import { buildPage, mdPathnameFor, toIsoTimestamp } from '../page-model.js';
+import { createDistHtmlSource } from './dist-html.js';
+import { getGitLastModified } from './git-mtime.js';
+import { normalizePath } from '../../shared/match.js';
+import { stripMarkersFromHtml } from '../page-marker.js';
+import { hasFunction } from '../../cache/stage-cache.js';
 
 /**
- * @typedef {import('../core/page-model.js').BuildPage} BuildPage
- * @typedef {import('../core/page-model.js').AeoPage} AeoPage
+ * @typedef {import('../page-model.js').BuildPage} BuildPage
+ * @typedef {import('../page-model.js').AeoPage} AeoPage
  */
 
 /** @typedef {BuildPage} PageInfo */
@@ -29,15 +29,15 @@ import { hasFunction } from '../cache/stage-cache.js';
  * @property {string} projectRoot          Absolute project root (for git mtime).
  * @property {Map<string, string>} routeEntrypoints  Normalized pathname -> source entrypoint.
  * @property {{ warn: (m: string) => void }} logger
- * @property {import('../index.js').Diagnostic[]} [diagnostics]  Build diagnostics, for reporting skipped pages.
- * @property {import('../renderers/markdown-renderers.js').MarkdownRendererEntry[]} [renderers]
- * @property {import('../cache/stage-cache.js').StageCache} [cache]
+ * @property {import('../../index.js').Diagnostic[]} [diagnostics]  Build diagnostics, for reporting skipped pages.
+ * @property {import('../../renderers/markdown-renderers.js').MarkdownRendererEntry[]} [renderers]
+ * @property {import('../../cache/stage-cache.js').StageCache} [cache]
  * @property {(pathname: string, stage: string, outcome: string) => void} [observe]
  */
 
 /**
- * @param {import('../page.js').PageDescriptor[]} rawPages
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../page.js').PageDescriptor[]} rawPages
+ * @param {import('../../index.js').ResolvedAstroAeoConfig} config
  * @param {CollectContext} ctx
  * @returns {Promise<BuildPage[]>}
  */
@@ -203,10 +203,10 @@ function validCachedPageResult(value) {
 }
 
 /**
- * @param {import('../page.js').PageDescriptor} descriptor
+ * @param {import('../../page.js').PageDescriptor} descriptor
  * @param {string} pathname
  * @param {CollectContext} ctx
- * @returns {{ markdown?: string; body?: string; title?: string; description?: string; image?: string; language?: string; version?: string; versionGroup?: string; alternates?: import('../index.js').PageAlternate[]; published?: string; lastModified?: string; authors?: unknown[]; entities?: unknown[]; directives?: Partial<Record<'index'|'includeInLlms'|'includeInLlmsFull'|'generateMarkdown', boolean>>; kind?: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; path?: string; hash?: string; strategy?: 'markdown-route'|'catalog'; extraction?: import('../extract/extractor.js').ExtractionDiagnostics } | undefined}
+ * @returns {{ markdown?: string; body?: string; title?: string; description?: string; image?: string; language?: string; version?: string; versionGroup?: string; alternates?: import('../../index.js').PageAlternate[]; published?: string; lastModified?: string; authors?: unknown[]; entities?: unknown[]; directives?: Partial<Record<'index'|'includeInLlms'|'includeInLlmsFull'|'generateMarkdown', boolean>>; kind?: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; path?: string; hash?: string; strategy?: 'markdown-route'|'catalog'; extraction?: import('../../extract/extractor.js').ExtractionDiagnostics } | undefined}
  */
 function authoredSource(descriptor, pathname, ctx) {
   const catalogMarkdown =
@@ -312,7 +312,7 @@ export function stripLeadingFrontmatter(markdown) {
   return markdown.replace(/^---[\t ]*\r?\n[\s\S]*?\r?\n---[\t ]*(?:\r?\n|$)/, '');
 }
 
-/** @param {import('../page.js').PageDescriptor} descriptor @returns {string} */
+/** @param {import('../../page.js').PageDescriptor} descriptor @returns {string} */
 function descriptorDocument(descriptor) {
   const title = escapeHtml(descriptor.title ?? descriptor.pathname);
   const description = descriptor.description
@@ -328,7 +328,7 @@ function escapeHtml(value) {
 
 /**
  * @param {string} pathname
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../index.js').ResolvedAstroAeoConfig} config
  * @param {CollectContext} ctx
  * @returns {string | undefined}
  */
@@ -341,5 +341,5 @@ function gitLastModified(pathname, config, ctx) {
   );
 }
 
-export { absoluteUrl, mdHrefFor, urlPath } from '../core/page-model.js';
-export { resolveHtmlPath } from '../sources/dist-html.js';
+export { absoluteUrl, mdHrefFor, urlPath } from '../page-model.js';
+export { resolveHtmlPath } from './dist-html.js';

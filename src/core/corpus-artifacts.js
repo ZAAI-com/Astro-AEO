@@ -8,7 +8,7 @@ export { chunkTopology, isPotentialCorpusArtifactPath } from './corpus-topology.
 import { allocateSmallCorpus, planSectionChunks } from './corpus-plan.js';
 import { chunkPathname, resolveSectionSlugs } from './corpus-blocks.js';
 import { createCorpusManifest, serializeCorpusManifest } from './corpus-manifest.js';
-import { corpusPageIdentity } from './page-identity.js';
+import { corpusPageIdentity } from '../page/page-identity.js';
 import { CorpusTokenizerError, normalizePublishedText, runCorpusPlanWithTokenizer } from './corpus-tokenizer.js';
 import { normalizeOrigin } from '../shared/locale.js';
 import { renderMarkdownDocument } from './render/markdown-doc.js';

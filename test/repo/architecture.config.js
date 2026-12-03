@@ -202,13 +202,11 @@ export const LEGACY = {
     'src/core/': 'edge',
     'src/runtime/': 'edge',
     // Edge-safe in the feature layout and already clean, so checked from now on.
-    'components/': 'edge', // to schema/components/, page/, semantic/ and src/components.js
     // Node zone in both layouts.
     'src/build/': 'node',
     'src/lib/': 'node',
     'src/generators/': 'node',
     'src/hooks/': 'node',
-    'src/sources/': 'node',
     'src/virtual/': 'node',
     'src/server/': 'node',
     'src/plugins/dispatcher.js': 'node', // to plugins/build/; src/plugins/ itself is a feature

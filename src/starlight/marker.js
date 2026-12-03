@@ -17,7 +17,7 @@ import { starlightVersion } from './versions.js';
  *
  * @param {any} route `Astro.locals.starlightRoute`
  * @param {StarlightAeoRuntimeOptions} options
- * @returns {import('../core/extract/marker.js').PageMarker | null}
+ * @returns {import('../page/page-marker.js').PageMarker | null}
  */
 export function starlightMarker(route, options) {
   const entry = route?.entry;
@@ -33,7 +33,7 @@ export function starlightMarker(route, options) {
     ? route.lastUpdated.toISOString()
     : undefined;
 
-  /** @type {import('../core/extract/marker.js').PageMarker} */
+  /** @type {import('../page/page-marker.js').PageMarker} */
   const marker = {
     title,
     ...(description ? { description } : {}),

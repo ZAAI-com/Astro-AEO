@@ -1,14 +1,14 @@
-import { sha256Digest } from '../shared/hash.js';
+import { sha256Digest } from '../../shared/hash.js';
 import { afterEach, test, expect, describe } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { absoluteUrl, collectPages, mdHrefFor, resolveHtmlPath, stripLeadingFrontmatter } from './collect.js';
-import { resolveConfig } from '../config.js';
-import mdxRenderer from '../mdx.js';
-import { _clearGitCache } from '../lib/git-mtime.js';
-import { openProcessingCache } from '../cache/processing-cache.js';
+import { resolveConfig } from '../../config.js';
+import mdxRenderer from '../../mdx.js';
+import { _clearGitCache } from './git-mtime.js';
+import { openProcessingCache } from '../../cache/processing-cache.js';
 
 const roots = [];
 afterEach(() => {

@@ -1,7 +1,7 @@
 // @ts-check
 import { validateRagReplacement } from '../core/rag.js';
 import { normalizeVersionPages } from '../core/version-pages.js';
-import { buildPage, absoluteUrl, basePrefix, pagePathForMdPath } from '../core/page-model.js';
+import { buildPage, absoluteUrl, basePrefix, pagePathForMdPath } from '../page/page-model.js';
 import { createTurndown } from '../extract/html-to-md.js';
 import { renderMarkdownDocument } from '../core/render/markdown-doc.js';
 import {
@@ -10,17 +10,17 @@ import {
 } from '../core/corpus-artifacts.js';
 import { buildRobotsTxt, rootLlmsAvailable } from '../core/render/robots-txt.js';
 import { buildDomainProfile } from '../core/render/domain-profile.js';
-import { resolveSiteMeta } from '../core/site-meta.js';
+import { resolveSiteMeta } from '../page/site-meta.js';
 import { isOwnedArtifactPath } from '../core/owned-artifacts.js';
 import { inspectRootPathname, isIncluded, normalizeCatalogPathname } from '../shared/match.js';
 import { matchesExactPathname } from '../output/artifact-path.js';
-import { pageCatalogIdentity } from '../core/page-identity.js';
+import { pageCatalogIdentity } from '../page/page-identity.js';
 import { cancelResponseBody, isHtmlResponse, isIdentityEncoded, isNullBodyStatus, isUtf8HtmlResponse } from '../shared/http/respond.js';
-import { enrichHtmlHead, stripAeoHeadMarkers } from '../core/head.js';
-import { renderSchemaCorpus } from '../core/schema-corpus.js';
+import { enrichHtmlHead, stripAeoHeadMarkers } from '../semantic/head.js';
+import { renderSchemaCorpus } from '../semantic/schema-corpus.js';
 import { isLocalDevelopmentHostname, siteScopeUrl, stableCanonical } from '../shared/html/canonical.js';
-import { catalogBreadcrumbTrail } from '../core/catalog-breadcrumbs.js';
-import { reconcileSemanticEnvelope } from '../core/semantic-envelope.js';
+import { catalogBreadcrumbTrail } from '../semantic/catalog-breadcrumbs.js';
+import { reconcileSemanticEnvelope } from '../semantic/semantic-envelope.js';
 import {
   isExtractionEnvelope,
   isGraphEnvelope,
@@ -33,9 +33,9 @@ import { loadRuntimePlugins } from './plugins.js';
 import { loadRuntimeCorpusTokenizer } from './corpus-tokenizer.js';
 import { discoverRuntimeDynamicPaths } from './dynamic-routes.js';
 import { parseDocument } from '../shared/html/html-document.js';
-import { readMarker } from '../core/extract/marker.js';
-import { routePatternFor } from '../core/route-facts.js';
-import { createSemanticPlugin } from '../core/semantic-plugin.js';
+import { readMarker } from '../page/page-marker.js';
+import { routePatternFor } from '../page/route-facts.js';
+import { createSemanticPlugin } from '../semantic/semantic-plugin.js';
 import {
   astroRouteLocale,
   normalizeOrigin,
@@ -205,7 +205,7 @@ export function renderStandaloneArtifact(kind, runtime, opts = {}) {
  * @param {string} html
  * @param {Runtime} runtime
  * @param {{ descriptor?: import('../page.js').PageDescriptor; allowAuthored?: boolean; origin?: string; publicPathname?: string; rendererLoaders?: RuntimeMarkdownRendererLoader[]; pluginLoaders?: RuntimePluginLoader[]; failOnPluginIsolation?: boolean; deferPageHooks?: boolean }} [opts]
- * @returns {Promise<import('../core/page-model.js').AeoPage | null>}
+ * @returns {Promise<import('../page/page-model.js').AeoPage | null>}
  */
 export async function pageFromHtml(pathname, html, runtime, opts = {}) {
   const { descriptor: configuredDescriptor, origin } = opts;
@@ -327,7 +327,7 @@ export async function pageFromHtml(pathname, html, runtime, opts = {}) {
 }
 
 /** The corpus can defer these hooks until all private markers are collected.
- * @param {import('../core/page-model.js').AeoPage} page
+ * @param {import('../page/page-model.js').AeoPage} page
  * @param {NonNullable<Awaited<ReturnType<typeof loadRuntimePlugins>>>} plugins
  * @param {import('../index.js').Diagnostic[]} lifecycleDiagnostics
  * @param {string} lifecyclePathname
@@ -360,7 +360,7 @@ async function runRuntimePageHooks(page, plugins, lifecycleDiagnostics, lifecycl
   });
   lifecycleDiagnostics.push(...transformed.diagnostics);
   if (transformed.isolated) return isolatedRuntimePage(opts, 'page:transform');
-  const replacement = /** @type {import('../core/page-model.js').AeoPage} */ (/** @type {unknown} */ (transformed.value));
+  const replacement = /** @type {import('../page/page-model.js').AeoPage} */ (/** @type {unknown} */ (transformed.value));
   page = {
     ...page,
     ...replacement,
@@ -377,9 +377,9 @@ async function runRuntimePageHooks(page, plugins, lifecycleDiagnostics, lifecycl
   if (metadata.isolated) return isolatedRuntimePage(opts, 'page:metadata');
   page = {
     ...page,
-    metadata: /** @type {import('../core/page-model.js').AeoPage['metadata']} */ (metadata.value),
-    title: /** @type {import('../core/page-model.js').AeoPage['metadata']} */ (metadata.value).title,
-    description: /** @type {import('../core/page-model.js').AeoPage['metadata']} */ (metadata.value).description ?? '',
+    metadata: /** @type {import('../page/page-model.js').AeoPage['metadata']} */ (metadata.value),
+    title: /** @type {import('../page/page-model.js').AeoPage['metadata']} */ (metadata.value).title,
+    description: /** @type {import('../page/page-model.js').AeoPage['metadata']} */ (metadata.value).description ?? '',
     diagnostics: [...page.diagnostics, ...metadata.diagnostics],
   };
   return page;
@@ -391,7 +391,7 @@ async function runRuntimePageHooks(page, plugins, lifecycleDiagnostics, lifecycl
  * isolates semantic output while leaving the application HTML available.
  *
  * @param {string} html
- * @param {import('../core/page-model.js').AeoPage} page
+ * @param {import('../page/page-model.js').AeoPage} page
  * @param {Runtime} runtime
  * @param {{ pluginLoaders?: RuntimePluginLoader[]; catalogLoaders?: RuntimeCatalogLoader[]; catalogDescriptors?: readonly import('../page.js').PageDescriptor[]; origin?: string; allowGlobal?: boolean }} [opts]
  */

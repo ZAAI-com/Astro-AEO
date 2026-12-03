@@ -1,7 +1,7 @@
 // @ts-check
 import { describe, expect, it } from 'vitest';
 import { parseDocument } from '../shared/html/html-document.js';
-import { readMarker } from '../core/extract/marker.js';
+import { readMarker } from '../page/page-marker.js';
 import { starlightMarker } from './marker.js';
 
 const options = { links: { pagination: true, edit: false }, techArticle: true };

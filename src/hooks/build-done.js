@@ -4,17 +4,17 @@ import { validateRagReplacement } from '../core/rag.js';
 import { normalizeVersionPages } from '../core/version-pages.js';
 import { cachedStage, runCachedPluginStage } from '../cache/stage-cache.js';
 import { stageBuildEvidence } from '../cache/evidence.js';
-import { collectPages } from '../build/collect.js';
+import { collectPages } from '../page/build/collect.js';
 import { createArtifactWriter } from '../output/build/artifacts.js';
 import { PLUGIN_PAGE_LOSS_CODES } from '../plugins/dispatcher.js';
-import { createDistHtmlSource } from '../sources/dist-html.js';
+import { createDistHtmlSource } from '../page/build/dist-html.js';
 import { stripSourceMarkers } from '../build/strip-markers.js';
 import {
   importCatalogModule,
   loadCatalogPages,
   mergeCatalogPages,
   resolveCatalogSpecifier,
-} from '../build/catalogs.js';
+} from '../page/build/catalogs.js';
 import { resolveSiteMeta } from '../config.js';
 import { emitDotMd } from '../generators/dotmd.js';
 import { stageCorpusArtifacts } from '../build/corpus.js';
@@ -45,20 +45,20 @@ import {
 } from '../build/indexnow-state.js';
 import { createLocaleSnapshot, normalizeOrigin, normalizePageAlternates, resolvePageLocale } from '../shared/locale.js';
 import { isOwnedArtifactPath } from '../core/owned-artifacts.js';
-import { renderSchemaCorpus, validateCollectedSchemaGraphs } from '../core/schema-corpus.js';
+import { renderSchemaCorpus, validateCollectedSchemaGraphs } from '../semantic/schema-corpus.js';
 import { siteScopeUrl, stableCanonical } from '../shared/html/canonical.js';
-import { enrichHtmlHead, stripAeoHeadMarkers } from '../core/head.js';
-import { catalogBreadcrumbTrail } from '../core/catalog-breadcrumbs.js';
+import { enrichHtmlHead, stripAeoHeadMarkers } from '../semantic/head.js';
+import { catalogBreadcrumbTrail } from '../semantic/catalog-breadcrumbs.js';
 import { recommendedAuditDiagnostics } from '../audit/build.js';
 import { deploymentFactsPath, serializeDeploymentFacts } from '../cache/deployment-facts.js';
 import { EDGE_MANIFEST_ROUTE, serializeEdgeManifest } from '../build/edge-manifest.js';
-import { routePatternFor } from '../core/route-facts.js';
+import { routePatternFor } from '../page/route-facts.js';
 import {
   applySemanticGraphPatch,
   reconcileSemanticEnvelope,
   removeManagedGraph,
   sameSemanticEntities,
-} from '../core/semantic-envelope.js';
+} from '../semantic/semantic-envelope.js';
 import {
   isExtractionEnvelope,
   isGraphEnvelope,
@@ -121,9 +121,9 @@ export async function onBuildDone(config, options, env) {
   if (indexNowPrivate) buildDiagnostics.push(...indexNowPrivate.diagnostics);
 
   /** Pages the last diagnostics manifest of this build described; null until one is written. */
-  /** @type {import('../core/page-model.js').BuildPage[] | null} */
+  /** @type {import('../page/page-model.js').BuildPage[] | null} */
   let manifestPages = null;
-  /** @param {import('../core/page-model.js').BuildPage[]} pages */
+  /** @param {import('../page/page-model.js').BuildPage[]} pages */
   const writeManifest = (pages) => {
     writeDiagnosticsManifest(env.projectRoot, pages, buildDiagnostics);
     manifestPages = pages;
@@ -183,7 +183,7 @@ export async function onBuildDone(config, options, env) {
  *   processingCache: ReturnType<typeof openProcessingCache>;
  *   indexNowPrivate: ReturnType<typeof readIndexNowPrivateState> | undefined;
  *   releaseLocks: () => void;
- *   writeManifest: (pages: import('../core/page-model.js').BuildPage[]) => void;
+ *   writeManifest: (pages: import('../page/page-model.js').BuildPage[]) => void;
  * }} session
  */
 async function onBuildDoneLocked(config, options, env, session) {
@@ -947,7 +947,7 @@ async function onBuildDoneLocked(config, options, env, session) {
  * @param {{
  *   config: import('../index.js').ResolvedAstroAeoConfig;
  *   env: BuildEnv;
- *   pages: import('../core/page-model.js').AeoPageRecord[];
+ *   pages: import('../page/page-model.js').AeoPageRecord[];
  *   semanticPages: { page: import('../index.js').AeoPageRecord; graph: import('../schema.js').AeoGraph }[];
  *   writer: ReturnType<typeof createArtifactWriter>;
  *   privateState: ReturnType<typeof readIndexNowPrivateState>;

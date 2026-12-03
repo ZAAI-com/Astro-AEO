@@ -7,7 +7,7 @@ import { readManifest } from './inspect.js';
 import { evidenceHash } from '../../src/cache/evidence.js';
 import { isRagRecord, planRagRecords } from '../../src/core/rag.js';
 import { inspectRootPathname, matchPath } from '../../src/shared/match.js';
-import { pagePathForMdPath } from '../../src/core/page-model.js';
+import { pagePathForMdPath } from '../../src/page/page-model.js';
 import { BUILTIN_TOKENIZER_IDENTITY, countApproximateTokens } from '../../src/core/corpus-tokenizer.js';
 
 /** @param {string} root @param {{dist:string;manifest?:string;origin?:string;base?:string;maxTokens?:number;pages?:string[]}} options

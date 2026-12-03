@@ -1,5 +1,5 @@
 // @ts-check
-import { isPageVersion } from '../page-version.js';
+import { isPageVersion } from '../../page/page-version.js';
 
 /** Render opt-in links from known records only, without mutating authored text.
  * @param {{ markdown: string; versionLinks?: boolean; alternates?: readonly import('../../index.js').PageAlternate[] }} page
