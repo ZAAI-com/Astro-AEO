@@ -1,0 +1,160 @@
+src/emdash.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 4-5
+src/starlight.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 5
+src/discovery/sitemap/build/sitemap-finalize.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 7
+src/virtual/plugin.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 9
+src/cache/stage-cache.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 46
+src/discovery/build/emit-domain-profile.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 3
+src/emdash.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 8
+src/plugins/build/runtime-modules.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 1-85
+src/plugins/runtime/runtime-plugins.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 1-582
+cli/reports/reports.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 20
+src/corpus/build/emit-corpus.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 2
+kit/scripts/checks/check-migration-docs.mjs
+  s_6e417685d83f35::t_4934a8f9d1b6f8 4
+src/corpus/versions/version-corpus.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 2
+src/markdown/build/dotmd.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 7
+src/config/config-features.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 1-63
+src/plugins/build/dispatcher.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 1-377
+src/plugins/runtime/runtime-plugins.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 1-491
+src/runtime/analytics/middleware.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 2
+src/runtime/config.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 26
+src/runtime/middleware-plugin.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 15,107
+src/runtime/serve.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 30,32,68
+src/semantic/schema-corpus.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 2
+src/config/config-removed.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 1-360
+src/virtual/serialize.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 3
+src/corpus/render-corpus.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 2
+src/runtime/middleware-dynamic-routes.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 7
+src/page/page-model.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 11
+src/plugins/build/dispatcher.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 1-295
+src/runtime/middleware-build-owned-corpus.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 9,32
+src/runtime/middleware-corpus-completeness.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 4
+src/corpus/corpus-topology.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 2
+cli/validate-corpus.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 5
+src/corpus/rag/build/rag-store.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 13
+src/index.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 8,29-30
+src/runtime/middleware-project-routes.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 4,25
+src/runtime/middleware-redirect.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 4,27
+kit/scripts/lib/import-closure.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 151
+kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 32
+src/runtime/middleware-corpus-failure.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 4
+src/hooks/build-done.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 9,18,68,88,1237,1302
+src/build/analytics.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 5
+src/runtime/middleware-catalog-refresh.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 14
+src/config-compat.e2e.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 6,64
+kit/benchmarks/run.mjs
+  s_6e417685d83f35::t_4934a8f9d1b6f8 12
+src/corpus/llms-txt-sections.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 3
+src/markdown/markdown-doc.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 3
+src/config/config.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 1-593
+src/plugins/recovery.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 2-4
+src/runtime/middleware-corpus-auth.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 4
+src/runtime/serve.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 2
+src/cache/incremental.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 7,11
+src/discovery/build/url-map.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 7
+src/markdown/page-markdown.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 5
+src/runtime/middleware-schema-corpus.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 4,34
+src/runtime/middleware-head.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 4,30
+src/hooks/build-done.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 15-16
+src/markdown/markdown-companion.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 3
+src/runtime/middleware-limit.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 4
+src/runtime/middleware.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 66
+src/config/config.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 1-937
+src/corpus/render-llms-txt.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 3
+src/page/build/collect.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 8
+cli/validate.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 11
+src/core/owned-artifacts.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 2
+src/semantic/head.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 2
+src/discovery/build/emit-robots-txt.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 3
+src/corpus/corpus-artifacts.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 2
+kit/scripts/schema/check-schema.mjs
+  s_6e417685d83f35::t_4934a8f9d1b6f8 10
+src/discovery/sitemap/build/sitemap-alias.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 7
+src/corpus/rag/rag-plan.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 2,4
+kit/scripts/release/package-smoke.test.js
+  s_6e417685d83f35::t_4934a8f9d1b6f8 27,41
+  s_6e417685d83f35::t_47eeb3c658072a 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "55b2c2082548cdfb6284d36a85795899259397ed",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
