@@ -127,7 +127,10 @@ export const EDGE_BANNED = /(?:^|\/)(?:dev-loopback|rewrite-diagnostics)\.js$|mi
 /** R5: the development loopback (no static importer) and rewrite diagnostics (pinned importers). */
 export const DEV_LOOPBACK = 'src/serving/dev-loopback.js';
 export const REWRITE_DIAGNOSTICS = 'src/serving/rewrite-diagnostics.js';
-export const REWRITE_DIAGNOSTICS_IMPORTERS = ['src/serving/html-fetcher.js', 'src/serving/middleware.js', 'src/serving/request-facts.js'];
+export const REWRITE_DIAGNOSTICS_IMPORTERS = [
+  'src/serving/artifact-handlers.js', 'src/serving/html-fetcher.js', 'src/serving/page-handlers.js',
+  'src/serving/request-facts.js',
+];
 
 /** Floors: the middleware entry's closure must reach this module. */
 export const MIDDLEWARE = 'src/middleware.js';
