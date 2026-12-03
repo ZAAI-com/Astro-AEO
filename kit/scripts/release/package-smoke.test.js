@@ -24,7 +24,7 @@ describe('package contents derived from this repository', () => {
       'README.md',
       'LICENSE',
       'bin/astro-aeo.js',
-      'src/config.js',
+      'src/config/config.js',
       'cli/doctor.js',
     ]) {
       expect(requirements.required.has(path), path).toBe(true);
@@ -38,13 +38,13 @@ describe('package contents derived from this repository', () => {
 
   test('fails when a file an export target imports is missing', () => {
     const errors = checkPackContents({
-      files: files.filter((path) => path !== 'src/config.js'),
+      files: files.filter((path) => path !== 'src/config/config.js'),
       tracked: files,
       requirements,
     });
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatch(
-      /^required package file is absent: src\/config\.js \(static reference '.+' in src\/.+, from export "\." \(default\)\)$/,
+      /^required package file is absent: src\/config\/config\.js \(static reference '.+' in src\/.+, from export "\." \(default\)\)$/,
     );
   });
 

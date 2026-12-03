@@ -8,7 +8,7 @@ import { validateDist } from './validate.js';
 import { countApproximateTokens, normalizePublishedText } from '../src/corpus/corpus-tokenizer.js';
 import { normalizeCorpusManifest } from '../src/corpus/corpus-manifest.js';
 import { buildRobotsTxt } from '../src/discovery/build/emit-robots-txt.js';
-import { resolveConfig } from '../src/config.js';
+import { resolveConfig } from '../src/config/config.js';
 import { fixture } from '../test/setup/paths.js';
 
 const FIX = fixture('prebuilt');

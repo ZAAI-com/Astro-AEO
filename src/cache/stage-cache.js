@@ -43,7 +43,7 @@ export async function cachedStage(cache, stage, inputs, produce, validate, obser
 
 /** Cache a declared pure/versioned plugin stage, never transient failures.
  * @template T
- * @param {ReturnType<typeof import('../plugins/dispatcher.js').createPluginDispatcher> extends Promise<infer D> ? D : never} dispatcher
+ * @param {ReturnType<typeof import('../plugins/build/dispatcher.js').createPluginDispatcher> extends Promise<infer D> ? D : never} dispatcher
  * @param {StageCache} cache
  * @param {import('../index.js').AstroAeoPluginStage} stage
  * @param {T} initial

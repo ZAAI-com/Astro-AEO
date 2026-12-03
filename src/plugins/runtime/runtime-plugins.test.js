@@ -4,7 +4,7 @@ import {
   loadRuntimePlugins,
   runtimePluginArtifactFor,
   serveRuntimePluginArtifact,
-} from './plugins.js';
+} from './runtime-plugins.js';
 
 function loader(overrides = {}) {
   const claim = { id: 'feed', pathname: '/feed.txt' };

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createArtifactWriter } from '../../output/build/artifacts.js';
-import { resolveConfig } from '../../config.js';
+import { resolveConfig } from '../../config/config.js';
 import { emitUrlMap, resolveWithinRoot } from './url-map.js';
 
 describe('resolveWithinRoot', () => {

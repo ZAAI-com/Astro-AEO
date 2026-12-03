@@ -29,7 +29,7 @@ const SHIPPED = [
   'bin/astro-aeo.js',
   'schema/astro-aeo.schema.json',
 ];
-const COLOCATED_TESTS = ['src/config.test.js', 'cli/audit.test.js', 'components/index.test.ts'];
+const COLOCATED_TESTS = ['src/config/config.test.js', 'cli/audit.test.js', 'components/index.test.ts'];
 const UNSHIPPED = [
   'docs/rules.md',
   'kit/scripts/release/release-check.mjs',

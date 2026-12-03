@@ -1,8 +1,8 @@
 // @ts-check
 import { readFileSync } from 'node:fs';
 import aeo from './index.js';
-import { DEFAULT_SECTIONS } from './config.js';
-import { assertNoRemovedKeys } from './lib/config-removed.js';
+import { DEFAULT_SECTIONS } from './config/config.js';
+import { assertNoRemovedKeys } from './config/config-removed.js';
 import { DEFAULT_MAX_ENTRIES } from './emdash/inventory.js';
 import { urlPatternGlob } from './emdash/url-pattern.js';
 

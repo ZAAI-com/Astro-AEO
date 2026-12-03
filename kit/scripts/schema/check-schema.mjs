@@ -7,7 +7,7 @@ import { serializeRagRecordSchema, serializeRagIndexSchema } from './rag-schema.
 import { serializeAnalyticsEventSchema } from './analytics-schema.mjs';
 import { serializeAuditReportSchema } from './audit-report-schema.mjs';
 import { PACKAGE_ROOT } from '../lib/paths.mjs';
-import { resolveConfig } from '../../../src/config.js';
+import { resolveConfig } from '../../../src/config/config.js';
 
 const destination = resolve(PACKAGE_ROOT, 'schema/astro-aeo.schema.json');
 const committed = await readFile(destination, 'utf8').catch(() => '');

@@ -10,7 +10,7 @@ import { createArtifactWriter } from '../../../output/build/artifacts.js';
 import { createPageSnapshot, evidenceHash } from '../../../cache/evidence.js';
 import { validateCorpusArtifacts } from '../../../../cli/validate-corpus.js';
 import { renderMarkdownDocument } from '../../../markdown/markdown-doc.js';
-import { resolveConfig } from '../../../config.js';
+import { resolveConfig } from '../../../config/config.js';
 
 const roots = [];
 afterEach(() => roots.splice(0).forEach((root) => rmSync(root,{recursive:true,force:true})));

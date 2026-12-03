@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { absoluteUrl, collectPages, mdHrefFor, resolveHtmlPath, stripLeadingFrontmatter } from './collect.js';
-import { resolveConfig } from '../../config.js';
+import { resolveConfig } from '../../config/config.js';
 import mdxRenderer from '../../mdx.js';
 import { _clearGitCache } from './git-mtime.js';
 import { openProcessingCache } from '../../cache/processing-cache.js';

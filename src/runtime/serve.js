@@ -27,9 +27,9 @@ import {
   isPageDescriptor,
   isPageMetadata,
   isPageRecord,
-} from '../core/plugin-validation.js';
+} from '../plugins/plugin-validation.js';
 import { loadRuntimeMarkdownRenderers } from '../renderers/runtime/load-renderers.js';
-import { loadRuntimePlugins } from './plugins.js';
+import { loadRuntimePlugins } from '../plugins/runtime/runtime-plugins.js';
 import { loadRuntimeCorpusTokenizer } from '../corpus/runtime/load-tokenizer.js';
 import { discoverRuntimeDynamicPaths } from './dynamic-routes.js';
 import { parseDocument } from '../shared/html/html-document.js';
@@ -65,7 +65,7 @@ import {
 /** @typedef {{ module: string; revalidate?: number | false; load: () => Promise<import('../page.js').PageCatalog> }} RuntimeCatalogLoader */
 /** @typedef {{ listed: any[] | null; expiresAt: number }} RuntimeCatalogListing */
 /** @typedef {import('../renderers/runtime/load-renderers.js').RuntimeMarkdownRendererLoader} RuntimeMarkdownRendererLoader */
-/** @typedef {import('./plugins.js').RuntimePluginLoader} RuntimePluginLoader */
+/** @typedef {import('../plugins/runtime/runtime-plugins.js').RuntimePluginLoader} RuntimePluginLoader */
 /** @typedef {import('../corpus/runtime/load-tokenizer.js').RuntimeCorpusTokenizerLoader} RuntimeCorpusTokenizerLoader */
 /** @typedef {import('./dynamic-routes.js').RuntimeDynamicRouteSource} RuntimeDynamicRouteSource */
 /** @typedef {{ pathname: string; publicPathname: string; descriptor?: import('../page.js').PageDescriptor }} RuntimePageTarget */

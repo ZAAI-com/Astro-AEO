@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { resolveConfig } from '../config.js';
+import { resolveConfig } from '../config/config.js';
 import {
   buildRuntimePageInventory,
   collectConcurrently,

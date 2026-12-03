@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as extraction from '../extract/extractor.js';
-import { resolveConfig } from '../config.js';
+import { resolveConfig } from '../config/config.js';
 import { collectPages } from '../page/build/collect.js';
 import { openProcessingCache } from './processing-cache.js';
 import { cachedStage, runCachedPluginStage } from './stage-cache.js';
-import { createPluginDispatcher } from '../plugins/dispatcher.js';
+import { createPluginDispatcher } from '../plugins/build/dispatcher.js';
 
 const roots = [];
 afterEach(() => { vi.restoreAllMocks(); roots.splice(0).forEach((root) => rmSync(root, { recursive: true, force: true })); });

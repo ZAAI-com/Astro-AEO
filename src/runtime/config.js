@@ -23,7 +23,7 @@ export const RUNTIME_CATALOG_LOADERS = VIRTUAL_CATALOG_LOADERS;
 /** @type {import('../renderers/runtime/load-renderers.js').RuntimeMarkdownRendererLoader[]} */
 export const RUNTIME_MARKDOWN_RENDERER_LOADERS = VIRTUAL_MARKDOWN_RENDERER_LOADERS;
 
-/** @type {import('./plugins.js').RuntimePluginLoader[]} */
+/** @type {import('../plugins/runtime/runtime-plugins.js').RuntimePluginLoader[]} */
 export const RUNTIME_PLUGIN_LOADERS = VIRTUAL_RUNTIME_PLUGIN_LOADERS;
 
 /** @type {import('../corpus/runtime/load-tokenizer.js').RuntimeCorpusTokenizerLoader | undefined} */

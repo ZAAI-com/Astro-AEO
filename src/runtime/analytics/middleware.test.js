@@ -1,5 +1,5 @@
 import { test, expect, vi, afterEach } from 'vitest';
-import { resolveConfig } from '../../config.js';
+import { resolveConfig } from '../../config/config.js';
 import { createAnalyticsMiddleware } from './middleware.js';
 const catalog = vi.hoisted(() => ({ pages: /** @type {Promise<{ pathname: string }[]> | undefined} */ (undefined) }));
 vi.mock('../serve.js', () => ({ cachedRuntimeCatalogPages: () => catalog.pages }));

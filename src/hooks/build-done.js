@@ -6,7 +6,7 @@ import { cachedStage, runCachedPluginStage } from '../cache/stage-cache.js';
 import { stageBuildEvidence } from '../cache/evidence.js';
 import { collectPages } from '../page/build/collect.js';
 import { createArtifactWriter } from '../output/build/artifacts.js';
-import { PLUGIN_PAGE_LOSS_CODES } from '../plugins/dispatcher.js';
+import { PLUGIN_PAGE_LOSS_CODES } from '../plugins/build/dispatcher.js';
 import { createDistHtmlSource } from '../page/build/dist-html.js';
 import { stripSourceMarkers } from '../build/strip-markers.js';
 import {
@@ -15,7 +15,7 @@ import {
   mergeCatalogPages,
   resolveCatalogSpecifier,
 } from '../page/build/catalogs.js';
-import { resolveSiteMeta } from '../config.js';
+import { resolveSiteMeta } from '../config/config.js';
 import { emitDotMd } from '../markdown/build/dotmd.js';
 import { stageCorpusArtifacts } from '../corpus/build/emit-corpus.js';
 import { emitDomainProfile } from '../discovery/build/emit-domain-profile.js';
@@ -65,7 +65,7 @@ import {
   isPageDescriptor,
   isPageMetadata,
   isPageRecord,
-} from '../core/plugin-validation.js';
+} from '../plugins/plugin-validation.js';
 
 /**
  * @typedef {object} BuildEnv
@@ -85,7 +85,7 @@ import {
  * @property {boolean} [onDemandPages]             A project page renders on demand, outside the build inventory.
  * @property {{ module: string; specifier: string; namespace: any }[]} [catalogModules]
  * @property {import('../renderers/markdown-renderers.js').MarkdownRendererEntry[]} [markdownRenderers]
- * @property {Awaited<ReturnType<typeof import('../plugins/dispatcher.js').createPluginDispatcher>>} [pluginDispatcher]
+ * @property {Awaited<ReturnType<typeof import('../plugins/build/dispatcher.js').createPluginDispatcher>>} [pluginDispatcher]
  * @property {'cloudflare'|'netlify'|'vercel'|null} [edgeProvider] Static edge negotiation provider, when configured.
  * @property {string | null} [adapterName]
  * @property {boolean} [serverOutput]
@@ -1234,7 +1234,7 @@ function isArtifactEnvelope(value, expected) {
 }
 
 /**
- * @param {Awaited<ReturnType<typeof import('../plugins/dispatcher.js').createPluginDispatcher>>} dispatcher
+ * @param {Awaited<ReturnType<typeof import('../plugins/build/dispatcher.js').createPluginDispatcher>>} dispatcher
  * @param {import('../index.js').AeoPageRecord[]} pages
  * @param {ReturnType<typeof createArtifactWriter>} writer
  * @param {import('../index.js').Diagnostic[]} diagnostics
@@ -1299,7 +1299,7 @@ async function emitPluginArtifacts(dispatcher, pages, writer, diagnostics, runti
  * Run the final public lifecycle stage after every ordinary artifact candidate
  * and HTML transform has been staged, but before the ownership writer applies
  * the validation threshold and commits any enrichment.
- * @param {Awaited<ReturnType<typeof import('../plugins/dispatcher.js').createPluginDispatcher>>} dispatcher
+ * @param {Awaited<ReturnType<typeof import('../plugins/build/dispatcher.js').createPluginDispatcher>>} dispatcher
  * @param {import('../index.js').AeoPageRecord[]} pages
  * @param {import('../index.js').Diagnostic[]} diagnostics
  */

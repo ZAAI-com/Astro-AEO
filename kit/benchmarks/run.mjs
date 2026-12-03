@@ -9,7 +9,7 @@ import {
   DEFAULT_EXTRACTION,
   htmlToMarkdownWithDiagnostics,
 } from '../../src/extract/html-to-md.js';
-import { resolveConfig } from '../../src/config.js';
+import { resolveConfig } from '../../src/config/config.js';
 import { RuntimeCorpusLimitError, serveLlmsIndex } from '../../src/runtime/serve.js';
 import { RELEASE_THRESHOLDS } from './thresholds.mjs';
 import {

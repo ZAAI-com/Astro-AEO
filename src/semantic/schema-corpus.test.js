@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { resolveConfig } from '../config.js';
+import { resolveConfig } from '../config/config.js';
 import { createGraph } from '../schema.js';
 import { enrichHtmlHead } from './head.js';
 import {

@@ -12,7 +12,7 @@ const claims = [
 ];
 
 vi.mock('./config.js', async () => {
-  const { resolveConfig } = await import('../config.js');
+  const { resolveConfig } = await import('../config/config.js');
   return {
     RUNTIME: {
       command: 'preview',
@@ -104,7 +104,7 @@ vi.mock('./config.js', async () => {
 
 const { onRequest } = await import('./middleware.js');
 const { RUNTIME } = await import('./config.js');
-const { resolveConfig } = await import('../config.js');
+const { resolveConfig } = await import('../config/config.js');
 const FETCH_STATE = Symbol.for('astro.fetchState');
 
 function context(pathname, init = {}) {

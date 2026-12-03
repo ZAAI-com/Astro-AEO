@@ -17,7 +17,7 @@ import { createPageSnapshot, evidenceHash } from '../../src/cache/evidence.js';
 import { planRagRecords, serializeRagRecords } from '../../src/corpus/rag/rag-records.js';
 import { BUILTIN_TOKENIZER_IDENTITY, countApproximateTokens } from '../../src/corpus/corpus-tokenizer.js';
 import { renderMarkdownDocument } from '../../src/markdown/markdown-doc.js';
-import { resolveConfig } from '../../src/config.js';
+import { resolveConfig } from '../../src/config/config.js';
 import { renderHtml } from '../formats/html.js';
 import { createAuditReport } from '../../src/audit/report.js';
 

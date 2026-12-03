@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { LEGACY_MOVES } from '../../../src/lib/config-removed.js';
+import { LEGACY_MOVES } from '../../../src/config/config-removed.js';
 import { REPO_ROOT } from '../lib/paths.mjs';
 
 const readme = await readFile(resolve(REPO_ROOT, 'README.md'), 'utf8');

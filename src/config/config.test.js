@@ -1,6 +1,6 @@
 import { test, expect, describe } from 'vitest';
 import { resolveConfig, resolveSiteMeta } from './config.js';
-import { AeoConfigError } from './shared/errors.js';
+import { AeoConfigError } from '../shared/errors.js';
 
 describe('resolveConfig', () => {
   test('normalizes strict per-origin domain-profile overrides', () => {

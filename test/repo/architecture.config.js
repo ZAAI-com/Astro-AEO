@@ -208,9 +208,6 @@ export const LEGACY = {
     'src/hooks/': 'node',
     'src/virtual/': 'node',
     'src/server/': 'node',
-    'src/plugins/dispatcher.js': 'node', // to plugins/build/; src/plugins/ itself is a feature
-    'src/plugins/runtime-modules.js': 'node', // to plugins/build/
-    'src/config.js': 'node', // to config/
     'cli/': 'node',
     'bin/': 'node',
   },

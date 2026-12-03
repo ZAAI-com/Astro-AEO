@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { resolveConfig } from '../config.js';
+import { resolveConfig } from './config.js';
 import { AeoConfigError } from '../shared/errors.js';
 import { setPath } from '../shared/object-path.js';
 import { runtimeConfigProjection, toSource } from '../virtual/serialize.js';

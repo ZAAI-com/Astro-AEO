@@ -63,7 +63,7 @@ import {
   createRuntimePluginPageHandles,
   runtimePluginArtifactFor,
   serveRuntimePluginArtifact,
-} from './plugins.js';
+} from '../plugins/runtime/runtime-plugins.js';
 
 const DEV_NOTE = '<!-- astro-aeo development preview -->';
 // Paths currently being re-requested over the development loopback. Astro blanks

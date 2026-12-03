@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { resolveConfig } from '../config.js';
+import { resolveConfig } from '../config/config.js';
 import {
   renderGroupedLlmsFullTxt,
   renderGroupedLlmsTxt,

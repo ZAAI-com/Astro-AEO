@@ -1,6 +1,6 @@
 import { test, expect, describe } from 'vitest';
 import { sectionFor, groupSections, isLlmsEligible, llmsEntryHref } from './render-llms-txt.js';
-import { resolveConfig } from '../config.js';
+import { resolveConfig } from '../config/config.js';
 
 /** @param {string} pathname @param {Partial<any>} [extra] */
 function page(pathname, extra = {}) {

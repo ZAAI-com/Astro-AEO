@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { pageMarkdown } from './page-markdown.js';
 import { renderMarkdownDocument } from './markdown-doc.js';
 import { planCorpusArtifacts } from '../corpus/corpus-artifacts.js';
-import { resolveConfig } from '../config.js';
+import { resolveConfig } from '../config/config.js';
 
 test('version footers are opt-in, known-peer only, escaped, and never mutate source text', () => {
   const page = { markdown: '# Guide\n', versionLinks: true, alternates: [

@@ -6,7 +6,7 @@ import {
   DYNAMIC_ROUTES_ID,
   RUNTIME_CONFIG_ID,
 } from './plugin.js';
-import { resolveConfig } from '../config.js';
+import { resolveConfig } from '../config/config.js';
 
 let evaluatedHotModule = 0;
 

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { createArtifactWriter } from '../../../output/build/artifacts.js';
-import { resolveConfig } from '../../../config.js';
+import { resolveConfig } from '../../../config/config.js';
 import { finalizeSitemapOutputs } from './sitemap-finalize.js';
 
 const VALID_SITEMAP =

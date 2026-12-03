@@ -1,6 +1,6 @@
 import { test, expect, describe } from 'vitest';
 import { renderMarkdownDocument, isoDate } from './markdown-doc.js';
-import { resolveConfig } from '../config.js';
+import { resolveConfig } from '../config/config.js';
 
 const page = {
   title: 'About',

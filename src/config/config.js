@@ -1,24 +1,24 @@
 // @ts-check
 import { isIP } from 'node:net';
-import { deepMerge, isPlainObject } from './shared/object-path.js';
-import { assertNoRemovedKeys } from './lib/config-removed.js';
-import { AeoConfigError } from './shared/errors.js';
-import { resolveSitemapPolicy } from './discovery/sitemap/build/sitemap-plan.js';
-import { parseDocument } from './shared/html/html-document.js';
-import { assertValidExtractionOptions } from './extract/extractor.js';
-import { cloneJsonValue } from './shared/json-value.js';
-import { assertExactPathname } from './output/artifact-path.js';
-import { isPublicIp } from './shared/node/public-ip.js';
-import { resolveAnalytics, resolveCacheControl, resolveCorpusRag, resolveCorpusVersions, validateScalarOptions } from './lib/config-features.js';
-import { resolveProfileOrigins } from './lib/config-profile.js';
+import { deepMerge, isPlainObject } from '../shared/object-path.js';
+import { assertNoRemovedKeys } from './config-removed.js';
+import { AeoConfigError } from '../shared/errors.js';
+import { resolveSitemapPolicy } from '../discovery/sitemap/build/sitemap-plan.js';
+import { parseDocument } from '../shared/html/html-document.js';
+import { assertValidExtractionOptions } from '../extract/extractor.js';
+import { cloneJsonValue } from '../shared/json-value.js';
+import { assertExactPathname } from '../output/artifact-path.js';
+import { isPublicIp } from '../shared/node/public-ip.js';
+import { resolveAnalytics, resolveCacheControl, resolveCorpusRag, resolveCorpusVersions, validateScalarOptions } from './config-features.js';
+import { resolveProfileOrigins } from './config-profile.js';
 
-/** @type {import('./index.js').SectionRule[]} */
+/** @type {import('../index.js').SectionRule[]} */
 export const DEFAULT_SECTIONS = [{ title: 'Home', match: '/' }];
 
 /**
- * @param {import('./index.js').AstroAeoConfig} [rawConfig]
+ * @param {import('../index.js').AstroAeoConfig} [rawConfig]
  * @param {{ warn: (m: string) => void }} [logger]
- * @returns {import('./index.js').ResolvedAstroAeoConfig}
+ * @returns {import('../index.js').ResolvedAstroAeoConfig}
  */
 export function resolveConfig(rawConfig = {}, logger) {
   assertNoRemovedKeys(/** @type {Record<string, any>} */ (rawConfig));
@@ -26,7 +26,7 @@ export function resolveConfig(rawConfig = {}, logger) {
 
   // A copy with `undefined` keys dropped at every depth, so an explicit
   // `undefined` falls through to the default exactly as an absent key does.
-  const userConfig = /** @type {import('./index.js').AstroAeoConfig} */ (
+  const userConfig = /** @type {import('../index.js').AstroAeoConfig} */ (
     deepMerge({}, /** @type {Record<string, any>} */ (rawConfig))
   );
   validateScalarOptions(userConfig);
@@ -45,7 +45,7 @@ export function resolveConfig(rawConfig = {}, logger) {
   }
   const organization = userConfig.site?.organization === undefined
     ? undefined
-    : /** @type {import('./schema.js').SchemaEntity | import('./schema.js').EntityReference} */ (
+    : /** @type {import('../schema.js').SchemaEntity | import('../schema.js').EntityReference} */ (
         cloneConfigJson(userConfig.site.organization, 'site.organization')
       );
 
@@ -198,8 +198,8 @@ export function resolveConfig(rawConfig = {}, logger) {
 }
 
 /**
- * @param {import('./index.js').CorpusSmallOptions | undefined} input
- * @returns {Required<import('./index.js').CorpusSmallOptions>}
+ * @param {import('../index.js').CorpusSmallOptions | undefined} input
+ * @returns {Required<import('../index.js').CorpusSmallOptions>}
  */
 function validateCorpusSmallOptions(input = {}) {
   assertOptionObject(input, 'corpus.small');
@@ -210,8 +210,8 @@ function validateCorpusSmallOptions(input = {}) {
 }
 
 /**
- * @param {import('./index.js').CorpusChunksOptions | undefined} input
- * @returns {Required<import('./index.js').CorpusChunksOptions>}
+ * @param {import('../index.js').CorpusChunksOptions | undefined} input
+ * @returns {Required<import('../index.js').CorpusChunksOptions>}
  */
 function validateCorpusChunkOptions(input = {}) {
   assertOptionObject(input, 'corpus.chunks');
@@ -230,8 +230,8 @@ function validateCorpusChunkOptions(input = {}) {
 }
 
 /**
- * @param {import('./index.js').CorpusManifestOptions | undefined} input
- * @returns {Required<import('./index.js').CorpusManifestOptions>}
+ * @param {import('../index.js').CorpusManifestOptions | undefined} input
+ * @returns {Required<import('../index.js').CorpusManifestOptions>}
  */
 function validateCorpusManifestOptions(input = {}) {
   assertOptionObject(input, 'corpus.manifest');
@@ -239,8 +239,8 @@ function validateCorpusManifestOptions(input = {}) {
 }
 
 /**
- * @param {import('./index.js').CorpusTokenizerOptions | undefined} input
- * @returns {import('./index.js').CorpusTokenizerOptions | undefined}
+ * @param {import('../index.js').CorpusTokenizerOptions | undefined} input
+ * @returns {import('../index.js').CorpusTokenizerOptions | undefined}
  */
 function validateCorpusTokenizer(input) {
   if (input === undefined) return undefined;
@@ -265,8 +265,8 @@ function validateCorpusTokenizer(input) {
 }
 
 /**
- * @param {import('./index.js').CorpusCompressionOptions | undefined} input
- * @returns {Required<import('./index.js').CorpusCompressionOptions>}
+ * @param {import('../index.js').CorpusCompressionOptions | undefined} input
+ * @returns {Required<import('../index.js').CorpusCompressionOptions>}
  */
 function validateCorpusCompressionOptions(input = {}) {
   assertOptionObject(input, 'corpus.compression');
@@ -274,8 +274,8 @@ function validateCorpusCompressionOptions(input = {}) {
 }
 
 /**
- * @param {import('./index.js').I18nOptions | undefined} input
- * @returns {Required<import('./index.js').I18nOptions>}
+ * @param {import('../index.js').I18nOptions | undefined} input
+ * @returns {Required<import('../index.js').I18nOptions>}
  */
 function validateI18nOptions(input = {}) {
   assertOptionObject(input, 'i18n');
@@ -289,12 +289,12 @@ function validateI18nOptions(input = {}) {
       'astro-aeo: i18n.unresolvedLanguage must be "default", "error", or "exclude".',
     );
   }
-  return /** @type {Required<import('./index.js').I18nOptions>} */ ({ indexes, unresolvedLanguage });
+  return /** @type {Required<import('../index.js').I18nOptions>} */ ({ indexes, unresolvedLanguage });
 }
 
 /**
- * @param {import('./index.js').CacheOptions | undefined} input
- * @returns {Required<import('./index.js').CacheOptions>}
+ * @param {import('../index.js').CacheOptions | undefined} input
+ * @returns {Required<import('../index.js').CacheOptions>}
  */
 function validateCacheOptions(input = {}) {
   assertOptionObject(input, 'cache');
@@ -302,8 +302,8 @@ function validateCacheOptions(input = {}) {
 }
 
 /**
- * @param {import('./index.js').DiscoveryRobotsOptions | undefined} input
- * @returns {Required<Omit<import('./index.js').DiscoveryRobotsOptions, 'includeSitemap' | 'sitemapPath' | 'contentSignals'>> & { includeSitemap?: boolean; sitemapPath?: string; contentSignals?: import('./index.js').ContentSignalsOptions }}
+ * @param {import('../index.js').DiscoveryRobotsOptions | undefined} input
+ * @returns {Required<Omit<import('../index.js').DiscoveryRobotsOptions, 'includeSitemap' | 'sitemapPath' | 'contentSignals'>> & { includeSitemap?: boolean; sitemapPath?: string; contentSignals?: import('../index.js').ContentSignalsOptions }}
  */
 function validateRobotsOptions(input = {}) {
   assertOptionObject(input, 'discovery.robots');
@@ -348,7 +348,7 @@ function validateRobotsOptions(input = {}) {
         );
       }
     }
-    contentSignals = /** @type {import('./index.js').ContentSignalsOptions} */ ({
+    contentSignals = /** @type {import('../index.js').ContentSignalsOptions} */ ({
       search: input.contentSignals.search,
       aiInput: input.contentSignals.aiInput,
       aiTrain: input.contentSignals.aiTrain,
@@ -379,9 +379,9 @@ function validateRobotsOptions(input = {}) {
 }
 
 /**
- * @param {import('./index.js').DiscoveryIndexNowOptions | undefined} input
+ * @param {import('../index.js').DiscoveryIndexNowOptions | undefined} input
  * @param {{ warn: (message: string) => void } | undefined} logger
- * @returns {import('./index.js').ResolvedIndexNowOptions}
+ * @returns {import('../index.js').ResolvedIndexNowOptions}
  */
 function validateIndexNowOptions(input = {}, logger) {
   assertOptionObject(input, 'discovery.indexNow');
@@ -403,7 +403,7 @@ function validateIndexNowOptions(input = {}, logger) {
   }
   const key = validateIndexNowKey(input.key, 'discovery.indexNow.key', true);
   const keyLocation = validateKeyLocation(input.keyLocation, 'discovery.indexNow.keyLocation');
-  /** @type {import('./index.js').IndexNowOriginOptions[]} */
+  /** @type {import('../index.js').IndexNowOriginOptions[]} */
   let origins = [];
   if (input.origins !== undefined) {
     if (!Array.isArray(input.origins)) {
@@ -436,7 +436,7 @@ function validateIndexNowOptions(input = {}, logger) {
       };
     });
   }
-  return /** @type {import('./index.js').ResolvedIndexNowOptions} */ ({
+  return /** @type {import('../index.js').ResolvedIndexNowOptions} */ ({
     enabled: resolveBoolean(input.enabled, 'discovery.indexNow.enabled', false),
     submit,
     state,
@@ -448,10 +448,10 @@ function validateIndexNowOptions(input = {}, logger) {
 }
 
 /**
- * @param {import('./index.js').IndexNowKeySource | undefined} input
+ * @param {import('../index.js').IndexNowKeySource | undefined} input
  * @param {string} label
  * @param {boolean} useDefault
- * @returns {import('./index.js').IndexNowKeySource | undefined}
+ * @returns {import('../index.js').IndexNowKeySource | undefined}
  */
 function validateIndexNowKey(input, label, useDefault) {
   if (input === undefined) {
@@ -604,7 +604,7 @@ function validateCatalogs(catalogs) {
   }
 }
 
-/** @param {import('./index.js').ExtractionOptions | undefined} extraction */
+/** @param {import('../index.js').ExtractionOptions | undefined} extraction */
 function validateExtractionSelectors(extraction) {
   if (!extraction) return;
   assertValidExtractionOptions(
@@ -707,8 +707,8 @@ const CONFIG_SHAPE = {
 };
 
 /**
- * @param {import('./index.js').MarkdownRendererConfig[] | undefined} renderers
- * @returns {import('./index.js').MarkdownRendererConfig[]}
+ * @param {import('../index.js').MarkdownRendererConfig[] | undefined} renderers
+ * @returns {import('../index.js').MarkdownRendererConfig[]}
  */
 function validateRenderers(renderers) {
   if (renderers === undefined) return [];
@@ -769,7 +769,7 @@ function validateReplacementPaths(paths) {
   return normalized;
 }
 
-/** @param {unknown} defaults @returns {import('./index.js').MetadataDefaults} */
+/** @param {unknown} defaults @returns {import('../index.js').MetadataDefaults} */
 function validateMetadataDefaults(defaults) {
   if (defaults === undefined) return {};
   if (!isPlainObject(defaults)) {
@@ -782,14 +782,14 @@ function validateMetadataDefaults(defaults) {
   if (unknown) {
     throw new AeoConfigError(`astro-aeo: metadata.defaults.${unknown} is not a supported 1.2 default.`);
   }
-  return /** @type {import('./index.js').MetadataDefaults} */ (
+  return /** @type {import('../index.js').MetadataDefaults} */ (
     cloneConfigJson(defaults, 'metadata.defaults')
   );
 }
 
 /**
- * @param {import('./index.js').SchemaOptions | undefined} input
- * @returns {Required<import('./index.js').SchemaOptions> & { corpus: Required<import('./index.js').SchemaCorpusOptions> }}
+ * @param {import('../index.js').SchemaOptions | undefined} input
+ * @returns {Required<import('../index.js').SchemaOptions> & { corpus: Required<import('../index.js').SchemaCorpusOptions> }}
  */
 function validateSchemaOptions(input = {}) {
   const infer = input.infer ?? ['website', 'webpage', 'breadcrumbs'];
@@ -821,8 +821,8 @@ function validateSchemaOptions(input = {}) {
 }
 
 /**
- * @param {import('./index.js').ValidationOptions | undefined} input
- * @returns {Required<import('./index.js').ValidationOptions>}
+ * @param {import('../index.js').ValidationOptions | undefined} input
+ * @returns {Required<import('../index.js').ValidationOptions>}
  */
 function validateValidationOptions(input = {}) {
   const onBuild = input.onBuild ?? 'artifacts';
@@ -833,12 +833,12 @@ function validateValidationOptions(input = {}) {
   if (!['error', 'warning'].includes(failOn)) {
     throw new AeoConfigError('astro-aeo: validation.failOn must be "error" or "warning".');
   }
-  return /** @type {Required<import('./index.js').ValidationOptions>} */ ({ onBuild, failOn });
+  return /** @type {Required<import('../index.js').ValidationOptions>} */ ({ onBuild, failOn });
 }
 
 /**
- * @param {import('./index.js').AstroAeoPlugin[] | undefined} plugins
- * @returns {import('./index.js').AstroAeoPlugin[]}
+ * @param {import('../index.js').AstroAeoPlugin[] | undefined} plugins
+ * @returns {import('../index.js').AstroAeoPlugin[]}
  */
 function validatePlugins(plugins) {
   if (plugins === undefined) return [];
@@ -934,4 +934,4 @@ function warnUnknownKeys(value, shape, logger, path = '') {
 }
 
 export { assertExactPathname };
-export { resolveSiteMeta } from './page/site-meta.js';
+export { resolveSiteMeta } from '../page/site-meta.js';

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import sitemap from '@astrojs/sitemap';
-import { resolveConfig } from './config.js';
+import { resolveConfig } from './config/config.js';
 import {
   resolveSitemapPlan,
   sitemapPathExists,
@@ -26,8 +26,8 @@ import {
   preloadMarkdownRenderers,
   runtimeMarkdownRendererModules,
 } from './renderers/build/preload-renderers.js';
-import { createPluginDispatcher } from './plugins/dispatcher.js';
-import { runtimePluginModules } from './plugins/runtime-modules.js';
+import { createPluginDispatcher } from './plugins/build/dispatcher.js';
+import { runtimePluginModules } from './plugins/build/runtime-modules.js';
 import { createSemanticPlugin } from './semantic/semantic-plugin.js';
 import { exactPathnameIdentity } from './output/artifact-path.js';
 import { absoluteUrl } from './page/page-model.js';

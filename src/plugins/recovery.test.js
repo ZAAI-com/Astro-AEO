@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { createPluginDispatcher } from './dispatcher.js';
-import { runtimePluginModules } from './runtime-modules.js';
-import { loadRuntimePlugins } from '../runtime/plugins.js';
+import { createPluginDispatcher } from './build/dispatcher.js';
+import { runtimePluginModules } from './build/runtime-modules.js';
+import { loadRuntimePlugins } from './runtime/runtime-plugins.js';
 
 async function pipeline(mode, setup, alter = (value) => value) {
   const plugin = { name: 'recovery-test', apiVersion: 1, setup, runtime: { entrypoint: './recover.js' } };

@@ -2,7 +2,7 @@ import { test, expect, describe } from 'vitest';
 import { LEGACY_MOVES, MIGRATION_GUIDE, REMOVED_TOP_LEVEL, assertNoRemovedKeys, liftLegacy, printMigration } from './config-removed.js';
 import { getPath, setPath } from '../shared/object-path.js';
 import { AeoConfigError } from '../shared/errors.js';
-import { resolveConfig } from '../config.js';
+import { resolveConfig } from './config.js';
 
 /** @param {() => void} fn @returns {string} */
 function errorText(fn) {

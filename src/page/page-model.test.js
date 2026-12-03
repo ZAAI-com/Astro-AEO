@@ -8,7 +8,7 @@ import {
   pagePathForMdPath,
   urlPath,
 } from './page-model.js';
-import { resolveConfig } from '../config.js';
+import { resolveConfig } from '../config/config.js';
 import { defineAeoPage } from '../page.js';
 import { serializeJsonLd } from '../schema/serialize-jsonld.js';
 import mdxRenderer from '../mdx.js';
