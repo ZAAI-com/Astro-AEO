@@ -1,43 +1,35 @@
 // @ts-check
-import { isRagEligible, planRagRecords, serializeRagRecords } from './rag/rag-records.js';
+import { planRagRecords } from './rag/rag-records.js';
 import { finishRagPlan } from './rag/rag-plan.js';
 import { planVersionCorpus } from './versions/version-corpus.js';
-import { pageMarkdown } from '../markdown/page-markdown.js';
-import { chunkTopology, corpusPathname } from './corpus-topology.js';
 export { chunkTopology, isPotentialCorpusArtifactPath } from './corpus-topology.js';
-import { allocateSmallCorpus, planSectionChunks } from './corpus-plan.js';
-import { chunkPathname, resolveSectionSlugs } from './corpus-blocks.js';
+import { planSectionChunks } from './corpus-plan.js';
 import { createCorpusManifest, serializeCorpusManifest } from './corpus-manifest.js';
 import { corpusPageIdentity } from '../page/page-identity.js';
-import { CorpusTokenizerError, normalizePublishedText, runCorpusPlanWithTokenizer } from './corpus-tokenizer.js';
+import { CorpusTokenizerError, runCorpusPlanWithTokenizer } from './corpus-tokenizer.js';
 import { normalizeOrigin } from '../shared/locale.js';
 import { renderMarkdownDocument } from '../markdown/markdown-doc.js';
-import {
-  renderGroupedLlmsFullTxt,
-  renderGroupedLlmsTxt,
-  renderLanguageDirectory,
-} from './render-corpus.js';
 import { hasMarkdownCompanion } from '../markdown/markdown-companion.js';
-import {
-  groupSections,
-  renderLlmsFullTxt,
-  renderLlmsTxt,
-  selectFullTxtPages,
-} from './render-llms-txt.js';
 import { withBase } from '../shared/base-path.js';
 import {
-  addPlannerDiagnostics,
   finding,
-  fullSections,
   localeGroups,
-  localeOriginHref,
   manifestSections,
-  pageId,
-  planPage,
-  planSections,
   selectCanonicalArtifact,
 } from './plan-helpers.js';
 export { localeGroups } from './plan-helpers.js';
+import { createTextAdder } from './plan-text.js';
+import {
+  addLocaleAliases,
+  countCompanionTokens,
+  planChunks,
+  planIndexAndFull,
+  planRagFamily,
+  planSmall,
+} from './plan-families.js';
+
+/** @typedef {import('./plan-text.js').CorpusScope} CorpusScope */
+/** @typedef {import('./plan-text.js').PlanRun} PlanRun */
 
 /**
  * @typedef {object} CorpusTextArtifact
@@ -147,339 +139,27 @@ async function planUnversionedCorpus(input) {
     return { artifacts: [], manifest: undefined, diagnostics, tokenizer: undefined };
   }
 
+  const oneLocale = topologyLocaleCount <= 1;
+  const legacyRoot = oneLocale && (mode === 'auto' || mode === 'global');
+  const localeFamilies = mode === 'locale' || mode === 'both' || (mode === 'auto' && !oneLocale);
+  /** @type {CorpusScope} */
+  const scope = Object.freeze({ input, origin, mode, allLocales, locales, participatingPages, topologyLocaleCount,
+    oneLocale, legacyRoot, localeFamilies, hasCompanion });
+
   /** @param {NonNullable<typeof input.tokenContext>} context */
   const producePlan = async ({ tokenizer, count }) => {
       diagnostics.length = 0; // A failed tokenizer transaction must not retain partial-plan warnings.
       /** @type {CorpusTextArtifact[]} */
       const artifacts = [];
-      /**
-       * @param {string} pathname
-       * @param {CorpusTextArtifact['kind']} kind
-       * @param {string|null} locale
-       * @param {string|null} section
-       * @param {number|null} part
-       * @param {string | (() => string)} contents
-       * @param {string|null} [sourcePathname]
-       * @param {string[]} [pageIds]
-       */
-      const addText = async (
-        pathname,
-        kind,
-        locale,
-        section,
-        part,
-        contents,
-        sourcePathname = null,
-        pageIds,
-      ) => {
-        const produce = typeof contents === 'function' ? contents : () => contents;
-        let text;
-        if (typeof contents === 'function' && input.cachedText) {
-          const directory = ((mode === 'both' || (mode === 'auto' && topologyLocaleCount > 1)) && pathname === '/llms.txt');
-          const relevantPages = directory ? [] : locale === null ? participatingPages
-            : locales.find((group) => group.locale === locale)?.pages ?? [];
-          const identity = {
-            pathname, kind, locale, section, part, origin, base: input.base,
-            siteMeta: input.siteMeta, note: input.note, artifactVersion: input.artifactVersion,
-            ...(locale === null && !directory ? { localeOrder: locales.map((group) => ({
-              locale: group.locale, language: group.language, pageIds: group.pages.map(pageId),
-            })) } : {}),
-            family: directory ? undefined : kind === 'index' ? input.config.corpus.index : { mode: input.config.corpus.full.mode },
-            markdown: kind === 'index' && !directory ? { enabled: input.config.markdown.enabled } : undefined,
-            pages: relevantPages.map((page) => ({
-              pathname: page.pathname, url: page.url, canonicalUrl: page.canonicalUrl, mdHref: page.mdHref,
-              locale: page.locale, language: page.language, title: page.title, description: page.description,
-              directives: page.directives, aeoTokens: page.aeoTokens, rendering: page.rendering,
-              ...(kind === 'index' ? {} : { markdown: pageMarkdown(page) }),
-              ...((kind === 'index' && input.config.corpus.index.showLastModified)
-                ? { lastModified: page.lastModified } : {}),
-            })),
-            ...(directory
-              ? { directory: allLocales.map((group) => ({ locale: group.locale, language: group.language, origin: group.origin,
-                origins: [...new Set(group.pages.map((page) => page.origin))].sort() })) } : {}),
-          };
-          text = await input.cachedText(identity, produce);
-        } else text = produce();
-        const normalized = normalizePublishedText(text);
-        artifacts.push({
-          pathname,
-          kind,
-          locale,
-          section,
-          part,
-          tokenCount: await count(normalized),
-          contents: normalized,
-          sourcePathname,
-          ...(pageIds ? { pageIds } : {}),
-        });
-      };
-
-      const oneLocale = topologyLocaleCount <= 1;
-      const legacyRoot = oneLocale && (mode === 'auto' || mode === 'global');
-      if (legacyRoot) {
-        const locale = locales[0];
-        const pages = locale?.pages ?? [];
-        if (input.config.corpus.index.enabled) {
-          await addText(
-            '/llms.txt',
-            'index',
-            locale?.locale ?? null,
-            null,
-            null,
-            () => renderLlmsTxt(pages, input.config, input.siteMeta, { note: input.note }),
-          );
-        }
-        if (input.config.corpus.full.enabled) {
-          const selected = selectFullTxtPages(pages, input.config);
-          await addText(
-            '/llms-full.txt',
-            'full',
-            locale?.locale ?? null,
-            null,
-            null,
-            () => renderLlmsFullTxt(pages, input.config, input.siteMeta, { note: input.note }),
-            null,
-            selected.map(pageId),
-          );
-        }
-      } else if (mode === 'global') {
-        const grouped = locales.map((locale) => ({ language: locale.language ?? 'und', pages: locale.pages }));
-        if (input.config.corpus.index.enabled) {
-          await addText('/llms.txt', 'index', null, null, null,
-            () => renderGroupedLlmsTxt(grouped, input.config, input.siteMeta, { note: input.note }));
-        }
-        if (input.config.corpus.full.enabled) {
-          await addText(
-            '/llms-full.txt',
-            'full',
-            null,
-            null,
-            null,
-          () => renderGroupedLlmsFullTxt(grouped, input.config, input.siteMeta, { note: input.note }),
-            null,
-            grouped.flatMap((locale) => selectFullTxtPages(locale.pages, input.config).map(pageId)),
-          );
-        }
-      }
-
-      const localeFamilies = mode === 'locale' || mode === 'both' || (mode === 'auto' && !oneLocale);
-      if (localeFamilies) {
-        for (const locale of locales) {
-          const prefix = `/${encodeURIComponent(/** @type {string} */ (locale.locale))}`;
-          if (input.config.corpus.index.enabled) {
-            await addText(`${prefix}/llms.txt`, 'index', locale.locale, null, null,
-              () => renderLlmsTxt(locale.pages, input.config, input.siteMeta, { note: input.note }));
-          }
-          if (input.config.corpus.full.enabled) {
-            const selected = selectFullTxtPages(locale.pages, input.config);
-            await addText(
-              `${prefix}/llms-full.txt`,
-              'full',
-              locale.locale,
-              null,
-              null,
-              () => renderLlmsFullTxt(locale.pages, input.config, input.siteMeta, { note: input.note }),
-              null,
-              selected.map(pageId),
-            );
-          }
-        }
-      }
-
-      if (((mode === 'auto' && !oneLocale) || mode === 'both') && input.config.corpus.index.enabled) {
-        await addText('/llms.txt', 'index', null, null, null, () => renderLanguageDirectory(
-          input.siteMeta,
-          allLocales.map((locale) => ({
-            language: locale.language ?? 'und',
-            href: localeOriginHref(
-              locale,
-              origin,
-              input.base,
-              corpusPathname(`/${encodeURIComponent(/** @type {string} */ (locale.locale))}/llms.txt`,
-                { locale: locale.locale, ...input.artifactVersion }),
-            ),
-          })),
-          { note: input.note },
-        ));
-      }
-      if (mode === 'both' && input.config.corpus.full.enabled) {
-        const grouped = locales.map((locale) => ({ language: locale.language ?? 'und', pages: locale.pages }));
-        await addText(
-          '/llms-full.txt',
-          'full',
-          null,
-          null,
-          null,
-          () => renderGroupedLlmsFullTxt(grouped, input.config, input.siteMeta, { note: input.note }),
-          null,
-          grouped.flatMap((locale) => selectFullTxtPages(locale.pages, input.config).map(pageId)),
-        );
-      }
-
-      if (input.config.corpus.small.enabled) {
-        if (legacyRoot || mode === 'global') {
-          const small = await allocateSmallCorpus({
-            siteMeta: input.siteMeta,
-            locales: locales.map((locale) => ({
-              locale: locale.locale,
-              language: locale.language,
-              sections: planSections(fullSections(locale.pages, input.config)),
-            })),
-            groupLanguages: !legacyRoot && locales.length > 1,
-            note: input.note,
-            maxTokens: input.config.corpus.small.maxTokens,
-            count,
-          });
-          addPlannerDiagnostics(diagnostics, small.diagnostics);
-          await addText(
-            '/llms-small.txt',
-            'small',
-            legacyRoot ? locales[0]?.locale ?? null : null,
-            null,
-            null,
-            small.text,
-            null,
-            small.pages.map((page) => page.id),
-          );
-        }
-        if (localeFamilies) {
-          for (const locale of locales) {
-            const small = await allocateSmallCorpus({
-              siteMeta: input.siteMeta,
-              locales: [{
-                locale: locale.locale,
-                language: locale.language,
-                sections: planSections(fullSections(locale.pages, input.config)),
-              }],
-              groupLanguages: false,
-              note: input.note,
-              maxTokens: input.config.corpus.small.maxTokens,
-              count,
-            });
-            addPlannerDiagnostics(diagnostics, small.diagnostics, locale.locale);
-            await addText(
-              `/${encodeURIComponent(/** @type {string} */ (locale.locale))}/llms-small.txt`,
-              'small',
-              locale.locale,
-              null,
-              null,
-              small.text,
-              null,
-              small.pages.map((page) => page.id),
-            );
-          }
-        }
-        if (mode === 'both') {
-          const small = await allocateSmallCorpus({
-            siteMeta: input.siteMeta,
-            locales: locales.map((locale) => ({
-              locale: locale.locale,
-              language: locale.language,
-              sections: planSections(fullSections(locale.pages, input.config)),
-            })),
-            groupLanguages: true,
-            note: input.note,
-            maxTokens: input.config.corpus.small.maxTokens,
-            count,
-          });
-          addPlannerDiagnostics(diagnostics, small.diagnostics);
-          await addText('/llms-small.txt', 'small', null, null, null, small.text, null,
-            small.pages.map((page) => page.id));
-        }
-      }
-
-      if (input.config.corpus.chunks.enabled) {
-        for (const locale of locales) {
-          const sections = fullSections(locale.pages, input.config);
-          const slugs = await resolveSectionSlugs(sections.map((section) => section.title));
-          for (let index = 0; index < sections.length; index++) {
-            const section = sections[index];
-            const chunkInput = {
-              pages: section.pages.map(planPage),
-              maxTokens: input.config.corpus.chunks.maxTokensPerFile,
-              count,
-            };
-            const produce = () => planSectionChunks(chunkInput);
-            const result = input.cachedChunks
-              ? await input.cachedChunks({ pages: chunkInput.pages, maxTokens: chunkInput.maxTokens,
-                  tokenizer, options: input.tokenizerOptions }, produce)
-              : await produce();
-            addPlannerDiagnostics(diagnostics, result.diagnostics, locale.locale, section.title);
-            const topology = chunkTopology(mode, topologyLocaleCount);
-            for (const chunk of result.chunks) {
-              await addText(
-                chunkPathname({
-                  locale: topology.root ? null : locale.locale,
-                  sectionSlug: slugs[index],
-                  part: chunk.part,
-                }),
-                'chunk',
-                locale.locale,
-                section.title,
-                chunk.part,
-                chunk.text,
-                null,
-                chunk.pageIds,
-              );
-            }
-          }
-        }
-      }
-
-      if (mode === 'both') {
-        for (const locale of locales) {
-          const segment = encodeURIComponent(/** @type {string} */ (locale.locale));
-          for (const family of /** @type {const} */ ([
-            ['index', 'llms', 'llms.txt'],
-            ['full', 'llms-full', 'llms-full.txt'],
-            ['small', 'llms-small', 'llms-small.txt'],
-          ])) {
-            const source = artifacts.find((artifact) =>
-              artifact.pathname === `/${segment}/${family[2]}` && artifact.kind === family[0]);
-            if (!source) continue;
-            artifacts.push({
-              ...source,
-              pathname: `/${family[1]}-${segment}.txt`,
-              kind: 'alias',
-              sourcePathname: source.pathname,
-            });
-          }
-        }
-      }
-
-      /** @type {Map<string, number>} */
-      const pageTokenCounts = new Map();
-      for (const page of participatingPages) {
-        if (!hasCompanion(page)) continue;
-        const published = renderMarkdownDocument(page, input.config);
-        // Keyed by locale as well: two locales may share a page id on one
-        // origin and each owns its companion token count.
-        pageTokenCounts.set(`${corpusPageIdentity(page)}\0${page.locale ?? ''}`, await count(published));
-      }
-      /** @type {any[]} */
-      const ragPages = input.config.corpus.rag.enabled ? groupSections(participatingPages.filter(isRagEligible),
-        input.config.corpus.index.sections, input.config.corpus.index.defaultSection).flatMap((section) =>
-          section.pages.map((page) => ({ ...page, section: section.title }))) : [];
-      const produceRag = () => planRagRecords(ragPages, { maxTokens: input.config.corpus.rag.maxTokens, tokenizer, count });
-      const rag = !input.config.corpus.rag.enabled ? undefined : input.cachedRag
-        ? await input.cachedRag({ maxTokens: input.config.corpus.rag.maxTokens, tokenizer, options: input.tokenizerOptions,
-            pages: ragPages.map((page) => ({ pathname: page.pathname, canonicalUrl: page.canonicalUrl ?? page.url,
-              locale: page.locale, language: page.language, version: page.version, versionGroup: page.versionGroup,
-              title: page.title, section: page.section, markdown: pageMarkdown(page) })) }, produceRag)
-        : await produceRag();
-      if (rag) {
-        diagnostics.push(...rag.diagnostics);
-        if (input.config.corpus.rag.publish) {
-          const addRag = async (/** @type {string} */ pathname, /** @type {string|null} */ locale,
-            /** @type {import('../index.js').RagRecordV1[]} */ records) =>
-            addText(pathname, 'rag', locale, null, null, serializeRagRecords(records));
-          if (mode === 'global' || mode === 'both' || mode === 'auto' && topologyLocaleCount <= 1)
-            await addRag('/llms/rag.jsonl', topologyLocaleCount <= 1 ? locales[0]?.locale ?? null : null, rag.records);
-          if (mode === 'locale' || mode === 'both' || mode === 'auto' && topologyLocaleCount > 1)
-            for (const locale of locales) await addRag(`/${encodeURIComponent(/** @type {string} */ (locale.locale))}/llms/rag.jsonl`,
-              locale.locale, rag.records.filter((record) => record.metadata.locale === locale.locale));
-        }
-      }
+      const addText = createTextAdder(scope, artifacts, count);
+      /** @type {PlanRun} */
+      const run = { artifacts, tokenizer, count, addText };
+      await planIndexAndFull(scope, run);
+      await planSmall(scope, run, diagnostics);
+      await planChunks(scope, run, diagnostics);
+      addLocaleAliases(scope, run);
+      const pageTokenCounts = await countCompanionTokens(scope, run);
+      const rag = await planRagFamily(scope, run, diagnostics);
       return { artifacts, tokenizer, pageTokenCounts, ragRecords: rag?.records.map((record) => ({ ...record })) };
     };
   const planned = input.tokenContext
