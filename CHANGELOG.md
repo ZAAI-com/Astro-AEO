@@ -20,7 +20,8 @@ bundle code of note. Every absolute ceiling still holds, and the baseline moves 
     explained (`1n becomes "auto"`) instead of throwing a `TypeError`, a value that contains itself
     prints as an `undefined /* circular */` placeholder instead of overflowing the stack, and a value
     that cannot be read still produces the error with every removed path, without the replacement
-    block.
+    block. A class instance that contains itself gets the same placeholder, and a mapped value stays
+    on its one `from -> to` line.
   - The removed-key error now names each canonical section your config already has (for example an
     existing `pages` block) and each key you set in both spellings, so pasting the printed block cannot
     silently replace either one. `starlightAeo()` and `emdashAeo()` check your own options before they
@@ -33,7 +34,7 @@ bundle code of note. Every absolute ceiling still holds, and the baseline moves 
     `indexnow-lock-unavailable`: in the build log and diagnostics manifest, and as a warning from
     `astro-aeo indexnow prepare` and `astro-aeo indexnow submit` (their exit status is unchanged).
     The failure used to be silent, and the lock it leaves behind keeps every later build's IndexNow
-    state read-only until it is removed.
+    state read-only until it is removed. The warning is printed even when the command itself fails.
   - Nine IndexNow diagnostic codes, the new one included, are now listed in the rule registry and
     `docs/rules.md`, so their audit findings link to documentation: `indexnow-canonical-conflict`,
     `indexnow-canonical-invalid`, `indexnow-canonical-unsafe`, `indexnow-fingerprint-failed`,

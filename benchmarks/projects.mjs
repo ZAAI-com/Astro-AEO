@@ -57,8 +57,8 @@ try {
     baselineCoverage: `Complete microbenchmark baseline is archived separately; published ${BASELINE_TAG} real-project timings above this bound are not claimed.`,
     projects: [], failures: [] };
   if (args.includes('--enforce')) {
-    if (packed.size > RELEASE_THRESHOLDS.packagePackedBytes) report.failures.push('Packed package exceeds the unchanged release ceiling.');
-    if (packed.unpackedSize > RELEASE_THRESHOLDS.packageUnpackedBytes) report.failures.push('Unpacked package exceeds the unchanged release ceiling.');
+    if (packed.size > RELEASE_THRESHOLDS.packagePackedBytes) report.failures.push('Packed package exceeds the release ceiling.');
+    if (packed.unpackedSize > RELEASE_THRESHOLDS.packageUnpackedBytes) report.failures.push('Unpacked package exceeds the release ceiling.');
   }
   function summary(values) { if (!values.length) return { median: null, p95: null, samples: [] }; const sorted = [...values].sort((a,b)=>a-b); const middle = Math.floor(sorted.length/2);
     return { median: sorted.length % 2 ? sorted[middle] : (sorted[middle-1]+sorted[middle])/2,
