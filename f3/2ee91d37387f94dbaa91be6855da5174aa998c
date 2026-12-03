@@ -1,0 +1,27 @@
+src/config/config.js
+  s_6e417685d83f35::t_bf6292f65d7421 2-3,11-36
+src/config/validate-discovery.js
+  s_6e417685d83f35::t_bf6292f65d7421 1-263
+src/config/validate-corpus.js
+  s_6e417685d83f35::t_bf6292f65d7421 1-101
+src/config/validate-options.js
+  s_6e417685d83f35::t_bf6292f65d7421 1-232
+src/config/primitives.js
+  s_6e417685d83f35::t_bf6292f65d7421 1-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f32ee91d37387f94dbaa91be6855da5174aa998c",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
