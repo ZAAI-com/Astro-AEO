@@ -1,0 +1,66 @@
+kit/scripts/schema/generate-rule-docs.mjs
+  s_6e417685d83f35::t_a0c0ef45836566 3,5,7
+kit/scripts/release/run-release-benchmark.mjs
+  s_6e417685d83f35::t_8fd719553f5d2f 5,11-13,17,19,33,40,94,139,149,157,174,184
+kit/scripts/schema/schema-definition.test.js
+  s_6e417685d83f35::t_47337ae112f465 1-246
+kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_d036bf334084ec 15,17,252-254,256-257,268,271,274,284,291,299,396,481,517,520
+  s_6e417685d83f35::t_59ae65d23454ca 48
+kit/benchmarks/request-latency.test.js
+  s_6e417685d83f35::t_47337ae112f465 1-83
+kit/scripts/release/check-changesets.mjs
+  s_6e417685d83f35::t_8323ca9ff94e53 3,5,12,20,28-31,53,60-62
+  s_6e417685d83f35::t_bdd9c597308620 63-64
+kit/scripts/release/release-evidence.test.js
+  s_6e417685d83f35::t_47337ae112f465 1-38
+kit/benchmarks/fixture-parity.test.js
+  s_6e417685d83f35::t_47337ae112f465 1-32
+kit/scripts/schema/generate-schema.mjs
+  s_6e417685d83f35::t_a0c0ef45836566 9,11,17,21,26,31
+kit/benchmarks/projects.mjs
+  s_6e417685d83f35::t_c16e1423a88ad5 8-9,16,28-29,34,38-40,50,52,55,72-73,91,93,139
+  s_6e417685d83f35::t_07a5e22cfe6ed2 141-150
+  s_6e417685d83f35::t_dbdc8d7136c4fb 140
+kit/scripts/checks/check-runtime-version.mjs
+  s_6e417685d83f35::t_a0c0ef45836566 3-4,6
+kit/scripts/checks/check-migration-docs.mjs
+  s_6e417685d83f35::t_a0c0ef45836566 3,5,7
+kit/scripts/release/check-release-metadata.mjs
+  s_6e417685d83f35::t_a0c0ef45836566 3,5,7-8,28,37
+kit/scripts/schema/check-schema.mjs
+  s_6e417685d83f35::t_a0c0ef45836566 4,9,12,16,22,86,93
+kit/scripts/release/release-check.mjs
+  s_6e417685d83f35::t_8323ca9ff94e53 3,5,7,21,99
+kit/scripts/release/update-benchmark-baseline.mjs
+  s_6e417685d83f35::t_8fd719553f5d2f 3-4,26-27
+kit/scripts/release/package-smoke.mjs
+  s_6e417685d83f35::t_8323ca9ff94e53 4-5,8,22,51,125-126,129,223,226,262,264
+test/repo/roots.test.js
+  s_6e417685d83f35::t_c3baca2f287fb7 2-3,42-87
+  s_6e417685d83f35::t_bb8fc1511b8d45 88
+kit/scripts/lib/process-tree.test.js
+  s_6e417685d83f35::t_47337ae112f465 1-45
+kit/benchmarks/comparison.test.js
+  s_6e417685d83f35::t_47337ae112f465 1-131
+kit/benchmarks/run.mjs
+  s_6e417685d83f35::t_c16e1423a88ad5 23,29,32,194,335,337,435,452-453
+kit/scripts/release/build-benchmark-baselines.mjs
+  s_6e417685d83f35::t_8fd719553f5d2f 3-4,6,10-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "65ad3809281e03f461f7ffaf8fb241ec240b5465",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
