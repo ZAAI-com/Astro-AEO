@@ -1,0 +1,28 @@
+kit/config/biome.base.json
+  s_6e417685d83f35::t_4376e249b5a324 18
+src/semantic/head-graph.js
+  s_6e417685d83f35::t_bf917b729a9922 100
+src/output/build/writer-content.js
+  s_6e417685d83f35::t_bf917b729a9922 23
+src/cache/processing-cache.js
+  s_6e417685d83f35::t_39781ec2632566 376
+src/serving/runtime-config.js
+  s_6e417685d83f35::t_4376e249b5a324 14-21,23
+  s_6e417685d83f35::t_bf917b729a9922 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "182dbca82df45110ecc1bea7513c4c893f710118",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
