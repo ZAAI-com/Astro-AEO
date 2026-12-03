@@ -1,0 +1,77 @@
+src/cli/README.md
+  s_6e417685d83f35::t_49b0295fd3ad42 1-16
+kit/scripts/checks/check-migration-docs.mjs
+  s_6e417685d83f35::t_2b28e852184f76 9-11
+test/repo/docs-links.test.js
+  s_6e417685d83f35::t_9c52f47e622e11 1-7,9-11,24-72,75-192,194-197,199-211
+  s_6e417685d83f35::t_c0fbce5bc4568a 12-23,198
+  s_6e417685d83f35::t_6912147fe5a707 8,73-74,193
+README.md
+  s_6e417685d83f35::t_89897a05337f09 12,25-38,86,91,95-99,101,103,105,107-137,139,141-143,145,147-148,150,152-154,156,158-161,163,165-167,169,171-182,184-188,190,192-196,198,200,278,280-282
+docs/contributing/testing.md
+  s_6e417685d83f35::t_cc93ee54d3bcfd 1-30
+docs/migrating.md
+  s_6e417685d83f35::t_7e773205a26da2 1-76
+src/analytics/README.md
+  s_6e417685d83f35::t_9e15796ca17135 1-74
+src/audit/README.md
+  s_6e417685d83f35::t_444e07f506058c 1-219
+src/cache/README.md
+  s_6e417685d83f35::t_717ea335a6cf1b 1-39
+src/config/README.md
+  s_6e417685d83f35::t_a416d1f2dcd6ee 1-181
+src/corpus/README.md
+  s_6e417685d83f35::t_57e2041d9444f6 1-153
+src/corpus/rag/README.md
+  s_6e417685d83f35::t_0763c543a4574c 1-109
+src/discovery/README.md
+  s_6e417685d83f35::t_77f0cae2874665 1-38
+src/discovery/indexnow/README.md
+  s_6e417685d83f35::t_832b63046682cc 1-28
+src/discovery/sitemap/README.md
+  s_6e417685d83f35::t_17b8677cdbd7da 1-43
+src/doctor/README.md
+  s_6e417685d83f35::t_e763c61a5a1168 1-130
+src/edge/README.md
+  s_6e417685d83f35::t_a3f5cd21beead4 1-62
+src/emdash/README.md
+  s_6e417685d83f35::t_46285b668fa142 1-117
+src/extract/README.md
+  s_6e417685d83f35::t_26f0745aeb8f3f 1-92
+src/integration/README.md
+  s_6e417685d83f35::t_d239fe9ad17d0b 1-11
+src/markdown/README.md
+  s_6e417685d83f35::t_460f8f2441a77e 1-10
+src/page/README.md
+  s_6e417685d83f35::t_ad7f319d738bab 1-192
+src/plugins/README.md
+  s_6e417685d83f35::t_a554bdec443dc0 1-56
+src/renderers/README.md
+  s_6e417685d83f35::t_ca1d70840660dc 1-35
+src/reports/README.md
+  s_6e417685d83f35::t_01d56ae2a24fd1 1-152
+src/schema/README.md
+  s_6e417685d83f35::t_d633ee878585cb 1-192
+src/semantic/README.md
+  s_6e417685d83f35::t_dd2e15df5fc1f2 1-56
+src/serving/README.md
+  s_6e417685d83f35::t_30da67fef2c095 1-163
+src/starlight/README.md
+  s_6e417685d83f35::t_dd4dd2e2b86e13 1-87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "890eba485cdcadd1f85ba52da8443e06ef3126bc",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
