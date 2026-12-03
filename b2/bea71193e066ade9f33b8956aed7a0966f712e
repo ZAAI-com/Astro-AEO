@@ -1,0 +1,53 @@
+src/discovery/indexnow/cli/indexnow-prepare.js
+  s_6e417685d83f35::t_823ccb14d685b7 22,102,244
+src/shared/compare.test.js
+  s_6e417685d83f35::t_823ccb14d685b7 1-11
+src/audit/report.js
+  s_6e417685d83f35::t_823ccb14d685b7 2
+src/corpus/corpus-plan.js
+  s_6e417685d83f35::t_823ccb14d685b7 3
+src/discovery/sitemap/build/sitemap-validate.js
+  s_6e417685d83f35::t_823ccb14d685b7 7,248
+src/discovery/indexnow/build/indexnow-state.js
+  s_6e417685d83f35::t_823ccb14d685b7 8,235,345,419,438,478,554,559
+src/shared/compare.js
+  s_6e417685d83f35::t_823ccb14d685b7 1-7
+src/shared/hash.test.js
+  s_6e417685d83f35::t_823ccb14d685b7 2
+src/discovery/render-robots-txt.js
+  s_6e417685d83f35::t_823ccb14d685b7 3,133
+src/audit/live.js
+  s_6e417685d83f35::t_823ccb14d685b7 3
+src/cache/evidence.js
+  s_6e417685d83f35::t_823ccb14d685b7 6,37,46,68
+src/corpus/corpus-manifest.js
+  s_6e417685d83f35::t_823ccb14d685b7 3-4
+src/corpus/corpus-artifacts.js
+  s_6e417685d83f35::t_823ccb14d685b7 28,637,693-694,720
+src/corpus/rag/rag-records.js
+  s_6e417685d83f35::t_823ccb14d685b7 4-5
+src/edge/build/edge-manifest.js
+  s_6e417685d83f35::t_823ccb14d685b7 2
+src/shared/hash.js
+  s_6e417685d83f35::t_823ccb14d685b7 2,4
+src/audit/validate-corpus.js
+  s_6e417685d83f35::t_823ccb14d685b7 12,480,616
+src/output/build/artifacts.js
+  s_6e417685d83f35::t_823ccb14d685b7 18,1001,1277,1454
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b2bea71193e066ade9f33b8956aed7a0966f712e",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
