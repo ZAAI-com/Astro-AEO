@@ -32,7 +32,7 @@ because Vitest runs files concurrently and two Astro builds cannot safely share 
 - Keep configuration changes additive within a major. A rename keeps the old key working with
   a warning until the next major, which removes it with a named error.
 - Add or update a golden fixture for generated-output changes.
-- Do not add a runtime dependency without explaining why the existing browser APIs and three
+- Do not add a runtime dependency without explaining why the existing browser APIs and five
   dependencies cannot provide the capability.
 
 When adding a configuration option, update its default and validation, public and resolved types,

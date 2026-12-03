@@ -53,7 +53,7 @@ optional. Analytics does not install provider handlers; edge observation require
 
 ## Dependency review
 
-`renovate.json` groups Astro/adapter changes for compatibility review and manages npm, GitHub
+`.github/renovate.json` groups Astro/adapter changes for compatibility review and manages npm, GitHub
 Actions and the shared Deno and Bun pins. Automerge is disabled. Activating the Renovate app in the
 repository remains an owner action, not something this configuration proves has happened.
 [Renovate asdf manager](https://docs.renovatebot.com/modules/manager/asdf/) supports `.tool-versions`;

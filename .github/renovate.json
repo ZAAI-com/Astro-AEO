@@ -9,6 +9,9 @@
     "asdf"
   ],
   "rangeStrategy": "bump",
+  "ignorePaths": [
+    "**/node_modules/**"
+  ],
   "packageRules": [
     {
       "matchManagers": [
