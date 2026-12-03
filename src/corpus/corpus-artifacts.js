@@ -20,13 +20,24 @@ import {
 import { hasMarkdownCompanion } from '../markdown/markdown-companion.js';
 import {
   groupSections,
-  isLlmsEligible,
   renderLlmsFullTxt,
   renderLlmsTxt,
   selectFullTxtPages,
 } from './render-llms-txt.js';
-import { compareCodeUnits } from '../shared/compare.js';
 import { withBase } from '../shared/base-path.js';
+import {
+  addPlannerDiagnostics,
+  finding,
+  fullSections,
+  localeGroups,
+  localeOriginHref,
+  manifestSections,
+  pageId,
+  planPage,
+  planSections,
+  selectCanonicalArtifact,
+} from './plan-helpers.js';
+export { localeGroups } from './plan-helpers.js';
 
 /**
  * @typedef {object} CorpusTextArtifact
@@ -611,145 +622,4 @@ async function planUnversionedCorpus(input) {
     diagnostics,
     tokenizer: planned.tokenizer,
   };
-}
-
-/** @param {any[]} pages @param {import('../shared/locale.js').LocaleSnapshot | undefined} i18n @param {import('../index.js').ResolvedAstroAeoConfig} config */
-export function localeGroups(pages, i18n, config) {
-  /** @type {Map<string, { locale: string|null; language: string|null; origin?: string; pages: any[] }>} */
-  const groups = new Map();
-  for (const page of pages) {
-    if (!participatesInCorpus(page, config)) continue;
-    const locale = page.locale ?? null;
-    const key = locale ?? '\0legacy';
-    /** @type {{ locale: string|null; language: string|null; origin?: string; pages: any[] }} */
-    const group = groups.get(key) ?? {
-      locale,
-      language: page.language ?? null,
-      ...(page.origin ? { origin: page.origin } : {}),
-      pages: [],
-    };
-    group.pages.push(page);
-    groups.set(key, group);
-  }
-  const configured = new Map((i18n?.locales ?? []).map((locale, index) => [locale.locale, index]));
-  const ordered = [...groups.values()].sort((left, right) => {
-    const leftOrder = configured.get(/** @type {string} */ (left.locale)) ?? Number.MAX_SAFE_INTEGER;
-    const rightOrder = configured.get(/** @type {string} */ (right.locale)) ?? Number.MAX_SAFE_INTEGER;
-    return leftOrder - rightOrder || compareCodeUnits(left.locale ?? '', right.locale ?? '');
-  });
-  const preserveLegacyOrder = ordered.length <= 1 && (i18n?.locales.length ?? 0) === 0;
-  return ordered.map((group) => ({
-    ...group,
-    pages: preserveLegacyOrder ? [...group.pages] : [...group.pages].sort(comparePages),
-  }));
-}
-
-/** @param {any} page @param {import('../index.js').ResolvedAstroAeoConfig} config */
-function participatesInCorpus(page, config) {
-  if (config.corpus.rag.enabled && isRagEligible(page)) return true;
-  if (config.corpus.index.enabled && isLlmsEligible(page, config)) return true;
-  return (config.corpus.full.enabled || config.corpus.small.enabled || config.corpus.chunks.enabled) &&
-    selectFullTxtPages([page], config).length > 0;
-}
-
-/** @param {any[]} pages @param {import('../index.js').ResolvedAstroAeoConfig} config */
-function manifestSections(pages, config) {
-  return /** @type {{ title: string; pages: any[] }[]} */ (groupSections(
-    pages.filter((page) => participatesInCorpus(page, config)),
-    config.corpus.index.sections,
-    config.corpus.index.defaultSection,
-  ));
-}
-
-/** @param {any[]} pages @param {import('../index.js').ResolvedAstroAeoConfig} config */
-function fullSections(pages, config) {
-  return /** @type {{ title: string; pages: any[] }[]} */ (groupSections(
-    selectFullTxtPages(pages, config),
-    config.corpus.index.sections,
-    config.corpus.index.defaultSection,
-  ));
-}
-
-/** @param {{ title: string; pages: any[] }[]} sections */
-function planSections(sections) {
-  return sections.map((section) => ({
-    title: section.title,
-    pages: section.pages.map(planPage),
-  }));
-}
-
-/** @param {any} page */
-function planPage(page) {
-  return {
-    id: page.id,
-    title: page.title,
-    canonicalUrl: page.canonicalUrl ?? page.url,
-    description: page.description,
-    markdown: pageMarkdown(page),
-  };
-}
-
-/** @param {any} left @param {any} right */
-function comparePages(left, right) {
-  return compareCodeUnits(left.canonicalUrl ?? left.url, right.canonicalUrl ?? right.url) ||
-    compareCodeUnits(left.id, right.id);
-}
-
-/** @param {{ locale: string|null; origin?: string }} locale @param {string} currentOrigin @param {string} base @param {string} pathname */
-function localeOriginHref(locale, currentOrigin, base, pathname) {
-  const deployed = withBase(pathname, base);
-  return locale.origin && normalizeOrigin(locale.origin) !== currentOrigin
-    ? new URL(deployed, locale.origin).href
-    : deployed;
-}
-
-/** @param {string|null} locale @param {CorpusTextArtifact[]} artifacts @param {string} mode @param {number} locales */
-function selectCanonicalArtifact(locale, artifacts, mode, locales) {
-  const direct = artifacts.filter((artifact) => artifact.kind !== 'alias' && artifact.locale === locale);
-  const shared = mode === 'global' && locales > 1
-    ? artifacts.filter((artifact) => artifact.kind !== 'alias' && artifact.locale === null)
-    : [];
-  return [...direct, ...shared].sort((left, right) =>
-    kindOrder(left.kind) - kindOrder(right.kind) ||
-    (left.part ?? 0) - (right.part ?? 0) ||
-    compareCodeUnits(left.pathname, right.pathname),
-  )[0];
-}
-
-/**
- * Planner outcomes that are the configured budget working as intended, not a defect. A small
- * corpus is built from each page's leading blocks, so cutting the rest of a page is its contract.
- * Losing a page's first block, its wrapper, or the preamble still means content the corpus was
- * meant to carry is missing, so those stay warnings.
- */
-const PLANNER_INFO_CODES = new Set(['small-corpus-truncated']);
-
-/** @param {CorpusTextArtifact['kind']} kind */
-function kindOrder(kind) {
-  return ({ index: 0, full: 1, small: 2, chunk: 3, alias: 4, rag: 5 })[kind];
-}
-
-/** @param {Array<{ code: string; severity: 'info'|'warning'|'error'; message: string; pathname?: string; details?: unknown }>} target @param {any[]} source @param {string|null} [locale] @param {string} [section] */
-function addPlannerDiagnostics(target, source, locale, section) {
-  for (const item of source) {
-    target.push({
-      code: item.code,
-      severity: PLANNER_INFO_CODES.has(item.code) ? 'info' : 'warning',
-      message: item.message,
-      ...(item.pageId ? { pathname: item.pageId } : {}),
-      ...(locale !== undefined || section
-        ? { details: { locale: locale ?? null, section: section ?? item.section ?? null } }
-        : {}),
-    });
-  }
-}
-
-/** @param {string} code @param {'warning'|'error'} severity @param {string} message */
-function finding(code, severity, message) {
-  return { code, severity, message };
-}
-
-/** @param {any} page */
-function pageId(page) {
-  return page.id;
 }

@@ -1,5 +1,6 @@
 // @ts-check
-import { localeGroups, planCorpusArtifacts } from '../corpus-artifacts.js';
+import { planCorpusArtifacts } from '../corpus-artifacts.js';
+import { localeGroups } from '../plan-helpers.js';
 import { corpusPathname, corpusVersions } from '../corpus-topology.js';
 import { normalizeVersionPages } from './version-pages.js';
 import { normalizeCorpusManifest, serializeCorpusManifest } from '../corpus-manifest.js';
