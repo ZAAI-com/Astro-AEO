@@ -1,0 +1,45 @@
+src/README.md
+  s_6e417685d83f35::t_1abdebd6a0e8ca 1-163
+kit/README.md
+  s_6e417685d83f35::t_6161a10b13c9e5 1-61
+kit/config/README.md
+  s_6e417685d83f35::t_b9066da631addd 34-38
+  s_6e417685d83f35::t_6d11dde9dc7843 1-33
+src/shared/README.md
+  s_6e417685d83f35::t_0c18f1411ea018 1-19,22-87
+  s_6e417685d83f35::t_fd30fafa8da605 20-21
+test/README.md
+  s_6e417685d83f35::t_cbcb1158c7fabf 1-78
+test/fixtures/README.md
+  s_6e417685d83f35::t_939d6f42051f03 41-45
+  s_6e417685d83f35::t_c718a2d1447636 86-90
+  s_6e417685d83f35::t_7f090b27e6a0ef 57
+  s_6e417685d83f35::t_ae9d218b1b3613 1-40,46-56,58-85
+kit/scripts/README.md
+  s_6e417685d83f35::t_1e7e093b78f4b8 1-32,34-67
+  s_6e417685d83f35::t_ddc01bebebc6ce 33
+kit/benchmarks/README.md
+  s_6e417685d83f35::t_f9a12cafe5c56c 200-206
+src/output/README.md
+  s_6e417685d83f35::t_62040a244a36a7 1-20,22-38,41-82,84-87
+  s_6e417685d83f35::t_084e85facff3d6 21,39-40,83
+docs/release-evidence/README.md
+  s_6e417685d83f35::t_c070bfb47cdf62 12-13,23-25
+  s_6e417685d83f35::t_a9073af1d5fc34 1-11,14-22,26-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "084b8607bed5a2c4d3fe58b6dfa04a090d59537d",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
