@@ -1,13 +1,13 @@
 // @ts-check
-import { validateRagReplacement } from '../core/rag.js';
-import { normalizeVersionPages } from '../core/version-pages.js';
+import { validateRagReplacement } from '../corpus/rag/rag-records.js';
+import { normalizeVersionPages } from '../corpus/versions/version-pages.js';
 import { buildPage, absoluteUrl, basePrefix, pagePathForMdPath } from '../page/page-model.js';
 import { createTurndown } from '../extract/html-to-md.js';
-import { renderMarkdownDocument } from '../core/render/markdown-doc.js';
+import { renderMarkdownDocument } from '../markdown/markdown-doc.js';
 import {
   isPotentialCorpusArtifactPath,
   planCorpusArtifacts,
-} from '../core/corpus-artifacts.js';
+} from '../corpus/corpus-artifacts.js';
 import { buildRobotsTxt, rootLlmsAvailable } from '../core/render/robots-txt.js';
 import { buildDomainProfile } from '../core/render/domain-profile.js';
 import { resolveSiteMeta } from '../page/site-meta.js';
@@ -30,7 +30,7 @@ import {
 } from '../core/plugin-validation.js';
 import { loadRuntimeMarkdownRenderers } from '../renderers/runtime/load-renderers.js';
 import { loadRuntimePlugins } from './plugins.js';
-import { loadRuntimeCorpusTokenizer } from './corpus-tokenizer.js';
+import { loadRuntimeCorpusTokenizer } from '../corpus/runtime/load-tokenizer.js';
 import { discoverRuntimeDynamicPaths } from './dynamic-routes.js';
 import { parseDocument } from '../shared/html/html-document.js';
 import { readMarker } from '../page/page-marker.js';
@@ -66,7 +66,7 @@ import {
 /** @typedef {{ listed: any[] | null; expiresAt: number }} RuntimeCatalogListing */
 /** @typedef {import('../renderers/runtime/load-renderers.js').RuntimeMarkdownRendererLoader} RuntimeMarkdownRendererLoader */
 /** @typedef {import('./plugins.js').RuntimePluginLoader} RuntimePluginLoader */
-/** @typedef {import('./corpus-tokenizer.js').RuntimeCorpusTokenizerLoader} RuntimeCorpusTokenizerLoader */
+/** @typedef {import('../corpus/runtime/load-tokenizer.js').RuntimeCorpusTokenizerLoader} RuntimeCorpusTokenizerLoader */
 /** @typedef {import('./dynamic-routes.js').RuntimeDynamicRouteSource} RuntimeDynamicRouteSource */
 /** @typedef {{ pathname: string; publicPathname: string; descriptor?: import('../page.js').PageDescriptor }} RuntimePageTarget */
 

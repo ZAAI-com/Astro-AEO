@@ -3,7 +3,7 @@ import { cachedRuntimeCatalogPages } from '../serve.js';
 import { createAnalytics } from './observe.js';
 import { createConsoleSink } from './delivery.js';
 import { mdPathnameFor, basePrefix } from '../../page/page-model.js';
-import { corpusRoutePatterns } from '../../core/corpus-topology.js';
+import { corpusRoutePatterns } from '../../corpus/corpus-topology.js';
 
 /** A promise's value only if it has already fulfilled, never waiting for it.
  * An already-fulfilled promise wins the race against the resolved marker.

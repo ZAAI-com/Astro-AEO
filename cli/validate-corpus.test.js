@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { resolveConfig } from '../src/config.js';
-import { planCorpusArtifacts } from '../src/core/corpus-artifacts.js';
+import { planCorpusArtifacts } from '../src/corpus/corpus-artifacts.js';
 import { createLocaleSnapshot } from '../src/shared/locale.js';
-import { renderMarkdownDocument } from '../src/core/render/markdown-doc.js';
+import { renderMarkdownDocument } from '../src/markdown/markdown-doc.js';
 import { validateCorpusArtifacts } from './validate-corpus.js';
 
 const origin = 'https://example.test';

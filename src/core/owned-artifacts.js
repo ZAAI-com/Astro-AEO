@@ -1,6 +1,6 @@
 // @ts-check
 import { matchesExactPathname } from '../output/artifact-path.js';
-import { isPotentialCorpusArtifactPath } from './corpus-artifacts.js';
+import { isPotentialCorpusArtifactPath } from '../corpus/corpus-artifacts.js';
 
 /**
  * @param {string} pathname

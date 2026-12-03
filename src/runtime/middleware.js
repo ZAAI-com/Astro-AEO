@@ -14,7 +14,7 @@ import { exactPathnameIdentity, matchesExactPathname } from '../output/artifact-
 import { extractPageMeta } from '../page/page-meta.js';
 import { COLLECT_FLAG, stripMarkersFromHtml } from '../page/page-marker.js';
 import { stripAeoHeadMarkers } from '../semantic/head.js';
-import { withMarkdownAlternateLink } from '../core/alternate-link.js';
+import { withMarkdownAlternateLink } from '../markdown/alternate-link.js';
 import { prefersMarkdown } from '../shared/http/negotiate.js';
 import {
   cancelResponseBody,

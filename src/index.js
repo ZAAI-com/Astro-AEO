@@ -31,14 +31,14 @@ import { runtimePluginModules } from './plugins/runtime-modules.js';
 import { createSemanticPlugin } from './semantic/semantic-plugin.js';
 import { exactPathnameIdentity } from './output/artifact-path.js';
 import { absoluteUrl } from './page/page-model.js';
-import { corpusRoutePatterns } from './core/corpus-topology.js';
+import { corpusRoutePatterns } from './corpus/corpus-topology.js';
 import { contentRoutesFor } from './lib/content-routes.js';
 import { allowedDomainsWarning, hostnamesMissingFromAllowedDomains } from './lib/allowed-domains.js';
 import { createLocaleSnapshot } from './shared/locale.js';
 import {
   preloadCorpusTokenizer,
   runtimeCorpusTokenizerModule,
-} from './build/corpus-tokenizer.js';
+} from './corpus/build/preload-tokenizer.js';
 import {
   INDEXNOW_PREPARE_PROVIDER,
   eligibleIndexNowOrigins,
@@ -172,7 +172,7 @@ export default function aeo(userConfig = {}) {
   let catalogModules = [];
   /** @type {import('./renderers/build/preload-renderers.js').LoadedMarkdownRenderer[]} */
   let markdownRenderers = [];
-  /** @type {import('./build/corpus-tokenizer.js').LoadedCorpusTokenizer | undefined} */
+  /** @type {import('./corpus/build/preload-tokenizer.js').LoadedCorpusTokenizer | undefined} */
   let corpusTokenizer;
   /** @type {{ warn: (message: string) => void } | undefined} */
   let integrationLogger;

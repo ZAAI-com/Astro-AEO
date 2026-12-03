@@ -1,7 +1,7 @@
 // @ts-check
-import { stagePrivateRag } from '../build/rag.js';
-import { validateRagReplacement } from '../core/rag.js';
-import { normalizeVersionPages } from '../core/version-pages.js';
+import { stagePrivateRag } from '../corpus/rag/build/rag-store.js';
+import { validateRagReplacement } from '../corpus/rag/rag-records.js';
+import { normalizeVersionPages } from '../corpus/versions/version-pages.js';
 import { cachedStage, runCachedPluginStage } from '../cache/stage-cache.js';
 import { stageBuildEvidence } from '../cache/evidence.js';
 import { collectPages } from '../page/build/collect.js';
@@ -16,8 +16,8 @@ import {
   resolveCatalogSpecifier,
 } from '../page/build/catalogs.js';
 import { resolveSiteMeta } from '../config.js';
-import { emitDotMd } from '../generators/dotmd.js';
-import { stageCorpusArtifacts } from '../build/corpus.js';
+import { emitDotMd } from '../markdown/build/dotmd.js';
+import { stageCorpusArtifacts } from '../corpus/build/emit-corpus.js';
 import { emitDomainProfile } from '../generators/domain-profile.js';
 import { emitUrlMap } from '../generators/url-map.js';
 import {

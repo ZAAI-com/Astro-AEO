@@ -26,7 +26,7 @@ export const RUNTIME_MARKDOWN_RENDERER_LOADERS = VIRTUAL_MARKDOWN_RENDERER_LOADE
 /** @type {import('./plugins.js').RuntimePluginLoader[]} */
 export const RUNTIME_PLUGIN_LOADERS = VIRTUAL_RUNTIME_PLUGIN_LOADERS;
 
-/** @type {import('./corpus-tokenizer.js').RuntimeCorpusTokenizerLoader | undefined} */
+/** @type {import('../corpus/runtime/load-tokenizer.js').RuntimeCorpusTokenizerLoader | undefined} */
 export const RUNTIME_CORPUS_TOKENIZER_LOADER = VIRTUAL_CORPUS_TOKENIZER_LOADER;
 
 /** @type {import('./dynamic-routes.js').RuntimeDynamicRouteSource | null} */

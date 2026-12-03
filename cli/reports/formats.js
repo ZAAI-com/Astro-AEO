@@ -1,7 +1,7 @@
 // @ts-check
 import { escapeXml, printable } from '../formats/shared.js';
 import { cspMeta } from '../formats/csp.js';
-import { serializeRagRecords } from '../../src/core/rag.js';
+import { serializeRagRecords } from '../../src/corpus/rag/rag-records.js';
 
 export const REPORT_STYLE = 'body{font:15px/1.5 system-ui,sans-serif;margin:2rem;color:#1a1a1a}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{text-align:left;padding:.4rem;border-bottom:1px solid #ddd;vertical-align:top;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:inline-block;margin:.5rem}input,select{font:inherit;max-width:100%}[hidden]{display:none}';
 /** No HTML or data-derived selectors. Only textContent, hidden and DOM construction.

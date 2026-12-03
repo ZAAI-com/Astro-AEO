@@ -1,7 +1,7 @@
 // @ts-check
 import { createHash } from 'node:crypto';
 import { basicManifestShape } from '../../cli/validate-corpus.js';
-import { normalizePublishedText, countApproximateTokens } from '../core/corpus-tokenizer.js';
+import { normalizePublishedText, countApproximateTokens } from '../corpus/corpus-tokenizer.js';
 import { parseSitemapXml } from '../core/sitemap-xml.js';
 import { documentUrlFor } from './facts.js';
 import { createFinding } from './finding.js';
