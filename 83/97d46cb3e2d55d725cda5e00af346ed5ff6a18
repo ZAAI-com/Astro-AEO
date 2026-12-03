@@ -1,0 +1,109 @@
+src/runtime/serve.js
+  s_6e417685d83f35::t_5315ab30c02e24 16
+src/config.js
+  s_6e417685d83f35::t_5315ab30c02e24 10
+src/build/indexnow.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 5
+src/audit/local.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 9-10
+src/edge.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 5
+src/plugins/dispatcher.js
+  s_6e417685d83f35::t_5315ab30c02e24 4
+src/audit/local.js
+  s_6e417685d83f35::t_5315ab30c02e24 7-9
+cli/fix/index.js
+  s_6e417685d83f35::t_5315ab30c02e24 5-6,113
+cli/doctor.js
+  s_6e417685d83f35::t_5315ab30c02e24 6-7
+cli/indexnow-submit.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 7
+cli/reports/reports.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 16
+src/cache/evidence.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 1-110
+src/build/collect.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 11
+src/cache/incremental.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 1-111
+src/hooks/build-done.js
+  s_6e417685d83f35::t_5315ab30c02e24 5-6,8,27-28,53
+src/hooks/build-done.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 22-23,26-27,30
+cli/reports/inspect.js
+  s_6e417685d83f35::t_5315ab30c02e24 5-6
+src/build/corpus.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 6
+src/build/indexnow.js
+  s_6e417685d83f35::t_5315ab30c02e24 10
+src/generators/sitemap-alias.js
+  s_6e417685d83f35::t_5315ab30c02e24 3
+src/generators/sitemap-finalize.js
+  s_6e417685d83f35::t_5315ab30c02e24 5
+src/build/corpus.js
+  s_6e417685d83f35::t_5315ab30c02e24 11,19
+cli/reports/contracts.js
+  s_6e417685d83f35::t_5315ab30c02e24 5
+cli/reports/rag.js
+  s_6e417685d83f35::t_5315ab30c02e24 7
+cli/doctor.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 7-8
+src/generators/robots-txt.js
+  s_6e417685d83f35::t_5315ab30c02e24 2
+src/generators/url-map.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 6
+src/generators/domain-profile.js
+  s_6e417685d83f35::t_5315ab30c02e24 14
+src/core/owned-artifacts.js
+  s_6e417685d83f35::t_5315ab30c02e24 2
+src/generators/dotmd.js
+  s_6e417685d83f35::t_5315ab30c02e24 22-23,84
+src/index.js
+  s_6e417685d83f35::t_5315ab30c02e24 22,32
+src/build/collect.js
+  s_6e417685d83f35::t_5315ab30c02e24 13,34
+cli/indexnow-prepare.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 5
+src/generators/dotmd.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 6
+src/build/rag.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 9-10
+src/runtime/middleware.js
+  s_6e417685d83f35::t_5315ab30c02e24 13
+kit/scripts/schema/schema-definition.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 5
+src/generators/url-map.js
+  s_6e417685d83f35::t_5315ab30c02e24 30
+src/build/rag.js
+  s_6e417685d83f35::t_5315ab30c02e24 4-5
+src/output/build/artifacts.js
+  s_6e417685d83f35::t_5315ab30c02e24 1-1583
+src/output/build/ownership.js
+  s_6e417685d83f35::t_5315ab30c02e24 1-245
+cli/reports/graph.js
+  s_6e417685d83f35::t_5315ab30c02e24 2
+src/build/strip-markers.js
+  s_6e417685d83f35::t_5315ab30c02e24 18
+src/runtime/plugins.js
+  s_6e417685d83f35::t_5315ab30c02e24 3
+src/generators/sitemap-finalize.test.js
+  s_6e417685d83f35::t_5315ab30c02e24 6
+src/runtime/edge/handler.js
+  s_6e417685d83f35::t_5315ab30c02e24 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8397d46cb3e2d55d725cda5e00af346ed5ff6a18",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
