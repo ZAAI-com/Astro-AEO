@@ -174,6 +174,7 @@ export const SUB_AREAS = {
   discovery: ['indexnow', 'sitemap'],
   doctor: ['fix'],
   integration: ['build-stages', 'hooks'],
+  serving: ['serve'],
 };
 
 /** R10: top-level folders of the old layout, which must not come back as `src/<name>/`. */
