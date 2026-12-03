@@ -1,0 +1,42 @@
+src/integration/hooks/routes-resolved.js
+  s_6e417685d83f35::t_2d3b6e7f378781 13-14
+  s_6e417685d83f35::t_6288d15e826761 1-12,15-53,55-64,66-174
+  s_6e417685d83f35::t_a79d0e7e48a6d6 54,65
+src/integration/hooks/config-setup.js
+  s_6e417685d83f35::t_6288d15e826761 1-147,149-161
+  s_6e417685d83f35::t_2d3b6e7f378781 148
+src/index.js
+  s_6e417685d83f35::t_52186b58786abf 14-18,29-33
+test/repo/architecture.config.js
+  s_6e417685d83f35::t_4d39574eeb5c59 173,176
+test/repo/architecture.test.js
+  s_6e417685d83f35::t_4d39574eeb5c59 757-764
+  s_6e417685d83f35::t_a77e50c527257f 765-766
+src/integration/hooks/config-done.js
+  s_6e417685d83f35::t_6288d15e826761 1-122
+test/repo/architecture.rules.js
+  s_6e417685d83f35::t_4d39574eeb5c59 478-480,496
+src/integration/state.js
+  s_6e417685d83f35::t_2d3b6e7f378781 49
+src/integration/hooks/astro-build-done.js
+  s_6e417685d83f35::t_6288d15e826761 1-10,12-28,30-108
+  s_6e417685d83f35::t_2d3b6e7f378781 11,29
+src/integration/runtime-snapshot.js
+  s_6e417685d83f35::t_6288d15e826761 2,4-6,9-10,88-189
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bb77d7665538620554c14c051e2780496d59b65a",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
