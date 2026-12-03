@@ -1,0 +1,27 @@
+src/hooks/build-done.test.js
+  s_6e417685d83f35::t_527098adb401c1 17
+cli/validate-report.test.js
+  s_6e417685d83f35::t_527098adb401c1 1-32
+src/hooks/build-done.js
+  s_6e417685d83f35::t_527098adb401c1 68
+AGENTS.md
+  s_6e417685d83f35::t_b589128cfb74cf 151
+src/index.js
+  s_6e417685d83f35::t_527098adb401c1 31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "818c6390c7abf9ce24e7b01b451502d153ea48c7",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
