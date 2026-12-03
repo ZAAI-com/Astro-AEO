@@ -114,6 +114,25 @@ export default function aeo(userConfig = {}) {
   let serverOutput = false;
   let adapterFallbacks = false;
   let hasOnDemandProjectPage = false;
+  /** @type {{ enabled: boolean, security: any, logger: { warn(message: string): void } } | undefined} */
+  let allowedDomainsCheck;
+  let allowedDomainsWarned = false;
+  const warnMissingAllowedDomains = () => {
+    if (allowedDomainsWarned || !allowedDomainsCheck?.enabled) return;
+    if (corpusRoutePatterns(config).length === 0) return;
+    if (!runtimeOwnsCorpus(hasOnDemandProjectPage, localeSnapshot)) return;
+    const missing = hostnamesMissingFromAllowedDomains(
+      [siteUrl, ...(localeSnapshot?.origins ?? [])],
+      allowedDomainsCheck.security?.allowedDomains,
+    );
+    if (missing.length === 0) return;
+    allowedDomainsWarned = true;
+    allowedDomainsCheck.logger.warn(allowedDomainsWarning(
+      missing,
+      Array.isArray(allowedDomainsCheck.security?.allowedDomains) &&
+        allowedDomainsCheck.security.allowedDomains.length > 0,
+    ));
+  };
   let hasObservableRuntimeRoute = false;
   const declaredContentRoutes = new Set();
   /** @type {ReturnType<typeof edgeProviderOf>} */
@@ -451,19 +470,13 @@ export default function aeo(userConfig = {}) {
         }
         // The Node adapter rebuilds a request's URL from Host only for allowed domains,
         // so a runtime-owned corpus would see localhost and answer 404 in production.
-        if (
-          command === 'build' &&
-          adapterName === '@astrojs/node' &&
-          siteUrl &&
-          (config.corpus.index.enabled || config.corpus.full.enabled) &&
-          runtimeOwnsCorpus(hasOnDemandProjectPage, localeSnapshot)
-        ) {
-          const missing = hostnamesMissingFromAllowedDomains(
-            [siteUrl, ...(localeSnapshot?.origins ?? [])],
-            astroConfig.security?.allowedDomains,
-          );
-          if (missing.length > 0) logger.warn(allowedDomainsWarning(missing));
-        }
+        // Route facts may arrive before or after this hook, so both hooks run the check.
+        allowedDomainsCheck = {
+          enabled: command === 'build' && adapterName === '@astrojs/node' && Boolean(siteUrl),
+          security: astroConfig.security,
+          logger,
+        };
+        warnMissingAllowedDomains();
         sitemapState.siteUrl = siteUrl;
         sitemapState.base = base;
       },
@@ -590,6 +603,7 @@ export default function aeo(userConfig = {}) {
             hasPrerenderedCustom404 = true;
           }
         }
+        warnMissingAllowedDomains();
         if (config.analytics.enabled && command !== 'dev' && !hasObservableRuntimeRoute && !edgeProvider) {
           throw new AeoConfigError('astro-aeo: enabled analytics requires an observable on-demand route middleware or an explicitly declared static edge surface. Integration configuration does not install deployment handlers.');
         }

@@ -6,7 +6,7 @@ All notable changes to this project are documented here. This project follows [S
 
 The compatibility-cleanup release that closes the 1.x roadmap. It removes the 1.0 configuration
 aliases that 1.x accepted with a deprecation warning and raises the floors to Astro 6 and Node
-22.12.0. Canonical configuration, defaults, generated output, subpath exports, the plugin API
+22.22.1. Canonical configuration, defaults, generated output, subpath exports, the plugin API
 (`apiVersion: 1`), CLI commands and components are unchanged: a canonical configuration builds the
 same bytes on 2.0.0 as on 1.6.1. See "Migrating to 2.0" in the README.
 
@@ -29,7 +29,8 @@ holds: the Cloudflare bundle is 2,172,244 raw and 525,698 gzip bytes, and Worker
   the same block before you upgrade. `starlightAeo()` and `emdashAeo()` report these keys through
   the same error.
 - Astro 5 and Node 20 are no longer supported. `peerDependencies.astro` is `>=6.0.0` and
-  `engines.node` is `>=22.12.0`. Stay on 1.6.x until you can move.
+  `engines.node` is `>=22.22.1`, because the required `@astrojs/sitemap` dependency now
+  installs `sitemap` 10, which declares that floor. Stay on 1.6.x until you can move.
 - The `AeoHead` `author` prop is removed; use `authors`. A leftover `author` is ignored and reported
   as the new `aeo-head-author-removed` build warning instead of rendering author tags.
 - The first build after upgrading extracts every page again and logs the processing cache reset
@@ -42,7 +43,11 @@ holds: the Cloudflare bundle is 2,172,244 raw and 525,698 gzip bytes, and Worker
 - With the Node adapter on Astro 6 or Astro 7.4, add the site and any configured locale hosts to
   `security.allowedDomains`. Otherwise Astro can see `localhost` instead of the request host, and
   request-time `llms.txt`, `llms-full.txt` and corpus paths can return 404. Node builds with a
-  request-time corpus now warn about missing hostnames and show the configuration to add.
+  request-time corpus now warn about missing hostnames and show the configuration to add. The
+  check matches entries the way Astro does (protocol, hostname as written, and port together),
+  covers every enabled corpus family, and runs whichever order Astro resolves routes and config in.
+- A `__proto__` key in the Astro-AEO configuration is now kept as an ordinary key during merging
+  instead of reaching the object prototype.
 - On Cloudflare Workers, revalidating catalogs now finish their background refresh through
   `locals.cfContext.waitUntil`, so newly published entries can appear after the `revalidate` window.
 
@@ -56,7 +61,7 @@ holds: the Cloudflare bundle is 2,172,244 raw and 525,698 gzip bytes, and Worker
   `LlmsFullTxtOptions`, `UrlMapOptions`, `RobotsTxtOptions`, `SitemapOptions`,
   `SitemapAliasOptions`, `DomainProfileOptions` and `CatalogPage` declarations and the
   `AeoHeadProps.author` prop. `AstroAeoConfig` is now exactly the canonical configuration.
-- Require Astro 6 or newer and Node 22.12.0 or newer. The Astro 5 request-pipeline branch is
+- Require Astro 6 or newer and Node 22.22.1 or newer. The Astro 5 request-pipeline branch is
   removed; Astro 6.0 through 6.2 keep failing closed with `503` for request-time corpora.
 - The flat `AeoPageRecord` fields (`url`, `mdHref`, `title`, `description`, `markdown`,
   `lastModified`, `aeoTokens`) and `source.strategy` are retained as stable fields and are no
@@ -64,7 +69,7 @@ holds: the Cloudflare bundle is 2,172,244 raw and 525,698 gzip bytes, and Worker
 
 ### Dependencies
 
-- Update `@astrojs/sitemap` to 3.7.6, `linkedom` to 0.18.15, `schema-dts` to 2.1.0 and `turndown` to 7.2.5.
+- Update `@astrojs/sitemap` to 3.7.6 (which installs `sitemap` 10 and sets the Node 22.22.1 floor), `linkedom` to 0.18.15, `schema-dts` to 2.1.0 and `turndown` to 7.2.5.
 - Development only, with no effect on the published package: Vitest 5, `@astrojs/react` 7,
   Changesets 3, wrangler 4.170, EmDash 1.6 and Starlight 0.43.
 - The recipes now depend on `astro-aeo` `^2.0.0`, and the `ssr` recipe lists its site in

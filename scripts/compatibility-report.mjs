@@ -47,7 +47,7 @@ export const EXPECTED_REMOVALS = {
 /** Values that 2.0.0 changes on purpose, as `name: from -> to`. */
 export const EXPECTED_CHANGES = {
   peerDependencies: ['astro: >=5.0.0 -> >=6.0.0'],
-  engines: ['node: >=20.19.5 -> >=22.12.0'],
+  engines: ['node: >=20.19.5 -> >=22.22.1'],
 };
 
 /**
@@ -402,6 +402,11 @@ async function main() {
   if (unexpected.length) {
     console.error(`Unexpected differences from ${base}:`);
     for (const line of unexpected) console.error(`  ${line}`);
+    process.exitCode = 1;
+  }
+  const failedParity = (report.parity ?? []).filter((entry) => entry.status === 'failed');
+  if (failedParity.length) {
+    console.error(`Byte-parity tests failed: ${failedParity.map((entry) => entry.test).join(', ')}`);
     process.exitCode = 1;
   }
 }

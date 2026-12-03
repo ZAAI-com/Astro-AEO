@@ -14,4 +14,4 @@ implementation.
 `src/golden-output.e2e.test.js` rebuilds this site with the current integration and
 compares every output byte. The separate `config-compat` fixture proves that a 1.0-spelled
 configuration is rejected and names every removed key, and that a canonical build is
-byte-identical to `expected-1.6.json`, the output of the published 1.6.1 release.
+byte-identical to `expected-1.6.json` on Astro 7, the output of the published 1.6.1 release.

@@ -39,6 +39,16 @@ describe('getPath / setPath', () => {
 });
 
 describe('deepMerge', () => {
+  test('keeps an own __proto__ key as data and never merges into Object.prototype', () => {
+    const over = JSON.parse('{"__proto__": {"injected": true}, "a": {"constructor": {"x": 1}}}');
+    const merged = deepMerge({}, over);
+    expect(Object.getPrototypeOf(merged)).toBe(Object.prototype);
+    expect(/** @type {any} */ (merged).injected).toBeUndefined();
+    expect(Object.hasOwn(merged, '__proto__')).toBe(true);
+    expect(merged.a.constructor).toEqual({ x: 1 });
+    expect(/** @type {any} */ ({}).injected).toBeUndefined();
+  });
+
   test('recurses into plain objects and replaces everything else wholesale', () => {
     expect(deepMerge({ a: { b: 1, c: 2 } }, { a: { c: 3 } })).toEqual({ a: { b: 1, c: 3 } });
     expect(deepMerge({ a: ['x', 'y'] }, { a: ['z'] })).toEqual({ a: ['z'] });

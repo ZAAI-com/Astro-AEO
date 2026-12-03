@@ -48,7 +48,7 @@ bun add astro-aeo
 # npm install astro-aeo
 ```
 
-Astro-AEO requires Astro 6 or newer and Node 22.12.0+ (Astro 5 and Node 20 projects can stay on 1.6.x). It ships as plain ESM with no build step, so it also works as a git dependency:
+Astro-AEO requires Astro 6 or newer and Node 22.22.1+ (Astro 5 and Node 20 projects can stay on 1.6.x). It ships as plain ESM with no build step, so it also works as a git dependency:
 
 ```jsonc
 // package.json
@@ -382,7 +382,7 @@ The 1.4 `audit` command and its SARIF, JUnit, HTML, Markdown, and GitHub report 
 ### Migrating to 2.0
 
 2.0 removes the 1.0 configuration keys that 1.x accepted with a deprecation warning, and raises the
-floors to Astro 6 and Node 22.12.0. Nothing else changes: canonical keys, defaults, generated
+floors to Astro 6 and Node 22.22.1. Nothing else changes: canonical keys, defaults, generated
 output, subpath exports, the plugin API (`apiVersion: 1`), CLI commands and components are the same
 as 1.6. A canonical configuration builds the same bytes on 2.0 as on 1.6.
 
@@ -445,7 +445,7 @@ Also removed:
   `DotmdOptions`, `LlmsTxtOptions`, `LlmsFullTxtOptions`, `UrlMapOptions`, `RobotsTxtOptions`,
   `SitemapOptions`, `SitemapAliasOptions` and `DomainProfileOptions` types. Use
   `ResolvedAstroAeoConfig` and the canonical option types.
-- Astro 5 and Node 20. Stay on 1.6.x until you can move to Astro 6 or newer on Node 22.12.0 or
+- Astro 5 and Node 20. Stay on 1.6.x until you can move to Astro 6 or newer on Node 22.22.1 or
   newer.
 
 Kept: the flat `AeoPageRecord` fields (`url`, `mdHref`, `title`, `description`, `markdown`,
@@ -879,8 +879,8 @@ Catalog entrypoints must be JavaScript that Node's native module loader can exec
 version. Catalog logic may be authored in TypeScript, but it must be compiled to a
 JavaScript entrypoint before Astro loads the integration. Source `.ts`, `.tsx`, `.mts`,
 `.cts`, `.jsx`, and `.astro` catalog entrypoints warn and contribute nothing. Node's
-built-in TypeScript support is not a portable substitute: it is not enabled by default on
-Node 22.12, handles only erasable syntax, and ignores `tsconfig.json` behavior. See the
+built-in TypeScript support is not a portable substitute: it handles only erasable syntax
+and ignores `tsconfig.json` behavior. See the
 [Node TypeScript documentation](https://nodejs.org/api/typescript.html).
 
 Request-time middleware owns `llms.txt` and `llms-full.txt` when at least one project page

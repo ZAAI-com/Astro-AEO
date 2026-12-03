@@ -59,7 +59,7 @@ describe('comparison', () => {
       exports: { '.': './src/index.js', './page': './src/page.js', './new': './src/new.js' },
       dependencies: { turndown: '1' },
       peerDependencies: { astro: '>=6.0.0' },
-      engines: { node: '>=22.12.0' },
+      engines: { node: '>=22.22.1' },
     }),
     'src/index.d.ts': 'export interface Kept {}\nexport default function aeo(): void;\n',
     'src/page.d.ts': 'export { a as b, type C } from "./x";\n',
@@ -82,16 +82,27 @@ describe('comparison', () => {
   test('fails every removal or change that is not expected', () => {
     const result = diff({});
     expect(result.declarations.unexpected).toEqual(['removed src/index.d.ts#Dropped', 'removed src/page.d.ts#CatalogPage']);
-    expect(result.engines.unexpected).toEqual(['changed node: >=20.19.5 -> >=22.12.0']);
+    expect(result.engines.unexpected).toEqual(['changed node: >=20.19.5 -> >=22.22.1']);
     expect(result.exports.unexpected).toEqual([]);
   });
 
   test('accepts exact and prefix allowlist entries', () => {
     const result = diff({
       removals: { declarations: ['src/index.d.ts#Dropped', 'src/page.d.ts#CatalogPage'], schema: ['dotmd', 'dotmd.*'] },
-      changes: { peerDependencies: ['astro: >=5.0.0 -> >=6.0.0'], engines: ['node: >=20.19.5 -> >=22.12.0'] },
+      changes: { peerDependencies: ['astro: >=5.0.0 -> >=6.0.0'], engines: ['node: >=20.19.5 -> >=22.22.1'] },
     });
     expect(Object.values(result).flatMap((entry) => entry.unexpected)).toEqual([]);
+  });
+
+  test('the default allowlists accept the real 2.0 removals and floor changes, and nothing else', () => {
+    const result = compareSurfaces(
+      collectSurfaces(BASE.read, BASE.files),
+      collectSurfaces(current.read, current.files),
+    );
+    expect(result.declarations.unexpected).toEqual(['removed src/index.d.ts#Dropped']);
+    expect(result.schema.unexpected).toEqual([]);
+    expect(result.peerDependencies.unexpected).toEqual([]);
+    expect(result.engines.unexpected).toEqual([]);
   });
 
   test('renders not-run sections as not run', () => {

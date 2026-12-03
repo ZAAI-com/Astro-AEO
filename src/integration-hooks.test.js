@@ -1310,11 +1310,29 @@ describe('Node adapter allowedDomains warning', () => {
     expect(warnings[0]).toContain("security: { allowedDomains: [{ hostname: 'example.test' }] },");
   });
 
+  test('warns once in either hook order', async () => {
+    expect(await lifecycle({ configFirst: true })).toHaveLength(1);
+    expect(await lifecycle({ configFirst: true, repeatRoutes: true })).toHaveLength(1);
+  });
+
+  test('covers every runtime corpus family, not only llms.txt and llms-full.txt', async () => {
+    const warnings = await lifecycle({
+      userConfig: { corpus: { index: { enabled: false }, full: { enabled: false }, small: { enabled: true } } },
+    });
+    expect(warnings).toHaveLength(1);
+  });
+
   test.each([
     ['an exact hostname', [{ hostname: 'example.test' }]],
     ['an entry without a hostname', [{ protocol: 'https' }]],
   ])('stays silent when %s covers the site', async (_label, allowedDomains) => {
     expect(await lifecycle({ security: { allowedDomains } })).toEqual([]);
+  });
+
+  test('warns, asking to append, when the only entry names another port', async () => {
+    const warnings = await lifecycle({ security: { allowedDomains: [{ hostname: 'example.test', port: '8080' }] } });
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('to the existing security.allowedDomains array');
   });
 
   test('stays silent for other adapters, astro dev and a disabled corpus', async () => {

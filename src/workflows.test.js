@@ -12,9 +12,9 @@ const workflows = readdirSync(directory)
 /** @param {string} action */
 function setupSteps(action) {
   return workflows.flatMap(({ name, workflow }) =>
-    Object.values(workflow.jobs ?? {}).flatMap((/** @type {any} */ job) =>
+    Object.entries(workflow.jobs ?? {}).flatMap(([jobId, /** @type {any} */ job]) =>
       (job.steps ?? []).filter((/** @type {any} */ step) => String(step.uses ?? '').startsWith(`${action}@`))
-        .map((/** @type {any} */ step) => ({ name, with: step.with ?? {} }))));
+        .map((/** @type {any} */ step) => ({ name, job: `${name}#${jobId}`, with: step.with ?? {} }))));
 }
 
 describe('GitHub workflows', () => {
@@ -34,6 +34,9 @@ describe('GitHub workflows', () => {
 
   // Every job that runs the Deno contract must also be able to run the Bun one.
   test('set up Bun wherever Deno is set up', () => {
-    expect(setupSteps('oven-sh/setup-bun').length).toBe(setupSteps('denoland/setup-deno').length);
+    /** @param {string} action */
+    const jobs = (action) => [...new Set(setupSteps(action).map((step) => step.job))].sort();
+    expect(jobs('denoland/setup-deno').length).toBeGreaterThan(0);
+    expect(jobs('oven-sh/setup-bun')).toEqual(jobs('denoland/setup-deno'));
   });
 });

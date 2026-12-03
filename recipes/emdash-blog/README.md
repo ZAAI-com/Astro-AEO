@@ -43,6 +43,7 @@ curl -H "Host: recipe.example.com" http://127.0.0.1:4321/llms.txt
 curl http://127.0.0.1:4321/posts/the-case-for-static.md
 ```
 
-Requires Node 22.16 or newer (EmDash's requirement). Aggregate files are answered for the configured
-`site` origin, hence the `Host` header. The Node adapter keeps that header only because
-`astro.config.mjs` lists the host in `security.allowedDomains`.
+Aggregate files are answered for the configured
+`site` origin, hence the `Host` header. The Node adapter builds the request URL from that
+header only because `astro.config.mjs` lists the host in `security.allowedDomains`; the raw header
+itself still reaches `request.headers` either way.

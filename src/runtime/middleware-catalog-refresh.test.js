@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 // A revalidating catalog refreshes in the background. On Cloudflare Workers that
 // work is cancelled when the request that started it finishes, so the middleware
@@ -42,9 +42,26 @@ vi.mock('./config.js', async () => {
   };
 });
 
-const { onRequest } = await import('./middleware.js');
-const { RUNTIME } = await import('./config.js');
-const { pendingRuntimeCatalogRefresh } = await import('./serve.js');
+// Each test loads fresh modules, so no listing, revision or refresh leaks between tests.
+const load = async () => {
+  vi.resetModules();
+  catalog.revision = 0;
+  catalog.gate = null;
+  const { onRequest } = await import('./middleware.js');
+  const { RUNTIME } = await import('./config.js');
+  const { pendingRuntimeCatalogRefresh } = await import('./serve.js');
+  return { onRequest, RUNTIME, pendingRuntimeCatalogRefresh };
+};
+/** @type {Awaited<ReturnType<typeof load>>['onRequest']} */
+let onRequest;
+/** @type {Awaited<ReturnType<typeof load>>['RUNTIME']} */
+let RUNTIME;
+/** @type {Awaited<ReturnType<typeof load>>['pendingRuntimeCatalogRefresh']} */
+let pendingRuntimeCatalogRefresh;
+
+beforeEach(async () => {
+  ({ onRequest, RUNTIME, pendingRuntimeCatalogRefresh } = await load());
+});
 
 const page = '<!doctype html><html><head><title>Page</title></head><body><main><h1>Page</h1></main></body></html>';
 
@@ -100,11 +117,31 @@ test('hands a background catalog refresh to cfContext.waitUntil and nothing else
   expect(waitUntil).toHaveBeenCalledOnce();
 });
 
-test('a runtime without cfContext answers normally while a refresh runs', async () => {
+test('answers normally while a refresh runs, without cfContext or when waitUntil refuses', async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(100_000);
+  vi.setSystemTime(0);
   expect((await requestPage({})).status).toBe(200);
-  const throwing = { cfContext: { waitUntil: () => { throw new Error('refused'); } } };
-  vi.setSystemTime(200_000);
-  expect((await requestPage(throwing)).status).toBe(200);
+  expect(catalog.listPages).toHaveBeenCalledOnce();
+
+  catalog.revision = 1;
+  /** @type {() => void} */
+  let release = () => {};
+  catalog.gate = new Promise((resolve) => { release = resolve; });
+  vi.setSystemTime(10_000);
+  // No cfContext: the refresh starts and stays pending, and the page still answers.
+  expect((await requestPage({})).status).toBe(200);
+  expect(catalog.listPages).toHaveBeenCalledTimes(2);
+  const pending = pendingRuntimeCatalogRefresh(RUNTIME);
+  expect(pending).toBeInstanceOf(Promise);
+
+  // A runtime that refuses waitUntil is offered the same pending refresh and still answers.
+  const waitUntil = vi.fn(() => { throw new Error('refused'); });
+  expect((await requestPage({ cfContext: { waitUntil } })).status).toBe(200);
+  expect(waitUntil).toHaveBeenCalledOnce();
+  expect(waitUntil).toHaveBeenCalledWith(pending);
+
+  catalog.gate = null;
+  release();
+  await pending;
+  expect(pendingRuntimeCatalogRefresh(RUNTIME)).toBeUndefined();
 });

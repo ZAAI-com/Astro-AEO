@@ -226,9 +226,10 @@ plain ESM with no package build step.
   comparably strong reason.
 - House style forbids em dashes. Use a colon, comma, or parentheses.
 - Contributor tooling uses pnpm 11 and requires Node 22.13 or newer. The published package must
-  continue to run on Node 22.12.0 or newer and Astro 6 or newer. CI installs dependencies with a
-  newer Node before switching down for the Node 22.12.0 floor checks. That leg first pins Astro 6
-  and Vite 7, because Astro 7.4 raised its own Node floor to 22.23.4.
+  continue to run on Node 22.22.1 or newer and Astro 6 or newer (the floor `sitemap` 10 declares
+  through `@astrojs/sitemap`). CI installs dependencies with a newer Node before switching down for
+  the Node 22.22.1 floor checks. That leg first pins Astro 6 and Vite 7, because Astro 7.4 raised
+  its own Node floor to 22.23.4.
 
 ## Tests and compatibility
 

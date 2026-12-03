@@ -26,4 +26,4 @@ to add and exactly which pages end up in `llms.txt`. If your site mixes content 
 
 The EmDash recipes render on demand, so `pnpm run test:recipes` seeds each one, starts its built
 server (in workerd for Cloudflare), and checks `llms.txt`, companions, negotiation, and live
-publishing against the seeded content. EmDash needs Node 22.16 or newer.
+publishing against the seeded content. They use Astro 7.4, which needs Node 22.23.4 or newer.

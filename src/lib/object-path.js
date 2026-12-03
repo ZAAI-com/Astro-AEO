@@ -52,7 +52,11 @@ export function deepMerge(base, over) {
   for (const key of Object.keys(over)) {
     const next = over[key];
     if (next === undefined) continue;
-    out[key] = isPlainObject(next) && isPlainObject(out[key]) ? deepMerge(out[key], next) : next;
+    // Own properties only, defined as data properties: a `__proto__` key must stay an
+    // ordinary key, never reach the prototype setter or merge into an inherited value.
+    const current = Object.hasOwn(out, key) ? out[key] : undefined;
+    const value = isPlainObject(next) && isPlainObject(current) ? deepMerge(current, next) : next;
+    Object.defineProperty(out, key, { value, enumerable: true, writable: true, configurable: true });
   }
   return out;
 }
