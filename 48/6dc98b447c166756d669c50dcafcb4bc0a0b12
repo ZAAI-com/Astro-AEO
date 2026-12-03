@@ -1,0 +1,25 @@
+src/semantic/head-metadata.js
+  s_6e417685d83f35::t_0bd697be9eca27 1-318
+src/semantic/head-graph.js
+  s_6e417685d83f35::t_0bd697be9eca27 1-341
+src/semantic/head-html.js
+  s_6e417685d83f35::t_0bd697be9eca27 1-84
+src/semantic/head.js
+  s_6e417685d83f35::t_0bd697be9eca27 2-3,5-6,8-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "486dc98b447c166756d669c50dcafcb4bc0a0b12",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
