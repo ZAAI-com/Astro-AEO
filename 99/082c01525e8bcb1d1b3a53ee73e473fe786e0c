@@ -1,0 +1,24 @@
+kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_e19e431c6eeb08 96,101-114
+  s_6e417685d83f35::t_17abae01c9fb0f 115-116
+kit/scripts/release/compatibility-report.test.js
+  s_6e417685d83f35::t_8ec6c52ec63944 528-568
+  s_6e417685d83f35::t_273fa0d8e50d3b 6,69,392,424
+  s_6e417685d83f35::t_20418f54d4ac63 569-570
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "99082c01525e8bcb1d1b3a53ee73e473fe786e0c",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
