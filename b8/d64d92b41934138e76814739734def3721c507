@@ -1,0 +1,35 @@
+kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_90bad9fe0a10a1 45-48
+  s_6e417685d83f35::t_a5d8a49ec0c7f2 308-309
+  s_6e417685d83f35::t_f36e9c35249738 451-455,462-468,470-478
+  s_6e417685d83f35::t_8271d62e89f7c2 324-325
+  s_6e417685d83f35::t_d63da8cb55ef1f 7,9-18,20,22,26-41
+  s_6e417685d83f35::t_c541757d0c0718 72-73,78-82,85,89,91-92,94,101-233
+  s_6e417685d83f35::t_a246ded41b9df7 494-510,517-520,522-531,537,544,555,558,565,567
+  s_6e417685d83f35::t_50b3271f7ac435 234,589-594
+  s_6e417685d83f35::t_e1bfc36eead651 712-713,721-724
+  s_6e417685d83f35::t_27baeccf167b56 269
+  s_6e417685d83f35::t_4af696efb9eef9 305-307,310-311
+  s_6e417685d83f35::t_67d1ca360e226c 405-430
+  s_6e417685d83f35::t_a4113948bf2f90 235
+kit/scripts/release/compatibility-report.test.js
+  s_6e417685d83f35::t_2861cbf0e0dac4 334-358,368-563
+  s_6e417685d83f35::t_3caad09255618d 10,12,14,16-17,19,23-26,29-32,54-57,75,78,80,88,98,141,162,170,177,185,192,200
+  s_6e417685d83f35::t_783610ff969551 292-293,299,311,322,330,361
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b8d64d92b41934138e76814739734def3721c507",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
