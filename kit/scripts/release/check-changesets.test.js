@@ -23,7 +23,7 @@ const SHIPPED = [
   'README.md',
   'LICENSE',
   'src/index.js',
-  'src/runtime/edge/handler.js',
+  'src/edge/runtime/handler.js',
   'src/components.js',
   'cli/audit.js',
   'bin/astro-aeo.js',

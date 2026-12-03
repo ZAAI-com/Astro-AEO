@@ -51,7 +51,7 @@ import { enrichHtmlHead, stripAeoHeadMarkers } from '../semantic/head.js';
 import { catalogBreadcrumbTrail } from '../semantic/catalog-breadcrumbs.js';
 import { recommendedAuditDiagnostics } from '../audit/build.js';
 import { deploymentFactsPath, serializeDeploymentFacts } from '../cache/deployment-facts.js';
-import { EDGE_MANIFEST_ROUTE, serializeEdgeManifest } from '../build/edge-manifest.js';
+import { EDGE_MANIFEST_ROUTE, serializeEdgeManifest } from '../edge/build/edge-manifest.js';
 import { routePatternFor } from '../page/route-facts.js';
 import {
   applySemanticGraphPatch,

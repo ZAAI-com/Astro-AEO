@@ -198,8 +198,6 @@ export const SRC_ROOT_OPTIONAL = ['src/README.md', 'src/tsconfig.json'];
  */
 export const LEGACY = {
   zones: {
-    // Edge-safe in the old boundary test.
-    'src/runtime/': 'edge',
     // Edge-safe in the feature layout and already clean, so checked from now on.
     // Node zone in both layouts.
     'src/build/': 'node',
@@ -208,7 +206,5 @@ export const LEGACY = {
     'cli/': 'node',
     'bin/': 'node',
   },
-  renamed: {
-    'src/runtime/edge/handler.js': 'src/edge/runtime/handler.js',
-  },
+  renamed: {},
 };

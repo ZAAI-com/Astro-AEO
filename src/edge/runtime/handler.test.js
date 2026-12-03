@@ -1,10 +1,10 @@
 // @ts-check
 import { describe, expect, test } from 'vitest';
 import { ACCEPT_CONTRACT } from '../../../test/contracts/accept.js';
-import { createCloudflareHandler } from './cloudflare.js';
+import { createCloudflareHandler } from './cloudflare-handler.js';
 import { EDGE_MANIFEST_PATHNAME, createEdgeNegotiator, readEdgeManifest, withVaryAccept } from './handler.js';
-import { createNetlifyHandler } from './netlify.js';
-import { createVercelHandler } from './vercel.js';
+import { createNetlifyHandler } from './netlify-handler.js';
+import { createVercelHandler } from './vercel-handler.js';
 
 const ORIGIN = 'https://static.example.com';
 const MARKDOWN = '# Guide\n\nBody.\n';
