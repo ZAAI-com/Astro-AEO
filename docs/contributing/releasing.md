@@ -62,6 +62,7 @@ Both modes start with these steps:
 
 | Step | Command | What it protects |
 | --- | --- | --- |
+| Formatting and lint rules | `pnpm run check` | Biome finds no formatting difference, lint error or lint warning. Fix with `pnpm run format`; see [testing](testing.md#lint-and-format). |
 | Configuration schema freshness | `kit/scripts/schema/check-schema.mjs` | Every committed `schema/*.json` equals its generator's output, the configuration schema covers every resolved option, and its defaults match `resolveConfig()`. Fix with `pnpm run schema:generate`; never hand-edit the schema files. |
 | Migration documentation freshness | `kit/scripts/checks/check-migration-docs.mjs` | The README's "Migrating to 2.0" section names both sides of every removed 1.0 key. |
 | Changeset coverage | `check-changesets.mjs --since origin/main` | See [changesets](#changesets). Skipped with `--require-tag`. |

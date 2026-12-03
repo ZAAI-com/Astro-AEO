@@ -168,6 +168,7 @@ push to `main`:
 
 | Job | What it runs |
 | --- | --- |
+| `lint` | `pnpm run check`: Biome formatting and lint, warnings included |
 | `test` (Astro 6 and Astro 7 legs) | On pull requests, Astro 7 leg only: `kit/scripts/release/check-changesets.mjs`. Both legs: `typecheck`, `test:types`, `test:types:js`, `pnpm test`, `test:dev`. Astro 7 leg only: `test:ssr`, `test:adapters:build`. The Astro 6 leg pins `astro@6` with `vite@7`. |
 | `adapter-runtime` | `test:adapters:runtime` with all four runtimes selected |
 | `edge-runtime` | `test:edge` |
@@ -193,14 +194,26 @@ refuses a dirty checkout before the packed-tarball and provider gates run.
 
 ## Lint and format
 
-Biome 2.6.9 is configured: `.biome.json` extends `kit/config/biome.base.jsonc` (2-space indent,
-100-column lines, single quotes, the `recommended` lint preset; fixtures, `schema/`, Markdown,
-`.astro` and YAML files excluded).
+Biome 2.6.9 formats and lints the code: `.biome.json` extends `kit/config/biome.base.jsonc`
+(2-space indent, 100-column lines, single quotes, the `recommended` lint preset). Fixtures,
+`schema/`, recipe seed data, Markdown, `.astro` and YAML files are not touched.
 
 ```bash
-pnpm run lint    # biome lint
-pnpm run format  # biome format --write
-pnpm run check   # biome ci
+pnpm run format  # biome format --write: rewrite files in place
+pnpm run lint    # biome lint: report rule violations
+pnpm run check   # biome ci --error-on-warnings: what CI and the release check run
 ```
 
-Nothing enforces these today: no workflow and no `release:check` step runs Biome.
+`pnpm run check` fails on a formatting difference, a lint error or a lint warning. It runs as the
+`lint` job of `W1-Test.yml` on every pull request and as the first step of `release:check`, quick
+gate included. The usual fix is `pnpm run format`.
+
+When a rule flags code that is right as written, add
+`// biome-ignore lint/<group>/<rule>: <reason>` on the line above; the reason is required. A rule
+that does not fit the codebase at all is switched off in `biome.base.jsonc` with its reason.
+[`kit/config/README.md`](../../kit/config/README.md) lists the conventions, including how to
+write a JSDoc type so that Biome does not report its import as unused.
+
+The commit that first formatted the whole tree is listed in `.git-blame-ignore-revs`, so
+`git blame` skips it. GitHub reads that file by itself; locally, run
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` once.

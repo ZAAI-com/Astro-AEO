@@ -212,7 +212,7 @@
     "typecheck": "tsc --noEmit -p src",
     "lint": "biome lint",
     "format": "biome format --write",
-    "check": "biome ci",
+    "check": "biome ci --error-on-warnings",
     "test:types": "node node_modules/typescript-floor/bin/tsc --noEmit -p test/fixtures/consumers/types-consumer/tsconfig.json",
     "schema:generate": "node kit/scripts/schema/generate-schema.mjs",
     "schema:check": "node kit/scripts/schema/check-schema.mjs",

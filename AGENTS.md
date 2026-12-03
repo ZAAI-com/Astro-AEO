@@ -128,7 +128,7 @@ pnpm test                                # the unit project
 pnpm test src/page/content.test.js       # one file; add -t "name" for one test
 pnpm run typecheck                       # JSDoc types across src/
 pnpm run test:types                      # declarations on TypeScript 5.5 (also test:types:js)
-pnpm run lint                            # Biome; nothing enforces it yet
+pnpm run format                          # Biome, in place; `pnpm run check` is what CI runs
 pnpm run schema:generate                 # after a configuration or report contract change
 pnpm run release:check -- --quick        # the broad gate before handoff
 ```

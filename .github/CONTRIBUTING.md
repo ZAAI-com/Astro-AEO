@@ -58,8 +58,9 @@ for users rather than list files. Before requesting review, run the quick releas
 pnpm run release:check -- --quick
 ```
 
-It includes schema freshness, changeset coverage, the three type checks, the default test suite,
-the packed-tarball contents and compatibility with the previous release. The full gate
+It includes formatting and lint (fix with `pnpm run format`), schema freshness, changeset
+coverage, the three type checks, the default test suite, the packed-tarball contents and
+compatibility with the previous release. The full gate
 (`pnpm run release:check` without `--quick`) is the maintainer's release step: it adds the
 development-server, adapter, recipe, package-install and performance checks, where a performance
 regression over 10 percent needs an explanatory changeset even below the absolute ceiling.

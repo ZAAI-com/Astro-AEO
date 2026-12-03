@@ -46,7 +46,7 @@ and are allowed.)
 | `pnpm run typecheck` | `tsc` over the source JSDoc (`src/tsconfig.json`) |
 | `pnpm run test:types` | Public declarations on TypeScript 5.5 (`test/fixtures/consumers/types-consumer`) |
 | `pnpm run test:types:js` | The same for a JavaScript consumer (`test/fixtures/consumers/js-consumer`) |
-| `pnpm run lint` / `format` / `check` | Biome lint, format in place, and the CI check |
+| `pnpm run format` / `lint` / `check` | Biome: format in place, report lint violations, and the check CI enforces (formatting, lint errors and warnings) |
 | `pnpm run schema:generate` | Regenerates the JSON schemas in `schema/` |
 | `pnpm run schema:check` | Fails if a committed schema is stale |
 | `pnpm run changeset:check` | Changeset coverage since `origin/main` |
