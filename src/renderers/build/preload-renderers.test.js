@@ -165,3 +165,31 @@ describe('inline renderer compatibility', () => {
       .toBe('file://server/share/renderer.mjs');
   });
 });
+
+// Pins how a renderer module becomes an importable specifier, so sharing the specifier
+// kernel with the other build resolvers stays neutral. POSIX paths, like the test above.
+describe('Markdown renderer specifier resolution', () => {
+  test.each([
+    ['./renderer.js?x=1#h', 'file:///project/renderer.js?x=1#h'],
+    ['  ./renderer.js  ', 'file:///project/renderer.js'],
+    ['/abs/renderer.js#h', 'file:///abs/renderer.js#h'],
+    ['C:\\p q\\renderer.js?raw', 'file:///C:/p%20q/renderer.js?raw'],
+    ['\\\\server\\share\\renderer.js', 'file://server/share/renderer.js'],
+    ['file:///p/renderer.js?q', 'file:///p/renderer.js?q'],
+    ['FILE:///p/renderer.js', 'file:///p/renderer.js'],
+    ['file://exa mple/', 'file://exa mple/'],
+    ['file:', 'file:///'],
+    ['pkg/renderer', 'pkg/renderer'],
+    ['', ''],
+    [new URL('file:///p/renderer.js?x'), 'file:///p/renderer.js?x'],
+    [new URL('https://example.test/renderer.js'), 'https://example.test/renderer.js'],
+  ])('resolves %j to %j', (module, expected) => {
+    expect(resolveRendererSpecifier(module, '/project')).toBe(expected);
+  });
+
+  test.each(['https://example.test/renderer.js', 'data:text/javascript,1'])('rejects the remote module %j', (module) => {
+    expect(() => resolveRendererSpecifier(module, '/project')).toThrow(
+      `astro-aeo: Markdown renderer "${module}" must be a local file or package module; remote modules are not supported.`,
+    );
+  });
+});

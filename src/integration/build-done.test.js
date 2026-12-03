@@ -970,6 +970,48 @@ describe('staged build plugin pipeline', () => {
       code === 'authored-jsonld-malformed')).toHaveLength(1);
   });
 
+  // Pins the semantic diagnostics dedupe: two plugins whose names sanitize to the same
+  // message differ only in `details`, which the build does not key on, so the first wins.
+  test('dedupes graph hook diagnostics without keying on details', async () => {
+    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const diagnostics = [];
+    const resolved = config({ schema: { autoInject: false, corpus: { enabled: false } } });
+    /** @param {string} name */
+    const twin = (name) => ({
+      name,
+      apiVersion: /** @type {const} */ (1),
+      /** @param {any} api */
+      setup(api) {
+        api.on('graph:build', () => ({
+          action: 'keep',
+          diagnostics: [
+            { code: 'twin', severity: 'info', message: 'payload' },
+            { code: 'twin', severity: 'warning', message: 'payload' },
+          ],
+        }));
+      },
+    });
+    const dispatcher = await createPluginDispatcher({
+      command: 'build',
+      internalPlugins: [createSemanticPlugin(resolved)],
+      plugins: [twin('twin one'), twin('twin-one')],
+    });
+
+    const writer = await onBuildDone(
+      resolved,
+      { dir: files.dir, pages: [{ pathname: '/' }], logger },
+      environment(files.root, dispatcher, diagnostics),
+    );
+    writer.commit();
+
+    expect(diagnostics.filter(({ code }) => code === 'twin')).toEqual([
+      { version: 1, code: 'twin', severity: 'info', message: 'Plugin "twin-one" reported twin during graph:build.',
+        pathname: '/', details: { plugin: 'twin one', stage: 'graph:build' } },
+      { version: 1, code: 'twin', severity: 'warning', message: 'Plugin "twin-one" reported twin during graph:build.',
+        pathname: '/', details: { plugin: 'twin one', stage: 'graph:build' } },
+    ]);
+  });
+
   test('fails closed when late semantic facts would stale a static schema corpus', async () => {
     const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
     const diagnostics = [];

@@ -162,6 +162,31 @@ describe.each(Object.keys(FACTORIES))('%s edge handler', (name) => {
     expect((await run(request('/guide/', { accept: 'text/markdown' }))).kind).toBe('pass');
   });
 
+  // Pins the handler's private base normalization: every leading and trailing slash
+  // is trimmed, so a base made only of slashes is the root.
+  test.each([
+    [undefined, EDGE_MANIFEST_PATHNAME],
+    ['', EDGE_MANIFEST_PATHNAME],
+    ['/', EDGE_MANIFEST_PATHNAME],
+    ['//', EDGE_MANIFEST_PATHNAME],
+    ['/docs', `/docs${EDGE_MANIFEST_PATHNAME}`],
+    ['/docs/', `/docs${EDGE_MANIFEST_PATHNAME}`],
+    ['docs', `/docs${EDGE_MANIFEST_PATHNAME}`],
+    ['//docs//', `/docs${EDGE_MANIFEST_PATHNAME}`],
+  ])('reads the manifest for base %j from %s', async (base, expected) => {
+    /** @type {string[]} */
+    const fetched = [];
+    const run = createEdgeNegotiator({
+      base,
+      fetchAsset: async (pathname) => {
+        fetched.push(pathname);
+        return new Response(null, { status: 404 });
+      },
+    });
+    await run(request('/guide/', { accept: 'text/markdown' }), async () => new Response('html'));
+    expect(fetched).toEqual([expected]);
+  });
+
   test.each([
     ['missing', undefined],
     ['not JSON', '{nope'],

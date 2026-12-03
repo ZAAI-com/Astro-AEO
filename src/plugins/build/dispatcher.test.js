@@ -293,3 +293,70 @@ describe('plugin dispatcher', () => {
     })).rejects.toThrow(/failed during setup/);
   });
 });
+
+// Pins the sanitized diagnostic shape, key order included, and the pipeline input
+// rules, so sharing these helpers with the request-time dispatcher stays neutral.
+describe('plugin diagnostic sanitizing', () => {
+  const reported = [
+    { code: 'Bad Code!', severity: 'info', message: 'SECRET' },
+    { code: 'x'.repeat(90), message: 'payload' },
+    { code: '***', severity: 'error', message: 'payload', pathname: '/ignored', sourcePath: '/ignored', details: { leak: 1 } },
+  ];
+
+  /**
+   * @param {string} plugin
+   * @param {string} shown
+   * @param {string | undefined} pathname
+   */
+  function expected(plugin, shown, pathname) {
+    const at = pathname ? { pathname } : {};
+    const details = { plugin, stage: 'page:metadata' };
+    const long = 'x'.repeat(80);
+    return [
+      { version: 1, code: 'bad-code-', severity: 'info', message: `Plugin "${shown}" reported bad-code- during page:metadata.`, ...at, details },
+      { version: 1, code: long, severity: 'warning', message: `Plugin "${shown}" reported ${long} during page:metadata.`, ...at, details },
+      { version: 1, code: '---', severity: 'error', message: `Plugin "${shown}" reported --- during page:metadata.`, ...at, details },
+    ];
+  }
+
+  test.each([
+    ['weird name<>', 'weird-name--', '/one'],
+    ['weird name<>', 'weird-name--', ''],
+    ['weird name<>', 'weird-name--', undefined],
+    ['p'.repeat(120), 'p'.repeat(100), '/one'],
+    ['p'.repeat(120), 'p'.repeat(100), undefined],
+  ])('sanitizes diagnostics from %j for pathname %j', async (name, shown, pathname) => {
+    const dispatcher = await createPluginDispatcher({
+      command: 'build',
+      plugins: [{
+        name, apiVersion: 1,
+        setup(api) {
+          api.on('page:metadata', () => ({ action: 'keep', diagnostics: reported }));
+        },
+      }],
+    });
+    const result = await dispatcher.run('page:metadata', { title: 'x' }, pathname === undefined ? {} : { pathname });
+    expect(JSON.stringify(result.diagnostics)).toBe(JSON.stringify(expected(name, shown, pathname)));
+  });
+
+  test('drops undefined members and freezes the input, and rejects what JSON cannot carry', async () => {
+    /** @type {unknown[]} */
+    const seen = [];
+    const dispatcher = await createPluginDispatcher({
+      command: 'build',
+      plugins: [{
+        name: 'reader', apiVersion: 1,
+        setup(api) {
+          api.on('page:metadata', ({ value }) => { seen.push(value, Object.isFrozen(value)); });
+        },
+      }],
+    });
+    await dispatcher.run('page:metadata', { a: 1, b: undefined, c: [1, undefined] }, { pathname: '/' });
+    expect(seen).toEqual([{ a: 1, c: [1, null] }, true]);
+    expect(Object.keys(/** @type {object} */ (seen[0]))).toEqual(['a', 'c']);
+    for (const input of [{ n: 1n }, undefined, () => 1]) {
+      await expect(dispatcher.run('page:metadata', input, {}))
+        .rejects.toThrow(new TypeError('page:metadata input must be serializable.'));
+    }
+  });
+});

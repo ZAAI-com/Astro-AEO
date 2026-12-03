@@ -369,3 +369,26 @@ describe('catalog overlay merging', () => {
     expect(merged[0]).toMatchObject({ title: 'Authored title', markdown: '# Authored' });
   });
 });
+
+// Pins how a catalog module becomes an importable specifier, so sharing the specifier
+// kernel with the other build resolvers stays neutral. POSIX paths, like the tests above.
+// Catalogs neither trim, nor convert Windows paths, nor reject remote schemes.
+describe('catalog specifier resolution', () => {
+  test.each([
+    ['./catalog.js?x=1#h', 'file:///project/catalog.js?x=1#h'],
+    ['/abs/catalog.js#h', 'file:///abs/catalog.js#h'],
+    ['C:\\p q\\catalog.js?raw', 'C:\\p q\\catalog.js?raw'],
+    ['\\\\server\\share\\catalog.js', '\\\\server\\share\\catalog.js'],
+    ['file:///p/catalog.js?q', 'file:///p/catalog.js?q'],
+    ['FILE:///p/catalog.js', 'file:///p/catalog.js'],
+    ['file://exa mple/', 'file://exa mple/'],
+    ['file:', 'file:///'],
+    ['pkg/catalog', 'pkg/catalog'],
+    ['https://example.test/catalog.js', 'https://example.test/catalog.js'],
+    ['data:text/javascript,1', 'data:text/javascript,1'],
+    ['  ./catalog.js  ', '  ./catalog.js  '],
+    ['', ''],
+  ])('resolves %j to %j', (module, expected) => {
+    expect(resolveCatalogSpecifier(module, '/project')).toBe(expected);
+  });
+});

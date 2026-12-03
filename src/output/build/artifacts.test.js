@@ -990,6 +990,32 @@ describe('deferred ownership and transaction', () => {
     expect(existsSync(join(dir, 'recommended.txt'))).toBe(false);
   });
 
+  // Pins which fields make two blocking diagnostics the same: version, code, severity,
+  // message, pathname and sourcePath count, `details` does not, and an absent pathname
+  // or sourcePath equals an explicit null.
+  test.each([
+    ['an exact copy', {}, 1],
+    ['a copy with other details', { details: { other: true } }, 1],
+    ['a copy with a null pathname and sourcePath', { pathname: null, sourcePath: null }, 1],
+    ['another version', { version: 2 }, 2],
+    ['another code', { code: 'other-code' }, 2],
+    ['another severity', { severity: 'warning' }, 2],
+    ['another message', { message: 'other message' }, 2],
+    ['another pathname', { pathname: '/other' }, 2],
+    ['another sourcePath', { sourcePath: 'src/other.md' }, 2],
+  ])('dedupes a blocking diagnostic against %s', (_label, change, count) => {
+    const original = { version: 1, code: 'finding', severity: 'error', message: 'finding', details: { first: true } };
+    const writer = deferredWriter({
+      validationOnBuild: 'recommended',
+      failOn: 'warning',
+      diagnosticsProvider: () => [original, { ...original, ...change }],
+    });
+    writer.write(artifact({ route: '/recommended.txt' }));
+    expect(() => writer.commit()).toThrow(
+      `astro-aeo: artifact validation failed with ${count} blocking diagnostic(s).`,
+    );
+  });
+
   test('keeps structural ownership conflicts mandatory when build validation is off', () => {
     const diagnostics = [];
     const path = join(dir, 'disabled.txt');

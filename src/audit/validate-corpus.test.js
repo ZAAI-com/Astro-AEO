@@ -64,3 +64,23 @@ test('rejects a canonical artifact or chunk from another version', async () => {
   });
   expect(chunk.out.errors.map((finding) => finding.code)).toContain('corpus-page-chunk-metadata');
 });
+
+// Pins the corpus validator's base normalization. The manifest contract admits only `/`
+// and a slash-led base without a trailing slash, so those are the shapes it can see.
+test.each([
+  ['/', '', ''],
+  ['/', '/docs', ''],
+  ['/docs', '', '/docs'],
+  ['/docs', '/docs', '/docs'],
+])('reads manifest base %j for requested base %j as %j', (manifestBase, requested, expected) => {
+  const dist = mkdtempSync(join(tmpdir(), 'aeo-validate-base-')); roots.push(dist);
+  mkdirSync(join(dist, 'llms'));
+  writeFileSync(join(dist, 'llms', 'manifest.json'), JSON.stringify({
+    version: 1, origin, base: manifestBase, tokenizer: { name: 't', version: '1', approximate: true },
+    locales: ['en'], pages: [], artifacts: [{}],
+  }));
+  const out = { errors: [], warnings: [] };
+  expect(validateCorpusArtifacts(dist, requested, out).base).toBe(expected);
+  expect(out.errors.filter((finding) => finding.code === 'corpus-manifest-base').map((finding) => finding.message))
+    .toEqual(requested && requested !== expected ? [`manifest base ${manifestBase} does not match requested base ${requested}`] : []);
+});

@@ -228,6 +228,26 @@ describe('offline audit', () => {
     expect(broken.map((finding) => finding.evidence)).toEqual(['/docs/gone/']);
   });
 
+  // Pins the audit's base normalization: every leading and trailing slash is trimmed,
+  // so a base made only of slashes is the root and `docs` is `/docs`.
+  it.each([
+    [undefined, ['/docs/guide/', '/other/', '/docs/gone/']],
+    ['', ['/docs/guide/', '/other/', '/docs/gone/']],
+    ['/', ['/docs/guide/', '/other/', '/docs/gone/']],
+    ['//', ['/docs/guide/', '/other/', '/docs/gone/']],
+    ['/docs', ['/docs/gone/']],
+    ['/docs/', ['/docs/gone/']],
+    ['docs', ['/docs/gone/']],
+    ['//docs//', ['/docs/gone/']],
+  ])('normalizes the base %j before resolving internal links', (base, expected) => {
+    const project = site({
+      'dist/index.html': html({ title: 'Home', description: 'd', body: '<a href="/docs/guide/">in</a><a href="/other/">out</a><a href="/docs/gone/">gone</a><a href="/guide/">bare</a>' }),
+      'dist/guide/index.html': html({ title: 'Guide', description: 'g' }),
+    });
+    const broken = rulesOf(project, { base }).filter((finding) => finding.ruleId === 'link-internal-broken');
+    expect(broken.map((finding) => finding.evidence)).toEqual(expected);
+  });
+
   it('flags shared titles, descriptions and canonicals once per page, ignoring noindex pages', () => {
     const shared = { title: 'Same', description: 'Same text', canonical: 'https://example.com/a/' };
     const project = site({

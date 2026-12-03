@@ -489,3 +489,53 @@ describe('runtime plugin artifacts', () => {
     expect(commandLoader.load).toHaveBeenCalledTimes(2);
   });
 });
+
+// Pins the sanitized diagnostic shape, key order included, and the pipeline input
+// rules, so sharing these helpers with the build dispatcher stays neutral.
+describe('runtime plugin diagnostic sanitizing', () => {
+  const reported = [
+    { code: 'Bad Code!', severity: 'info', message: 'SECRET' },
+    { code: 'x'.repeat(90), message: 'payload' },
+    { code: '***', severity: 'error', message: 'payload', pathname: '/ignored', sourcePath: '/ignored', details: { leak: 1 } },
+  ];
+
+  /** @param {string} name @param {(api: any) => void} setup */
+  function stageLoader(name, setup) {
+    return {
+      name, module: './stage.js', stages: ['page:metadata'], claims: [],
+      load: async () => ({ name, apiVersion: 1, setup }),
+    };
+  }
+
+  test.each([
+    ['weird name<>', 'weird-name--'],
+    ['p'.repeat(120), 'p'.repeat(100)],
+  ])('sanitizes diagnostics from %j', async (name, shown) => {
+    const runtime = await loadRuntimePlugins([stageLoader(name, (api) => {
+      api.on('page:metadata', () => ({ action: 'keep', diagnostics: reported }));
+    })]);
+    const result = await runtime.run('page:metadata', { title: 'x' }, { pathname: '/one' });
+    const details = { plugin: name, stage: 'page:metadata' };
+    const long = 'x'.repeat(80);
+    expect(JSON.stringify(result.diagnostics)).toBe(JSON.stringify([
+      { version: 1, code: 'bad-code-', severity: 'info', message: `Plugin "${shown}" reported bad-code- during page:metadata.`, pathname: '/one', details },
+      { version: 1, code: long, severity: 'warning', message: `Plugin "${shown}" reported ${long} during page:metadata.`, pathname: '/one', details },
+      { version: 1, code: '---', severity: 'error', message: `Plugin "${shown}" reported --- during page:metadata.`, pathname: '/one', details },
+    ]));
+  });
+
+  test('drops undefined members and freezes the input, and rejects what JSON cannot carry', async () => {
+    /** @type {unknown[]} */
+    const seen = [];
+    const runtime = await loadRuntimePlugins([stageLoader('reader', (api) => {
+      api.on('page:metadata', ({ value }) => { seen.push(value, Object.isFrozen(value)); });
+    })]);
+    await runtime.run('page:metadata', { a: 1, b: undefined, c: [1, undefined] }, { pathname: '/' });
+    expect(seen).toEqual([{ a: 1, c: [1, null] }, true]);
+    expect(Object.keys(/** @type {object} */ (seen[0]))).toEqual(['a', 'c']);
+    for (const input of [{ n: 1n }, undefined, () => 1]) {
+      await expect(runtime.run('page:metadata', input, { pathname: '/' }))
+        .rejects.toThrow(new TypeError('page:metadata runtime input must be serializable.'));
+    }
+  });
+});

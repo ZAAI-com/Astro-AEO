@@ -408,6 +408,41 @@ describe('request-time plugin page lifecycle', () => {
     });
   });
 
+  // Pins the request-time dedupe, which also keys on `details`: two plugins whose names
+  // sanitize to the same message stay apart, while one plugin's repeat collapses.
+  test('dedupes runtime graph diagnostics on details too', async () => {
+    /** @param {string} name */
+    const twin = (name) => ({
+      name,
+      module: `./${name}.js`,
+      stages: ['graph:build'],
+      claims: [],
+      load: async () => ({
+        name, apiVersion: 1,
+        setup(api) {
+          api.on('graph:build', () => ({
+            action: 'keep',
+            diagnostics: [
+              { code: 'twin', severity: 'info', message: 'payload' },
+              { code: 'twin', severity: 'info', message: 'payload' },
+            ],
+          }));
+        },
+      }),
+    });
+    const pluginLoaders = [twin('twin one'), twin('twin-one')];
+    const pageRuntime = runtime();
+    const page = await pageFromHtml('/page', html(), pageRuntime);
+    const enriched = await enrichRuntimePageGraph(html(), page, pageRuntime, { pluginLoaders });
+
+    expect(enriched.isolated).toBe(false);
+    const message = 'Plugin "twin-one" reported twin during graph:build.';
+    expect(enriched.diagnostics.filter(({ code }) => code === 'twin')).toEqual([
+      { version: 1, code: 'twin', severity: 'info', message, pathname: '/page', details: { plugin: 'twin one', stage: 'graph:build' } },
+      { version: 1, code: 'twin', severity: 'info', message, pathname: '/page', details: { plugin: 'twin-one', stage: 'graph:build' } },
+    ]);
+  });
+
   test('reconciles graph-only runtime replacements and preserves authored JSON-LD', async () => {
     const authoredScript = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","@id":"#author","name":"Authored"}</script>';
     const source = `<!doctype html><html><head><title>Page</title>${authoredScript}</head><body><main>Page</main></body></html>`;

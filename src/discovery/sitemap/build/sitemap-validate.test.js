@@ -176,4 +176,38 @@ describe('validateLocalSitemap', () => {
     expect(result.findings).toEqual([]);
     expect(result.valid).toBe(true);
   });
+
+  // Pins the validator's base normalization, which differs from the edge handler's and
+  // the offline audit's for a base made only of slashes: it keeps a lone `/` there, so
+  // no route of the site matches.
+  test.each([
+    ['', [['sitemap-route-missing', '/docs/'], ['sitemap-route-missing', '/docs/guide/']]],
+    ['/', [['sitemap-route-missing', '/docs/'], ['sitemap-route-missing', '/docs/guide/']]],
+    ['//', [
+      ['sitemap-route-missing', '/'],
+      ['sitemap-route-missing', '/guide/'],
+      ['sitemap-route-missing', '/docs/'],
+      ['sitemap-route-missing', '/docs/guide/'],
+    ]],
+    ['/docs', [['sitemap-route-missing', '/'], ['sitemap-route-missing', '/guide/']]],
+    ['/docs/', [['sitemap-route-missing', '/'], ['sitemap-route-missing', '/guide/']]],
+    ['docs', [['sitemap-route-missing', '/'], ['sitemap-route-missing', '/guide/']]],
+  ])('normalizes the base %j before matching routes', (base, expected) => {
+    const root = mkdtempSync(join(tmpdir(), 'aeo-sitemap-base-'));
+    roots.push(root);
+    writeFileSync(
+      join(root, 'sitemap.xml'),
+      `<urlset xmlns="${NS}">` +
+        ['/', '/guide/', '/docs/', '/docs/guide/'].map((path) => `<url><loc>https://example.test${path}</loc></url>`).join('') +
+        '</urlset>',
+    );
+    const result = validateLocalSitemap({
+      distDir: root,
+      entryPath: '/sitemap.xml',
+      siteUrl: 'https://example.test',
+      base,
+      routePaths: ['/', '/guide/'],
+    });
+    expect(result.findings.map((entry) => [entry.code, entry.pathname])).toEqual(expected);
+  });
 });

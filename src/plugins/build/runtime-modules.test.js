@@ -93,3 +93,28 @@ describe('runtime plugin module resolution', () => {
     )).toBe('file:///C:/project%20files/plugin.js?mode=runtime');
   });
 });
+
+// Pins how a runtime plugin entrypoint becomes an importable specifier, so sharing the
+// specifier kernel with the other build resolvers stays neutral. POSIX paths, like above.
+describe('runtime plugin specifier resolution', () => {
+  test.each([
+    ['./plugin.js?x=1#h', 'file:///project/plugin.js?x=1#h'],
+    ['  ./plugin.js  ', 'file:///project/plugin.js'],
+    ['/abs/plugin.js#h', 'file:///abs/plugin.js#h'],
+    ['C:\\p q\\plugin.js?raw', 'file:///C:/p%20q/plugin.js?raw'],
+    ['\\\\server\\share\\plugin.js', 'file://server/share/plugin.js'],
+    ['file:///p/plugin.js?q', 'file:///p/plugin.js?q'],
+    ['FILE:///p/plugin.js', 'file:///p/plugin.js'],
+    ['file:', 'file:///'],
+    ['pkg/plugin', 'pkg/plugin'],
+    ['', ''],
+  ])('resolves %j to %j', (entrypoint, expected) => {
+    expect(resolveRuntimePluginSpecifier(entrypoint, '/project')).toBe(expected);
+  });
+
+  test('rejects an invalid file URL', () => {
+    expect(() => resolveRuntimePluginSpecifier('file://exa mple/', '/project')).toThrow(
+      'astro-aeo: runtime plugin entrypoint "file://exa mple/" must be a valid local file URL.',
+    );
+  });
+});
