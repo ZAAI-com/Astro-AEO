@@ -197,3 +197,10 @@ The latter includes two source-frozen current/control pairs and separately label
 it. These archived reports failed the prior package ceilings at review. The new 500,000 /
 1,900,000 ceilings are explicitly approved; subsequent gate results are recorded separately.
 Reference-runner relative timing and the 5% target remain unverified. See [release preparation](../../docs/release-evidence/1.6.0-release-preparation.md).
+
+## Data folders
+
+| Folder | Holds |
+| --- | --- |
+| `baselines/` | Committed reference measurements that a run compares against. `run.mjs` uses `baseline-1.6.0.json` unless `--baseline` names another file or `none`. `baseline-1.4.json` and `baseline-postfix-29729bb.json` are the historical references described above. Only `pnpm run benchmark:baseline` writes here, and only to the file `--output` names. |
+| `results/` | Reports recorded for earlier releases and kept as evidence: `1.6.0-local.json`, `1.6.0-projects.json` and `2.0.0-projects.json`. No run writes here by default. Release records written before the move to `kit/` still name these files at their old `benchmarks/` paths. |
