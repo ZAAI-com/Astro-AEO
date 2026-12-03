@@ -207,6 +207,9 @@ describe('assertNoRemovedKeys', () => {
     expect(message).toContain('The replacement block could not be printed for these values.');
     const block = errorText(() => assertNoRemovedKeys({ get sitemap() { throw new Error('getter'); } }));
     expect(block).toContain('  sitemap -> discovery.sitemap');
+    const scalar = errorText(() => assertNoRemovedKeys({ get exclude() { throw new Error('getter'); } }));
+    expect(scalar).toContain('  exclude -> pages.exclude');
+    expect(scalar).not.toContain('exclude -> exclude');
   });
 
   test('names a canonical section the config already has, so pasting cannot replace it', () => {

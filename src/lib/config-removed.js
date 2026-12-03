@@ -138,9 +138,13 @@ export function assertNoRemovedKeys(userConfig) {
   for (const name of REMOVED_TOP_LEVEL) {
     const block = read(name);
     if (block === undefined) continue;
-    const moves = block === UNREADABLE ? [] : LEGACY_MOVES.filter(
-      (move) => (move.from === name || move.from.startsWith(`${name}.`)) && read(move.from) !== undefined,
-    );
+    // An unreadable block still names its own top-level move (`exclude` ->
+    // `pages.exclude`); a grouped block has none and falls back to its destination.
+    const moves = block === UNREADABLE
+      ? LEGACY_MOVES.filter((move) => move.from === name)
+      : LEGACY_MOVES.filter(
+        (move) => (move.from === name || move.from.startsWith(`${name}.`)) && read(move.from) !== undefined,
+      );
     if (moves.length === 0) {
       lines.push(`  ${name} -> ${BLOCK_DESTINATIONS.get(name) ?? name}`);
       continue;

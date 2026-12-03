@@ -4,6 +4,12 @@ All notable changes to this project are documented here. This project follows [S
 
 ## 2.0.1
 
+Benchmark regression explanation: the release benchmark still compares against the published 1.6.0
+baseline, so it reports the Cloudflare bundle growth that 2.0.0 explained. Astro-AEO's share is
+1,592,248 raw and 366,102 gzip bytes against 1.6.0's 1,305,826 and 306,547, within 12 raw bytes of
+2.0.0's measurement. The growth remains `linkedom` 0.18.15's bundled worker; 2.0.1 adds no runtime
+bundle code of note. Every absolute ceiling still holds, and the baseline moves at 2.1.0.
+
 ### Patch Changes
 
 - Fix review findings deferred from the 2.0.0 release:
@@ -19,7 +25,7 @@ All notable changes to this project are documented here. This project follows [S
     existing `pages` block) and each key you set in both spellings, so pasting the printed block cannot
     silently replace either one. `starlightAeo()` and `emdashAeo()` check your own options before they
     add their defaults, so these notes never point at blocks the plugin added.
-  - A private-state lock that cannot be read when a build releases it is now reported as
+  - A processing-cache lock that cannot be read when a build releases it is now reported as
     `processing-cache-lock-unavailable` instead of being kept without a word.
   - `.astro/aeo-cache/diagnostics-v1.json` now includes a lock-release failure. Release happens after
     the manifest is written, so the failure used to reach only the build log.
