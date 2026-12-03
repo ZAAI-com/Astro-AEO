@@ -15,7 +15,7 @@ not meaningful.
 Extraction uses 50 samples for 10 KB, 100 for 100 KB, and 20 for 1 MB after warming each size.
 These minimums keep nearest-rank p95 measurements from being decided by one incidental pause.
 
-`node scripts/run-release-benchmark.mjs` boots the built Node adapter fixture and the Cloudflare
+`node kit/scripts/release/run-release-benchmark.mjs` boots the built Node adapter fixture and the Cloudflare
 fixture through the workerd-backed `astro preview` command. It also runs `wrangler check startup`
 against the built Worker and records the profile's active module-initialization CPU time. The full
 release check uses this path so request latency, conditional responses, local Worker startup, and a
@@ -100,7 +100,7 @@ complete passing report on the declared reference runner, then update the baseli
 
 ```bash
 ASTRO_AEO_BENCHMARK_RUNNER=astro-aeo-m2-pro-reference \
-  node scripts/run-release-benchmark.mjs \
+  node kit/scripts/release/run-release-benchmark.mjs \
   --baseline none \
   --output .astro/aeo-benchmarks/1.4-reference.json
 pnpm run benchmark:baseline
@@ -119,10 +119,10 @@ record just the package and bundle byte counts:
 
 ```bash
 ASTRO_AEO_BENCHMARK_RUNNER=portable-size-only \
-  node scripts/run-release-benchmark.mjs \
+  node kit/scripts/release/run-release-benchmark.mjs \
   --baseline none \
   --output .astro/aeo-benchmarks/1.4-reference.json
-node scripts/update-benchmark-baseline.mjs --sizes-only
+node kit/scripts/release/update-benchmark-baseline.mjs --sizes-only
 ```
 
 The updater writes `baseline-1.4.json` unless `--output <path>` names another file, as it did for

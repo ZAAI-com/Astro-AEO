@@ -3,9 +3,9 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnProcessTree, stopProcessTree } from './process-tree.mjs';
+import { spawnProcessTree, stopProcessTree } from '../lib/process-tree.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const nodePort = 4581;
 const cloudflarePort = 4582;
 const origin = `http://127.0.0.1:${nodePort}`;

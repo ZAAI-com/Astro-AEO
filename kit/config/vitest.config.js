@@ -45,7 +45,6 @@ export default defineConfig({
           include: [
             'src/**/*.test.{js,ts}',
             'cli/**/*.test.{js,ts}',
-            'scripts/**/*.test.{js,ts}',
             'kit/**/*.test.{js,ts}',
             // Repository-wide checks (roots, path tripwire). The rest of test/ has its own projects.
             'test/repo/**/*.test.js',

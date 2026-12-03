@@ -149,7 +149,7 @@ plain ESM with no package build step.
 - `cli/report.js` dispatches bounded, read-only data reports under `cli/reports/`; it never
   executes consumer configuration. `cli/validate-report.js` preserves the frozen validator
   formatting (the old module re-exports it). Shipped data contracts validate report inputs;
-  `scripts/report-schemas.mjs` owns generated report/snapshot/trace schemas. Graph HTML uses
+  `kit/scripts/schema/report-schemas.mjs` owns generated report/snapshot/trace schemas. Graph HTML uses
   inert escaped data, local DOM controls, complete no-JS tables and exact script/style CSP
   hashes. `cli/formats/csp.js` also protects audit HTML. RAG content exports stay separate
   from content-free evidence; missing runtime inventory must be disclosed.
@@ -257,7 +257,7 @@ plain ESM with no package build step.
 - `pnpm run test:adapters` builds Node, Cloudflare, Deno, Vercel, and Netlify fixtures and runs the
   local request contract for Node, workerd, Deno, and Bun. Bun serves the Node fixture's build
   (Astro has no official Bun adapter). Deno and Bun are pinned exactly in `.tool-versions` and
-  checked by `scripts/check-runtime-version.mjs`. Vercel and Netlify are build and artifact
+  checked by `kit/scripts/checks/check-runtime-version.mjs`. Vercel and Netlify are build and artifact
   checks only.
 
 ## Development commands
@@ -287,7 +287,7 @@ pnpm run compat:report
 `pnpm run release:check -- --quick` runs schema and migration-doc freshness, Changeset coverage,
 release metadata, both type checks, the default suite, packed-tarball inspection, and the
 compatibility check against the previous release. The full gate additionally runs dev, SSR,
-adapter, package-install, bundle-baseline, and performance checks. `scripts/compatibility-report.mjs`
+adapter, package-install, bundle-baseline, and performance checks. `kit/scripts/release/compatibility-report.mjs`
 diffs exports, declarations, schema paths, CLI commands, audit rule IDs and artifact owners with
 the previous tag and fails on any removal its `EXPECTED_REMOVALS` does not list. `--compat-report`
 (or `pnpm run compat:report`) writes the report under `docs/release-evidence/`.
@@ -295,7 +295,7 @@ the previous tag and fails on any removal its `EXPECTED_REMOVALS` does not list.
 ## Configuration, schema, and releases
 
 - When adding or changing configuration, keep `src/config.js`, `CONFIG_SHAPE`,
-  `scripts/schema-definition.mjs`, the applicable declarations, README configuration docs,
+  `kit/scripts/schema/schema-definition.mjs`, the applicable declarations, README configuration docs,
   CHANGELOG, tests, and `test/fixtures/consumers/types-consumer/consumer.ts` aligned. Run
   `pnpm run schema:generate`; never hand-edit `schema/astro-aeo.schema.json`.
 - Keep `ResolvedAstroAeoConfig` and its consumer reads current. Both typecheck projects use

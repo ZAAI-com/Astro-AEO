@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { auditDist } from '../../src/audit/local.js';
-import { spawnProcessTree } from '../../scripts/process-tree.mjs';
+import { spawnProcessTree } from '../../kit/scripts/lib/process-tree.mjs';
 import { fetchWithHost, stopProcess, waitForReady } from '../adapters/helpers.js';
 import { ASTRO_BIN, PACKAGE_ROOT, REPO_ROOT } from '../setup/paths.js';
 

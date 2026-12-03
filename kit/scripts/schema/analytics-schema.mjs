@@ -1,4 +1,4 @@
-import { ANALYTICS_CRAWLER_REGISTRY } from '../src/core/crawler-registry.js';
+import { ANALYTICS_CRAWLER_REGISTRY } from '../../../src/core/crawler-registry.js';
 const object = (properties) => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
 /** The privacy-fixed wire contract, not an arbitrary request logging envelope. */
 export function buildAnalyticsEventSchema() {

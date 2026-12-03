@@ -10,7 +10,7 @@ import {
   startProcess,
   stopProcess,
   waitForReady,
-} from '../test/adapters/helpers.js';
+} from '../../../test/adapters/helpers.js';
 
 const astro = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));
 const nodeAdapter = JSON.parse(

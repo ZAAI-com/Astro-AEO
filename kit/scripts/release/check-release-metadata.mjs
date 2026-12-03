@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { basename, dirname, resolve } from 'node:path';
 import { releaseEvidenceErrors } from './release-evidence.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const changelog = await readFile(resolve(root, 'CHANGELOG.md'), 'utf8');
 const args = process.argv.slice(2);

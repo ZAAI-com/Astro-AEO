@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const args = process.argv.slice(2);
 const quick = args.includes('--quick');
@@ -28,15 +28,15 @@ if (requireClean) {
   }
 }
 
-const metadataArgs = ['scripts/check-release-metadata.mjs'];
+const metadataArgs = ['kit/scripts/release/check-release-metadata.mjs'];
 if (tag) metadataArgs.push('--tag', tag);
 if (requireTag) metadataArgs.push('--require-tag');
 
 const steps = [
-  ['Configuration schema freshness', 'node', ['scripts/check-schema.mjs']],
-  ['Migration documentation freshness', 'node', ['scripts/check-migration-docs.mjs']],
+  ['Configuration schema freshness', 'node', ['kit/scripts/schema/check-schema.mjs']],
+  ['Migration documentation freshness', 'node', ['kit/scripts/checks/check-migration-docs.mjs']],
   ...(!requireTag
-    ? [['Changeset coverage', 'node', ['scripts/check-changesets.mjs', '--since', 'origin/main']]]
+    ? [['Changeset coverage', 'node', ['kit/scripts/release/check-changesets.mjs', '--since', 'origin/main']]]
     : []),
   ['Release metadata', 'node', metadataArgs],
   ['Current TypeScript declarations', 'pnpm', ['run', 'typecheck']],
@@ -69,26 +69,26 @@ if (!quick) {
     ['Static edge handler in workerd', 'pnpm', ['run', 'test:edge']],
     ['Recipes build and audit clean', 'pnpm', ['run', 'test:recipes']],
     ['Offline audit of 10,000 pages', 'pnpm', ['run', 'benchmark:audit']],
-    ['Adapter bundle baselines', 'node', ['scripts/build-benchmark-baselines.mjs']],
-    ['Packed tarball install and Astro build', 'node', ['scripts/package-smoke.mjs']],
-    ['Git dependency install and Astro build', 'node', ['scripts/package-smoke.mjs', '--git']],
-    ['IndexNow live transport smoke', 'node', ['scripts/indexnow-network-smoke.mjs']],
+    ['Adapter bundle baselines', 'node', ['kit/scripts/release/build-benchmark-baselines.mjs']],
+    ['Packed tarball install and Astro build', 'node', ['kit/scripts/release/package-smoke.mjs']],
+    ['Git dependency install and Astro build', 'node', ['kit/scripts/release/package-smoke.mjs', '--git']],
+    ['IndexNow live transport smoke', 'node', ['kit/scripts/checks/indexnow-network-smoke.mjs']],
   );
   if (!skipPerformance) {
     steps.push(['Paired project and warm-cache evidence', 'pnpm', ['run', 'benchmark:projects']]);
     steps.push([
       'Performance safety ceilings',
       'node',
-      ['scripts/run-release-benchmark.mjs'],
+      ['kit/scripts/release/run-release-benchmark.mjs'],
     ]);
   }
 } else {
-  steps.push(['Packed tarball contents', 'node', ['scripts/package-smoke.mjs', '--inspect-only']]);
+  steps.push(['Packed tarball contents', 'node', ['kit/scripts/release/package-smoke.mjs', '--inspect-only']]);
 }
 steps.push([
   'Compatibility report against the previous release',
   'node',
-  ['scripts/compatibility-report.mjs', ...(writeCompatReport ? ['--sizes'] : ['--check'])],
+  ['kit/scripts/release/compatibility-report.mjs', ...(writeCompatReport ? ['--sizes'] : ['--check'])],
 ]);
 
 const started = Date.now();

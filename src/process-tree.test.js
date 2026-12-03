@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import { describe, expect, test } from 'vitest';
-import { spawnProcessTree, stopProcessTree } from '../scripts/process-tree.mjs';
+import { spawnProcessTree, stopProcessTree } from '../kit/scripts/lib/process-tree.mjs';
 
 describe.skipIf(process.platform === 'win32')('release process cleanup', () => {
   test('stops a descendant after the preview command itself has exited', async () => {

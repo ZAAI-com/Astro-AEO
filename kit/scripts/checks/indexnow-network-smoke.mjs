@@ -3,7 +3,7 @@
 // exercises createSafeHttpsTransport with real DNS, a real TLS handshake, and Node's default
 // happy-eyeballs connect path. Every unit test injects a lookup or a request; none of them can
 // catch a regression in how the vetted address is handed back to Node.
-import { MAX_INDEXNOW_STATE_BYTES, createSafeHttpsTransport } from '../cli/indexnow-submit.js';
+import { MAX_INDEXNOW_STATE_BYTES, createSafeHttpsTransport } from '../../../cli/indexnow-submit.js';
 
 /** Ordinary connectivity failures. They mean the gate ran offline, not that the transport broke. */
 const OFFLINE_CODES = new Set([

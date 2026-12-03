@@ -271,16 +271,16 @@ describe('repository paths named by tooling', () => {
 describe('path extractor', () => {
   test('keeps path tokens and drops URLs, flags, globs and expansions', () => {
     const text = [
-      'node ./scripts/release-check.mjs --tag "$GITHUB_REF_NAME" --root=test/fixtures/sites/demo',
+      'node ./kit/scripts/release/release-check.mjs --tag "$GITHUB_REF_NAME" --root=test/fixtures/sites/demo',
       'curl https://example.com/src/index.js -o out.json',
       'ls test/fixtures/*.json src/{a,b}.js `pwd`/src',
       'astro dev --root "$repo_root/test/fixtures/sites/demo" && rm -rf ${root}/test/fixtures/sites/demo/dist',
       'cp node_modules/astro/package.json . 2>/dev/null; echo ${{ inputs.target }}',
       // Lone words: only a tracked top-level file counts, never a directory name.
-      'pnpm test && test -s scripts && cat .tool-versions',
+      'pnpm test && test -s kit && cat .tool-versions',
     ].join('\n');
     expect(pathTokens(text).filter((token) => isCandidate(token, REPO_ROOT))).toEqual([
-      'scripts/release-check.mjs',
+      'kit/scripts/release/release-check.mjs',
       'test/fixtures/sites/demo',
       'test/fixtures/sites/demo',
       'test/fixtures/sites/demo/dist',
@@ -315,12 +315,12 @@ describe('path extractor', () => {
 
   test('reports a missing package script, bin or export target', () => {
     const pkg = {
-      scripts: { 'schema:check': 'node scripts/check-schema-gone.mjs', ok: 'node scripts/check-schema.mjs' },
+      scripts: { 'schema:check': 'node kit/scripts/schema/check-schema-gone.mjs', ok: 'node kit/scripts/schema/check-schema.mjs' },
       bin: { 'astro-aeo': './bin/missing.js' },
       exports: { './gone': { types: './src/gone.d.ts', default: './src/index.js' } },
     };
     expect(missingPaths(packageCandidates(pkg))).toEqual([
-      'scripts/check-schema-gone.mjs (named by package.json, script schema:check)',
+      'kit/scripts/schema/check-schema-gone.mjs (named by package.json, script schema:check)',
       'bin/missing.js (named by package.json, bin astro-aeo)',
       'src/gone.d.ts (named by package.json, exports ./gone types)',
     ]);

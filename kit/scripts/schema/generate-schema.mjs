@@ -8,7 +8,7 @@ import { serializeRagRecordSchema, serializeRagIndexSchema } from './rag-schema.
 import { serializeAnalyticsEventSchema } from './analytics-schema.mjs';
 import { serializeAuditReportSchema } from './audit-report-schema.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const destination = resolve(root, 'schema/astro-aeo.schema.json');
 
 await mkdir(dirname(destination), { recursive: true });

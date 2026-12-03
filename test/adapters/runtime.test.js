@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { join } from 'node:path';
-import { checkRuntimeVersion } from '../../scripts/check-runtime-version.mjs';
+import { checkRuntimeVersion } from '../../kit/scripts/checks/check-runtime-version.mjs';
 import {
   ASTRO_BIN,
   buildAdapter,

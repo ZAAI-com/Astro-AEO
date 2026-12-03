@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { buildSchema, serializeSchema } from '../scripts/schema-definition.mjs';
+import { buildSchema, serializeSchema } from '../kit/scripts/schema/schema-definition.mjs';
 import { assertExactPathname } from './core/artifact-path.js';
 import { PACKAGE_ROOT } from '../test/setup/paths.js';
 

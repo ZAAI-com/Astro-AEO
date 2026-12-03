@@ -8,7 +8,7 @@ import {
   statSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { spawnProcessTree, stopProcessTree } from '../../scripts/process-tree.mjs';
+import { spawnProcessTree, stopProcessTree } from '../../kit/scripts/lib/process-tree.mjs';
 import { ASTRO_BIN, PACKAGE_ROOT, fixture as sharedFixture } from '../setup/paths.js';
 
 export { ASTRO_BIN };

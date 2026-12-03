@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const sinceIndex = process.argv.indexOf('--since');
 const since = sinceIndex >= 0 ? process.argv[sinceIndex + 1] : 'origin/main';
 if (!since) throw new Error('--since requires a Git reference.');

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { PACKAGE_ROOT, REPO_ROOT } from '../test/setup/paths.js';
+import { PACKAGE_ROOT, REPO_ROOT } from '../../../test/setup/paths.js';
 
 const packageJson = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
 const writtenConfig = JSON.parse(await readFile(resolve(REPO_ROOT, '.changeset', 'config.json'), 'utf8'));
@@ -32,7 +32,7 @@ const SHIPPED = [
 const COLOCATED_TESTS = ['src/config.test.js', 'cli/audit.test.js', 'components/index.test.ts'];
 const UNSHIPPED = [
   'docs/rules.md',
-  'scripts/release-check.mjs',
+  'kit/scripts/release/release-check.mjs',
   'test/fixtures/sites/demo/package.json',
   '.github/workflows/W1-Test.yml',
   'test/adapters/helpers.js',

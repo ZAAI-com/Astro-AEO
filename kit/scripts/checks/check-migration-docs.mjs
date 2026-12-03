@@ -2,9 +2,9 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { LEGACY_MOVES } from '../src/lib/config-removed.js';
+import { LEGACY_MOVES } from '../../../src/lib/config-removed.js';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const readme = await readFile(resolve(root, 'README.md'), 'utf8');
 const start = readme.indexOf('### Migrating to 2.0');
 const end = readme.indexOf('\n### ', start + 4);
