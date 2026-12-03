@@ -1,0 +1,30 @@
+AGENTS.md
+  s_6e417685d83f35::t_dc969995517786 255-256
+  s_6e417685d83f35::t_8bbb1b0b3a1947 254
+.changeset/config.json
+  s_6e417685d83f35::t_56df168a3d462a 21-22
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_56df168a3d462a 269
+kit/config/tsconfig.base.json
+  s_6e417685d83f35::t_0f7a503d80d0ab 1-16
+package.json
+  s_6e417685d83f35::t_56df168a3d462a 109-110,211
+src/tsconfig.json
+  s_6e417685d83f35::t_0f7a503d80d0ab 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d5e77e420bf04eaf4e76d9fc7ad8743702b94fab",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
