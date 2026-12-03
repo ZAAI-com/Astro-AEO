@@ -1,0 +1,19 @@
+docs/release-evidence/2.0.0-semantic-validation.md
+  s_17be867d835ef1::t_399a25c4d99c82 9-10,141-220
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3489f9d574c68f4843a35dfb32daa1d1c52863d5",
+  "prompts": {},
+  "sessions": {
+    "s_17be867d835ef1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d6fc6b5a-a2d1-483b-87c7-a777ecf419a0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
