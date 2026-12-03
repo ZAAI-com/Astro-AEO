@@ -1,0 +1,31 @@
+package.json
+  s_6e417685d83f35::t_36a64a3b6b28ca 199,201-202,204-207,209
+AGENTS.md
+  s_6e417685d83f35::t_a5c6c4b02afaa5 237-239,242,246
+kit/config/vitest.config.js
+  s_6e417685d83f35::t_48dc436fe7c642 1-97
+test/repo/paths.test.js
+  s_6e417685d83f35::t_f110bfc3458009 255
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_94fc5a82e2623e 267
+scripts/compatibility-report.mjs
+  s_6e417685d83f35::t_8d7ce22b4dfa0d 305-306
+.changeset/features-first-layout.md
+  s_6e417685d83f35::t_751e4957a5e04a 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "beef2ba58aaead30438fbe1ec45ae5aaeb7407e8",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
