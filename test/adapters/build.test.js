@@ -13,7 +13,7 @@ import {
 import {
   DEVELOPMENT_DYNAMIC_ROUTE_LOADER_SENTINEL,
   DEVELOPMENT_LOOPBACK_SENTINEL,
-} from '../../src/virtual/plugin.js';
+} from '../../src/serving/build/virtual-plugin.js';
 
 const serverEntryAdapters = ['node', 'cloudflare', 'deno'];
 

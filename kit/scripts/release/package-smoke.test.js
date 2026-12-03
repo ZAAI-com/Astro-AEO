@@ -30,8 +30,8 @@ describe('package contents derived from this repository', () => {
       expect(requirements.required.has(path), path).toBe(true);
     }
     // Reached without an import statement: a literal URL and the analytics `local()` helper.
-    expect(requirements.required.get('src/runtime/fallback.js')).toMatch(/^url reference/);
-    expect(requirements.required.get('src/runtime/analytics/middleware.js')).toBeDefined();
+    expect(requirements.required.get('src/serving/fallback.js')).toMatch(/^url reference/);
+    expect(requirements.required.get('src/analytics/analytics-middleware.js')).toBeDefined();
     expect(requirements.patterns.map(({ glob }) => glob)).toEqual(['schema/*.schema.json']);
     expect(checkPackContents({ files, tracked: files, requirements })).toEqual([]);
   });

@@ -199,27 +199,16 @@ export const SRC_ROOT_OPTIONAL = ['src/README.md', 'src/tsconfig.json'];
 export const LEGACY = {
   zones: {
     // Edge-safe in the old boundary test.
-    'src/core/': 'edge',
     'src/runtime/': 'edge',
     // Edge-safe in the feature layout and already clean, so checked from now on.
     // Node zone in both layouts.
     'src/build/': 'node',
     'src/lib/': 'node',
     'src/hooks/': 'node',
-    'src/virtual/': 'node',
-    'src/server/': 'node',
     'cli/': 'node',
     'bin/': 'node',
   },
   renamed: {
     'src/runtime/edge/handler.js': 'src/edge/runtime/handler.js',
-    'src/runtime/dev-loopback.js': 'src/serving/dev-loopback.js',
-    'src/runtime/rewrite-diagnostics.js': 'src/serving/rewrite-diagnostics.js',
-    'src/runtime/middleware.js': 'src/middleware.js',
-    'src/runtime/config.js': 'src/serving/runtime-config.js',
-    'src/runtime/analytics/middleware.js': 'src/analytics/analytics-middleware.js',
-    'src/runtime/analytics/delivery.js': 'src/analytics/delivery.js',
-    'src/build/analytics.js': 'src/analytics/build/analytics-plugin.js',
-    'src/server/analytics-node.js': 'src/analytics/node/jsonl-sink.js',
   },
 };

@@ -62,6 +62,8 @@ export const EXPECTED_CHANGES = {
     './components [types]: ./components/index.d.ts -> ./src/components.d.ts',
     './defuddle [default]: ./src/adapters/defuddle.js -> ./src/defuddle.js',
     './mdx [default]: ./src/adapters/mdx.js -> ./src/mdx.js',
+    './middleware [default]: ./src/runtime/middleware.js -> ./src/middleware.js',
+    './middleware [types]: ./src/runtime/middleware.d.ts -> ./src/middleware.d.ts',
   ],
 };
 

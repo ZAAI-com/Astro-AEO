@@ -13,12 +13,12 @@ import {
 } from './discovery/sitemap/build/sitemap-plan.js';
 import { finalizeSitemapOutputs } from './discovery/sitemap/build/sitemap-finalize.js';
 import { onBuildDone } from './hooks/build-done.js';
-import { aeoRuntimeConfigPlugin } from './virtual/plugin.js';
+import { aeoRuntimeConfigPlugin } from './serving/build/virtual-plugin.js';
 import {
   findNonSerializable,
   nonSerializableWarning,
   runtimeConfigProjection,
-} from './virtual/serialize.js';
+} from './serving/build/serialize.js';
 import { createArtifactWriter } from './output/build/artifacts.js';
 import { preloadCatalogModules } from './page/build/catalogs.js';
 import {
@@ -47,10 +47,10 @@ import {
   normalizeIndexNowOrigin,
 } from './discovery/indexnow/build/indexnow.js';
 import { parseIndexNowPrepareInput } from './discovery/indexnow/build/indexnow-state.js';
-import { analyticsMiddlewarePlugin, analyticsSurface, preloadAnalytics, validateAnalyticsSurface } from './build/analytics.js';
+import { analyticsMiddlewarePlugin, analyticsSurface, preloadAnalytics, validateAnalyticsSurface } from './analytics/build/analytics-plugin.js';
 import { edgeProviderOf } from './edge/plugin.js';
 
-const FALLBACK_ENTRYPOINT = fileURLToPath(new URL('./runtime/fallback.js', import.meta.url));
+const FALLBACK_ENTRYPOINT = fileURLToPath(new URL('./serving/fallback.js', import.meta.url));
 
 /**
  * @param {import('./index.js').AstroAeoConfig} [userConfig]
@@ -226,7 +226,7 @@ export default function aeo(userConfig = {}) {
     return astroLifecycleCommand === 'dev' ? devLoopback : null;
   }
 
-  /** @returns {import('./virtual/plugin.js').DynamicRouteModuleConfig | null} */
+  /** @returns {import('./serving/build/virtual-plugin.js').DynamicRouteModuleConfig | null} */
   function dynamicRouteModuleConfig() {
     if (
       astroLifecycleCommand !== 'dev' ||

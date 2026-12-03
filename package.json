@@ -69,8 +69,8 @@
       "default": "./src/defuddle.js"
     },
     "./middleware": {
-      "types": "./src/runtime/middleware.d.ts",
-      "default": "./src/runtime/middleware.js"
+      "types": "./src/middleware.d.ts",
+      "default": "./src/middleware.js"
     },
     "./schema": {
       "types": "./src/schema.d.ts",

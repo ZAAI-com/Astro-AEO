@@ -44,7 +44,7 @@ import {
   serializeIndexNowStateManifest,
 } from '../discovery/indexnow/build/indexnow-state.js';
 import { createLocaleSnapshot, normalizeOrigin, normalizePageAlternates, resolvePageLocale } from '../shared/locale.js';
-import { isOwnedArtifactPath } from '../core/owned-artifacts.js';
+import { isOwnedArtifactPath } from '../serving/owned-artifacts.js';
 import { renderSchemaCorpus, validateCollectedSchemaGraphs } from '../semantic/schema-corpus.js';
 import { siteScopeUrl, stableCanonical } from '../shared/html/canonical.js';
 import { enrichHtmlHead, stripAeoHeadMarkers } from '../semantic/head.js';
