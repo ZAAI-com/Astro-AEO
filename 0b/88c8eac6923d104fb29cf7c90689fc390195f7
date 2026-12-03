@@ -1,0 +1,31 @@
+src/output/build/claim-resolution.js
+  s_6e417685d83f35::t_f103e759309288 229
+  s_6e417685d83f35::t_c5385f9338ab08 269-271
+  s_6e417685d83f35::t_1de58cb71cf202 308-310
+  s_6e417685d83f35::t_0a5c9d1d36bb59 381-383
+  s_6e417685d83f35::t_cdcaa357db2a66 1-91,93-99,101-131,133-140,142-143,145-151,153-154,156-162,165-170,172-179,181-206,208-228,230-240,244-245,248-268,272-281,285-290,294-307,311-380,384-387
+  s_6e417685d83f35::t_ac1e525103f194 241-243,246-247
+  s_6e417685d83f35::t_573cad3f82fae0 291-293
+  s_6e417685d83f35::t_dfb899ab218391 282-284
+  s_6e417685d83f35::t_2c92cb3f948135 92,100,132,141,144,152,155,163-164,171,180,207
+src/output/build/deferred-writer.js
+  s_6e417685d83f35::t_e463ed33135800 269
+  s_6e417685d83f35::t_5786767f5a9e28 97-107
+  s_6e417685d83f35::t_9e8593afbec451 19-20,588
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0b88c8eac6923d104fb29cf7c90689fc390195f7",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
