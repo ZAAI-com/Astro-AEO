@@ -1,0 +1,25 @@
+src/plugins/stages.js
+  s_6e417685d83f35::t_17d10f27e549b5 1-14
+src/plugins/runtime/runtime-plugins.js
+  s_6e417685d83f35::t_ff61726f011f7e 7-8,10-11,187,191,210
+src/plugins/safe-diagnostics.js
+  s_6e417685d83f35::t_17d10f27e549b5 1-81
+src/plugins/build/dispatcher.js
+  s_6e417685d83f35::t_ff61726f011f7e 6-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1213a41473c04fd0dc87a1c0bf33e90c581fa4f5",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
