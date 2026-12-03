@@ -166,5 +166,8 @@ describe('emdashDefaults', () => {
       /llmsTxt -> corpus\.index[\s\S]*robotsTxt -> discovery\.robots/,
     );
     expect(() => emdashDefaults({ aeo: { discovery: { indexNow: { enabled: true } } } })).toThrow(/IndexNow/);
+    // The pages, corpus and discovery blocks emdashDefaults adds are not the project's.
+    expect(() => emdashDefaults({ aeo: /** @type {any} */ ({ exclude: ['/x'], sitemap: { enabled: true } }) }))
+      .toThrow(/^(?![\s\S]*(?:already has|both spellings))[\s\S]*exclude -> pages\.exclude/);
   });
 });

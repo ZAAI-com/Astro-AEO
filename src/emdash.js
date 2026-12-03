@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import aeo from './index.js';
 import { DEFAULT_SECTIONS } from './config.js';
+import { assertNoRemovedKeys } from './lib/config-removed.js';
 import { DEFAULT_MAX_ENTRIES } from './emdash/inventory.js';
 import { urlPatternGlob } from './emdash/url-pattern.js';
 
@@ -70,8 +71,9 @@ export default function emdashAeo(options = {}) {
  */
 export function emdashDefaults(options = {}, facts = {}) {
   const input = /** @type {any} */ (options.aeo ?? {});
-  // A 1.0 key passes through untouched, so aeo() rejects it with the shared
-  // removed-key error instead of the defaults merging around it.
+  // Reject a 1.0 key before the defaults merge, so the shared removed-key error
+  // describes only the project's own options, not the blocks added below.
+  assertNoRemovedKeys(input);
   if (input.discovery?.indexNow?.enabled === true) {
     throw new Error(
       'astro-aeo: emdashAeo() cannot enable IndexNow. An EmDash site lists its pages at request time, ' +

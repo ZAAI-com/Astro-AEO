@@ -158,6 +158,86 @@ describe('assertNoRemovedKeys', () => {
     expect(message).toContain('copy those by hand');
   });
 
+  test('explains a BigInt value instead of failing to serialize it', () => {
+    const message = errorText(() => assertNoRemovedKeys({ sitemap: { enabled: 1n } }));
+    expect(message).toContain('sitemap.enabled -> discovery.sitemap.mode (1n becomes "auto")');
+    expect(pastedBlock(message)).toEqual({ discovery: { sitemap: { mode: 'auto' } } });
+  });
+
+  test('prints a value that contains itself as a placeholder', () => {
+    const lines = ['User-agent: *'];
+    lines.push(/** @type {any} */ (lines));
+    const allow = new Set(['/']);
+    allow.add(/** @type {any} */ (allow));
+    const message = errorText(() => assertNoRemovedKeys({ robotsTxt: { extraLines: lines, allow } }));
+    expect(message).toContain('  robotsTxt.extraLines -> discovery.robots.extraLines');
+    expect(message).toContain('  robotsTxt.allow -> discovery.robots.allow');
+    expect(message).toContain('extraLines: ["User-agent: *", undefined /* circular */],');
+    expect(message).toContain('allow: new Set(["/", undefined /* circular */]),');
+    expect(message).toContain('Circular values are printed as placeholders, copy those by hand.');
+    expect(message).toContain(MIGRATION_GUIDE);
+  });
+
+  test('prints a value shared by two keys in full, since it is not circular', () => {
+    const shared = ['/docs'];
+    const message = errorText(() => assertNoRemovedKeys({ robotsTxt: { allow: shared, disallow: [shared] } }));
+    expect(pastedBlock(message)).toEqual({ discovery: { robots: { allow: ['/docs'], disallow: [['/docs']] } } });
+    expect(message).not.toContain('circular');
+  });
+
+  test('keeps every line when a value cannot be read while printing the block', () => {
+    const message = errorText(() =>
+      assertNoRemovedKeys({
+        exclude: ['/x'],
+        llmsTxt: { sections: [{ get title() { throw new Error('getter'); } }] },
+      }),
+    );
+    expect(message).toContain('  exclude -> pages.exclude');
+    expect(message).toContain('  llmsTxt.sections -> corpus.index.sections');
+    expect(message).toContain('The replacement block could not be printed for these values.');
+    expect(message).not.toContain('Replace them with:');
+    expect(message).toContain(MIGRATION_GUIDE);
+  });
+
+  test('treats a key whose getter throws as present', () => {
+    const llmsTxt = { enabled: true, get sections() { throw new Error('getter'); } };
+    const message = errorText(() => assertNoRemovedKeys({ llmsTxt }));
+    expect(message).toContain('  llmsTxt.enabled -> corpus.index.enabled');
+    expect(message).toContain('  llmsTxt.sections -> corpus.index.sections');
+    expect(message).toContain('The replacement block could not be printed for these values.');
+    const block = errorText(() => assertNoRemovedKeys({ get sitemap() { throw new Error('getter'); } }));
+    expect(block).toContain('  sitemap -> discovery.sitemap');
+  });
+
+  test('names a canonical section the config already has, so pasting cannot replace it', () => {
+    const message = errorText(() =>
+      assertNoRemovedKeys({ exclude: ['/a/**'], pages: { include: ['/docs/**'] }, dotmd: { frontmatter: true } }),
+    );
+    expect(message).toContain(
+      'Your config already has a "pages" block: merge these keys into it. A second "pages" key would replace the first.',
+    );
+    expect(message).not.toContain('"markdown" block');
+    expect(message).not.toContain('both spellings');
+    expect(pastedBlock(message)).toEqual({ pages: { exclude: ['/a/**'] }, markdown: { frontmatter: true } });
+  });
+
+  test('names a key set in both spellings instead of choosing one', () => {
+    const message = errorText(() =>
+      assertNoRemovedKeys({ exclude: ['/a/**'], pages: { exclude: ['/b/**'] }, sitemap: { enabled: true } }),
+    );
+    expect(message).toContain('pages.exclude is set in both spellings; keep one value.');
+    expect(message).toContain('Your config already has a "pages" block');
+    expect(message).not.toContain('discovery.sitemap.mode is set');
+  });
+
+  test('a pure 1.0 config gets no merge or conflict lines', () => {
+    const message = errorText(() =>
+      assertNoRemovedKeys({ exclude: ['/a/**'], dotmd: { frontmatter: true }, domainProfile: { name: 'Acme' } }),
+    );
+    expect(message).not.toContain('already has');
+    expect(message).not.toContain('both spellings');
+  });
+
   test('resolveConfig runs the guard before anything else', () => {
     const warnings = [];
     const message = errorText(() =>

@@ -918,6 +918,9 @@ function resolveRuntimeMaxPages(value) {
 function warnUnknownKeys(value, shape, logger, path = '') {
   if (!logger || shape === PASSTHROUGH) return;
   for (const key of Object.keys(value)) {
+    // An explicit `undefined` is dropped before resolution, exactly like an
+    // omitted key, so it is never reported as unknown either.
+    if (value[key] === undefined) continue;
     const child = shape[key];
     const dotted = path ? `${path}.${key}` : key;
     if (child === undefined) {

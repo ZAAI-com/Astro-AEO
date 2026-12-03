@@ -479,6 +479,17 @@ describe('resolveConfig', () => {
     expect(resolveConfig({ pages: { include: undefined }, markdown: undefined })).toEqual(resolveConfig());
   });
 
+  test('a key set to undefined is never reported as unknown, at any depth', () => {
+    const warnings = [];
+    const logger = { warn: (/** @type {string} */ m) => warnings.push(m) };
+    expect(() => resolveConfig(/** @type {any} */ ({ dotmd: undefined }), logger)).not.toThrow();
+    expect(() => resolveConfig(/** @type {any} */ ({ exclude: undefined }), logger)).not.toThrow();
+    expect(() => resolveConfig(/** @type {any} */ ({ markdown: { typo: undefined } }), logger)).not.toThrow();
+    expect(warnings).toEqual([]);
+    resolveConfig(/** @type {any} */ ({ markdown: { typo: 1 } }), logger);
+    expect(warnings).toEqual(['astro-aeo: unknown config key "markdown.typo" (ignored)']);
+  });
+
   test('an unknown top-level key is not descended into', () => {
     const warnings = [];
     resolveConfig({ nope: { alsoNope: true } }, { warn: (m) => warnings.push(m) });

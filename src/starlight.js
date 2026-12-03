@@ -2,6 +2,7 @@
 import aeo from './index.js';
 import { isPageVersion } from './core/page-version.js';
 import { AeoConfigError } from './lib/errors.js';
+import { assertNoRemovedKeys } from './lib/config-removed.js';
 import { declareContentRoutes } from './lib/content-routes.js';
 
 const OPTIONS_MODULE = 'virtual:astro-aeo/starlight-options';
@@ -123,6 +124,9 @@ function validateStarlightOptions(options) {
  */
 export function starlightDefaults(config = {}) {
   const input = /** @type {any} */ (config);
+  // Reject a 1.0 key before the defaults merge, so the removed-key error describes
+  // only the project's own options, not the `pages` and `discovery` blocks added here.
+  assertNoRemovedKeys(input);
   return {
     ...input,
     // Starlight always renders a 404 page. It is not documentation.

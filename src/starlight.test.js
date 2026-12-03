@@ -1,7 +1,6 @@
 // @ts-check
 import { describe, expect, it } from 'vitest';
 import starlightAeo, { starlightDefaults } from './starlight.js';
-import { resolveConfig } from './config.js';
 
 /** @param {unknown[]} integrations */
 function setup(integrations = [], options = {}) {
@@ -87,9 +86,15 @@ describe('starlightDefaults', () => {
     });
   });
 
-  it('passes a removed 1.0 key through, so resolution names it', () => {
-    const defaults = starlightDefaults(/** @type {any} */ ({ exclude: ['/x'], sitemap: { enabled: true } }));
-    expect(/** @type {any} */ (defaults).exclude).toEqual(['/x']);
-    expect(() => resolveConfig(defaults)).toThrow(/exclude -> pages\.exclude[\s\S]*sitemap\.enabled -> discovery\.sitemap\.mode/);
+  it('rejects a removed 1.0 key before its own defaults can look like project blocks', () => {
+    let message = '';
+    try {
+      starlightDefaults(/** @type {any} */ ({ exclude: ['/x'], sitemap: { enabled: true } }));
+    } catch (error) {
+      message = String(/** @type {Error} */ (error).message);
+    }
+    expect(message).toMatch(/exclude -> pages\.exclude[\s\S]*sitemap\.enabled -> discovery\.sitemap\.mode/);
+    expect(message).not.toContain('already has');
+    expect(message).not.toContain('both spellings');
   });
 });
