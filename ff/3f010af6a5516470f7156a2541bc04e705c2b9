@@ -1,0 +1,25 @@
+docs/STANDARDS_AND_COMPATIBILITY.md
+  s_6e417685d83f35::t_9fec7c14492934 56
+.github/CONTRIBUTING.md
+  s_6e417685d83f35::t_2c9dbd88b85dc6 35
+.github/renovate.json
+  s_6e417685d83f35::t_122f760752064f 5,10,12-14
+.github/SECURITY.md
+  s_6e417685d83f35::t_d33e58b77e3696 52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ff3f010af6a5516470f7156a2541bc04e705c2b9",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
