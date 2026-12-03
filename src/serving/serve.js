@@ -42,6 +42,7 @@ import {
   normalizePageAlternates,
   resolvePageLocale,
 } from '../shared/locale.js';
+import { uniqueDiagnostics } from '../shared/diagnostics.js';
 
 /**
  * @typedef {object} Runtime
@@ -433,7 +434,7 @@ export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
   const inspectedDiagnostics = uniqueDiagnostics([
     ...internal.diagnostics,
     ...inspected.diagnostics,
-  ]);
+  ], { details: true });
 
   const plugins = await loadRuntimePlugins(loaders, runtime.command);
   const initial = {
@@ -463,7 +464,7 @@ export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
       diagnostics: uniqueDiagnostics([
         ...inspectedDiagnostics,
         ...semantic.diagnostics,
-      ]),
+      ], { details: true }),
       isolated: true,
     };
   }
@@ -486,7 +487,7 @@ export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
         ...inspectedDiagnostics,
         ...semantic.diagnostics,
         ...reconciled.diagnostics,
-      ]),
+      ], { details: true }),
       isolated: true,
     };
   }
@@ -504,7 +505,7 @@ export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
       ...inspectedDiagnostics,
       ...semantic.diagnostics,
       ...reconciled.diagnostics,
-    ]),
+    ], { details: true }),
     isolated: false,
   };
 }
@@ -660,7 +661,7 @@ export async function serveCorpusArtifact(pathname, runtime, fetchHtml, opts = {
           ...page.diagnostics,
           ...(enriched.page?.diagnostics ?? []),
           ...enriched.diagnostics,
-        ]),
+        ], { details: true }),
       };
       return {
         page: semanticPage,
@@ -697,7 +698,7 @@ export async function serveCorpusArtifact(pathname, runtime, fetchHtml, opts = {
         ...(headAlternates.present ? { alternates: [...headAlternates.value,
           ...(page.alternates ?? []).filter((alternate) => alternate.kind === 'version')] } : {}),
         representations: { ...page.representations, ...(enriched.page?.representations ?? {}), html: enriched.html },
-        diagnostics: uniqueDiagnostics([...page.diagnostics, ...(enriched.page?.diagnostics ?? []), ...enriched.diagnostics]),
+        diagnostics: uniqueDiagnostics([...page.diagnostics, ...(enriched.page?.diagnostics ?? []), ...enriched.diagnostics], { details: true }),
       };
     }
   }
@@ -916,25 +917,6 @@ export class RuntimePageLifecycleError extends Error {
 function isolatedRuntimePage(opts, stage) {
   if (opts.failOnPluginIsolation) throw new RuntimePageLifecycleError(stage);
   return null;
-}
-
-/** @param {import('../index.js').Diagnostic[]} diagnostics */
-function uniqueDiagnostics(diagnostics) {
-  const seen = new Set();
-  return diagnostics.filter((diagnostic) => {
-    const key = JSON.stringify([
-      diagnostic.version,
-      diagnostic.code,
-      diagnostic.severity,
-      diagnostic.message,
-      diagnostic.pathname ?? null,
-      diagnostic.sourcePath ?? null,
-      diagnostic.details ?? null,
-    ]);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
 }
 
 /** @param {import('../page.js').PageDescriptor} value @param {string} pathname */

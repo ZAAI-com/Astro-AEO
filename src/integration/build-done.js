@@ -66,6 +66,7 @@ import {
   isPageMetadata,
   isPageRecord,
 } from '../plugins/plugin-validation.js';
+import { uniqueDiagnostics } from '../shared/diagnostics.js';
 
 /**
  * @typedef {object} BuildEnv
@@ -498,7 +499,7 @@ async function onBuildDoneLocked(config, options, env, session) {
           site: semanticSite,
         }),
       });
-      const semanticDiagnostics = uniqueBuildDiagnostics([
+      const semanticDiagnostics = uniqueDiagnostics([
         ...semantic.diagnostics,
         ...authoredBaseline.diagnostics,
       ]);
@@ -1198,24 +1199,6 @@ class SemanticTransformConflictError extends Error {
     super('astro-aeo: a plugin semantic replacement could not be reconciled safely after the page changed.');
     this.name = 'SemanticTransformConflictError';
   }
-}
-
-/** @param {import('../index.js').Diagnostic[]} diagnostics */
-function uniqueBuildDiagnostics(diagnostics) {
-  const seen = new Set();
-  return diagnostics.filter((diagnostic) => {
-    const key = JSON.stringify([
-      diagnostic.version,
-      diagnostic.code,
-      diagnostic.severity,
-      diagnostic.message,
-      diagnostic.pathname ?? null,
-      diagnostic.sourcePath ?? null,
-    ]);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
 }
 
 /** @param {unknown} value @param {{ id: string; pathname: string; replace?: boolean }} expected */

@@ -16,6 +16,7 @@ import {
 } from './ownership.js';
 import { commitFileTransaction } from './transaction.js';
 import { compareCodeUnits } from '../../shared/compare.js';
+import { uniqueDiagnostics } from '../../shared/diagnostics.js';
 
 /**
  * @typedef {'dotmd'|'llmsTxt'|'llmsFullTxt'|'robotsTxt'|'domainProfile'|'urlMap'|'sitemapAlias'|'edgeManifest'} ArtifactOwner
@@ -1464,24 +1465,6 @@ function ownerLabel(owner) {
   if (owner.kind === 'project-route') return 'a project route';
   if (owner.kind === 'public-file') return 'public/';
   return 'existing build output';
-}
-
-/** @param {import('../../index.js').Diagnostic[]} diagnostics */
-function uniqueDiagnostics(diagnostics) {
-  const seen = new Set();
-  return diagnostics.filter((diagnostic) => {
-    const key = JSON.stringify([
-      diagnostic.version,
-      diagnostic.code,
-      diagnostic.severity,
-      diagnostic.message,
-      diagnostic.pathname ?? null,
-      diagnostic.sourcePath ?? null,
-    ]);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
 }
 
 /** @param {{ owner: { kind: string; name: string } }} a @param {{ owner: { kind: string; name: string } }} b */
