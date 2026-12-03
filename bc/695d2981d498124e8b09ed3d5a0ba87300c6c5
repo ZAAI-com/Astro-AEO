@@ -1,0 +1,95 @@
+src/runtime/serve.js
+  s_6e417685d83f35::t_dff39e96c65b99 11-12
+src/index.js
+  s_6e417685d83f35::t_dff39e96c65b99 13-14,48-49
+src/audit/live-discovery.js
+  s_6e417685d83f35::t_dff39e96c65b99 5
+src/discovery/indexnow/cli/indexnow-prepare.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-421
+src/config.js
+  s_6e417685d83f35::t_dff39e96c65b99 6
+src/discovery/indexnow/build/indexnow-state.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-650
+src/discovery/sitemap/build/sitemap-alias.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-82
+src/discovery/indexnow/cli/indexnow-submit.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-468
+src/runtime/analytics/observe.js
+  s_6e417685d83f35::t_dff39e96c65b99 2
+cli/validate.js
+  s_6e417685d83f35::t_dff39e96c65b99 6
+kit/scripts/checks/indexnow-network-smoke.mjs
+  s_6e417685d83f35::t_dff39e96c65b99 6
+kit/scripts/schema/analytics-schema.mjs
+  s_6e417685d83f35::t_dff39e96c65b99 1
+src/audit/rules.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 54
+src/discovery/build/emit-robots-txt.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-248
+src/discovery/sitemap/sitemap.e2e.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-42
+src/index-config.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 5-7
+src/discovery/indexnow/cli/indexnow-submit.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-492
+bin/astro-aeo.js
+  s_6e417685d83f35::t_dff39e96c65b99 8-10
+src/discovery/indexnow/cli/indexnow-cli.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-38
+src/discovery/indexnow/cli/indexnow-prepare.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-281
+src/discovery/sitemap/build/sitemap-finalize.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-178
+src/discovery/sitemap/sitemap-xml.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-421
+src/hooks/build-done.js
+  s_6e417685d83f35::t_dff39e96c65b99 21-22,38,45,978,980
+src/discovery/indexnow/build/indexnow.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-139
+src/discovery/indexnow/build/indexnow.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-296
+src/discovery/build/emit-robots-txt.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-52
+src/discovery/build/url-map.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-182
+src/discovery/sitemap/build/sitemap-finalize.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-369
+src/discovery/build/emit-domain-profile.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-25
+src/discovery/build/url-map.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-72
+src/discovery/render-domain-profile.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-47
+src/discovery/sitemap/build/sitemap-validate.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-437
+src/discovery/sitemap/build/sitemap-validate.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-179
+cli/validate.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 10
+src/discovery/build/emit-domain-profile.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-72
+src/discovery/sitemap/build/sitemap-plan.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-109
+src/audit/finding.js
+  s_6e417685d83f35::t_dff39e96c65b99 12
+src/discovery/render-robots-txt.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-233
+src/discovery/sitemap/build/sitemap-alias.test.js
+  s_6e417685d83f35::t_dff39e96c65b99 1-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bc695d2981d498124e8b09ed3d5a0ba87300c6c5",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
