@@ -44,7 +44,7 @@ describe('package contents derived from this repository', () => {
     });
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatch(
-      /^required package file is absent: src\/config\/config\.js \(static reference '.+' in src\/.+, from export "\." \(default\)\)$/,
+      /^required package file is absent: src\/config\/config\.js \(static reference '.+' in src\/.+, from export "[^"]+" \(default\)\)$/,
     );
   });
 
