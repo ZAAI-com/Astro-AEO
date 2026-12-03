@@ -1,0 +1,22 @@
+src/corpus/corpus-artifacts.js
+  s_6e417685d83f35::t_bdfaafd5083197 7,11,22
+  s_6e417685d83f35::t_92996a25e69c2f 175
+src/corpus/plan-manifest.js
+  s_6e417685d83f35::t_92996a25e69c2f 1-139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "58c305ed67775784d0047bb19db54d93db012551",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
