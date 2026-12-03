@@ -2,23 +2,11 @@
 // Data for the architecture guard (`architecture.test.js`). Rules live in
 // `architecture.rules.js`; this file only says what the layout is.
 //
-// Paths are package-relative with forward slashes. Every path named here is a path of the
-// feature layout. While `src/` moves from layers to features, `LEGACY` (at the bottom) says
-// how the old layout maps onto it:
-//
-// - `LEGACY.zones` classifies paths that are still in an old place. A key ending in `/` is
-//   a folder prefix, any other key is one exact file; the longest matching key wins, so an
-//   exact file overrides its folder. A path matched here is outside the feature layout:
-//   the zone rules (R1 to R5, R12, R14) apply to it with the zone given here, the feature
-//   rules (R6, R7, R11) skip it. Each entry gives the zone its files have in the feature
-//   layout, so a move never changes a file's zone.
-// - `LEGACY.renamed` maps the old path of a module this file pins (by its new path) to that
-//   new path, so a pin finds the module before and after its move.
-//
-// Both tables clean themselves: an entry whose old path no longer exists fails the guard,
-// so each move commit deletes the entries it empties; an empty table is clean. Deleting the
-// `LEGACY` export (not just emptying its tables) switches the guard to final mode, which
-// also enforces the unused-allowance check of R6, R9, R10 and the pins on `ENTRY_OWNERS`.
+// Paths are package-relative with forward slashes. `src/` holds one folder per feature
+// (`FEATURES`) and, at its root, only the files `package.json` exports plus
+// `SRC_ROOT_OPTIONAL`. Every rule applies to the whole tree, including the unused-allowance
+// check of R6, R9, R10 and the pins on `ENTRY_OWNERS`. The guard skips those four while
+// this file has a `LEGACY` export, and fails if one comes back.
 
 /** @typedef {import('./architecture.rules.js').Zone} Zone */
 
@@ -163,10 +151,10 @@ export const GENERATED = {
 };
 
 /**
- * Floors, so a collector that finds nothing cannot pass. The real tree has about 220
- * files, 550 run-time edges, a 59-file middleware closure and 111 edge-safe files.
+ * Floors, so a collector that finds nothing cannot pass. The real tree has 220 files,
+ * 547 run-time edges, a 59-file middleware closure and 111 edge-safe files.
  */
-export const FLOORS = { files: 180, runtimeEdges: 500, middlewareClosure: 30, edgeSafe: 100 };
+export const FLOORS = { files: 210, runtimeEdges: 520, middlewareClosure: 55, edgeSafe: 105 };
 
 /** R10: subfolder names any feature may use. */
 export const ZONE_FOLDERS = ['build', 'runtime', 'cli', 'node', 'components'];
@@ -189,12 +177,3 @@ export const LEGACY_FOLDERS = ['core', 'lib', 'hooks', 'generators', 'sources', 
 
 /** R9: files the `src/` root may hold besides export targets. */
 export const SRC_ROOT_OPTIONAL = ['src/README.md', 'src/tsconfig.json'];
-
-/**
- * Temporary: the old layout. See the top of this file. Delete entries as the move commits
- * empty them; delete the whole export to switch the guard to final mode.
- * Both tables are empty now; the commit after next deletes this export.
- *
- * @type {{ zones: Readonly<Record<string, Zone>>, renamed: Readonly<Record<string, string>> }}
- */
-export const LEGACY = { zones: {}, renamed: {} };

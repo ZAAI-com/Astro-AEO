@@ -301,6 +301,12 @@ describe('architecture guard: configuration', () => {
     expect(late).toEqual([]);
   });
 
+  test('final mode is on: a LEGACY export, even with empty tables, would skip the final rules', () => {
+    expect(isFinalMode({ LEGACY: { zones: {}, renamed: {} }, FEATURES: [] })).toBe(false);
+    expect(isFinalMode({ FEATURES: [] })).toBe(true);
+    expect(FINAL).toBe(true);
+  });
+
   test.skipIf(!FINAL)('final: every entry owner names a tracked file', () => {
     expect(Object.keys(config.ENTRY_OWNERS).filter((path) => !tracked.has(path))).toEqual([]);
   });
