@@ -217,3 +217,118 @@ them, but cannot verify that claims match visible content.
 requirements produce warnings with existing score deductions; recommendations are informational.
 Schema.org validity is not Google eligibility, and neither establishes indexing, search visibility,
 rich results, or AI citations. See [Google profile scope](../schema/README.md#google-structured-data-profile-scope).
+
+## Working on this code
+
+This folder holds the audit engine and the frozen `validate` checks. The `validate` command is
+documented in the [CLI README](../cli/README.md#validator-cli).
+
+### File map
+
+Paths are relative to this folder.
+
+| File | Role |
+|---|---|
+| `rules.js` | The immutable rule registry: every `ruleId` with its category, default severity, help URL and where it applies (`build`, `offline`, `live`). Also `AUDIT_CATEGORIES`, whose order is the report order. |
+| `finding.js` | Builds the public `Finding`, and adapts the older shapes (validator findings, build diagnostics, schema graph findings, sitemap findings) to it, keeping each `code` verbatim as `ruleId`. |
+| `facts.js` | Defines `PageFacts`, what the rules need to know about one page, and produces it from rendered HTML (`extractPageFacts`) or from a build page record (`factsFromPageRecord`). |
+| `site-rules.js` | `auditPages`: the site-wide rules over `PageFacts` (titles, descriptions, canonicals, links and anchors, companion quality, JSON-LD, hreflang and version alternates), plus the opt-in Google profile and editorial checks. |
+| `editorial.js` | The score-neutral editorial heuristics behind `--heuristics`: content blocks from Markdown or HTML, and the advice derived from them. |
+| `regions.js` | Line and column locations inside the audited HTML or Markdown bytes. |
+| `applicability.js` | Decides per category whether the audit observed enough to score it: `applicable`, `not-applicable` or `unknown`. |
+| `score.js` | Advisory readiness scoring (`astro-aeo-readiness-v2`): a deduction per finding with a per-rule cap, a score per applicable category, and their mean. |
+| `report.js` | Builds and serializes the deterministic `AuditReportV1`, with a total order over findings. |
+| `local.js` | `auditDist`: the offline audit of a build directory. Runs `validateDist` and reads the private `.astro/aeo-cache` manifests when they exist. |
+| `live.js` | `auditLive`: the anonymous, bounded crawl of a deployed site. |
+| `live-discovery.js` | The `--discovery` checks of a deployed site's advertised discovery and corpus artifacts. |
+| `build.js` | `recommendedAuditDiagnostics`: the offline rules a build can answer from its page model, as diagnostics for `validation.onBuild: 'recommended'`. Build time. |
+| `validate.js` | `validateDist` and `ValidateResult`: the frozen checks of `astro-aeo validate`. |
+| `validate-corpus.js` | The validator's corpus checks: manifest or filesystem topology, locale families, hashes, token counts, aliases and gzip siblings. |
+| `cli/audit.js` | `runAudit`: parses the `astro-aeo audit` flags, runs a local or live audit, renders and writes the outputs, and returns the exit status. |
+| `cli/validate-report.js` | The frozen human and JSON output of `astro-aeo validate`. |
+| `cli/formats/audit-formats.js` | The format table and dispatcher. |
+| `cli/formats/terminal.js` | Terminal format. |
+| `cli/formats/github.js` | GitHub Actions annotations. |
+| `cli/formats/sarif.js` | SARIF 2.1.0. |
+| `cli/formats/html.js` | A self-contained HTML page with no script and a hash-based CSP. |
+| `cli/formats/markdown.js` | Markdown summary. |
+| `cli/formats/junit.js` | JUnit XML, one suite per category. |
+
+### Allowed imports
+
+`audit` may import `cache`, `cli`, `corpus`, `discovery`, `markdown`, `output`, `page`, `schema`
+and `shared` (`ALLOW` in [`architecture.config.js`](../../test/repo/architecture.config.js)). It is
+imported by `integration` (`build.js`, through the build writer), `doctor` (`facts.js`) and the bin
+entry `src/cli/astro-aeo.js`. The whole folder is in the Node zone, so no edge-safe file (anything
+bundled into SSR or edge output) may import it. `cli/` is a zone folder and `formats` a declared
+sub-area of `audit`; by rule R11 only the bin entry and files inside `cli/` import `cli/`. Enforced
+by `test/repo/architecture.test.js`.
+
+### Invariants
+
+- `rules.js` is the immutable registry. A `ruleId` is an existing emitted `code`, spelled
+  verbatim. `rules.test.js` fails when any emitter under `src/` gains a code the registry lacks, or
+  when the registry lists a code no source mentions.
+- `docs/rules.md` is generated from the registry (`node kit/scripts/schema/generate-rule-docs.mjs`)
+  and `rules.test.js` compares it byte for byte. Never edit it by hand.
+- The order of `AUDIT_CATEGORIES` is part of the report contract.
+- `site-rules.js` runs over `PageFacts`, which `local.js` (a build directory), `live.js` (an
+  anonymous, origin-allowlisted crawl) and `build.js` (`validation.onBuild: 'recommended'`) each
+  produce, so one rule set serves all three.
+- `report.js` builds the deterministic `AuditReportV1`: `compareFindings` is a total order, so two
+  audits of the same input serialize to the same bytes. `cli/audit.js` and `cli/formats/` only
+  parse flags and render; no format recomputes anything.
+- The exit status follows severities only (`--fail-on`, through `failsGate` in
+  `src/cli/formatting.js`); scores never gate. The JUnit report fails exactly the cases that fail
+  the gate.
+- Readiness v2 scores only categories whose applicability is `applicable`. `applicability.js`
+  marks a category it did not observe `unknown`, never a success, and `score.js` leaves unknown
+  and not-applicable categories out.
+- `regions.js` locations point only into audited bytes (rendered HTML or a Markdown companion),
+  never into inferred Astro or MDX source.
+- `live.js` sends no cookie, authorization or caller header, contacts only allowlisted origins,
+  checks every redirect hop against that list, and queues each breadth-first level in sorted
+  order, so which pages fit under the cap never depends on response timing.
+- Live discovery runs only with `--discovery` and is bounded (`DISCOVERY_LIMIT` resources,
+  `DISCOVERY_BYTES`, one `DISCOVERY_DEADLINE_MS` deadline). It never imports a site's tokenizer, and
+  an unvisited page target stays unknown rather than missing.
+- `--github-output` and `--summary-output` render the same report object as the main output: one
+  audit observation feeds every export.
+- `local.js` refuses a build root reached through a symbolic link (`UnsafeAuditRootError`), and
+  never reports an absolute path or a source body from the private manifests.
+- Audit HTML gets its Content-Security-Policy from `src/cli/csp.js`, with exact hashes and
+  `script-src 'none'`.
+- `validate.js`, `ValidateResult` and `cli/validate-report.js` are frozen, output included. New
+  checks go to `audit`. Standalone validation never imports a configured custom tokenizer.
+
+### Tests
+
+All audit tests run in the `unit` project.
+
+| Test | Covers |
+|---|---|
+| `rules.test.js` | Registry completeness against every emitter in `src/`, no stale or malformed entries, and a current `docs/rules.md`. |
+| `finding.test.js` | Adapters from the older finding shapes to `Finding`. |
+| `site-rules.test.js`, `closure.test.js` | Site-wide rules, and cross-page evidence: references, duplicates within a locale and version, unknown applicability. |
+| `editorial.test.js` | Editorial heuristics. |
+| `regions.test.js` | Source locations. |
+| `score.test.js`, `report.test.js` | Scoring, report order, byte-stable serialization and the wire schema keys. |
+| `local.test.js` | Offline audit over temporary builds and `test/fixtures/prebuilt/dist-broken`. |
+| `live.test.js`, `live-discovery.test.js` | Crawl against a local HTTP server or an injected `fetch`, and bounded discovery. |
+| `build.test.js` | Diagnostics for `validation.onBuild: 'recommended'`. |
+| `validate.test.js`, `validate-corpus.test.js` | The validator, over `test/fixtures/prebuilt/` and temporary corpora. |
+| `cli/audit-cli.test.js` | `audit` and `validate` through the bin (`CLI_BIN`), over `prebuilt/dist-valid` and `prebuilt/dist-broken`. |
+| `cli/formats/audit-formats.test.js` | Every output format. |
+| `cli/validate-report.test.js` | The frozen validator text. |
+
+`test/fixtures/prebuilt/dist-valid`, `dist-broken` and `dist-nollms` are frozen inputs:
+`.gitattributes` disables line-ending conversion for them, and nothing regenerates them. Elsewhere,
+`src/reports/reports.test.js` pins the validator formatter and the audit HTML policy,
+`test/recipes/recipes.test.js` requires every non-EmDash recipe to audit with no errors, and
+`pnpm run benchmark:audit` holds audit performance on a generated site.
+
+```bash
+pnpm test src/audit
+pnpm run test:recipes test/recipes/recipes.test.js
+pnpm run benchmark:audit
+```

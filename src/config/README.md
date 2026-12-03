@@ -179,3 +179,83 @@ IP, query and referrer privacy settings accept only `'omit'`. Delivery headers u
 environment references such as `{ Authorization: { env: 'AEO_TOKEN', prefix: 'Bearer ' } }`,
 never build-time secret values. Invalid booleans, enum values and new options report their
 configuration path through `AeoConfigError`.
+
+## Working on this code
+
+### File map
+
+| File | Role |
+| --- | --- |
+| `config.js` | `resolveConfig`: rejects removed 1.0 keys, warns about unknown keys through the `CONFIG_SHAPE` table, applies defaults and calls the section validators. Also exports `DEFAULT_SECTIONS` and re-exports `assertExactPathname` and `resolveSiteMeta` (which lives in `src/page/site-meta.js`). |
+| `config-removed.js` | The `LEGACY_MOVES` table of 1.0 keys removed in 2.0, `assertNoRemovedKeys`, `liftLegacy` and `printMigration` (the paste-ready replacement block). |
+| `config-features.js` | `validateScalarOptions` (boolean and enum checks that run before defaults can hide bad input) and the resolvers for `markdown.cacheControl`, `corpus.versions`, `corpus.rag` and `analytics`. |
+| `config-profile.js` | Resolves `site.profile.origins`: per-origin overrides that inherit the shared profile values but never its `enabled` flag. |
+| `primitives.js` | Small validators the section files share: booleans, positive integers, string arrays, allowed keys, module references and JSON cloning. |
+| `validate-corpus.js` | Validators for `corpus.small`, `corpus.chunks`, `corpus.manifest`, `corpus.tokenizer`, `corpus.compression` and `corpus.runtime.maxPages`. |
+| `validate-discovery.js` | Validators for `i18n`, `cache`, `discovery.robots` and `discovery.indexNow`. Uses `node:net` to reject non-public IndexNow hosts. |
+| `validate-options.js` | Validators for `pages.devDynamicDiscovery`, `pages.catalogs`, extraction selectors, `markdown.renderers`, `artifacts.replace`, `metadata.defaults`, `schema`, `validation` and `plugins`. |
+
+All of it runs in Node, never at request time: `resolveConfig` is called by the integration's
+`astro:config:setup` and `astro:config:done` hooks and by the IndexNow prepare provider
+(`src/integration/indexnow-provider.js`).
+
+### Allowed imports
+
+`config` may import `discovery`, `extract`, `output`, `page` and `shared`. Only `integration`,
+`starlight` and `emdash` import it (the last two for `assertNoRemovedKeys`, and `emdash` for
+`DEFAULT_SECTIONS`). The whole folder is in the Node zone: it may use `node:` modules, and no
+edge-safe file (one bundled into the user's server or edge function) may import it. Code that the
+runtime also needs, such as `resolveSiteMeta`, therefore lives in an edge-safe feature and is only
+re-exported here. Enforced by `test/repo/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../test/repo/architecture.config.js)).
+
+### Invariants
+
+- `assertNoRemovedKeys` runs first in `resolveConfig`. It throws one `AeoConfigError` that names
+  every removed 1.0 path with its canonical path and a paste-ready block. Building that message
+  never throws anything else, whatever the configuration holds.
+- `LEGACY_MOVES` records the 1.0 keys removed in 2.0 and does not grow. A future rename needs its
+  own deprecation cycle and major release. The migration-doc check
+  (`kit/scripts/checks/check-migration-docs.mjs`) fails when the "Migrating to 2.0" table in the
+  root `README.md` misses a move.
+- Generators read canonical paths only. Nothing outside this folder reads a 1.0 spelling.
+- `CONFIG_SHAPE` in `config.js` lists every known key. An unknown key is warned about and ignored,
+  not rejected; a key set to `undefined` is treated exactly like an absent key, both for warnings
+  and for defaults. Subtrees marked `PASSTHROUGH` (for example `site.organization`,
+  `metadata.defaults`, `corpus.tokenizer.options`) are not checked key by key.
+- Invalid values throw `AeoConfigError` (from `src/shared/errors.js`) with the configuration path
+  in the message.
+- When adding or changing an option, keep these aligned in the same change: `config.js` and
+  `CONFIG_SHAPE`, `kit/scripts/schema/schema-definition.mjs`, the declarations in
+  `src/index.d.ts`, the configuration reference above, the CHANGELOG (through `pnpm changeset`),
+  the tests, and `test/fixtures/consumers/types-consumer/consumer.ts`. Then run
+  `pnpm run schema:generate`. Never hand-edit `schema/astro-aeo.schema.json`.
+- Keep `ResolvedAstroAeoConfig` and the reads of it in `consumer.ts` current. Both typecheck
+  projects use `skipLibCheck`, so an assertion placed only inside a declaration file is not a
+  drift guard.
+
+### Tests
+
+| Test | Covers |
+| --- | --- |
+| `config.test.js` | `resolveConfig` defaults, validation errors and `resolveSiteMeta`. |
+| `config-features.test.js` | The 1.6 option contracts, including what reaches the runtime projection (`src/serving/build/serialize.js`). |
+| `config-removed.test.js` | `LEGACY_MOVES`, the removed-key error message, `liftLegacy` and `printMigration`. |
+| `test/e2e/config-compat.e2e.test.js` | Builds `test/fixtures/golden/config-compat` twice (see below). |
+| `kit/scripts/schema/schema-definition.test.js` | The published configuration schema matches the validators and is fresh. |
+
+All of them run in the `unit` project:
+
+```bash
+pnpm test src/config/
+pnpm test test/e2e/config-compat.e2e.test.js kit/scripts/schema/schema-definition.test.js
+pnpm run schema:check
+node kit/scripts/checks/check-migration-docs.mjs
+pnpm run test:types
+```
+
+The `config-compat` fixture proves two things: its 1.0-spelled config
+(`astro.legacy.config.mjs`) fails and names every key, and its canonical build
+(`astro.canonical.config.mjs`) is byte-identical to `expected-1.6.json`, which the published 1.6.1
+release produced. Keep both configs aligned. `expected-1.6.json` is frozen: never regenerate it
+from the current implementation.

@@ -115,3 +115,73 @@ Each row has a complete, tested project under [`recipes/`](../../recipes/): `emd
 - On Cloudflare the catalog reads D1 through EmDash's own per-request session, so the options are
   the same as on Node. [`emdash-cloudflare`](../../recipes/emdash-cloudflare/) runs the mixed site in
   workerd on a local D1 database.
+
+## Working on this code
+
+### File map
+
+Paths are relative to this folder. Root entry files are named from the package root.
+
+| File | Role |
+|---|---|
+| `src/emdash.js` | Entry for `astro-aeo/emdash`. Validates the options, reads collection URL patterns from the seed file that `package.json` names, registers `aeo()` with the EmDash defaults (`emdashDefaults`) and adds the Vite plugin that serves `virtual:astro-aeo/emdash`. Config time, Node zone. |
+| `src/emdash.d.ts` | Hand-written public types for `astro-aeo/emdash`. |
+| `catalog.js` | Published as `astro-aeo/emdash/catalog`. The page catalog `emdashAeo()` registers: it imports the bridge lazily and lists pages through it. Request time, inside the server bundle (Node or workerd), edge-safe. |
+| `inventory.js` | `listEmDashPages`: every published entry of each collection with a URL pattern, plus taxonomy archive pages, read through an injected reader with EmDash's sitemap rules applied. Pure, edge-safe. |
+| `url-pattern.js` | Resolves EmDash URL patterns (`{slug}`, `{id}`, date tokens) to paths, parses EmDash dates, and turns a pattern into an `llms.txt` section glob. Pure, edge-safe. |
+
+### Allowed imports
+
+`emdash` may import `config`, `integration` and `page` (`ALLOW` in
+[`architecture.config.js`](../../test/repo/architecture.config.js)); no feature imports it. The
+feature is mixed: `src/emdash.js` is in the Node zone (it is one of `NODE_ENTRIES` and reads files
+with `node:fs`), while every file in this folder is edge-safe, because `catalog.js` runs in the
+consumer's server bundle, including workerd. Only `src/emdash.js` imports `config` and
+`integration`; `catalog.js` uses `defineCmsAdapter` from `src/content.js`, a root entry owned by
+`page`. Enforced by `test/repo/architecture.test.js`.
+
+### Invariants
+
+- The generated `virtual:astro-aeo/emdash` module is the only code that imports `emdash`
+  (`emdash` and `emdash/runtime`); no file in this package imports it. The bridge's imports
+  resolve from the project root, so the peer dependency stays optional and the catalog shares
+  EmDash's own modules and database connection (on D1, its per-request binding).
+- `catalog.js` imports the bridge lazily. Outside Vite, Node rejects the `virtual:` scheme
+  (`ERR_UNSUPPORTED_ESM_URL_SCHEME`) and the catalog returns `[]`: the native build pass lists
+  nothing, and the server owns the inventory. Every other failure is thrown, so the runtime warns
+  and retries instead of caching an empty site.
+- The catalog reads only EmDash's public read API (`getDb`, `createSchemaAccess`,
+  `createContentAccess`, `getTaxonomyTerms`, `isI18nEnabled`, `getI18nConfig`) and never opens a
+  database itself.
+- `inventory.js` and `url-pattern.js` do no I/O: the reader is injected. They mirror EmDash's
+  sitemap rules and URL pattern resolution, with one deliberate difference: a token without a
+  value yields `null` instead of a literal `{year}` in a public URL.
+- A collection without a URL pattern is skipped, never guessed at.
+- The bridge module receives only JSON options: `collections` reduced to `false` or `{}`,
+  `taxonomies` and `maxEntries`. Section titles and globs stay in the build-time configuration.
+- Seed-file URL patterns are read at config time only to name `llms.txt` sections. The runtime
+  catalog reads the live patterns from the database.
+- `emdashDefaults` calls `assertNoRemovedKeys` before it merges its defaults, so a removed-key
+  error names only the project's own options.
+
+### Tests
+
+| Test | Project | Covers |
+|---|---|---|
+| `emdash.test.js` | `unit` | Registration, the options passed to the bridge, defaults, seed-file sections and rejected setups. |
+| `inventory.test.js` | `unit` | Inventory rules, and the catalog module: it lists nothing when Node cannot load the bridge and rethrows any other failure. |
+| `url-pattern.test.js` | `unit` | Pattern interpolation, date parsing and globs. |
+| `test/recipes/emdash.test.js` | `recipes` | Builds each `emdash` and `emdash-<template>` recipe once, audits it, serves it and checks the request-time contract against its seeded database. |
+
+The [EmDash recipes](../../recipes/) need a seeded database and a running server, so
+`test/recipes/recipes.test.js` only checks that they exist and leaves them to `emdash.test.js`.
+`emdash-cloudflare` runs in workerd through `astro preview`; the harness seeds Miniflare's local D1
+file with EmDash's CLI after the first request creates it, then waits one `revalidate` window. The
+recipe test skips below Node 22.16, which EmDash requires.
+`test/fixtures/consumers/types-consumer/consumer.ts` checks the declarations.
+
+```bash
+pnpm test src/emdash
+pnpm run test:recipes test/recipes/emdash.test.js
+pnpm run test:types
+```

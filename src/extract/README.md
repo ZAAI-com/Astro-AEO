@@ -90,3 +90,77 @@ const { markdown, diagnostics } = await extractHtml(html, {
   selectors: ['article', 'main'],
 }, { baseUrl: 'https://example.com/page/' });
 ```
+
+## Working on this code
+
+### File map
+
+Edge-safe: bundled into the user's server or edge function, so it may not import `node:`
+modules.
+
+| File | Role |
+| --- | --- |
+| `extractor.js` | The pipeline: selector validation (`assertValidSelectors`, `assertValidExtractionOptions`), content-root selection with the `body` and `document` fallbacks, the cleanup sequence `cleanRoot`, and `extractMarkdown`, which also returns the extraction diagnostics. |
+| `html-to-md.js` | Builds the shared Turndown converter (`createTurndown`) and loads `turndown` lazily, once, under a temporary `linkedom` `DOMParser`. Also `htmlToMarkdown`, `htmlToMarkdownWithDiagnostics` and `DEFAULT_EXTRACTION`. |
+| `dom.js` | Helpers the passes share: `NEVER_CONTENT`, the internal `data-astro-aeo-*` marking attributes, root-inclusive matching, spacing between adjacent parts, tag replacement and accessible names. |
+| `tabs.js` | Pass: ARIA tab panels become labelled sections. |
+| `chrome.js` | Pass: removes interface chrome (copy buttons, icons, decorative hidden elements, templates) but keeps `aria-hidden` glyphs that read as content. |
+| `sanitize.js` | Passes: removes event handlers, `style`, `srcdoc`, `srcset`, `ping` and non-HTTP(S), non-`mailto`, non-`tel` URLs; resolves relative URLs against a base; adds accessible names to links and images. |
+| `code-blocks.js` | Pass: reshapes highlighter output (Shiki, Expressive Code, Prism, code-window captions) into the `pre > code.language-*` form Turndown fences. |
+| `figures.js` | Passes: figures (alternate theme images, captions) and definition lists rewritten into ordinary blocks. |
+| `raw-html.js` | Simple-table detection, raw-HTML marking and minimization (presentation attributes dropped), and the Turndown rules for kept HTML, tab labels, image gaps and pipe tables. |
+| `src/extract.js` | Root entry for `astro-aeo/extract`: `extractHtml` and `DEFAULT_EXTRACTION`. Declarations in `src/extract.d.ts`. |
+
+Every file is edge-safe and runs at build time, at request time and in `extractHtml`.
+
+### Allowed imports
+
+`extract` may import only `shared`. It is imported by `renderers` (through `src/defuddle.js`),
+`page`, `serving` and `config` (which validates extraction selectors with it). The folder is
+edge-safe: it is bundled into the user's server or edge function, so it may not import `node:`
+modules or any Node-zone file, and its only bare imports are `turndown` and `linkedom/worker`.
+Enforced by `test/repo/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../test/repo/architecture.config.js)).
+
+### Invariants
+
+- One deterministic pipeline serves the build, request-time representations and the public
+  `extractHtml`. There is no second converter: the Defuddle adapter hands its cleaned HTML back to
+  `htmlToMarkdownWithDiagnostics`.
+- The middleware entry's import closure must reach `extractor.js` (`MIDDLEWARE_REACHES` in
+  `architecture.config.js`), so the extractor has to stay edge-safe.
+- `cleanRoot` runs its passes in a fixed order: never-content and `removeSelectors` removal,
+  `keepSelectors` marking, tab panels, unhiding of panels, chrome, sanitizing, code blocks,
+  figures, definition lists, then raw-HTML marking of tables, video and audio. Later passes read
+  attributes the earlier ones set, so a reorder changes output; the real-page snapshots show it.
+- Root selection skips any candidate inside `NEVER_CONTENT` or `removeSelectors`, and the first
+  selector with a usable match wins. When none matches, `body` and then the whole document are
+  used, and the diagnostics carry a `fallbackReason`.
+- `html-to-md.js` installs a `linkedom` `DOMParser` (and `window`) on `globalThis` only while
+  `turndown` is imported, never replaces a host parser, and restores the previous globals. A failed
+  import is not cached, so the next call retries.
+- In `createTurndown`, the strong and emphasis rules are registered before `addKeepRule`, so kept
+  elements and tables still win.
+- Extraction output outside fenced code holds no `class=`, `data-`, `style=`, `<div`, `<span`,
+  `<figure` or `<dl` for the real-page fixtures.
+
+### Tests
+
+| Test | Covers |
+| --- | --- |
+| `extractor.test.js` | Selector validation, root selection, `cleanRoot` and `extractMarkdown`. |
+| `html-to-md.test.js` | The lazy Turndown loader (shared import, shim restored, retry after failure) and the conversion rules. |
+| `tabs.test.js` | ARIA tab panels. |
+| `extract.test.js` | The public `extractHtml` entry. |
+| `real-pages.test.js` | Markup copied from live pages in `test/fixtures/html/extract-real`: each `.html` input (with an optional `.options.json`) is compared with its `.md` file snapshot. |
+
+The demo build in `test/e2e/index.e2e.test.js` also checks tab panels through
+`test/contracts/tab-panels.js`. All run in the `unit` project:
+
+```bash
+pnpm test src/extract/
+```
+
+The `.md` files in `extract-real` are snapshots of current output, not frozen history. After a
+deliberate converter change, review the diff and update them with
+`pnpm test src/extract/real-pages.test.js -u`.

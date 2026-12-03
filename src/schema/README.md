@@ -190,3 +190,81 @@ and TechArticle output is retained unchanged.
 
 Stable codes are `google-schema-required`, `google-schema-recommended`, `google-schema-unsupported`,
 and `google-schema-incomplete`. Messages identify fields and documentation without copying page prose.
+
+## Working on this code
+
+The experimental schema corpus described above is rendered by `src/semantic/schema-corpus.js`; see
+[the semantic README](../semantic/README.md#working-on-this-code).
+
+### File map
+
+| File | Role |
+| --- | --- |
+| `src/schema.js` | Root entry for `astro-aeo/schema`. Re-exports the graph API from `entity.js`, `merge.js` and `validate.js`. Declarations in `src/schema.d.ts`. |
+| `src/schema.d.ts` | Hand-written declarations for `astro-aeo/schema`. |
+| `constants.js` | Constants of the graph API: the Schema.org context, graph version, graph roles, provenance sources, forbidden keys, dangerous URL schemes and the URL-valued property tables. |
+| `json.js` | JSON helpers: guarded cloning, sorting, deep equality, JSON pointers, and the safe-URL, reserved-keyword and `@id` assertions. Holds the feature's only import from another feature. |
+| `entity.js` | `SchemaGraphError`, `createId`, `createEntity`, `ref`, `connect` and the typed builders (`createArticle`, `createProduct`, and so on). |
+| `merge.js` | `createGraph`, `mergeGraph` and `deduplicateGraph`: entry normalization, deduplication under a conflict policy, provenance and type normalization. |
+| `validate.js` | `validateGraph` and `serializeGraph`: URL and reference normalization, singleton roles, document identity and findings. |
+| `serialize-jsonld.js` | `serializeJsonLd`: `JSON.stringify` plus escaping of `<`, U+2028 and U+2029, so the result is safe inside an inline `<script>`. |
+| `schema-google.js` | The Google profiles (`GOOGLE_PROFILES`), `checkGoogleSchema` (findings with an audit `ruleId`), `warnGoogleSchema` (console output for the components), and the date, type and entity helpers the audit reuses. |
+| `entity-id.js` | `resolveEntityId`: turns a component's `id` prop into an `@id` resolved against the page URL, or drops it. Used by `FaqJsonLd`. |
+| `components/EntityJsonLd.astro` | Internal body of the typed entity components: builds the entity with `createEntity`, warns through `warnGoogleSchema`, renders nothing when `entity` is omitted. Not exported. |
+| `components/{Dataset,ItemList,LocalBusiness,Product,ProfilePage,Review,Service,SoftwareApplication}JsonLd.astro` | Eight thin wrappers that render `EntityJsonLd` with a fixed `type`. |
+| `components/{Article,Breadcrumb,Faq,HowTo,Organization,Speakable}JsonLd.astro` | Six components that build their entity with a `create*` builder from `src/schema.js`, warn through `warnGoogleSchema` and serialize with `serializeJsonLd`. |
+
+The 14 public components are exported by `src/components.js`, together with `AeoPage` and `AeoHead`;
+their prop types are in `src/components.d.ts`. That barrel is a unit of its own in the architecture
+guard (`components`), not part of `schema`.
+
+### Allowed imports
+
+`schema` may import only `shared`. It is imported by `page`, `semantic`, `plugins`, `audit`,
+`starlight` and the `components` barrel. The whole folder, `components/` included, is edge-safe:
+it is bundled into the user's server or edge function, so it may not import `node:` modules or any
+Node-zone file. Enforced by `test/repo/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../test/repo/architecture.config.js)).
+
+### Invariants
+
+- Exactly one run-time import leaves the feature: `json.js` imports `isLoopbackHostname` from
+  `src/shared/html/canonical.js`. It is pinned as `SCHEMA_EDGES` (rule R7) so the schema code can
+  become a package of its own with one helper copied. A new edge fails the guard until it is
+  pinned on purpose.
+- The graph API is layered `constants`, `json`, `entity`, `merge`, `validate`: each file imports
+  only files earlier in that list.
+- Code outside this folder reaches the graph API through `src/schema.js`, never through
+  `entity.js`, `merge.js`, `validate.js`, `json.js` or `constants.js`, so it sees the types declared
+  in `src/schema.d.ts`. Only `serialize-jsonld.js` and `schema-google.js` are imported by path.
+- `serializeJsonLd` is the one escaper for JSON-LD that a component writes inline: the 14
+  components, `AeoHead`, `AeoPage` and the Starlight route data all use it.
+- `warnGoogleSchema` only writes to the console, and only when `eligibility` is `'google'`. It never
+  changes the emitted JSON-LD. A component sees only its own entity, so a required field that
+  points at an `@id` defined elsewhere is reported as provisional.
+- A component never fails rendering over a bad `id`: `resolveEntityId` drops a value that does not
+  parse or that resolves to the page itself.
+- The `ruleId` values `checkGoogleSchema` emits are rule IDs in `src/audit/rules.js`, and the
+  finding codes of `validate.js` are checked against that registry by `src/audit/rules.test.js`.
+  A new code needs a registry entry.
+- `GOOGLE_PROFILES` records the date the profiles were checked against Google's documentation
+  (`VERIFIED` in `schema-google.js`). Update it when a profile changes.
+
+### Tests
+
+| Test | Project | Covers |
+| --- | --- | --- |
+| `schema.test.js` | `unit` | The graph API through `src/schema.js`: builders, IDs and references, merging and ownership, validation and serialization. |
+| `entity-id.test.js` | `unit` | `resolveEntityId`. |
+| `schema-google.test.js` | `unit` | Google profiles and warnings, and the `google-*` findings the audit produces through `auditPages` only for a Google schema target. |
+| `components/schema-components.e2e.test.js` | `unit` | Runs `astro build` on `test/fixtures/sites/schema-tools/static` and checks every component's output against `test/contracts/schema-components.js`. |
+| `components/schema-components.ssr.test.js` | `ssr` | The same contract on pages rendered on demand by `test/fixtures/sites/schema-tools/node`. |
+| `test/e2e/golden-1.2.e2e.test.js` | `unit` | The serialized output of the six components that existed in 1.2, frozen in `test/fixtures/golden/golden-1.2/expected.json`. |
+
+`test/fixtures/golden/golden-1.2/expected.json` freezes published 1.2 output. Never regenerate it
+from the current implementation: a difference there is a compatibility break.
+
+```bash
+pnpm test src/schema test/e2e/golden-1.2.e2e.test.js
+pnpm run test:ssr src/schema/components/schema-components.ssr.test.js
+```

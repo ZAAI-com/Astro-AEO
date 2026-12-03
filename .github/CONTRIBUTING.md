@@ -3,6 +3,12 @@
 Thank you for helping improve Astro-AEO. The package is published as plain ESM without a build
 step, so changes must work directly from a git dependency as well as from the npm tarball.
 
+Start with the contributor pages: [architecture](../docs/contributing/architecture.md) (how the
+features fit together), [testing](../docs/contributing/testing.md) (running and placing tests) and
+[releasing](../docs/contributing/releasing.md) (changesets and the release gates). The
+[source map](../src/README.md) lists every feature folder; read a folder's README before you
+change it.
+
 ## Development setup
 
 The published package supports Node 22.22.1 or newer. Contributors need Node 22.23.4 or
@@ -27,29 +33,36 @@ because Vitest runs files concurrently and two Astro builds cannot safely share 
 ## Code and compatibility
 
 - Use plain ESM JavaScript with `// @ts-check` and JSDoc.
-- Keep runtime and core modules free of `node:` imports.
+- Keep edge-safe code free of `node:` imports. Edge-safe code is every file under `src/` outside
+  the Node zone; the [source map](../src/README.md#where-code-may-run) says which files those are,
+  and `test/repo/architecture.test.js` enforces it.
 - Update public declarations in the same change as their implementation.
 - Keep configuration changes additive within a major. A rename keeps the old key working with
   a warning until the next major, which removes it with a named error.
-- Add or update a golden fixture for generated-output changes.
+- Cover generated-output changes with a test and a changeset. Never regenerate the frozen golden
+  files (`test/fixtures/golden/**/expected*.json`) from the current implementation.
 - Do not add a runtime dependency without explaining why the existing browser APIs and five
   dependencies cannot provide the capability.
 
-When adding a configuration option, update its default and validation, public and resolved types,
-README example, changelog, consumer type fixture, and the committed JSON schema.
+When adding a configuration option, update its default and validation (`src/config/config.js` and
+`CONFIG_SHAPE`), the schema definition, the public and resolved types, the configuration reference
+in `src/config/README.md`, the changelog (through a changeset) and the consumer type fixture, then
+regenerate the JSON schema with `pnpm run schema:generate` instead of editing it by hand.
 
 ## Changesets and pull requests
 
 Run `pnpm changeset` for every user-visible package change. The summary should explain the outcome
-for users rather than list files. Before requesting review, run:
+for users rather than list files. Before requesting review, run the quick release gate:
 
 ```bash
-pnpm run release:check
+pnpm run release:check -- --quick
 ```
 
-The complete release check includes type tests, core and integration tests, adapter checks, schema
-freshness, packed-tarball installation, and performance safety ceilings. A performance regression
-over 10 percent needs an explanatory changeset even when it remains below the absolute ceiling.
+It includes schema freshness, changeset coverage, the three type checks, the default test suite,
+the packed-tarball contents and compatibility with the previous release. The full gate
+(`pnpm run release:check` without `--quick`) is the maintainer's release step: it adds the
+development-server, adapter, recipe, package-install and performance checks, where a performance
+regression over 10 percent needs an explanatory changeset even below the absolute ceiling.
 
 Please keep pull requests focused and document deliberate output changes. Security issues should
 not be opened as public issues; follow [SECURITY.md](SECURITY.md) instead.

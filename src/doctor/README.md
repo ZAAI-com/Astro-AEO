@@ -128,3 +128,67 @@ run with both rules correct preserves the original bytes and creates no backup.
 
 These checks and examples are local evidence. They are not deployed-provider
 verification.
+
+## Working on this code
+
+### File map
+
+Paths are relative to this folder.
+
+| File | Role |
+|---|---|
+| `doctor.js` | `runDoctor`: the `astro-aeo doctor` command. Reads the facts of the last build and the provider files, runs the local checks, probes one deployed page with `--url`, prints manual advice with `--print`, and renders text or JSON. |
+| `fix/fix.js` | `runFix`: the `astro-aeo fix` command. Detects the provider from project files (`detectProviders`), picks the one file to edit, runs its editor, and with `--write` writes it after a backup. |
+| `fix/fix-shared.js` | `MARKDOWN_MIME`, `FixRefusal` and the `FixResult` type shared by the editors. |
+| `fix/headers.js` | Editor for a `_headers` file (Cloudflare Pages, Netlify): maintains one marked block. |
+| `fix/vercel-json.js` | Editor for `vercel.json`: adds or corrects one `headers` rule. |
+| `fix/render-yaml.js` | Editor for `render.yaml`: adds the root and nested `.md` header rules to one static service through the `yaml` document API. |
+| `fix/snippets.js` | Snippets printed for hosts that are never edited: nginx, Apache, Node, Cloudflare Workers and Deno. |
+
+### Allowed imports
+
+`doctor` may import `audit`, `cache`, `edge`, `output` and `shared` (`ALLOW` in
+[`architecture.config.js`](../../test/repo/architecture.config.js)). Only the bin entry
+`src/cli/astro-aeo.js` imports it. The whole folder is in the Node zone; `fix` is a declared
+sub-area. It uses `extractPageFacts` from `audit`, the deployment facts path from `cache`, the edge
+manifest reader from `src/edge/runtime/handler.js`, the ownership helpers and
+`commitFileTransaction` from `output`, and `ACCEPT_CONTRACT` from `shared`. Enforced by
+`test/repo/architecture.test.js`.
+
+### Invariants
+
+- Only the `--url` probe produces `configured`. Local checks report `unverified`, `missing` or
+  `conflicting`, and a probe result replaces the local result with the same `id`.
+- Doctor never evaluates the project's Astro configuration. Its hints for removed 1.0 keys are
+  text matches on names no canonical option reuses.
+- The Markdown MIME check calls the same editors as `fix` (`fixHeadersFile`, `fixVercelJson`,
+  `fixRenderYaml`), so the two commands cannot disagree.
+- The probe is anonymous and bounded: an `http:` or `https:` URL without credentials, a fixed set
+  of requests to that origin, `credentials: 'omit'`, no redirect followed, and a timeout per
+  request. Its negotiation check uses `ACCEPT_CONTRACT` (`src/shared/http/accept-contract.js`), the
+  table the middleware and the edge handlers are tested against through
+  `test/contracts/accept.js`.
+- Doctor refuses a project directory that is a symbolic link, and uses the build facts in
+  `.astro/aeo-cache/deployment-v1.json` only after checking their shape.
+- `fix` is a dry run unless `--write` is given, edits exactly one file, and refuses anything
+  ambiguous, malformed, symlinked or outside the project. It backs the original up, with its file
+  mode, under `.astro/aeo-backups/<UTC timestamp>/`, and writes the backup and the target in one
+  `commitFileTransaction` (`src/output/build/transaction.js`).
+- Each editor is a text-to-text function that returns `{ status, text }` or throws `FixRefusal`.
+  An `unchanged` result writes nothing and makes no backup.
+- `fix/render-yaml.js` is the only file that imports `yaml`, and only through a dynamic
+  `import()`, so the package never reaches a runtime bundle. Rule R3 enforces both.
+- Snippet hosts are printed, never written.
+
+### Tests
+
+| Test | Project | Covers |
+|---|---|---|
+| `doctor.test.js` | `unit` | Every check and status, the `--url` probe with an injected `fetch`, symbolic link refusals, JSON and `--print` output, and `doctor` and `fix` through the bin (`CLI_BIN`). |
+| `fix/fix.test.js` | `unit` | Each editor, dry run and `--write`, backups and file modes, and every refusal. |
+
+Both build temporary projects; there is no shared fixture.
+
+```bash
+pnpm test src/doctor
+```

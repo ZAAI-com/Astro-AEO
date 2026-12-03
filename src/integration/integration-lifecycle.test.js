@@ -172,6 +172,22 @@ async function generatedSources({ command, configFirst, hot = false }) {
   }
 }
 
+describe('hook list', () => {
+  // AGENTS.md names these five as the complete list. A sixth hook, or a missing one,
+  // changes when the integration runs inside Astro, so it should be a deliberate edit here.
+  test('aeo() wires exactly five Astro hooks', () => {
+    const integration = aeo();
+    expect(integration.name).toBe('astro-aeo');
+    expect(Object.keys(integration.hooks)).toEqual([
+      'astro:config:setup',
+      'astro:server:start',
+      'astro:config:done',
+      'astro:routes:resolved',
+      'astro:build:done',
+    ]);
+  });
+});
+
 describe('generated virtual modules', () => {
   /**
    * @param {{ command: 'dev'|'build'|'preview'; hot?: boolean }} options

@@ -1,5 +1,7 @@
 # Corpus: llms.txt, chunks and manifests
 
+RAG records (`corpus.rag`) are documented in [Private RAG records](rag/README.md).
+
 ## Sections
 
 `corpus.index.sections` groups pages in `llms.txt`. Each rule has a `title` and a `match` that is a glob string, an array of globs, a RegExp, or a predicate `(page) => boolean`. Rules are evaluated in order, first match wins. Empty sections are dropped. Pages matching no rule fall into `defaultSection`.
@@ -151,3 +153,108 @@ Astro 6.3 and newer use a separate disposable request state for every serialized
 corpus render, including streams whose cancellation never settles. This requirement
 also applies when a live corpus uses automatic dynamic-route discovery. Ordinary HTML
 and direct `.md` requests remain independent of aggregate discovery.
+
+## Working on this code
+
+### File map
+
+Edge-safe: bundled into the user's server or edge function, so it may not import `node:`
+modules. Build time: runs in Node inside the integration, never at request time.
+
+| File | Role |
+| --- | --- |
+| `corpus-artifacts.js` | `planCorpusArtifacts`: the planner entry. Plans every logical (uncompressed) corpus artifact, the manifest and RAG records as strings, versioned or not, and restarts with the built-in tokenizer when a custom count fails. Edge-safe, used at build and request time. |
+| `plan-text.js` | The text adder of one plan attempt and the plan scope and run objects every stage receives. Edge-safe. |
+| `plan-families.js` | The stages of one plan attempt, in call order: `llms.txt` and `llms-full.txt`, small corpora, chunks, locale aliases, companion token counts and the RAG family. Edge-safe. |
+| `plan-helpers.js` | Locale groups, section and page shapes, canonical artifact selection, deployed hrefs and planner diagnostics. Edge-safe. |
+| `plan-manifest.js` | Builds the host-local manifest of an unversioned plan from its artifacts and token counts. Edge-safe. |
+| `corpus-manifest.js` | Normalizes, sorts, hashes and serializes `CorpusManifestV1`. Edge-safe. |
+| `corpus-plan.js` | `allocateSmallCorpus` (the token-budgeted `llms-small.txt`) and `planSectionChunks`. Edge-safe. |
+| `corpus-blocks.js` | Scans Markdown into indivisible headings, paragraphs and fences, and spells section slugs and chunk paths. Edge-safe. |
+| `markdown-units.js` | Heading-aware indivisible units built from those blocks, shared by chunk and RAG planning. Edge-safe. |
+| `corpus-tokenizer.js` | The built-in `astro-aeo-approx@1` counter, custom tokenizer validation, the fixed probes and the tokenizer transaction `runCorpusPlanWithTokenizer`. Edge-safe. |
+| `corpus-topology.js` | Corpus path shapes: chunk topology, archive prefixes (`corpusPathname`), version order, cheap ownership checks (`isPotentialCorpusArtifactPath`) and the route patterns the integration injects (`corpusRoutePatterns`). Edge-safe. |
+| `render-llms-txt.js` | Section matching, eligibility, entry lines and the `llms.txt` and `llms-full.txt` renderers for one locale. Edge-safe. |
+| `render-corpus.js` | The root language directory, grouped multi-locale corpora, sectioned corpora and chunk fragments. Edge-safe. |
+| `versions/version-pages.js` | Version identity of a page and reciprocal version alternates within a locale. Edge-safe. |
+| `versions/version-corpus.js` | `planVersionCorpus`: partitions one plan by version inside a single tokenizer transaction. Edge-safe. |
+| `build/emit-corpus.js` | `stageCorpusArtifacts`: writes the plan through the artifact writer, adds deterministic gzip siblings and their manifest records. Build time. |
+| `build/preload-tokenizer.js` | Preflights a configured tokenizer module in `astro:config:done` and hands the virtual module what it needs to import it at runtime. Build time. |
+| `runtime/load-tokenizer.js` | Loads and checks the configured tokenizer once per server graph at request time, falling back to `astro-aeo-approx@1`. Edge-safe. |
+| `rag/` | Private and public RAG records: see the [RAG README](rag/README.md#working-on-this-code). |
+
+### Allowed imports
+
+`corpus` may import `cache`, `markdown`, `page` and `shared`. It is imported by `serving`,
+`analytics`, `audit`, `reports` and `integration`. The folder is mixed: its root files,
+`versions/`, `runtime/` and the root of `rag/` are edge-safe, meaning they are bundled into the
+user's server or edge function and may not import `node:` modules or any Node-zone file. `build/`
+and `rag/build/` are in the Node zone, and only they import `cache` (which is wholly Node).
+Enforced by `test/repo/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../test/repo/architecture.config.js)).
+
+### Invariants
+
+- `planCorpusArtifacts` has no filesystem or Node dependency. The build
+  (`build/emit-corpus.js`) and the request-time server (`src/serving/serve/corpus.js`) run the
+  same planner. Only a static build adds gzip siblings (level 9, `mtime` 0, so the bytes are
+  deterministic); the middleware serves the exact strings and relies on transport compression.
+- Public corpus artifacts, RAG JSONL and gzip siblings are written through the ordinary artifact
+  writer, which arbitrates ownership.
+- Do not pre-filter pages by origin before planning. The planner picks the topology and the root
+  language directory from the complete inventory and filters to this host's origin itself.
+- A page with no resolved locale under a locale-prefixed topology is a `corpus-locale-required`
+  error, never a public `/null/` path.
+- The stages in `plan-families.js` run in a fixed order, and the order of their `addText` and
+  `count` calls is the order of the artifacts and of the token counts.
+  `corpus-plan-matrix.test.js` records that order.
+- One tokenizer transaction covers a whole plan, every version included. When a custom tokenizer
+  fails preflight or any count, the whole plan runs (again) with `astro-aeo-approx@1`, so no
+  manifest mixes tokenizer identities. A failed build preflight records `corpus-tokenizer-load-failed`.
+- `CORPUS_TOKENIZER_PROBES` are part of the tokenizer contract, so the build and the runtime
+  preflight a module the same way. At runtime a module whose name, version or `approximate` flag
+  differs from the preflight is replaced by the built-in counter.
+- The small corpus never summarizes or rewrites content. It allocates leading blocks round-robin
+  and counts complete rendered candidates, so a custom counter does not need to be additive.
+  Headings, paragraphs and fences stay whole; an unclosed fence takes the rest of the document.
+- Versioned corpora partition the shared corpus plan, never the Markdown or extraction pipeline.
+  Version identity removes only the configured base, the locale prefix and the matching version
+  prefix, never an arbitrary segment, and ambiguous version groups fail closed.
+- Archive prefixes go beneath an existing locale prefix; current-version paths do not change.
+  Paths inside a plan are app-relative, and the Astro base is added only where a path is emitted
+  (deployed hrefs, the manifest and the writer).
+- `isPotentialCorpusArtifactPath` is a cheap candidate check, never authority over a real project
+  route. `corpusRoutePatterns` is the single route-pattern plan the integration injects.
+- The renderers in `render-llms-txt.js` and `render-corpus.js` never depend on a filesystem path,
+  because they also run at request time.
+- Manifest normalization clones its input; caller-owned arrays are never mutated.
+
+### Tests
+
+| Test | Covers |
+| --- | --- |
+| `corpus-artifacts.test.js` | The planner: locale families, chunks, small corpora, the manifest, unresolved locales and tokenizer fallback disclosure. |
+| `corpus-plan-matrix.test.js` | Pins artifact order, diagnostics, token counts and cache-hook calls of the unversioned plan against file snapshots in `test/fixtures/corpus/plan-matrix`. |
+| `corpus-plan.test.js` | Small-corpus allocation and section chunks. |
+| `corpus-blocks.test.js`, `markdown-units.test.js` | Block scanning, slugs, chunk paths and indivisible units. |
+| `corpus-tokenizer.test.js` | The built-in counter, custom module validation and the rerun on failure. |
+| `corpus-manifest.test.js` | Manifest hashing, normalization and sorting. |
+| `corpus-topology.test.js` | Archive prefixes and which families may claim archive paths. |
+| `render-llms-txt.test.js`, `llms-txt-sections.test.js`, `render-corpus.test.js` | The text renderers and section rules. |
+| `versions/version-pages.test.js`, `versions/version-corpus.test.js` | Version identity, reciprocal alternates and the per-version plan. |
+| `versions/version-corpus.e2e.test.js` | A real `astro build` of a temporary project under `.astro/version-topology-e2e-*`: locale and version corpora under a base. |
+| `build/emit-corpus.test.js` | Staging through the writer, gzip, ownership loss and cache invalidation. |
+| `build/preload-tokenizer.test.js`, `runtime/load-tokenizer.test.js` | Tokenizer specifier resolution and the memoized runtime fallback. |
+
+`test/e2e/golden-output.e2e.test.js` also compares the built `llms.txt` and `llms-full.txt` with
+`test/fixtures/golden/golden-1.0/expected.json`, frozen output of the 1.0 release: never refresh it
+from the current implementation. All of these run in the `unit` project:
+
+```bash
+pnpm test src/corpus/
+pnpm test test/e2e/golden-output.e2e.test.js
+```
+
+The `plan-matrix` snapshots are not frozen history, but a change to them is a change in artifact
+order or counts. Update them with `pnpm test src/corpus/corpus-plan-matrix.test.js -u` only when
+that change is intended.

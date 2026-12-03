@@ -161,3 +161,161 @@ deployed. A project with no adapter prerenders everything and cannot negotiate
 anywhere, and Astro-AEO warns if you configure it there. The `.md` companions are
 unaffected and work on any hosting. A fully static site can still negotiate in its host's
 edge layer: see [Static edge negotiation](../edge/README.md).
+
+## Working on this code
+
+### File map
+
+| File | Role |
+| --- | --- |
+| `src/middleware.js` | Root entry for `astro-aeo/middleware`: re-exports `middleware.js` below. Declarations in `src/middleware.d.ts`. |
+| `src/middleware.d.ts` | Declares `onRequest`. |
+| `middleware.js` | `onRequest`, the pre-middleware. Handles build-time collection and internal re-entries, then sends a public `GET` or `HEAD` to plugin artifacts, owned artifacts, `.md` companions and finally negotiation. Also `isInternalAeoRequest`. |
+| `request-facts.js` | `createRequestFacts`: who owns the path, which artifact it names, and its memoized Markdown companion. Also `buildOwnsInventoryArtifact`. |
+| `artifact-handlers.js` | `servePluginTarget` (runtime plugin artifacts), `serveOwnedArtifact` (robots, domain profile, `llms.txt`, `llms-full.txt`, corpus files, schema graph and map) and `runtimePluginPageHandles`. |
+| `page-handlers.js` | `serveCompanion` (a direct `.md` request) and `negotiateHtml` (content negotiation and semantic enrichment for every other page). |
+| `html-response.js` | Page eligibility (`isMarkdownEligible`, `isSemanticEligible`), HTML and Markdown response headers, `forwardSourceResponse` and `redactAeoHeadMarkers`. |
+| `html-fetcher.js` | `htmlFetcher`: loads one page's HTML through an in-process rewrite, for a companion, a corpus or a probe, and falls back to the development loopback through its generated loader. |
+| `fresh-state.js` | Every use of Astro's private request state: the disposable per-page state for anonymous corpus renders (with a fresh session and cache), the Astro 6.0 to 6.2 pipeline symbol, and the locals snapshot that restores a direct rewrite. |
+| `internal-state.js` | Request-scoped state the middleware modules share: the in-process rewrite registry, the collection flag scope, development loopback paths, internal header names and pathname encoding. |
+| `response-isolation.js` | Isolates internal rewrite responses: strips private headers, buffers lazy bodies while collecting, keeps marker-bearing corpus sources out of shared caches, restores request state once. |
+| `rewrite-diagnostics.js` | The request-local failure sink for in-process rewrites (corpus completeness uses it in every mode) and the once-per-process terminal warnings that name the failure in `astro dev`. |
+| `dev-loopback.js` | Development-only transport: re-requests one page over the development server's own address after an in-process rewrite threw. |
+| `dynamic-routes.js` | `discoverRuntimeDynamicPaths`: in development only, evaluates `getStaticPaths()` of dynamic page routes through lazy loaders so an aggregate corpus can include their paths. |
+| `owned-artifacts.js` | `isOwnedArtifactPath`: whether a pathname is an artifact path Astro-AEO serves under the current configuration. |
+| `fallback.js` | The endpoint behind the injected fallback routes (`src/integration/fallback-routes.js`): `404` with `no-store`. Reaching it means the middleware declined. |
+| `runtime-config.js` | Imports the generated `astro-aeo:runtime-config` module and re-exports its values with types: `RUNTIME`, the catalog, renderer, plugin and tokenizer loaders, and the dynamic-route and loopback sources. |
+| `serve.js` | The public surface of `serve/` and the shared typedefs (`Runtime`, `HtmlLoad`, the loader types). Importers and their test mocks use this module. |
+| `serve/site.js` | Base, origin, locale-snapshot and path helpers. |
+| `serve/standalone.js` | `artifactFor` (which artifact a path names) and `renderStandaloneArtifact` (robots and the domain profile, from configuration). |
+| `serve/catalogs.js` | Runtime catalog listing, `revalidate` windows and merging. Owns the listing caches and exposes `pendingRuntimeCatalogRefresh`. |
+| `serve/inventory.js` | `buildRuntimePageInventory`: the one request-time page inventory for corpora and plugin page handles, bounded by `corpus.runtime.maxPages`. |
+| `serve/page.js` | One request-time page: `pageFromHtml`, its plugin hooks, and `enrichRuntimePageGraph` through the internal semantic plugin. |
+| `serve/markdown.js` | `serveMarkdown`: the body of one direct `.md` companion. |
+| `serve/corpus.js` | Live corpora: `llms.txt`, `llms-full.txt`, other corpus files and the schema corpus, rendered page by page. |
+| `serve/errors.js` | The request-time error classes, defined once each because callers use `instanceof`. |
+| `build/virtual-plugin.js` | `aeoRuntimeConfigPlugin`: the Vite plugin that generates `astro-aeo:runtime-config`, `astro-aeo:dynamic-routes` and `astro-aeo:dev-loopback`. Build time. |
+| `build/serialize.js` | `runtimeConfigProjection` (the configuration the runtime may see), `findNonSerializable`, `nonSerializableWarning` and `toSource`. Build time. |
+
+Everything outside `build/` runs at request time. `onRequest` also runs during the build's
+prerender pass, where it only turns on collection and buffers the page.
+
+### Allowed imports
+
+`serving` may import `corpus`, `discovery`, `extract`, `markdown`, `output`, `page`, `plugins`,
+`renderers`, `semantic` and `shared`. It is imported by `analytics` and `integration`. The folder
+is mixed. Its root files, `serve/` and `src/middleware.js` are edge-safe: they are bundled into the
+user's server or edge function, so they may not import `node:` modules or any Node-zone file, and
+their bare imports must come from `BARE_ALLOW` (rule R3). `build/` is in
+the Node zone and runs inside Vite during `astro dev` and `astro build`. Enforced by
+`test/repo/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../test/repo/architecture.config.js)).
+
+### Invariants
+
+Request handling:
+
+- The entry stays the bare specifier `astro-aeo/middleware`, registered with `order: 'pre'` in
+  `src/integration/hooks/config-setup.js`, and Vite resolves it. `addMiddleware` itself must not
+  introduce an adapter requirement. When analytics is enabled,
+  `src/analytics/build/analytics-plugin.js` resolves the same specifier to its generated wrapper.
+- Astro blanks request headers and query strings for prerendered routes. Content negotiation is
+  therefore on-demand only (`requestHeadersAvailable` is false on a prerendered route, and blank
+  headers are never read). Direct `.md` requests are handled separately and work on static
+  projects.
+- A direct `.md` request rewrites into the underlying project route, so application middleware and
+  authentication apply as they do to HTML. Preserve the project's status, redirects, cookies and
+  relevant representation headers, and never fall through after a direct rewrite.
+- When the build owns the corpus, the middleware declines the inventory-derived artifacts
+  (`llms.txt`, `llms-full.txt`, the corpus paths, and the schema graph and map) instead of
+  shadowing the emitted bytes with a shorter live render. It declines only when a dynamic page
+  route exists (`buildOwnsInventoryArtifact`), because otherwise both answers agree and declining
+  would only cost a working response. `robots.txt` and the domain profile are never declined.
+
+Live corpora:
+
+- Live corpora render known pages serially through trusted in-process rewrites with caller
+  credentials removed. They are anonymous fan-out requests, bounded by `corpus.runtime.maxPages`
+  (`503` past the limit), and need Astro 6.3 or newer for disposable per-page request state. On
+  Astro 6.0 to 6.2 they fail closed with `503`; build corpora and direct authenticated `.md`
+  requests stay supported there.
+- Every use of Astro's private request state stays in `fresh-state.js`. Its probe sees only the
+  state's shape, so it must not assert which Astro version is running.
+- The shared inventory (`serve/inventory.js`) merges concrete paths, automatically discovered
+  development paths, then catalog overlays. Dynamic discovery is aggregate-corpus-only, never
+  cached between development requests, and discards `getStaticPaths()` props immediately.
+- Outside development a server lists each catalog once per process, unless the catalog sets
+  `revalidate`. `runtimeCatalogPagesFor` then keeps one listing per loader, shares a listing in
+  flight, and re-merges (and re-warns) only when a listing changed. A revalidating catalog whose
+  first listing fails retries on its next use; one whose refresh fails keeps its last listing and
+  retries after another window. Refreshing a listing that once succeeded never blocks a request:
+  the last inventory is served until the fresh one merges. The middleware hands
+  `pendingRuntimeCatalogRefresh` to `locals.cfContext.waitUntil`, because workerd cancels a
+  finished request's leftover work and the refresh would never settle. Keep the one-entry,
+  last-origin cache for catalogs without `revalidate`.
+
+The generated modules:
+
+- `build/virtual-plugin.js` transports the runtime snapshot because middleware cannot close over
+  integration state. It creates lazy catalog and development dynamic-route loaders plus a `?raw`
+  registry that carries standalone Markdown source into server bundles after stripping only
+  leading frontmatter. Startup discovery uses the public route snapshot; experimental hot discovery
+  uses Astro's private route module (`virtual:astro:routes`) and must never enter production or
+  adapter bundles.
+- Runtime configuration must remain serializable. Function options apply during builds but cannot
+  cross the virtual-module boundary: `runtimeConfigProjection` drops plugins, analytics, inline
+  renderer functions and sitemap options, and `findNonSerializable` with `nonSerializableWarning`
+  keep the remaining losses explicit.
+- Development dynamic-route records carry only route mechanics and lazy module imports. Never
+  serialize route props, content bodies, exception details, environment values or secrets.
+  `getStaticPaths()` evaluation must remain deterministic, path-safe, and isolated from ordinary
+  HTML, direct `.md`, robots and domain-profile requests.
+- Unit tests replace `runtime-config.js` with `vi.mock`, because `astro-aeo:runtime-config` exists
+  only inside Vite.
+
+The development rewrite fallback:
+
+- Astro's `findRouteToRewrite` commits to the first route whose pattern matches and can only
+  reject a wrong candidate through `route.distURL`, which a build populates and a development
+  server does not. Overlapping dynamic route patterns therefore break in-process rewrites in
+  `astro dev`. `dev-loopback.js` re-requests the affected page from the address Astro reported at
+  `astro:server:start`, and `rewrite-diagnostics.js` names the failure when that is unavailable.
+  The same loopback answers the rewrite Astro forbids from an on-demand route to a prerendered page
+  (`isForbiddenPrerenderedRewriteError`).
+- The loopback destination is never taken from the Host header or any other caller input.
+- `dev-loopback.js` has no static importer (rule R5). It is reached only through the
+  `astro-aeo:dev-loopback` module, which `build/virtual-plugin.js` references only in development
+  (`DEV_LOOPBACK_SOURCE` is `null` everywhere else). `test/adapters/build.test.js` asserts that its
+  sentinels and the dynamic-route loader's are absent from every adapter bundle.
+- `rewrite-diagnostics.js` is imported only by `artifact-handlers.js`, `html-fetcher.js`,
+  `page-handlers.js` and `request-facts.js` (rule R5). It does ship in production bundles: its
+  failure sink feeds aggregate completeness checks there, while its terminal warnings fire only
+  when the command is `dev`.
+- No static edge provider closure may reach `dev-loopback.js`, `rewrite-diagnostics.js` or any
+  `middleware.js` (rule R4).
+
+### Tests
+
+| Test | Project | Covers |
+| --- | --- | --- |
+| `middleware-*.test.js` (13 files) | `unit` | The middleware with a mocked runtime: build collection and branches, build-owned corpora, catalog refresh, corpus authentication, completeness, failures and limits, dynamic routes, head enrichment, runtime plugins, project route ownership, redirects, the schema corpus. |
+| `serve.test.js` | `unit` | The `serve/` modules: standalone artifacts, renderers, breadcrumbs, plugin page lifecycle, corpus limits, completeness, manifest, locales, schema corpus, `serveMarkdown` and the page inventory. |
+| `dynamic-routes.test.js`, `owned-artifacts.test.js`, `rewrite-diagnostics.test.js`, `fallback.test.js` | `unit` | The module of the same name. |
+| `build/serialize.test.js`, `build/virtual-plugin.test.js` | `unit` | `toSource`, `findNonSerializable` and the generated virtual modules. |
+| `middleware.ssr.test.js` | `ssr` | On-demand `.md` companions and the source marker on `test/fixtures/sites/ssr-node`, with `test/contracts/tab-panels.js`. |
+| `middleware-mixed.ssr.test.js` | `ssr` | Mixed prerendered and on-demand output on `test/fixtures/sites/ssr-mixed`. |
+| `static-adapter-corpus.ssr.test.js` | `ssr` | Static output with an adapter on `test/fixtures/sites/static-adapter`. |
+| `middleware.dev.test.js` | `dev` | `astro dev` endpoints and parity with the build on `test/fixtures/sites/demo`, with `test/contracts/tab-panels.js`. |
+| `dynamic-routes.dev.test.js`, `fallback-routes.dev.test.js`, `rewrite-fallback.dev.test.js` | `dev` | Development dynamic-route discovery, artifacts behind a redirect-owned `/404`, and the rewrite fallback for overlapping dynamic routes. Each writes its own temporary project under `.astro/` in the package root. |
+| `test/adapters/build.test.js`, `test/adapters/runtime.test.js` | `adapters-build`, `adapters-runtime` | Adapter bundles without development sentinels, and the request contract on Node, workerd, Deno and Bun. |
+
+The Accept table is `ACCEPT_CONTRACT` in `src/shared/http/accept-contract.js`. The middleware's
+negotiation (`src/shared/http/negotiate.test.js`) and the static edge handlers are tested against
+it, importing it through `test/contracts/accept.js`, which re-exports it.
+
+```bash
+pnpm test src/serving
+pnpm run test:ssr src/serving
+pnpm run test:dev src/serving
+pnpm run test:adapters
+```

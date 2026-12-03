@@ -60,3 +60,75 @@ plugin nothing changes: no manifest is written and no output byte differs.
 The Cloudflare handler is tested in real workerd and all three against the shared contract locally. None
 of them has been verified on a deployed provider yet, so treat a first deployment as your own check:
 `curl -H 'Accept: text/markdown' https://example.com/` should answer `text/markdown`.
+
+## Working on this code
+
+### File map
+
+| File | Role |
+| --- | --- |
+| `src/edge.js` | Root entry for `astro-aeo/edge`: re-exports the provider-neutral pieces of `runtime/handler.js` (`EDGE_MANIFEST_PATHNAME`, `readEdgeManifest`, `decideEdgeRepresentation`, `createEdgeNegotiator`, `withVaryAccept`). Declarations in `src/edge.d.ts`. |
+| `src/edge.d.ts` | Declarations for `astro-aeo/edge`, including `StaticEdgeManifestV1` and `EdgeHandlerOptions`. |
+| `cloudflare.js`, `netlify.js`, `vercel.js` | The three provider entries (`astro-aeo/edge/<provider>`): each exports its plugin factory (`cloudflareEdge`, `netlifyEdge`, `vercelEdge`) and re-exports its handler. Edge-safe. |
+| `cloudflare.d.ts`, `netlify.d.ts`, `vercel.d.ts` | Hand-written declarations for the three provider entries. |
+| `plugin.js` | `createEdgePlugin` (a plugin with no hooks, marked by its `astroAeoEdge` field) and `edgeProviderOf`, which finds at most one such plugin in the configured list. Edge-safe. |
+| `runtime/handler.js` | The one decision function: `readEdgeManifest`, `decideEdgeRepresentation`, `createEdgeNegotiator`, `withVaryAccept` and `isEdgeSubrequest`. Edge-safe. |
+| `runtime/cloudflare-handler.js` | `createCloudflareHandler`: Pages Functions middleware (`onRequest`) and Worker (`fetch`) adapters that read assets through the static assets binding. Edge-safe. |
+| `runtime/netlify-handler.js` | `createNetlifyHandler`: an Edge Function that reads assets with `context.next(request)`. Edge-safe. |
+| `runtime/vercel-handler.js` | `createVercelHandler`: Routing Middleware that answers with the injected `next` and `rewrite` helpers, because it cannot read the origin response. Edge-safe. |
+| `runtime/observation.js` | `observeEdge`: passes a response to an injected analytics observer, if any. Edge-safe. |
+| `build/edge-manifest.js` | `serializeEdgeManifest`: the manifest body, listing only companions the build really emitted, sorted. Build time. |
+
+### Allowed imports
+
+`edge` may import only `output` and `shared`. It is imported by `integration` (the plugin and
+the manifest) and `doctor` (which reads the manifest with `readEdgeManifest`). The folder is mixed. Everything outside
+`build/` is edge-safe: it is bundled into the host's edge runtime, so it may not import `node:`
+modules or any Node-zone file. `build/` is in the Node zone. Analytics observers are referenced by
+type only, so a provider bundle never contains analytics code. Enforced by
+`test/repo/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../test/repo/architecture.config.js)).
+
+### Invariants
+
+- Static edge negotiation is for sites with no adapter. `runtime/handler.js` is the one decision
+  function, and the three provider handlers only adapt a host to it.
+- Each provider entry's import closure is pinned (rule R4): it must contain `runtime/handler.js`,
+  have fewer than 12 files (each costs cold-start time), stay within `edge`, `output` and `shared`,
+  and never reach a Node-zone file, `dev-loopback.js`, `rewrite-diagnostics.js` or any
+  `middleware.js`. Today each closure has 9 files.
+- The edge plugin registers no hook. `src/integration/hooks/config-setup.js` finds it with
+  `edgeProviderOf` and rejects it when the project's raw `astroConfig.adapter` is set (never
+  `serverOutput`, which Astro-AEO's own fallback routes turn on for any adapter) or when
+  `markdown.negotiation` is `'off'`. `src/integration/hooks/routes-resolved.js` rejects it when a
+  page renders on demand (`hasOnDemandProjectPage`).
+- `src/integration/build-done.js` writes the manifest as the core artifact `edgeManifest`. Its body
+  comes from a `produce` callback that the deferred writer runs after ownership resolution and
+  before anything hashes it, so a displaced companion is never listed. `produce` is a core-only
+  facility: plugin envelopes keep a string body.
+- The handlers fail closed to the unmodified HTML response for a missing, malformed or
+  future-version manifest. Only a valid manifest is cached, so a deploy that fixes a bad one takes
+  effect.
+- A handler never inspects a manifest for its own subrequests (the manifest and `.md` paths,
+  `isEdgeSubrequest`), which would otherwise recurse on hosts where an asset fetch passes back
+  through the edge layer. The Vercel handler's own subrequests carry only a reserved internal
+  User-Agent, never the visitor's headers.
+- Provider subpaths declare only the runtime exports they actually provide.
+- `src/shared/http/accept-contract.js` is the single Accept table for the middleware, these
+  handlers and the workerd suite, which import it through `test/contracts/accept.js` (a
+  re-export).
+
+### Tests
+
+| Test | Project | Covers |
+| --- | --- | --- |
+| `runtime/handler.test.js` | `unit` | The shared negotiator and all three provider handlers against `test/contracts/accept.js`. |
+| `runtime/observation.test.js` | `unit` | Injected observers: provider lifetimes, failing observers never changing HTTP, Vercel subrequests excluded. |
+| `edge.e2e.test.js` | `unit` | Runs `astro build` on `test/fixtures/sites/edge-static` and checks the emitted manifest. |
+| `test/edge/cloudflare-workerd.test.js` | `edge` | The Cloudflare handler in real workerd (through Wrangler) in front of the same fixture's build, against the Accept table. |
+| `test/repo/architecture.test.js` | `unit` | The provider closures (rule R4). |
+
+```bash
+pnpm test src/edge test/repo/architecture.test.js
+pnpm run test:edge
+```

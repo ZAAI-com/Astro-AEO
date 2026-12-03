@@ -72,3 +72,77 @@ are routing-middleware responses, not the final origin status. Prerendered HTML 
 by an asset layer does not pass through Astro middleware. Provider checks are local contracts,
 not deployed verification. Analytics with no observable on-demand route and no declared edge
 surface is rejected.
+
+## Working on this code
+
+### File map
+
+| File | Role |
+| --- | --- |
+| `src/analytics.js` | Root entry for `astro-aeo/analytics`: re-exports `createAnalytics` and `classifyCrawler` from `observe.js` and the sinks from `delivery.js`. Declarations in `src/analytics.d.ts`. |
+| `src/analytics.d.ts` | Hand-written declarations, including `AnalyticsEventV1`, `AnalyticsSink`, `AnalyticsAdapterModule` and `AnalyticsSurface`. |
+| `observe.js` | `createAnalytics`: turns one request and its response into at most one bounded `AnalyticsEventV1` and hands it to a sink, returning the response unchanged. Also `classifyCrawler`. Edge-safe. |
+| `delivery.js` | The sinks: `createConsoleSink` (marked JSON lines), `createWebhookSink` and `createOpenTelemetrySink` (an injected meter or an OTLP/HTTP endpoint). Edge-safe. |
+| `analytics-middleware.js` | `createAnalyticsMiddleware`: wraps the Astro-AEO middleware, builds the known paths and artifact patterns from the runtime snapshot, and observes each response. Edge-safe, request time. |
+| `build/analytics-plugin.js` | `analyticsSurface`, `validateAnalyticsSurface`, `preloadAnalytics` (preflight of the configured adapter) and `analyticsMiddlewarePlugin`, the Vite plugin that generates the enabled middleware module. Build time. |
+| `node/jsonl-sink.js` | `createJsonlSink`: private, serialized appends to a JSON Lines file inside the project. Node only, reached only from the generated module. |
+
+### Allowed imports
+
+`analytics` may import `corpus`, `discovery`, `page`, `serving` and `shared`. It is imported only by
+`integration`. The folder is mixed. Its root files and `src/analytics.js` are edge-safe: they are
+bundled into the user's server or edge function, so they may not import `node:` modules or any
+Node-zone file. `build/` and `node/` are in the Node zone. The generated module crosses that line
+on purpose, so its targets are pinned (see below). Enforced by `test/repo/architecture.test.js`
+(rules and allow table in [`architecture.config.js`](../../test/repo/architecture.config.js)).
+
+### Invariants
+
+- `src/analytics.js` is the node-free public observation and delivery API.
+- Enabled analytics generates a separate middleware module, `astro-aeo:analytics-middleware`:
+  `analyticsMiddlewarePlugin` resolves `astro-aeo/middleware` to it, and
+  `src/integration/hooks/config-setup.js` adds the plugin only when analytics is enabled (and,
+  with a static edge plugin, only in development). The ordinary runtime projection
+  (`runtimeConfigProjection` in `src/serving/build/serialize.js`) drops the `analytics`
+  configuration, so omitted and disabled analytics produce the same analytics-free server bundle.
+- The generated module imports shipped files by absolute path. Its targets and their zones are
+  pinned in `GENERATED` (rule R12): `src/middleware.js`, `src/serving/runtime-config.js`,
+  `analytics-middleware.js` and `delivery.js` are edge-safe, `node/jsonl-sink.js` is Node. A new
+  target fails the guard until it is pinned.
+- `node/jsonl-sink.js` enters only generated Node, development and preview modules, never an
+  edge-safe import closure. `validateAnalyticsSurface` rejects the `jsonl` adapter on any other
+  surface.
+- Only public `GET` and `HEAD` responses are observed, and `User-Agent` is the only request header
+  read. Internal rewrite, collection and loopback state stays owned by the original middleware:
+  the wrapper receives `isInternalAeoRequest` and records request facts before calling it.
+- Observation never reads a visitor response body and returns the same `Response` object. Sink
+  failures are caught and reported once (`error` when `strict`, otherwise `warning`) and never
+  reach HTTP. A sink that fails to set up at run time is replaced by a no-op.
+- The observer never waits for a catalog listing still in flight: it uses a listing only once it
+  has settled, so it cannot delay the visitor's response.
+- For the webhook and OpenTelemetry sinks, generated code holds secret names, never secret values:
+  each value is read per delivery through `secret(name)` (from `process.env`, the
+  `cloudflare:workers` `env` or `Deno.env`).
+- Static edge handlers accept an observer explicitly (`src/edge/runtime/observation.js`). The
+  integration never installs a deployment handler.
+- `build/analytics-plugin.js` loads adapter modules with a `Function`-built `import()`. That is
+  allowed only in the Node zone; rule R14 forbids it in edge-safe files.
+
+### Tests
+
+| Test | Project | Covers |
+| --- | --- | --- |
+| `observe.test.js` | `unit` | Response identity, the bounded event, the request headers read, scope and sampling. |
+| `delivery.test.js` | `unit` | The console marker, webhook secrets, envelopes and timeout, OpenTelemetry counters without path attributes. |
+| `analytics-middleware.test.js` | `unit` | The wrapper: facts captured before a rewrite, provider lifetimes, development console, artifact identities. |
+| `build/analytics-plugin.test.js` | `unit` | Identical projection when absent or disabled, surface mapping, rejection of unobservable builds. |
+| `node/jsonl-sink.test.js` | `unit` | Private serialized appends, refusal of symlinks, recovery after failure. |
+| `analytics.ssr.test.js` | `ssr` | Builds `test/fixtures/sites/analytics-node`: absent and disabled bundles are byte-identical and analytics-free, and the real middleware records bounded observations once. |
+| `analytics.dev.test.js` | `dev` | `astro dev` on the same fixture: console output alongside a configured module, collection and loopback re-entries excluded. |
+| `src/edge/runtime/observation.test.js` | `unit` | Observers injected into the static edge handlers. |
+
+```bash
+pnpm test src/analytics src/edge/runtime/observation.test.js
+pnpm run test:ssr src/analytics
+pnpm run test:dev src/analytics
+```

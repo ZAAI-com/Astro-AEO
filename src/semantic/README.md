@@ -54,3 +54,73 @@ alone. `metadata.fillMissing: true` can add only absent canonical, `og:title`, `
 robots policies. Supported defaults are `title`, `description`, `robots`, `openGraph`, `twitter`,
 `locale`, `themeColor`, and `author`; each value must be explicit JSON data. Existing JSON-LD
 scripts are inspected for graph assembly but never rewritten.
+
+## Working on this code
+
+### File map
+
+| File | Role |
+| --- | --- |
+| `AeoHead.astro` | The `<AeoHead>` component. Writes one inert, escaped marker script (`application/vnd.astro-aeo-head+json`, `data-astro-aeo-head`) holding its props, and nothing else. Exported through `src/components.js`. |
+| `head.js` | `enrichHtmlHead`: applies the AeoHead marker, or default metadata and graph inference, to rendered HTML through targeted ranges. Also `stripAeoHeadMarkers`, and re-exports the marker constants. |
+| `head-html.js` | The marker constants and the small tag, attribute, escaping and diagnostic helpers. |
+| `head-metadata.js` | Explicit AeoHead tags, `metadata.fillMissing` defaults, Open Graph and Twitter tags, and diagnostics for duplicate or conflicting singleton metadata. |
+| `head-graph.js` | Graph inputs: AeoHead graph entries, inferred entities, breadcrumbs, inspection of authored JSON-LD, and matching managed entities against authored ones. |
+| `semantic-plugin.js` | `createSemanticPlugin`: the built-in `astro-aeo:semantic` plugin, one `graph:build` hook that calls `enrichHtmlHead`. |
+| `semantic-envelope.js` | Reconciles graph values that plugins returned with the baseline and regenerates the one managed JSON-LD script (`reconcileSemanticEnvelope`, `applySemanticGraphPatch`, `removeManagedGraph`). |
+| `catalog-breadcrumbs.js` | `catalogBreadcrumbTrail`: a breadcrumb trail built only from an explicitly listed catalog chain. |
+| `schema-corpus.js` | `renderSchemaCorpus` (the experimental schema graph and map pair) and `validateCollectedSchemaGraphs` (the same cross-page checks when the corpus outputs are off). |
+
+### Allowed imports
+
+`semantic` may import `schema` and `shared`. It is imported by `serving`, `integration` and the
+`components` barrel. The whole folder is edge-safe: it is bundled into the user's server or edge
+function, so it may not import `node:` modules or any Node-zone file. The same code runs at build
+time (`src/integration/build-stages/`) and at request time (`src/serving/`). Enforced by
+`test/repo/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../test/repo/architecture.config.js)).
+
+### Invariants
+
+- Build and request time run the same `enrichHtmlHead`, registered as the internal
+  `astro-aeo:semantic` plugin on `graph:build`: the build passes it to the dispatcher as an internal
+  plugin (`src/integration/hooks/config-setup.js`), request time loads it in
+  `src/serving/serve/page.js`. Prerendered and on-demand pages therefore get the same head and graph.
+- `AeoHead` only serializes its props into the marker. Precedence and deduplication belong to
+  `enrichHtmlHead`, which also removes the marker. The build (`src/integration/strip-markers.js`)
+  and the middleware (`redactAeoHeadMarkers` in `src/serving/html-response.js`) strip any marker
+  left in a response.
+- `enrichHtmlHead` edits the head through targeted ranges and leaves other bytes alone. Authored
+  JSON-LD scripts are inspected, never rewritten: the only script it writes is the one managed
+  script (`data-astro-aeo-graph`).
+- The authored graph never crosses the public hook boundary. Plugins see the managed and
+  normalized graphs; `reconcileSemanticEnvelope` merges their replacements with unchanged authored
+  JSON-LD before the managed script is regenerated.
+- The `graph:build` hook is declared pure with cache `version: '2'`, so the processing cache may
+  reuse its result. Bump that version when its output changes for a reason the cache key does not
+  cover.
+- `renderSchemaCorpus` is pure, so the build writer (`src/integration/build-stages/schema-corpus.js`)
+  and the request-time responder (`src/serving/serve/corpus.js`) produce byte-identical files.
+- `catalogBreadcrumbTrail` returns `null` unless every ancestor, root and current page included,
+  has an authored title and a canonical on the configured stable site. URL segments are never
+  turned into labels.
+- `head-html.js` imports only `shared`, so `head.js` can re-export its constants without a cycle.
+
+### Tests
+
+| Test | Project | Covers |
+| --- | --- | --- |
+| `head.test.js` | `unit` | `enrichHtmlHead` and `stripAeoHeadMarkers` against resolved configurations. |
+| `semantic-envelope.test.js` | `unit` | Reconciling plugin graph replacements with the baseline. |
+| `catalog-breadcrumbs.test.js` | `unit` | Catalog breadcrumb ancestry. |
+| `schema-corpus.test.js` | `unit` | Schema corpus rendering and cross-page validation. |
+| `src/serving/middleware-head.test.js` | `unit` | Request-time head enrichment in the middleware. |
+| `src/serving/middleware-schema-corpus.test.js` | `unit` | The request-time schema corpus. |
+| `test/e2e/golden-1.2.e2e.test.js` | `unit` | The default managed graph of a real build, frozen in `test/fixtures/golden/golden-1.2/expected.json`. |
+
+`test/fixtures/golden/golden-1.2/expected.json` freezes published 1.2 output. Never regenerate it
+from the current implementation: a difference there is a compatibility break.
+
+```bash
+pnpm test src/semantic src/serving/middleware-head.test.js src/serving/middleware-schema-corpus.test.js test/e2e/golden-1.2.e2e.test.js
+```

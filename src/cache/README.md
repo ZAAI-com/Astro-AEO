@@ -37,3 +37,81 @@ are excluded from that identity. Evidence omits source bodies, source locations,
 credential-bearing URLs, and diagnostic messages. These files are not public artifacts and must
 not be copied into a deployed output directory. The exported `AeoPageSnapshotV1` and
 `AeoProcessingTraceV1` types describe their versioned contracts.
+
+## Working on this code
+
+### File map
+
+| File | Role |
+| --- | --- |
+| `processing-cache.js` | `openProcessingCache`: the versioned reuse store under `.astro/aeo-cache/processing-v1` (state index plus content blobs), its keys, invalidation, lock and commit through the artifact writer. Also `canonicalStringify` and `describeProcessingCacheReset`. |
+| `stage-cache.js` | `cachedStage` reuses one pipeline stage through any cache with `key`, `get` and `put`; `runCachedPluginStage` does the same for a plugin hook stage; `hasFunction` rules out inputs with no stable identity. |
+| `private-lock.js` | The exclusive same-host lock for private state (`acquirePrivateLock`) and read-only inspection of a lock (`inspectPrivateLock`, `readPrivateLock`). Also used by IndexNow. |
+| `diagnostics.js` | The private `diagnostics-v1.json` manifest: path, serializer, `sanitizeDiagnostics` and an atomic writer. |
+| `evidence.js` | `evidenceHash`, the page snapshot (`createPageSnapshot`) and `stageBuildEvidence`, which stages the private `pages-v1.json` and `trace-v1.json`. |
+| `deployment-facts.js` | Path and serializer of the private `deployment-v1.json` that `doctor`, `audit` and `report inspect` read. |
+
+Everything here runs at build time or in the CLI, never at request time.
+
+### Allowed imports
+
+`cache` may import only `shared`. It is imported by `page` and `corpus` (only from their `build/`
+folders), `discovery` (IndexNow), `audit`, `reports`, `doctor` and `integration`. The whole folder
+is in the Node zone: it may use `node:` modules, and no edge-safe file (one bundled into the user's
+server or edge function) may import it, not even the pure `stage-cache.js`. Enforced by
+`test/repo/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../test/repo/architecture.config.js)).
+
+### Invariants
+
+- The diagnostics manifest `.astro/aeo-cache/diagnostics-v1.json` is versioned and sanitized. It
+  copies only selected metadata from a page record (pathname, source strategy and path, extraction
+  diagnostics, diagnostics), never source or rendered content, and keeps only well-formed version 1
+  diagnostics. It is written with mode `0600`: staged through the build's writer by
+  `src/integration/build-stages/writer.js`, or written atomically (temporary file, then rename)
+  by `writeDiagnosticsManifest`, which `src/integration/build-done.js` calls.
+- `deployment-v1.json` (mode `0600`, staged by `src/integration/build-stages/writer.js`) holds
+  output mode, adapter name, base, build format, trailing slash, negotiation mode, edge provider and
+  an ownership digest. Names and modes only, never a path or an environment value.
+- `pages-v1.json` and `trace-v1.json` are mode `0600` and share one content-derived `buildDigest`.
+  They hold hashes, labels and counts: no source bodies, source locations, URLs or diagnostic
+  messages. Trace outcomes and cache reasons are filtered through fixed allowlists. Private RAG
+  exports (`src/corpus/rag/build/rag-store.js`) stay separate from this evidence and reuse the same
+  digest.
+- A package version change drops every processing entry. A parser or converter refresh drops only
+  the stages that name it. A corrupt state or an unverifiable lock gives a cold, read-only session,
+  never an error.
+- The processing cache commits through the build's atomic writer. With a complete inventory only
+  the entries this build hit or wrote are kept; after an incomplete inventory, untouched entries
+  stay. The `blobs` directory is created with mode `0700`; blobs and the state index are staged
+  with mode `0600`.
+- A stage whose inputs contain a function is never cached (`hasFunction`), because a function has
+  no trustworthy persistent identity. A value is stored only when the stage's `validate` accepts
+  it; a plugin result is reused only when it was not isolated or dropped and carried no
+  diagnostics.
+- A lock is claimed by an atomic `linkSync` from a private temporary file. A stale lock (same host,
+  proven-dead PID) is reclaimed only inside a `${path}.reclaim` mutex created with `O_EXCL`; a
+  foreign-host lock is never reclaimed. A mutex left behind blocks reclamation but not ordinary
+  claim and release: the lock fails closed.
+
+### Tests
+
+| Test | Covers |
+| --- | --- |
+| `processing-cache.test.js` | Keys, invalidation, read-only sessions, the sweep and canonical JSON. |
+| `incremental.test.js` | End to end reuse with `collectPages`: 10,000 warm pages do no extraction, unsafe renderers and hooks rerun without disabling other stages. |
+| `private-lock.test.js` | Claim, release, stale reclamation, contention and symlink safety. |
+| `diagnostics.test.js` | The manifest holds only private metadata, never page content. |
+| `evidence.test.js` | Snapshot hashes, redaction, `0600` modes, digest parity and output restoration. |
+
+Private-file staging is also covered by `src/integration/build-done.test.js`. All run in the
+`unit` project:
+
+```bash
+pnpm test src/cache/
+```
+
+The Vitest config's root `globalSetup`, `test/setup/clear-processing-caches.js`, runs before
+every test run. Fixture and recipe builds import the working tree, but the processing cache keys on
+the package version, so a warm cache would hide extractor edits. It deletes only `processing-v1`
+folders, never the rest of `.astro/aeo-cache`.

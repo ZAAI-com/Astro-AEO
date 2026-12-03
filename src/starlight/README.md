@@ -85,3 +85,81 @@ These facts use only Starlight's [public route-data API](https://starlight.astro
 Held source bodies are content-hashed privately, including MDX; raw MDX is never published.
 Configured version prefixes can mirror the upstream plugin's
 [version slugs](https://starlight-versions.vercel.app/configuration/#slug) without private imports.
+
+## Working on this code
+
+### File map
+
+Paths are relative to this folder. Root entry files are named from the package root.
+
+| File | Role |
+|---|---|
+| `src/starlight.js` | Entry for `astro-aeo/starlight`. The Starlight plugin: validates its options, registers `aeo()` with the Starlight defaults (`starlightDefaults`), declares the `/[...slug]` content route, serves the options module and adds the route middleware. Config time, Node zone. |
+| `src/starlight.d.ts` | Hand-written public types for `astro-aeo/starlight`. |
+| `route-data.js` | Published as `astro-aeo/starlight/route-data`. Starlight route middleware that adds the inferred source marker to the page head while Astro-AEO collects the page. Request time, edge-safe. |
+| `marker.js` | Builds the inferred marker for one route from `Astro.locals.starlightRoute`: title, description, language, version, locale fallback, Markdown or a fallback reason, link footer and an optional `TechArticle`. Edge-safe. |
+| `markdown.js` | Converts Starlight Markdown or MDX source to portable Markdown, line by line (asides, tabs, cards), or returns a fallback reason. Edge-safe, imports nothing. |
+| `versions.js` | Reads a page's version and version group from the public `route.id` and the configured prefixes. Edge-safe. |
+
+### Allowed imports
+
+`starlight` may import `config`, `integration`, `page`, `schema` and `shared` (`ALLOW` in
+[`architecture.config.js`](../../test/repo/architecture.config.js)); no feature imports it. The
+feature is mixed: `src/starlight.js` is in the Node zone (it is one of `NODE_ENTRIES`), while every
+file in this folder is edge-safe, because `route-data.js` is bundled into the consumer's SSR output.
+An edge-safe file may reach only edge-safe files, so only `src/starlight.js` imports `config` and
+`integration`; the files in this folder use `page`, `schema` and `shared`. Enforced by
+`test/repo/architecture.test.js`.
+
+### Invariants
+
+- No file imports `@astrojs/starlight`. The plugin uses only Starlight's public plugin API
+  (`config:setup`, `addIntegration`, `addRouteMiddleware`) and public route data
+  (`Astro.locals.starlightRoute`), so the peer dependency stays optional.
+- `route-data.js` adds a marker only when the collection flag (`COLLECT_FLAG` from
+  `src/page/page-marker.js`) is set on `locals`, so a visitor's response never carries page
+  source. The marker is tagged `data-astro-aeo-marker="inferred"`, and the same pass that removes
+  authored markers removes it.
+- `route-data.js` gets its options only from `virtual:astro-aeo/starlight-options`, which
+  `src/starlight.js` serves as a JSON literal. Runtime options must stay JSON-serializable.
+- An authored marker wins. `readMarker` (`src/page/page-marker.js`) prefers it over an inferred
+  one, copies only a missing `version`, `versionGroup` or `versionLinks` from the inferred marker,
+  and always keeps the inferred `localeFallback`.
+- `markdown.js` never evaluates anything. For a construct it cannot represent it returns
+  `{ fallback }`, never partial Markdown; `marker.js` stores that as `sourceFallback` and the page
+  falls back to rendered extraction.
+- `src/starlight.js` declares the `/[...slug]` route shape through `declareContentRoutes`
+  (`src/integration/content-routes.js`). Starlight's external page routes then count as content
+  routes for corpus ownership, and no other integration's routes are opted in.
+- Versions come only from explicit configuration. `versions.js` matches configured prefixes
+  against the public `route.id`, before or after the locale segment, and reads no upstream plugin
+  state and no source directory.
+- An untranslated fallback page (`route.isFallback`) keeps its companion but leaves the requested
+  locale's corpus; `src/shared/locale.js` reports `starlight-fallback-locale-excluded`.
+- `starlightDefaults` calls `assertNoRemovedKeys` before it merges its defaults, so a removed-key
+  error names only the project's own options.
+
+### Tests
+
+| Test | Project | Covers |
+|---|---|---|
+| `markdown.test.js` | `unit` | Conversion rules, code fences and fallbacks. |
+| `marker.test.js` | `unit` | Marker facts, source links, and marker precedence through `readMarker`. |
+| `starlight.test.js` | `unit` | Registration, the options module, version prefixes, defaults and rejected setups. |
+| `starlight.e2e.test.js` | `unit` | `astro build` of `test/fixtures/sites/starlight-static`. |
+| `starlight-versions.e2e.test.js` | `unit` | Multilingual versioned build of `sites/starlight-versions-static`. |
+| `starlight.ssr.test.js` | `ssr` | Builds and serves `sites/starlight-node`. |
+| `starlight-versions.ssr.test.js` | `ssr` | Builds and serves `sites/starlight-versions-node`. |
+
+The four fixtures need Astro 7, because the pinned Starlight requires it; the two e2e files skip
+themselves on Astro 6. Each fixture declares its own `astro` and `@astrojs/starlight` dependencies
+so Vite bundles Starlight. The [`starlight` recipe](../../recipes/starlight/) is built and audited by
+`test/recipes/recipes.test.js`, and `test/fixtures/consumers/types-consumer/consumer.ts` checks the
+declarations.
+
+```bash
+pnpm test src/starlight            # unit and e2e
+pnpm run test:ssr src/starlight    # on-demand builds
+pnpm run test:recipes test/recipes/recipes.test.js
+pnpm run test:types
+```

@@ -41,3 +41,68 @@ integrations: [
 By default `@astrojs/sitemap` names its index `sitemap-index.xml` (a custom `filenameBase` makes it `${filenameBase}-index.xml`), so a request for the conventional `/sitemap.xml` returns 404. With `discovery.sitemap.alias.enabled` (the default), Astro-AEO byte-copies the generated index to `/sitemap.xml` after generation. The copy is byte-identical, but it is created only when the source exists and the target does not. Any existing build output wins, including a file from `public/`, a prerendered Astro endpoint, or another integration. Remove that output if you want Astro-AEO to provide the alias instead.
 
 `discovery.robots.sitemapPath` defaults to the tracked sitemap output name (`/sitemap-index.xml`, or `/${filenameBase}-index.xml`). When `includeSitemap` is omitted, Astro-AEO automatically emits the line only if that path exists in the static build. Set `includeSitemap: true` to force the line for an SSR or runtime-only sitemap, or `false` to suppress it. In `astro dev`, automatic mode recognizes public files and concrete Astro routes but does not advertise the build-only `@astrojs/sitemap` output.
+
+## Working on this code
+
+This is a sub-area of [discovery](../README.md#working-on-this-code): it follows the same import
+rules.
+
+### File map
+
+| File | Role |
+| --- | --- |
+| `sitemap-xml.js` | `parseSitemapXml`: a strict parser for the XML subset of the sitemap protocol (index or urlset, with hreflang alternates). Edge-safe; also used by the audit's live discovery. |
+| `build/sitemap-plan.js` | `resolveSitemapPlan` (whether to register `@astrojs/sitemap`, and whether a sitemap is expected), `resolveSitemapPolicy` (`includeSitemap` to `auto`, `always` or `never`), `sitemapPathExists` and `sitemapPathMatchesRoute`. Build time. |
+| `build/sitemap-finalize.js` | `finalizeSitemapOutputs`: after every sitemap integration has written, validates the source, emits the alias, decides whether a `Sitemap:` line is advertised and writes `robots.txt`. Build time. |
+| `build/sitemap-alias.js` | `emitSitemapAlias`: byte-copies the generated index to the alias name (default `/sitemap.xml`) through the artifact writer (owner `sitemapAlias`). Build time. |
+| `build/sitemap-validate.js` | `validateLocalSitemap`: checks a local sitemap and every local shard it references (origin, base, known routes, hreflang alternates). Build time; the audit's validator uses it too. |
+
+### Allowed imports
+
+The sub-area has the import rules of `discovery`: it may import `cache`, `output` and `shared`.
+Its files are imported by `integration` (`hooks/config-setup.js`, `sitemap-finalizer.js`,
+`runtime-snapshot.js`), `config` (`resolveSitemapPolicy`) and `audit`. `sitemap-xml.js` is
+edge-safe: it may not import `node:` modules or any Node-zone file. `build/` is in the Node zone.
+Enforced by `test/repo/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+
+### Invariants
+
+- Astro-AEO never writes sitemap XML. `src/integration/hooks/config-setup.js` adds the
+  auto-registered `@astrojs/sitemap` (when the plan says so) before the separate
+  `astro-aeo/sitemap-finalizer` integration, whose `astro:build:done` hook runs
+  `finalizeSitemapOutputs` once the sitemap files exist.
+- The finalizer reuses the artifact writer retained from the main build phase, so artifacts
+  claimed before `@astrojs/sitemap` ran stay visible to its collision checks.
+- `resolveSitemapPlan` never registers `@astrojs/sitemap` twice. A user-registered sitemap counts
+  as expected even in `external` mode; `disabled` turns off all sitemap handling.
+- The `Sitemap:` line is decided from the build output: the advertised path must exist, must not be
+  a planned stale deletion, and must validate, or it must be the alias this build just claimed.
+  Policy `always` may advertise a runtime sitemap with no local file, but a local file that fails
+  validation still suppresses the line.
+- `emitSitemapAlias` never overwrites an existing target and never throws: every failure is a
+  warning.
+- `validateLocalSitemap` never fetches a reference. An index may traverse only regular,
+  non-symlink files beneath the build output, on the configured origin.
+- `parseSitemapXml` is strict on purpose: an HTML-style parser repairs malformed XML and would make
+  a broken sitemap look valid. DTDs and entity declarations are rejected.
+- `sitemap-validate.js` and `src/shared/locale.js` accept exactly the same hreflang URLs: one table,
+  `test/contracts/hreflang-url.js`, tests both.
+- Every finding code that `sitemap-validate.js` and `sitemap-xml.js` emit is registered in
+  `src/audit/rules.js`; `src/audit/rules.test.js` fails otherwise.
+
+### Tests
+
+| Test | Project | Covers |
+| --- | --- | --- |
+| `sitemap-xml.test.js` | `unit` | `parseSitemapXml`. |
+| `build/sitemap-plan.test.js` | `unit` | `resolveSitemapPlan`, `resolveSitemapPolicy` and the path checks (temporary folders). |
+| `build/sitemap-finalize.test.js` | `unit` | `finalizeSitemapOutputs`: alias, advertisement and `robots.txt`. |
+| `build/sitemap-alias.test.js` | `unit` | `emitSitemapAlias`. |
+| `build/sitemap-validate.test.js` | `unit` | `validateLocalSitemap`, with the shared table `test/contracts/hreflang-url.js`. |
+| `sitemap.e2e.test.js` | `unit` | Real builds of `test/fixtures/sites/sitemap-filtered` (no sitemap advertised when filtering removes every page) and `test/fixtures/sites/sitemap-owned` (an endpoint-owned alias survives). |
+| `test/e2e/index.e2e.test.js` | `unit` | The demo build auto-generates a sitemap and `robots.txt` references it. |
+
+```bash
+pnpm test src/discovery/sitemap test/e2e/index.e2e.test.js
+```
