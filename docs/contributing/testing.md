@@ -1,4 +1,20 @@
-# Development
+# Testing
+
+How to run, write and place tests in this repository, and what continuous integration (CI) runs.
+The package is authored as plain ESM JavaScript with JSDoc types and hand-written declaration
+files (`src/index.d.ts` and the other public `.d.ts` files), so it needs no build step and installs
+cleanly as a git dependency. Tests therefore run against the working tree as it would ship. For
+the module layout see [architecture](architecture.md); for the release gate see
+[releasing](releasing.md).
+
+Working on this repo with an AI agent? See [`AGENTS.md`](../../AGENTS.md) for the rules that span
+features. Notable changes are tracked in [`CHANGELOG.md`](../../CHANGELOG.md).
+
+## Quick start
+
+Contributors need pnpm 11 (`packageManager` pins `pnpm@11.17.0`) and Node 22.23.4 or newer, the
+floor of the locked Astro 7.4 development dependency. CI installs the Node version pinned in
+`.tool-versions` (`nodejs 24.23.0`). The published package itself runs on Node 22.22.1 or newer.
 
 ```bash
 pnpm install
@@ -7,6 +23,7 @@ pnpm run test:watch    # Vitest in watch mode
 pnpm run test:dev      # dev-server e2e (spawns astro dev)
 pnpm run typecheck     # tsc --noEmit against JSDoc types
 pnpm run test:types    # public declarations on the TypeScript 5.5 floor
+pnpm run test:types:js # the same declarations from a checked JavaScript consumer
 pnpm run demo:dev      # run the demo site in test/fixtures/sites/demo
 pnpm run demo:build    # build the demo site
 pnpm run demo:validate # run the validator CLI on the demo build
@@ -16,15 +33,174 @@ pnpm run test:adapters # build five adapters; request-test Node, workerd, Deno, 
 pnpm run release:check # schema, compatibility, tarball, adapters, and benchmarks
 ```
 
-Tag publication adds `--require-clean`, checks that the numeric tag equals the package and changelog
-version, and refuses a dirty checkout before the packed-tarball and provider gates run. Both pull
-requests and tagged publication also run real pinned Node servers on Astro 6.2, 6.3, and 7.
+To run one file, pass its path (or part of it) as a filter. To run one test, add `-t`:
 
-Tests are colocated next to the source they cover as `*.test.js`. The frozen
-`test/fixtures/golden/golden-1.0` output proves static byte compatibility with the actual 1.0
-implementation (its configuration is translated into canonical keys), while
-`test/fixtures/golden/config-compat` proves that 1.0 keys are rejected and that a canonical build
-matches the bytes 1.6.1 produced. The package is authored as plain ESM JavaScript with JSDoc types and a
-hand-written `index.d.ts`, so it needs no build step and installs cleanly as a git dependency.
+```bash
+pnpm test src/page/content.test.js
+pnpm test src/page/content.test.js -t "some test name"
+pnpm run test:dev src/serving/middleware.dev.test.js
+```
 
-Working on this repo with an AI agent? See [`AGENTS.md`](../../AGENTS.md) for the architecture, conventions, and test workflow. Notable changes are tracked in [`CHANGELOG.md`](../../CHANGELOG.md).
+Calling Vitest directly needs both flags, because the config lives outside the working directory
+and, without `--project`, Vitest would run every project including the slow ones:
+
+```bash
+pnpm exec vitest run --config kit/config/vitest.config.js --project unit src/page
+```
+
+Before handing off a change, run checks proportional to it, then `pnpm run release:check -- --quick`
+as a broad local gate (see [releasing](releasing.md#the-release-check)).
+
+## The seven Vitest projects
+
+All projects live in one config, [`kit/config/vitest.config.js`](../../kit/config/vitest.config.js).
+Its global setup, `test/setup/clear-processing-caches.js`, runs once per run whichever projects
+are selected (see [fixtures](#fixtures-and-frozen-files)). The defaults are a 120-second test and
+hook timeout and an exclusion of `test/fixtures/**` and `recipes/**`.
+
+| Project | Script | Files | Needs |
+| --- | --- | --- | --- |
+| `unit` | `pnpm test`, `test:watch` | `src/**/*.test.{js,ts}`, `kit/**/*.test.{js,ts}`, `test/repo/**/*.test.js`, `test/e2e/**/*.test.js`, minus `*.dev.test.js` and `*.ssr.test.js` | Node only. The `*.e2e.test.js` files spawn `astro build`. Files run in parallel. |
+| `ssr` | `test:ssr` | `src/**/*.ssr.test.js` | Builds and boots an `@astrojs/node` server |
+| `dev` | `test:dev` | `src/**/*.dev.test.js` | Spawns `astro dev`; one file at a time |
+| `adapters-build` | `test:adapters:build` | `test/adapters/build.test.js` | Builds the Node, Cloudflare, Deno, Vercel and Netlify fixtures; one file at a time, 180-second timeout |
+| `adapters-runtime` | `test:adapters:runtime` | `test/adapters/runtime.test.js`, plus `test/adapters/static-cloudflare.test.js` when `cloudflare` is selected | Node, workerd (through `astro preview`), Deno and Bun; one file at a time, 180-second timeout |
+| `edge` | `test:edge` | `test/edge/**/*.test.js` | workerd through Wrangler; one file at a time, 180-second timeout |
+| `recipes` | `test:recipes` | `test/recipes/**/*.test.js` | Builds every recipe under `recipes/`; the EmDash recipes also seed a database and run a server; 300-second timeout |
+
+`pnpm run test:adapters` runs `test:adapters:build` and then `test:adapters:runtime`. The build
+half verifies provider artifacts even where a provider's local runtime is not installed. Vercel
+and Netlify are build and artifact checks only. Bun serves the Node fixture's build, because Astro
+has no official Bun adapter.
+
+**Runtimes.** `ASTRO_AEO_ADAPTER_RUNTIMES` selects runtimes as a comma-separated subset of
+`node,cloudflare,deno,bun` (the default when unset); any other name is an error. When the variable
+is unset, a missing Deno or Bun skips that runtime's suite. When it is set, a selected runtime that
+is missing fails. Deno and Bun are pinned exactly in `.tool-versions` (`deno 2.9.8`, `bun 1.4.5`),
+and `kit/scripts/checks/check-runtime-version.mjs` checks the installed version before their
+suites run. workerd is not in `.tool-versions`: it comes from the npm dependencies (Wrangler and
+the Cloudflare adapter) at the version the lockfile resolves.
+
+Two Node scripts outside Vitest exercise real servers: `test:trailing` (the trailing-slash matrix
+under a base path on the Node adapter) and `test:compat:node`, which CI runs once per pinned Astro
+and Node adapter pair. Both run `kit/scripts/checks/test-node-server-compat.mjs`.
+
+## Naming and placement
+
+- Tests are colocated next to the source they cover as `*.test.js`, under `src/` or `kit/`. The
+  `src/` root holds no tests (the architecture guard's R9).
+- A default-configuration test that shells out to `astro build` is named `*.e2e.test.js`, so the
+  slow build suites stay recognizable. It runs in `unit`, so CI's Node compatibility legs run it
+  too.
+- `*.dev.test.js` and `*.ssr.test.js` must sit under `src/`: those projects include only
+  `src/**`, and `unit` excludes both suffixes everywhere.
+- Any test that spawns a build must own its fixture root. Vitest runs `unit` files in parallel,
+  and two Astro builds cannot safely share an output folder.
+- `test/` holds what is not colocated: `test/repo/` (repository-wide checks: the architecture
+  guard, Markdown links, workflows, roots, paths, the action), `test/e2e/` (the golden and demo
+  build suites), `test/adapters/`, `test/edge/` and `test/recipes/` (their own projects),
+  `test/contracts/` (tables shared by several suites, such as the `Accept` contract the
+  middleware, the edge handlers and the workerd suite all test against) and `test/setup/`. See
+  [`test/README.md`](../../test/README.md).
+- Resolve paths through `test/setup/paths.js` (`PACKAGE_ROOT`, `FIXTURES`, `fixture()`,
+  `ASTRO_BIN`, `CLI_BIN`) rather than a per-file constant.
+- Add or update tests with every behavior change.
+
+## Fixtures and frozen files
+
+Fixtures live in `test/fixtures/`, grouped by kind: `sites/`, `adapters/`, `golden/`,
+`consumers/`, `prebuilt/`, `corpus/`, `html/` and `shared/`. [`test/fixtures/README.md`](../../test/fixtures/README.md)
+describes each one.
+
+Fixture and recipe builds import the working tree's `src/`, but the processing cache keys on the
+package version, which does not change between source edits. A warm cache could therefore serve
+Markdown extracted by older code. The global setup deletes only `.astro/aeo-cache/processing-v1`
+below `test/fixtures/` and `recipes/`, never the ownership and IndexNow ledgers beside it.
+
+Some files record what a published release produced and must never be regenerated from the
+current implementation:
+
+- `test/fixtures/golden/golden-1.0/expected.json`: output of the actual 1.0 release.
+- `test/fixtures/golden/config-compat/expected-1.6.json`: output of the published 1.6.1 release.
+- `test/fixtures/golden/golden-1.2/expected.json`: the 1.2 managed graph and component payloads.
+
+Release history is frozen too: `kit/benchmarks/baselines/` (changed only through the baseline
+updater, see [releasing](releasing.md#benchmarks)) and `docs/release-evidence/`.
+
+## Golden and compatibility suites
+
+| Suite | Fixture | What it proves |
+| --- | --- | --- |
+| `test/e2e/golden-output.e2e.test.js` | `golden/golden-1.0` | Static byte compatibility with the actual 1.0 implementation. Its configuration is translated into canonical keys. The emitted file set is compared on every Astro major; the bytes only on Astro 7, the major they were frozen against. |
+| `test/e2e/config-compat.e2e.test.js` | `golden/config-compat` | A 1.0-spelled configuration is rejected and names every removed key, and a canonical build is byte-identical to the bytes 1.6.1 produced (Astro 7 rendering). |
+| `test/e2e/golden-1.2.e2e.test.js` | `golden/golden-1.2` | The default managed graph keeps stable canonical IDs, and the six pre-1.2 JSON-LD component payloads stay byte-identical. |
+| `test/e2e/representations-1.2.e2e.test.js` | `sites/representations-1.2` | Authored content-collection and standalone Markdown are preserved. |
+
+These files are evidence about past releases. Regenerating one from the current code would turn
+it into a snapshot of the current code, and the test could no longer detect a change. When a test
+fails, fix the code, or treat the difference as a deliberate output change and record it in a
+changeset. Keep `config-compat`'s two configurations (`astro.legacy.config.mjs` and
+`astro.canonical.config.mjs`) aligned. The release compatibility report runs
+`golden-output.e2e.test.js` and `config-compat.e2e.test.js` as its byte-parity tests.
+
+## Type checks
+
+| Script | Compiler | What it checks |
+| --- | --- | --- |
+| `typecheck` | Current TypeScript (`tsc --noEmit -p src`) | JSDoc types in every `src/**/*.js` and the `.d.ts` files, tests excluded. Options come from `kit/config/tsconfig.base.json` (`checkJs`, `strict`). |
+| `test:types` | TypeScript 5.5.4 (the `typescript-floor` dependency) | The published declarations as a TypeScript project sees them, through `test/fixtures/consumers/types-consumer/consumer.ts` |
+| `test:types:js` | TypeScript 5.5.4 | The same declarations from a checked JavaScript consumer, `test/fixtures/consumers/js-consumer/consumer.js` |
+
+When a `.js` file has a hand-written `.d.ts` beside it with the same name, `tsc` takes the
+declaration and leaves the `.js` file out of the program. `typecheck` therefore never checks the
+JSDoc of entry files such as `src/index.js` or `src/page.js`; their declarations are checked only
+through the two consumers, and their behavior through tests.
+
+Both consumer projects use `skipLibCheck`, as a downstream Astro project does, so an assertion
+placed only inside a declaration file is not a drift guard. Exercise a public type in
+`consumer.ts` or `consumer.js` instead. Update the declarations and the consumer files in the
+same change as the code.
+
+## What CI runs
+
+[`W1-Test.yml`](../../.github/workflows/W1-Test.yml) runs on every pull request to `main` and every
+push to `main`:
+
+| Job | What it runs |
+| --- | --- |
+| `test` (Astro 6 and Astro 7 legs) | On pull requests, Astro 7 leg only: `kit/scripts/release/check-changesets.mjs`. Both legs: `typecheck`, `test:types`, `test:types:js`, `pnpm test`, `test:dev`. Astro 7 leg only: `test:ssr`, `test:adapters:build`. The Astro 6 leg pins `astro@6` with `vite@7`. |
+| `adapter-runtime` | `test:adapters:runtime` with all four runtimes selected |
+| `edge-runtime` | `test:edge` |
+| `action-smoke` | The repository's audit action on a valid and a broken prebuilt build, without SARIF upload |
+| `astro-node-runtime` | [`W-Node-Compat.yml`](../../.github/workflows/W-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
+| `node-compat` (Node 22.22.1, 24, 26) | Installs with the `.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks and the CLI. The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
+
+A manual dispatch of W1-Test runs all of the above plus two jobs that pull requests never run:
+`release-readiness` (the full `release:check -- --require-clean`) and `action-upload` (a real
+SARIF upload).
+
+Pull requests and tagged publication therefore both run real pinned Node servers on Astro 6.2,
+6.3 and 7. The following run only in the full release gate, which a W1-Test dispatch, the tag
+workflow, or a local `pnpm run release:check` runs: the complete schema freshness check (`pnpm
+test` covers only `schema/astro-aeo.schema.json`), the migration-docs check, the release metadata
+check, the compatibility report, `test:trailing`, `test:recipes`, `benchmark:audit`, the adapter
+bundle baselines, the packed-tarball and git-dependency installs, the IndexNow network smoke test
+and both performance benchmarks. See [releasing](releasing.md#the-release-check).
+
+Tag publication ([`W2-Release.yml`](../../.github/workflows/W2-Release.yml)) adds
+`--require-clean`, checks that the numeric tag equals the package and changelog version, and
+refuses a dirty checkout before the packed-tarball and provider gates run.
+
+## Lint and format
+
+Biome 2.6.9 is configured: `.biome.json` extends `kit/config/biome.base.json` (2-space indent,
+100-column lines, single quotes, the `recommended` lint preset; fixtures, `schema/`, Markdown,
+`.astro` and YAML files excluded).
+
+```bash
+pnpm run lint    # biome lint
+pnpm run format  # biome format --write
+pnpm run check   # biome ci
+```
+
+Nothing enforces these today: no workflow and no `release:check` step runs Biome.
