@@ -1,0 +1,97 @@
+fixtures/demo/src/pages/faq.astro
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/analytics-node/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/adapters/node/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/sitemap-filtered/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 2
+fixtures/ssr-node/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/adapters/cloudflare/astro.redirect.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/starlight-static/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/representations-1.2/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 2
+fixtures/adapters/static-cloudflare/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/schema-tools/node/src/pages/invalid-type.astro
+  s_6e417685d83f35::t_461d456dcbfbde 2
+fixtures/golden-1.0/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 2
+fixtures/adapters/shared/Page.astro
+  s_6e417685d83f35::t_461d456dcbfbde 2
+fixtures/edge-static/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 2-3
+fixtures/adapters/netlify/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/marker-paths/src/layouts/Layout.astro
+  s_6e417685d83f35::t_b407797612fda1 2
+fixtures/golden-1.2/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 2
+fixtures/representations-1.2/src/pages/posts/[id].astro
+  s_6e417685d83f35::t_461d456dcbfbde 3-4
+fixtures/config-compat/astro.canonical.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 2
+fixtures/demo/src/pages/about.astro
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/marker-paths/src/pages/404.astro
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/golden-1.2/src/pages/index.astro
+  s_6e417685d83f35::t_461d456dcbfbde 10
+fixtures/starlight-static/src/content/docs/guides/explicit.mdx
+  s_6e417685d83f35::t_461d456dcbfbde 6
+fixtures/starlight-node/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 4
+fixtures/static-adapter/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/starlight-versions-node/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/schema-tools/shared/Page.astro
+  s_6e417685d83f35::t_461d456dcbfbde 4
+fixtures/demo/src/pages/blog/first-post.astro
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/demo/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 2
+fixtures/config-compat/astro.legacy.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 2
+fixtures/adapters/vercel/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/sitemap-owned/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/adapters/deno/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/adapters/deno/astro.redirect.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/catalog-failures/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 2
+fixtures/adapters/cloudflare/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/edge-static/worker.js
+  s_6e417685d83f35::t_461d456dcbfbde 1
+fixtures/marker-paths/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 2
+fixtures/ssr-mixed/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/starlight-versions-static/astro.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+fixtures/adapters/node/astro.redirect.config.mjs
+  s_6e417685d83f35::t_461d456dcbfbde 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "31be6ef83107a09b72c5b554f9708644c7c16c29",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
