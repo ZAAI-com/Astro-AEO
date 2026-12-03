@@ -1,0 +1,116 @@
+src/audit/cli/formats/sarif.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-66
+src/audit/cli/formats/junit.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-45
+src/tsconfig.json
+  s_6e417685d83f35::t_9404dc3e4dd48d 4-5
+src/audit/cli/formats/markdown.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-39
+src/audit/live-discovery.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 3
+src/doctor/fix/snippets.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-14
+src/doctor/fix/vercel-json.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-55
+src/audit/rules.test.js
+  s_6e417685d83f35::t_dd8216ac108972 33
+  s_6e417685d83f35::t_9404dc3e4dd48d 53
+src/reports/reports.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-464
+src/doctor/fix/fix.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-290
+src/audit/cli/formats/html.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-53
+kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 28-29
+src/reports/traffic.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-74
+src/corpus/versions/version-corpus.e2e.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 7-8
+kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_32c298f8439605 60-62
+src/audit/validate-corpus.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-664
+kit/scripts/release/package-smoke.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 26,28
+src/audit/cli/audit.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-156
+src/cli/astro-aeo.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-249
+src/doctor/doctor.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-521
+src/hooks/build-done.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 21
+package.json
+  s_6e417685d83f35::t_9404dc3e4dd48d 98,228
+src/audit/validate.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-541
+src/audit/cli/validate-report.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-32
+src/audit/local.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 5-6
+src/audit/finding.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 13-14
+src/cli/csp.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-11
+src/audit/cli/formats/audit-formats.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-39
+src/corpus/rag/build/rag-store.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 11
+src/audit/validate-corpus.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-66
+src/reports/contracts.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-82
+src/reports/graph.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-73
+src/doctor/fix/fix.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-149
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_9404dc3e4dd48d 275
+src/audit/validate.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-450
+src/doctor/fix/headers.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-47
+src/reports/rag.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-171
+src/reports/report-formats.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-103
+src/audit/cli/formats/github.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-34
+src/audit/cli/audit-cli.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-262
+src/reports/changes.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-44
+src/reports/inspect.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-107
+src/reports/run-report.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-103
+src/doctor/fix/render-yaml.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-63
+src/audit/cli/formats/audit-formats.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-167
+src/doctor/doctor.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-392
+src/audit/cli/formats/terminal.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-33
+src/cli/formatting.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-56
+src/audit/cli/validate-report.test.js
+  s_6e417685d83f35::t_9404dc3e4dd48d 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9cc57453e72fb5f40094f03f2f3cc6aefd254fb4",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
