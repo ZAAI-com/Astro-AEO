@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
-const root = join(repo, 'fixtures/starlight-versions-static');
+const root = join(repo, 'test/fixtures/sites/starlight-versions-static');
 const astroDir = join(repo, 'node_modules/astro');
 const astro = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
 const supported = Number(astro.version.split('.')[0]) >= 7;

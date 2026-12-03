@@ -5,7 +5,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'fixtures/golden-1.0');
+const FIXTURE = join(REPO, 'test/fixtures/golden/golden-1.0');
 const ACTUAL = join(FIXTURE, 'dist');
 const GOLDEN = JSON.parse(readFileSync(join(FIXTURE, 'expected.json'), 'utf8'));
 const astroPkg = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));

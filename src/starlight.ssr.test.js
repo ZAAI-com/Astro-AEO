@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'fixtures/starlight-node');
+const FIXTURE = join(REPO, 'test/fixtures/sites/starlight-node');
 const PORT = 4473;
 const SITE_HOST = 'starlight-node.example.com';
 

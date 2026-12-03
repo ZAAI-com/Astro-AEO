@@ -2059,7 +2059,7 @@ pnpm run test:watch    # Vitest in watch mode
 pnpm run test:dev      # dev-server e2e (spawns astro dev)
 pnpm run typecheck     # tsc --noEmit against JSDoc types
 pnpm run test:types    # public declarations on the TypeScript 5.5 floor
-pnpm run demo:dev      # run the demo site in fixtures/demo
+pnpm run demo:dev      # run the demo site in test/fixtures/sites/demo
 pnpm run demo:build    # build the demo site
 pnpm run demo:validate # run the validator CLI on the demo build
 pnpm run test:ssr      # adapter e2e (builds and boots @astrojs/node)
@@ -2073,9 +2073,9 @@ version, and refuses a dirty checkout before the packed-tarball and provider gat
 requests and tagged publication also run real pinned Node servers on Astro 6.2, 6.3, and 7.
 
 Tests are colocated next to the source they cover as `*.test.js`. The frozen
-`fixtures/golden-1.0` output proves static byte compatibility with the actual 1.0
+`test/fixtures/golden/golden-1.0` output proves static byte compatibility with the actual 1.0
 implementation (its configuration is translated into canonical keys), while
-`fixtures/config-compat` proves that 1.0 keys are rejected and that a canonical build
+`test/fixtures/golden/config-compat` proves that 1.0 keys are rejected and that a canonical build
 matches the bytes 1.6.1 produced. The package is authored as plain ESM JavaScript with JSDoc types and a
 hand-written `index.d.ts`, so it needs no build step and installs cleanly as a git dependency.
 

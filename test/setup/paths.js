@@ -8,10 +8,10 @@ import { PACKAGE_ROOT, REPO_ROOT } from '../../kit/scripts/lib/paths.mjs';
 export { PACKAGE_ROOT, REPO_ROOT };
 
 /** Absolute path of the fixtures folder. */
-export const FIXTURES = join(PACKAGE_ROOT, 'fixtures');
+export const FIXTURES = join(PACKAGE_ROOT, 'test', 'fixtures');
 
 /**
- * Absolute path of a fixture, for example `fixture('demo')`.
+ * Absolute path of a fixture, for example `fixture('sites', 'demo')`.
  *
  * @param {...string} segments
  * @returns {string}

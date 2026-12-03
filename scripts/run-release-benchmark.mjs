@@ -15,9 +15,9 @@ const wranglerBin = resolve(root, 'node_modules/wrangler/bin/wrangler.js');
 
 for (const adapter of ['node', 'cloudflare']) rebuildAdapter(adapter);
 
-const entry = resolve(root, 'fixtures/adapters/node/dist/server/entry.mjs');
+const entry = resolve(root, 'test/fixtures/adapters/node/dist/server/entry.mjs');
 const server = spawnProcessTree(process.execPath, [entry], {
-  cwd: resolve(root, 'fixtures/adapters/node'),
+  cwd: resolve(root, 'test/fixtures/adapters/node'),
   env: { ...process.env, HOST: '127.0.0.1', PORT: String(nodePort) },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
@@ -31,7 +31,7 @@ const cloudflare = spawnProcessTree(
     'preview',
     '--ignore-lock',
     '--root',
-    resolve(root, 'fixtures/adapters/cloudflare'),
+    resolve(root, 'test/fixtures/adapters/cloudflare'),
     '--host',
     '127.0.0.1',
     '--port',
@@ -81,13 +81,13 @@ try {
       '--markdown-path',
       '/docs/about.md',
       '--node-bundle',
-      'fixtures/adapters/node/dist/server',
+      'test/fixtures/adapters/node/dist/server',
       '--node-baseline-bundle',
-      'fixtures/benchmarks/node-baseline/dist/server',
+      'test/fixtures/adapters/node-baseline/dist/server',
       '--cloudflare-bundle',
-      'fixtures/adapters/cloudflare/dist/server',
+      'test/fixtures/adapters/cloudflare/dist/server',
       '--cloudflare-baseline-bundle',
-      'fixtures/benchmarks/cloudflare-baseline/dist/server',
+      'test/fixtures/adapters/cloudflare-baseline/dist/server',
       '--cloudflare-startup-ms',
       String(cloudflareStartupMs),
       ...process.argv.slice(2),
@@ -147,7 +147,7 @@ function measureCloudflareStartup() {
       'check',
       'startup',
       '--cwd',
-      resolve(root, 'fixtures/adapters/cloudflare'),
+      resolve(root, 'test/fixtures/adapters/cloudflare'),
       '--config',
       'dist/server/wrangler.json',
       '--args=--no-bundle',
@@ -172,7 +172,7 @@ async function stop(child) {
 }
 
 function rebuildAdapter(adapter) {
-  const fixture = resolve(root, 'fixtures/adapters', adapter);
+  const fixture = resolve(root, 'test/fixtures/adapters', adapter);
   for (const generated of ['dist', '.wrangler']) {
     rmSync(resolve(fixture, generated), {
       recursive: true,

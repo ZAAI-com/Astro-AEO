@@ -12,7 +12,7 @@ import { buildRobotsTxt } from '../src/generators/robots-txt.js';
 import { resolveConfig } from '../src/config.js';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
-const FIX = join(DIR, '..', 'fixtures');
+const FIX = join(DIR, '..', 'test', 'fixtures', 'prebuilt');
 
 describe('validateDist', () => {
   test('valid dist passes with no errors', () => {

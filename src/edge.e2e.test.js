@@ -7,7 +7,7 @@ import { readEdgeManifest } from './runtime/edge/handler.js';
 import { auditDist } from './audit/local.js';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
-const FIXTURE = join(REPO, 'fixtures', 'edge-static');
+const FIXTURE = join(REPO, 'test', 'fixtures', 'sites', 'edge-static');
 const DIST = join(FIXTURE, 'dist');
 const astroDir = join(REPO, 'node_modules', 'astro');
 const astroBinField = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8')).bin;

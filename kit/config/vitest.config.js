@@ -33,7 +33,7 @@ export default defineConfig({
   test: {
     // The root `globalSetup` runs once per run, whichever projects are selected.
     globalSetup: ['test/setup/clear-processing-caches.js'],
-    exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'fixtures/**', 'recipes/**'],
+    exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'test/fixtures/**', 'recipes/**'],
     // The build e2e spawns `astro build`, which is slower than the default timeouts.
     testTimeout: 120000,
     hookTimeout: 120000,

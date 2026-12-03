@@ -244,16 +244,16 @@ plain ESM with no package build step.
 - `*.dev.test.js` belongs to `pnpm run test:dev`; `*.ssr.test.js` belongs to
   `pnpm run test:ssr`. Adapter tests live under `test/adapters/` and use their dedicated build and
   runtime projects. Any build-spawning test must own its fixture root because files run in parallel.
-- `fixtures/config-compat` proves two things: its 1.0-spelled config fails and names every key,
+- `test/fixtures/golden/config-compat` proves two things: its 1.0-spelled config fails and names every key,
   and its canonical build is byte-identical to `expected-1.6.json`, which the published 1.6.1
   release produced. Keep both configs aligned, and never regenerate `expected-1.6.json` from the
-  current implementation. `fixtures/golden-1.0/expected.json` is frozen output from the actual 1.0
+  current implementation. `test/fixtures/golden/golden-1.0/expected.json` is frozen output from the actual 1.0
   release, built now from a config translated into canonical keys; do not refresh it from the
   current implementation. Its test protects the artifact set across Astro majors and
   byte identity on the Astro major that produced it.
 - `pnpm run typecheck` checks source JSDoc with the current compiler through `src/tsconfig.json`,
   which extends `kit/config/tsconfig.base.json`. `pnpm run test:types` checks the published
-  exports and declarations through `fixtures/types-consumer` on TypeScript 5.5.
+  exports and declarations through `test/fixtures/consumers/types-consumer` on TypeScript 5.5.
 - `pnpm run test:adapters` builds Node, Cloudflare, Deno, Vercel, and Netlify fixtures and runs the
   local request contract for Node, workerd, Deno, and Bun. Bun serves the Node fixture's build
   (Astro has no official Bun adapter). Deno and Bun are pinned exactly in `.tool-versions` and
@@ -296,7 +296,7 @@ the previous tag and fails on any removal its `EXPECTED_REMOVALS` does not list.
 
 - When adding or changing configuration, keep `src/config.js`, `CONFIG_SHAPE`,
   `scripts/schema-definition.mjs`, the applicable declarations, README configuration docs,
-  CHANGELOG, tests, and `fixtures/types-consumer/consumer.ts` aligned. Run
+  CHANGELOG, tests, and `test/fixtures/consumers/types-consumer/consumer.ts` aligned. Run
   `pnpm run schema:generate`; never hand-edit `schema/astro-aeo.schema.json`.
 - Keep `ResolvedAstroAeoConfig` and its consumer reads current. Both typecheck projects use
   `skipLibCheck`, so assertions placed only inside a declaration file are not drift guards.

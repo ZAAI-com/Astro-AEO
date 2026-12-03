@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 // such route, and the old ownership rule read that promotion back as proof that a
 // server was required. Only a real build proves the files reach disk.
 const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'fixtures/static-adapter');
+const FIXTURE = join(REPO, 'test/fixtures/sites/static-adapter');
 const CLIENT = join(FIXTURE, 'dist/client');
 
 const astroPkg = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));

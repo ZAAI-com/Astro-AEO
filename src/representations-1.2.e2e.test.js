@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'fixtures/representations-1.2');
+const FIXTURE = join(REPO, 'test/fixtures/sites/representations-1.2');
 const DIST = join(FIXTURE, 'dist');
 const DIAGNOSTICS = join(FIXTURE, '.astro/aeo-cache/diagnostics-v1.json');
 const astroPackage = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));

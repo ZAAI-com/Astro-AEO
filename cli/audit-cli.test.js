@@ -7,8 +7,8 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { AuditInvocationError, runAudit } from './audit.js';
 
 const BIN = resolve('bin/astro-aeo.js');
-const VALID = resolve('fixtures/dist-valid');
-const BROKEN = resolve('fixtures/dist-broken');
+const VALID = resolve('test/fixtures/prebuilt/dist-valid');
+const BROKEN = resolve('test/fixtures/prebuilt/dist-broken');
 /** @type {string[]} */
 const roots = [];
 afterEach(() => {
@@ -165,7 +165,7 @@ describe('audit CLI', () => {
 
   test('records the target relative to the working directory, never absolute', () => {
     const report = JSON.parse(audit([VALID, '--format', 'json']).stdout);
-    expect(report.target).toEqual({ kind: 'dist', value: 'fixtures/dist-valid' });
+    expect(report.target).toEqual({ kind: 'dist', value: 'test/fixtures/prebuilt/dist-valid' });
     expect(JSON.stringify(report)).not.toContain(process.cwd());
   });
 

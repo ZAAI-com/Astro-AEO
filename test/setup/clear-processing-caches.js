@@ -19,8 +19,9 @@ function childDirectories(parent) {
 
 export default function clearProcessingCaches() {
   const roots = [
-    ...childDirectories(join(REPO, 'fixtures')),
-    ...childDirectories(join(REPO, 'fixtures', 'adapters')),
+    ...childDirectories(join(REPO, 'test', 'fixtures', 'sites')),
+    ...childDirectories(join(REPO, 'test', 'fixtures', 'golden')),
+    ...childDirectories(join(REPO, 'test', 'fixtures', 'adapters')),
     ...childDirectories(join(REPO, 'recipes')),
   ];
   for (const root of roots) {

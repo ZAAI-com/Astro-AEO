@@ -33,7 +33,7 @@ const COLOCATED_TESTS = ['src/config.test.js', 'cli/audit.test.js', 'components/
 const UNSHIPPED = [
   'docs/rules.md',
   'scripts/release-check.mjs',
-  'fixtures/demo/package.json',
+  'test/fixtures/sites/demo/package.json',
   '.github/workflows/W1-Test.yml',
   'test/adapters/helpers.js',
   'benchmarks/run.mjs',

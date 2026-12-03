@@ -259,7 +259,7 @@ if (defuddleResult.status !== 'rendered' || !defuddleResult.markdown.includes('P
       const directory = resolve(consumer, 'fixtures', fixture);
       await mkdir(directory, { recursive: true });
       for (const file of ['tsconfig.json', fixture === 'types-consumer' ? 'consumer.ts' : 'consumer.js']) {
-        await writeFile(resolve(directory, file), await readFile(resolve(root, 'fixtures', fixture, file)));
+        await writeFile(resolve(directory, file), await readFile(resolve(root, 'test', 'fixtures', 'consumers', fixture, file)));
       }
       run('node', [resolve(root, 'node_modules/typescript-floor/bin/tsc'), '--noEmit',
         '-p', resolve(directory, 'tsconfig.json')], { cwd: consumer });

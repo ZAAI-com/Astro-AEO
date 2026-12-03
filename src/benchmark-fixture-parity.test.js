@@ -7,8 +7,8 @@ const root = process.cwd();
 describe('benchmark fixture parity', () => {
   for (const adapter of ['node', 'cloudflare']) {
     it(`mirrors the ${adapter} application surface without Astro-AEO`, () => {
-      const withIntegration = join(root, 'fixtures/adapters', adapter);
-      const baseline = join(root, 'fixtures/benchmarks', `${adapter}-baseline`);
+      const withIntegration = join(root, 'test/fixtures/adapters', adapter);
+      const baseline = join(root, 'test/fixtures/adapters', `${adapter}-baseline`);
 
       expect(filesBelow(join(baseline, 'src'))).toEqual(filesBelow(join(withIntegration, 'src')));
       for (const config of [

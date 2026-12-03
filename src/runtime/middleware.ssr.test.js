@@ -10,7 +10,7 @@ import { verifyTabPanels } from '../../test/contracts/tab-panels.js';
 // static build or `astro dev`, because Astro does not expose request headers to a
 // prerendered route: content negotiation only exists on an adapter.
 const REPO = fileURLToPath(new URL('../..', import.meta.url));
-const FIXTURE = join(REPO, 'fixtures/ssr-node');
+const FIXTURE = join(REPO, 'test/fixtures/sites/ssr-node');
 const PORT = 4462;
 // The adapter binds `localhost`, which can resolve to ::1 while the server listens
 // on IPv4. HOST pins it, and the tests use the same literal.

@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
-const FIXTURE = join(REPO, 'fixtures', 'marker-paths');
+const FIXTURE = join(REPO, 'test', 'fixtures', 'sites', 'marker-paths');
 const DIST = join(FIXTURE, 'dist');
 const astroDir = join(REPO, 'node_modules', 'astro');
 const astroBinField = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8')).bin;

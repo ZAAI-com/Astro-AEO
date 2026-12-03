@@ -6,7 +6,7 @@ import { request as httpRequest } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const repo = fileURLToPath(new URL('..', import.meta.url)); const root = join(repo, 'fixtures/analytics-node');
+const repo = fileURLToPath(new URL('..', import.meta.url)); const root = join(repo, 'test/fixtures/sites/analytics-node');
 const astroDir = join(repo, 'node_modules/astro'); const { bin } = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
 const events = (output) => output.split('\n').filter((line) => line.startsWith('astro-aeo:analytics-v1 ')).map((line) => JSON.parse(line.slice('astro-aeo:analytics-v1 '.length)));
 test('development records console alongside a configured module and excludes collection/loopback re-entries', async () => {

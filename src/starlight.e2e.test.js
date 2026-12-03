@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
-const FIXTURE = join(REPO, 'fixtures', 'starlight-static');
+const FIXTURE = join(REPO, 'test', 'fixtures', 'sites', 'starlight-static');
 const DIST = join(FIXTURE, 'dist');
 const astroDir = join(REPO, 'node_modules', 'astro');
 const astroPackage = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));

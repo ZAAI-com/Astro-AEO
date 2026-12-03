@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
-const root = join(repo, 'fixtures/starlight-versions-node');
+const root = join(repo, 'test/fixtures/sites/starlight-versions-node');
 const astroDir = join(repo, 'node_modules/astro');
 const { bin } = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
 let server;

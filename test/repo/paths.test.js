@@ -79,7 +79,7 @@ export function pathTokens(text) {
     const assignment = /^(?:--?[\w-]+|[A-Za-z_]\w*)=(.*)$/.exec(token);
     if (assignment) token = assignment[1];
     else if (token.startsWith('-')) continue;
-    // `"$repo_root/fixtures/demo"` names `fixtures/demo` below a known root.
+    // `"$repo_root/test/fixtures/sites/demo"` names `test/fixtures/sites/demo` below a known root.
     token = token.replace(/^\$(?:\{\w+\}|\w+)\//, '');
     if (token.includes('://') || /[*?{$`]/.test(token)) continue;
     if (token.startsWith('./')) token = token.slice(2);
@@ -271,28 +271,28 @@ describe('repository paths named by tooling', () => {
 describe('path extractor', () => {
   test('keeps path tokens and drops URLs, flags, globs and expansions', () => {
     const text = [
-      'node ./scripts/release-check.mjs --tag "$GITHUB_REF_NAME" --root=fixtures/demo',
+      'node ./scripts/release-check.mjs --tag "$GITHUB_REF_NAME" --root=test/fixtures/sites/demo',
       'curl https://example.com/src/index.js -o out.json',
-      'ls fixtures/*.json src/{a,b}.js `pwd`/src',
-      'astro dev --root "$repo_root/fixtures/demo" && rm -rf ${root}/fixtures/demo/dist',
+      'ls test/fixtures/*.json src/{a,b}.js `pwd`/src',
+      'astro dev --root "$repo_root/test/fixtures/sites/demo" && rm -rf ${root}/test/fixtures/sites/demo/dist',
       'cp node_modules/astro/package.json . 2>/dev/null; echo ${{ inputs.target }}',
       // Lone words: only a tracked top-level file counts, never a directory name.
       'pnpm test && test -s scripts && cat .tool-versions',
     ].join('\n');
     expect(pathTokens(text).filter((token) => isCandidate(token, REPO_ROOT))).toEqual([
       'scripts/release-check.mjs',
-      'fixtures/demo',
-      'fixtures/demo',
-      'fixtures/demo/dist',
+      'test/fixtures/sites/demo',
+      'test/fixtures/sites/demo',
+      'test/fixtures/sites/demo/dist',
       '.tool-versions',
     ]);
   });
 
   test('requires only the part of a generated output path that precedes the output', () => {
-    expect(requiredPart('fixtures/demo/dist')).toBe('fixtures/demo');
-    expect(requiredPart('fixtures/demo/.astro/types.d.ts')).toBe('fixtures/demo');
+    expect(requiredPart('test/fixtures/sites/demo/dist')).toBe('test/fixtures/sites/demo');
+    expect(requiredPart('test/fixtures/sites/demo/.astro/types.d.ts')).toBe('test/fixtures/sites/demo');
     // A tracked directory whose name merely starts with `dist` is checked in full.
-    expect(requiredPart('fixtures/dist-valid')).toBe('fixtures/dist-valid');
+    expect(requiredPart('test/fixtures/prebuilt/dist-valid')).toBe('test/fixtures/prebuilt/dist-valid');
   });
 
   test('reports a missing path with the file, job and step that name it', () => {
@@ -300,15 +300,15 @@ describe('path extractor', () => {
       jobs: {
         smoke: {
           steps: [
-            { name: 'CLI runs', run: 'node bin/astro-aeo.js validate fixtures/dist-renamed' },
-            { name: 'Audit', uses: './', with: { target: 'fixtures/dist-valid/' } },
+            { name: 'CLI runs', run: 'node bin/astro-aeo.js validate test/fixtures/prebuilt/dist-renamed' },
+            { name: 'Audit', uses: './', with: { target: 'test/fixtures/prebuilt/dist-valid/' } },
           ],
         },
         compat: { uses: './.github/workflows/W-Missing.yml' },
       },
     };
     expect(missingPaths(workflowCandidates('.github/workflows/fake.yml', workflow))).toEqual([
-      'fixtures/dist-renamed (named by .github/workflows/fake.yml, job smoke, step "CLI runs")',
+      'test/fixtures/prebuilt/dist-renamed (named by .github/workflows/fake.yml, job smoke, step "CLI runs")',
       '.github/workflows/W-Missing.yml (named by .github/workflows/fake.yml, job compat)',
     ]);
   });
@@ -327,9 +327,9 @@ describe('path extractor', () => {
   });
 
   test('reports a missing path in a Conductor script, ignoring comments', () => {
-    const script = '# lands on fixtures/demo/fixtures/demo, on purpose\nexec astro dev --root "$repo_root/fixtures/demoo"\n';
+    const script = '# lands on test/fixtures/sites/demo/test/fixtures/sites/demo, on purpose\nexec astro dev --root "$repo_root/test/fixtures/sites/demoo"\n';
     expect(missingPaths(plainTextCandidates('.conductor/scripts/fake.sh', script))).toEqual([
-      'fixtures/demoo (named by .conductor/scripts/fake.sh, line 2)',
+      'test/fixtures/sites/demoo (named by .conductor/scripts/fake.sh, line 2)',
     ]);
   });
 });

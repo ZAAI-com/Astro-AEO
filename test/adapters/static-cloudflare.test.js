@@ -16,7 +16,7 @@ import {
 // exactly what a deployment does. This file proves the reported request now succeeds.
 //
 // It lives outside runtime.test.js on purpose: that file's shared describe body runs the
-// full request contract against fixtures/adapters/shared, which this minimal fixture
+// full request contract against test/fixtures/adapters/shared, which this minimal fixture
 // deliberately does not have.
 const ORIGIN = 'http://127.0.0.1:4574';
 const SITE_HOST = 'static-adapter.example.com';

@@ -6,7 +6,7 @@ import { request as httpRequest } from 'node:http';
 import { readdirSync, readFileSync, existsSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const repo = fileURLToPath(new URL('..', import.meta.url)); const root = join(repo, 'fixtures/analytics-node');
+const repo = fileURLToPath(new URL('..', import.meta.url)); const root = join(repo, 'test/fixtures/sites/analytics-node');
 const astroDir = join(repo, 'node_modules/astro'); const { bin } = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
 function files(dir, prefix = '') {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? files(join(dir, entry.name), `${prefix}${entry.name}/`) : [[`${prefix}${entry.name}`, readFileSync(join(dir, entry.name), 'utf8')]]);

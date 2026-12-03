@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 // A separate root preserves the direct prerendered regression without hiding
 // this mixed inventory's inability to render every page in the server bundle.
 const REPO = fileURLToPath(new URL('../..', import.meta.url));
-const FIXTURE = join(REPO, 'fixtures/ssr-mixed');
+const FIXTURE = join(REPO, 'test/fixtures/sites/ssr-mixed');
 const PORT = 4463;
 const BASE = `http://127.0.0.1:${PORT}`;
 const astroPkg = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));

@@ -6,7 +6,7 @@ import { ASTRO_BIN, REPO, startProcess, stopProcess, waitForReady } from '../ada
 
 // The Cloudflare handler in real workerd, in front of the real static build: the
 // assets binding, streamed bodies and header handling are the platform's, not a mock's.
-const FIXTURE = join(REPO, 'fixtures/edge-static');
+const FIXTURE = join(REPO, 'test/fixtures/sites/edge-static');
 const ORIGIN = 'http://127.0.0.1:4584';
 let server;
 

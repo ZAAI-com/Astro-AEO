@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnProcessTree, stopProcessTree } from '../../scripts/process-tree.mjs';
 
 export const REPO = fileURLToPath(new URL('../..', import.meta.url));
-export const FIXTURES = join(REPO, 'fixtures/adapters');
+export const FIXTURES = join(REPO, 'test/fixtures/adapters');
 
 const astroPackage = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));
 const astroBinName = typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro;

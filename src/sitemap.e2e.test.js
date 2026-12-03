@@ -5,8 +5,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OWNED = join(REPO, 'fixtures', 'sitemap-owned');
-const FILTERED = join(REPO, 'fixtures', 'sitemap-filtered');
+const OWNED = join(REPO, 'test', 'fixtures', 'sites', 'sitemap-owned');
+const FILTERED = join(REPO, 'test', 'fixtures', 'sites', 'sitemap-filtered');
 
 const astroDir = join(REPO, 'node_modules', 'astro');
 const astroBinField = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8')).bin;

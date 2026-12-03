@@ -186,7 +186,7 @@ describe('offline audit', () => {
   });
 
   it('reports the legacy validator findings under their original codes', () => {
-    const findings = auditDist('fixtures/dist-broken').findings;
+    const findings = auditDist('test/fixtures/prebuilt/dist-broken').findings;
     expect(findings.map((finding) => finding.ruleId)).toEqual(expect.arrayContaining(['missing-md', 'orphan-md', 'no-llms-full']));
   });
 
@@ -365,7 +365,7 @@ describe('offline audit', () => {
 
   it('produces identical bytes on a second run', () => {
     const run = () => serializeAuditReport(createAuditReport({
-      toolVersion: 't', target: { kind: 'dist', value: 'd' }, ...auditDist('fixtures/dist-broken'),
+      toolVersion: 't', target: { kind: 'dist', value: 'd' }, ...auditDist('test/fixtures/prebuilt/dist-broken'),
     }));
     expect(run()).toBe(run());
   });

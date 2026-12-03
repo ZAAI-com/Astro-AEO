@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { verifySchemaComponents } from '../test/contracts/schema-components.js';
 
 const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'fixtures/schema-tools/static');
+const FIXTURE = join(REPO, 'test/fixtures/sites/schema-tools/static');
 const astroDir = join(REPO, 'node_modules/astro');
 const astroPackage = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
 const astroBin = join(astroDir, typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro);

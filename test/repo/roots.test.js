@@ -27,7 +27,7 @@ describe('repository roots', () => {
   });
 
   test('fixture() resolves an existing fixture directory', () => {
-    expect(statSync(fixture('demo')).isDirectory()).toBe(true);
+    expect(statSync(fixture('sites', 'demo')).isDirectory()).toBe(true);
   });
 
   test('ASTRO_BIN is an existing file', () => {

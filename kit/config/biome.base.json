@@ -9,7 +9,6 @@
   "files": {
     "includes": [
       "**",
-      "!!fixtures",
       "!!test/fixtures",
       "!schema",
       "!docs/release-evidence",

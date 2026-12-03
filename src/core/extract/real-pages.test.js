@@ -7,7 +7,7 @@ import { createTurndown, DEFAULT_EXTRACTION } from '../html-to-md.js';
 
 // Markup copied from live pages (zaai.com, powerbeat.ai) that used to reach the
 // Markdown as raw, class-laden HTML. The snapshots show converter drift exactly.
-const dir = fileURLToPath(new URL('../../../fixtures/extract-real/', import.meta.url));
+const dir = fileURLToPath(new URL('../../../test/fixtures/html/extract-real/', import.meta.url));
 const fixtures = readdirSync(dir).filter((file) => file.endsWith('.html')).sort();
 
 let td;
@@ -27,6 +27,6 @@ describe('real-page markup', () => {
     // A fence closes on the same character repeated at least as many times.
     const unfenced = markdown.replace(/^ {0,3}(([`~])\2{2,})[^\n]*\n[\s\S]*?^ {0,3}\1\2*[ \t]*$/gm, '');
     expect(unfenced).not.toMatch(/class=|data-|style=|<div|<span|<figure|<dl/);
-    await expect(markdown).toMatchFileSnapshot(`../../../fixtures/extract-real/${file.replace('.html', '.md')}`);
+    await expect(markdown).toMatchFileSnapshot(`../../../test/fixtures/html/extract-real/${file.replace('.html', '.md')}`);
   });
 });

@@ -213,7 +213,7 @@
     "lint": "biome lint",
     "format": "biome format --write",
     "check": "biome ci",
-    "test:types": "node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/types-consumer/tsconfig.json",
+    "test:types": "node node_modules/typescript-floor/bin/tsc --noEmit -p test/fixtures/consumers/types-consumer/tsconfig.json",
     "schema:generate": "node scripts/generate-schema.mjs",
     "schema:check": "node scripts/check-schema.mjs",
     "changeset": "changeset",
@@ -226,10 +226,10 @@
     "package:smoke": "node scripts/package-smoke.mjs",
     "release:check": "node scripts/release-check.mjs",
     "compat:report": "node scripts/compatibility-report.mjs --run-parity --sizes",
-    "demo:dev": "cd fixtures/demo && astro dev",
-    "demo:build": "astro build --root fixtures/demo",
-    "demo:validate": "node bin/astro-aeo.js validate fixtures/demo/dist",
-    "test:types:js": "node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/js-consumer/tsconfig.json",
+    "demo:dev": "cd test/fixtures/sites/demo && astro dev",
+    "demo:build": "astro build --root test/fixtures/sites/demo",
+    "demo:validate": "node bin/astro-aeo.js validate test/fixtures/sites/demo/dist",
+    "test:types:js": "node node_modules/typescript-floor/bin/tsc --noEmit -p test/fixtures/consumers/js-consumer/tsconfig.json",
     "benchmark:projects": "node benchmarks/projects.mjs --prepare-baseline --enforce"
   }
 }

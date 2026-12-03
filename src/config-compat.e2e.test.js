@@ -15,7 +15,7 @@ import { LEGACY_MOVES } from './lib/config-removed.js';
 // files in parallel and two `astro build` runs against one root clobber each
 // other's output directory.
 const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'fixtures/config-compat');
+const FIXTURE = join(REPO, 'test/fixtures/golden/config-compat');
 const CANONICAL_DIST = join(FIXTURE, 'dist-canonical');
 const EXPECTED = JSON.parse(readFileSync(join(FIXTURE, 'expected-1.6.json'), 'utf8'));
 

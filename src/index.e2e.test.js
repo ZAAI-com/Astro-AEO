@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { verifyTabPanels } from '../test/contracts/tab-panels.js';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DEMO = join(REPO, 'fixtures', 'demo');
+const DEMO = join(REPO, 'test', 'fixtures', 'sites', 'demo');
 const DIST = join(DEMO, 'dist');
 let buildOutput = '';
 

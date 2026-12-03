@@ -13,7 +13,7 @@ trim_trailing_whitespace = true
 trim_trailing_whitespace = false
 
 # Fixtures hold frozen bytes and deliberately broken inputs: an editor must not touch them.
-[{fixtures,test/fixtures}/**]
+[test/fixtures/**]
 charset = unset
 end_of_line = unset
 insert_final_newline = unset

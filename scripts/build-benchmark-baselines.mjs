@@ -8,7 +8,7 @@ const astro = resolve(root, 'node_modules/.bin/astro');
 
 for (const fixture of ['node-baseline', 'cloudflare-baseline']) {
   console.log(`Building ${fixture}`);
-  const result = spawnSync(astro, ['build', '--root', resolve(root, 'fixtures/benchmarks', fixture)], {
+  const result = spawnSync(astro, ['build', '--root', resolve(root, 'test/fixtures/adapters', fixture)], {
     cwd: root,
     stdio: 'inherit',
     env: process.env,
