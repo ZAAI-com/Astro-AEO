@@ -3,7 +3,6 @@
 // in one transaction. Its commit, redaction and settle paths share mutable state,
 // so they stay together in one closure.
 import { readFileSync } from 'node:fs';
-import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   fileEtag,
@@ -11,17 +10,16 @@ import {
   ownershipManifestPath,
   readOwnershipManifest,
   relativeOutputPath,
-  representationMetadata,
   resolveRecordedOutputPath,
   serializeOwnershipManifest,
 } from './ownership.js';
 import { commitFileTransaction } from './transaction.js';
 import { compareCodeUnits } from '../../shared/compare.js';
 import { uniqueDiagnostics } from '../../shared/diagnostics.js';
-import { artifactContent, compareClaimants, generatedOwner, ownerCountKey, ownerLabel } from './writer-content.js';
+import { projectRouteOwns, resolveClaimSet } from './claim-resolution.js';
+import { artifactContent, generatedOwner, ownerCountKey } from './writer-content.js';
 import {
   canonicalBase,
-  displayPath,
   internalPathKey,
   isMissingError,
   normalizeArtifactPathname,
@@ -29,10 +27,8 @@ import {
   pathEntryIsDirectory,
   pathEntryIsRegularFile,
   pathWithin,
-  patternMatches,
   physicalArtifactPath,
   withBase,
-  withoutBase,
 } from './writer-paths.js';
 
 /** @typedef {import('./artifacts.js').Artifact} Artifact */
@@ -98,6 +94,17 @@ export function createDeferredArtifactWriter(deps) {
   );
   /** @type {Set<string>} */
   const replacements = new Set();
+  /** @type {import('./claim-resolution.js').ClaimEnv} */
+  const env = Object.freeze({
+    root,
+    publicRoot,
+    projectRoot,
+    base,
+    previousUsable,
+    projectRoutes,
+    routeMatchers,
+    replacements,
+  });
   /** @type {any[]} */
   const claims = [];
   /** @type {Map<string, { owner: string; transform: (contents: string) => string; redaction: boolean }[]>} */
@@ -259,334 +266,9 @@ export function createDeferredArtifactWriter(deps) {
   /** @param {boolean} [finalize] */
   function resolveClaims(finalize = true) {
     if (resolution) return resolution;
-    /** @type {Map<number, any>} */
-    const decisions = new Map();
-    /** @type {Map<number, Set<number>>} */
-    const conflictPeers = new Map();
-    /** @type {Map<string, any[]>} */
-    const byServed = new Map();
-    /** @type {Map<string, any[]>} */
-    const byDestination = new Map();
-    const reportedConflictGroups = new Set();
-
-    for (const claim of claims) {
-      if (claim.served) {
-        const list = byServed.get(claim.served.key) ?? [];
-        list.push(claim);
-        byServed.set(claim.served.key, list);
-      }
-      // Middleware-only claims reserve served pathnames but never create a
-      // filesystem entry. Their synthetic destination must not participate in
-      // file-versus-directory ancestry checks.
-      if (!claim.artifact.runtime) {
-        const physical = byDestination.get(claim.artifact.path) ?? [];
-        physical.push(claim);
-        byDestination.set(claim.artifact.path, physical);
-      }
-    }
-
-    const markConflict = (/** @type {any[]} */ related, /** @type {string} */ label) => {
-      if (related.length < 2) return;
-      for (const claim of related) {
-        const peers = conflictPeers.get(claim.id) ?? new Set();
-        for (const peer of related) peers.add(peer.id);
-        conflictPeers.set(claim.id, peers);
-        decisions.set(claim.id, { status: 'conflict' });
-      }
-      const conflictKey = related.map((claim) => claim.id).sort((a, b) => a - b).join(',');
-      if (reportedConflictGroups.has(conflictKey)) return;
-      reportedConflictGroups.add(conflictKey);
-      const pathname = related.find((claim) => claim.served)?.served.pathname;
-      const claimants = related
-        .map((claim) =>
-          `${claim.owner.kind} "${claim.owner.name}"` +
-          (claim.owner.claimId ? ` claim "${claim.owner.claimId}"` : ''),
-        )
-        .sort()
-        .join(', ');
-      reportDiagnostic(
-        'artifact-generated-conflict',
-        'error',
-        `astro-aeo: generated artifact claims from ${claimants} conflict at ${label}; no claimant was emitted. Change one claimant's exact output pathname.`,
-        pathname,
-      );
-    };
-    for (const [key, related] of byServed) markConflict(related, related[0].served.pathname ?? key);
-    for (const [path, related] of byDestination) markConflict(related, artifactPathLabel(path));
-    const destinations = [...byDestination.entries()];
-    const comparisonKey = (/** @type {string} */ path) => process.platform === 'win32' ? path.toLowerCase() : path;
-    /** @type {Map<string, number[]>} */
-    const destinationOrder = new Map();
-    destinations.forEach(([path], index) => {
-      const key = comparisonKey(path);
-      const indices = destinationOrder.get(key) ?? [];
-      indices.push(index);
-      destinationOrder.set(key, indices);
-    });
-    /** @type {{ left: number; right: number }[]} */
-    const overlaps = [];
-    for (let index = 0; index < destinations.length; index++) {
-      const [path] = destinations[index];
-      let ancestor = dirname(path);
-      while (ancestor !== path) {
-        for (const prior of destinationOrder.get(comparisonKey(ancestor)) ?? []) {
-          overlaps.push({ left: Math.min(prior, index), right: Math.max(prior, index) });
-        }
-        const parent = dirname(ancestor);
-        if (parent === ancestor) break;
-        ancestor = parent;
-      }
-    }
-    // Report actual overlaps in the same insertion-pair order as before, while
-    // ordinary sibling destinations require only path-depth work.
-    overlaps.sort((a, b) => a.left - b.left || a.right - b.right);
-    for (const { left, right } of overlaps) {
-      const [leftPath, leftClaims] = destinations[left];
-      const [rightPath, rightClaims] = destinations[right];
-      markConflict([...leftClaims, ...rightClaims],
-        `${artifactPathLabel(leftPath)} and ${artifactPathLabel(rightPath)}`);
-    }
-
-    for (const claim of claims) {
-      if (decisions.has(claim.id)) continue;
-      if (!claim.served) {
-        const destinationExists = pathEntryExists(claim.artifact.path);
-        if (destinationExists && claim.artifact.onConflict !== 'overwrite') {
-          decisions.set(claim.id, { status: 'preserved', blockers: [{ kind: 'existing-output' }] });
-          reportDiagnostic(
-            'url-map-existing-output',
-            'warning',
-            `astro-aeo: ${artifactPathLabel(claim.artifact.path)} already exists; the project-root URL map was preserved. Choose a different output path.`,
-          );
-        } else {
-          decisions.set(claim.id, { status: 'emit', blockers: [] });
-          // A project-root claim never reaches externalOwnersFor, which only inspects served
-          // keys, so an output configured inside public/ would otherwise overwrite a committed
-          // source file with no build-time notice. Warn even under the overwrite policy.
-          if (destinationExists && publicRoot && pathWithin(publicRoot, claim.artifact.path)) {
-            reportDiagnostic(
-              'url-map-public-file',
-              'warning',
-              `astro-aeo: ${artifactPathLabel(claim.artifact.path)} also exists in public/. ` +
-                'Astro-AEO overwrote the committed file; remove it, or choose a different output path.',
-            );
-          }
-        }
-        continue;
-      }
-
-      const blockers = externalOwnersFor(claim);
-      const stale = blockers.length === 1 && blockers[0].kind === 'existing-output' && isPriorOwned(claim);
-      if (stale) blockers.length = 0;
-      const authorized = claim.owner.kind === 'plugin'
-        ? claim.artifact.replace === true
-        : replacements.has(claim.served.key);
-      if (blockers.length && !authorized) {
-        decisions.set(claim.id, { status: 'preserved', blockers });
-        reportDiagnostic(
-          'artifact-external-owner-preserved',
-          'warning',
-          `astro-aeo: ${claim.served.pathname} is owned by ${blockers.map(ownerLabel).join(' and ')}. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.`,
-          claim.served.pathname,
-        );
-      } else {
-        decisions.set(claim.id, { status: 'emit', blockers });
-        if (blockers.length) {
-          reportDiagnostic(
-            'artifact-external-owner-replaced',
-            'info',
-            `astro-aeo: ${claim.served.pathname} replaced ${blockers.map(ownerLabel).join(' and ')} by exact authorization.`,
-            claim.served.pathname,
-          );
-        }
-      }
-    }
-
-    /** @type {Map<string, any[]>} */
-    const groups = new Map();
-    for (const claim of claims) {
-      if (!claim.group) continue;
-      const list = groups.get(claim.group) ?? [];
-      list.push(claim);
-      groups.set(claim.group, list);
-    }
-    for (const [group, members] of groups) {
-      const causes = members.filter((member) => decisions.get(member.id)?.status !== 'emit');
-      if (!causes.length) continue;
-      const causedBy = causes.flatMap((member) => member.served ? [member.served.pathname] : []);
-      for (const member of members) {
-        if (decisions.get(member.id)?.status === 'emit') {
-          decisions.set(member.id, { status: 'group-skipped', group, causedBy });
-        }
-      }
-      reportDiagnostic(
-        'artifact-group-skipped',
-        'warning',
-        `astro-aeo: atomic artifact group ${group} was skipped because not every member could be emitted.`,
-      );
-    }
-
-    // Produced bodies are computed from the final decisions, before anything hashes them.
-    for (const claim of claims) {
-      if (!claim.produce || decisions.get(claim.id)?.status !== 'emit') continue;
-      claim.content = {
-        ...claim.content,
-        contents: claim.produce((/** @type {string} */ pathname, /** @type {string} */ ownerName) => {
-          const served = normalizeArtifactPathname(pathname);
-          return served !== null && (byServed.get(served.key) ?? []).some((candidate) =>
-            candidate.owner.kind === 'core' &&
-            candidate.owner.name === ownerName &&
-            decisions.get(candidate.id)?.status === 'emit');
-        }),
-      };
-    }
-
-    const manifestEntries = buildManifestEntries(byServed, decisions, conflictPeers);
-    const manifestGroups = [...groups.entries()].map(([id, members]) => ({
-      id,
-      mode: 'all-or-none',
-      pathnames: members.flatMap((member) => member.served ? [member.served.pathname] : []).sort(),
-      status: members.every((member) => decisions.get(member.id)?.status === 'emit') ? 'emitted' : 'skipped',
-    })).sort((a, b) => a.id.localeCompare(b.id));
-
-    const value = { decisions, manifestEntries, manifestGroups, byServed };
+    const value = resolveClaimSet(env, claims, reportDiagnostic);
     if (finalize) resolution = value;
     return value;
-  }
-
-  /** @param {any} claim */
-  function externalOwnersFor(claim) {
-    /** @type {any[]} */
-    const owners = [];
-    if (projectRouteOwns(claim.served.key)) {
-      owners.push({ kind: 'project-route', rendering: projectRendering(claim.served.key) });
-    }
-    const publicPath = publicRoot
-      ? physicalArtifactPath(publicRoot, claim.served.key, base)
-      : undefined;
-    if (
-      publicPath &&
-      pathEntryExists(publicPath) &&
-      (!claim.artifact.runtime || !pathEntryIsDirectory(publicPath))
-    ) {
-      owners.push({ kind: 'public-file' });
-    }
-    if (
-      !claim.artifact.runtime &&
-      pathEntryExists(claim.artifact.path) &&
-      owners.length === 0
-    ) {
-      owners.push({ kind: 'existing-output' });
-    }
-    return owners;
-  }
-
-  /** @param {string} servedKey @param {string} [servedBase] */
-  function projectRouteOwns(servedKey, servedBase = base) {
-    const appPath = withoutBase(servedKey, servedBase);
-    if (!appPath) return false;
-    if (projectRoutes.has(appPath)) return true;
-    return routeMatchers.some(({ pattern, prerendered }) => {
-      const physicalPath = physicalArtifactPath(root, servedKey, servedBase);
-      if (prerendered && (!physicalPath || !pathEntryExists(physicalPath))) return false;
-      return patternMatches(pattern, appPath) || patternMatches(pattern, servedKey);
-    });
-  }
-
-  /** @param {string} servedKey @returns {'prerendered'|'on-demand'} */
-  function projectRendering(servedKey) {
-    const appPath = withoutBase(servedKey, base) ?? servedKey;
-    return routeMatchers.some(({ pattern, prerendered }) => !prerendered && (patternMatches(pattern, appPath) || patternMatches(pattern, servedKey)))
-      ? 'on-demand'
-      : 'prerendered';
-  }
-
-  /** @param {any} claim */
-  function isPriorOwned(claim) {
-    if (!previousUsable || !claim.served) return false;
-    const outputPath = relativeOutputPath(root, claim.artifact.path);
-    if (!outputPath) return false;
-    const previous = previousUsable.artifacts.find(
-      (/** @type {any} */ entry) =>
-        entry?.status === 'emitted' && entry.outputPath === outputPath,
-    );
-    return Boolean(
-      previous?.representation?.etag &&
-      pathEntryIsRegularFile(claim.artifact.path) &&
-      fileEtag(claim.artifact.path) === previous.representation.etag
-    );
-  }
-
-  /** @param {Map<string, any[]>} byServed @param {Map<number, any>} decisions @param {Map<number, Set<number>>} conflictPeers */
-  function buildManifestEntries(byServed, decisions, conflictPeers) {
-    const entries = [];
-    for (const related of byServed.values()) {
-      const claim = related[0];
-      const decision = decisions.get(claim.id);
-      if (decision.status === 'conflict') {
-        const peers = [...(conflictPeers.get(claim.id) ?? new Set([claim.id]))]
-          .map((id) => claims[id]);
-        const owners = new Map();
-        for (const peer of peers) {
-          const key = `${peer.owner.kind}:${peer.owner.name}`;
-          const value = owners.get(key) ?? { owner: peer.owner, count: 0 };
-          value.count++;
-          owners.set(key, value);
-        }
-        entries.push({
-          pathname: claim.served.pathname,
-          status: 'conflict',
-          claimants: [...owners.values()].sort(compareClaimants),
-          ...(claim.group ? { group: claim.group } : {}),
-        });
-        continue;
-      }
-      if (decision.status === 'preserved') {
-        entries.push({
-          pathname: claim.served.pathname,
-          status: 'preserved',
-          owner: claim.owner,
-          blockingOwners: decision.blockers,
-          ...(claim.group ? { group: claim.group } : {}),
-        });
-        continue;
-      }
-      if (decision.status === 'group-skipped') {
-        entries.push({
-          pathname: claim.served.pathname,
-          status: 'group-skipped',
-          owner: claim.owner,
-          group: claim.group,
-          causedBy: decision.causedBy,
-        });
-        continue;
-      }
-      if (claim.artifact.runtime) {
-        entries.push({
-          pathname: claim.served.pathname,
-          status: 'runtime',
-          owner: claim.owner,
-          ...(decision.blockers.length ? { replacedOwners: decision.blockers } : {}),
-          ...(claim.group ? { group: claim.group } : {}),
-        });
-        continue;
-      }
-      const outputPath = relativeOutputPath(root, claim.artifact.path);
-      if (!outputPath) continue;
-      entries.push({
-        pathname: claim.served.pathname,
-        status: 'emitted',
-        owner: claim.owner,
-        outputPath,
-        representation: {
-          contentType: claim.content.contentType,
-          ...representationMetadata(claim.content.contents),
-        },
-        ...(decision.blockers.length ? { replacedOwners: decision.blockers } : {}),
-        ...(claim.group ? { group: claim.group } : {}),
-      });
-    }
-    return entries.sort((a, b) => compareCodeUnits(a.pathname, b.pathname));
   }
 
   function commit() {
@@ -903,7 +585,7 @@ export function createDeferredArtifactWriter(deps) {
     const safe = (/** @type {any} */ entry) => {
       const served = normalizeArtifactPathname(entry.pathname);
       const path = resolveRecordedOutputPath(root, entry.outputPath);
-      if (!served || !path || projectRouteOwns(served.key, previousBase)) return null;
+      if (!served || !path || projectRouteOwns(env, served.key, previousBase)) return null;
       const publicPath = publicRoot
         ? physicalArtifactPath(publicRoot, served.key, previousBase)
         : undefined;
@@ -963,13 +645,6 @@ export function createDeferredArtifactWriter(deps) {
       total += count;
     }
     return { total, byOwner };
-  }
-
-  /** @param {string} path */
-  function artifactPathLabel(path) {
-    if (pathWithin(root, path)) return displayPath(root, path);
-    if (projectRoot && pathWithin(projectRoot, path)) return displayPath(projectRoot, path);
-    return '<external artifact path>';
   }
 
   function report() {
