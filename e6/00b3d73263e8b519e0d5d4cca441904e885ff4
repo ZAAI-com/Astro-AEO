@@ -1,0 +1,24 @@
+src/index.js
+  s_6e417685d83f35::t_0665afa15948a4 2,9,30
+src/integration/indexnow-provider.js
+  s_6e417685d83f35::t_0665afa15948a4 1-19,21-76
+  s_6e417685d83f35::t_46b4a4bbba7cdf 20
+kit/scripts/release/package-smoke.test.js
+  s_6e417685d83f35::t_7f179dc7c2c704 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e600b3d73263e8b519e0d5d4cca441904e885ff4",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
