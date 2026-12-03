@@ -1,0 +1,24 @@
+.changeset/config.json
+  s_6e417685d83f35::t_511fcb66d7b7fc 10-23
+  s_6e417685d83f35::t_625363125cafb1 2
+scripts/check-changesets.test.js
+  s_6e417685d83f35::t_c65699aca9fcbb 1,3-64,66,77-85,88-89,93-94,99-103,115-142
+  s_6e417685d83f35::t_104badd3c18a1c 67-76
+  s_6e417685d83f35::t_774e38a8c2e0d9 2,65,86-87,90-92,95-98,104-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6d43bdee505d9be18be4d42c15861c6826b16c51",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
