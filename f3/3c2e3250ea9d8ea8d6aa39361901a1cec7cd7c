@@ -1,0 +1,19 @@
+src/core/render/llms-txt-sections.test.js
+  s_6e417685d83f35::t_0019e94919a5d3 1-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f33c2e3250ea9d8ea8d6aa39361901a1cec7cd7c",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
