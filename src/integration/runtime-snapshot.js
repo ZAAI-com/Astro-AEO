@@ -1,7 +1,12 @@
 // @ts-check
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { isAbsolute, resolve } from 'node:path';
+import { isAbsolute, relative, resolve } from 'node:path';
+import { sitemapPathExists, sitemapPathMatchesRoute } from '../discovery/sitemap/build/sitemap-plan.js';
+import { runtimeConfigProjection } from '../serving/build/serialize.js';
 import { canonicalRuntimePath } from './route-paths.js';
+
+/** @typedef {import('./state.js').IntegrationState} IntegrationState */
 
 /**
  * Astro reports the bound address, which may be a wildcard when `--host` is
@@ -79,4 +84,106 @@ export function escapeViteGlobPath(value) {
   return value
     .replaceAll('\\', '/')
     .replace(/(?<!\\)([()[\]{}*?|]|^!|[!+@](?=\())/g, '\\$&');
+}
+
+/**
+ * @param {IntegrationState} state
+ * @returns {Record<string, unknown>}
+ */
+export function runtimeSnapshot(state) {
+  const sitemapPath = state.config.discovery.robots.sitemapPath;
+  const sitemapAvailable =
+    Boolean(state.publicDir && sitemapPathExists(state.publicDir, sitemapPath)) ||
+    sitemapPathMatchesRoute(sitemapPath, [...state.resolvedRoutePaths]);
+  return {
+    command: state.command,
+    config: runtimeConfigProjection(state.config),
+    site: { siteUrl: state.siteUrl, base: state.base, trailingSlash: state.trailingSlash, buildFormat: state.buildFormat, i18n: state.localeSnapshot },
+    sitemapAvailable,
+    // The build wrote real corpus bytes, so a live render would be a second and
+    // worse answer. Astro exposes injectRoute only in config:setup and has no
+    // removeRoute, so the fallback routes cannot be withdrawn once the project
+    // turns out to be fully prerendered. The runtime declines instead.
+    buildOwnsCorpora: state.command !== 'dev' && !state.hasOnDemandProjectPage,
+    // The build writes gzip siblings only for a corpus it owns, so analytics lists
+    // them from this one decision instead of re-deriving it.
+    buildGzipsCorpus: state.command !== 'dev' && state.config.corpus.compression.gzip &&
+      !runtimeOwnsCorpus(state.hasOnDemandProjectPage, state.localeSnapshot),
+    // A dynamic route has no concrete pathname, so it never reaches staticPaths
+    // and a live corpus would silently omit its getStaticPaths() results. Without
+    // one, both answers agree and declining would only cost a working response.
+    dynamicPagesUnreachable: state.hasDynamicProjectPage,
+    staticPaths: [...state.runtimePagePaths],
+    projectPaths: [...new Set([...state.runtimeProjectPaths, ...state.runtimePublicPaths])],
+    projectPatterns: state.runtimeProjectPatterns,
+    routePatterns: state.pageRoutePatterns,
+    standaloneSources: {},
+    pluginManifest: state.pluginDispatcher?.runtimeManifest ?? { version: 1, plugins: [] },
+  };
+}
+
+/**
+ * @param {IntegrationState} state
+ * The development server's own listening address, as Astro reported it at
+ * startup. Never derived from a request header, and never present outside
+ * `astro dev`.
+ * @returns {{ origin: string; nonce: string } | null}
+ */
+export function devLoopbackConfig(state) {
+  return state.astroLifecycleCommand === 'dev' ? state.devLoopback : null;
+}
+
+/**
+ * @param {IntegrationState} state
+ * @returns {import('../serving/build/virtual-plugin.js').DynamicRouteModuleConfig | null}
+ */
+export function dynamicRouteModuleConfig(state) {
+  if (
+    state.astroLifecycleCommand !== 'dev' ||
+    !state.config ||
+    state.config.pages.devDynamicDiscovery === false
+  ) {
+    return null;
+  }
+  if (state.config.pages.devDynamicDiscovery === 'hot') {
+    const relativePagesDir = state.projectRoot && state.pagesDir ? relative(state.projectRoot, state.pagesDir) : '..';
+    const safeRelative = relativePagesDir &&
+      !isAbsolute(relativePagesDir) &&
+      relativePagesDir !== '..' &&
+      !/^\.\.(?:[\\/]|$)/.test(relativePagesDir);
+    return {
+      mode: 'hot',
+      routes: [],
+      projectRoot: state.projectRoot,
+      // Hot discovery owns this warning: only the loader sees routes that appear
+      // after the last astro:routes:resolved, and a single owner keeps the
+      // message from being emitted twice when the two orders interleave.
+      warnOnDemand: state.config.pages.catalogs.length === 0,
+      ...(safeRelative
+        ? { pagesGlob: `/${escapeViteGlobPath(relativePagesDir)}/**/*` }
+        : {}),
+    };
+  }
+  return {
+    mode: 'startup',
+    routes: state.initialDynamicRoutes.map((route) => ({
+      ...route,
+      specifier: resolveRouteEntrypoint(route.entrypoint, state.projectRoot),
+    })),
+  };
+}
+
+/**
+ * The fifth lifecycle hook, and the only reason for it: Astro reports the
+ * development server's bound address here, which is the one destination
+ * the development loopback fallback is allowed to use.
+ * @param {IntegrationState} state
+ * @param {import('astro').HookParameters<'astro:server:start'>} args
+ */
+export function onServerStart(state, { address }) {
+  if (state.astroLifecycleCommand !== 'dev' || !address) {
+    state.devLoopback = null;
+    return;
+  }
+  state.devLoopback = { origin: loopbackOrigin(address), nonce: randomUUID() };
 }

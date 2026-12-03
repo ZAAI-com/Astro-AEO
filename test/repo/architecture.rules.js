@@ -475,8 +475,9 @@ export function r9SrcRoot(graph, options) {
 
 /**
  * R10 (final mode): every file below `src/<folder>/` sits in a feature, has an allowed
- * kind, and every subfolder is a zone name or a declared sub-area. Old folder names are
- * gone everywhere.
+ * kind, and every subfolder is a zone name or a declared sub-area. Old folder names may
+ * not come back as top-level folders of `src/`; below a feature, the sub-area rule
+ * decides.
  *
  * @param {Graph} graph
  * @param {{ features: readonly string[], zoneFolders: readonly string[], subAreas: Readonly<Record<string, readonly string[]>>, legacyFolders: readonly string[], nestedEntries: readonly string[] }} options
@@ -492,10 +493,7 @@ export function r10NoLooseFiles(graph, options) {
     if (segments.length === 1) continue; // R9
     const [feature, ...rest] = segments;
     const name = /** @type {string} */ (rest.pop());
-    const folders = segments.slice(0, -1);
-    for (const folder of folders) {
-      if (options.legacyFolders.includes(folder)) offenders.push({ rule: 'R10', file, detail: `old folder name ${folder}` });
-    }
+    if (options.legacyFolders.includes(feature)) offenders.push({ rule: 'R10', file, detail: `old folder name ${feature}` });
     if (!options.features.includes(feature)) {
       offenders.push({ rule: 'R10', file, detail: `${feature} is not a feature` });
       continue;

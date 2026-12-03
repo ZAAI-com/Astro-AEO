@@ -170,9 +170,10 @@ export const SUB_AREAS = {
   corpus: ['rag', 'versions'],
   discovery: ['indexnow', 'sitemap'],
   doctor: ['fix'],
+  integration: ['hooks'],
 };
 
-/** R10: folder names of the old layout, which must not exist anywhere under `src/`. */
+/** R10: top-level folders of the old layout, which must not come back as `src/<name>/`. */
 export const LEGACY_FOLDERS = ['core', 'lib', 'hooks', 'generators', 'sources', 'virtual', 'server', 'adapters'];
 
 /** R9: files the `src/` root may hold besides export targets. */

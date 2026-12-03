@@ -46,7 +46,7 @@ import { createLocaleSnapshot } from '../shared/locale.js';
  * @property {ReturnType<typeof createLocaleSnapshot>} localeSnapshot
  * @property {boolean} serverOutput
  * @property {Set<string>} runtimePublicPaths
- * @property {{ module: string; specifier: string; namespace: any }[]} catalogModules
+ * @property {import('../page/build/catalogs.js').LoadedCatalogModule[]} catalogModules
  * @property {import('../renderers/build/preload-renderers.js').LoadedMarkdownRenderer[]} markdownRenderers
  * @property {import('../corpus/build/preload-tokenizer.js').LoadedCorpusTokenizer | undefined} corpusTokenizer
  * @property {{ specifier?: string; failed?: boolean }} analyticsModule

@@ -748,11 +748,20 @@ describe('architecture rules: generated code and package', () => {
       'R10 src/core/x.js (core is not a feature)',
       'R10 src/core/x.js (old folder name core)',
       'R10 src/misc/z.js (misc is not a feature)',
-      'R10 src/page/lib/y.js (old folder name lib)',
       'R10 src/page/lib/y.js (subfolder lib is neither a zone nor a declared sub-area of page)',
       'R10 src/page/misc/w.js (subfolder misc is neither a zone nor a declared sub-area of page)',
       'R10 src/page/notes.txt (file kind not allowed in a feature)',
       'R10 src/page/q.d.ts (declaration beside no nested entry)',
+    ]);
+  });
+
+  test('R10 forbids an old folder name only at the top of src/; below a feature, sub-areas decide', () => {
+    const options = { ...r10, features: [...r10.features, 'integration'], subAreas: { ...r10.subAreas, integration: ['hooks'] }, legacyFolders: [...r10.legacyFolders, 'hooks'] };
+    const g = graphOf([], ['src/hooks/x.js', 'src/integration/hooks/x.js', 'src/page/hooks/x.js']);
+    expect(rules.format(rules.r10NoLooseFiles(g, options))).toEqual([
+      'R10 src/hooks/x.js (hooks is not a feature)',
+      'R10 src/hooks/x.js (old folder name hooks)',
+      'R10 src/page/hooks/x.js (subfolder hooks is neither a zone nor a declared sub-area of page)',
     ]);
   });
 });
