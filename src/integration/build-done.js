@@ -61,6 +61,7 @@ import {
   applyHtmlDelta,
 } from './build-stages/semantic.js';
 import { emitPluginArtifacts, runBuildComplete } from './build-stages/plugin-artifacts.js';
+import { createBuildContext } from './build-stages/context.js';
 
 /**
  * @typedef {object} BuildEnv
@@ -193,6 +194,14 @@ async function onBuildDoneLocked(config, options, env, session) {
     releaseLocks,
     writeManifest,
   } = session;
+  const ctx = createBuildContext({
+    config,
+    env,
+    dir,
+    logger,
+    diagnostics: buildDiagnostics,
+    processingCache,
+  });
 
   // Astro includes concrete prerendered `getStaticPaths()` results in this build
   // page list. Catalogs add request-time or external inventory and may enrich a
@@ -217,7 +226,7 @@ async function onBuildDoneLocked(config, options, env, session) {
           base: env.base,
           trailingSlash: env.trailingSlash,
         },
-        env.diagnostics ?? [],
+        ctx.diagnostics,
       )
     : { pages: [], inventoryComplete: true };
   const loadedCatalogPages = loadedCatalogs.pages;
@@ -233,7 +242,7 @@ async function onBuildDoneLocked(config, options, env, session) {
   ]);
   const catalogPages = loadedCatalogPages.filter((page) => {
     if (isOwnedArtifactPath(page.pathname, config)) {
-      env.diagnostics?.push({
+      ctx.diagnostics.push({
         version: 1,
         code: 'catalog-owned-artifact-excluded',
         severity: 'warning',
@@ -245,7 +254,7 @@ async function onBuildDoneLocked(config, options, env, session) {
     }
     const origin = page.origin === undefined ? null : normalizeOrigin(page.origin);
     if (origin && !configuredOrigins.has(origin)) {
-      env.diagnostics?.push({
+      ctx.diagnostics.push({
         version: 1,
         code: 'catalog-unconfigured-origin',
         severity: 'warning',
@@ -261,24 +270,6 @@ async function onBuildDoneLocked(config, options, env, session) {
     logger.info(`astro-aeo: ${catalogPages.length} page(s) contributed by catalogs`);
   }
 
-  /** @type {Array<{ pathname: string; stage: string; outcome: string }>} */
-  const processingTrace = [];
-  /** @param {string} pathname @param {string} stage @param {string} outcome */
-  const observe = (pathname, stage, outcome) => processingTrace.push({ pathname, stage, outcome });
-  /** @template T @param {import('../index.js').AstroAeoPluginStage} stage @param {T} initial
-   * @param {{ pathname?: string; mode?: 'build'|'runtime'; validate?: (value: unknown) => boolean }} context */
-  const runStage = async (stage, initial, context) => {
-    const result = await runCachedPluginStage(
-      /** @type {NonNullable<BuildEnv['pluginDispatcher']>} */ (env.pluginDispatcher),
-      processingCache, stage, initial, context,
-      stage === 'graph:build' ? { schema: config.schema, site: config.site, metadata: config.metadata } : undefined,
-      (outcome) => observe(context.pathname ?? '/', stage, outcome),
-    );
-    observe(context.pathname ?? '/', `${stage}:action`, result.isolated ? 'isolated'
-      : result.dropped ? 'dropped' : JSON.stringify(result.value) === JSON.stringify(initial) ? 'kept' : 'replaced');
-    return result;
-  };
-
   let pageDescriptors = mergeCatalogPages(rawPages.map((page) => ({ ...page,
     routePattern: routePatternFor(page.pathname, env.routePatterns) ??
       routePatternFor(`${env.base.replace(/\/$/, '')}/${page.pathname.replace(/^\//, '')}`, env.routePatterns),
@@ -290,12 +281,12 @@ async function onBuildDoneLocked(config, options, env, session) {
   if (env.pluginDispatcher) {
     const discovered = [];
     for (const descriptor of pageDescriptors) {
-      const result = await runStage('page:discovered', descriptor, {
+      const result = await ctx.runStage('page:discovered', descriptor, {
         pathname: descriptor.pathname,
         mode: 'build',
         validate: (value) => isPageDescriptor(value) && value.pathname === descriptor.pathname,
       });
-      env.diagnostics?.push(...result.diagnostics);
+      ctx.diagnostics.push(...result.diagnostics);
       if (!result.isolated) discovered.push(result.value);
     }
     pageDescriptors = discovered;
@@ -309,10 +300,10 @@ async function onBuildDoneLocked(config, options, env, session) {
     projectRoot: env.projectRoot,
     routeEntrypoints: env.routeEntrypoints,
     logger,
-    diagnostics: buildDiagnostics,
+    diagnostics: ctx.diagnostics,
     renderers: env.markdownRenderers,
     cache: processingCache,
-    observe,
+    observe: ctx.observe,
   });
 
   if (config.corpus.versions) {
@@ -322,14 +313,14 @@ async function onBuildDoneLocked(config, options, env, session) {
       }).page;
       return localized;
     }), config.corpus.versions, { base: env.base, i18n: env.i18n });
-    buildDiagnostics.push(...initialVersions.diagnostics);
+    ctx.diagnostics.push(...initialVersions.diagnostics);
     pages = initialVersions.pages;
   }
 
   if (env.pluginDispatcher) {
     const processed = [];
     for (const original of pages) {
-      const extracted = await runStage('page:extract', {
+      const extracted = await ctx.runStage('page:extract', {
         representations: original.representations,
         extraction: original.extraction ?? null,
         source: original.source,
@@ -338,7 +329,7 @@ async function onBuildDoneLocked(config, options, env, session) {
         mode: 'build',
         validate: isExtractionEnvelope,
       });
-      env.diagnostics?.push(...extracted.diagnostics);
+      ctx.diagnostics.push(...extracted.diagnostics);
       if (extracted.isolated) continue;
       let page = {
         ...original,
@@ -348,24 +339,24 @@ async function onBuildDoneLocked(config, options, env, session) {
       };
       page.markdown = page.representations.markdown ?? '';
       const { htmlPath: _htmlPath, mdPath: _mdPath, _generatedVersionAlternates: _generated, ...publicPage } = /** @type {typeof page & { _generatedVersionAlternates?: unknown }} */ (page);
-      const transformed = await runStage('page:transform', publicPage, {
+      const transformed = await ctx.runStage('page:transform', publicPage, {
         pathname: page.pathname,
         mode: 'build',
         validate: (value) => isPageRecord(value) && value.id === page.id && value.pathname === page.pathname,
       });
-      env.diagnostics?.push(...transformed.diagnostics);
+      ctx.diagnostics.push(...transformed.diagnostics);
       if (transformed.isolated) continue;
       page = {
         ...original,
         ...transformed.value,
         markdown: transformed.value.representations.markdown ?? '',
       };
-      const metadata = await runStage('page:metadata', page.metadata, {
+      const metadata = await ctx.runStage('page:metadata', page.metadata, {
         pathname: page.pathname,
         mode: 'build',
         validate: isPageMetadata,
       });
-      env.diagnostics?.push(...metadata.diagnostics);
+      ctx.diagnostics.push(...metadata.diagnostics);
       if (metadata.isolated) continue;
       processed.push({ ...page, metadata: metadata.value, title: metadata.value.title, description: metadata.value.description ?? '' });
     }
@@ -396,7 +387,7 @@ async function onBuildDoneLocked(config, options, env, session) {
     projectRoot: env.projectRoot,
     base: env.base,
     replacePaths: config.artifacts?.replace ?? [],
-    diagnostics: env.diagnostics ?? [],
+    diagnostics: ctx.diagnostics,
     failOn: config.validation?.failOn ?? 'error',
     validationOnBuild: config.validation?.onBuild ?? 'artifacts',
     // Pulled only under `validation.onBuild: 'recommended'`, after every page is final.
@@ -427,7 +418,7 @@ async function onBuildDoneLocked(config, options, env, session) {
   }
   /** @type {any} */ (writer).stagePrivateWrite?.(
     diagnosticsManifestPath(env.projectRoot),
-    () => serializeDiagnosticsManifest(pages, env.diagnostics ?? []),
+    () => serializeDiagnosticsManifest(pages, ctx.diagnostics),
     { mode: 0o600, confineTo: env.projectRoot },
   );
 
@@ -478,13 +469,13 @@ async function onBuildDoneLocked(config, options, env, session) {
         (value) => Boolean(value && typeof value === 'object' &&
           /** @type {any} */ (value).internalBaseline?.page?.id === page.id &&
           Array.isArray(/** @type {any} */ (value).authoredBaseline?.diagnostics)),
-        (outcome) => observe(page.pathname, 'graph-baseline', outcome),
+        (outcome) => ctx.observe(page.pathname, 'graph-baseline', outcome),
       );
       const baseline = {
         ...internalBaseline,
         authoredGraph: authoredBaseline.authoredGraph,
       };
-      const semantic = await runStage('graph:build', initial, {
+      const semantic = await ctx.runStage('graph:build', initial, {
         pathname: page.pathname,
         mode: 'build',
         validate: (value) => isGraphEnvelope(value, {
@@ -497,7 +488,7 @@ async function onBuildDoneLocked(config, options, env, session) {
         ...semantic.diagnostics,
         ...authoredBaseline.diagnostics,
       ]);
-      env.diagnostics?.push(...semanticDiagnostics);
+      ctx.diagnostics.push(...semanticDiagnostics);
       if (semantic.isolated) {
         pages[index] = { ...page, diagnostics: [...page.diagnostics, ...semanticDiagnostics] };
         if (page.htmlPath) writer.stageTransform(page.htmlPath, 'head-marker-redaction', stripAeoHeadMarkers);
@@ -511,7 +502,7 @@ async function onBuildDoneLocked(config, options, env, session) {
         pathname: page.pathname,
       });
       if (!reconciled.valid) {
-        buildDiagnostics.push(...reconciled.diagnostics);
+        ctx.diagnostics.push(...reconciled.diagnostics);
         pages[index] = {
           ...page,
           diagnostics: [...page.diagnostics, ...semanticDiagnostics, ...reconciled.diagnostics],
@@ -520,7 +511,7 @@ async function onBuildDoneLocked(config, options, env, session) {
         continue;
       }
       const value = reconciled.value;
-      buildDiagnostics.push(...reconciled.diagnostics);
+      ctx.diagnostics.push(...reconciled.diagnostics);
       const candidate = isPageRecord(value.page) ? value.page : page;
       const enrichedHtml = typeof value.html === 'string' ? value.html : stripAeoHeadMarkers(initial.html);
       const enrichedPage = {
@@ -549,10 +540,10 @@ async function onBuildDoneLocked(config, options, env, session) {
               corpusGraph?.entries ? corpusGraph : null,
             )
           ) return;
-          if (!buildDiagnostics.some((diagnostic) =>
+          if (!ctx.diagnostics.some((diagnostic) =>
             diagnostic.code === 'schema-corpus-late-semantic-change' &&
             diagnostic.pathname === page.pathname)) {
-            buildDiagnostics.push({
+            ctx.diagnostics.push({
               version: 1,
               code: 'schema-corpus-late-semantic-change',
               severity: 'error',
@@ -604,10 +595,10 @@ async function onBuildDoneLocked(config, options, env, session) {
               reconciled.changes.managedPatch,
             );
             if (!replayed.valid) {
-              if (!buildDiagnostics.some((diagnostic) =>
+              if (!ctx.diagnostics.some((diagnostic) =>
                 diagnostic.code === 'plugin-graph-inconsistent' &&
                 diagnostic.pathname === page.pathname)) {
-                buildDiagnostics.push({
+                ctx.diagnostics.push({
                   version: 1,
                   code: 'plugin-graph-inconsistent',
                   severity: 'error',
@@ -631,9 +622,9 @@ async function onBuildDoneLocked(config, options, env, session) {
             });
             if (!finalized.valid) {
               for (const diagnostic of finalized.diagnostics) {
-                if (!buildDiagnostics.some((current) =>
+                if (!ctx.diagnostics.some((current) =>
                   current.code === diagnostic.code && current.pathname === diagnostic.pathname)) {
-                  buildDiagnostics.push(diagnostic);
+                  ctx.diagnostics.push(diagnostic);
                 }
               }
               throw new SemanticTransformConflictError();
@@ -644,12 +635,12 @@ async function onBuildDoneLocked(config, options, env, session) {
             assertStaticCorpusStable(refreshedCorpusGraph);
             return finalized.value.html;
           } catch (error) {
-            if (error instanceof HtmlDeltaConflictError && !buildDiagnostics.some(
+            if (error instanceof HtmlDeltaConflictError && !ctx.diagnostics.some(
               (diagnostic) =>
                 diagnostic.code === 'plugin-html-delta-conflict' &&
                 diagnostic.pathname === page.pathname,
             )) {
-              buildDiagnostics.push({
+              ctx.diagnostics.push({
                 version: 1,
                 code: 'plugin-html-delta-conflict',
                 severity: 'error',
@@ -675,7 +666,7 @@ async function onBuildDoneLocked(config, options, env, session) {
       unresolvedLanguage: config.i18n?.unresolvedLanguage ?? 'default',
       siteDefaultLocale: config.site.defaultLocale,
     });
-    buildDiagnostics.push(...result.diagnostics);
+    ctx.diagnostics.push(...result.diagnostics);
     return result.excluded ? { ...result.page, corpusExcluded: true } : result.page;
   });
   // Preserve the ordinary pre-i18n project shape when one rendered language
@@ -692,15 +683,15 @@ async function onBuildDoneLocked(config, options, env, session) {
     }
   }
   const alternates = normalizePageAlternates(localizedPages);
-  buildDiagnostics.push(...alternates.diagnostics);
+  ctx.diagnostics.push(...alternates.diagnostics);
   const versioned = normalizeVersionPages(alternates.pages, config.corpus.versions, { base: env.base, i18n: env.i18n });
-  buildDiagnostics.push(...versioned.diagnostics);
+  ctx.diagnostics.push(...versioned.diagnostics);
   pages = versioned.pages;
   if (
     (config.i18n?.indexes === 'locale' || config.i18n?.indexes === 'both') &&
     pages.some((page) => !page.corpusExcluded && page.locale == null)
   ) {
-    buildDiagnostics.push({
+    ctx.diagnostics.push({
       version: 1,
       code: 'corpus-locale-required',
       severity: 'error',
@@ -712,7 +703,7 @@ async function onBuildDoneLocked(config, options, env, session) {
   if (!config.schema.corpus.enabled && semanticPages.length > 0) {
     const stableSite = stableCanonical(env.siteUrl);
     if (stableSite) {
-      env.diagnostics?.push(...validateCollectedSchemaGraphs(semanticPages, {
+      ctx.diagnostics.push(...validateCollectedSchemaGraphs(semanticPages, {
         siteUrl: siteScopeUrl(stableSite, env.base) ?? stableSite,
         strictReferences: config.schema.strictReferences,
       }));
@@ -722,7 +713,7 @@ async function onBuildDoneLocked(config, options, env, session) {
   if (config.schema.corpus.enabled && !env.runtimeCorpora) {
     const stableSite = stableCanonical(env.siteUrl);
     if (!stableSite) {
-      env.diagnostics?.push({
+      ctx.diagnostics.push({
         version: 1,
         code: 'schema-corpus-canonical-missing',
         severity: 'error',
@@ -737,7 +728,7 @@ async function onBuildDoneLocked(config, options, env, session) {
           siteUrl: scopeUrl,
           strictReferences: config.schema.strictReferences,
         });
-        env.diagnostics?.push(...corpus.diagnostics);
+        ctx.diagnostics.push(...corpus.diagnostics);
         writer.write({
           route: config.schema.corpus.graphPath,
           owner: { kind: 'core', name: 'schemaGraph' },
@@ -753,7 +744,7 @@ async function onBuildDoneLocked(config, options, env, session) {
       } catch (error) {
         const findings = /** @type {any} */ (error)?.result?.findings;
         if (Array.isArray(findings) && findings.length > 0) {
-          env.diagnostics?.push(...findings.map((finding) => ({
+          ctx.diagnostics.push(...findings.map((finding) => ({
             version: /** @type {const} */ (1),
             code: typeof finding.code === 'string' ? finding.code : 'schema-corpus-invalid',
             severity: finding.severity === 'warning' || finding.severity === 'info'
@@ -764,7 +755,7 @@ async function onBuildDoneLocked(config, options, env, session) {
               : 'The semantic corpus pair failed cross-page validation and was omitted.',
           })));
         } else {
-          env.diagnostics?.push({
+          ctx.diagnostics.push({
             version: 1,
             code: 'schema-corpus-invalid',
             severity: 'error',
@@ -793,14 +784,14 @@ async function onBuildDoneLocked(config, options, env, session) {
       env.pluginDispatcher,
       pages,
       writer,
-      env.diagnostics ?? [],
+      ctx.diagnostics,
       Boolean(env.runtimeCorpora),
     );
   }
 
   const written = emitDotMd(pages, config, writer, {
     siteUrl: env.siteUrl,
-    diagnostics: buildDiagnostics,
+    diagnostics: ctx.diagnostics,
     cache: processingCache,
   });
   if (config.markdown.enabled) logger.info(`astro-aeo: emitted ${written} .md companion files`);
@@ -827,8 +818,8 @@ async function onBuildDoneLocked(config, options, env, session) {
     ragHook: env.pluginDispatcher ? (record) => {
       const context = { pathname: record.metadata.pathname, validate: (/** @type {unknown} */ value) => validateRagReplacement(value, record) };
       return runCachedPluginStage(/** @type {NonNullable<typeof env.pluginDispatcher>} */ (env.pluginDispatcher), processingCache, 'rag:record', record, context,
-        undefined, (outcome) => processingTrace.push({ pathname: record.metadata.pathname, stage: 'rag:record', outcome })).then((result) => {
-          processingTrace.push({ pathname: record.metadata.pathname, stage: 'rag:record',
+        undefined, (outcome) => ctx.trace.push({ pathname: record.metadata.pathname, stage: 'rag:record', outcome })).then((result) => {
+          ctx.trace.push({ pathname: record.metadata.pathname, stage: 'rag:record',
             outcome: result.isolated ? 'isolated' : result.dropped ? 'dropped' :
               JSON.stringify(record.metadata) === JSON.stringify(result.value.metadata) ? 'kept' : 'replaced' });
           return result;
@@ -836,7 +827,7 @@ async function onBuildDoneLocked(config, options, env, session) {
     } : undefined,
     tokenizer: env.corpusTokenizer,
     i18n: env.i18n,
-    diagnostics: buildDiagnostics,
+    diagnostics: ctx.diagnostics,
     cache: processingCache,
   });
   if (corpus.artifacts.length > 0) {
@@ -886,7 +877,7 @@ async function onBuildDoneLocked(config, options, env, session) {
     ...PLUGIN_PAGE_LOSS_CODES,
   ]);
   const inventoryComplete = loadedCatalogs.inventoryComplete &&
-    !buildDiagnostics.some((diagnostic) => incompleteInventoryCodes.has(diagnostic.code));
+    !ctx.diagnostics.some((diagnostic) => incompleteInventoryCodes.has(diagnostic.code));
   if (!inventoryComplete) /** @type {any} */ (writer).withholdStaleDeletion?.();
 
   if (config.discovery.indexNow.enabled && indexNowPrivate) {
@@ -899,19 +890,19 @@ async function onBuildDoneLocked(config, options, env, session) {
       privateState: indexNowPrivate,
       processingReadOnly,
       inventoryComplete,
-      diagnostics: buildDiagnostics,
+      diagnostics: ctx.diagnostics,
     });
   }
 
   if (env.pluginDispatcher) {
-    await runBuildComplete(env.pluginDispatcher, pages, env.diagnostics ?? []);
+    await runBuildComplete(env.pluginDispatcher, pages, ctx.diagnostics);
   }
 
   // Evidence only: pages rendered on demand are outside the build's reach, so a
   // snapshot must not claim their absence. Stale deletion keeps its own flag.
   const evidence = stageBuildEvidence({
     projectRoot: env.projectRoot, pages, semanticPages, writer,
-    inventoryComplete: inventoryComplete && !env.onDemandPages, trace: processingTrace, diagnostics: buildDiagnostics, ragRecords: corpus.ragRecords,
+    inventoryComplete: inventoryComplete && !env.onDemandPages, trace: ctx.trace, diagnostics: ctx.diagnostics, ragRecords: corpus.ragRecords,
     cacheReasons: processingCache.stats.invalidations,
   });
 
