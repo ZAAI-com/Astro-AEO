@@ -1,6 +1,6 @@
 // @ts-check
 import { createHash } from 'node:crypto';
-import { compareCodeUnits } from '../shared/hash.js';
+import { compareCodeUnits } from '../shared/compare.js';
 import { extractPageFacts } from './facts.js';
 import { createFinding } from './finding.js';
 import { auditApplicability } from './applicability.js';

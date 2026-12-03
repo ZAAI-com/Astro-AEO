@@ -15,6 +15,7 @@ import {
   serializeOwnershipManifest,
 } from './ownership.js';
 import { commitFileTransaction } from './transaction.js';
+import { compareCodeUnits } from '../../shared/compare.js';
 
 /**
  * @typedef {'dotmd'|'llmsTxt'|'llmsFullTxt'|'robotsTxt'|'domainProfile'|'urlMap'|'sitemapAlias'|'edgeManifest'} ArtifactOwner
@@ -997,7 +998,7 @@ function createDeferredArtifactWriter(deps) {
         ...(claim.group ? { group: claim.group } : {}),
       });
     }
-    return entries.sort((a, b) => codeUnitCompare(a.pathname, b.pathname));
+    return entries.sort((a, b) => compareCodeUnits(a.pathname, b.pathname));
   }
 
   function commit() {
@@ -1273,7 +1274,7 @@ function createDeferredArtifactWriter(deps) {
     );
     return {
       artifacts: [...resolved.manifestEntries, ...carried]
-        .sort((a, b) => codeUnitCompare(a.pathname, b.pathname)),
+        .sort((a, b) => compareCodeUnits(a.pathname, b.pathname)),
       groups: [...resolved.manifestGroups, ...carriedGroups]
         .sort((a, b) => a.id.localeCompare(b.id)),
     };
@@ -1450,17 +1451,12 @@ function createDeferredArtifactWriter(deps) {
       for (const { entry } of staleOutputs(resolved.byServed)) {
         actions.push({ pathname: entry.pathname, action: staleDeletion ? 'removed' : 'preserved' });
       }
-      return actions.sort((/** @type {any} */ a, /** @type {any} */ b) => codeUnitCompare(a.pathname, b.pathname));
+      return actions.sort((/** @type {any} */ a, /** @type {any} */ b) => compareCodeUnits(a.pathname, b.pathname));
     },
     preview() {
       return resolveClaims(false);
     },
   };
-}
-
-/** @param {string} left @param {string} right */
-function codeUnitCompare(left, right) {
-  return left < right ? -1 : left > right ? 1 : 0;
 }
 
 /** @param {any} owner */

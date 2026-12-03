@@ -1,7 +1,8 @@
 // @ts-check
 import { inspectRootPathname } from '../../shared/match.js';
 import { planMarkdownUnits } from '../markdown-units.js';
-import { canonicalJson, compareCodeUnits, sha256Digest } from '../../shared/hash.js';
+import { canonicalJson, sha256Digest } from '../../shared/hash.js';
+import { compareCodeUnits } from '../../shared/compare.js';
 import { normalizePublishedText } from '../corpus-tokenizer.js';
 import { pageMarkdown } from '../../markdown/page-markdown.js';
 import { isPlainObject } from '../../shared/object.js';

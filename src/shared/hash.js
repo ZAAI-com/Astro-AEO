@@ -1,13 +1,9 @@
 // @ts-check
-// Ordering, canonical JSON and SHA-256 helpers shared across features. Edge-safe:
+// Canonical JSON and SHA-256 helpers shared across features. Edge-safe:
 // Web Crypto only, no `node:` imports.
+import { compareCodeUnits } from './compare.js';
 
 const encoder = new TextEncoder();
-
-/** Compare strings by UTF-16 code units without locale-sensitive behavior. */
-export function compareCodeUnits(/** @type {string} */ left, /** @type {string} */ right) {
-  return left < right ? -1 : left > right ? 1 : 0;
-}
 
 /**
  * Produce compact canonical JSON with recursively sorted object keys.

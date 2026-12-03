@@ -19,6 +19,7 @@ import {
 import { IndexNowInvocationError, attachWarnings, errorMessage, readJsonFile, writePrivateFile } from './indexnow-io.js';
 import { createSafeHttpsTransport, MAX_INDEXNOW_STATE_BYTES } from './indexnow-submit.js';
 import { INDEXNOW_PREPARE_PROVIDER, acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../build/indexnow.js';
+import { compareCodeUnits } from '../../../shared/compare.js';
 
 /**
  * @typedef {{
@@ -98,7 +99,7 @@ async function prepareIndexNowLocked(distDir, options, source, root) {
   const allOrigins = [...new Set([
     ...byOrigin.keys(),
     ...configuredOrigins.keys(),
-  ])].sort(codeUnitCompare);
+  ])].sort(compareCodeUnits);
   const warnings = [...staleOriginWarnings];
   /** @type {Map<string, import('../build/indexnow-state.js').UrlFingerprint[]>} */
   const publicAcknowledgments = new Map();
@@ -240,7 +241,7 @@ function scopeToConfiguredOrigins(input, priorAck, priorQueue) {
       version: /** @type {const} */ (1),
       origins: priorQueue.origins.filter((item) => configured.has(item.origin)),
     },
-    staleOrigins: [...stale].filter((origin) => !configured.has(origin)).sort(codeUnitCompare),
+    staleOrigins: [...stale].filter((origin) => !configured.has(origin)).sort(compareCodeUnits),
   };
 }
 
@@ -276,6 +277,3 @@ async function requestPublicState(transport, url, origin) {
   try { parsed = JSON.parse(response.body); } catch { throw new Error('response was not valid JSON'); }
   return parseIndexNowStateManifest(parsed, origin);
 }
-
-/** @param {string} a @param {string} b */
-function codeUnitCompare(a, b) { return a < b ? -1 : a > b ? 1 : 0; }

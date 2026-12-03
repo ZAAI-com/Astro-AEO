@@ -4,6 +4,7 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { authoredCanonical, isLocalDevelopmentHostname } from '../../../shared/html/canonical.js';
 import { parseSitemapXml } from '../sitemap-xml.js';
+import { compareCodeUnits } from '../../../shared/compare.js';
 
 /**
  * @typedef {object} SitemapFinding
@@ -244,7 +245,7 @@ export function validateLocalSitemap(input) {
   }
 
   function finish() {
-    const urls = entries.map((entry) => entry.loc).sort(codeUnitCompare);
+    const urls = entries.map((entry) => entry.loc).sort(compareCodeUnits);
     return {
       valid: findings.every((entry) => entry.severity !== 'error'),
       findings,
@@ -429,9 +430,4 @@ function finding(code, severity, message, pathname, sourcePath) {
 /** @param {unknown} error */
 function errorMessage(error) {
   return error instanceof Error ? error.message : String(error);
-}
-
-/** @param {string} left @param {string} right */
-function codeUnitCompare(left, right) {
-  return left < right ? -1 : left > right ? 1 : 0;
 }

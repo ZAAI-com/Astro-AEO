@@ -1,5 +1,6 @@
 // @ts-check
 import { CRAWLER_REGISTRY, crawlerRegistryEntry } from './crawler-registry.js';
+import { compareCodeUnits } from '../shared/compare.js';
 
 /**
  * The robots.txt body. Pure, so the build and the runtime emit the same text.
@@ -129,7 +130,7 @@ function buildPresetRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvail
   const unknown = [...allow.entries(), ...disallow.entries()]
     .filter(([key]) => !knownKeys.has(key))
     .map(([key, token]) => ({ key, token, action: allow.has(key) ? 'allow' : 'disallow' }))
-    .sort((a, b) => codeUnitCompare(a.token, b.token));
+    .sort((a, b) => compareCodeUnits(a.token, b.token));
   for (const item of unknown) {
     lines.push(`User-agent: ${item.token}`, item.action === 'allow' ? 'Allow: /' : 'Disallow: /', '');
   }
@@ -225,9 +226,4 @@ function injectContentSignals(body, signals) {
   }
   if (inGroup) out.push(...signalLines);
   return `${out.join('\n')}\n`;
-}
-
-/** @param {string} a @param {string} b */
-function codeUnitCompare(a, b) {
-  return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -1,6 +1,6 @@
 // @ts-check
 import { planMarkdownUnits } from './markdown-units.js';
-import { compareCodeUnits } from '../shared/hash.js';
+import { compareCodeUnits } from '../shared/compare.js';
 import { renderChunkFragments, renderSectionedCorpus } from './render-corpus.js';
 
 /**

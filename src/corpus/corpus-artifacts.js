@@ -25,6 +25,7 @@ import {
   renderLlmsTxt,
   selectFullTxtPages,
 } from './render-llms-txt.js';
+import { compareCodeUnits } from '../shared/compare.js';
 
 /**
  * @typedef {object} CorpusTextArtifact
@@ -633,7 +634,7 @@ export function localeGroups(pages, i18n, config) {
   const ordered = [...groups.values()].sort((left, right) => {
     const leftOrder = configured.get(/** @type {string} */ (left.locale)) ?? Number.MAX_SAFE_INTEGER;
     const rightOrder = configured.get(/** @type {string} */ (right.locale)) ?? Number.MAX_SAFE_INTEGER;
-    return leftOrder - rightOrder || codeUnit(left.locale ?? '', right.locale ?? '');
+    return leftOrder - rightOrder || compareCodeUnits(left.locale ?? '', right.locale ?? '');
   });
   const preserveLegacyOrder = ordered.length <= 1 && (i18n?.locales.length ?? 0) === 0;
   return ordered.map((group) => ({
@@ -689,13 +690,8 @@ function planPage(page) {
 
 /** @param {any} left @param {any} right */
 function comparePages(left, right) {
-  return codeUnit(left.canonicalUrl ?? left.url, right.canonicalUrl ?? right.url) ||
-    codeUnit(left.id, right.id);
-}
-
-/** @param {string} left @param {string} right */
-function codeUnit(left, right) {
-  return left < right ? -1 : left > right ? 1 : 0;
+  return compareCodeUnits(left.canonicalUrl ?? left.url, right.canonicalUrl ?? right.url) ||
+    compareCodeUnits(left.id, right.id);
 }
 
 /** @param {{ locale: string|null; origin?: string }} locale @param {string} currentOrigin @param {string} base @param {string} pathname */
@@ -721,7 +717,7 @@ function selectCanonicalArtifact(locale, artifacts, mode, locales) {
   return [...direct, ...shared].sort((left, right) =>
     kindOrder(left.kind) - kindOrder(right.kind) ||
     (left.part ?? 0) - (right.part ?? 0) ||
-    codeUnit(left.pathname, right.pathname),
+    compareCodeUnits(left.pathname, right.pathname),
   )[0];
 }
 

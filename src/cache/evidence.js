@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { canonicalStringify } from './processing-cache.js';
 import { inspectRootPathname } from '../shared/match.js';
+import { compareCodeUnits } from '../shared/compare.js';
 
 /** Content-derived identities never contain timestamps or cache outcomes.
  * @param {unknown} value
@@ -33,7 +34,7 @@ export function createPageSnapshot(pages, ownership, inventoryComplete, ragRecor
         directives: evidenceHash(page.directives),
       },
     }];
-  }).sort((a, b) => compare(a, b) || compareText(canonicalStringify(a), canonicalStringify(b)));
+  }).sort((a, b) => compare(a, b) || compareCodeUnits(canonicalStringify(a), canonicalStringify(b)));
   const artifacts = ownership.flatMap((entry) => safePath(entry.pathname) ? [{
     pathname: entry.pathname, status: label(entry.status),
     owner: label(entry.owner?.name),
@@ -42,7 +43,7 @@ export function createPageSnapshot(pages, ownership, inventoryComplete, ragRecor
     byteLength: Number.isSafeInteger(entry.representation?.byteLength) ? entry.representation.byteLength : null,
   }] : []).sort(compare);
   const snapshot = { version: /** @type {const} */ (1), inventoryComplete, pages: records, artifacts,
-    ...(ragRecords ? { ragHash: evidenceHash([...ragRecords].sort((a, b) => compareText(a.id, b.id))) } : {}) };
+    ...(ragRecords ? { ragHash: evidenceHash([...ragRecords].sort((a, b) => compareCodeUnits(a.id, b.id))) } : {}) };
   return { ...snapshot, buildDigest: evidenceHash(snapshot) };
 }
 
@@ -64,7 +65,7 @@ export function stageBuildEvidence(input) {
     const stages = input.trace.flatMap((entry) => safePath(entry.pathname) &&
       ['hit', 'miss', 'bypass', 'excluded', 'redirect', 'noindex', 'skip-token', 'unreadable', 'isolated', 'dropped', 'kept', 'replaced'].includes(entry.outcome) ? [{
         pathname: entry.pathname, stage: label(entry.stage), outcome: entry.outcome,
-      }] : []).sort((a, b) => compare(a, b) || compareText(String(a.stage), String(b.stage)) || compareText(a.outcome, b.outcome));
+      }] : []).sort((a, b) => compare(a, b) || compareCodeUnits(String(a.stage), String(b.stage)) || compareCodeUnits(a.outcome, b.outcome));
     const graphs = new Map(input.semanticPages.map((entry) => [entry.page.pathname, entry.graph]));
     const pageTrace = input.pages.filter((page) => safePath(page.pathname)).map((page) => ({
       pathname: page.pathname,
@@ -93,8 +94,6 @@ function safePath(value) { return typeof value === 'string' && value.length <= 2
 function label(value) { return typeof value === 'string' && !/^(?:[a-z]:\/|https?:)/i.test(value) && /^[a-z\d][a-z\d._:/-]{0,127}$/i.test(value) ? value : null; }
 /** @param {{pathname: string}} a @param {{pathname: string}} b */
 function compare(a, b) { return a.pathname < b.pathname ? -1 : a.pathname > b.pathname ? 1 : 0; }
-/** @param {string} a @param {string} b */
-function compareText(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
 /** @param {any[]} diagnostics */
 function diagnosticCounts(diagnostics) {
   /** @type {Record<string, number>} */

@@ -9,6 +9,7 @@ import { normalizeCorpusManifest } from '../corpus/corpus-manifest.js';
 // the build and runtime about what a canonical language tag is.
 import { canonicalLanguage } from '../shared/locale.js';
 import { isRecord } from '../shared/object.js';
+import { compareCodeUnits } from '../shared/compare.js';
 
 const HASH = /^sha256:[a-f\d]{64}$/;
 const ARTIFACT_KINDS = new Set(['index', 'full', 'small', 'chunk', 'alias', 'rag']);
@@ -476,7 +477,7 @@ function discoverCorpusFiles(distDir, base) {
     }
   };
   visit(distDir, []);
-  return files.sort((left, right) => compare(left.pathname, right.pathname));
+  return files.sort((left, right) => compareCodeUnits(left.pathname, right.pathname));
 }
 
 /** @param {string} pathname */
@@ -612,7 +613,7 @@ function artifactKey(pathname, encoding) {
 function compareCandidateArtifacts(left, right) {
   /** @type {Record<string, number>} */
   const rank = { index: 0, full: 1, small: 2, chunk: 3, alias: 4, rag: 5 };
-  return rank[left.kind] - rank[right.kind] || compare(left.pathname, right.pathname);
+  return rank[left.kind] - rank[right.kind] || compareCodeUnits(left.pathname, right.pathname);
 }
 
 /** @param {string} value */
@@ -652,9 +653,4 @@ function warn(out, code, messageText, file) {
 /** @param {unknown} value */
 function message(value) {
   return value instanceof Error ? value.message : String(value);
-}
-
-/** @param {string} left @param {string} right */
-function compare(left, right) {
-  return left < right ? -1 : left > right ? 1 : 0;
 }

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 // so IndexNow digests cannot be computed over a value it would silently pass through.
 import { canonicalJson } from '../../../shared/hash.js';
 import { isRecord } from '../../../shared/object.js';
+import { compareCodeUnits } from '../../../shared/compare.js';
 
 export { canonicalJson };
 
@@ -231,7 +232,7 @@ export function prepareIndexNowQueue(input, state = {}) {
     ...overrides.keys(),
     ...acknowledgment.origins.map((item) => item.origin),
     ...priorQueue.origins.map((item) => item.origin),
-  ])].sort(codeUnitCompare);
+  ])].sort(compareCodeUnits);
   /** @type {IndexNowQueueV1['origins']} */
   const queueOrigins = [];
   /** @type {IndexNowAcknowledgmentV1['origins']} */
@@ -341,7 +342,7 @@ export function parseIndexNowPrepareInput(value) {
     ) {
       throw new TypeError('IndexNow prepare input eligibleOrigins must be an array of origins');
     }
-    eligibleOrigins = [...new Set(/** @type {string[]} */ (value.eligibleOrigins))].sort(codeUnitCompare);
+    eligibleOrigins = [...new Set(/** @type {string[]} */ (value.eligibleOrigins))].sort(compareCodeUnits);
   }
   if (value.inventoryComplete !== undefined && typeof value.inventoryComplete !== 'boolean') {
     throw new TypeError('IndexNow prepare input inventoryComplete must be a boolean');
@@ -415,7 +416,7 @@ export function parseIndexNowQueue(value) {
       operations,
     };
   });
-  origins.sort((a, b) => codeUnitCompare(a.origin, b.origin));
+  origins.sort((a, b) => compareCodeUnits(a.origin, b.origin));
   return { version: 1, origins };
 }
 
@@ -434,7 +435,7 @@ export function parseIndexNowAcknowledgment(value) {
     seenOrigins.add(origin);
     return { origin, acknowledged: parseFingerprints(item.acknowledged, origin) };
   });
-  origins.sort((a, b) => codeUnitCompare(a.origin, b.origin));
+  origins.sort((a, b) => compareCodeUnits(a.origin, b.origin));
   return { version: 1, origins };
 }
 
@@ -474,7 +475,7 @@ function parseOriginConfigs(value) {
           ? { targetDigest: item.targetDigest }
           : (() => { throw new TypeError('IndexNow origin targetDigest is invalid'); })()),
     };
-  }).sort((a, b) => codeUnitCompare(a.origin, b.origin));
+  }).sort((a, b) => compareCodeUnits(a.origin, b.origin));
 }
 
 /** @param {unknown} value @param {string | undefined} origin */
@@ -550,12 +551,12 @@ function groupFingerprintsByOrigin(values) {
 
 /** @param {UrlFingerprint} a @param {UrlFingerprint} b */
 function compareFingerprints(a, b) {
-  return codeUnitCompare(a.url, b.url) || codeUnitCompare(a.fingerprint, b.fingerprint);
+  return compareCodeUnits(a.url, b.url) || compareCodeUnits(a.fingerprint, b.fingerprint);
 }
 
 /** @param {IndexNowOperation} a @param {IndexNowOperation} b */
 function compareOperations(a, b) {
-  return codeUnitCompare(a.url, b.url) || codeUnitCompare(a.operation, b.operation);
+  return compareCodeUnits(a.url, b.url) || compareCodeUnits(a.operation, b.operation);
 }
 
 /** @param {unknown} value @param {readonly string[]} allowed @param {string} name */
@@ -638,9 +639,4 @@ export function sha256(value) {
 /** @param {string} value */
 function normalizeLf(value) {
   return value.replace(/\r\n?/gu, '\n');
-}
-
-/** @param {string} a @param {string} b */
-function codeUnitCompare(a, b) {
-  return a < b ? -1 : a > b ? 1 : 0;
 }
