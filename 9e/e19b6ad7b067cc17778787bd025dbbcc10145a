@@ -1,0 +1,34 @@
+docs/contributing/testing.md
+  s_6e417685d83f35::t_0ef1cdac110ecf 1-17,26,36-113,115-175,177-204,206
+  s_6e417685d83f35::t_53ad88043d0d68 176
+docs/contributing/architecture.md
+  s_6e417685d83f35::t_7b47b5ee94cf76 332
+  s_6e417685d83f35::t_78205904a7ec1d 303
+  s_6e417685d83f35::t_8f10a23deee810 319-320
+  s_6e417685d83f35::t_fc08cd9d149a79 301
+  s_6e417685d83f35::t_c41102fb6209f3 1-300,302,304-318,321-331,333-373,378-383
+  s_6e417685d83f35::t_d34ca09711047d 374-377
+docs/README.md
+  s_6e417685d83f35::t_c8e2c05f3f4409 13,37
+  s_6e417685d83f35::t_169aa3fac7d9ca 1-12,14-36,38-39
+docs/contributing/releasing.md
+  s_6e417685d83f35::t_803b6380f0072b 1-176,179-240
+  s_6e417685d83f35::t_018653be7199da 177
+  s_6e417685d83f35::t_61a1e00656e1ce 178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9ee19b6ad7b067cc17778787bd025dbbcc10145a",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "unknown"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
