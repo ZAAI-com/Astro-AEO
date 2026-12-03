@@ -1,0 +1,85 @@
+kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_b72ffa9f0affe9 27
+src/schema/components/FaqJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-41
+src/schema/components/ArticleJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-48
+src/schema/components/BreadcrumbJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-58
+src/components.js
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-16
+src/schema/components/ItemListJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-7
+src/schema/components/ServiceJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-7
+src/schema/components/DatasetJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-7
+src/schema/components/ProductJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-7
+src/schema/components/LocalBusinessJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-7
+src/schema/components/ReviewJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-7
+src/schema/components/SpeakableJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-30
+src/core/head.test.js
+  s_6e417685d83f35::t_b72ffa9f0affe9 3
+src/page.js
+  s_6e417685d83f35::t_b72ffa9f0affe9 27,84
+package.json
+  s_6e417685d83f35::t_b72ffa9f0affe9 22-23
+src/schema/components/HowToJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-33
+src/schema/schema.test.js
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-553
+src/starlight/route-data.js
+  s_6e417685d83f35::t_b72ffa9f0affe9 3
+components/AeoHead.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 3,9
+src/schema/components/EntityJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-20
+src/core/page-model.test.js
+  s_6e417685d83f35::t_b72ffa9f0affe9 13
+test/fixtures/sites/schema-tools/shared/Page.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 5
+components/AeoPage.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 2
+src/audit/editorial.js
+  s_6e417685d83f35::t_b72ffa9f0affe9 3
+src/schema/components/ProfilePageJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-7
+src/audit/site-rules.js
+  s_6e417685d83f35::t_b72ffa9f0affe9 6
+src/schema/components/schema-components.ssr.test.js
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-60
+src/page.d.ts
+  s_6e417685d83f35::t_b72ffa9f0affe9 1
+src/components.d.ts
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-216
+src/schema/components/SoftwareApplicationJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-7
+test/contracts/schema-components.js
+  s_6e417685d83f35::t_b72ffa9f0affe9 2
+src/schema/components/OrganizationJsonLd.astro
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-30
+src/schema/components/schema-components.e2e.test.js
+  s_6e417685d83f35::t_b72ffa9f0affe9 1-26
+kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_b5bdabe19811ad 61-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9a1c0881c7aadaed931488cd11d467e57f8d8cb7",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
