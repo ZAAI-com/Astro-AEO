@@ -1,0 +1,94 @@
+kit/scripts/schema/check-schema.mjs
+  s_6e417685d83f35::t_a58d963252430f 72
+src/output/artifact-path.js
+  s_6e417685d83f35::t_a58d963252430f 20
+src/semantic/head-metadata.js
+  s_6e417685d83f35::t_a58d963252430f 180
+src/output/build/deferred-writer.js
+  s_6e417685d83f35::t_a58d963252430f 190
+test/repo/paths.test.js
+  s_6e417685d83f35::t_469de4bef1a9e7 61,73,115,125,144,203,239,294,296
+src/extract/chrome.js
+  s_6e417685d83f35::t_a58d963252430f 47
+src/extract/html-to-md.js
+  s_6e417685d83f35::t_a58d963252430f 38,40,44
+src/plugins/build/runtime-modules.js
+  s_6e417685d83f35::t_a58d963252430f 26
+src/reports/report-formats.js
+  s_6e417685d83f35::t_4e3cd8798f962c 68
+src/extract/html-to-md.test.js
+  s_6e417685d83f35::t_a58d963252430f 10
+kit/config/biome.base.jsonc
+  s_6e417685d83f35::t_469de4bef1a9e7 80-86
+  s_6e417685d83f35::t_30c4114b0ed46b 1-79,87-92
+src/emdash/catalog.js
+  s_6e417685d83f35::t_a58d963252430f 22
+test/repo/docs-links.test.js
+  s_6e417685d83f35::t_469de4bef1a9e7 43
+src/shared/match.js
+  s_6e417685d83f35::t_a58d963252430f 146
+src/reports/rag.js
+  s_6e417685d83f35::t_a58d963252430f 31
+src/semantic/semantic-envelope.js
+  s_6e417685d83f35::t_a58d963252430f 190
+src/shared/json-value.test.js
+  s_6e417685d83f35::t_4e3cd8798f962c 12
+src/serving/internal-state.js
+  s_6e417685d83f35::t_a58d963252430f 37
+src/serving/build/serialize.test.js
+  s_6e417685d83f35::t_469de4bef1a9e7 54
+src/corpus/corpus-manifest.test.js
+  s_6e417685d83f35::t_a58d963252430f 63
+src/reports/run-report.js
+  s_6e417685d83f35::t_a58d963252430f 131
+src/plugins/build/dispatcher.js
+  s_6e417685d83f35::t_a58d963252430f 356
+src/serving/middleware-plugin.test.js
+  s_6e417685d83f35::t_a58d963252430f 93
+src/analytics/analytics-middleware.js
+  s_6e417685d83f35::t_469de4bef1a9e7 175
+src/serving/middleware-corpus-auth.test.js
+  s_6e417685d83f35::t_469de4bef1a9e7 384
+docs/contributing/testing.md
+  s_6e417685d83f35::t_275adbee4f9b92 196
+src/cache/processing-cache.test.js
+  s_6e417685d83f35::t_4e3cd8798f962c 103
+src/serving/middleware-branches.test.js
+  s_6e417685d83f35::t_a58d963252430f 186
+.biome.json
+  s_6e417685d83f35::t_30c4114b0ed46b 2
+src/semantic/head-graph.js
+  s_6e417685d83f35::t_a58d963252430f 307
+src/shared/http/negotiate.js
+  s_6e417685d83f35::t_a58d963252430f 14
+src/shared/json-value.js
+  s_6e417685d83f35::t_a58d963252430f 40
+src/schema/schema.test.js
+  s_6e417685d83f35::t_a58d963252430f 103
+src/starlight/route-data.js
+  s_6e417685d83f35::t_a58d963252430f 5
+src/schema/schema-google.js
+  s_6e417685d83f35::t_4e3cd8798f962c 345
+kit/config/README.md
+  s_6e417685d83f35::t_275adbee4f9b92 9,13-14
+  s_6e417685d83f35::t_0fd70c8b09f85c 15-22
+src/plugins/runtime/runtime-plugins.js
+  s_6e417685d83f35::t_4e3cd8798f962c 373
+  s_6e417685d83f35::t_a58d963252430f 557
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d6f5eaee3118a7e01e2d763d1ebd7bd1ad353f45",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
