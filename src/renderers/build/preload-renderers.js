@@ -8,9 +8,7 @@ import {
   validateMarkdownRendererModule,
 } from '../markdown-renderers.js';
 import { isPlainObject } from '../../shared/object.js';
-
-const FILE_URL = /^file:/i;
-const REMOTE_URL = /^[a-z][a-z\d+.-]*:/i;
+import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../shared/node/module-specifier.js';
 
 const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (
   new Function('specifier', 'return import(specifier)')
@@ -224,15 +222,13 @@ export function resolveRendererSpecifier(module, projectRoot) {
     }
   }
   if (value.startsWith('.') || isAbsolute(value) || win32.isAbsolute(value)) {
-    const suffixAt = value.search(/[?#]/);
-    const pathname = suffixAt === -1 ? value : value.slice(0, suffixAt);
-    const suffix = suffixAt === -1 ? '' : value.slice(suffixAt);
+    const { pathname, suffix } = splitSpecifierSuffix(value);
     const url = win32.isAbsolute(pathname) && !isAbsolute(pathname)
       ? portableWindowsFileUrl(pathname)
       : pathToFileURL(resolve(projectRoot, pathname)).href;
     return `${url}${suffix}`;
   }
-  if (REMOTE_URL.test(value)) {
+  if (URL_SCHEME.test(value)) {
     throw new AeoConfigError(
       `astro-aeo: Markdown renderer "${value}" must be a local file or package module; remote modules are not supported.`,
     );
@@ -245,16 +241,6 @@ function isMdxDescriptor(value) {
   return isPlainObject(value) &&
     typeof value.module === 'string' &&
     value.module.trim() === 'astro-aeo/mdx';
-}
-
-/** @param {string} pathname */
-function portableWindowsFileUrl(pathname) {
-  const normalized = pathname.replace(/\\/g, '/');
-  if (/^[a-z]:\//i.test(normalized)) return pathToFileURL(`/${normalized}`).href;
-  const [host, ...segments] = normalized.replace(/^\/+/, '').split('/');
-  const url = pathToFileURL(`/${segments.join('/')}`);
-  url.hostname = host;
-  return url.href;
 }
 
 /** @param {string | URL} module */

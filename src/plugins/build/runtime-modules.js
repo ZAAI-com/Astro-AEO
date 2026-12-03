@@ -2,9 +2,7 @@
 import { isAbsolute, resolve, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { AeoConfigError } from '../../shared/errors.js';
-
-const FILE_URL = /^file:/i;
-const URL_SCHEME = /^[a-z][a-z\d+.-]*:/i;
+import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../shared/node/module-specifier.js';
 
 /**
  * Resolve the runtime half of configured plugins into literal imports for the
@@ -54,9 +52,7 @@ export function resolveRuntimePluginSpecifier(value, projectRoot) {
     }
   }
   if (specifier.startsWith('.') || isAbsolute(specifier) || win32.isAbsolute(specifier)) {
-    const suffixAt = specifier.search(/[?#]/);
-    const pathname = suffixAt === -1 ? specifier : specifier.slice(0, suffixAt);
-    const suffix = suffixAt === -1 ? '' : specifier.slice(suffixAt);
+    const { pathname, suffix } = splitSpecifierSuffix(specifier);
     const url = win32.isAbsolute(pathname) && !isAbsolute(pathname)
       ? portableWindowsFileUrl(pathname)
       : pathToFileURL(resolve(projectRoot, pathname)).href;
@@ -68,18 +64,4 @@ export function resolveRuntimePluginSpecifier(value, projectRoot) {
     );
   }
   return specifier;
-}
-
-/**
- * Convert a Windows absolute path when validation runs on another platform.
- * On Windows, the platform-native pathToFileURL branch above owns this case.
- * @param {string} pathname
- */
-function portableWindowsFileUrl(pathname) {
-  const normalized = pathname.replace(/\\/g, '/');
-  if (/^[a-z]:\//i.test(normalized)) return pathToFileURL(`/${normalized}`).href;
-  const [host, ...segments] = normalized.replace(/^\/+/, '').split('/');
-  const url = pathToFileURL(`/${segments.join('/')}`);
-  url.hostname = host;
-  return url.href;
 }

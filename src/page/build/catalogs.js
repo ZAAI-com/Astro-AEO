@@ -6,6 +6,7 @@ import { normalizeCatalogPathname, normalizePath } from '../../shared/match.js';
 import { pageCatalogIdentity } from '../page-identity.js';
 import { toIsoTimestamp } from '../page-model.js';
 import { normalizeOrigin } from '../../shared/locale.js';
+import { FILE_URL, splitSpecifierSuffix } from '../../shared/node/module-specifier.js';
 
 /**
  * Loading the page catalogs a project configured.
@@ -17,7 +18,6 @@ import { normalizeOrigin } from '../../shared/locale.js';
 /** @typedef {{ module: string; specifier: string; namespace: any; revalidate?: number | false }} LoadedCatalogModule */
 
 const UNSUPPORTED_LOCAL_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.jsx', '.astro']);
-const FILE_URL = /^file:/i;
 
 /**
  * Vite executes Astro integrations through a module runner and rewrites direct
@@ -50,9 +50,7 @@ export function resolveCatalogSpecifier(specifier, projectRoot) {
     }
   }
   if (specifier.startsWith('.') || isAbsolute(specifier)) {
-    const suffixAt = specifier.search(/[?#]/);
-    const pathname = suffixAt === -1 ? specifier : specifier.slice(0, suffixAt);
-    const suffix = suffixAt === -1 ? '' : specifier.slice(suffixAt);
+    const { pathname, suffix } = splitSpecifierSuffix(specifier);
     return `${pathToFileURL(resolve(projectRoot, pathname)).href}${suffix}`;
   }
   return specifier;

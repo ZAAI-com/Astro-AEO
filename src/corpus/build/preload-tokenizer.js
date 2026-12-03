@@ -6,9 +6,8 @@ import {
   probeCorpusTokenizer,
   validateCorpusTokenizerModule,
 } from '../corpus-tokenizer.js';
+import { FILE_URL, URL_SCHEME, splitSpecifierSuffix } from '../../shared/node/module-specifier.js';
 
-const FILE_URL = /^file:/i;
-const URL_SCHEME = /^[a-z][a-z\d+.-]*:/i;
 const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (
   new Function('specifier', 'return import(specifier)')
 );
@@ -63,9 +62,7 @@ export function resolveCorpusTokenizerSpecifier(module, projectRoot) {
     return url.href;
   }
   if (value.startsWith('.') || isAbsolute(value) || win32.isAbsolute(value)) {
-    const suffixAt = value.search(/[?#]/);
-    const pathname = suffixAt === -1 ? value : value.slice(0, suffixAt);
-    const suffix = suffixAt === -1 ? '' : value.slice(suffixAt);
+    const { pathname, suffix } = splitSpecifierSuffix(value);
     return `${pathToFileURL(resolve(projectRoot, pathname)).href}${suffix}`;
   }
   if (URL_SCHEME.test(value)) throw new TypeError('Remote corpus tokenizer modules are not supported.');
