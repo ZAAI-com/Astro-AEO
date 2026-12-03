@@ -6,9 +6,10 @@ All notable changes to this project are documented here. This project follows [S
 
 Benchmark regression explanation: the release benchmark still compares against the published 1.6.0
 baseline, so it reports the Cloudflare bundle growth that 2.0.0 explained. Astro-AEO's share is
-1,592,248 raw and 366,102 gzip bytes against 1.6.0's 1,305,826 and 306,547, within 12 raw bytes of
-2.0.0's measurement. The growth remains `linkedom` 0.18.15's bundled worker; 2.0.1 adds no runtime
-bundle code of note. Every absolute ceiling still holds, and the baseline moves at 2.1.0.
+1,592,252 raw and 366,092 gzip bytes against 1.6.0's 1,305,826 and 306,547, within 16 raw and 6 gzip
+bytes of 2.0.0's measurement (the bundle embeds its absolute build path, so the exact count moves by
+a few bytes with the build directory). The growth remains `linkedom` 0.18.15's bundled worker; 2.0.1
+adds no runtime bundle code of note. Every absolute ceiling still holds, and the baseline moves at 2.1.0.
 
 ### Patch Changes
 
