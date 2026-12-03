@@ -3,7 +3,8 @@ import { createServer as createHttpServer, request as httpRequest } from 'node:h
 import { createServer as createTcpServer, getDefaultAutoSelectFamily, setDefaultAutoSelectFamily, connect as tcpConnect } from 'node:net';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import * as privateLock from '../src/build/private-lock.js';
 import {
   createIndexNowStateManifest,
   parseIndexNowAcknowledgment,
@@ -22,8 +23,21 @@ import {
 
 const roots = [];
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
+
+/** Make the IndexNow lock release fail once, after really releasing it. */
+function failIndexNowRelease() {
+  const acquire = privateLock.acquirePrivateLock;
+  vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation((path, messages, onReleaseError) => {
+    const release = acquire(path, messages, onReleaseError);
+    return () => {
+      release();
+      onReleaseError?.(Object.assign(new Error('private filesystem details'), { code: 'EACCES' }));
+    };
+  });
+}
 
 const KEY = 'valid-Key-123';
 const fp = (name) => ({ url: `https://example.com/${name}`, fingerprint: sha256(name) });
@@ -77,6 +91,25 @@ describe('indexnow submit', () => {
     expect(parseIndexNowQueue(JSON.parse(readFileSync(queuePath, 'utf8'))).origins[0].operations).toEqual([]);
     expect(readFileSync(queuePath, 'utf8')).not.toContain(KEY);
     expect(readFileSync(result.acknowledgmentPath, 'utf8')).not.toContain(KEY);
+  });
+
+  test('warns when the lock cannot be released, without changing the outcome', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-submit-'));
+    roots.push(root);
+    const queuePath = fixtureQueue(root);
+    const transport = {
+      async request(url) {
+        if (url === INDEXNOW_ENDPOINT) return { status: 202, headers: {}, body: '', url };
+        return { status: 200, headers: {}, body: KEY, url };
+      },
+    };
+    failIndexNowRelease();
+    const result = await submitIndexNow(queuePath, { projectRoot: root, env: { INDEXNOW_TEST_KEY: KEY }, transport });
+    expect(result).toMatchObject({ submitted: 1, pending: 0, strictFailure: false });
+    expect(result.warnings).toEqual([expect.stringMatching(
+      /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
+    )]);
+    expect(JSON.stringify(result)).not.toContain('private filesystem details');
   });
 
   test('verifies a public deployment digest before posting', async () => {

@@ -192,6 +192,23 @@ function isValidLockRecord(value) {
 }
 
 /**
+ * The cause of a lock failure, safe for diagnostics: a known lock reason, a
+ * bounded filesystem code, or `unknown`. Never a path or an error message.
+ *
+ * @param {unknown} error
+ * @param {{ busy: string; unsafe: string; changed: string }} messages
+ * @returns {string}
+ */
+export function lockFailureCause(error, messages) {
+  const value = /** @type {{ message?: unknown; code?: unknown } | null} */ (error);
+  for (const [key, message] of Object.entries(messages)) {
+    if (value?.message === message) return key === 'busy' ? 'locked' : key;
+  }
+  return typeof value?.code === 'string' && /^E[A-Z0-9]{1,31}$/u.test(value.code)
+    ? `filesystem:${value.code}` : 'unknown';
+}
+
+/**
  * Best-effort, read-only lock facts for diagnostics. A missing or unreadable
  * record grants no ownership or reclamation authority. Never expose its values.
  * @param {string} path

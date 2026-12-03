@@ -29,6 +29,16 @@ bundle code of note. Every absolute ceiling still holds, and the baseline moves 
     `processing-cache-lock-unavailable` instead of being kept without a word.
   - `.astro/aeo-cache/diagnostics-v1.json` now includes a lock-release failure. Release happens after
     the manifest is written, so the failure used to reach only the build log.
+  - An IndexNow notification lock that cannot be released is now reported as
+    `indexnow-lock-unavailable`: in the build log and diagnostics manifest, and as a warning from
+    `astro-aeo indexnow prepare` and `astro-aeo indexnow submit` (their exit status is unchanged).
+    The failure used to be silent, and the lock it leaves behind keeps every later build's IndexNow
+    state read-only until it is removed.
+  - Nine IndexNow diagnostic codes, the new one included, are now listed in the rule registry and
+    `docs/rules.md`, so their audit findings link to documentation: `indexnow-canonical-conflict`,
+    `indexnow-canonical-invalid`, `indexnow-canonical-unsafe`, `indexnow-fingerprint-failed`,
+    `indexnow-origin-unconfigured`, `indexnow-state-in-progress`, `indexnow-state-invalid`,
+    `indexnow-state-locked` and `indexnow-lock-unavailable`.
 
 ## 2.0.0
 

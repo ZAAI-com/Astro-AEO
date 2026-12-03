@@ -28,13 +28,49 @@ Severity: warning. Raised by: build.
 
 Severity: warning. Raised by: offline.
 
+### indexnow-canonical-conflict
+
+Severity: error. Raised by: build.
+
+### indexnow-canonical-invalid
+
+Severity: error. Raised by: build.
+
+### indexnow-canonical-unsafe
+
+Severity: error. Raised by: build.
+
+### indexnow-fingerprint-failed
+
+Severity: error. Raised by: build.
+
 ### indexnow-inventory-incomplete
 
 Severity: warning. Raised by: build.
 
+### indexnow-lock-unavailable
+
+Severity: warning. Raised by: build.
+
+### indexnow-origin-unconfigured
+
+Severity: error. Raised by: build.
+
 ### indexnow-site-required
 
 Severity: error. Raised by: build.
+
+### indexnow-state-in-progress
+
+Severity: warning. Raised by: build.
+
+### indexnow-state-invalid
+
+Severity: warning. Raised by: build.
+
+### indexnow-state-locked
+
+Severity: warning. Raised by: build.
 
 ### indexnow-state-mode-adjusted
 

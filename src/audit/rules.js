@@ -145,7 +145,9 @@ const RULE_LIST = Object.freeze([
     'corpus-artifact-empty', 'corpus-chunk-unreferenced',
   ]),
   ...rules('discovery', 'error', ['build'], [
-    'indexnow-site-required', 'indexnow-state-unavailable',
+    'indexnow-canonical-conflict', 'indexnow-canonical-invalid', 'indexnow-canonical-unsafe',
+    'indexnow-fingerprint-failed', 'indexnow-origin-unconfigured', 'indexnow-site-required',
+    'indexnow-state-unavailable',
   ]),
   ...rules('discovery', 'error', ['offline'], [
     'dp-invalid-json', 'dp-missing-field', 'llms-no-h1', 'no-dist', 'no-html',
@@ -160,8 +162,10 @@ const RULE_LIST = Object.freeze([
     'sitemap-xml-malformed',
   ]),
   ...rules('discovery', 'warning', ['build'], [
-    'dynamic-routes-unindexed', 'indexnow-inventory-incomplete', 'indexnow-state-mode-adjusted',
-    'indexnow-state-read-only', 'url-map-existing-output', 'url-map-public-file',
+    'dynamic-routes-unindexed', 'indexnow-inventory-incomplete', 'indexnow-lock-unavailable',
+    'indexnow-state-in-progress', 'indexnow-state-invalid', 'indexnow-state-locked',
+    'indexnow-state-mode-adjusted', 'indexnow-state-read-only', 'url-map-existing-output',
+    'url-map-public-file',
   ]),
   ...rules('discovery', 'warning', ['build', 'offline'], [
     'no-llms', 'no-llms-full',

@@ -8,10 +8,11 @@ import { AUDIT_CATEGORIES, categoryFor, getRule, helpUrlFor, listRules } from '.
 const ROOT = resolve('.');
 const CODE = "'((?:schema\\.)?[a-z][a-z0-9]*(?:-[a-z0-9]+)+)'";
 // Codes reach a finding three ways: a `code:` property, the first argument of an
-// emitter helper (after an optional `out`), or a ternary between two literals.
+// emitter helper such as `report` or a `pageDiagnostic`-style builder (after an
+// optional `out` or `page`), or a ternary between two literals.
 const EMITTERS = [
   new RegExp(`code:\\s*(?:[^,'\\n]*\\?\\s*[^:'\\n]*:\\s*)?${CODE}`, 'g'),
-  new RegExp(`\\b(?:finding|error|warn|diagnostic|report|at)\\(\\s*(?:out,\\s*|page,\\s*)?${CODE}`, 'g'),
+  new RegExp(`\\b(?:finding|error|warn|diagnostic|report|at|[a-z][A-Za-z]*Diagnostic)\\(\\s*(?:out,\\s*|page,\\s*)?${CODE}`, 'g'),
   new RegExp(`\\?\\s*${CODE}\\s*:\\s*'(?:schema\\.)?[a-z0-9-]+'`, 'g'),
   new RegExp(`\\?\\s*'(?:schema\\.)?[a-z0-9-]+'\\s*:\\s*${CODE}`, 'g'),
 ];

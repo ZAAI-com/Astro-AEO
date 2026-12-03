@@ -1,10 +1,12 @@
 import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import * as privateLock from './private-lock.js';
 import { sha256 } from './indexnow-state.js';
 import {
   collectIndexNowFingerprints,
+  indexNowLockReleaseDiagnostic,
   indexNowPaths,
   indexNowStatePathname,
   readIndexNowPrivateState,
@@ -12,6 +14,7 @@ import {
 
 const roots = [];
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
@@ -113,5 +116,24 @@ describe('build IndexNow helpers', () => {
     const resumed = readIndexNowPrivateState(root);
     expect(resumed.readOnly).toBe(false);
     resumed.close();
+  });
+
+  test('hands a lock-release failure to the caller instead of swallowing it', () => {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-lock-'));
+    roots.push(root);
+    const acquire = privateLock.acquirePrivateLock;
+    vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation((path, messages, onReleaseError) => {
+      const release = acquire(path, messages, onReleaseError);
+      return () => { release(); onReleaseError?.(Object.assign(new Error('private filesystem details'), { code: 'EACCES' })); };
+    });
+    const errors = [];
+    const state = readIndexNowPrivateState(root, { onLockReleaseError: (error) => errors.push(error) });
+    state.close();
+    expect(errors).toEqual([expect.objectContaining({ code: 'EACCES' })]);
+    const diagnostic = indexNowLockReleaseDiagnostic(errors[0]);
+    expect(diagnostic).toMatchObject({ version: 1, code: 'indexnow-lock-unavailable', severity: 'warning' });
+    expect(diagnostic.message).toContain('Cause: filesystem:EACCES.');
+    expect(diagnostic.message).not.toContain('private filesystem details');
+    expect(indexNowLockReleaseDiagnostic(new Error('/home/me/secret')).message).toContain('Cause: unknown.');
   });
 });

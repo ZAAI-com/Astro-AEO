@@ -31,6 +31,7 @@ import {
   collectIndexNowFingerprints,
   eligibleIndexNowOrigins,
   ensureIndexNowPrivateDirectory,
+  indexNowLockReleaseDiagnostic,
   indexNowStatePathname,
   normalizeIndexNowOrigin,
   readIndexNowPrivateState,
@@ -109,7 +110,13 @@ export async function onBuildDone(config, options, env) {
     logger,
   });
   const indexNowPrivate = config.discovery.indexNow.enabled
-    ? readIndexNowPrivateState(env.projectRoot)
+    ? readIndexNowPrivateState(env.projectRoot, {
+      onLockReleaseError: (error) => {
+        const diagnostic = indexNowLockReleaseDiagnostic(error);
+        buildDiagnostics.push(diagnostic);
+        logger.warn(`astro-aeo: ${diagnostic.message}`);
+      },
+    })
     : undefined;
   if (indexNowPrivate) buildDiagnostics.push(...indexNowPrivate.diagnostics);
 

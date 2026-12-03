@@ -1,7 +1,8 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import * as privateLock from '../src/build/private-lock.js';
 import {
   createIndexNowStateManifest,
   parseIndexNowAcknowledgment,
@@ -14,8 +15,21 @@ import { prepareIndexNow } from './indexnow-prepare.js';
 
 const roots = [];
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
+
+/** Make the IndexNow lock release fail once, after really releasing it. */
+function failIndexNowRelease() {
+  const acquire = privateLock.acquirePrivateLock;
+  vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation((path, messages, onReleaseError) => {
+    const release = acquire(path, messages, onReleaseError);
+    return () => {
+      release();
+      onReleaseError?.(Object.assign(new Error('private filesystem details'), { code: 'EACCES' }));
+    };
+  });
+}
 
 const fp = (name) => ({ url: `https://example.com/${name}`, fingerprint: sha256(name) });
 
@@ -42,6 +56,24 @@ describe('indexnow prepare', () => {
     expect(queue.origins.map((entry) => entry.key.name)).toEqual(['PRIMARY_KEY', 'GERMAN_KEY']);
     expect(queue.origins[1].keyLocation).toBe('/de-key.txt');
     expect(queue.origins.every((entry) => entry.operations.every((operation) => new URL(operation.url).origin === entry.origin))).toBe(true);
+  });
+
+  test('warns when the lock cannot be released, without changing the queue', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-'));
+    roots.push(root);
+    const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
+    writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput({
+      version: 1, projectRoot: root, mode: 'private', submit: 'changed', strict: false, base: '',
+      statePathname: '/.well-known/astro-aeo-indexnow-v1.json', key: { source: 'env', name: 'INDEXNOW_TEST_KEY' },
+      origins: [{ origin: 'https://example.com' }], current: [fp('added')],
+    }));
+    failIndexNowRelease();
+    const result = await prepareIndexNow(join(root, 'dist'), { projectRoot: root });
+    expect(result.operations).toBe(1);
+    expect(result.warnings).toEqual([expect.stringMatching(
+      /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
+    )]);
+    expect(JSON.stringify(result)).not.toContain('private filesystem details');
   });
 
   test('uses the private ledger and emits a deterministic key-free queue', async () => {

@@ -25,6 +25,8 @@ import * as diagnosticsManifest from '../build/diagnostics.js';
 vi.mock('../build/private-lock.js', { spy: true });
 vi.mock('../build/diagnostics.js', { spy: true });
 
+// The module is spied on above, so a wrapper needs the real lock from the unmocked module.
+const { acquirePrivateLock: realAcquirePrivateLock } = await vi.importActual('../build/private-lock.js');
 const roots = [];
 
 test('exposes reciprocal version data to hooks and writes scoped archives through the shared writer', async () => {
@@ -1367,6 +1369,34 @@ describe('lock release after the artifact transaction', () => {
       message: expect.stringContaining('Cause: filesystem:EACCES.'),
     }));
     expect(manifest.pages.map((page) => page.pathname)).toEqual(['/']);
+    expect(JSON.stringify(manifest)).not.toContain('private filesystem details');
+  });
+
+  test('records an IndexNow lock-release failure in the diagnostics manifest and the log', async () => {
+    const files = fixture(html);
+    const acquire = realAcquirePrivateLock;
+    vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation((path, messages, onReleaseError) => {
+      if (!path.endsWith(join('indexnow', 'lock'))) return acquire(path, messages, onReleaseError);
+      const release = acquire(path, messages, onReleaseError);
+      return () => {
+        release();
+        onReleaseError?.(Object.assign(new Error('private filesystem details'), { code: 'EACCES' }));
+      };
+    });
+    const warnings = [];
+    const writer = await onBuildDone(
+      config({ discovery: { sitemap: { mode: 'disabled' }, indexNow: { enabled: true, state: 'private' } } }),
+      { dir: files.dir, pages: [{ pathname: '/' }], logger: { info() {}, warn: (message) => warnings.push(message) } },
+      environment(files.root, undefined, []),
+    );
+    writer.commit();
+    const manifest = JSON.parse(readFileSync(join(files.root, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'));
+    expect(manifest.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'indexnow-lock-unavailable',
+      severity: 'warning',
+      message: expect.stringContaining('Cause: filesystem:EACCES.'),
+    }));
+    expect(warnings).toContainEqual(expect.stringContaining('IndexNow notification lock could not be released'));
     expect(JSON.stringify(manifest)).not.toContain('private filesystem details');
   });
 
