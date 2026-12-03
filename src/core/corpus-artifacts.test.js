@@ -428,7 +428,7 @@ describe('logical corpus artifact planner', () => {
 
   test('hashes published companion Markdown and nulls companion-less pages', async () => {
     const { renderMarkdownDocument } = await import('./render/markdown-doc.js');
-    const { sha256Digest } = await import('./corpus-manifest.js');
+    const { sha256Digest } = await import('./hash.js');
     const { normalizePublishedText, countApproximateTokens } = await import('./corpus-tokenizer.js');
     const config = resolveConfig({
       corpus: { manifest: { enabled: true }, index: { includeHtmlOnly: true } },

@@ -5,8 +5,8 @@ import { planCorpusArtifacts } from '../core/corpus-artifacts.js';
 import {
   normalizeCorpusManifest,
   serializeCorpusManifest,
-  sha256Digest,
 } from '../core/corpus-manifest.js';
+import { sha256Digest } from '../core/hash.js';
 import { normalizeOrigin } from '../core/locale.js';
 import { cachedStage } from './stage-cache.js';
 

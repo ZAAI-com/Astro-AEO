@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 // One canonicalizer for the whole package. The core implementation is Node-free and
 // additionally rejects non-finite numbers, cycles, accessors, and non-plain prototypes,
 // so IndexNow digests cannot be computed over a value it would silently pass through.
-import { canonicalJson } from '../core/corpus-manifest.js';
+import { canonicalJson } from '../core/hash.js';
 
 export { canonicalJson };
 

@@ -1,4 +1,4 @@
-import { sha256Digest } from '../core/corpus-manifest.js';
+import { sha256Digest } from '../core/hash.js';
 import { afterEach, test, expect, describe } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

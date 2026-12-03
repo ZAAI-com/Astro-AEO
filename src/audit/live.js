@@ -1,6 +1,6 @@
 // @ts-check
 import { createHash } from 'node:crypto';
-import { compareCodeUnits } from '../core/corpus-manifest.js';
+import { compareCodeUnits } from '../core/hash.js';
 import { extractPageFacts } from './facts.js';
 import { createFinding } from './finding.js';
 import { auditApplicability } from './applicability.js';

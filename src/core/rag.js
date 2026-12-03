@@ -1,7 +1,7 @@
 // @ts-check
 import { inspectRootPathname } from './match.js';
 import { planMarkdownUnits } from './markdown-units.js';
-import { canonicalJson, compareCodeUnits, sha256Digest } from './corpus-manifest.js';
+import { canonicalJson, compareCodeUnits, sha256Digest } from './hash.js';
 import { normalizePublishedText } from './corpus-tokenizer.js';
 import { pageMarkdown } from './render/page-markdown.js';
 

@@ -1,5 +1,5 @@
 // @ts-check
-import { compareCodeUnits } from '../core/corpus-manifest.js';
+import { compareCodeUnits } from '../core/hash.js';
 import { AUDIT_CATEGORIES } from './rules.js';
 import { scoreFindings } from './score.js';
 

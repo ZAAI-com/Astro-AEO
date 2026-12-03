@@ -9,7 +9,7 @@ import { readMarker, removeMarkers, stripMarkersFromHtml } from './extract/marke
 import { authoredCanonical, configuredCanonical, stableCanonical } from './canonical.js';
 import { resolveMarkdownWithRenderers } from './markdown-renderers.js';
 import { sourceKindFor } from './source-kind.js';
-import { sha256Digest } from './corpus-manifest.js';
+import { sha256Digest } from './hash.js';
 
 /**
  * @typedef {object} SiteFacts

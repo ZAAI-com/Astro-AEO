@@ -1,5 +1,5 @@
 // @ts-check
-import { compareCodeUnits } from '../core/corpus-manifest.js';
+import { compareCodeUnits } from '../core/hash.js';
 import { EDGE_MANIFEST_PATHNAME } from '../runtime/edge/handler.js';
 
 export const EDGE_MANIFEST_ROUTE = EDGE_MANIFEST_PATHNAME;
