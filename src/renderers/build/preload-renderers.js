@@ -7,6 +7,7 @@ import {
   rendererOptions,
   validateMarkdownRendererModule,
 } from '../markdown-renderers.js';
+import { isPlainObject } from '../../shared/object.js';
 
 const FILE_URL = /^file:/i;
 const REMOTE_URL = /^[a-z][a-z\d+.-]*:/i;
@@ -269,13 +270,6 @@ function displayModule(module) {
 function reportRendererFailure(diagnostics, logger, finding) {
   logger.warn(finding.message);
   diagnostics.push({ version: 1, severity: 'warning', ...finding });
-}
-
-/** @param {unknown} value @returns {value is Record<string, any>} */
-function isPlainObject(value) {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
 }
 
 /** @param {unknown} error */

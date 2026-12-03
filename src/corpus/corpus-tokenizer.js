@@ -1,5 +1,6 @@
 // @ts-check
 import { immutableJsonValue } from '../shared/json-value.js';
+import { isPlainObject } from '../shared/object.js';
 
 /** The identity recorded for the built-in deterministic approximation. */
 export const BUILTIN_TOKENIZER_IDENTITY = Object.freeze({
@@ -243,11 +244,4 @@ function tokenizerIdentity(tokenizer) {
     version: tokenizer.version,
     approximate: tokenizer.approximate,
   });
-}
-
-/** @param {unknown} value */
-function isPlainObject(value) {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
 }

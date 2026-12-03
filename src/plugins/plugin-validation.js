@@ -3,6 +3,7 @@ import { isPageVersion, isVersionGroup } from '../page/page-version.js';
 import { createId, validateGraph } from '../schema.js';
 import { stableCanonical } from '../shared/html/canonical.js';
 import { inspectRootPathname, normalizeCatalogPathname } from '../shared/match.js';
+import { isPlainObject } from '../shared/object.js';
 
 const RENDERING = new Set(['prerendered', 'on-demand']);
 const SOURCE_KINDS = new Set(['markdown', 'mdx', 'astro', 'cms', 'rendered', 'custom']);
@@ -12,7 +13,7 @@ const DIRECTIVE_KEYS = ['index', 'includeInLlms', 'includeInLlmsFull', 'generate
 
 /** @param {unknown} value @returns {value is import('../page.js').PageDescriptor} */
 export function isPageDescriptor(value) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const descriptor = /** @type {Record<string, any>} */ (value);
   if (!isPipelinePathname(descriptor.pathname) || !versionFields(descriptor)) return false;
   if (!optionalString(descriptor.routePattern) ||
@@ -34,7 +35,7 @@ export function isPageDescriptor(value) {
 
 /** @param {unknown} value @returns {value is import('../index.js').AeoPageRecord} */
 export function isPageRecord(value) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const page = /** @type {Record<string, any>} */ (value);
   if (!versionFields(page) || !safeString(page.id, true) || !isPipelinePathname(page.pathname, true)) return false;
   const validPageUrl = isAbsolutePageUrl(page.url) ||
@@ -67,7 +68,7 @@ export function isPageRecord(value) {
 
 /** @param {unknown} value @returns {value is import('../index.js').AeoPageRecord['metadata']} */
 export function isPageMetadata(value) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const metadata = /** @type {Record<string, any>} */ (value);
   return typeof metadata.title === 'string' &&
     optionalString(metadata.description) &&
@@ -77,7 +78,7 @@ export function isPageMetadata(value) {
 
 /** @param {unknown} value */
 export function isExtractionEnvelope(value) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const candidate = /** @type {Record<string, any>} */ (value);
   return isRepresentations(candidate.representations) &&
     (candidate.extraction === null || candidate.extraction === undefined ||
@@ -90,7 +91,7 @@ export function isExtractionEnvelope(value) {
  * @param {{ id: string; pathname: string; site?: {siteUrl: string; base: string; trailingSlash: 'always'|'never'|'ignore'} }} [expected]
  */
 export function isGraphEnvelope(value, expected) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const candidate = /** @type {Record<string, any>} */ (value);
   if (typeof candidate.html !== 'string' || !isPageRecord(candidate.page) ||
       !isSemanticSite(candidate.site) || typeof candidate.explicit !== 'boolean') return false;
@@ -108,7 +109,7 @@ export function isGraphEnvelope(value, expected) {
 
 /** @param {unknown} value */
 function isRepresentations(value) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const representations = /** @type {Record<string, any>} */ (value);
   return optionalString(representations.html) &&
     optionalString(representations.markdown) &&
@@ -117,7 +118,7 @@ function isRepresentations(value) {
 
 /** @param {unknown} value */
 function isExtractionDiagnostics(value) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const extraction = /** @type {Record<string, any>} */ (value);
   return safeString(extraction.strategy, true) &&
     nonNegativeInteger(extraction.selectedNodes) &&
@@ -130,7 +131,7 @@ function isExtractionDiagnostics(value) {
 
 /** @param {unknown} value @param {boolean} allowStrategy */
 function isPageSource(value, allowStrategy) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const source = /** @type {Record<string, any>} */ (value);
   return SOURCE_KINDS.has(source.kind) &&
     (!allowStrategy || optionalEnum(source.strategy, SOURCE_STRATEGIES)) &&
@@ -140,7 +141,7 @@ function isPageSource(value, allowStrategy) {
 
 /** @param {unknown} value */
 function isDescriptorDates(value) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const dates = /** @type {Record<string, any>} */ (value);
   return (dates.published === undefined || isIsoDateOrRfc3339(dates.published)) &&
     (dates.modified === undefined || isIsoDateOrRfc3339(dates.modified));
@@ -148,7 +149,7 @@ function isDescriptorDates(value) {
 
 /** @param {unknown} value */
 function isRecordDates(value) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const dates = /** @type {Record<string, any>} */ (value);
   return (dates.published === undefined || isRfc3339(dates.published)) &&
     (dates.modified === undefined || isRfc3339(dates.modified));
@@ -156,7 +157,7 @@ function isRecordDates(value) {
 
 /** @param {unknown} value @param {boolean} required */
 function isDirectives(value, required) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const directives = /** @type {Record<string, any>} */ (value);
   return DIRECTIVE_KEYS.every((key) => required
     ? typeof directives[key] === 'boolean'
@@ -166,7 +167,7 @@ function isDirectives(value, required) {
 /** @param {unknown} value @param {string | undefined} [documentCanonical] */
 function isEntityReferences(value, documentCanonical) {
   return Array.isArray(value) && value.every((item) => {
-    if (!isRecord(item) || Object.keys(item).length !== 1 || typeof item['@id'] !== 'string') return false;
+    if (!isPlainObject(item) || Object.keys(item).length !== 1 || typeof item['@id'] !== 'string') return false;
     try {
       createId(item['@id'], documentCanonical);
       return true;
@@ -188,7 +189,7 @@ function isSchemaEntities(value, documentCanonical) {
 
 /** @param {unknown} value @param {unknown} [documentCanonical] */
 function isAeoGraph(value, documentCanonical) {
-  if (!isRecord(value) || value.version !== 1 ||
+  if (!isPlainObject(value) || value.version !== 1 ||
       !Array.isArray(value.entries) || !Array.isArray(value.conflicts)) return false;
   const result = validateGraph(/** @type {any} */ (value), {
     ...(typeof documentCanonical === 'string' ? { documentCanonical } : {}),
@@ -199,7 +200,7 @@ function isAeoGraph(value, documentCanonical) {
 
 /** @param {unknown} value */
 function isSemanticSite(value) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const site = /** @type {Record<string, any>} */ (value);
   return typeof site.siteUrl === 'string' && typeof site.base === 'string' &&
     ['always', 'never', 'ignore'].includes(site.trailingSlash);
@@ -207,7 +208,7 @@ function isSemanticSite(value) {
 
 /** @param {unknown} value */
 function isDiagnostic(value) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const diagnostic = /** @type {Record<string, any>} */ (value);
   return diagnostic.version === 1 && safeString(diagnostic.code, true) &&
     SEVERITIES.has(diagnostic.severity) && safeString(diagnostic.message, true) &&
@@ -323,23 +324,16 @@ function hasControl(value) {
   return /[\u0000-\u001f\u007f]/.test(value);
 }
 
-/** @param {unknown} value @returns {value is Record<string, unknown>} */
-function isRecord(value) {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
-
 /** @param {Record<string, any>} page */
 function versionFields(page) {
   if (page.versionLinks !== undefined && typeof page.versionLinks !== 'boolean') return false;
-  if (page.localeFallback !== undefined && (!isRecord(page.localeFallback) ||
+  if (page.localeFallback !== undefined && (!isPlainObject(page.localeFallback) ||
       !safeString(page.localeFallback.requested, true) || !optionalString(page.localeFallback.source) ||
       Object.keys(page.localeFallback).some((key) => !['requested', 'source'].includes(key)))) return false;
   if (page.version !== undefined && !isPageVersion(page.version)) return false;
   if (page.versionGroup !== undefined && !isVersionGroup(page.versionGroup)) return false;
   if (page.alternates !== undefined && !Array.isArray(page.alternates)) return false;
-  return !Array.isArray(page.alternates) || page.alternates.every((alternate) => isRecord(alternate) && (alternate.kind !== 'version' ||
+  return !Array.isArray(page.alternates) || page.alternates.every((alternate) => isPlainObject(alternate) && (alternate.kind !== 'version' ||
     isPageVersion(alternate.version) && isAbsolutePageUrl(alternate.url) &&
       Object.keys(alternate).every((key) => ['kind', 'version', 'url'].includes(key))));
 }

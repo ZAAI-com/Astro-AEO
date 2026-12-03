@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { exactPathnameIdentity } from '../artifact-path.js';
+import { isRecord } from '../../shared/object.js';
 
 export const OWNERSHIP_MANIFEST_VERSION = 1;
 export const OWNERSHIP_MANIFEST_FILENAME = 'ownership-v1.json';
@@ -171,11 +172,6 @@ function safeManifestPathname(value) {
 function safeRecordedPath(value) {
   return typeof value === 'string' && Boolean(value) && !value.startsWith('/') && !value.includes('\\') &&
     value.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
-}
-
-/** @param {unknown} value @returns {value is Record<string, any>} */
-function isRecord(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /** @param {unknown} manifest @returns {string} */

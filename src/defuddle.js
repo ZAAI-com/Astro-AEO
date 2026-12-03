@@ -2,6 +2,7 @@
 import Defuddle from 'defuddle';
 import { createTurndown, htmlToMarkdownWithDiagnostics } from './extract/html-to-md.js';
 import { parseDocument } from './shared/html/html-document.js';
+import { isPlainObject } from './shared/object.js';
 
 const FORCED_OPTIONS = new Set([
   'debug',
@@ -98,13 +99,6 @@ function defuddleOptions(value) {
     }
   }
   return value;
-}
-
-/** @param {unknown} value @returns {value is Record<string, any>} */
-function isPlainObject(value) {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
 }
 
 

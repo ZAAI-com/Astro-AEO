@@ -1,14 +1,8 @@
 // @ts-check
+import { isPlainObject } from './object.js';
 
-/**
- * @param {unknown} v
- * @returns {v is Record<string, any>}
- */
-export function isPlainObject(v) {
-  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
-  const proto = Object.getPrototypeOf(v);
-  return proto === Object.prototype || proto === null;
-}
+// Importers of this module keep reading the guard here.
+export { isPlainObject };
 
 /**
  * @param {Record<string, any> | undefined} obj

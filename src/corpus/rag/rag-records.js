@@ -4,6 +4,7 @@ import { planMarkdownUnits } from '../markdown-units.js';
 import { canonicalJson, compareCodeUnits, sha256Digest } from '../../shared/hash.js';
 import { normalizePublishedText } from '../corpus-tokenizer.js';
 import { pageMarkdown } from '../../markdown/page-markdown.js';
+import { isPlainObject } from '../../shared/object.js';
 
 /** @typedef {import('../../index.js').RagRecordV1} RagRecord */
 
@@ -106,7 +107,7 @@ export function validateRagReplacement(value, original) {
 
 /** @param {unknown} value @returns {value is RagRecord} */
 export function isRagRecord(value) {
-  if (!plain(value)) return false;
+  if (!isPlainObject(value)) return false;
   const item = /** @type {any} */ (value);
   const fields = ['version','kind','id','pageId','chunkIndex','text','tokenCount','tokenizer','hash','pageHash','headings','oversized','metadata'];
   return Object.keys(item).length === fields.length + (Object.hasOwn(item,'tokenizerFallback') ? 1 : 0) && fields.every((key) => Object.hasOwn(item, key)) &&
@@ -114,12 +115,12 @@ export function isRagRecord(value) {
     item.id === (item.kind === 'page' ? item.pageId : `${item.pageId}:chunk:${String(item.chunkIndex).padStart(4, '0')}`) &&
     (item.kind === 'page' ? item.chunkIndex === null : Number.isSafeInteger(item.chunkIndex) && item.chunkIndex > 0) &&
     typeof item.text === 'string' && !item.text.includes('\r') && Number.isSafeInteger(item.tokenCount) && item.tokenCount >= 0 &&
-    plain(item.tokenizer) && Object.keys(item.tokenizer).length === 3 &&
+    isPlainObject(item.tokenizer) && Object.keys(item.tokenizer).length === 3 &&
     typeof item.tokenizer.name === 'string' && !!item.tokenizer.name && typeof item.tokenizer.version === 'string' && !!item.tokenizer.version &&
     typeof item.tokenizer.approximate === 'boolean' && /^sha256:[a-f\d]{64}$/.test(item.hash) && /^sha256:[a-f\d]{64}$/.test(item.pageHash) &&
     Array.isArray(item.headings) && item.headings.every((/** @type {unknown} */ heading) => typeof heading === 'string') &&
     typeof item.oversized === 'boolean' && (item.tokenizerFallback === undefined ||
-      plain(item.tokenizerFallback) && Object.keys(item.tokenizerFallback).length === 1 && ['preflight','count'].includes(item.tokenizerFallback.reason)) && plain(item.metadata) &&
+      isPlainObject(item.tokenizerFallback) && Object.keys(item.tokenizerFallback).length === 1 && ['preflight','count'].includes(item.tokenizerFallback.reason)) && isPlainObject(item.metadata) &&
     ['url','pathname','title','locale','language','contentVersion','versionGroup','section'].every((key) => Object.hasOwn(item.metadata,key)) &&
     typeof item.metadata.url === 'string' && typeof item.metadata.title === 'string' && typeof item.metadata.pathname === 'string' && inspectRootPathname(item.metadata.pathname) !== null &&
     ['locale','language','contentVersion','versionGroup','section'].every((key) => item.metadata[key] === null || typeof item.metadata[key] === 'string') &&
@@ -145,10 +146,6 @@ function safeUrl(raw) {
   if (!['https:','http:'].includes(url.protocol) || url.username || url.password) throw new TypeError('RAG canonical URL must be public HTTP(S).');
   url.search = ''; url.hash = ''; return url.href;
 }
-/** @param {unknown} value */
-function plain(value) { return value !== null && typeof value === 'object' && !Array.isArray(value) &&
-  [Object.prototype, null].includes(Object.getPrototypeOf(value)); }
-
 /** @param {any} page */
 export function isRagEligible(page) {
   return !page.corpusExcluded && page.directives?.index !== false && page.directives?.includeInLlms !== false &&

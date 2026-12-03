@@ -1,5 +1,6 @@
 // @ts-check
 import { immutableJsonValue } from '../shared/json-value.js';
+import { isPlainObject } from '../shared/object.js';
 
 /**
  * @typedef {object} MarkdownRendererEntry
@@ -278,11 +279,4 @@ function rendererFailure(renderer, pathname, code, message) {
 /** @param {{ kind: string; path?: string; body?: string; hash?: string }} source */
 function freezeSource(source) {
   return Object.freeze({ ...source });
-}
-
-/** @param {unknown} value @returns {value is Record<string, any>} */
-function isPlainObject(value) {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
 }

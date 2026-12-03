@@ -8,6 +8,7 @@ import { normalizeCorpusManifest } from '../corpus/corpus-manifest.js';
 // Share the producer's BCP 47 normalization so the validator cannot disagree with
 // the build and runtime about what a canonical language tag is.
 import { canonicalLanguage } from '../shared/locale.js';
+import { isRecord } from '../shared/object.js';
 
 const HASH = /^sha256:[a-f\d]{64}$/;
 const ARTIFACT_KINDS = new Set(['index', 'full', 'small', 'chunk', 'alias', 'rag']);
@@ -368,15 +369,15 @@ function validateDiscoveredFiles(distDir, files, base, referencedMarkdown, out) 
 
 /** Shared with the offline audit to identify versioned build metadata. @param {unknown} value */
 export function basicManifestShape(value) {
-  if (!record(value) || value.version !== 1 || !isOrigin(value.origin) || !validBase(value.base)) return false;
-  if (!record(value.tokenizer) || typeof value.tokenizer.name !== 'string' || !value.tokenizer.name || typeof value.tokenizer.version !== 'string' || !value.tokenizer.version || typeof value.tokenizer.approximate !== 'boolean') return false;
+  if (!isRecord(value) || value.version !== 1 || !isOrigin(value.origin) || !validBase(value.base)) return false;
+  if (!isRecord(value.tokenizer) || typeof value.tokenizer.name !== 'string' || !value.tokenizer.name || typeof value.tokenizer.version !== 'string' || !value.tokenizer.version || typeof value.tokenizer.approximate !== 'boolean') return false;
   return Array.isArray(value.locales) && value.locales.length > 0 && Array.isArray(value.pages) &&
     Array.isArray(value.artifacts) && value.artifacts.length > 0;
 }
 
 /** @param {any} value @param {string} manifestOrigin */
 function validArtifactRecord(value, manifestOrigin) {
-  if (!(record(value) && value.origin === manifestOrigin && safePathname(value.pathname) && ARTIFACT_KINDS.has(value.kind) &&
+  if (!(isRecord(value) && value.origin === manifestOrigin && safePathname(value.pathname) && ARTIFACT_KINDS.has(value.kind) &&
     (typeof value.locale === 'string' || value.locale === null) && (typeof value.section === 'string' || value.section === null) &&
     (Number.isSafeInteger(value.part) && value.part > 0 || value.part === null) && nonnegativeInteger(value.tokenCount) && HASH.test(value.hash) &&
     (value.encoding === 'identity' || value.encoding === 'gzip') && (typeof value.sourcePathname === 'string' || value.sourcePathname === null))) return false;
@@ -389,7 +390,7 @@ function validArtifactRecord(value, manifestOrigin) {
 
 /** @param {any} value @param {string} manifestOrigin */
 function validPageRecord(value, manifestOrigin) {
-  if (!(record(value) && value.origin === manifestOrigin && safeAppId(value.id) && sameOriginPath(value.canonicalUrl, value.origin) !== null &&
+  if (!(isRecord(value) && value.origin === manifestOrigin && safeAppId(value.id) && sameOriginPath(value.canonicalUrl, value.origin) !== null &&
     (typeof value.locale === 'string' && value.locale.length > 0 || value.locale === null) &&
     (typeof value.language === 'string' && canonicalLanguage(value.language) === value.language || value.language === null) &&
     typeof value.section === 'string' && value.section.length > 0 &&
@@ -405,7 +406,7 @@ function validPageRecord(value, manifestOrigin) {
 
 /** @param {any} value @param {string} manifestOrigin */
 function validLocaleRecord(value, manifestOrigin) {
-  return record(value) && value.origin === manifestOrigin &&
+  return isRecord(value) && value.origin === manifestOrigin &&
     (value.locale === null && value.language === null ||
       typeof value.locale === 'string' && value.locale.length > 0 && typeof value.language === 'string' && canonicalLanguage(value.language) === value.language) &&
     safePathname(value.canonicalArtifact);
@@ -600,11 +601,6 @@ function safeAppId(value) {
 /** @param {unknown} value */
 function nonnegativeInteger(value) {
   return Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0;
-}
-
-/** @param {unknown} value @returns {value is Record<string, any>} */
-function record(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 /** @param {string} pathname @param {string} encoding */

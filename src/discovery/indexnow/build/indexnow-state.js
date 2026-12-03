@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 // additionally rejects non-finite numbers, cycles, accessors, and non-plain prototypes,
 // so IndexNow digests cannot be computed over a value it would silently pass through.
 import { canonicalJson } from '../../../shared/hash.js';
+import { isRecord } from '../../../shared/object.js';
 
 export { canonicalJson };
 
@@ -621,11 +622,6 @@ export function validateRootPath(value, name = 'path') {
 /** @param {unknown} value @returns {value is `sha256:${string}`} */
 function isSha256(value) {
   return typeof value === 'string' && /^sha256:[a-f0-9]{64}$/u.test(value);
-}
-
-/** @param {unknown} value @returns {value is Record<string, unknown>} */
-function isRecord(value) {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
 /** @param {Record<string, unknown>} value @param {readonly string[]} allowed @param {string} label */

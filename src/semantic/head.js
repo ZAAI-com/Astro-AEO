@@ -11,6 +11,7 @@ import {
   removeHtmlElements,
   removeHeadTags,
 } from '../shared/html/html-head-ranges.js';
+import { isRecord } from '../shared/object.js';
 
 export const HEAD_MARKER_MIME = 'application/vnd.astro-aeo-head+json';
 export const HEAD_MARKER_ATTRIBUTE = 'data-astro-aeo-head';
@@ -950,11 +951,6 @@ function hasMetaOrPending(html, pending, attribute, value) {
   return hasMeta(html, attribute, value) || pending.some((tag) =>
     /^<meta\b/i.test(tag) && attr(tag, attribute)?.toLowerCase() === value.toLowerCase(),
   );
-}
-
-/** @param {unknown} value @returns {value is Record<string, any>} */
-function isRecord(value) {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value));
 }
 
 /** @param {string} tag @param {string} name */

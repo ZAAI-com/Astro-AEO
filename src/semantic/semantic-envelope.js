@@ -7,6 +7,7 @@ import {
   insertIntoHead,
   removeHtmlElements,
 } from '../shared/html/html-head-ranges.js';
+import { isRecord } from '../shared/object.js';
 
 /**
  * Reconcile the two graph views exposed to lifecycle plugins and regenerate the
@@ -669,11 +670,6 @@ function sameEntryMetadata(left, right) {
   return stableJson([...left.roles].sort()) === stableJson([...right.roles].sort()) &&
     stableJson(left.provenance.map((item) => stableJson(item)).sort()) ===
       stableJson(right.provenance.map((item) => stableJson(item)).sort());
-}
-
-/** @param {unknown} value @returns {value is Record<string, any>} */
-function isRecord(value) {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value));
 }
 
 /** @param {string} baseline @param {string} candidate */
