@@ -1,0 +1,22 @@
+docs/release-evidence/2.0.0-compatibility-report.md
+  s_dd7ed10feb36ce::t_de6bc6ff796a4f 46,145,151,153
+  s_dd7ed10feb36ce::t_5eefe0b0ba6f48 108-109
+docs/release-evidence/2.0.0-compatibility-report.json
+  s_dd7ed10feb36ce::t_de6bc6ff796a4f 66,144,149,244-246,256,258
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5e22bca89a7332c9ffd7bda72bc53d1d266d5702",
+  "prompts": {},
+  "sessions": {
+    "s_dd7ed10feb36ce": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1df8e943-a8cf-433b-9503-678683f074d7",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
