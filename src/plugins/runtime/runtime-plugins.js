@@ -4,18 +4,11 @@ import { assertExactPathname, matchesExactPathname } from '../../output/artifact
 import { inspectRootPathname } from '../../shared/match.js';
 import { textResponse } from '../../shared/http/respond.js';
 import { recoveredHookDiagnostic } from '../plugin-recovery.js';
+import { immutablePipelineInput, sanitizeDiagnostics } from '../safe-diagnostics.js';
+import { PLUGIN_STAGES } from '../stages.js';
 
-const PLUGIN_STAGES = new Set([
-  'page:discovered',
-  'page:extract',
-  'page:transform',
-  'page:metadata',
-  'graph:build',
-  'rag:record',
-  'artifact:generate',
-  'artifact:validate',
-  'build:complete',
-]);
+/** @type {ReadonlySet<string>} */
+const STAGE_SET = new Set(PLUGIN_STAGES);
 
 const GENERIC_FAILURE = 'Internal Server Error\n';
 
@@ -191,11 +184,11 @@ export function loadRuntimePlugins(loaders, command = 'build') {
 /** @param {RuntimePluginLoader[]} loaders @param {'dev'|'build'|'preview'} command @returns {Promise<LoadedRuntimePlugins>} */
 async function loadAll(loaders, command) {
   /** @type {Map<string, { plugin: string; hook: Function; recoverable?: boolean }[]>} */
-  const hooks = new Map([...PLUGIN_STAGES].map((stage) => [stage, []]));
+  const hooks = new Map([...STAGE_SET].map((stage) => [stage, []]));
   /** @type {Set<string>} */
   const failed = new Set();
   /** @type {Map<string, string[]>} */
-  const failedByStage = new Map([...PLUGIN_STAGES].map((stage) => [stage, []]));
+  const failedByStage = new Map([...STAGE_SET].map((stage) => [stage, []]));
 
   for (const loader of loaders) {
     const registeredStages = new Set();
@@ -214,7 +207,7 @@ async function loadAll(loaders, command) {
           : immutableJsonValue(loader.options, `${loader.name} runtime options`),
         /** @param {string} stage @param {Function} hook @param {{ cache?: import('../../index.js').CacheDeclaration; recoverable?: boolean }} [options] */
         on(stage, hook, options = {}) {
-          if (!active || !PLUGIN_STAGES.has(stage) || typeof hook !== 'function') {
+          if (!active || !STAGE_SET.has(stage) || typeof hook !== 'function') {
             throw new TypeError('invalid runtime hook registration');
           }
           if (!loader.stages.includes(stage)) {
@@ -367,55 +360,6 @@ function sameCacheDeclaration(left, right) {
   return declaredVersion === registeredVersion;
 }
 
-/**
- * Trusted page records can contain optional own properties whose value is
- * undefined. Match the build dispatcher by crossing the public lifecycle
- * through JSON serialization before applying strict clone and freeze rules.
- * @param {unknown} value
- * @param {string} label
- */
-function immutablePipelineInput(value, label) {
-  let serialized;
-  try {
-    serialized = JSON.stringify(value);
-  } catch {
-    throw new TypeError(`${label} must be serializable.`);
-  }
-  if (serialized === undefined) throw new TypeError(`${label} must be serializable.`);
-  return immutableJsonValue(JSON.parse(serialized), label);
-}
-
-/**
- * @param {unknown} input
- * @param {string} plugin
- * @param {string} stage
- * @param {string} pathname
- * @returns {import('../../index.js').Diagnostic[] | null}
- */
-function sanitizeDiagnostics(input, plugin, stage, pathname) {
-  if (input === undefined) return [];
-  if (!Array.isArray(input)) return null;
-  const diagnostics = [];
-  for (const diagnostic of input) {
-    if (!diagnostic || typeof diagnostic !== 'object') return null;
-    const item = /** @type {any} */ (diagnostic);
-    if (typeof item.code !== 'string' || !item.code.trim() ||
-      typeof item.message !== 'string' || !item.message.trim() ||
-      (item.severity !== undefined && !['info', 'warning', 'error'].includes(item.severity))) {
-      return null;
-    }
-    diagnostics.push({
-      version: /** @type {const} */ (1),
-      code: safeToken(item.code) || 'plugin-diagnostic',
-      severity: item.severity ?? 'warning',
-      message: safeDiagnosticMessage(plugin, stage, item.code),
-      pathname,
-      details: { plugin, stage },
-    });
-  }
-  return diagnostics;
-}
-
 /** @param {string} plugin @param {string} stage @param {string} pathname @param {string} code */
 function failure(plugin, stage, pathname, code) {
   return {
@@ -426,28 +370,6 @@ function failure(plugin, stage, pathname, code) {
     pathname,
     details: { plugin, stage },
   };
-}
-
-/** @param {unknown} value */
-function safeToken(value) {
-  return typeof value === 'string'
-    ? value.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 80)
-    : '';
-}
-
-/** @param {string} plugin @param {string} stage @param {unknown} code */
-function safeDiagnosticMessage(plugin, stage, code) {
-  const safePlugin = safeContext(plugin, 'plugin');
-  const safeStage = safeContext(stage, 'lifecycle stage');
-  const safeCode = safeToken(code) || 'plugin-diagnostic';
-  return `Plugin "${safePlugin}" reported ${safeCode} during ${safeStage}.`;
-}
-
-/** @param {unknown} value @param {string} fallback */
-function safeContext(value, fallback) {
-  if (typeof value !== 'string') return fallback;
-  const normalized = value.replace(/[^A-Za-z0-9._:@/-]/g, '-').slice(0, 100);
-  return normalized || fallback;
 }
 
 /** @param {unknown} implementation @param {RuntimePluginLoader} loader */

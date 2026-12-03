@@ -3,18 +3,8 @@ import { AeoConfigError } from '../../shared/errors.js';
 import { cloneJsonValue, deepFreeze, immutableJsonValue } from '../../shared/json-value.js';
 import { assertExactPathname } from '../../output/artifact-path.js';
 import { recoveredHookDiagnostic } from '../plugin-recovery.js';
-
-export const PLUGIN_STAGES = /** @type {const} */ ([
-  'page:discovered',
-  'page:extract',
-  'page:transform',
-  'page:metadata',
-  'graph:build',
-  'rag:record',
-  'artifact:generate',
-  'artifact:validate',
-  'build:complete',
-]);
+import { immutablePipelineInput, sanitizeDiagnostics } from '../safe-diagnostics.js';
+import { PLUGIN_STAGES } from '../stages.js';
 
 /**
  * Isolating a page for one of these means the build lost a page that is still live,
@@ -240,25 +230,6 @@ function validateCacheDeclaration(plugin, stage, value) {
   return Object.freeze({ pure: /** @type {const} */ (true), version: /** @type {any} */ (value).version.trim() });
 }
 
-/**
- * Trusted normalized pipeline records can contain own optional properties set
- * to undefined. Crossing the public lifecycle omits those properties exactly as
- * serialization would, then applies the strict clone/freeze rules used for
- * plugin replacements.
- * @param {unknown} value
- * @param {string} label
- */
-function immutablePipelineInput(value, label) {
-  let serialized;
-  try {
-    serialized = JSON.stringify(value);
-  } catch {
-    throw new TypeError(`${label} must be serializable.`);
-  }
-  if (serialized === undefined) throw new TypeError(`${label} must be serializable.`);
-  return immutableJsonValue(JSON.parse(serialized), label);
-}
-
 /** @param {import('../../index.js').AstroAeoPlugin} plugin @param {boolean} internal @param {Set<string>} names */
 function validateDefinition(plugin, internal, names) {
   if (!plugin || typeof plugin !== 'object' || typeof plugin.name !== 'string' || !plugin.name.trim()) {
@@ -315,35 +286,6 @@ function normalizeResult(result, plugin, stage, pathname) {
   return { action, value: /** @type {any} */ (result).value, diagnostics };
 }
 
-/** @param {unknown} input @param {string} plugin @param {string} stage @param {string | undefined} pathname */
-function sanitizeDiagnostics(input, plugin, stage, pathname) {
-  if (input === undefined) return [];
-  if (!Array.isArray(input)) return null;
-  const diagnostics = [];
-  for (const diagnostic of input) {
-    if (!diagnostic || typeof diagnostic !== 'object') return null;
-    const item = /** @type {any} */ (diagnostic);
-    if (typeof item.code !== 'string' || !item.code.trim() ||
-      typeof item.message !== 'string' || !item.message.trim() ||
-      (item.severity !== undefined && !['info', 'warning', 'error'].includes(item.severity))) {
-      return null;
-    }
-    diagnostics.push({
-      version: /** @type {const} */ (1),
-      code: safeToken(item.code) || 'plugin-diagnostic',
-      severity: item.severity ?? 'warning',
-      // A plugin-authored message is an arbitrary payload and can echo source
-      // bodies, entity values, markers, or credentials. Preserve the useful
-      // machine code and trusted lifecycle context, but never persist that
-      // free-form value in Astro-AEO diagnostics.
-      message: safeDiagnosticMessage(plugin, stage, item.code),
-      ...(pathname ? { pathname } : {}),
-      details: { plugin, stage },
-    });
-  }
-  return diagnostics;
-}
-
 /** @param {string} plugin @param {string} stage @param {string | undefined} pathname @param {string} code */
 function failure(plugin, stage, pathname, code) {
   return {
@@ -354,24 +296,4 @@ function failure(plugin, stage, pathname, code) {
     ...(pathname ? { pathname } : {}),
     details: { plugin, stage },
   };
-}
-
-/** @param {unknown} value */
-function safeToken(value) {
-  return typeof value === 'string' ? value.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 80) : '';
-}
-
-/** @param {string} plugin @param {string} stage @param {unknown} code */
-function safeDiagnosticMessage(plugin, stage, code) {
-  const safePlugin = safeContext(plugin, 'plugin');
-  const safeStage = safeContext(stage, 'lifecycle stage');
-  const safeCode = safeToken(code) || 'plugin-diagnostic';
-  return `Plugin "${safePlugin}" reported ${safeCode} during ${safeStage}.`;
-}
-
-/** @param {unknown} value @param {string} fallback */
-function safeContext(value, fallback) {
-  if (typeof value !== 'string') return fallback;
-  const normalized = value.replace(/[^A-Za-z0-9._:@/-]/g, '-').slice(0, 100);
-  return normalized || fallback;
 }
