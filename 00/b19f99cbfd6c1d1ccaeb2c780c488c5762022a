@@ -1,0 +1,35 @@
+.changeset/features-first-layout.md
+  s_6e417685d83f35::t_6e6ee8f63b0aa0 8-11
+AGENTS.md
+  s_6e417685d83f35::t_e7a2f916913f8f 145-146
+docs/contributing/releasing.md
+  s_6e417685d83f35::t_e7a2f916913f8f 30,32-37,147-155
+src/README.md
+  s_6e417685d83f35::t_e7a2f916913f8f 69-71
+.changeset/config.json
+  s_6e417685d83f35::t_65036261be4ba9 19-22
+kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_42d46c1eb36682 30,43-45,67-70
+kit/scripts/release/package-smoke.mjs
+  s_6e417685d83f35::t_432d60280963d4 15-16,67-69
+kit/scripts/release/package-smoke.test.js
+  s_6e417685d83f35::t_49c4d8203483dd 2,82-101
+package.json
+  s_6e417685d83f35::t_176d4e70ba28ed 103-104,107-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "00b19f99cbfd6c1d1ccaeb2c780c488c5762022a",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
