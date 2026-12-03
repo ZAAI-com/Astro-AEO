@@ -89,15 +89,21 @@ export function exportSurface(exportsField) {
   const values = {};
   /** @type {string[]} */
   const list = [];
-  /** @param {string} subpath @param {unknown} target @param {string[]} conditions */
-  const flatten = (subpath, target, conditions) => {
+  /** @param {string} subpath @param {unknown} target @param {string[]} conditions @param {string[]} order */
+  const flatten = (subpath, target, conditions, order) => {
     if (target && typeof target === 'object' && !Array.isArray(target)) {
-      for (const [condition, next] of Object.entries(target)) flatten(subpath, next, [...conditions, condition]);
+      for (const [condition, next] of Object.entries(target)) flatten(subpath, next, [...conditions, condition], order);
       return;
     }
-    const entry = `${subpath} [${conditions.length ? conditions.join('.') : 'default'}]`;
+    // A condition name with a dot or other punctuation is quoted, so `a.b` cannot
+    // collide with `a` nested over `b`.
+    const label = `[${conditions.length
+      ? conditions.map((condition) => (/^[\w-]+$/u.test(condition) ? condition : JSON.stringify(condition))).join('.')
+      : 'default'}]`;
+    const entry = `${subpath} ${label}`;
     list.push(entry);
-    values[entry] = Array.isArray(target) ? target.map(String).join(', ') : String(target);
+    order.push(label);
+    values[entry] = Array.isArray(target) ? JSON.stringify(target) : String(target);
   };
   // A string, array or condition-only `exports` describes the package root.
   const keys = exportsField && typeof exportsField === 'object' ? Object.keys(exportsField) : [];
@@ -107,9 +113,30 @@ export function exportSurface(exportsField) {
     : /** @type {Record<string, unknown>} */ (exportsField ?? {});
   for (const [subpath, target] of Object.entries(field)) {
     list.push(subpath);
-    flatten(subpath, target, []);
+    /** @type {string[]} */
+    const order = [];
+    flatten(subpath, target, [], order);
+    // Node picks the first matching condition in declaration order, so the order
+    // is part of the surface. compareSurfaces compares it by relative order.
+    list.push(`${subpath} ${ORDER_SUFFIX}`);
+    values[`${subpath} ${ORDER_SUFFIX}`] = order.join(' > ');
   }
   return { list: [...new Set(list)].sort(), values };
+}
+
+const ORDER_SUFFIX = '(order)';
+
+/**
+ * Two condition orders agree when the conditions present in both keep their
+ * relative order; an added or removed condition is reported by its own entry.
+ * @param {string} entry @param {string | undefined} before @param {string | undefined} after
+ */
+function sameConditionOrder(entry, before, after) {
+  if (!entry.endsWith(` ${ORDER_SUFFIX}`) || before === undefined || after === undefined) return false;
+  const a = before.split(' > ');
+  const b = after.split(' > ');
+  const common = (/** @type {string[]} */ list, /** @type {string[]} */ other) => list.filter((item) => other.includes(item)).join(' > ');
+  return common(a, b) === common(b, a);
 }
 
 /** @param {Record<string, unknown>} record @returns {Surface} */
@@ -199,7 +226,8 @@ export function compareSurfaces(base, current, expected = { removals: EXPECTED_R
     const removed = before.list.filter((entry) => !afterSet.has(entry));
     const added = after.list.filter((entry) => !beforeSet.has(entry));
     const changed = before.list
-      .filter((entry) => afterSet.has(entry) && before.values[entry] !== after.values[entry])
+      .filter((entry) => afterSet.has(entry) && before.values[entry] !== after.values[entry] &&
+        !sameConditionOrder(entry, before.values[entry], after.values[entry]))
       .map((entry) => `${entry}: ${before.values[entry]} -> ${after.values[entry]}`);
     const allowedRemovals = expected.removals?.[name] ?? [];
     const allowedChanges = new Set(expected.changes?.[name] ?? []);
@@ -281,7 +309,7 @@ function runParity() {
       text = readFileSync(output, 'utf8');
     } catch {}
     const reason = `Vitest wrote no JSON report (exit ${run.ok ? 0 : 'non-zero'}): ${(run.stderr.trim().split('\n').pop() ?? '').slice(0, 200)}`;
-    return parityFromVitestJson(text, reason, installedAstro());
+    return parityFromVitestJson(text, reason, installedAstro(), run.ok);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -291,21 +319,32 @@ function runParity() {
  * @param {string | null} text  Vitest's JSON report, or null when it wrote none.
  * @param {string} reason       Why both tests failed when the report is unusable.
  * @param {string} astro
- * @returns {{ test: string; status: 'passed' | 'failed' | 'not run'; astro: string; reason?: string }[]}
+ * @param {boolean} [exitOk]    Whether the Vitest process exited 0.
+ * @returns {{ test: string; status: 'passed' | 'partial' | 'failed' | 'not run'; astro: string; reason?: string }[]}
  */
-export function parityFromVitestJson(text, reason, astro) {
-  /** @type {{ name?: unknown; status?: unknown }[] | null} */
+export function parityFromVitestJson(text, reason, astro, exitOk = true) {
+  /** @type {{ name?: unknown; status?: unknown; assertionResults?: { status?: unknown }[] }[] | null} */
   let results = null;
   try {
     const parsed = text === null ? null : JSON.parse(text);
     if (Array.isArray(parsed?.testResults)) results = parsed.testResults;
   } catch {}
   if (!results) return PARITY_TESTS.map((test) => ({ test, status: 'failed', astro, reason }));
+  const found = results;
   return PARITY_TESTS.map((test) => {
-    const result = results.find((entry) =>
+    const result = found.find((entry) =>
       typeof entry?.name === 'string' && entry.name.split(sep).join('/').endsWith(`/${test}`));
-    const status = result?.status === 'passed' ? 'passed' : result?.status === 'failed' ? 'failed' : 'not run';
-    return { test, status, astro };
+    if (result?.status === 'failed') return { test, status: 'failed', astro };
+    if (result?.status !== 'passed') return { test, status: 'not run', astro };
+    // Vitest can exit non-zero after every test passed, for example on an unhandled rejection.
+    if (!exitOk) return { test, status: 'failed', astro, reason: 'Vitest exited non-zero' };
+    // A file passes when nothing fails, even if a byte comparison was skipped for
+    // another Astro major, so a file with tests that did not run is only partial.
+    const assertions = Array.isArray(result.assertionResults) ? result.assertionResults : [];
+    const skipped = assertions.filter((assertion) => assertion?.status !== 'passed').length;
+    return skipped
+      ? { test, status: 'partial', astro, reason: `${skipped} of ${assertions.length} tests did not run` }
+      : { test, status: 'passed', astro };
   });
 }
 
@@ -402,7 +441,8 @@ export function renderMarkdown(report) {
   if (report.parity) {
     lines.push('| Test | Status | Astro |', '| --- | --- | --- |');
     for (const entry of report.parity) {
-      lines.push(`| \`${entry.test}\` | ${entry.status}${entry.reason ? ` (${entry.reason})` : ''} | ${entry.astro} |`);
+      const reason = entry.reason ? ` (${String(entry.reason).replaceAll('|', '\\|')})` : '';
+      lines.push(`| \`${entry.test}\` | ${entry.status}${reason} | ${entry.astro} |`);
     }
   } else {
     lines.push('Not run. Pass `--run-parity` to run the golden-1.0 and 1.6 byte-parity tests.');

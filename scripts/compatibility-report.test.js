@@ -16,7 +16,12 @@ import {
 
 /** The allowlists 2.0.0 shipped with, kept to prove the comparison on a real major release. */
 const REMOVALS_2_0_0 = {
-  declarations: ['src/index.d.ts#Dropped', 'src/page.d.ts#CatalogPage'],
+  declarations: [
+    'src/index.d.ts#DotmdOptions', 'src/index.d.ts#LlmsTxtOptions', 'src/index.d.ts#LlmsFullTxtOptions',
+    'src/index.d.ts#UrlMapOptions', 'src/index.d.ts#RobotsTxtOptions', 'src/index.d.ts#SitemapOptions',
+    'src/index.d.ts#SitemapAliasOptions', 'src/index.d.ts#DomainProfileOptions', 'src/index.d.ts#LegacyAeoConfig',
+    'src/index.d.ts#ResolvedAeoConfig', 'src/page.d.ts#CatalogPage',
+  ],
   schema: [
     'include', 'exclude', 'respectNoindex', 'stripTitleSuffix',
     'dotmd', 'dotmd.*', 'llmsTxt', 'llmsTxt.*', 'llmsFullTxt', 'llmsFullTxt.*', 'urlMap', 'urlMap.*',
@@ -54,9 +59,13 @@ const BASE = tree({
 describe('surface collection', () => {
   test('reads every published surface from a tree', () => {
     const surfaces = collectSurfaces(BASE.read, BASE.files);
-    expect(surfaces.exports.list).toEqual(['.', '. [default]', './page', './page [default]', './page [types]']);
+    expect(surfaces.exports.list).toEqual([
+      '.', '. (order)', '. [default]', './page', './page (order)', './page [default]', './page [types]',
+    ]);
     expect(surfaces.exports.values).toEqual({
+      '. (order)': '[default]',
       '. [default]': './src/index.js',
+      './page (order)': '[types] > [default]',
       './page [default]': './src/page.js',
       './page [types]': './src/page.d.ts',
     });
@@ -85,10 +94,23 @@ describe('surface collection', () => {
   test('flattens nested export conditions and root shorthands', () => {
     expect(exportSurface({ './x': { node: { import: './x.mjs', require: './x.cjs' }, default: './x.js' } }).values).toEqual({
       './x [node.import]': './x.mjs', './x [node.require]': './x.cjs', './x [default]': './x.js',
+      './x (order)': '[node.import] > [node.require] > [default]',
     });
-    expect(exportSurface('./index.js').list).toEqual(['.', '. [default]']);
-    expect(exportSurface({ import: './i.js', types: './i.d.ts' }).list).toEqual(['.', '. [import]', '. [types]']);
+    expect(exportSurface('./index.js').list).toEqual(['.', '. (order)', '. [default]']);
+    expect(exportSurface({ import: './i.js', types: './i.d.ts' }).list).toEqual(['.', '. (order)', '. [import]', '. [types]']);
     expect(exportSurface({}).list).toEqual([]);
+  });
+
+  test('keeps a dotted condition name apart from nested conditions', () => {
+    expect(exportSurface({ './x': { 'a.b': './1.js' } }).list).toEqual(['./x', './x (order)', './x ["a.b"]']);
+    expect(exportSurface({ './x': { a: { b: './1.js' } } }).list).toEqual(['./x', './x (order)', './x [a.b]']);
+  });
+
+  test('records every member of a fallback array, conditions included', () => {
+    expect(exportSurface({ './x': [{ node: './n.js' }, './d.js'] }).values).toEqual({
+      './x (order)': '[default]',
+      './x [default]': '[{"node":"./n.js"},"./d.js"]',
+    });
   });
 
   test('a string bin names the package', () => {
@@ -125,7 +147,7 @@ describe('comparison', () => {
   test('lists removals, additions and changes', () => {
     const result = diff({});
     expect(result.declarations.removed).toEqual(['src/index.d.ts#Dropped', 'src/page.d.ts#CatalogPage']);
-    expect(result.exports.added).toEqual(['./new', './new [default]']);
+    expect(result.exports.added).toEqual(['./new', './new (order)', './new [default]']);
     expect(result.peerDependencies.changed).toEqual(['astro: >=5.0.0 -> >=6.0.0']);
     expect(result.schema.removed).toEqual(['dotmd', 'dotmd.enabled']);
   });
@@ -146,10 +168,7 @@ describe('comparison', () => {
   });
 
   test('the 2.0.0 allowlists accept its removals and floor changes, and nothing else', () => {
-    const result = diff({
-      removals: { ...REMOVALS_2_0_0, declarations: ['src/page.d.ts#CatalogPage'] },
-      changes: CHANGES_2_0_0,
-    });
+    const result = diff({ removals: REMOVALS_2_0_0, changes: CHANGES_2_0_0 });
     expect(result.declarations.unexpected).toEqual(['removed src/index.d.ts#Dropped']);
     expect(result.schema.unexpected).toEqual([]);
     expect(result.peerDependencies.unexpected).toEqual([]);
@@ -186,6 +205,20 @@ describe('comparison', () => {
   test('a retargeted export condition is an unexpected change', () => {
     const result = edited((pkg) => { pkg.exports['./page'].default = './src/page-v2.js'; });
     expect(result.exports.unexpected).toEqual(['changed ./page [default]: ./src/page.js -> ./src/page-v2.js']);
+  });
+
+  test('reordering export conditions is an unexpected change', () => {
+    const result = edited((pkg) => { pkg.exports['./page'] = { default: './src/page.js', types: './src/page.d.ts' }; });
+    expect(result.exports.unexpected).toEqual(['changed ./page (order): [types] > [default] -> [default] > [types]']);
+  });
+
+  test('retargeting a fallback array member is an unexpected change', () => {
+    const before = { './x': [{ node: './n.js' }, './d.js'] };
+    const after = { './x': [{ node: './other.js' }, './d.js'] };
+    const result = compareSurfaces({ exports: exportSurface(before) }, { exports: exportSurface(after) }, {});
+    expect(result.exports.unexpected).toEqual([
+      'changed ./x [default]: [{"node":"./n.js"},"./d.js"] -> [{"node":"./other.js"},"./d.js"]',
+    ]);
   });
 
   test('a new export condition is only an addition', () => {
@@ -229,6 +262,15 @@ describe('comparison', () => {
     expect(markdown).toContain('This release makes these on purpose:\n\n- `AeoHeadProps.author` (use `authors`)');
     expect(markdown).toContain('| `a.test.js` | failed (no report) | 7 |');
   });
+
+  test('escapes a pipe in a parity reason so the table keeps its columns', () => {
+    const markdown = renderMarkdown({
+      version: '2.0.1', base: '2.0.0', head: 'abc1234', surfaces: {},
+      parity: [{ test: 'a.test.js', status: 'failed', astro: '7', reason: 'a | b' }],
+      gates: null, sizes: null, toolchain: {},
+    });
+    expect(markdown).toContain('| `a.test.js` | failed (a \\| b) | 7 |');
+  });
 });
 
 describe('byte parity', () => {
@@ -242,6 +284,29 @@ describe('byte parity', () => {
     expect(result).toEqual([
       { test: 'src/golden-output.e2e.test.js', status: 'passed', astro: '7.4.13' },
       { test: 'src/config-compat.e2e.test.js', status: 'failed', astro: '7.4.13' },
+    ]);
+  });
+
+  test('a non-zero Vitest exit fails a parity test its report marked passed', () => {
+    const passed = report([
+      { name: '/repo/src/golden-output.e2e.test.js', status: 'passed' },
+      { name: '/repo/src/config-compat.e2e.test.js', status: 'passed' },
+    ]);
+    expect(parityFromVitestJson(passed, 'unused', '7', false)).toEqual([
+      { test: 'src/golden-output.e2e.test.js', status: 'failed', astro: '7', reason: 'Vitest exited non-zero' },
+      { test: 'src/config-compat.e2e.test.js', status: 'failed', astro: '7', reason: 'Vitest exited non-zero' },
+    ]);
+  });
+
+  test('a file whose byte comparison was skipped is partial, not passed', () => {
+    const result = parityFromVitestJson(report([
+      { name: '/repo/src/golden-output.e2e.test.js', status: 'passed',
+        assertionResults: [{ status: 'passed' }, { status: 'skipped' }] },
+      { name: '/repo/src/config-compat.e2e.test.js', status: 'passed', assertionResults: [{ status: 'passed' }] },
+    ]), 'unused', '6');
+    expect(result).toEqual([
+      { test: 'src/golden-output.e2e.test.js', status: 'partial', astro: '6', reason: '1 of 2 tests did not run' },
+      { test: 'src/config-compat.e2e.test.js', status: 'passed', astro: '6' },
     ]);
   });
 
