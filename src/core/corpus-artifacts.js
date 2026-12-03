@@ -17,9 +17,9 @@ import {
   renderGroupedLlmsTxt,
   renderLanguageDirectory,
 } from './render/corpus.js';
+import { hasMarkdownCompanion } from './render/markdown-companion.js';
 import {
   groupSections,
-  hasMarkdownCompanion,
   isLlmsEligible,
   renderLlmsFullTxt,
   renderLlmsTxt,
