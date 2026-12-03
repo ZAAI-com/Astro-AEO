@@ -1,11 +1,20 @@
 // @ts-check
 // What a request is, derived from its URL and the runtime configuration: who
-// owns the path and which artifact it names.
-import { RUNTIME, RUNTIME_PLUGIN_LOADERS } from './runtime-config.js';
-import { basePrefix } from '../page/page-model.js';
+// owns the path, which artifact it names, and its memoized Markdown companion.
+import {
+  RUNTIME,
+  RUNTIME_CATALOG_LOADERS,
+  RUNTIME_MARKDOWN_RENDERER_LOADERS,
+  RUNTIME_PLUGIN_LOADERS,
+} from './runtime-config.js';
+import { basePrefix, pagePathForMdPath } from '../page/page-model.js';
 import { normalizePath } from '../shared/match.js';
 import { exactPathnameIdentity, matchesExactPathname } from '../output/artifact-path.js';
-import { artifactFor } from './serve.js';
+import { cancelResponseBody } from '../shared/http/respond.js';
+import { artifactFor, runtimeArtifactOrigin, serveMarkdown, stripBase } from './serve.js';
+import { createFetchFailureSink } from './rewrite-diagnostics.js';
+import { encodePathname } from './internal-state.js';
+import { htmlFetcher } from './html-fetcher.js';
 
 /** @param {string} pathname @param {string} encodedPathname @returns {boolean} */
 export function ownedByProject(pathname, encodedPathname) {
@@ -85,4 +94,134 @@ export function buildOwnsInventoryArtifact() {
 /** @param {ReturnType<typeof artifactFor>} artifact */
 export function isOriginScopedArtifact(artifact) {
   return artifact === 'domain-profile' || artifact === 'llms' || artifact === 'llms-full' || artifact === 'corpus';
+}
+
+/**
+ * What one request is answered from: values derived once from its URL and the
+ * runtime configuration, its failure sink, the request as it arrived, and the
+ * lazily memoized Markdown companion resolution.
+ * @typedef {object} RequestFacts
+ * @property {boolean} requestHeadersAvailable
+ * @property {string} method
+ * @property {{ request: Request; origin: string; search: string }} original
+ * @property {string} pathname
+ * @property {string} encodedPathname
+ * @property {boolean} projectOwned
+ * @property {boolean} coreReplacementAuthorized
+ * @property {string | null} mdPagePath
+ * @property {string | null} encodedMdPagePath
+ * @property {boolean} companionAvailable
+ * @property {import('./rewrite-diagnostics.js').FetchFailureSink} fetchFailures
+ * @property {(context: import('astro').APIContext, next: import('astro').MiddlewareNext, failClosed?: boolean) => ReturnType<typeof serveMarkdown>} resolveMarkdownCompanion
+ * @property {string | null} activeArtifactOrigin
+ * @property {ReturnType<typeof artifactFor>} configuredArtifact
+ * @property {ReturnType<typeof artifactFor>} artifact
+ */
+
+/**
+ * Build once per request, after the base and loopback checks and before any
+ * rewrite, so `original` is the request as it arrived.
+ * @param {import('astro').APIContext} context
+ * @param {string} decoded the decoded request pathname
+ * @returns {RequestFacts}
+ */
+export function createRequestFacts(context, decoded) {
+  const requestHeadersAvailable = !context.isPrerendered;
+  const method = context.request.method;
+  const original = {
+    request: context.request,
+    origin: context.url.origin,
+    search: context.url.search,
+  };
+  const pathname = stripBase(decoded, RUNTIME.site.base);
+  const encodedPathname = encodePathname(pathname);
+
+  const servedRequestPath = normalizePath(decoded);
+  const coreReplacementAuthorized = RUNTIME.config.artifacts.replace.some((configured) =>
+    matchesExactPathname(servedRequestPath, configured));
+  const projectOwned = ownedByProject(pathname, encodedPathname);
+  const mdPagePath = pagePathForMdPath(pathname);
+  const encodedMdPagePath = pagePathForMdPath(encodedPathname) ??
+    (mdPagePath === null ? null : encodeURI(mdPagePath));
+  const companionAvailable = RUNTIME.config.markdown.enabled &&
+    mdPagePath !== null &&
+    (!projectOwned || coreReplacementAuthorized);
+  // One sink per request. Every fetcher below records into it, so a failed
+  // internal rewrite can be named instead of silently shortening the corpus.
+  const fetchFailures = createFetchFailureSink();
+  /** @type {ReturnType<typeof serveMarkdown> | undefined} */
+  let markdownResolution;
+  // The caller passes its own context and next, so the facts never hold them.
+  // The first call creates the fetchers and fixes failClosed, as before.
+  /**
+   * @param {import('astro').APIContext} context
+   * @param {import('astro').MiddlewareNext} next
+   * @param {boolean} [failClosed]
+   */
+  const resolveMarkdownCompanion = (context, next, failClosed = false) => {
+    if (!markdownResolution) {
+      const rewritePathname = encodedMdPagePath ?? mdPagePath ?? '/';
+      const probe = htmlFetcher(context, next, {
+        preserveQuery: true,
+        rewritePathname,
+        collect: false,
+        requestHeadersAvailable,
+        failures: fetchFailures,
+      });
+      const collected = htmlFetcher(context, next, {
+        preserveQuery: true,
+        rewritePathname,
+        requestHeadersAvailable,
+        failures: fetchFailures,
+      });
+      /** @param {string} sourcePathname */
+      const fetcher = async (sourcePathname) => {
+        const safe = await probe(sourcePathname);
+        if (safe === null || safe.html === null || !safe.response.ok) return safe;
+        const authored = await collected(sourcePathname);
+        if (authored !== null && authored.html !== null) return authored;
+        cancelResponseBody(authored?.response);
+        return safe;
+      };
+      markdownResolution = serveMarkdown(pathname, RUNTIME, fetcher, {
+        catalogLoaders: RUNTIME_CATALOG_LOADERS,
+        rendererLoaders: RUNTIME_MARKDOWN_RENDERER_LOADERS,
+        pluginLoaders: RUNTIME_PLUGIN_LOADERS,
+        origin: context.url.origin,
+        publicPathname: encodedMdPagePath ?? mdPagePath ?? '/',
+        failOnPluginIsolation: failClosed,
+        requireSuccessfulSource: failClosed,
+      });
+    }
+    return markdownResolution;
+  };
+  // A configured core generator remains a generated claimant even when an
+  // external route blocks it. A plugin claiming that same pathname must still
+  // collide instead of becoming an implicit replacement.
+  const requestedArtifact = artifactFor(pathname, RUNTIME.config);
+  const activeArtifactOrigin = runtimeArtifactOrigin(RUNTIME, context.url.origin);
+  const configuredArtifact = isOriginScopedArtifact(requestedArtifact) && !activeArtifactOrigin
+    ? null
+    : requestedArtifact;
+  const schemaPairBlocked = isSchemaArtifact(configuredArtifact) && runtimeSchemaPairBlocked();
+  const artifact = (projectOwned && !coreReplacementAuthorized) || schemaPairBlocked
+    ? null
+    : configuredArtifact;
+  return {
+    requestHeadersAvailable,
+    method,
+    original,
+    pathname,
+    encodedPathname,
+    projectOwned,
+    coreReplacementAuthorized,
+    mdPagePath,
+    encodedMdPagePath,
+    companionAvailable,
+    fetchFailures,
+    resolveMarkdownCompanion,
+    activeArtifactOrigin,
+    configuredArtifact,
+    artifact,
+  };
 }

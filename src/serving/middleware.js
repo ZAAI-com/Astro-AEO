@@ -7,9 +7,8 @@ import {
   RUNTIME_MARKDOWN_RENDERER_LOADERS,
   RUNTIME_PLUGIN_LOADERS,
 } from './runtime-config.js';
-import { mdPathnameFor, pagePathForMdPath, basePrefix } from '../page/page-model.js';
+import { mdPathnameFor, basePrefix } from '../page/page-model.js';
 import { inspectRootPathname, normalizePath } from '../shared/match.js';
-import { matchesExactPathname } from '../output/artifact-path.js';
 import { COLLECT_FLAG, stripMarkersFromHtml } from '../page/page-marker.js';
 import { stripAeoHeadMarkers } from '../semantic/head.js';
 import { withMarkdownAlternateLink } from '../markdown/alternate-link.js';
@@ -24,12 +23,10 @@ import {
   textResponse,
 } from '../shared/http/respond.js';
 import {
-  artifactFor,
   catalogRuntimePath,
   enrichRuntimePageGraph,
   pageFromHtml,
   renderStandaloneArtifact,
-  runtimeArtifactOrigin,
   RuntimeCorpusPlanError,
   runtimeCatalogPagesFor,
   pendingRuntimeCatalogRefresh,
@@ -39,12 +36,10 @@ import {
   serveCorpusArtifact,
   serveMarkdown,
   serveSchemaCorpus,
-  stripBase,
 } from './serve.js';
 import { RuntimeDynamicRouteDiscoveryError } from './dynamic-routes.js';
 import {
   companionRewriteWarning,
-  createFetchFailureSink,
   warnDevCompanionRewriteFailure,
   warnDevCorpusRewriteFailure,
 } from './rewrite-diagnostics.js';
@@ -54,7 +49,6 @@ import {
 } from '../plugins/runtime/runtime-plugins.js';
 import {
   decodePathname,
-  encodePathname,
   INTERNAL_REWRITES,
   LOOPBACK_COLLECT_PATHS,
   withCollectionFlag,
@@ -74,13 +68,7 @@ import {
   redactAeoHeadMarkers,
   representationHeaders,
 } from './html-response.js';
-import {
-  buildOwnsInventoryArtifact,
-  isOriginScopedArtifact,
-  isSchemaArtifact,
-  ownedByProject,
-  runtimeSchemaPairBlocked,
-} from './request-facts.js';
+import { buildOwnsInventoryArtifact, createRequestFacts } from './request-facts.js';
 import { runtimePluginPageHandles } from './artifact-handlers.js';
 
 const DEV_NOTE = '<!-- astro-aeo development preview -->';
@@ -161,10 +149,6 @@ async function handleRequest(context, next) {
   if (method !== 'GET' && method !== 'HEAD') {
     return redactAeoHeadMarkers(await next(), context.request, requestHeadersAvailable);
   }
-  const originalRequest = context.request;
-  const originalOrigin = context.url.origin;
-  const originalSearch = context.url.search;
-
   const decoded = decodePathname(context.url.pathname);
   if (decoded === null) return new Response(null, { status: 400 });
   const configuredBasePath = basePrefix(RUNTIME.site.base);
@@ -182,92 +166,25 @@ async function handleRequest(context, next) {
     // they do for an internal corpus render.
     return withCollectionFlag(context, true, () => next());
   }
-  const pathname = stripBase(decoded, RUNTIME.site.base);
-  const encodedPathname = encodePathname(pathname);
-
-  const servedRequestPath = normalizePath(decoded);
-  const coreReplacementAuthorized = RUNTIME.config.artifacts.replace.some((configured) =>
-    matchesExactPathname(servedRequestPath, configured));
-  const projectOwned = ownedByProject(pathname, encodedPathname);
-  const mdPagePath = pagePathForMdPath(pathname);
-  const encodedMdPagePath = pagePathForMdPath(encodedPathname) ??
-    (mdPagePath === null ? null : encodeURI(mdPagePath));
-  const companionAvailable = RUNTIME.config.markdown.enabled &&
-    mdPagePath !== null &&
-    (!projectOwned || coreReplacementAuthorized);
-  // One sink per request. Every fetcher below records into it, so a failed
-  // internal rewrite can be named instead of silently shortening the corpus.
-  const fetchFailures = createFetchFailureSink();
-  /** @type {ReturnType<typeof serveMarkdown> | undefined} */
-  let markdownResolution;
-  /** @param {boolean} [failClosed] */
-  const resolveMarkdownCompanion = (failClosed = false) => {
-    if (!markdownResolution) {
-      const rewritePathname = encodedMdPagePath ?? mdPagePath ?? '/';
-      const probe = htmlFetcher(context, next, {
-        preserveQuery: true,
-        rewritePathname,
-        collect: false,
-        requestHeadersAvailable,
-        failures: fetchFailures,
-      });
-      const collected = htmlFetcher(context, next, {
-        preserveQuery: true,
-        rewritePathname,
-        requestHeadersAvailable,
-        failures: fetchFailures,
-      });
-      /** @param {string} sourcePathname */
-      const fetcher = async (sourcePathname) => {
-        const safe = await probe(sourcePathname);
-        if (safe === null || safe.html === null || !safe.response.ok) return safe;
-        const authored = await collected(sourcePathname);
-        if (authored !== null && authored.html !== null) return authored;
-        cancelResponseBody(authored?.response);
-        return safe;
-      };
-      markdownResolution = serveMarkdown(pathname, RUNTIME, fetcher, {
-        catalogLoaders: RUNTIME_CATALOG_LOADERS,
-        rendererLoaders: RUNTIME_MARKDOWN_RENDERER_LOADERS,
-        pluginLoaders: RUNTIME_PLUGIN_LOADERS,
-        origin: context.url.origin,
-        publicPathname: encodedMdPagePath ?? mdPagePath ?? '/',
-        failOnPluginIsolation: failClosed,
-        requireSuccessfulSource: failClosed,
-      });
-    }
-    return markdownResolution;
-  };
-  // A configured core generator remains a generated claimant even when an
-  // external route blocks it. A plugin claiming that same pathname must still
-  // collide instead of becoming an implicit replacement.
-  const requestedArtifact = artifactFor(pathname, RUNTIME.config);
-  const activeArtifactOrigin = runtimeArtifactOrigin(RUNTIME, context.url.origin);
-  const configuredArtifact = isOriginScopedArtifact(requestedArtifact) && !activeArtifactOrigin
-    ? null
-    : requestedArtifact;
-  const schemaPairBlocked = isSchemaArtifact(configuredArtifact) && runtimeSchemaPairBlocked();
-  const artifact = (projectOwned && !coreReplacementAuthorized) || schemaPairBlocked
-    ? null
-    : configuredArtifact;
-  let pluginTarget = runtimePluginArtifactFor(pathname, RUNTIME_PLUGIN_LOADERS, {
-    projectOwned,
-    coreOwned: Boolean(configuredArtifact),
+  const req = createRequestFacts(context, decoded);
+  let pluginTarget = runtimePluginArtifactFor(req.pathname, RUNTIME_PLUGIN_LOADERS, {
+    projectOwned: req.projectOwned,
+    coreOwned: Boolean(req.configuredArtifact),
   });
-  if (pluginTarget && !pluginTarget.conflict && companionAvailable) {
+  if (pluginTarget && !pluginTarget.conflict && req.companionAvailable) {
     let companion;
     try {
-      companion = await resolveMarkdownCompanion(true);
+      companion = await req.resolveMarkdownCompanion(context, next, true);
     } catch (error) {
       if (!(error instanceof RuntimePageLifecycleError)) throw error;
-      pluginTarget = runtimePluginArtifactFor(pathname, RUNTIME_PLUGIN_LOADERS, {
-        projectOwned,
+      pluginTarget = runtimePluginArtifactFor(req.pathname, RUNTIME_PLUGIN_LOADERS, {
+        projectOwned: req.projectOwned,
         coreOwned: true,
       });
     }
     if (companion?.body !== null && companion?.source?.ok) {
-      pluginTarget = runtimePluginArtifactFor(pathname, RUNTIME_PLUGIN_LOADERS, {
-        projectOwned,
+      pluginTarget = runtimePluginArtifactFor(req.pathname, RUNTIME_PLUGIN_LOADERS, {
+        projectOwned: req.projectOwned,
         coreOwned: true,
       });
     }
@@ -287,7 +204,7 @@ async function handleRequest(context, next) {
             disposableCorpusStateFor(context) ? RUNTIME_DYNAMIC_ROUTE_SOURCE : null,
           ),
         RUNTIME.command,
-        requestHeadersAvailable,
+        req.requestHeadersAvailable,
       );
       if (response) return response;
     } catch (error) {
@@ -301,38 +218,38 @@ async function handleRequest(context, next) {
         body: `${error.message}\n`,
         contentType: 'text/plain; charset=utf-8',
         request: context.request,
-        requestHeadersAvailable,
+        requestHeadersAvailable: req.requestHeadersAvailable,
         status: error instanceof RuntimeCorpusLimitError ? 503 : 500,
         headers: { 'cache-control': 'no-store' },
       });
     }
   }
-  if (artifact === 'robots' || artifact === 'domain-profile') {
-    const { body, contentType } = renderStandaloneArtifact(artifact, RUNTIME, {
+  if (req.artifact === 'robots' || req.artifact === 'domain-profile') {
+    const { body, contentType } = renderStandaloneArtifact(req.artifact, RUNTIME, {
       sitemapAvailable: RUNTIME.sitemapAvailable,
       origin: context.url.origin,
     });
-    return textResponse({ body, contentType, request: context.request, requestHeadersAvailable });
+    return textResponse({ body, contentType, request: context.request, requestHeadersAvailable: req.requestHeadersAvailable });
   }
-  if (artifact === 'schema-graph' || artifact === 'schema-map') {
+  if (req.artifact === 'schema-graph' || req.artifact === 'schema-map') {
     if (buildOwnsInventoryArtifact()) {
-      return redactAeoHeadMarkers(await next(), context.request, requestHeadersAvailable);
+      return redactAeoHeadMarkers(await next(), context.request, req.requestHeadersAvailable);
     }
     if (!disposableCorpusStateFor(context)) {
       return textResponse({
         body: UNRECOGNIZED_CORPUS_STATE,
         contentType: 'text/plain; charset=utf-8',
         request: context.request,
-        requestHeadersAvailable,
+        requestHeadersAvailable: req.requestHeadersAvailable,
         status: 503,
         headers: { 'cache-control': 'no-store' },
       });
     }
     try {
       const { body, contentType } = await serveSchemaCorpus(
-        artifact,
+        req.artifact,
         RUNTIME,
-        htmlFetcher(context, next, { sanitizeCredentials: true, failures: fetchFailures }),
+        htmlFetcher(context, next, { sanitizeCredentials: true, failures: req.fetchFailures }),
         {
           catalogLoaders: RUNTIME_CATALOG_LOADERS,
           dynamicRouteSource: RUNTIME_DYNAMIC_ROUTE_SOURCE,
@@ -341,9 +258,9 @@ async function handleRequest(context, next) {
           origin: context.url.origin,
         },
       );
-      if (RUNTIME.command !== 'dev' && fetchFailures.count) throw new RuntimeCorpusCollectionError();
-      warnDevCorpusRewriteFailure(fetchFailures, RUNTIME.command);
-      return textResponse({ body, contentType, request: context.request, requestHeadersAvailable });
+      if (RUNTIME.command !== 'dev' && req.fetchFailures.count) throw new RuntimeCorpusCollectionError();
+      warnDevCorpusRewriteFailure(req.fetchFailures, RUNTIME.command);
+      return textResponse({ body, contentType, request: context.request, requestHeadersAvailable: req.requestHeadersAvailable });
     } catch (error) {
       const limited = error instanceof RuntimeCorpusLimitError;
       const incomplete = error instanceof RuntimeCorpusCollectionError;
@@ -356,28 +273,28 @@ async function handleRequest(context, next) {
           : 'astro-aeo: the semantic corpus is temporarily unavailable.\n',
         contentType: 'text/plain; charset=utf-8',
         request: context.request,
-        requestHeadersAvailable,
+        requestHeadersAvailable: req.requestHeadersAvailable,
         status: limited || incomplete ? 503 : 500,
         headers: { 'cache-control': 'no-store' },
       });
     }
   }
-  if (artifact === 'llms' || artifact === 'llms-full' || artifact === 'corpus') {
+  if (req.artifact === 'llms' || req.artifact === 'llms-full' || req.artifact === 'corpus') {
     if (buildOwnsInventoryArtifact()) {
-      return redactAeoHeadMarkers(await next(), context.request, requestHeadersAvailable);
+      return redactAeoHeadMarkers(await next(), context.request, req.requestHeadersAvailable);
     }
     if (!disposableCorpusStateFor(context)) {
       return textResponse({
         body: UNRECOGNIZED_CORPUS_STATE,
         contentType: 'text/plain; charset=utf-8',
         request: context.request,
-        requestHeadersAvailable,
+        requestHeadersAvailable: req.requestHeadersAvailable,
         status: 503,
         headers: { 'cache-control': 'no-store' },
       });
     }
     try {
-      const planned = await serveCorpusArtifact(pathname, RUNTIME, htmlFetcher(context, next, { sanitizeCredentials: true, failures: fetchFailures }), {
+      const planned = await serveCorpusArtifact(req.pathname, RUNTIME, htmlFetcher(context, next, { sanitizeCredentials: true, failures: req.fetchFailures }), {
         note: RUNTIME.command === 'dev' ? DEV_NOTE : undefined,
         concurrency: 1,
         catalogLoaders: RUNTIME_CATALOG_LOADERS,
@@ -385,18 +302,18 @@ async function handleRequest(context, next) {
         rendererLoaders: RUNTIME_MARKDOWN_RENDERER_LOADERS,
         pluginLoaders: RUNTIME_PLUGIN_LOADERS,
         tokenizerLoader: RUNTIME_CORPUS_TOKENIZER_LOADER,
-        origin: activeArtifactOrigin ?? context.url.origin,
+        origin: req.activeArtifactOrigin ?? context.url.origin,
       });
-      if (RUNTIME.command !== 'dev' && fetchFailures.count) throw new RuntimeCorpusCollectionError();
-      warnDevCorpusRewriteFailure(fetchFailures, RUNTIME.command);
+      if (RUNTIME.command !== 'dev' && req.fetchFailures.count) throw new RuntimeCorpusCollectionError();
+      warnDevCorpusRewriteFailure(req.fetchFailures, RUNTIME.command);
       if (!planned) {
-        return redactAeoHeadMarkers(await next(), context.request, requestHeadersAvailable);
+        return redactAeoHeadMarkers(await next(), context.request, req.requestHeadersAvailable);
       }
       return textResponse({
         body: planned.body,
         contentType: planned.contentType,
         request: context.request,
-        requestHeadersAvailable,
+        requestHeadersAvailable: req.requestHeadersAvailable,
       });
     } catch (error) {
       const limited = error instanceof RuntimeCorpusLimitError;
@@ -410,15 +327,15 @@ async function handleRequest(context, next) {
           : 'astro-aeo: the corpus is temporarily unavailable.\n',
         contentType: 'text/plain; charset=utf-8',
         request: context.request,
-        requestHeadersAvailable,
+        requestHeadersAvailable: req.requestHeadersAvailable,
         status: limited || incomplete ? 503 : 500,
         headers: { 'cache-control': 'no-store' },
       });
     }
   }
 
-  if (companionAvailable) {
-    const { body, source } = await resolveMarkdownCompanion();
+  if (req.companionAvailable) {
+    const { body, source } = await req.resolveMarkdownCompanion(context, next);
     if (body === null) {
       if (
         source &&
@@ -428,10 +345,10 @@ async function handleRequest(context, next) {
           (source.status >= 300 && source.status < 400))
       ) {
         return forwardSourceResponse(source, {
-          request: originalRequest,
-          origin: originalOrigin,
-          search: originalSearch,
-        }, encodedMdPagePath ?? mdPagePath);
+          request: req.original.request,
+          origin: req.original.origin,
+          search: req.original.search,
+        }, /** @type {string} */ (req.encodedMdPagePath ?? req.mdPagePath));
       }
       cancelResponseBody(source);
       const status = source && !source.ok ? source.status : 404;
@@ -439,14 +356,14 @@ async function handleRequest(context, next) {
       // developer cannot see. Name it in the terminal, and in development
       // answer with the reason rather than an empty body. Production keeps the
       // bare response.
-      if (RUNTIME.command === 'dev' && source === null && fetchFailures.count > 0) {
-        const pagePath = encodedMdPagePath ?? mdPagePath ?? pathname;
-        warnDevCompanionRewriteFailure(pagePath, fetchFailures, RUNTIME.command);
+      if (RUNTIME.command === 'dev' && source === null && req.fetchFailures.count > 0) {
+        const pagePath = req.encodedMdPagePath ?? req.mdPagePath ?? req.pathname;
+        warnDevCompanionRewriteFailure(pagePath, req.fetchFailures, RUNTIME.command);
         return textResponse({
-          body: `${companionRewriteWarning(pagePath, fetchFailures)}\n`,
+          body: `${companionRewriteWarning(pagePath, req.fetchFailures)}\n`,
           contentType: 'text/plain; charset=utf-8',
           request: context.request,
-          requestHeadersAvailable,
+          requestHeadersAvailable: req.requestHeadersAvailable,
           status,
           headers: { 'cache-control': 'no-store' },
         });
@@ -457,22 +374,22 @@ async function handleRequest(context, next) {
       body,
       contentType: MARKDOWN_CONTENT_TYPE,
       request: context.request,
-      requestHeadersAvailable,
+      requestHeadersAvailable: req.requestHeadersAvailable,
       status: source?.status ?? 200,
-      headers: representationHeaders(source, encodedMdPagePath ?? mdPagePath, context, false),
+      headers: representationHeaders(source, req.encodedMdPagePath ?? req.mdPagePath, context, false),
     });
   }
 
   const negotiation = RUNTIME.config.markdown.enabled
     ? RUNTIME.config.markdown.negotiation
     : 'off';
-  const wantsMarkdown = requestHeadersAvailable &&
+  const wantsMarkdown = req.requestHeadersAvailable &&
     negotiation !== 'off' &&
     prefersMarkdown(context.request.headers.get('accept'));
-  const pagePath = normalizePath(pathname);
-  const encodedPagePath = normalizePath(encodedPathname);
+  const pagePath = normalizePath(req.pathname);
+  const encodedPagePath = normalizePath(req.encodedPathname);
   const response = await next();
-  const conditionalRetry = requestHeadersAvailable && response.status === 304;
+  const conditionalRetry = req.requestHeadersAvailable && response.status === 304;
   if (isNullBodyStatus(response.status) && !conditionalRetry) return response;
   if (!conditionalRetry) {
     if (!isHtmlResponse(response)) return response;
@@ -480,21 +397,21 @@ async function handleRequest(context, next) {
       return response;
     }
     if (response.status >= 300 && response.status < 400) {
-      return redactAeoHeadMarkers(response, context.request, requestHeadersAvailable);
+      return redactAeoHeadMarkers(response, context.request, req.requestHeadersAvailable);
     }
     if (!response.ok) {
-      return redactAeoHeadMarkers(response, context.request, requestHeadersAvailable);
+      return redactAeoHeadMarkers(response, context.request, req.requestHeadersAvailable);
     }
   }
 
   let decisionResponse = response;
   let html;
-  if (conditionalRetry || method === 'HEAD') {
+  if (conditionalRetry || req.method === 'HEAD') {
     const probe = await htmlFetcher(context, next, {
       preserveQuery: true,
       rewritePathname: encodedPagePath,
       collect: false,
-      requestHeadersAvailable,
+      requestHeadersAvailable: req.requestHeadersAvailable,
     })(encodedPagePath);
     if (probe === null || probe.html === null || !probe.response.ok) {
       cancelResponseBody(probe?.response);
@@ -516,7 +433,7 @@ async function handleRequest(context, next) {
   const eligible = RUNTIME.config.markdown.enabled &&
     isMarkdownEligible(pagePath, cleanHtml) &&
     descriptor?.directives?.generateMarkdown !== false;
-  const vary = requestHeadersAvailable && negotiation !== 'off';
+  const vary = req.requestHeadersAvailable && negotiation !== 'off';
 
   if (wantsMarkdown && eligible && negotiation === 'redirect') {
     const headers = representationHeaders(decisionResponse, encodedPagePath, context, true);
@@ -558,7 +475,7 @@ async function handleRequest(context, next) {
         body,
         contentType: MARKDOWN_CONTENT_TYPE,
         request: context.request,
-        requestHeadersAvailable,
+        requestHeadersAvailable: req.requestHeadersAvailable,
         status: source.status,
         headers: representationHeaders(source, encodedPagePath, context, true),
       });
@@ -607,6 +524,6 @@ async function handleRequest(context, next) {
   return htmlResponse(output, conditionalRetry ? decisionResponse : response, context.request, {
     vary,
     changed,
-    requestHeadersAvailable,
+    requestHeadersAvailable: req.requestHeadersAvailable,
   });
 }
