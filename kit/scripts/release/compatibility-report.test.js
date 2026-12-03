@@ -3,6 +3,7 @@ import {
   EXPECTED_CHANGES,
   EXPECTED_REMOVALS,
   MEMBER_LEVEL_NOTES,
+  artifactOwnerNames,
   auditRuleIds,
   cliCommands,
   collectSurfaces,
@@ -65,7 +66,7 @@ const BASE = tree({
   'schema/astro-aeo.schema.json': JSON.stringify({ properties: { pages: { properties: { exclude: {} } }, dotmd: { properties: { enabled: {} } } } }),
   'bin/astro-aeo.js': 'const HELP = `x\n\nUsage:\n  astro-aeo validate [distDir]  V\n  astro-aeo report traffic|changes [input]\n  astro-aeo indexnow prepare [d]  P\n  astro-aeo --help  H\n\nOptions`;',
   'src/audit/rules.js': "...rules('metadata', 'error', ['build'], [\n  'aeo-head-invalid', 'aeo-head-multiple',\n]),",
-  'src/build/write.js': "writer.write({ owner: 'llmsTxt' });",
+  'src/build/artifacts.js': "/** @type {ArtifactOwner[]} */\nconst OWNER_ORDER = [\n  'llmsTxt',\n];\n",
 });
 
 describe('surface collection', () => {
@@ -388,7 +389,7 @@ const OLD_LAYOUT = {
   'cli/validate.js': 'export {};\n',
   'schema/astro-aeo.schema.json': BASE.read('schema/astro-aeo.schema.json') ?? '',
   'src/audit/rules.js': BASE.read('src/audit/rules.js') ?? '',
-  'src/build/write.js': BASE.read('src/build/write.js') ?? '',
+  'src/build/artifacts.js': BASE.read('src/build/artifacts.js') ?? '',
 };
 
 /**
@@ -420,7 +421,7 @@ const NEW_LAYOUT = {
   'src/cli/validate.js': OLD_LAYOUT['cli/validate.js'],
   'schema/astro-aeo.schema.json': OLD_LAYOUT['schema/astro-aeo.schema.json'],
   'src/audit/rules.js': OLD_LAYOUT['src/audit/rules.js'],
-  'src/features/build/write.js': OLD_LAYOUT['src/build/write.js'],
+  'src/features/build/artifacts.js': OLD_LAYOUT['src/build/artifacts.js'],
 };
 
 describe('layout moves', () => {
@@ -521,6 +522,49 @@ describe('layout moves', () => {
     const read = (/** @type {string} */ path) => ({ 'b.js': 'B', 'c.js': 'C' })[path] ?? null;
     expect(readFirst(read, ['a.js', 'b.js', 'c.js'])).toBe('B');
     expect(readFirst(read, ['a.js'])).toBeNull();
+  });
+});
+
+describe('artifact owners', () => {
+  const OWNERS = ['dotmd', 'llmsTxt', 'llmsFullTxt', 'robotsTxt', 'domainProfile', 'urlMap', 'sitemapAlias', 'edgeManifest'];
+  /** The writer's table, laid out as `src/build/artifacts.js` declares it. */
+  const TABLE = `/** @type {ArtifactOwner[]} */\nconst OWNER_ORDER = [\n${OWNERS.map((owner) => `  '${owner}',`).join('\n')}\n];\n`;
+  /** A tree like 2.0.1: the table, live call sites in two shapes, and the dead llms generator. */
+  const LIVE = {
+    'package.json': JSON.stringify({ name: 'astro-aeo', files: ['src'] }),
+    'src/build/artifacts.js': `${TABLE}for (const owner of OWNER_ORDER) {}\n`,
+    'src/build/corpus.js': "return ({ index: 'llmsTxt', full: 'llmsFullTxt', small: 'llmsSmallTxt' })[kind];\n",
+    'src/generators/robots-txt.js': "writer.write({ owner: 'robotsTxt' });\n",
+    'src/generators/llms-txt.js': "return { owner: 'llmsTxt' };\nreturn { owner: 'llmsFullTxt' };\n",
+  };
+  /** @param {Record<string, string>} files */
+  const owners = (files) => {
+    const t = tree(files);
+    return collectSurfaces(t.read, t.files).artifactOwners.list;
+  };
+
+  test('reads the owner table, not owner call sites', () => {
+    expect(artifactOwnerNames(TABLE)).toEqual(OWNERS);
+    expect(artifactOwnerNames("writer.write({ owner: 'robotsTxt' });")).toEqual([]);
+    expect(owners(LIVE)).toEqual([...OWNERS].sort());
+  });
+
+  test('deleting a dead module that names owners removes no owner', () => {
+    const { 'src/generators/llms-txt.js': _dead, ...withoutDead } = LIVE;
+    expect(owners(withoutDead)).toEqual(owners(LIVE));
+  });
+
+  test('moving the owner table to another file removes no owner', () => {
+    const { 'src/build/artifacts.js': table, ...rest } = LIVE;
+    expect(owners({ ...rest, 'src/features/output/artifacts.js': table })).toEqual(owners(LIVE));
+  });
+
+  test('an owner dropped from the table is an unexpected removal', () => {
+    const fewer = { ...LIVE, 'src/build/artifacts.js': LIVE['src/build/artifacts.js'].replace("  'llmsFullTxt',\n", '') };
+    const a = tree(LIVE);
+    const b = tree(fewer);
+    expect(compareSurfaces(collectSurfaces(a.read, a.files), collectSurfaces(b.read, b.files), {}).artifactOwners.unexpected)
+      .toEqual(['removed llmsFullTxt']);
   });
 });
 

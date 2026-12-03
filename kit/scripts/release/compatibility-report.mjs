@@ -93,9 +93,25 @@ export function collectSurfaces(read, files) {
     artifactOwners: listSurface(
       published
         .filter((file) => file.startsWith('src/') && file.endsWith('.js') && !file.endsWith('.test.js'))
-        .flatMap((file) => [...(read(file) ?? '').matchAll(/owner: '([A-Za-z][\w:-]*)'/g)].map((match) => match[1])),
+        .flatMap((file) => artifactOwnerNames(read(file) ?? '')),
     ),
   };
+}
+
+/**
+ * The artifact owners a source file declares in the output writer's `OWNER_ORDER`
+ * table, the list its collision arbitration walks. Reading the table instead of
+ * `owner: '<name>'` call sites keeps a dead module from counting, and lets a live
+ * owner whose call site names it some other way (a lookup table, a variable) count.
+ * Every published source file is searched, so moving the table is not a removal.
+ * @param {string} text @returns {string[]}
+ */
+export function artifactOwnerNames(text) {
+  const owners = [];
+  for (const table of text.matchAll(/\bOWNER_ORDER\s*=\s*\[([^\]]*)\]/g)) {
+    for (const match of table[1].matchAll(/'([A-Za-z][\w:-]*)'/g)) owners.push(match[1]);
+  }
+  return owners;
 }
 
 /**
