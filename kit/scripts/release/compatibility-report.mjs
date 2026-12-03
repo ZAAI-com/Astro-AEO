@@ -4,24 +4,48 @@
 // EXPECTED_REMOVALS; any other removal or change fails, so a major release cannot
 // drop a public name by accident. Not shipped: `kit/scripts/` is outside the package.
 //
-//   node kit/scripts/release/compatibility-report.mjs [--base 2.0.0] [--check] [--run-parity] [--sizes]
+//   node kit/scripts/release/compatibility-report.mjs [--base 2.0.1] [--check | --print-changes] [--run-parity] [--sizes]
 //
-// --check        compare and exit non-zero on an unexpected difference; write nothing
-// --run-parity   run the byte-parity e2e tests and record their result
-// --sizes        pack the working tree and read the base release's size from npm
+// --check          compare and exit non-zero on an unexpected difference; write nothing
+// --print-changes  print every removal and change from the base in the shape of
+//                  EXPECTED_REMOVALS and EXPECTED_CHANGES, ready to review and paste; write nothing
+// --run-parity     run the byte-parity e2e tests and record their result
+// --sizes          pack the working tree and read the base release's size from npm
+//
+// Every surface is keyed by what a consumer sees (export subpath, bin name, exported
+// type name, command, rule ID, schema path), never by the file that implements it, and
+// each tree is read through its own `package.json`. Moving a file therefore shows up
+// only as a retargeted `exports` or `bin` entry.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve, sep } from 'node:path';
+import { join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PACKAGE_ROOT, REPO_ROOT } from '../lib/paths.mjs';
 
-const DECLARATION_ROOTS = ['src', 'components'];
+/** The default base: the latest release tag. */
+export const DEFAULT_BASE = '2.0.1';
+
+/** The bin whose help text lists the CLI commands. */
+const CLI_BIN = 'astro-aeo';
+
+/**
+ * Where each single-file surface may live, newest layout first. A tree reads the
+ * first candidate it has, so a future move adds one path here and the old tags
+ * keep reading theirs.
+ */
+const AUDIT_RULES_CANDIDATES = ['src/audit/rules.js'];
+const SCHEMA_CANDIDATES = ['schema/astro-aeo.schema.json'];
+
+/** Folders walked when a tree's `package.json` has no `files` list. */
+const FALLBACK_ROOTS = ['src', 'components', 'bin', 'cli', 'schema'];
 
 /**
  * The removals this release makes on purpose. Keys are surface names; values are
- * exact entries or `prefix*` patterns. Empty for 2.0.x: a patch release removes
- * nothing. The 2.0.0 list is in git history and in its compatibility report.
+ * exact entries or `prefix*` patterns; a declaration is `<subpath>#<Name>`, such as
+ * `./page#CatalogPage`. Empty for 2.0.x: a patch release removes nothing. The 2.0.0
+ * list is in git history and in its compatibility report (spelled by file there).
+ * `--print-changes` prints the current lists.
  * @type {Record<string, string[]>}
  */
 export const EXPECTED_REMOVALS = {};
@@ -45,32 +69,168 @@ export const MEMBER_LEVEL_NOTES = [];
 
 /**
  * @param {ReadText} read
- * @param {string[]} files  Package-relative paths of the tree being described.
+ * @param {string[]} files  Package-relative paths of the tree being described. Only
+ *   the folders its `package.json` publishes are read (see `publishedRoots`).
  * @returns {Surfaces}
  */
 export function collectSurfaces(read, files) {
   const pkg = JSON.parse(read('package.json') ?? '{}');
-  const declarations = files
-    .filter((file) => file.endsWith('.d.ts') && DECLARATION_ROOTS.some((root) => file.startsWith(`${root}/`)))
-    .sort()
-    .flatMap((file) => declarationNames(read(file) ?? '').map((name) => `${file}#${name}`));
-  const schemaText = read('schema/astro-aeo.schema.json');
+  const roots = publishedRoots(pkg, (dir) => files.some((file) => file.startsWith(`${dir}/`)));
+  const published = files.filter((file) => roots.some((root) => file.startsWith(`${root}/`)));
+  const bins = typeof pkg.bin === 'string' ? { [pkg.name]: pkg.bin } : pkg.bin ?? {};
+  const cliPath = packagePath(bins[CLI_BIN] ?? bins[pkg.name] ?? '');
+  const schemaText = readFirst(read, SCHEMA_CANDIDATES);
   return {
     exports: exportSurface(pkg.exports ?? {}),
-    bin: valueSurface(typeof pkg.bin === 'string' ? { [pkg.name]: pkg.bin } : pkg.bin ?? {}),
+    bin: valueSurface(bins),
     dependencies: listSurface(Object.keys(pkg.dependencies ?? {})),
     peerDependencies: valueSurface(pkg.peerDependencies ?? {}),
     engines: valueSurface(pkg.engines ?? {}),
-    declarations: listSurface(declarations),
+    declarations: listSurface(declarationSurface(read, pkg)),
     schema: listSurface(schemaText ? schemaPaths(JSON.parse(schemaText)) : []),
-    cli: listSurface(cliCommands(read('bin/astro-aeo.js') ?? '')),
-    auditRules: listSurface(auditRuleIds(read('src/audit/rules.js') ?? '')),
+    cli: listSurface(cliCommands((cliPath && read(cliPath)) ?? '')),
+    auditRules: listSurface(auditRuleIds(readFirst(read, AUDIT_RULES_CANDIDATES) ?? '')),
     artifactOwners: listSurface(
-      files
+      published
         .filter((file) => file.startsWith('src/') && file.endsWith('.js') && !file.endsWith('.test.js'))
         .flatMap((file) => [...(read(file) ?? '').matchAll(/owner: '([A-Za-z][\w:-]*)'/g)].map((match) => match[1])),
     ),
   };
+}
+
+/**
+ * The text of the first candidate path the tree has, or null.
+ * @param {ReadText} read @param {string[]} candidates
+ */
+export function readFirst(read, candidates) {
+  for (const candidate of candidates) {
+    const text = read(candidate);
+    if (text !== null) return text;
+  }
+  return null;
+}
+
+/**
+ * The folders a tree publishes: the static leading folders of its `package.json`
+ * `files` entries that exist, or `FALLBACK_ROOTS` that exist when it lists none.
+ * Both trees go through this, so an old layout (`src`, `components`, `bin`, `cli`)
+ * and a new one (`src` only) each walk exactly what they ship, and a folder that
+ * is gone is skipped instead of failing the walk.
+ * @param {{ files?: unknown }} pkg @param {(dir: string) => boolean} isDirectory
+ * @returns {string[]}
+ */
+export function publishedRoots(pkg, isDirectory) {
+  const entries = Array.isArray(pkg.files) ? pkg.files.filter((entry) => typeof entry === 'string') : null;
+  const candidates = entries
+    ? entries
+      .filter((entry) => !entry.startsWith('!'))
+      .map((entry) => {
+        const segments = posix.normalize(entry).replace(/^\.\//, '').replace(/\/+$/, '').split('/');
+        const stop = segments.findIndex((segment) => /[*?[\]{}]/.test(segment));
+        return segments.slice(0, stop < 0 ? segments.length : stop).join('/');
+      })
+      .filter((entry) => entry && entry !== '.' && !entry.startsWith('..'))
+    : FALLBACK_ROOTS;
+  return [...new Set(candidates)].filter((dir) => isDirectory(dir)).sort();
+}
+
+/**
+ * A `package.json` target such as `./src/index.d.ts` as a package-relative path,
+ * or null when it leaves the package or is not a string.
+ * @param {unknown} target
+ */
+function packagePath(target) {
+  if (typeof target !== 'string' || !target) return null;
+  const path = posix.normalize(target).replace(/^\.\//, '');
+  return path.startsWith('../') || path.startsWith('/') ? null : path;
+}
+
+const DECLARATION_FILE = /\.d\.[cm]?ts$/;
+
+/**
+ * `<subpath>#<Name>` for every name each export's `types` targets declare. A
+ * subpath's names are those of its `types` files (any condition nesting) with
+ * relative re-exports flattened, so the file that holds a declaration is not part
+ * of the surface. Wildcard subpaths have no single file and are skipped.
+ * @param {ReadText} read @param {any} pkg @returns {string[]}
+ */
+export function declarationSurface(read, pkg) {
+  /** @type {Record<string, unknown>} */
+  const field = pkg.exports === undefined
+    ? (pkg.types ?? pkg.typings ? { '.': { types: pkg.types ?? pkg.typings } } : {})
+    : exportsBySubpath(pkg.exports);
+  const keys = [];
+  for (const [subpath, target] of Object.entries(field)) {
+    if (subpath.includes('*')) continue;
+    const names = new Set();
+    for (const file of typesTargets(target, false)) {
+      for (const name of exportedNames(read, file, new Set(), false)) names.add(name);
+    }
+    for (const name of names) keys.push(`${subpath}#${name}`);
+  }
+  return keys;
+}
+
+/**
+ * The `exports` field as `{ subpath: target }`, applying the root shorthands.
+ * @param {unknown} exportsField @returns {Record<string, unknown>}
+ */
+function exportsBySubpath(exportsField) {
+  const keys = exportsField && typeof exportsField === 'object' ? Object.keys(exportsField) : [];
+  return typeof exportsField === 'string' || Array.isArray(exportsField) ||
+    (keys.length > 0 && !keys.some((key) => key.startsWith('.')))
+    ? { '.': exportsField }
+    : /** @type {Record<string, unknown>} */ (exportsField ?? {});
+}
+
+/**
+ * Package paths of the declaration files an export target resolves to: every leaf
+ * under a `types` condition, and any leaf that is itself a declaration file.
+ * @param {unknown} target @param {boolean} underTypes @returns {string[]}
+ */
+function typesTargets(target, underTypes) {
+  if (Array.isArray(target)) return target.flatMap((item) => typesTargets(item, underTypes));
+  if (target && typeof target === 'object') {
+    return Object.entries(target).flatMap(([condition, next]) => typesTargets(next, underTypes || condition === 'types'));
+  }
+  const path = packagePath(target);
+  return path && (underTypes || DECLARATION_FILE.test(path)) ? [path] : [];
+}
+
+/**
+ * Names a declaration file exports, with `export * from './x.js'` replaced by the
+ * names `x.d.ts` exports in the same tree (`default` excepted, as TypeScript does).
+ * A star re-export of a package, or of a file the tree lacks, stays one opaque
+ * `* from <specifier>` entry.
+ * @param {ReadText} read @param {string} file @param {Set<string>} seen @param {boolean} star
+ * @returns {string[]}
+ */
+function exportedNames(read, file, seen, star) {
+  if (seen.has(file)) return [];
+  seen.add(file);
+  const text = read(file);
+  if (text === null) return [];
+  return declarationNames(text).flatMap((name) => {
+    if (!name.startsWith('* from ')) return star && name === 'default' ? [] : [name];
+    const specifier = name.slice('* from '.length);
+    const resolved = specifier.startsWith('.') ? resolveDeclaration(read, file, specifier) : null;
+    return resolved ? exportedNames(read, resolved, seen, true) : [name];
+  });
+}
+
+/**
+ * The declaration file a relative specifier names inside the same tree, or null.
+ * @param {ReadText} read @param {string} from @param {string} specifier
+ */
+function resolveDeclaration(read, from, specifier) {
+  const target = posix.normalize(posix.join(posix.dirname(from), specifier));
+  if (target.startsWith('../')) return null;
+  const candidates = DECLARATION_FILE.test(target)
+    ? [target]
+    : /\.[cm]?js$/.test(target)
+      ? [target.replace(/\.([cm]?)js$/, '.d.$1ts')]
+      : [`${target}.d.ts`, `${target}/index.d.ts`];
+  return candidates.find((candidate) => read(candidate) !== null) ?? null;
 }
 
 /** @param {string[]} values @returns {Surface} */
@@ -106,12 +266,7 @@ export function exportSurface(exportsField) {
     values[entry] = Array.isArray(target) ? JSON.stringify(target) : String(target);
   };
   // A string, array or condition-only `exports` describes the package root.
-  const keys = exportsField && typeof exportsField === 'object' ? Object.keys(exportsField) : [];
-  const field = typeof exportsField === 'string' || Array.isArray(exportsField) ||
-    (keys.length > 0 && !keys.some((key) => key.startsWith('.')))
-    ? { '.': exportsField }
-    : /** @type {Record<string, unknown>} */ (exportsField ?? {});
-  for (const [subpath, target] of Object.entries(field)) {
+  for (const [subpath, target] of Object.entries(exportsBySubpath(exportsField))) {
     list.push(subpath);
     /** @type {string[]} */
     const order = [];
@@ -147,7 +302,13 @@ function valueSurface(record) {
   };
 }
 
-/** @param {string} text @returns {string[]} */
+/**
+ * Names one declaration file exports at the top level. `export * from 'x'` is
+ * returned as `* from x` for the caller to flatten. Only unindented `export`
+ * statements count, so indented members of a `declare module` or `namespace`
+ * block do not.
+ * @param {string} text @returns {string[]}
+ */
 export function declarationNames(text) {
   const names = [];
   for (const match of text.matchAll(
@@ -160,7 +321,8 @@ export function declarationNames(text) {
       if (name) names.push(name);
     }
   }
-  for (const match of text.matchAll(/^export\s+\*\s+from\s+['"]([^'"]+)['"]/gm)) names.push(`* from ${match[1]}`);
+  for (const match of text.matchAll(/^export\s+(?:type\s+)?\*\s+as\s+([A-Za-z_$][\w$]*)\s+from\b/gm)) names.push(match[1]);
+  for (const match of text.matchAll(/^export\s+(?:type\s+)?\*\s+from\s+['"]([^'"]+)['"]/gm)) names.push(`* from ${match[1]}`);
   return names;
 }
 
@@ -240,6 +402,32 @@ export function compareSurfaces(base, current, expected = { removals: EXPECTED_R
   return result;
 }
 
+/**
+ * Every removal and change in a diff as the source of `EXPECTED_REMOVALS` and
+ * `EXPECTED_CHANGES`, so a release can review the list and paste it. Pass a diff
+ * made without allowlists to get the complete list.
+ * @param {ReturnType<typeof compareSurfaces>} diff @param {string} base
+ * @returns {string}
+ */
+export function formatExpected(diff, base) {
+  const quote = (/** @type {string} */ value) => `'${value.replaceAll('\\', '\\\\').replaceAll('\'', '\\\'')}'`;
+  /** @param {string} name @param {'removed' | 'changed'} kind */
+  const block = (name, kind) => {
+    const surfaces = Object.entries(diff).filter(([, entry]) => entry[kind].length);
+    if (!surfaces.length) return `export const ${name} = {};`;
+    return [
+      `export const ${name} = {`,
+      ...surfaces.flatMap(([surface, entry]) => [
+        `  ${/^[A-Za-z_$][\w$]*$/.test(surface) ? surface : quote(surface)}: [`,
+        ...entry[kind].map((line) => `    ${quote(line)},`),
+        '  ],',
+      ]),
+      '};',
+    ].join('\n');
+  };
+  return [`// Removals and changes from ${base}.`, block('EXPECTED_REMOVALS', 'removed'), '', block('EXPECTED_CHANGES', 'changed'), ''].join('\n');
+}
+
 /** @param {string} pattern @param {string} entry */
 function matches(pattern, entry) {
   return pattern.endsWith('*') ? entry.startsWith(pattern.slice(0, -1)) : pattern === entry;
@@ -260,23 +448,34 @@ function gitTree(ref) {
   };
 }
 
-/** @returns {{ read: ReadText; files: string[] }} */
+/**
+ * The working tree's published folders, chosen by `publishedRoots` exactly as for
+ * a git tree, so both sides walk what their own `package.json` ships.
+ * @returns {{ read: ReadText; files: string[] }}
+ */
 function workingTree() {
   /** @param {string} dir @returns {string[]} */
   const walk = (dir) => readdirSync(dir).flatMap((entry) => {
     const full = join(dir, entry);
     return statSync(full).isDirectory() ? walk(full) : [relative(PACKAGE_ROOT, full).split(sep).join('/')];
   });
-  return {
-    files: ['src', 'components', 'bin', 'cli', 'schema'].flatMap((dir) => walk(join(PACKAGE_ROOT, dir))),
-    read: (path) => {
-      try {
-        return readFileSync(join(PACKAGE_ROOT, path), 'utf8');
-      } catch {
-        return null;
-      }
-    },
+  /** @type {ReadText} */
+  const read = (path) => {
+    try {
+      return readFileSync(join(PACKAGE_ROOT, path), 'utf8');
+    } catch {
+      return null;
+    }
   };
+  const pkg = JSON.parse(read('package.json') ?? '{}');
+  const isDirectory = (/** @type {string} */ dir) => {
+    try {
+      return statSync(join(PACKAGE_ROOT, dir)).isDirectory();
+    } catch {
+      return false;
+    }
+  };
+  return { files: publishedRoots(pkg, isDirectory).flatMap((dir) => walk(join(PACKAGE_ROOT, dir))), read };
 }
 
 /** @param {string[]} args */
@@ -292,28 +491,57 @@ function capture(command, args) {
   return { ok: result.status === 0, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
 }
 
-const PARITY_TESTS = ['src/golden-output.e2e.test.js', 'src/config-compat.e2e.test.js'];
+/** The two byte-parity test files, by name. */
+export const PARITY_TEST_NAMES = ['golden-output.e2e.test.js', 'config-compat.e2e.test.js'];
+
+/** Where a parity test may live, old layout first. @param {string} name */
+export function parityTestCandidates(name) {
+  return [`src/${name}`, `test/e2e/${name}`];
+}
+
+/**
+ * Each parity test's package-relative path: its first existing candidate, or null.
+ * @param {(path: string) => boolean} [exists]
+ * @returns {{ name: string; path: string | null }[]}
+ */
+export function resolveParityTests(exists = (path) => existsSync(join(PACKAGE_ROOT, path))) {
+  return PARITY_TEST_NAMES.map((name) => ({ name, path: parityTestCandidates(name).find((path) => exists(path)) ?? null }));
+}
+
 const DEFAULT_SUITE_STEP = 'Unit, CLI, and static build tests';
 
 function installedAstro() {
   return JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8')).version;
 }
 
-/** Runs both parity tests in one Vitest call and records each file's own result. */
+/**
+ * Runs both parity tests in one Vitest call and records each file's own result. A
+ * test found in neither location is recorded as not run, which fails the report.
+ */
 function runParity() {
+  const resolved = resolveParityTests();
+  const found = resolved.flatMap((entry) => (entry.path ? [entry.path] : []));
+  const missing = resolved.filter((entry) => !entry.path).map((entry) => ({
+    test: entry.name,
+    status: /** @type {const} */ ('not run'),
+    astro: installedAstro(),
+    reason: `not found at ${parityTestCandidates(entry.name).join(' or ')}`,
+  }));
+  // Vitest given no file would run the whole project, so skip it instead.
+  if (!found.length) return missing;
   const directory = mkdtempSync(join(tmpdir(), 'aeo-parity-'));
   const output = join(directory, 'vitest.json');
   try {
     const run = capture(process.execPath, [
       'node_modules/vitest/vitest.mjs', 'run', '--config', 'kit/config/vitest.config.js', '--project', 'unit',
-      ...PARITY_TESTS, '--reporter=json', `--outputFile=${output}`,
+      ...found, '--reporter=json', `--outputFile=${output}`,
     ]);
     let text = null;
     try {
       text = readFileSync(output, 'utf8');
     } catch {}
     const reason = `Vitest wrote no JSON report (exit ${run.ok ? 0 : 'non-zero'}): ${(run.stderr.trim().split('\n').pop() ?? '').slice(0, 200)}`;
-    return parityFromVitestJson(text, reason, installedAstro(), run.ok);
+    return [...parityFromVitestJson(text, reason, installedAstro(), run.ok, found), ...missing];
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -324,18 +552,19 @@ function runParity() {
  * @param {string} reason       Why both tests failed when the report is unusable.
  * @param {string} astro
  * @param {boolean} [exitOk]    Whether the Vitest process exited 0.
+ * @param {string[]} [tests]    Package-relative paths of the tests that were run.
  * @returns {{ test: string; status: 'passed' | 'partial' | 'failed' | 'not run'; astro: string; reason?: string }[]}
  */
-export function parityFromVitestJson(text, reason, astro, exitOk = true) {
+export function parityFromVitestJson(text, reason, astro, exitOk = true, tests = parityTestPaths()) {
   /** @type {{ name?: unknown; status?: unknown; assertionResults?: { status?: unknown }[] }[] | null} */
   let results = null;
   try {
     const parsed = text === null ? null : JSON.parse(text);
     if (Array.isArray(parsed?.testResults)) results = parsed.testResults;
   } catch {}
-  if (!results) return PARITY_TESTS.map((test) => ({ test, status: 'failed', astro, reason }));
+  if (!results) return tests.map((test) => ({ test, status: 'failed', astro, reason }));
   const found = results;
-  return PARITY_TESTS.map((test) => {
+  return tests.map((test) => {
     const result = found.find((entry) =>
       typeof entry?.name === 'string' && entry.name.split(sep).join('/').endsWith(`/${test}`));
     if (result?.status === 'failed') return { test, status: 'failed', astro };
@@ -357,7 +586,12 @@ export function parityFromVitestJson(text, reason, astro, exitOk = true) {
 function parityFromGates(gates) {
   const step = gates?.find((entry) => entry.name === DEFAULT_SUITE_STEP);
   if (!step) return null;
-  return PARITY_TESTS.map((test) => ({ test, status: `${step.status} (release:check default suite)`, astro: installedAstro() }));
+  return parityTestPaths().map((test) => ({ test, status: `${step.status} (release:check default suite)`, astro: installedAstro() }));
+}
+
+/** Each parity test's resolved path, or its bare name when no location has it. */
+function parityTestPaths() {
+  return resolveParityTests().map((entry) => entry.path ?? entry.name);
 }
 
 /** @param {string} base */
@@ -475,8 +709,8 @@ export function renderMarkdown(report) {
 async function main() {
   const args = process.argv.slice(2);
   const baseIndex = args.indexOf('--base');
-  const base = baseIndex >= 0 ? args[baseIndex + 1] : '2.0.0';
-  if (!base) throw new Error('--base requires a tag.');
+  const base = baseIndex >= 0 ? args[baseIndex + 1] : DEFAULT_BASE;
+  if (!base || base.startsWith('--')) throw new Error('--base requires a tag.');
   const check = args.includes('--check');
   const pkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
 
@@ -484,6 +718,10 @@ async function main() {
   const after = workingTree();
   const baseSurfaces = collectSurfaces(before.read, before.files);
   const currentSurfaces = collectSurfaces(after.read, after.files);
+  if (args.includes('--print-changes')) {
+    process.stdout.write(formatExpected(compareSurfaces(baseSurfaces, currentSurfaces, {}), base));
+    return;
+  }
   const diff = compareSurfaces(baseSurfaces, currentSurfaces);
   const unexpected = Object.entries(diff).flatMap(([name, entry]) => entry.unexpected.map((line) => `${name}: ${line}`));
 

@@ -7,20 +7,29 @@ import {
   cliCommands,
   collectSurfaces,
   compareSurfaces,
+  DEFAULT_BASE,
   declarationNames,
+  declarationSurface,
   exportSurface,
+  formatExpected,
   parityFromVitestJson,
+  publishedRoots,
+  readFirst,
   renderMarkdown,
+  resolveParityTests,
   schemaPaths,
 } from './compatibility-report.mjs';
 
-/** The allowlists 2.0.0 shipped with, kept to prove the comparison on a real major release. */
+/**
+ * The allowlists 2.0.0 shipped with, kept to prove the comparison on a real major
+ * release. Declarations are re-spelled from `src/index.d.ts#Name` to the subpath keys.
+ */
 const REMOVALS_2_0_0 = {
   declarations: [
-    'src/index.d.ts#DotmdOptions', 'src/index.d.ts#LlmsTxtOptions', 'src/index.d.ts#LlmsFullTxtOptions',
-    'src/index.d.ts#UrlMapOptions', 'src/index.d.ts#RobotsTxtOptions', 'src/index.d.ts#SitemapOptions',
-    'src/index.d.ts#SitemapAliasOptions', 'src/index.d.ts#DomainProfileOptions', 'src/index.d.ts#LegacyAeoConfig',
-    'src/index.d.ts#ResolvedAeoConfig', 'src/page.d.ts#CatalogPage',
+    '.#DotmdOptions', '.#LlmsTxtOptions', '.#LlmsFullTxtOptions',
+    '.#UrlMapOptions', '.#RobotsTxtOptions', '.#SitemapOptions',
+    '.#SitemapAliasOptions', '.#DomainProfileOptions', '.#LegacyAeoConfig',
+    '.#ResolvedAeoConfig', './page#CatalogPage',
   ],
   schema: [
     'include', 'exclude', 'respectNoindex', 'stripTitleSuffix',
@@ -42,7 +51,10 @@ function tree(files) {
 const BASE = tree({
   'package.json': JSON.stringify({
     name: 'astro-aeo',
-    exports: { '.': './src/index.js', './page': { types: './src/page.d.ts', default: './src/page.js' } },
+    exports: {
+      '.': { types: './src/index.d.ts', default: './src/index.js' },
+      './page': { types: './src/page.d.ts', default: './src/page.js' },
+    },
     bin: { 'astro-aeo': './bin/astro-aeo.js' },
     dependencies: { turndown: '1' },
     peerDependencies: { astro: '>=5.0.0' },
@@ -60,11 +72,12 @@ describe('surface collection', () => {
   test('reads every published surface from a tree', () => {
     const surfaces = collectSurfaces(BASE.read, BASE.files);
     expect(surfaces.exports.list).toEqual([
-      '.', '. (order)', '. [default]', './page', './page (order)', './page [default]', './page [types]',
+      '.', '. (order)', '. [default]', '. [types]', './page', './page (order)', './page [default]', './page [types]',
     ]);
     expect(surfaces.exports.values).toEqual({
-      '. (order)': '[default]',
+      '. (order)': '[types] > [default]',
       '. [default]': './src/index.js',
+      '. [types]': './src/index.d.ts',
       './page (order)': '[types] > [default]',
       './page [default]': './src/page.js',
       './page [types]': './src/page.d.ts',
@@ -72,8 +85,7 @@ describe('surface collection', () => {
     expect(surfaces.bin.values).toEqual({ 'astro-aeo': './bin/astro-aeo.js' });
     expect(surfaces.engines.values).toEqual({ node: '>=20.19.5' });
     expect(surfaces.declarations.list).toEqual([
-      'src/index.d.ts#Dropped', 'src/index.d.ts#Kept', 'src/index.d.ts#default',
-      'src/page.d.ts#C', 'src/page.d.ts#CatalogPage', 'src/page.d.ts#b',
+      '.#Dropped', '.#Kept', '.#default', './page#C', './page#CatalogPage', './page#b',
     ]);
     expect(surfaces.schema.list).toEqual(['dotmd', 'dotmd.enabled', 'pages', 'pages.exclude']);
     expect(surfaces.cli.list).toEqual(['indexnow prepare', 'report changes', 'report traffic', 'validate']);
@@ -83,6 +95,7 @@ describe('surface collection', () => {
 
   test('parses the declaration, schema, CLI and rule shapes it relies on', () => {
     expect(declarationNames('export declare const x: 1;\nexport * from "./y";')).toEqual(['x', '* from ./y']);
+    expect(declarationNames('export * as ns from "./y";\ndeclare module "z" {\n  export const inner: 1;\n}')).toEqual(['ns']);
     expect(schemaPaths({ properties: { a: { properties: { b: {} } } } })).toEqual(['a', 'a.b']);
     expect(cliCommands('Usage:\n  astro-aeo report traffic|changes|inspect|graph|rag [input]\n\n')).toEqual([
       'report traffic', 'report changes', 'report inspect', 'report graph', 'report rag',
@@ -125,7 +138,7 @@ describe('comparison', () => {
     'package.json': JSON.stringify({
       name: 'astro-aeo',
       exports: {
-        '.': './src/index.js',
+        '.': { types: './src/index.d.ts', default: './src/index.js' },
         './page': { types: './src/page.d.ts', default: './src/page.js' },
         './new': './src/new.js',
       },
@@ -146,7 +159,7 @@ describe('comparison', () => {
 
   test('lists removals, additions and changes', () => {
     const result = diff({});
-    expect(result.declarations.removed).toEqual(['src/index.d.ts#Dropped', 'src/page.d.ts#CatalogPage']);
+    expect(result.declarations.removed).toEqual(['.#Dropped', './page#CatalogPage']);
     expect(result.exports.added).toEqual(['./new', './new (order)', './new [default]']);
     expect(result.peerDependencies.changed).toEqual(['astro: >=5.0.0 -> >=6.0.0']);
     expect(result.schema.removed).toEqual(['dotmd', 'dotmd.enabled']);
@@ -154,14 +167,14 @@ describe('comparison', () => {
 
   test('fails every removal or change that is not expected', () => {
     const result = diff({});
-    expect(result.declarations.unexpected).toEqual(['removed src/index.d.ts#Dropped', 'removed src/page.d.ts#CatalogPage']);
+    expect(result.declarations.unexpected).toEqual(['removed .#Dropped', 'removed ./page#CatalogPage']);
     expect(result.engines.unexpected).toEqual(['changed node: >=20.19.5 -> >=22.22.1']);
     expect(result.exports.unexpected).toEqual([]);
   });
 
   test('accepts exact and prefix allowlist entries', () => {
     const result = diff({
-      removals: { declarations: ['src/index.d.ts#Dropped', 'src/page.d.ts#CatalogPage'], schema: ['dotmd', 'dotmd.*'] },
+      removals: { declarations: ['.#Dropped', './page#CatalogPage'], schema: ['dotmd', 'dotmd.*'] },
       changes: { peerDependencies: ['astro: >=5.0.0 -> >=6.0.0'], engines: ['node: >=20.19.5 -> >=22.22.1'] },
     });
     expect(Object.values(result).flatMap((entry) => entry.unexpected)).toEqual([]);
@@ -169,13 +182,14 @@ describe('comparison', () => {
 
   test('the 2.0.0 allowlists accept its removals and floor changes, and nothing else', () => {
     const result = diff({ removals: REMOVALS_2_0_0, changes: CHANGES_2_0_0 });
-    expect(result.declarations.unexpected).toEqual(['removed src/index.d.ts#Dropped']);
+    expect(result.declarations.unexpected).toEqual(['removed .#Dropped']);
     expect(result.schema.unexpected).toEqual([]);
     expect(result.peerDependencies.unexpected).toEqual([]);
     expect(result.engines.unexpected).toEqual([]);
   });
 
   test('the 2.0.x defaults expect no removal, change or member-level note', () => {
+    expect(DEFAULT_BASE).toBe('2.0.1');
     expect(EXPECTED_REMOVALS).toEqual({});
     expect(EXPECTED_CHANGES).toEqual({});
     expect(MEMBER_LEVEL_NOTES).toEqual([]);
@@ -183,7 +197,7 @@ describe('comparison', () => {
       collectSurfaces(BASE.read, BASE.files),
       collectSurfaces(current.read, current.files),
     );
-    expect(result.declarations.unexpected).toEqual(['removed src/index.d.ts#Dropped', 'removed src/page.d.ts#CatalogPage']);
+    expect(result.declarations.unexpected).toEqual(['removed .#Dropped', 'removed ./page#CatalogPage']);
     expect(result.schema.unexpected).toEqual(['removed dotmd', 'removed dotmd.enabled']);
     expect(result.peerDependencies.unexpected).toEqual(['changed astro: >=5.0.0 -> >=6.0.0']);
     expect(result.engines.unexpected).toEqual(['changed node: >=20.19.5 -> >=22.22.1']);
@@ -275,12 +289,14 @@ describe('comparison', () => {
 
 describe('byte parity', () => {
   const report = (/** @type {any[]} */ testResults) => JSON.stringify({ testResults });
+  /** The old-layout paths, passed explicitly so these tests do not depend on where the files are today. */
+  const OLD = ['src/golden-output.e2e.test.js', 'src/config-compat.e2e.test.js'];
 
   test('records each parity test from its own Vitest result', () => {
     const result = parityFromVitestJson(report([
       { name: '/repo/src/golden-output.e2e.test.js', status: 'passed' },
       { name: '/repo/src/config-compat.e2e.test.js', status: 'failed' },
-    ]), 'unused', '7.4.13');
+    ]), 'unused', '7.4.13', true, OLD);
     expect(result).toEqual([
       { test: 'src/golden-output.e2e.test.js', status: 'passed', astro: '7.4.13' },
       { test: 'src/config-compat.e2e.test.js', status: 'failed', astro: '7.4.13' },
@@ -292,7 +308,7 @@ describe('byte parity', () => {
       { name: '/repo/src/golden-output.e2e.test.js', status: 'passed' },
       { name: '/repo/src/config-compat.e2e.test.js', status: 'passed' },
     ]);
-    expect(parityFromVitestJson(passed, 'unused', '7', false)).toEqual([
+    expect(parityFromVitestJson(passed, 'unused', '7', false, OLD)).toEqual([
       { test: 'src/golden-output.e2e.test.js', status: 'failed', astro: '7', reason: 'Vitest exited non-zero' },
       { test: 'src/config-compat.e2e.test.js', status: 'failed', astro: '7', reason: 'Vitest exited non-zero' },
     ]);
@@ -303,7 +319,7 @@ describe('byte parity', () => {
       { name: '/repo/src/golden-output.e2e.test.js', status: 'passed',
         assertionResults: [{ status: 'passed' }, { status: 'skipped' }] },
       { name: '/repo/src/config-compat.e2e.test.js', status: 'passed', assertionResults: [{ status: 'passed' }] },
-    ]), 'unused', '6');
+    ]), 'unused', '6', true, OLD);
     expect(result).toEqual([
       { test: 'src/golden-output.e2e.test.js', status: 'partial', astro: '6', reason: '1 of 2 tests did not run' },
       { test: 'src/config-compat.e2e.test.js', status: 'passed', astro: '6' },
@@ -311,16 +327,237 @@ describe('byte parity', () => {
   });
 
   test('a test missing from the report did not run', () => {
-    const result = parityFromVitestJson(report([{ name: '/repo/src/golden-output.e2e.test.js', status: 'passed' }]), 'unused', '7');
+    const result = parityFromVitestJson(report([{ name: '/repo/src/golden-output.e2e.test.js', status: 'passed' }]), 'unused', '7', true, OLD);
     expect(result.map((entry) => entry.status)).toEqual(['passed', 'not run']);
+  });
+
+  test('resolves each parity test to its old location, its new one, or neither', () => {
+    const at = (/** @type {string[]} */ paths) => resolveParityTests((path) => paths.includes(path));
+    expect(at(['src/golden-output.e2e.test.js', 'src/config-compat.e2e.test.js'])).toEqual([
+      { name: 'golden-output.e2e.test.js', path: 'src/golden-output.e2e.test.js' },
+      { name: 'config-compat.e2e.test.js', path: 'src/config-compat.e2e.test.js' },
+    ]);
+    expect(at(['test/e2e/golden-output.e2e.test.js', 'test/e2e/config-compat.e2e.test.js'])).toEqual([
+      { name: 'golden-output.e2e.test.js', path: 'test/e2e/golden-output.e2e.test.js' },
+      { name: 'config-compat.e2e.test.js', path: 'test/e2e/config-compat.e2e.test.js' },
+    ]);
+    expect(at(['test/e2e/golden-output.e2e.test.js'])).toEqual([
+      { name: 'golden-output.e2e.test.js', path: 'test/e2e/golden-output.e2e.test.js' },
+      { name: 'config-compat.e2e.test.js', path: null },
+    ]);
+  });
+
+  test('matches Vitest results at the new location', () => {
+    const tests = ['test/e2e/golden-output.e2e.test.js', 'test/e2e/config-compat.e2e.test.js'];
+    const result = parityFromVitestJson(report([
+      { name: '/repo/test/e2e/golden-output.e2e.test.js', status: 'passed' },
+      { name: '/repo/test/e2e/config-compat.e2e.test.js', status: 'passed' },
+    ]), 'unused', '7', true, tests);
+    expect(result).toEqual(tests.map((test) => ({ test, status: 'passed', astro: '7' })));
   });
 
   test('without a usable report both fail with the reason', () => {
     for (const text of [null, 'not json', '{}']) {
-      expect(parityFromVitestJson(text, 'Vitest crashed', '7')).toEqual([
+      expect(parityFromVitestJson(text, 'Vitest crashed', '7', true, OLD)).toEqual([
         { test: 'src/golden-output.e2e.test.js', status: 'failed', astro: '7', reason: 'Vitest crashed' },
         { test: 'src/config-compat.e2e.test.js', status: 'failed', astro: '7', reason: 'Vitest crashed' },
       ]);
     }
+  });
+});
+
+/** Today's layout: `bin/`, `cli/` and `components/` beside `src/`. */
+const OLD_LAYOUT = {
+  'package.json': JSON.stringify({
+    name: 'astro-aeo',
+    files: ['src', 'components', 'bin', 'cli', 'schema', 'README.md', '!**/*.test.js'],
+    exports: {
+      '.': { types: './src/index.d.ts', default: './src/index.js' },
+      './components': { types: './components/index.d.ts', default: './components/index.js' },
+      './mdx': { types: './src/adapters.d.ts', default: './src/adapters/mdx.js' },
+      './defuddle': { types: './src/adapters.d.ts', default: './src/adapters/defuddle.js' },
+      './middleware': { types: './src/runtime/middleware.d.ts', default: './src/runtime/middleware.js' },
+    },
+    bin: { 'astro-aeo': './bin/astro-aeo.js' },
+  }),
+  'src/index.d.ts': 'export interface AstroAeoConfig {}\nexport interface PageDescriptor {}\nexport default function aeo(): void;\n',
+  'src/adapters.d.ts': 'declare const renderer: unknown;\nexport type MarkdownRenderer = unknown;\nexport default renderer;\n',
+  'components/index.d.ts': 'export interface AeoPageProps {}\nexport declare const AeoPage: unknown;\n',
+  'src/runtime/middleware.d.ts': 'export declare const onRequest: unknown;\n',
+  'bin/astro-aeo.js': BASE.read('bin/astro-aeo.js') ?? '',
+  'cli/validate.js': 'export {};\n',
+  'schema/astro-aeo.schema.json': BASE.read('schema/astro-aeo.schema.json') ?? '',
+  'src/audit/rules.js': BASE.read('src/audit/rules.js') ?? '',
+  'src/build/write.js': BASE.read('src/build/write.js') ?? '',
+};
+
+/**
+ * The next layout with the same public surface: everything inside `src/`, the root
+ * declarations split into files joined by `export *`, and the components'
+ * declarations under a default-exporting file that `export *` must not leak.
+ */
+const NEW_LAYOUT = {
+  'package.json': JSON.stringify({
+    name: 'astro-aeo',
+    files: ['src', 'schema', 'README.md', '!**/*.test.js'],
+    exports: {
+      '.': { types: './src/index.d.ts', default: './src/index.js' },
+      './components': { types: './src/components.d.ts', default: './src/components/index.js' },
+      './mdx': { types: './src/adapters.d.ts', default: './src/adapters/mdx.js' },
+      './defuddle': { types: './src/adapters.d.ts', default: './src/adapters/defuddle.js' },
+      './middleware': { types: './src/middleware.d.ts', default: './src/runtime/middleware.js' },
+    },
+    bin: { 'astro-aeo': './src/cli/astro-aeo.js' },
+  }),
+  'src/index.d.ts': 'export * from "./config/types.js";\nexport * from "./page/types";\nexport default function aeo(): void;\n',
+  'src/config/types.d.ts': 'export interface AstroAeoConfig {}\n',
+  'src/page/types/index.d.ts': 'export interface PageDescriptor {}\n',
+  'src/adapters.d.ts': OLD_LAYOUT['src/adapters.d.ts'],
+  'src/components.d.ts': 'export * from "./components/props.d.ts";\nexport declare const AeoPage: unknown;\n',
+  'src/components/props.d.ts': 'export interface AeoPageProps {}\nexport default {};\n',
+  'src/middleware.d.ts': OLD_LAYOUT['src/runtime/middleware.d.ts'],
+  'src/cli/astro-aeo.js': OLD_LAYOUT['bin/astro-aeo.js'],
+  'src/cli/validate.js': OLD_LAYOUT['cli/validate.js'],
+  'schema/astro-aeo.schema.json': OLD_LAYOUT['schema/astro-aeo.schema.json'],
+  'src/audit/rules.js': OLD_LAYOUT['src/audit/rules.js'],
+  'src/features/build/write.js': OLD_LAYOUT['src/build/write.js'],
+};
+
+describe('layout moves', () => {
+  /** @param {Record<string, string>} before @param {Record<string, string>} after */
+  const compare = (before, after) => {
+    const a = tree(before);
+    const b = tree(after);
+    return compareSurfaces(collectSurfaces(a.read, a.files), collectSurfaces(b.read, b.files), {});
+  };
+  /** @param {Record<string, string>} files @param {(pkg: any) => void} edit */
+  const withPackage = (files, edit) => {
+    const pkg = JSON.parse(files['package.json']);
+    edit(pkg);
+    return { ...files, 'package.json': JSON.stringify(pkg) };
+  };
+
+  test('both layouts describe the same declarations, commands, rules, schema and owners', () => {
+    const before = tree(OLD_LAYOUT);
+    const after = tree(NEW_LAYOUT);
+    const a = collectSurfaces(before.read, before.files);
+    const b = collectSurfaces(after.read, after.files);
+    expect(a.declarations.list).toEqual([
+      '.#AstroAeoConfig', '.#PageDescriptor', '.#default',
+      './components#AeoPage', './components#AeoPageProps',
+      './defuddle#MarkdownRenderer', './defuddle#default', './mdx#MarkdownRenderer', './mdx#default',
+      './middleware#onRequest',
+    ]);
+    for (const name of ['declarations', 'cli', 'auditRules', 'schema', 'artifactOwners']) {
+      expect(b[name].list, name).toEqual(a[name].list);
+      expect(a[name].list.length, name).toBeGreaterThan(0);
+    }
+  });
+
+  test('moving every file reports only the retargeted exports and bin, as changes', () => {
+    const result = compare(OLD_LAYOUT, NEW_LAYOUT);
+    expect(Object.values(result).flatMap((entry) => [...entry.removed, ...entry.added])).toEqual([]);
+    expect(Object.fromEntries(Object.entries(result).filter(([, entry]) => entry.unexpected.length)
+      .map(([name, entry]) => [name, entry.unexpected]))).toEqual({
+      bin: ['changed astro-aeo: ./bin/astro-aeo.js -> ./src/cli/astro-aeo.js'],
+      exports: [
+        'changed ./components [default]: ./components/index.js -> ./src/components/index.js',
+        'changed ./components [types]: ./components/index.d.ts -> ./src/components.d.ts',
+        'changed ./middleware [types]: ./src/runtime/middleware.d.ts -> ./src/middleware.d.ts',
+      ],
+    });
+  });
+
+  test('a removed export subpath is a removal of the subpath and of its declarations', () => {
+    const result = compare(OLD_LAYOUT, withPackage(NEW_LAYOUT, (pkg) => { delete pkg.exports['./components']; }));
+    expect(result.exports.unexpected.filter((line) => line.startsWith('removed'))).toEqual([
+      'removed ./components', 'removed ./components (order)', 'removed ./components [default]', 'removed ./components [types]',
+    ]);
+    expect(result.declarations.unexpected).toEqual(['removed ./components#AeoPage', 'removed ./components#AeoPageProps']);
+  });
+
+  test('a name removed from a re-exported file is reported under its subpath', () => {
+    const result = compare(OLD_LAYOUT, { ...NEW_LAYOUT, 'src/config/types.d.ts': 'export {};\n' });
+    expect(result.declarations.unexpected).toEqual(['removed .#AstroAeoConfig']);
+  });
+
+  test('a name moved between re-exported files of one subpath is not reported', () => {
+    const moved = {
+      ...NEW_LAYOUT,
+      'src/components.d.ts': 'export * from "./components/props.d.ts";\nexport * from "./components/more.js";\nexport declare const AeoPage: unknown;\n',
+      'src/components/props.d.ts': 'export default {};\n',
+      'src/components/more.d.ts': 'export interface AeoPageProps {}\n',
+    };
+    const result = compare(NEW_LAYOUT, moved);
+    expect(result.declarations).toEqual({ removed: [], added: [], changed: [], unexpected: [] });
+  });
+
+  test('re-exports of packages, missing files and cycles stay bounded and visible', () => {
+    const files = {
+      'src/index.d.ts': 'export * from "astro";\nexport * from "./gone.js";\nexport * from "./a.js";\nexport * as ns from "./a.js";\n',
+      'src/a.d.ts': 'export * from "./b.js";\nexport interface A {}\n',
+      'src/b.d.ts': 'export * from "./a.js";\nexport interface B {}\n',
+    };
+    const read = (/** @type {string} */ path) => files[/** @type {keyof typeof files} */ (path)] ?? null;
+    expect(declarationSurface(read, { exports: { '.': { types: './src/index.d.ts' }, './x/*': { types: './src/*.d.ts' } } }).sort())
+      .toEqual(['.#* from ./gone.js', '.#* from astro', '.#A', '.#B', '.#ns']);
+  });
+
+  test('walks only the folders a tree publishes, skipping missing ones', () => {
+    const present = new Set(['src', 'schema', 'dist']);
+    const isDirectory = (/** @type {string} */ dir) => present.has(dir);
+    expect(publishedRoots({ files: ['src', 'bin', 'cli', './schema/', 'README.md', '!**/*.test.js', 'dist/**/*.js'] }, isDirectory))
+      .toEqual(['dist', 'schema', 'src']);
+    expect(publishedRoots({}, isDirectory)).toEqual(['schema', 'src']);
+  });
+
+  test('an unpublished folder contributes no artifact owner', () => {
+    const files = withPackage(OLD_LAYOUT, (pkg) => { pkg.files = ['components', 'bin', 'cli', 'schema']; });
+    const t = tree(files);
+    expect(collectSurfaces(t.read, t.files).artifactOwners.list).toEqual([]);
+  });
+
+  test('reads a single-file surface from its first existing candidate', () => {
+    const read = (/** @type {string} */ path) => ({ 'b.js': 'B', 'c.js': 'C' })[path] ?? null;
+    expect(readFirst(read, ['a.js', 'b.js', 'c.js'])).toBe('B');
+    expect(readFirst(read, ['a.js'])).toBeNull();
+  });
+});
+
+describe('--print-changes', () => {
+  test('prints removals and changes as the allowlist source, which then accepts them', () => {
+    const base = { exports: exportSurface({ './a': './a.js', './b': './b.js' }), schema: { list: ["it's", 'kept'], values: {} } };
+    const current = { exports: exportSurface({ './a': './src/a.js' }), schema: { list: ['kept'], values: {} } };
+    const text = formatExpected(compareSurfaces(base, current, {}), '2.0.1');
+    expect(text).toBe([
+      '// Removals and changes from 2.0.1.',
+      'export const EXPECTED_REMOVALS = {',
+      '  exports: [',
+      "    './b',",
+      "    './b (order)',",
+      "    './b [default]',",
+      '  ],',
+      '  schema: [',
+      "    'it\\'s',",
+      '  ],',
+      '};',
+      '',
+      'export const EXPECTED_CHANGES = {',
+      '  exports: [',
+      "    './a [default]: ./a.js -> ./src/a.js',",
+      '  ],',
+      '};',
+      '',
+    ].join('\n'));
+    const parsed = new Function(`const out = {};\n${text.replaceAll('export const ', 'out.')}\nreturn out;`)();
+    const accepted = compareSurfaces(base, current, { removals: parsed.EXPECTED_REMOVALS, changes: parsed.EXPECTED_CHANGES });
+    expect(Object.values(accepted).flatMap((entry) => entry.unexpected)).toEqual([]);
+  });
+
+  test('prints empty lists when nothing was removed or changed', () => {
+    const surfaces = { exports: exportSurface({ './a': './a.js' }) };
+    expect(formatExpected(compareSurfaces(surfaces, surfaces, {}), '2.0.1')).toBe(
+      '// Removals and changes from 2.0.1.\nexport const EXPECTED_REMOVALS = {};\n\nexport const EXPECTED_CHANGES = {};\n',
+    );
   });
 });
