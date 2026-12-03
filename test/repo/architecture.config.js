@@ -154,10 +154,12 @@ export const GENERATED = {
 };
 
 /**
- * Floors, so a collector that finds nothing cannot pass. The real tree has 220 files,
- * 547 run-time edges, a 59-file middleware closure and 111 edge-safe files.
+ * Floors, so a collector that finds nothing cannot pass. After the function and file
+ * splits the real tree has 291 files, 817 run-time edges, a 101-file middleware closure
+ * and 153 edge-safe files. Raise a floor when the tree grows; lower one only when code
+ * was removed on purpose.
  */
-export const FLOORS = { files: 210, runtimeEdges: 520, middlewareClosure: 55, edgeSafe: 105 };
+export const FLOORS = { files: 280, runtimeEdges: 780, middlewareClosure: 95, edgeSafe: 145 };
 
 /** R10: subfolder names any feature may use. */
 export const ZONE_FOLDERS = ['build', 'runtime', 'cli', 'node', 'components'];
