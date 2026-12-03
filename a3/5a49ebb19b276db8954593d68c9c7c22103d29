@@ -1,0 +1,25 @@
+src/core/render/markdown-companion.test.js
+  s_6e417685d83f35::t_5a8f85854ca9a6 1-30
+src/core/render/markdown-companion.js
+  s_6e417685d83f35::t_8b25c3e012afd8 1-24
+src/generators/dotmd.js
+  s_6e417685d83f35::t_8b25c3e012afd8 5
+src/core/corpus-artifacts.js
+  s_6e417685d83f35::t_8b25c3e012afd8 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a35a49ebb19b276db8954593d68c9c7c22103d29",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
