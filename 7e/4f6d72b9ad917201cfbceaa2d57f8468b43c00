@@ -1,0 +1,24 @@
+kit/scripts/release/update-benchmark-baseline.mjs
+  s_6e417685d83f35::t_1c9751ff8609be 19-21,23-28
+  s_6e417685d83f35::t_d988aceabc40d9 22
+kit/benchmarks/README.md
+  s_6e417685d83f35::t_2b5b1b098a6da9 131-132
+  s_6e417685d83f35::t_1f6b83a8bf4811 106,126,130
+  s_6e417685d83f35::t_c6e7594a4ec6ec 107,127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7e4f6d72b9ad917201cfbceaa2d57f8468b43c00",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
