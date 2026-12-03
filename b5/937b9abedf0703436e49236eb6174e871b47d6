@@ -1,0 +1,119 @@
+cli/validate.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 8-9
+src/corpus/rag/build/rag-store.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-35
+src/audit/live-discovery.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 5
+src/corpus/versions/version-pages.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-101
+src/corpus/rag/rag-records.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-157
+src/corpus/build/emit-corpus.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-203
+src/corpus/rag/rag-plan.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-126
+src/index.js
+  s_6e417685d83f35::t_744a2cda17cf27 34,41,175
+src/corpus/build/preload-tokenizer.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-87
+src/corpus/versions/version-corpus.e2e.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-111
+src/corpus/corpus-artifacts.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-764
+src/corpus/render-corpus.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-80
+src/corpus/versions/version-corpus.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-84
+src/audit/live-discovery.js
+  s_6e417685d83f35::t_744a2cda17cf27 4
+src/corpus/llms-txt-sections.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-86
+cli/reports/reports.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 17-19
+cli/validate-corpus.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 6,8
+cli/validate.js
+  s_6e417685d83f35::t_744a2cda17cf27 4
+src/corpus/build/emit-corpus.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-250
+src/corpus/corpus-plan.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-283
+src/corpus/corpus-artifacts.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-491
+src/corpus/versions/version-corpus.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-96
+src/markdown/markdown-companion.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-30
+cli/reports/rag.js
+  s_6e417685d83f35::t_744a2cda17cf27 8,11
+src/hooks/build-done.js
+  s_6e417685d83f35::t_744a2cda17cf27 2-4,19-20
+src/markdown/page-markdown.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-18
+src/corpus/rag/rag-plan.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-73
+src/runtime/middleware.js
+  s_6e417685d83f35::t_744a2cda17cf27 17
+src/markdown/markdown-companion.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-24
+src/core/owned-artifacts.js
+  s_6e417685d83f35::t_744a2cda17cf27 3
+src/runtime/config.js
+  s_6e417685d83f35::t_744a2cda17cf27 29
+src/corpus/render-llms-txt.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-191
+src/runtime/analytics/middleware.js
+  s_6e417685d83f35::t_744a2cda17cf27 6
+src/markdown/build/dotmd.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-232
+src/build/analytics.js
+  s_6e417685d83f35::t_744a2cda17cf27 6
+src/corpus/runtime/load-tokenizer.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-16
+cli/reports/formats.js
+  s_6e417685d83f35::t_744a2cda17cf27 4
+src/markdown/build/dotmd.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-104
+src/runtime/serve.js
+  s_6e417685d83f35::t_744a2cda17cf27 2-3,6,10,33,69
+src/corpus/runtime/load-tokenizer.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-43
+cli/validate-corpus.js
+  s_6e417685d83f35::t_744a2cda17cf27 6-7
+src/corpus/versions/version-pages.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-72
+src/markdown/markdown-doc.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-77
+src/corpus/corpus-plan.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-166
+src/markdown/markdown-doc.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-60
+src/corpus/render-llms-txt.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-231
+src/corpus/rag/rag.ssr.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-71
+src/corpus/rag/build/rag-store.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-97
+src/markdown/page-markdown.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-32
+src/corpus/rag/rag-records.test.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-93
+src/corpus/render-corpus.js
+  s_6e417685d83f35::t_744a2cda17cf27 1-160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b5937b9abedf0703436e49236eb6174e871b47d6",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
