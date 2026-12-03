@@ -22,8 +22,15 @@ import * as rules from './architecture.rules.js';
 
 /** @type {{ zones: Readonly<Record<string, rules.Zone>>, renamed: Readonly<Record<string, string>> }} */
 const LEGACY = /** @type {{ LEGACY?: typeof LEGACY }} */ (config).LEGACY ?? { zones: {}, renamed: {} };
-/** Final mode: the old layout is gone, so the layout-wide rules apply. */
-const FINAL = Object.keys(LEGACY.zones).length === 0 && Object.keys(LEGACY.renamed).length === 0;
+/**
+ * Final mode: the configuration has no `LEGACY` export, so the layout-wide rules apply.
+ * Empty tables are not enough, because files can still wait at the `src/` root after
+ * every old folder is gone.
+ *
+ * @param {object} module
+ */
+const isFinalMode = (module) => !('LEGACY' in module);
+const FINAL = isFinalMode(config);
 
 const BUILTINS = new Set(builtinModules);
 const TEST_FILE = /\.test\.[cm]?[jt]s$/;

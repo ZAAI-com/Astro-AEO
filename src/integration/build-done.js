@@ -8,7 +8,7 @@ import { collectPages } from '../page/build/collect.js';
 import { createArtifactWriter } from '../output/build/artifacts.js';
 import { PLUGIN_PAGE_LOSS_CODES } from '../plugins/build/dispatcher.js';
 import { createDistHtmlSource } from '../page/build/dist-html.js';
-import { stripSourceMarkers } from '../build/strip-markers.js';
+import { stripSourceMarkers } from './strip-markers.js';
 import {
   importCatalogModule,
   loadCatalogPages,

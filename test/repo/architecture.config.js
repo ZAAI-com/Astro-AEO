@@ -16,9 +16,9 @@
 //   new path, so a pin finds the module before and after its move.
 //
 // Both tables clean themselves: an entry whose old path no longer exists fails the guard,
-// so each move commit deletes the entries it empties. When both tables are empty (or the
-// `LEGACY` export is deleted), the guard switches to final mode and also enforces the
-// unused-allowance check of R6, R9, R10 and the pins on `ENTRY_OWNERS`.
+// so each move commit deletes the entries it empties; an empty table is clean. Deleting the
+// `LEGACY` export (not just emptying its tables) switches the guard to final mode, which
+// also enforces the unused-allowance check of R6, R9, R10 and the pins on `ENTRY_OWNERS`.
 
 /** @typedef {import('./architecture.rules.js').Zone} Zone */
 
@@ -193,16 +193,8 @@ export const SRC_ROOT_OPTIONAL = ['src/README.md', 'src/tsconfig.json'];
 /**
  * Temporary: the old layout. See the top of this file. Delete entries as the move commits
  * empty them; delete the whole export to switch the guard to final mode.
+ * Both tables are empty now; the commit after next deletes this export.
  *
  * @type {{ zones: Readonly<Record<string, Zone>>, renamed: Readonly<Record<string, string>> }}
  */
-export const LEGACY = {
-  zones: {
-    // Edge-safe in the feature layout and already clean, so checked from now on.
-    // Node zone in both layouts.
-    'src/build/': 'node',
-    'src/lib/': 'node',
-    'src/hooks/': 'node',
-  },
-  renamed: {},
-};
+export const LEGACY = { zones: {}, renamed: {} };

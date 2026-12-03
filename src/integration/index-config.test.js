@@ -2,10 +2,10 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { writePrivateFile } from './discovery/indexnow/cli/indexnow-io.js';
-import { INDEXNOW_PREPARE_PROVIDER, indexNowPaths } from './discovery/indexnow/build/indexnow.js';
-import { serializeIndexNowPrepareInput, sha256 } from './discovery/indexnow/build/indexnow-state.js';
-import aeo from './index.js';
+import { writePrivateFile } from '../discovery/indexnow/cli/indexnow-io.js';
+import { INDEXNOW_PREPARE_PROVIDER, indexNowPaths } from '../discovery/indexnow/build/indexnow.js';
+import { serializeIndexNowPrepareInput, sha256 } from '../discovery/indexnow/build/indexnow-state.js';
+import aeo from '../index.js';
 
 const roots = [];
 afterEach(() => {

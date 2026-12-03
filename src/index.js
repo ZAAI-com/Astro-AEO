@@ -12,7 +12,7 @@ import {
   sitemapPathMatchesRoute,
 } from './discovery/sitemap/build/sitemap-plan.js';
 import { finalizeSitemapOutputs } from './discovery/sitemap/build/sitemap-finalize.js';
-import { onBuildDone } from './hooks/build-done.js';
+import { onBuildDone } from './integration/build-done.js';
 import { aeoRuntimeConfigPlugin } from './serving/build/virtual-plugin.js';
 import {
   findNonSerializable,
@@ -32,8 +32,8 @@ import { createSemanticPlugin } from './semantic/semantic-plugin.js';
 import { exactPathnameIdentity } from './output/artifact-path.js';
 import { absoluteUrl } from './page/page-model.js';
 import { corpusRoutePatterns } from './corpus/corpus-topology.js';
-import { contentRoutesFor } from './lib/content-routes.js';
-import { allowedDomainsWarning, hostnamesMissingFromAllowedDomains } from './lib/allowed-domains.js';
+import { contentRoutesFor } from './integration/content-routes.js';
+import { allowedDomainsWarning, hostnamesMissingFromAllowedDomains } from './integration/allowed-domains.js';
 import { createLocaleSnapshot } from './shared/locale.js';
 import {
   preloadCorpusTokenizer,
