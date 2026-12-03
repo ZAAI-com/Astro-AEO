@@ -1,0 +1,22 @@
+src/output/build/artifacts-messages.test.js
+  s_6e417685d83f35::t_1b139870efa9ac 363-373
+  s_6e417685d83f35::t_8420afa9963dee 1-347,351-362,374-749,752-773
+  s_6e417685d83f35::t_023d0f2d411357 750-751
+  s_6e417685d83f35::t_25f051fdbe81c2 348-350
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "47c73995af0a1c5b4e47d8cccd4a55c01836fc4f",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
