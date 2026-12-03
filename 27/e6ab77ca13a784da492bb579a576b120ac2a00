@@ -1,0 +1,45 @@
+kit/benchmarks/README.md
+  s_6e417685d83f35::t_454aa607b18323 1-196
+package.json
+  s_6e417685d83f35::t_6453a5d3997c78 221-223,233
+src/benchmark-comparison.test.js
+  s_6e417685d83f35::t_6453a5d3997c78 6
+kit/benchmarks/audit.mjs
+  s_6e417685d83f35::t_6453a5d3997c78 1-52
+kit/benchmarks/project-worker.mjs
+  s_6e417685d83f35::t_6453a5d3997c78 1-46
+kit/scripts/release/package-smoke.mjs
+  s_6e417685d83f35::t_6453a5d3997c78 7
+kit/benchmarks/projects.mjs
+  s_6e417685d83f35::t_6453a5d3997c78 1-137
+kit/benchmarks/run.mjs
+  s_6e417685d83f35::t_6453a5d3997c78 1-508
+README.md
+  s_6e417685d83f35::t_6453a5d3997c78 2091
+kit/scripts/release/run-release-benchmark.mjs
+  s_6e417685d83f35::t_6453a5d3997c78 74
+kit/scripts/release/update-benchmark-baseline.mjs
+  s_6e417685d83f35::t_6453a5d3997c78 20
+src/request-benchmark.test.js
+  s_6e417685d83f35::t_6453a5d3997c78 5
+.gitattributes
+  s_6e417685d83f35::t_6453a5d3997c78 17-18
+kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_e40758ddea7da8 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "27e6ab77ca13a784da492bb579a576b120ac2a00",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
