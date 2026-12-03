@@ -1,0 +1,100 @@
+src/analytics/analytics-middleware.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-109
+test/adapters/build.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 16
+kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_86e233331728a5 65-66
+src/analytics.js
+  s_6e417685d83f35::t_3b088a336dd0b5 2-3
+src/serving/middleware-plugin.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-324
+kit/scripts/lib/import-closure.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 153
+src/analytics/observe.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-98
+kit/scripts/release/package-smoke.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 33-34
+src/hooks/build-done.js
+  s_6e417685d83f35::t_3b088a336dd0b5 47
+src/serving/middleware-catalog-refresh.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-147
+src/serving/middleware-dynamic-routes.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-124
+src/serving/middleware-corpus-completeness.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-271
+src/serving/build/virtual-plugin.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-301
+src/serving/middleware-corpus-auth.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-570
+src/serving/middleware-project-routes.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-180
+src/middleware.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-1653
+src/analytics/build/analytics-plugin.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-102
+src/serving/middleware-schema-corpus.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-461
+src/serving/serve.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-1449
+src/analytics/delivery.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-59
+src/analytics/delivery.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-52
+src/analytics/analytics-middleware.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-64
+src/analytics/node/jsonl-sink.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-37
+src/serving/build/serialize.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-89
+kit/benchmarks/run.mjs
+  s_6e417685d83f35::t_3b088a336dd0b5 13
+src/serving/build/virtual-plugin.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-469
+src/serving/middleware-limit.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-85
+src/serving/middleware-build-owned-corpus.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-91
+src/serving/build/serialize.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-113
+src/analytics/analytics.dev.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-29
+src/analytics/node/jsonl-sink.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-26
+src/analytics/observe.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-109
+src/config/config-features.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 5
+package.json
+  s_6e417685d83f35::t_3b088a336dd0b5 72-73
+src/serving/middleware-redirect.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-576
+src/analytics/build/analytics-plugin.test.js
+  s_6e417685d83f35::t_aa019f7ba6fc10 47-48
+  s_6e417685d83f35::t_3b088a336dd0b5 1-46,49-66
+src/serving/middleware-head.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-281
+src/serving/middleware-corpus-failure.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-164
+src/analytics/analytics.ssr.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-65
+src/serving/static-adapter-corpus.ssr.test.js
+  s_6e417685d83f35::t_3b088a336dd0b5 1-59
+src/index.js
+  s_6e417685d83f35::t_3b088a336dd0b5 16,21,50,53,229
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "649b5b2db71c28060deb34c51724c1b395f145c8",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
