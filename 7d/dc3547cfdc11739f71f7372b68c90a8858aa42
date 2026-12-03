@@ -1,0 +1,88 @@
+recipes/emdash-marketing/README.md
+  s_dd7ed10feb36ce::t_8ee8afd249de08 40-43
+scripts/compatibility-report.mjs
+  s_dd7ed10feb36ce::t_ff9d37f38fd0c9 50
+  s_dd7ed10feb36ce::t_b25320b854a160 407-411
+package.json
+  s_dd7ed10feb36ce::t_e91fa9d2c7bf83 112
+docs/release-evidence/2.0.0-decisions.md
+  s_dd7ed10feb36ce::t_e91fa9d2c7bf83 20
+src/integration-hooks.test.js
+  s_dd7ed10feb36ce::t_9d71f164056313 1313-1324,1332-1336
+  s_dd7ed10feb36ce::t_1224a480e3d078 1337
+src/runtime/middleware-catalog-refresh.test.js
+  s_dd7ed10feb36ce::t_4643898a5c8eed 1,45-64,120,122-131,133-146
+recipes/emdash-portfolio/README.md
+  s_dd7ed10feb36ce::t_8ee8afd249de08 41-44
+docs/STANDARDS_AND_COMPATIBILITY.md
+  s_dd7ed10feb36ce::t_e91fa9d2c7bf83 30,37-38,40-41,50
+recipes/README.md
+  s_dd7ed10feb36ce::t_b25320b854a160 29
+README.md
+  s_dd7ed10feb36ce::t_e91fa9d2c7bf83 51,385,448,882-883
+recipes/emdash-starter/README.md
+  s_dd7ed10feb36ce::t_8ee8afd249de08 44-47
+.github/workflows/W-Node-Compat.yml
+  s_dd7ed10feb36ce::t_e91fa9d2c7bf83 16,21
+src/index.js
+  s_dd7ed10feb36ce::t_408acb1288680c 130-134
+  s_dd7ed10feb36ce::t_4a5c0c203489e1 117-129,135,473-479,606
+CHANGELOG.md
+  s_dd7ed10feb36ce::t_e91fa9d2c7bf83 9,32-33,64
+  s_dd7ed10feb36ce::t_f60e2b59463ad6 46-50,72
+src/runtime/fallback-routes.dev.test.js
+  s_dd7ed10feb36ce::t_b25320b854a160 217
+CONTRIBUTING.md
+  s_dd7ed10feb36ce::t_e91fa9d2c7bf83 8
+scripts/compatibility-report.test.js
+  s_dd7ed10feb36ce::t_ff9d37f38fd0c9 62,85,92
+  s_dd7ed10feb36ce::t_af3d25821721ad 97-107
+docs/release-evidence/2.0.0-roadmap-closure.md
+  s_dd7ed10feb36ce::t_e91fa9d2c7bf83 65
+src/lib/allowed-domains.js
+  s_dd7ed10feb36ce::t_408acb1288680c 111,114,116,118-119,121-123
+  s_dd7ed10feb36ce::t_fe17b28702b97e 7,10-16,19-21,23,29-30,33-34,39,43-70,74,76-83,99,104,117,120,124,126-127,129-130
+src/workflows.test.js
+  s_dd7ed10feb36ce::t_65a9f3388ee9a9 15,17,37-40
+.github/workflows/W1-Test.yml
+  s_dd7ed10feb36ce::t_c8bf1b0854f824 221,227-228,237,240
+src/runtime/dynamic-routes.dev.test.js
+  s_dd7ed10feb36ce::t_b25320b854a160 226
+AGENTS.md
+  s_dd7ed10feb36ce::t_e91fa9d2c7bf83 229-231
+  s_dd7ed10feb36ce::t_d2693555a1029f 232
+recipes/emdash/README.md
+  s_dd7ed10feb36ce::t_b25320b854a160 32
+  s_dd7ed10feb36ce::t_8ee8afd249de08 51-53
+src/runtime/rewrite-fallback.dev.test.js
+  s_dd7ed10feb36ce::t_b25320b854a160 179
+recipes/emdash-blog/README.md
+  s_dd7ed10feb36ce::t_8ee8afd249de08 46-49
+src/lib/allowed-domains.test.js
+  s_dd7ed10feb36ce::t_9d71f164056313 5,8-15,20-23,28-30,34,37-44,48-51,80,83,90-94
+  s_dd7ed10feb36ce::t_ef9d53cc58b494 95-96
+fixtures/golden-1.0/README.md
+  s_dd7ed10feb36ce::t_b25320b854a160 17
+docs/release-evidence/2.0.0-semantic-validation.md
+  s_dd7ed10feb36ce::t_e91fa9d2c7bf83 4
+src/lib/object-path.js
+  s_dd7ed10feb36ce::t_a50317067525cf 55-59
+src/lib/object-path.test.js
+  s_dd7ed10feb36ce::t_484bd990210078 42-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7ddc3547cfdc11739f71f7372b68c90a8858aa42",
+  "prompts": {},
+  "sessions": {
+    "s_dd7ed10feb36ce": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1df8e943-a8cf-433b-9503-678683f074d7",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
