@@ -1,0 +1,43 @@
+src/serving/request-facts.js
+  s_6e417685d83f35::t_dc93a741d3b45d 1-88
+src/serving/internal-state.js
+  s_6e417685d83f35::t_dc93a741d3b45d 1-58,60-88
+  s_6e417685d83f35::t_85814f2d085db6 59
+src/serving/html-fetcher.js
+  s_6e417685d83f35::t_dc93a741d3b45d 1-298,300-316
+  s_6e417685d83f35::t_a07163765e9f97 299
+src/middleware.js
+  s_6e417685d83f35::t_dc93a741d3b45d 2-3
+src/serving/fresh-state.js
+  s_6e417685d83f35::t_dc93a741d3b45d 1-201,203-259
+  s_6e417685d83f35::t_a07163765e9f97 202
+src/serving/html-response.js
+  s_6e417685d83f35::t_dc93a741d3b45d 1-202
+src/serving/response-isolation.js
+  s_6e417685d83f35::t_dc93a741d3b45d 1-16,18-40,42-147
+  s_6e417685d83f35::t_a07163765e9f97 17,41
+test/repo/architecture.config.js
+  s_6e417685d83f35::t_099d5de945b073 130
+src/serving/artifact-handlers.js
+  s_6e417685d83f35::t_dc93a741d3b45d 1-21,23-34,36-74
+  s_6e417685d83f35::t_a07163765e9f97 22,35
+src/serving/middleware.js
+  s_6e417685d83f35::t_a07163765e9f97 92,220
+  s_6e417685d83f35::t_dc93a741d3b45d 1-91,93-219,221-612
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ed7105cd463ce82f5b518e8241f75b79bd100751",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
