@@ -1,0 +1,53 @@
+src/build/processing-cache.js
+  s_fed78221d6c207::t_2be4541dc2c053 10,234,272
+CHANGELOG.md
+  s_fed78221d6c207::t_df5016f6150129 32-41
+src/hooks/build-done.js
+  s_fed78221d6c207::t_c2a337c2db35cd 34
+  s_fed78221d6c207::t_f2087f850800ee 113-119
+docs/rules.md
+  s_fed78221d6c207::t_978979ec488923 31-46,51-58,62-73
+cli/indexnow-prepare.js
+  s_fed78221d6c207::t_6877400745df23 21,46-47,49,51,53,57-60
+src/build/indexnow.test.js
+  s_fed78221d6c207::t_9ff9a0c10a443b 4-5,9,17,120-137
+  s_fed78221d6c207::t_9bb4cfef8ef96e 138
+src/audit/rules.js
+  s_fed78221d6c207::t_978979ec488923 148-150,165-168
+src/hooks/build-done.test.js
+  s_fed78221d6c207::t_ef8b0b472c9128 1375-1376,1378,1380-1402
+  s_fed78221d6c207::t_4aa03edcb56a6c 1377,1379
+  s_fed78221d6c207::t_a3c80164f9901c 28-29
+src/build/private-lock.js
+  s_fed78221d6c207::t_2be4541dc2c053 195-210
+  s_fed78221d6c207::t_138a2e914f2a4b 194
+cli/indexnow-submit.js
+  s_fed78221d6c207::t_6877400745df23 20,61-62,64,66,68,72-75
+src/build/indexnow.js
+  s_fed78221d6c207::t_f2087f850800ee 10,47-52,57-58,60,62,64-81,88-89,91,93,98
+src/audit/rules.test.js
+  s_fed78221d6c207::t_98dc6d78f87f41 15
+  s_fed78221d6c207::t_49ca64019af012 11-12
+cli/indexnow-submit.test.js
+  s_fed78221d6c207::t_9ff9a0c10a443b 6-7,26,30-41,96-113
+  s_fed78221d6c207::t_d3c1de32557d93 114
+cli/indexnow-prepare.test.js
+  s_fed78221d6c207::t_9ff9a0c10a443b 4-5,18,22-33,61-77
+  s_fed78221d6c207::t_0a818c300db6de 78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8043495d486653ff6d2f58ea758a408f8b9e190f",
+  "prompts": {},
+  "sessions": {
+    "s_fed78221d6c207": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a786ce2-b48b-4c39-9a2e-fbf45aa4657f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
