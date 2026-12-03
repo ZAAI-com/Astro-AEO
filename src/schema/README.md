@@ -1,0 +1,192 @@
+# Schema: graph API, JSON-LD components and Google profiles
+
+## Schema graph API
+
+`astro-aeo/schema` provides pure graph helpers and full public vocabulary types from `schema-dts`:
+
+```js
+import {
+  connect,
+  createGraph,
+  createId,
+  createOrganization,
+  createWebSite,
+  ref,
+  serializeGraph,
+  validateGraph,
+} from 'astro-aeo/schema';
+
+const organization = createOrganization({
+  '@id': createId('https://example.com/#organization'),
+  name: 'Example',
+});
+const website = connect(
+  createWebSite({ '@id': createId('https://example.com/#website'), name: 'Example' }),
+  'publisher',
+  ref(organization),
+);
+const graph = createGraph([organization, website]);
+const result = validateGraph(graph, { siteUrl: 'https://example.com/' });
+const jsonLd = serializeGraph(result.graph, { siteUrl: 'https://example.com/' });
+```
+
+The package exports builders for `WebSite`, `WebPage`, `Person`, `Organization`, `Article`,
+`BlogPosting`, `TechArticle`, `BreadcrumbList`, `ImageObject`, `VideoObject`, `Product`,
+`SoftwareApplication`, `Service`, `Offer`, `FAQPage`, `HowTo`, `Event`, and `LocalBusiness`, plus
+`createEntity`, `createGraph`, `createId`, `ref`, `connect`, `mergeGraph`, `deduplicateGraph`,
+`validateGraph`, and `serializeGraph`.
+
+User-authored IDs win. Equal-ID objects merge recursively, arrays deduplicate in semantic order,
+and scalar conflicts error unless `first` or `last` is explicitly selected. Same-document
+references must resolve, known same-site references can resolve across collected pages, and
+external IDs remain valid without fetching. Provenance and conflict values remain outside emitted
+JSON-LD, and serialization is deterministic and safe for an inline script.
+
+`createId` is the boundary that returns a branded, absolute identifier. Entity builders and
+`createEntity` may retain relative IDs and URL properties while a graph is being assembled;
+`validateGraph` resolves them against its explicit `documentCanonical` and returns the normalized
+graph. No request host is used as an implicit base.
+
+### Experimental schema corpus
+
+Set `schema.corpus.enabled: true` to emit the atomic pair `/schema/graph.jsonld` and
+`/schema/schema-map.xml`, or choose other exact paths. These files are experimental,
+Astro-AEO-specific discovery aids, not Schema.org, Google, or other standards. Their presence does
+not imply search-feature eligibility. JSON-LD retains anonymous entities; the XML map omits them
+with a diagnostic because it can list only stable IDs.
+
+Both corpus paths must use one exact, normalized, app-relative URL spelling below `/`: no query,
+fragment, glob, dot segment, encoded separator, ambiguous encoding, duplicate slash, or trailing
+slash. Cross-page reference validation is scoped to the configured Astro site and `base` path.
+
+Runtime schema corpora use the same anonymous, serial, in-process renderer as the text corpora,
+including `GET`, `HEAD`, ETags, and conditional requests. Astro 6.0 through 6.2 return
+`503` with `Cache-Control: no-store` for full request-time corpora, reported as an unrecognized
+request state. Astro 6.3 or newer is required for disposable per-page request state.
+
+## JSON-LD Components
+
+Import from `astro-aeo/components` and drop into any layout or page.
+
+```astro
+---
+import { FaqJsonLd, BreadcrumbJsonLd, ArticleJsonLd } from 'astro-aeo/components';
+---
+<FaqJsonLd items={[{ question: 'What is AEO?', answer: 'Answer Engine Optimization.' }]} />
+<BreadcrumbJsonLd />
+```
+
+| Component | Props | Notes |
+| --- | --- | --- |
+| `FaqJsonLd` | `items: { question, answer }[]`, `id?` | FAQPage. `id` (such as `#faq`) sets a stable `@id`, resolved against the page URL, so the schema map can list it. An `id` that does not parse or names the page itself is omitted |
+| `HowToJsonLd` | `name`, `steps: { name, text, url?, image? }[]`, `description?`, `totalTime?` | HowTo |
+| `BreadcrumbJsonLd` | `items?`, `labels?`, `includeHome?` | Auto-derives the trail from the URL when `items` is omitted |
+| `OrganizationJsonLd` | `name`, `url?`, `logo?`, `sameAs?`, `contactEmail?` | `url` defaults to `site`. Place once, e.g. the homepage |
+| `SpeakableJsonLd` | `cssSelector?` (default `['main']`), `url?` | Drop-in with no props |
+| `ArticleJsonLd` | `headline`, `type?`, `datePublished?`, `dateModified?`, `author?`, `publisher?`, `image?`, `keywords?`, `inLanguage?`, `description?`, `url?` | `Article` by default; also `BlogPosting` or `TechArticle`. Person/Organization author or author array, string image or image array. Dates pass through unchanged |
+| `ProductJsonLd` | `entity` | Fixed `Product`; Product snippet checks, not merchant-listing requirements |
+| `SoftwareApplicationJsonLd` | `entity` | Fixed `SoftwareApplication` |
+| `ReviewJsonLd` | `entity` | Fixed `Review`; caller supplies the reviewed item and rating |
+| `ItemListJsonLd` | `entity` | Fixed `ItemList`; no speculative Google profile |
+| `DatasetJsonLd` | `entity` | Fixed `Dataset` |
+| `ProfilePageJsonLd` | `entity` | Fixed `ProfilePage` |
+| `ServiceJsonLd` | `entity` | Fixed `Service`; no speculative Google profile |
+| `LocalBusinessJsonLd` | `entity` | Fixed `LocalBusiness`; caller supplies business details |
+
+Each compatibility component renders a single, XSS-safe `<script type="application/ld+json">`.
+They use the graph builders internally while preserving their established props and serialized
+output. New semantic pages should prefer `AeoHead` and `astro-aeo/schema`.
+
+The eight entity-bag components supply their fixed `@type` and Schema.org context. Their required
+`entity` bag uses the Schema.org vocabulary types, omitting these reserved fields. They clone inputs,
+escape script-sensitive characters, and invent no IDs, prices, offers, ratings, or business details.
+
+```astro
+---
+import { ProductJsonLd, ArticleJsonLd } from 'astro-aeo/components';
+---
+<ProductJsonLd entity={{
+  name: 'Published product',
+  offers: { '@type': 'Offer', price: 25, priceCurrency: 'EUR' },
+}} eligibility="google" />
+<ArticleJsonLd headline="Publishing guide" type="BlogPosting"
+  author={[{ name: 'Ada' }, { '@type': 'Organization', name: 'Editorial team' }]}
+  publisher={{ '@type': 'Organization', name: 'Publisher' }}
+  image={['https://example.com/cover.jpg']} keywords={['publishing', 'schema']}
+  inLanguage="en" />
+```
+
+All schema components accept `eligibility="schema" | "google"`, defaulting to `schema`.
+Despite its name, this prop only selects field checks: it never certifies eligibility, changes
+JSON-LD, throws for a Google finding, or suppresses output. A component can resolve references only
+within its own entity; use the audit to resolve references across the page's final scripts.
+
+## Google structured-data profile scope
+
+Profiles were checked against Google's official documentation on **September 30, 2026**. They are
+committed, dependency-free field checks, never downloaded at runtime. Schema.org graph validation
+continues separately and is unchanged by default.
+
+Use `astro-aeo audit dist --schema-target google` or the same flag with a live URL. Schema
+components can opt in with `eligibility="google"`. Despite its name, `eligibility` only selects checks.
+Findings do not alter or suppress output. Required fields and unsupported required shapes are
+warnings; recommendations and unsupported profiles are information. Warnings use the existing
+readiness deductions and severity gates. Editorial advice is always score-neutral.
+
+| Profile | Scope | Official reference |
+| --- | --- | --- |
+| Article, BlogPosting, NewsArticle | Recommended headline, author, dates, image; no universal required fields | [Article](https://developers.google.com/search/docs/appearance/structured-data/article) |
+| Product | Name and an offer, aggregate rating, or review; offer price alternatives and nested rating fields | [Product snippets](https://developers.google.com/search/docs/appearance/structured-data/product-snippet) |
+| SoftwareApplication | Name, offer price, and rating/review; documented application categories and operating system recommendations | [Software app](https://developers.google.com/search/docs/appearance/structured-data/software-app) |
+| Review | Named author, rating, supported reviewed type and its name; nested-parent alternative | [Review snippet](https://developers.google.com/search/docs/appearance/structured-data/review-snippet) |
+| Dataset | Name and description of 50 to 5000 characters; descriptive recommendations | [Dataset](https://developers.google.com/search/docs/appearance/structured-data/dataset) |
+| ProfilePage | Person/Organization main entity with name or alternateName; dates and entity recommendations | [Profile page](https://developers.google.com/search/docs/appearance/structured-data/profile-page) |
+| LocalBusiness | Name and PostalAddress; contact, location, hours, department and review recommendations | [Local business](https://developers.google.com/search/docs/appearance/structured-data/local-business) |
+
+### Schema.org validity is separate
+
+- [FAQPage](https://schema.org/FAQPage) remains a Schema.org type. Google's
+  [documentation changelog](https://developers.google.com/search/updates) records the end of FAQ
+  rich results on **May 7, 2026**, and removal of its feature documentation on **June 15, 2026**.
+  Historical FAQ fields are not enforced as current Google requirements.
+- [TechArticle](https://schema.org/TechArticle) remains a Schema.org type. Google's Article guide
+  names Article, NewsArticle, and BlogPosting, not TechArticle. This does not prove that Google
+  ignores TechArticle; this package does not invent a documented profile for it.
+- Service, generic ItemList, HowTo, BreadcrumbList, Organization, and Speakable/WebPage have no
+  Google profile implemented by this checker. This describes package coverage, not a claim that
+  Google has no feature documentation for every such type.
+
+Explicit component requests for unsupported types produce one informational explanation. Whole-site
+audits skip those types, while still checking supported entities nested within them. Both FAQPage
+and TechArticle output is retained unchanged.
+
+### Boundaries
+
+- Product checks cover product snippets, not merchant listings, shopping policies, or feeds.
+- Review checks cover the documented reviewed types. Self-serving Organization/LocalBusiness
+  reviews do not qualify; field checks cannot establish independence and only remind the caller.
+- Final audit JSON-LD can resolve `@id` references across scripts on the same page. A component
+  sees only its own entity, so sibling-script references can produce provisional missing-shape
+  findings there. Audit the rendered page to evaluate its complete graph.
+- Complementary definitions of one `@id` are combined without changing the input. Conflicting
+  checked fields retain the first value and receive required-field warnings or recommendation advice.
+  Findings identify their entity through the existing report evidence field.
+- An entity used only as a Review's `itemReviewed` is checked for the supported reviewed type and
+  name, not unrelated standalone requirements. Additional uses such as `mainEntity`, standalone
+  entities, and explicit component checks retain their full profiles.
+- A supplied Product `offers.price` takes precedence over `priceSpecification.price`, including
+  its currency source. A nested price with no nested currency can use the Offer's `priceCurrency`.
+  Dataset licenses accept documented URL and CreativeWork representations.
+- No external references are fetched. Unknown references cannot substitute for observed required
+  fields. The checker does not crawl author or offer URLs.
+- Shape checks are intentionally bounded. They do not implement all Schema.org inference,
+  provider-specific business subtypes, editorial policies, or every conditional recommendation.
+- Graph processing allows at most 128 nesting/reference traversal levels, 20,000 object/array nodes,
+  and 100,000 processing steps per checker call. Exceeding a limit or encountering an inspection
+  failure emits a page-scoped `google-schema-incomplete` warning rather than aborting the audit.
+  No source content or exception details are included, and the remaining pages are still checked.
+- No field check certifies visible-content consistency, eligibility, indexing, rich results,
+  search ranking, or AI citations. Google may change these profiles after the verification date.
+
+Stable codes are `google-schema-required`, `google-schema-recommended`, `google-schema-unsupported`,
+and `google-schema-incomplete`. Messages identify fields and documentation without copying page prose.

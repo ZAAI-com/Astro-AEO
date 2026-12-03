@@ -6,7 +6,9 @@ import { REPO_ROOT } from '../lib/paths.mjs';
 
 const readme = await readFile(resolve(REPO_ROOT, 'README.md'), 'utf8');
 const start = readme.indexOf('### Migrating to 2.0');
-const end = readme.indexOf('\n### ', start + 4);
+// The section ends at the next heading of level 2 or 3, whichever comes first.
+const next = /\n#{2,3} /.exec(readme.slice(start + 4));
+const end = next ? start + 4 + next.index : -1;
 
 if (start < 0) {
   console.error('README.md is missing the "Migrating to 2.0" section.');
