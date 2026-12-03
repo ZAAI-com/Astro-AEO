@@ -1,0 +1,21 @@
+src/integration/build-stages/context.js
+  s_6e417685d83f35::t_53d636770e8f3a 1-69
+src/integration/build-done.js
+  s_6e417685d83f35::t_c1fc3eeeb2d7c7 64,197-205,230,246,258,285,290,304,307,317,324,333,343,348,355,360,391,422,473,479,492,506,515,544,547,599,602,626,628,639,644,670,687,689,695,707,717,732,748,759,788,795,822-823,831,881,894,899,906
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e6ae958089dc132af827f360a2d38ec03f92ea73",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
