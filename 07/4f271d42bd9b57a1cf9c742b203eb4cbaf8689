@@ -1,0 +1,23 @@
+.git-blame-ignore-revs
+  s_6e417685d83f35::t_18ccf91429051f 1-10
+test/repo/blame-ignore.test.js
+  s_6e417685d83f35::t_18ccf91429051f 1-38
+test/README.md
+  s_6e417685d83f35::t_c2ed31a5f8d4df 50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "074f271d42bd9b57a1cf9c742b203eb4cbaf8689",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
