@@ -106,7 +106,8 @@
     "README.md",
     "LICENSE",
     "!**/*.test.js",
-    "!**/*.test.ts"
+    "!**/*.test.ts",
+    "!src/tsconfig.json"
   ],
   "engines": {
     "node": ">=22.22.1"
@@ -207,7 +208,7 @@
     "test:ssr": "vitest run --config kit/config/vitest.config.js --project ssr",
     "test:trailing": "node scripts/test-node-server-compat.mjs --trailing-matrix",
     "test:watch": "vitest --config kit/config/vitest.config.js --project unit",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit -p src",
     "test:types": "node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/types-consumer/tsconfig.json",
     "schema:generate": "node scripts/generate-schema.mjs",
     "schema:check": "node scripts/check-schema.mjs",

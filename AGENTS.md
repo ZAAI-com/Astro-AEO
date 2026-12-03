@@ -251,8 +251,9 @@ plain ESM with no package build step.
   release, built now from a config translated into canonical keys; do not refresh it from the
   current implementation. Its test protects the artifact set across Astro majors and
   byte identity on the Astro major that produced it.
-- `pnpm run typecheck` checks source JSDoc with the current compiler. `pnpm run test:types` checks
-  the published exports and declarations through `fixtures/types-consumer` on TypeScript 5.5.
+- `pnpm run typecheck` checks source JSDoc with the current compiler through `src/tsconfig.json`,
+  which extends `kit/config/tsconfig.base.json`. `pnpm run test:types` checks the published
+  exports and declarations through `fixtures/types-consumer` on TypeScript 5.5.
 - `pnpm run test:adapters` builds Node, Cloudflare, Deno, Vercel, and Netlify fixtures and runs the
   local request contract for Node, workerd, Deno, and Bun. Bun serves the Node fixture's build
   (Astro has no official Bun adapter). Deno and Bun are pinned exactly in `.tool-versions` and

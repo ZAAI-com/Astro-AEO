@@ -12,7 +12,5 @@
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "types": ["node"]
-  },
-  "include": ["src/**/*.js", "src/**/*.d.ts", "cli/**/*.js", "bin/**/*.js", "components/**/*.d.ts"],
-  "exclude": ["node_modules", "fixtures", "**/*.test.js", "**/*.test.ts", "**/*.astro"]
+  }
 }

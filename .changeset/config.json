@@ -18,7 +18,8 @@
     "README.md",
     "LICENSE",
     "!**/*.test.js",
-    "!**/*.test.ts"
+    "!**/*.test.ts",
+    "!src/tsconfig.json"
   ],
   "format": false
 }
