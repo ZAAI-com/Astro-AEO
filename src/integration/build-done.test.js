@@ -21,10 +21,14 @@ import { onBuildDone } from './build-done.js';
 import { runDoctor } from '../doctor/doctor.js';
 import * as privateLock from '../cache/private-lock.js';
 import * as diagnosticsManifest from '../cache/diagnostics.js';
+import * as schemaCorpus from '../semantic/schema-corpus.js';
+import * as evidence from '../cache/evidence.js';
 import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
 vi.mock('../cache/private-lock.js', { spy: true });
 vi.mock('../cache/diagnostics.js', { spy: true });
+vi.mock('../semantic/schema-corpus.js', { spy: true });
+vi.mock('../cache/evidence.js', { spy: true });
 
 // The module is spied on above, so a wrapper needs the real lock from the unmocked module.
 const { acquirePrivateLock: realAcquirePrivateLock } = await vi.importActual('../cache/private-lock.js');
@@ -1453,5 +1457,535 @@ describe('lock release after the artifact transaction', () => {
     expect(writes.mock.calls.length - before).toBe(1);
     expect(existsSync(join(files.root, '.astro/aeo-cache/processing-v1'))).toBe(true);
     expect(existsSync(join(files.root, '.astro/aeo-cache/processing-v1/lock'))).toBe(false);
+  });
+});
+
+// Pins taken before `onBuildDoneLocked` was split into stages: the writer boundary,
+// the private state of the all-stages fixture, and the diagnostics and log lines no
+// other test names.
+describe('build stage order', () => {
+  const html = '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>';
+  const unconfiguredOrigin = {
+    module: 'origins',
+    specifier: 'origins',
+    namespace: { default: { listPages: () => [{ pathname: '/elsewhere', origin: 'https://not-configured.example' }] } },
+  };
+
+  test('only diagnostics added after the artifact writer exists block an artifacts build', async () => {
+    const build = async (lateWarning) => {
+      const files = fixture(html);
+      const diagnostics = [];
+      const resolved = config({ validation: { onBuild: 'artifacts', failOn: 'warning' } });
+      const dispatcher = await createPluginDispatcher({
+        command: 'build',
+        internalPlugins: [createSemanticPlugin(resolved)],
+        plugins: lateWarning ? [{
+          name: 'late-warning',
+          apiVersion: 1,
+          setup(api) {
+            api.on('graph:build', () => ({
+              action: 'keep',
+              diagnostics: [{ code: 'late-warning', severity: 'warning', message: 'payload' }],
+            }));
+          },
+        }] : [],
+      });
+      const env = { ...environment(files.root, dispatcher, diagnostics), catalogModules: [unconfiguredOrigin] };
+      const writer = await onBuildDone(resolved, { dir: files.dir, pages: [{ pathname: '/' }], logger }, env);
+      return { diagnostics, commit: () => writer.commit() };
+    };
+
+    // The catalog warning is pushed before the writer exists, so it never blocks.
+    const early = await build(false);
+    expect(early.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'catalog-unconfigured-origin', severity: 'warning',
+    }));
+    expect(early.commit).not.toThrow();
+
+    // A semantic-stage warning is pushed after it, so it is the one blocking finding.
+    const late = await build(true);
+    expect(late.diagnostics.map(({ code }) => code)).toEqual(
+      expect.arrayContaining(['catalog-unconfigured-origin', 'late-warning']),
+    );
+    expect(late.commit).toThrow('astro-aeo: artifact validation failed with 1 blocking diagnostic(s).');
+  });
+
+  test('records the private state of the all-stages fixture in order', async () => {
+    const marker = '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"description":"Explicit description"}</script>';
+    const files = fixture(`<!doctype html><html><head><title>Original</title>${marker}</head><body><main>Body</main></body></html>`);
+    const resolved = config();
+    const dispatcher = await createPluginDispatcher({
+      command: 'build',
+      internalPlugins: [createSemanticPlugin(resolved)],
+      plugins: [{
+        name: 'pipeline-test',
+        apiVersion: 1,
+        setup(api) {
+          api.claimArtifact({ id: 'plugin-output', pathname: '/plugin.txt', replace: true });
+          api.on('page:discovered', () => {});
+          api.on('page:extract', ({ value }) => ({
+            action: 'replace',
+            value: {
+              ...value,
+              representations: { ...value.representations, markdown: '# Hooked' },
+              source: { kind: 'custom', path: '/virtual/source' },
+            },
+          }));
+          api.on('page:transform', () => {});
+          api.on('page:metadata', ({ value }) => ({ action: 'replace', value: { ...value, title: 'Hooked title' } }));
+          api.on('graph:build', () => {});
+          api.on('artifact:generate', ({ value }) => ({
+            action: 'replace',
+            value: { ...value, representation: { body: 'generated', contentType: 'text/plain; charset=utf-8' } },
+          }));
+          api.on('artifact:validate', ({ value }) => ({
+            action: 'replace',
+            value: { ...value, representation: { ...value.representation, body: `${value.representation.body}:validated` } },
+          }));
+          api.on('build:complete', () => {});
+        },
+      }],
+    });
+    const diagnostics = [];
+    const writer = await onBuildDone(
+      resolved,
+      { dir: files.dir, pages: [{ pathname: '/' }], logger },
+      environment(files.root, dispatcher, diagnostics),
+    );
+    writer.commit();
+
+    const read = (name) => readFileSync(join(files.root, '.astro', 'aeo-cache', name), 'utf8')
+      .replaceAll(files.root, '<root>')
+      .replace(/"generatedAt": "[^"]+"/gu, '"generatedAt": "<time>"');
+    expect({
+      diagnostics: JSON.parse(read('diagnostics-v1.json')),
+      trace: JSON.parse(read('trace-v1.json')),
+      deployment: JSON.parse(read('deployment-v1.json')),
+    }).toMatchInlineSnapshot(`
+      {
+        "deployment": {
+          "adapter": null,
+          "base": "/",
+          "buildFormat": "directory",
+          "edgeProvider": null,
+          "negotiation": "off",
+          "output": "static",
+          "ownershipDigest": "sha256:0f5486503d595df0f74844e5733980d6111ff9d86d12661ec2b59a3c499f3350",
+          "trailingSlash": "never",
+          "version": 1,
+        },
+        "diagnostics": {
+          "diagnostics": [],
+          "generatedAt": "<time>",
+          "pages": [
+            {
+              "diagnostics": [],
+              "extraction": {
+                "inputCharacters": 200,
+                "keptHtmlBlocks": 0,
+                "outputCharacters": 4,
+                "removedNodes": 0,
+                "selectedNodes": 1,
+                "strategy": "main",
+              },
+              "pathname": "/",
+              "source": "rendered",
+              "sourcePath": "/virtual/source",
+            },
+          ],
+          "version": 1,
+        },
+        "trace": {
+          "artifacts": [
+            {
+              "action": "generated",
+              "pathname": "/plugin.txt",
+            },
+          ],
+          "buildDigest": "sha256:3590475310e728d87fc27976c496c8977166ae4221bfa06fc433dde4e327a27c",
+          "cacheReasons": {
+            "key-missing": 3,
+          },
+          "diagnostics": {},
+          "inventoryComplete": true,
+          "pages": [
+            {
+              "diagnostics": {},
+              "graphEntities": 2,
+              "graphProvenance": {
+                "inference": 2,
+              },
+              "htmlTransforms": [
+                "semantic-head",
+                "private-marker-redaction",
+              ],
+              "pathname": "/",
+              "renderer": null,
+              "source": null,
+            },
+          ],
+          "stages": [
+            {
+              "outcome": "miss",
+              "pathname": "/",
+              "stage": "graph-baseline",
+            },
+            {
+              "outcome": "bypass",
+              "pathname": "/",
+              "stage": "graph:build",
+            },
+            {
+              "outcome": "replaced",
+              "pathname": "/",
+              "stage": "graph:build:action",
+            },
+            {
+              "outcome": "miss",
+              "pathname": "/",
+              "stage": "normalization",
+            },
+            {
+              "outcome": "bypass",
+              "pathname": "/",
+              "stage": "page:discovered",
+            },
+            {
+              "outcome": "kept",
+              "pathname": "/",
+              "stage": "page:discovered:action",
+            },
+            {
+              "outcome": "bypass",
+              "pathname": "/",
+              "stage": "page:extract",
+            },
+            {
+              "outcome": "replaced",
+              "pathname": "/",
+              "stage": "page:extract:action",
+            },
+            {
+              "outcome": "bypass",
+              "pathname": "/",
+              "stage": "page:metadata",
+            },
+            {
+              "outcome": "replaced",
+              "pathname": "/",
+              "stage": "page:metadata:action",
+            },
+            {
+              "outcome": "bypass",
+              "pathname": "/",
+              "stage": "page:transform",
+            },
+            {
+              "outcome": "kept",
+              "pathname": "/",
+              "stage": "page:transform:action",
+            },
+          ],
+          "version": 1,
+        },
+      }
+    `);
+    // trace-v1.json sorts its stages; the trace handed to the evidence stage keeps
+    // the order the build observed them in.
+    const traced = evidence.stageBuildEvidence.mock.calls.at(-1)[0].trace;
+    expect(traced.map(({ pathname, stage, outcome }) => `${pathname} ${stage} ${outcome}`)).toMatchInlineSnapshot(`
+      [
+        "/ page:discovered bypass",
+        "/ page:discovered:action kept",
+        "/ normalization miss",
+        "/ page:extract bypass",
+        "/ page:extract:action replaced",
+        "/ page:transform bypass",
+        "/ page:transform:action kept",
+        "/ page:metadata bypass",
+        "/ page:metadata:action replaced",
+        "/ graph-baseline miss",
+        "/ graph:build bypass",
+        "/ graph:build:action replaced",
+      ]
+    `);
+  });
+
+  test('appends diagnostics to the shared array in stage order', async () => {
+    const files = fixture(html);
+    const diagnostics = [];
+    const resolved = config({
+      i18n: { indexes: 'locale' },
+      corpus: { index: { enabled: true }, full: { enabled: false } },
+      site: { profile: { enabled: true, name: 'Example' } },
+      validation: { onBuild: 'off' },
+    });
+    /** @param {string} stage */
+    const report = (stage) => () => ({
+      action: 'keep',
+      diagnostics: [{ code: `at-${stage.replace(':', '-')}`, severity: 'info', message: 'payload' }],
+    });
+    const dispatcher = await createPluginDispatcher({
+      command: 'build',
+      internalPlugins: [createSemanticPlugin(resolved)],
+      plugins: [{
+        name: 'every-stage',
+        apiVersion: 1,
+        setup(api) {
+          api.claimArtifact({ id: 'silent', pathname: '/silent.txt' });
+          for (const stage of ['page:discovered', 'page:extract', 'page:transform', 'page:metadata',
+            'graph:build', 'artifact:generate', 'build:complete']) {
+            api.on(stage, report(stage));
+          }
+        },
+      }],
+    });
+    const env = environment(files.root, dispatcher, diagnostics);
+    env.catalogModules = [{
+      module: 'catalog',
+      specifier: 'catalog',
+      namespace: {
+        default: {
+          listPages: () => [
+            { pathname: '/.well-known/domain-profile.json' },
+            { pathname: '/elsewhere', origin: 'https://not-configured.example' },
+          ],
+        },
+      },
+    }];
+    const writer = await onBuildDone(resolved, { dir: files.dir, pages: [{ pathname: '/' }], logger }, env);
+    writer.commit();
+
+    expect(diagnostics.map(({ severity, code, pathname }) => `${severity} ${code} ${pathname ?? '-'}`))
+      .toMatchInlineSnapshot(`
+        [
+          "warning catalog-owned-artifact-excluded /.well-known/domain-profile.json",
+          "warning catalog-unconfigured-origin /elsewhere",
+          "info at-page-discovered /",
+          "info at-page-extract /",
+          "info at-page-transform /",
+          "info at-page-metadata /",
+          "info at-graph-build /",
+          "error corpus-locale-required -",
+          "info at-artifact-generate /silent.txt",
+          "error plugin-artifact-missing /silent.txt",
+          "info at-build-complete -",
+        ]
+      `);
+    const manifest = JSON.parse(readFileSync(join(files.root, '.astro', 'aeo-cache', 'diagnostics-v1.json'), 'utf8'));
+    expect(manifest.diagnostics.map(({ code }) => code)).toEqual(diagnostics.map(({ code }) => code));
+  });
+
+  test('excludes a catalog page that names an artifact path Astro-AEO owns', async () => {
+    const files = fixture(html);
+    const diagnostics = [];
+    const env = environment(files.root, undefined, diagnostics);
+    env.catalogModules = [{
+      module: 'owned',
+      specifier: 'owned',
+      namespace: { default: { listPages: () => [{ pathname: '/.well-known/domain-profile.json' }] } },
+    }];
+    const writer = await onBuildDone(
+      config({ site: { profile: { enabled: true } } }),
+      { dir: files.dir, pages: [{ pathname: '/' }], logger },
+      env,
+    );
+    writer.commit();
+
+    expect(diagnostics.filter(({ code }) => code === 'catalog-owned-artifact-excluded')).toEqual([{
+      version: 1,
+      code: 'catalog-owned-artifact-excluded',
+      severity: 'warning',
+      message: 'Catalog page /.well-known/domain-profile.json was excluded because Astro-AEO owns that artifact path.',
+      pathname: '/.well-known/domain-profile.json',
+    }]);
+  });
+
+  test('requires a stable site URL for the static schema corpus', async () => {
+    const files = fixture(html);
+    const diagnostics = [];
+    const env = environment(files.root, undefined, diagnostics);
+    env.siteUrl = '';
+    const writer = await onBuildDone(
+      config({ schema: { corpus: { enabled: true } } }),
+      { dir: files.dir, pages: [{ pathname: '/' }], logger },
+      env,
+    );
+
+    expect(diagnostics.filter(({ code }) => code === 'schema-corpus-canonical-missing')).toEqual([{
+      version: 1,
+      code: 'schema-corpus-canonical-missing',
+      severity: 'error',
+      message: 'The schema corpus requires a configured stable Astro site URL.',
+    }]);
+    expect(() => writer.commit()).toThrow(/artifact validation failed/u);
+    expect(existsSync(join(files.dist, 'schema', 'graph.jsonld'))).toBe(false);
+  });
+
+  // validateGraph gives every finding a string code, and no real input was found that
+  // makes renderSchemaCorpus throw anything but a SchemaGraphError, so both fallbacks
+  // are reached through an injected throw.
+  test('reports an invalid schema corpus in both of its fallback shapes', async () => {
+    const build = async (error) => {
+      const files = fixture(html);
+      const diagnostics = [];
+      const resolved = config({ schema: { corpus: { enabled: true } } });
+      const dispatcher = await createPluginDispatcher({
+        command: 'build',
+        internalPlugins: [createSemanticPlugin(resolved)],
+      });
+      vi.spyOn(schemaCorpus, 'renderSchemaCorpus').mockImplementationOnce(() => { throw error; });
+      const writer = await onBuildDone(
+        resolved,
+        { dir: files.dir, pages: [{ pathname: '/' }], logger },
+        environment(files.root, dispatcher, diagnostics),
+      );
+      expect(() => writer.commit()).toThrow(/artifact validation failed/u);
+      expect(existsSync(join(files.dist, 'schema', 'graph.jsonld'))).toBe(false);
+      return diagnostics.filter(({ code }) => code.startsWith('schema-corpus') || code === 'finding-code');
+    };
+
+    expect(await build(Object.assign(new Error('private'), {
+      result: {
+        findings: [
+          { severity: 'fatal', message: 42 },
+          { code: 'finding-code', severity: 'warning', message: 'Finding message.' },
+        ],
+      },
+    }))).toEqual([
+      {
+        version: 1,
+        code: 'schema-corpus-invalid',
+        severity: 'error',
+        message: 'The semantic corpus pair failed cross-page validation and was omitted.',
+      },
+      { version: 1, code: 'finding-code', severity: 'warning', message: 'Finding message.' },
+    ]);
+    expect(await build(new TypeError('private'))).toEqual([{
+      version: 1,
+      code: 'schema-corpus-invalid',
+      severity: 'error',
+      message: 'The semantic corpus pair failed cross-page validation and was omitted.',
+    }]);
+  });
+
+  test('reports a plugin artifact claim that produced no representation', async () => {
+    const files = fixture(html);
+    const diagnostics = [];
+    const resolved = config();
+    const dispatcher = await createPluginDispatcher({
+      command: 'build',
+      internalPlugins: [createSemanticPlugin(resolved)],
+      plugins: [{
+        name: 'silent-claim',
+        apiVersion: 1,
+        setup(api) { api.claimArtifact({ id: 'silent', pathname: '/silent.txt' }); },
+      }],
+    });
+    const writer = await onBuildDone(
+      resolved,
+      { dir: files.dir, pages: [{ pathname: '/' }], logger },
+      environment(files.root, dispatcher, diagnostics),
+    );
+
+    expect(diagnostics.filter(({ code }) => code === 'plugin-artifact-missing')).toEqual([{
+      version: 1,
+      code: 'plugin-artifact-missing',
+      severity: 'error',
+      message: 'Plugin "silent-claim" did not produce a valid representation for its declared artifact.',
+      pathname: '/silent.txt',
+    }]);
+    expect(() => writer.commit()).toThrow(/artifact validation failed/u);
+    expect(existsSync(join(files.dist, 'silent.txt'))).toBe(false);
+  });
+
+  test('requires a public HTTPS site before staging IndexNow state', async () => {
+    const files = fixture(html);
+    const diagnostics = [];
+    const env = environment(files.root, undefined, diagnostics);
+    env.siteUrl = 'http://example.test';
+    const writer = await onBuildDone(
+      config({ discovery: { sitemap: { mode: 'disabled' }, indexNow: { enabled: true, state: 'private' } } }),
+      { dir: files.dir, pages: [{ pathname: '/' }], logger },
+      env,
+    );
+
+    expect(diagnostics.filter(({ code }) => code.startsWith('indexnow-'))).toEqual([{
+      version: 1,
+      code: 'indexnow-site-required',
+      severity: 'error',
+      message: 'IndexNow requires Astro site to be a public HTTPS origin.',
+    }]);
+    // A mandatory code: it blocks even though validation was left at its default.
+    expect(() => writer.commit()).toThrow(/artifact validation failed/u);
+    expect(existsSync(join(files.root, '.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'))).toBe(false);
+  });
+
+  test('excludes pages without a concrete locale when locale indexes are required', async () => {
+    const files = fixture(html);
+    const diagnostics = [];
+    const writer = await onBuildDone(
+      config({ i18n: { indexes: 'locale' }, corpus: { index: { enabled: true }, full: { enabled: false } } }),
+      { dir: files.dir, pages: [{ pathname: '/' }], logger },
+      environment(files.root, undefined, diagnostics),
+    );
+
+    // Only the build-done finding: the excluded page never reaches the corpus
+    // planner, which words its own `corpus-locale-required` differently.
+    expect(diagnostics.filter(({ code }) => code === 'corpus-locale-required')).toEqual([{
+      version: 1,
+      code: 'corpus-locale-required',
+      severity: 'error',
+      message: 'i18n.indexes "locale" requires every corpus page to resolve to a concrete locale.',
+    }]);
+    expect(() => writer.commit()).toThrow(/artifact validation failed/u);
+  });
+
+  test('uses the single observed language as the default for pages without one', async () => {
+    const files = fixture('<!doctype html><html lang="en"><head><title>Home</title></head><body><main>Home</main></body></html>');
+    mkdirSync(join(files.dist, 'other'), { recursive: true });
+    writeFileSync(join(files.dist, 'other', 'index.html'), html);
+    const diagnostics = [];
+    const env = environment(files.root, undefined, diagnostics);
+    env.resolvedRoutePaths = new Set(['/', '/other']);
+    const writer = await onBuildDone(
+      config({ i18n: { indexes: 'locale' }, corpus: { index: { enabled: true }, full: { enabled: false } } }),
+      { dir: files.dir, pages: [{ pathname: '/' }, { pathname: '/other' }], logger },
+      env,
+    );
+    writer.commit();
+
+    expect(diagnostics.filter(({ code }) => code === 'corpus-locale-required')).toEqual([]);
+    const pages = JSON.parse(readFileSync(join(files.root, '.astro', 'aeo-cache', 'pages-v1.json'), 'utf8')).pages;
+    expect(pages.map(({ pathname, locale }) => ({ pathname, locale }))).toEqual([
+      { pathname: '/', locale: 'en' },
+      { pathname: '/other', locale: 'en' },
+    ]);
+  });
+
+  test('logs catalog pages, the domain profile and marker removal in order', async () => {
+    const sourceMarker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>{"markdown":"# Private"}</script>';
+    const files = fixture(`<!doctype html><html><head><title>Home</title></head><body>${sourceMarker}<main>Home</main></body></html>`);
+    const infos = [];
+    const env = environment(files.root, undefined, []);
+    env.catalogModules = [{
+      module: 'catalog',
+      specifier: 'catalog',
+      namespace: { default: { listPages: () => [{ pathname: '/', title: 'Catalog home' }] } },
+    }];
+    const writer = await onBuildDone(
+      config({ site: { profile: { enabled: true, name: 'Example' } } }),
+      { dir: files.dir, pages: [{ pathname: '/' }], logger: { info: (message) => infos.push(message), warn() {} } },
+      env,
+    );
+    writer.commit();
+
+    expect(infos.map((message) => message.replace(/\d+ms collection time$/u, '<n>ms collection time'))).toEqual([
+      'astro-aeo: 1 page(s) contributed by catalogs',
+      'astro-aeo: emitted /.well-known/domain-profile.json',
+      'astro-aeo: removed the source marker from 1 page(s)',
+      'astro-aeo: processing cache 0 hit(s), 1 miss(es), <n>ms collection time',
+    ]);
+    expect(readFileSync(join(files.dist, 'index.html'), 'utf8')).not.toContain('data-astro-aeo-marker');
   });
 });
