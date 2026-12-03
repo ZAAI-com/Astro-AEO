@@ -1,0 +1,94 @@
+test/fixtures/corpus/plan-matrix/both-two-plus-chunks.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-460
+test/fixtures/corpus/plan-matrix/global-one-index-full.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-80
+test/fixtures/corpus/plan-matrix/both-one-plus-chunks.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-260
+test/fixtures/corpus/plan-matrix/hooks-auto-identities.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-180
+test/fixtures/corpus/plan-matrix/global-one-plus-small.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-94
+test/fixtures/corpus/plan-matrix/global-two-index-full.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-112
+test/fixtures/corpus/plan-matrix/auto-one-plus-chunks.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-181
+test/fixtures/corpus/plan-matrix/global-one-plus-chunks.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-181
+test/fixtures/corpus/plan-matrix/global-two-plus-small.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-128
+test/fixtures/corpus/plan-matrix/locale-one-index-full.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-80
+test/fixtures/corpus/plan-matrix/auto-two-index-full.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-151
+test/fixtures/corpus/plan-matrix/global-two-plus-rag.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-331
+test/fixtures/corpus/plan-matrix/locale-two-index-full.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-138
+test/fixtures/corpus/plan-matrix/auto-two-plus-rag.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-395
+test/fixtures/corpus/plan-matrix/locale-one-plus-chunks.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-181
+test/fixtures/corpus/plan-matrix/global-one-plus-rag.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-202
+test/fixtures/corpus/plan-matrix/both-one-plus-rag.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-294
+test/fixtures/corpus/plan-matrix/auto-two-plus-chunks.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-353
+test/fixtures/corpus/plan-matrix/locale-one-plus-small.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-94
+test/fixtures/corpus/plan-matrix/auto-one-index-full.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-80
+src/corpus/corpus-plan-matrix.test.js
+  s_6e417685d83f35::t_0bc4fb1819de49 244-245,251,255,307-308
+  s_6e417685d83f35::t_1b70dabe17c98e 214,226,230-238,241
+  s_6e417685d83f35::t_2b06234fdd325a 266
+  s_6e417685d83f35::t_f535de235509da 1-213,215-225,227-229,239-240,242-243,246-250,252-254,256-265,267-306,309-331
+test/fixtures/corpus/plan-matrix/both-one-index-full.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-132
+test/fixtures/corpus/plan-matrix/hooks-both-sequence.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-139
+test/fixtures/corpus/plan-matrix/both-one-plus-small.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-173
+test/fixtures/corpus/plan-matrix/hooks-auto-sequence.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-127
+test/fixtures/corpus/plan-matrix/auto-one-plus-small.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-94
+test/fixtures/corpus/plan-matrix/auto-two-plus-small.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-179
+test/fixtures/corpus/plan-matrix/both-two-index-full.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-216
+test/fixtures/corpus/plan-matrix/auto-one-plus-rag.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-202
+test/fixtures/corpus/plan-matrix/both-two-plus-rag.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-515
+test/fixtures/corpus/plan-matrix/both-two-plus-small.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-286
+test/fixtures/corpus/plan-matrix/locale-two-plus-rag.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-382
+test/fixtures/corpus/plan-matrix/locale-two-plus-small.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-166
+test/fixtures/corpus/plan-matrix/global-two-plus-chunks.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-302
+test/fixtures/corpus/plan-matrix/locale-one-plus-rag.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-202
+test/fixtures/corpus/plan-matrix/hooks-both-identities.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-180
+test/fixtures/corpus/plan-matrix/locale-two-plus-chunks.txt
+  s_6e417685d83f35::t_1b70dabe17c98e 1-340
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "955cfba6fa0f267f3c9471385b7dfa8a9e1fd230",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
