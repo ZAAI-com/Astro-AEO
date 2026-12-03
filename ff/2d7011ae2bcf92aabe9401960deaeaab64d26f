@@ -1,0 +1,32 @@
+src/lib/config-removed.js
+  s_b98f4fdaaa93c2::t_12a86a16233f10 141-147
+src/lib/config-removed.test.js
+  s_b98f4fdaaa93c2::t_d8fee0a8e961e0 210-212
+CHANGELOG.md
+  s_a88a481db286ca::t_6042429fa1aa2f 7-12
+  s_b98f4fdaaa93c2::t_598b91d427ad6d 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ff2d7011ae2bcf92aabe9401960deaeaab64d26f",
+  "prompts": {},
+  "sessions": {
+    "s_a88a481db286ca": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "51b62e03-4f2f-48cb-807d-13a37b88cdb8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_b98f4fdaaa93c2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "11fd1129-5e27-4fc7-9034-371fd8de46c3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
