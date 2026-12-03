@@ -1,6 +1,6 @@
 // @ts-check
 import { createHash } from 'node:crypto';
-import { basicManifestShape } from '../../cli/validate-corpus.js';
+import { basicManifestShape } from './validate-corpus.js';
 import { normalizePublishedText, countApproximateTokens } from '../corpus/corpus-tokenizer.js';
 import { parseSitemapXml } from '../discovery/sitemap/sitemap-xml.js';
 import { documentUrlFor } from './facts.js';

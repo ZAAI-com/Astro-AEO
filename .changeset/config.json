@@ -10,8 +10,6 @@
   "ignore": [],
   "changedFilePatterns": [
     "src/**",
-    "bin/**",
-    "cli/**",
     "schema/**",
     "package.json",
     "README.md",

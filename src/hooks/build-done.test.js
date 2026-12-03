@@ -18,7 +18,7 @@ import { createSemanticPlugin } from '../semantic/semantic-plugin.js';
 import { createGraph } from '../schema.js';
 import { createLocaleSnapshot } from '../shared/locale.js';
 import { onBuildDone } from './build-done.js';
-import { runDoctor } from '../../cli/doctor.js';
+import { runDoctor } from '../doctor/doctor.js';
 import * as privateLock from '../cache/private-lock.js';
 import * as diagnosticsManifest from '../cache/diagnostics.js';
 import { PACKAGE_ROOT } from '../../test/setup/paths.js';

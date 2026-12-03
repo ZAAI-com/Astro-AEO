@@ -57,6 +57,9 @@ export const EXPECTED_REMOVALS = {};
  * @type {Record<string, string[]>}
  */
 export const EXPECTED_CHANGES = {
+  bin: [
+    'astro-aeo: ./bin/astro-aeo.js -> ./src/cli/astro-aeo.js',
+  ],
   exports: [
     './components [default]: ./components/index.js -> ./src/components.js',
     './components [types]: ./components/index.d.ts -> ./src/components.d.ts',

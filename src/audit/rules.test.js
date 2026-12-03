@@ -30,7 +30,7 @@ function sourceFiles(directory) {
   });
 }
 
-const sources = [...sourceFiles(join(PACKAGE_ROOT, 'src')), ...sourceFiles(join(PACKAGE_ROOT, 'cli'))]
+const sources = sourceFiles(join(PACKAGE_ROOT, 'src'))
   .filter((path) => !path.endsWith(join('audit', 'rules.js')))
   .map((path) => ({ path, text: readFileSync(path, 'utf8') }));
 
@@ -50,7 +50,7 @@ function emittedBy(suffixes) {
 
 describe('audit rule registry', () => {
   it.each([
-    ['validator CLI', ['cli/validate.js', 'cli/validate-corpus.js'], 70],
+    ['validator CLI', ['src/audit/validate.js', 'src/audit/validate-corpus.js'], 70],
     ['sitemap validator', ['src/discovery/sitemap/build/sitemap-validate.js', 'src/discovery/sitemap/sitemap-xml.js'], 25],
     ['schema graph validator', ['src/schema.js'], 12],
     ['audit rules', ['src/audit/site-rules.js'], 10],

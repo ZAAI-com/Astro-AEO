@@ -4,8 +4,8 @@ import { once } from 'node:events';
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { ASTRO_BIN, PACKAGE_ROOT } from '../../../test/setup/paths.js';
-import { runDoctor } from '../../../cli/doctor.js';
-import { runReport } from '../../../cli/report.js';
+import { runDoctor } from '../../doctor/doctor.js';
+import { runReport } from '../../reports/run-report.js';
 import { gunzipSync } from 'node:zlib';
 
 mkdirSync(join(PACKAGE_ROOT, '.astro'), { recursive: true });

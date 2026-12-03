@@ -2,8 +2,8 @@
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
-import { validateDist } from '../../cli/validate.js';
-import { basicManifestShape } from '../../cli/validate-corpus.js';
+import { validateDist } from './validate.js';
+import { basicManifestShape } from './validate-corpus.js';
 import { evidenceHash } from '../cache/evidence.js';
 import { diagnosticsManifestPath, sanitizeDiagnostics } from '../cache/diagnostics.js';
 import { isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest } from '../output/build/ownership.js';

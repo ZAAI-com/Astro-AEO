@@ -95,12 +95,10 @@
     "./rag-report.schema.json": "./schema/rag-report-v1.schema.json"
   },
   "bin": {
-    "astro-aeo": "./bin/astro-aeo.js"
+    "astro-aeo": "./src/cli/astro-aeo.js"
   },
   "files": [
     "src",
-    "bin",
-    "cli",
     "schema",
     "README.md",
     "LICENSE",
@@ -227,7 +225,7 @@
     "compat:report": "node kit/scripts/release/compatibility-report.mjs --run-parity --sizes",
     "demo:dev": "cd test/fixtures/sites/demo && astro dev",
     "demo:build": "astro build --root test/fixtures/sites/demo",
-    "demo:validate": "node bin/astro-aeo.js validate test/fixtures/sites/demo/dist",
+    "demo:validate": "node src/cli/astro-aeo.js validate test/fixtures/sites/demo/dist",
     "test:types:js": "node node_modules/typescript-floor/bin/tsc --noEmit -p test/fixtures/consumers/js-consumer/tsconfig.json",
     "benchmark:projects": "node kit/benchmarks/projects.mjs --prepare-baseline --enforce"
   }

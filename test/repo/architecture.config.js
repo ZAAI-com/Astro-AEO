@@ -203,8 +203,6 @@ export const LEGACY = {
     'src/build/': 'node',
     'src/lib/': 'node',
     'src/hooks/': 'node',
-    'cli/': 'node',
-    'bin/': 'node',
   },
   renamed: {},
 };

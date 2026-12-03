@@ -25,8 +25,8 @@ const SHIPPED = [
   'src/index.js',
   'src/edge/runtime/handler.js',
   'src/components.js',
-  'cli/audit.js',
-  'bin/astro-aeo.js',
+  'src/audit/cli/audit.js',
+  'src/cli/astro-aeo.js',
   'schema/astro-aeo.schema.json',
 ];
 const COLOCATED_TESTS = ['src/config/config.test.js', 'cli/audit.test.js', 'components/index.test.ts'];

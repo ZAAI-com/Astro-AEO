@@ -23,9 +23,9 @@ describe('package contents derived from this repository', () => {
       'package.json',
       'README.md',
       'LICENSE',
-      'bin/astro-aeo.js',
+      'src/cli/astro-aeo.js',
       'src/config/config.js',
-      'cli/doctor.js',
+      'src/doctor/doctor.js',
     ]) {
       expect(requirements.required.has(path), path).toBe(true);
     }
