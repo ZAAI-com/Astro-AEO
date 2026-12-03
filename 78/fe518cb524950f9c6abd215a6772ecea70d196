@@ -1,0 +1,28 @@
+test/repo/architecture.config.js
+  s_6e417685d83f35::t_55a158a495c2ca 130
+src/serving/middleware.js
+  s_6e417685d83f35::t_f26e7862d805e7 10,71
+  s_6e417685d83f35::t_d91e09664d9802 207,250
+  s_6e417685d83f35::t_5797522c035238 351
+  s_6e417685d83f35::t_47c2578dc3ab66 169-170,172,174,177,180,186,227-228,234,236,252,261-262,282,284,297,305,307-308,310,337-338,348-350,359-361,363,379,386,389-390,392,400,403,409,436
+  s_6e417685d83f35::t_60d7547dbb9a16 171,181,187,221,232,243,263,276,291,316,330,366,377,414,478,527
+src/serving/request-facts.js
+  s_6e417685d83f35::t_47c2578dc3ab66 3-10,13-17,98-226
+  s_6e417685d83f35::t_b38ea03f52bddb 227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "78fe518cb524950f9c6abd215a6772ecea70d196",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
