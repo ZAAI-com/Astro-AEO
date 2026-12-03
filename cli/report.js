@@ -9,7 +9,6 @@ import { graphReport } from './reports/graph.js';
 import { ragReport } from './reports/rag.js';
 import { assertContract } from './reports/contracts.js';
 import { renderDataReport } from './reports/formats.js';
-export { formatReport, formatJson } from './validate-report.js';
 export { ReportInvocationError } from './reports/io.js';
 
 /** Read-only inspection unless --output is explicit. Never execute a consumer configuration.

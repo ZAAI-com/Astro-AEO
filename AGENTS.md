@@ -148,7 +148,7 @@ plain ESM with no package build step.
   backs the original up under `.astro/aeo-backups/<UTC timestamp>/` through `commitFileTransaction`.
 - `cli/report.js` dispatches bounded, read-only data reports under `cli/reports/`; it never
   executes consumer configuration. `cli/validate-report.js` preserves the frozen validator
-  formatting (the old module re-exports it). Shipped data contracts validate report inputs;
+  formatting, and callers import it directly. Shipped data contracts validate report inputs;
   `kit/scripts/schema/report-schemas.mjs` owns generated report/snapshot/trace schemas. Graph HTML uses
   inert escaped data, local DOM controls, complete no-JS tables and exact script/style CSP
   hashes. `cli/formats/csp.js` also protects audit HTML. RAG content exports stay separate

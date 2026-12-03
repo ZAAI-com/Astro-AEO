@@ -28,7 +28,7 @@ import {
 } from './build/markdown-renderers.js';
 import { createPluginDispatcher } from './plugins/dispatcher.js';
 import { runtimePluginModules } from './plugins/runtime-modules.js';
-import { createSemanticPlugin } from './semantic/plugin.js';
+import { createSemanticPlugin } from './core/semantic-plugin.js';
 import { exactPathnameIdentity } from './core/artifact-path.js';
 import { absoluteUrl } from './core/page-model.js';
 import { corpusRoutePatterns } from './core/corpus-topology.js';

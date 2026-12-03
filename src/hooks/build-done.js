@@ -65,7 +65,7 @@ import {
   isPageDescriptor,
   isPageMetadata,
   isPageRecord,
-} from './plugin-validation.js';
+} from '../core/plugin-validation.js';
 
 /**
  * @typedef {object} BuildEnv

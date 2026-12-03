@@ -1,5 +1,5 @@
 import { test, expect, describe } from 'vitest';
-import { formatReport } from './report.js';
+import { formatReport } from './validate-report.js';
 
 /** @param {Partial<import('./validate.js').ValidateResult>} [over] */
 const result = (over = {}) => ({

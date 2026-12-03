@@ -14,7 +14,7 @@ import { hostname, tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { resolveConfig } from '../config.js';
 import { createPluginDispatcher } from '../plugins/dispatcher.js';
-import { createSemanticPlugin } from '../semantic/plugin.js';
+import { createSemanticPlugin } from '../core/semantic-plugin.js';
 import { createGraph } from '../schema.js';
 import { createLocaleSnapshot } from '../core/locale.js';
 import { onBuildDone } from './build-done.js';
