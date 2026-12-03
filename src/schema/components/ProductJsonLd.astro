@@ -1,7 +1,7 @@
 ---
 import EntityJsonLd from './EntityJsonLd.astro';
 
-type Props = import('./index.js').ProductJsonLdProps;
+type Props = import('../../components.js').ProductJsonLdProps;
 ---
 
 <EntityJsonLd {...Astro.props} type="Product" />

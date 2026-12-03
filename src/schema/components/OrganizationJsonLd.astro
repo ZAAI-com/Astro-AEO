@@ -1,9 +1,9 @@
 ---
-import { serializeJsonLd } from '../src/lib/serialize-jsonld.js';
-import { warnGoogleSchema } from '../src/core/schema-google.js';
-import { createOrganization } from '../src/schema.js';
+import { serializeJsonLd } from '../serialize-jsonld.js';
+import { warnGoogleSchema } from '../schema-google.js';
+import { createOrganization } from '../../schema.js';
 
-type Props = import('./index.js').OrganizationJsonLdProps;
+type Props = import('../../components.js').OrganizationJsonLdProps;
 
 /**
  * Organization JSON-LD. Typically placed once, on the homepage.

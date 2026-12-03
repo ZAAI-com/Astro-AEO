@@ -1,5 +1,5 @@
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
-import type { GraphInput, SchemaBuilderInput, ExactSchemaType, EntityReference } from '../src/schema.js';
+import type { GraphInput, SchemaBuilderInput, ExactSchemaType, EntityReference } from './schema.js';
 import type { Product, SoftwareApplication, Review, ItemList, Dataset, ProfilePage, Service, LocalBusiness, Organization, ImageObject } from 'schema-dts';
 
 type AstroComponentWithProps<Props> = AstroComponentFactory & ((props: Props) => any);
@@ -196,7 +196,7 @@ export interface AeoPageProps {
   /** Documentation version label, such as `v2`. */
   version?: string;
   versionGroup?: string;
-  alternates?: import('../src/index.js').PageAlternate[];
+  alternates?: import('./index.js').PageAlternate[];
   /** ISO date. */
   published?: string;
   /** ISO date. */
@@ -204,8 +204,8 @@ export interface AeoPageProps {
   /** Where the content came from, recorded in diagnostics. */
   sourcePath?: string;
   sourceKind?: 'markdown' | 'mdx' | 'astro' | 'cms' | 'rendered' | 'custom';
-  authors?: import('../src/schema.js').EntityReference[];
-  entities?: import('../src/schema.js').SchemaEntity[];
+  authors?: import('./schema.js').EntityReference[];
+  entities?: import('./schema.js').SchemaEntity[];
   directives?: Partial<{
     index: boolean;
     includeInLlms: boolean;

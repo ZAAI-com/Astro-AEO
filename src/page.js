@@ -24,7 +24,7 @@ import { isSourceKind, sourceKindFor } from './core/source-kind.js';
 
 /**
  * @param {AeoPageInput} input
- * @returns {import('../components/index.js').AeoPageProps}
+ * @returns {import('./components.js').AeoPageProps}
  */
 export function defineAeoPage(input = {}) {
   const entry = /** @type {any} */ (input.source);
@@ -81,7 +81,7 @@ export function defineAeoPage(input = {}) {
   }
 
   // The marker is the wire shape of the component props; authors and entities were typed on the way in.
-  return /** @type {import('../components/index.js').AeoPageProps} */ (marker);
+  return /** @type {import('./components.js').AeoPageProps} */ (marker);
 }
 
 /** @param {unknown} value @returns {string | undefined} */

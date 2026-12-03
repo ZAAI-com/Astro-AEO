@@ -19,8 +19,8 @@
       "default": "./src/index.js"
     },
     "./components": {
-      "types": "./components/index.d.ts",
-      "default": "./components/index.js"
+      "types": "./src/components.d.ts",
+      "default": "./src/components.js"
     },
     "./page": {
       "types": "./src/page.d.ts",

@@ -58,6 +58,8 @@ export const EXPECTED_REMOVALS = {};
  */
 export const EXPECTED_CHANGES = {
   exports: [
+    './components [default]: ./components/index.js -> ./src/components.js',
+    './components [types]: ./components/index.d.ts -> ./src/components.d.ts',
     './defuddle [default]: ./src/adapters/defuddle.js -> ./src/defuddle.js',
     './mdx [default]: ./src/adapters/mdx.js -> ./src/mdx.js',
   ],

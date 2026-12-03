@@ -1,4 +1,4 @@
-import type { AeoPageProps } from '../components/index.js';
+import type { AeoPageProps } from './components.js';
 import type { ExtractionDiagnostics, PageAlternate } from './index.js';
 import type { EntityReference, SchemaEntity } from './schema.js';
 

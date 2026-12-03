@@ -1,10 +1,10 @@
 ---
-import { resolveEntityId } from '../src/lib/entity-id.js';
-import { serializeJsonLd } from '../src/lib/serialize-jsonld.js';
-import { warnGoogleSchema } from '../src/core/schema-google.js';
-import { createFAQPage } from '../src/schema.js';
+import { resolveEntityId } from '../entity-id.js';
+import { serializeJsonLd } from '../serialize-jsonld.js';
+import { warnGoogleSchema } from '../schema-google.js';
+import { createFAQPage } from '../../schema.js';
 
-type Props = import('./index.js').FaqJsonLdProps;
+type Props = import('../../components.js').FaqJsonLdProps;
 
 /**
  * FAQPage JSON-LD. Pass a list of question/answer pairs.

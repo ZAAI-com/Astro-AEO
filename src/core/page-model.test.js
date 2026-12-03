@@ -10,7 +10,7 @@ import {
 } from './page-model.js';
 import { resolveConfig } from '../config.js';
 import { defineAeoPage } from '../page.js';
-import { serializeJsonLd } from '../lib/serialize-jsonld.js';
+import { serializeJsonLd } from '../schema/serialize-jsonld.js';
 import mdxRenderer from '../mdx.js';
 import { sha256Digest } from '../shared/hash.js';
 

@@ -24,7 +24,7 @@ const SHIPPED = [
   'LICENSE',
   'src/index.js',
   'src/runtime/edge/handler.js',
-  'components/index.js',
+  'src/components.js',
   'cli/audit.js',
   'bin/astro-aeo.js',
   'schema/astro-aeo.schema.json',

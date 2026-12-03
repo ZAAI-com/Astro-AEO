@@ -3,7 +3,7 @@ import { markdownRegion } from './regions.js';
 import { validateGraph } from '../schema.js';
 import { createFinding, fromGraphFinding } from './finding.js';
 import { auditEditorial } from './editorial.js';
-import { checkGoogleSchema } from '../core/schema-google.js';
+import { checkGoogleSchema } from '../schema/schema-google.js';
 import { documentUrlFor } from './facts.js';
 
 /**

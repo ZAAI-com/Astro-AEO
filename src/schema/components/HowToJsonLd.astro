@@ -1,9 +1,9 @@
 ---
-import { serializeJsonLd } from '../src/lib/serialize-jsonld.js';
-import { warnGoogleSchema } from '../src/core/schema-google.js';
-import { createHowTo } from '../src/schema.js';
+import { serializeJsonLd } from '../serialize-jsonld.js';
+import { warnGoogleSchema } from '../schema-google.js';
+import { createHowTo } from '../../schema.js';
 
-type Props = import('./index.js').HowToJsonLdProps;
+type Props = import('../../components.js').HowToJsonLdProps;
 
 /**
  * HowTo JSON-LD. Provide a name and ordered steps.

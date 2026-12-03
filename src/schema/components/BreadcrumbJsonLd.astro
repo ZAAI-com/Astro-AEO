@@ -1,9 +1,9 @@
 ---
-import { serializeJsonLd } from '../src/lib/serialize-jsonld.js';
-import { warnGoogleSchema } from '../src/core/schema-google.js';
-import { createBreadcrumbList } from '../src/schema.js';
+import { serializeJsonLd } from '../serialize-jsonld.js';
+import { warnGoogleSchema } from '../schema-google.js';
+import { createBreadcrumbList } from '../../schema.js';
 
-type Props = import('./index.js').BreadcrumbJsonLdProps;
+type Props = import('../../components.js').BreadcrumbJsonLdProps;
 
 /**
  * BreadcrumbList JSON-LD.

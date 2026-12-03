@@ -201,9 +201,7 @@ export const LEGACY = {
     // Edge-safe in the old boundary test.
     'src/core/': 'edge',
     'src/runtime/': 'edge',
-    'src/lib/serialize-jsonld.js': 'edge',
     // Edge-safe in the feature layout and already clean, so checked from now on.
-    'src/lib/entity-id.js': 'edge', // to schema/
     'components/': 'edge', // to schema/components/, page/, semantic/ and src/components.js
     // Node zone in both layouts.
     'src/build/': 'node',

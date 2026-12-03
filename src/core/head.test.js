@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { resolveConfig } from '../config.js';
-import { serializeJsonLd } from '../lib/serialize-jsonld.js';
+import { serializeJsonLd } from '../schema/serialize-jsonld.js';
 import { enrichHtmlHead, stripAeoHeadMarkers } from './head.js';
 
 const site = { siteUrl: 'https://example.com', base: '', trailingSlash: 'never' };
