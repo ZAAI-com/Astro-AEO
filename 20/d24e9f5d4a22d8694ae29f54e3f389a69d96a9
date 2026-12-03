@@ -1,0 +1,24 @@
+src/integration/build-stages/schema-corpus.js
+  s_6e417685d83f35::t_bcfa83bd21726a 1-94
+src/integration/build-stages/semantic.js
+  s_6e417685d83f35::t_bcfa83bd21726a 2-308
+src/integration/build-done.js
+  s_6e417685d83f35::t_bcfa83bd21726a 198,202
+  s_6e417685d83f35::t_f1d559e7681bef 4,31-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "20d24e9f5d4a22d8694ae29f54e3f389a69d96a9",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
