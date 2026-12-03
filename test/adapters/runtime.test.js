@@ -134,12 +134,14 @@ const runtimes = [
     name: 'bun',
     fixture: 'node',
     pinned: true,
-    origin: 'http://127.0.0.1:4574',
-    base: 'http://127.0.0.1:4574/docs',
+    // Not 4574: static-cloudflare.test.js serves there, and when the Bun server was
+    // still answering on a shared port, that suite's requests reached this build.
+    origin: 'http://127.0.0.1:4573',
+    base: 'http://127.0.0.1:4573/docs',
     available: executableAvailable('bun'),
     start() {
       return startProcess('bun', [join(fixture('node'), 'dist/server/entry.mjs')], {
-        env: { HOST: '127.0.0.1', PORT: '4574' },
+        env: { HOST: '127.0.0.1', PORT: '4573' },
       });
     },
   },
