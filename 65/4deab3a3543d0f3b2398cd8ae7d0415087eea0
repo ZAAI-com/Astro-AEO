@@ -1,0 +1,24 @@
+docs/release-evidence/2.0.1-compatibility-report.json
+  s_fed78221d6c207::t_4b8cb98248c022 4,16,18-28,202-203
+docs/release-evidence/2.0.1-semantic-validation.md
+  s_fed78221d6c207::t_522b0c74309e17 6-9,20-22,27,44,76-81,85-88,96-100,104-106,115,119-121,133-134,141
+  s_fed78221d6c207::t_f79ca832ce33d2 130-131,135
+docs/release-evidence/2.0.1-compatibility-report.md
+  s_fed78221d6c207::t_4b8cb98248c022 4,11,21-34,78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "654deab3a3543d0f3b2398cd8ae7d0415087eea0",
+  "prompts": {},
+  "sessions": {
+    "s_fed78221d6c207": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a786ce2-b48b-4c39-9a2e-fbf45aa4657f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
