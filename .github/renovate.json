@@ -38,6 +38,7 @@
       "matchDepNames": [
         "node"
       ],
+      "allowedVersions": "^24",
       "groupName": "Node CI runtime pin"
     },
     {
