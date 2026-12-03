@@ -1,0 +1,111 @@
+src/build/strip-markers.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 3-4,17
+src/components.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 15-16
+src/core/corpus-topology.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 2
+cli/validate.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 5
+src/starlight/versions.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 3
+src/starlight.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 3
+src/tsconfig.json
+  s_6e417685d83f35::t_cfd768f82eeb9b 4
+cli/reports/rag.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 10
+src/core/corpus-artifacts.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 11
+src/hooks/build-done.test.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 17
+src/hooks/build-done.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 7,10,17,48,50-51,55,61,124,126,186,950
+src/build/indexnow.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 129,132,256
+src/page/build/catalogs.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 1-324
+src/page/AeoPage.astro
+  s_6e417685d83f35::t_cfd768f82eeb9b 1-24
+src/semantic/AeoHead.astro
+  s_6e417685d83f35::t_cfd768f82eeb9b 1-17
+src/build/strip-markers.test.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 6
+src/page/content.test.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 1-114
+src/starlight/marker.test.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 4
+src/cache/incremental.test.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 8
+src/page/build/dist-html.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 1-65
+src/cache/diagnostics.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 18,42
+src/config.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 937
+src/audit/local.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 10-11
+src/index.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 23,31,33
+src/page/catalog-failure.e2e.test.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 1-36
+src/core/plugin-validation.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 2
+src/page/marker-paths.e2e.test.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 1-48
+src/page/page-marker.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 1-90
+src/audit/build.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 10
+src/core/version-pages.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 2
+src/generators/dotmd.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 6,20,82
+src/page/build/collect.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 1-345
+src/generators/url-map.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 26
+src/page.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 2-3,31
+src/lib/config-features.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 5
+src/audit/facts.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 120
+src/core/render/page-markdown.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 2
+src/page/build/collect.test.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 1-593
+src/page/page-marker.test.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 1-257
+src/runtime/analytics/middleware.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 5
+src/audit/build.test.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 9
+src/page/page-model.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 1-410
+kit/scripts/release/package-smoke.test.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 64,75
+src/runtime/serve.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 4,13,17,19-20,22-23,36-38,208,330,363,380-382,394
+src/starlight/route-data.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 2
+src/runtime/middleware.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 11,14-16
+src/starlight/marker.js
+  s_6e417685d83f35::t_cfd768f82eeb9b 20,36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "90a9a88d9afcd528fc4653a55c47b5ce6064b150",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
