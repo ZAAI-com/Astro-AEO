@@ -264,7 +264,7 @@ jobs:
       # rather than vitest.mjs: the shim sets NODE_PATH, which the
       # Starlight fixture's bundled native Markdown binding needs to resolve.
       - name: Default test suite under Node ${{ matrix.node }}
-        run: node_modules/.bin/vitest run
+        run: node_modules/.bin/vitest run --config kit/config/vitest.config.js --project unit
       - name: Current TypeScript under Node ${{ matrix.node }}
         run: node node_modules/typescript/bin/tsc --noEmit
       - name: TypeScript 5.5 consumer under Node ${{ matrix.node }}

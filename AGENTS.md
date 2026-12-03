@@ -234,15 +234,16 @@ plain ESM with no package build step.
 ## Tests and compatibility
 
 - Vitest tests are colocated as `*.test.js`; add or update tests with every behavior change.
-  `pnpm test` runs unit, CLI, and static-build tests in the default configuration.
-- Every Vitest config runs `test/setup/clear-processing-caches.js` first. Fixture and recipe builds
+  `pnpm test` runs unit, CLI, and static-build tests in the `unit` project. All seven Vitest
+  projects live in `kit/config/vitest.config.js`; every caller passes `--config` and `--project`.
+- Every Vitest run executes `test/setup/clear-processing-caches.js` first. Fixture and recipe builds
   import the working tree, but the processing cache keys on the package version, so a warm cache
   would hide extractor edits. It deletes only `processing-v1`, never the rest of `aeo-cache`.
-- Name a default-configuration test that shells out to `astro build` `*.e2e.test.js`, so the
+- Name a `unit`-project test that shells out to `astro build` `*.e2e.test.js`, so the
   slow build suites stay recognizable. The Node compatibility job runs them on every Node leg.
 - `*.dev.test.js` belongs to `pnpm run test:dev`; `*.ssr.test.js` belongs to
   `pnpm run test:ssr`. Adapter tests live under `test/adapters/` and use their dedicated build and
-  runtime configs. Any build-spawning test must own its fixture root because files run in parallel.
+  runtime projects. Any build-spawning test must own its fixture root because files run in parallel.
 - `fixtures/config-compat` proves two things: its 1.0-spelled config fails and names every key,
   and its canonical build is byte-identical to `expected-1.6.json`, which the published 1.6.1
   release produced. Keep both configs aligned, and never regenerate `expected-1.6.json` from the

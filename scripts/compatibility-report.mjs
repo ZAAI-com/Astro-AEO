@@ -302,7 +302,8 @@ function runParity() {
   const output = join(directory, 'vitest.json');
   try {
     const run = capture(process.execPath, [
-      'node_modules/vitest/vitest.mjs', 'run', ...PARITY_TESTS, '--reporter=json', `--outputFile=${output}`,
+      'node_modules/vitest/vitest.mjs', 'run', '--config', 'kit/config/vitest.config.js', '--project', 'unit',
+      ...PARITY_TESTS, '--reporter=json', `--outputFile=${output}`,
     ]);
     let text = null;
     try {

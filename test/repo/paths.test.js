@@ -252,7 +252,7 @@ const sources = {
     plainTextCandidates(file, readFileSync(join(REPO_ROOT, file), 'utf8'))),
 };
 
-// Floors sit a little below today's counts (workflows 21, package.json 74 of which
+// Floors sit a little below today's counts (workflows 31, package.json 76 of which
 // 47 are exports, conductor 9). A sudden drop means the extractor stopped seeing
 // paths, not that the paths are fine. Lower a floor only when paths were removed on purpose.
 const FLOORS = { workflows: 18, 'package.json': 66, conductor: 7 };
