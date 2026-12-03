@@ -29,7 +29,7 @@ Cloudflare (D1 and R2) is [emdash-cloudflare](../emdash-cloudflare/).
 
 ## Requirements
 
-Node 22.16 or newer (EmDash's requirement) and Astro 6.3 or newer for request-time corpora.
+Node 22.23.4 or newer (Astro 7.4's requirement). Request-time corpora need Astro 6.3 or newer.
 
 ## Run it
 
@@ -48,6 +48,8 @@ curl -H "Host: recipe.example.com" http://127.0.0.1:4321/llms.txt
 curl http://127.0.0.1:4321/customers/aeo-field-guide.md
 ```
 
-Aggregate files are answered for the configured `site` origin, hence the `Host` header. EmDash
-stamps seeded posts with the time of seeding, so their dated URLs carry the current year and month.
+Aggregate files are answered for the configured `site` origin, hence the `Host` header. The Node adapter builds the request URL from that
+header only because `astro.config.mjs` lists the host in `security.allowedDomains`; the raw header
+itself still reaches `request.headers` either way.
+EmDash stamps seeded posts with the time of seeding, so their dated URLs carry the current year and month.
 To use the admin, complete EmDash's one-time setup wizard (passkey registration) in the browser.

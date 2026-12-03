@@ -2,6 +2,79 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 2.0.0
+
+The compatibility-cleanup release that closes the 1.x roadmap. It removes the 1.0 configuration
+aliases that 1.x accepted with a deprecation warning and raises the floors to Astro 6 and Node
+22.22.1. Canonical configuration, defaults, generated output, subpath exports, the plugin API
+(`apiVersion: 1`), CLI commands and components are unchanged: a canonical configuration builds the
+same bytes on 2.0.0 as on 1.6.1. See "Migrating to 2.0" in the README.
+
+Benchmark regression explanation: Astro-AEO's share of the Cloudflare server bundle grows from
+1,305,826 to 1,592,236 raw bytes (306,547 to 366,100 gzip) against the 1.6.0 baseline because
+`linkedom` 0.18.15 replaces `cssom` with `cssomnom` and its bundled `linkedom/worker` grows from
+411,521 to 692,635 bytes; Astro-AEO's own code adds about 5 KB. The Node bundle share is unchanged
+(533,287 to 534,070 bytes) because the Node adapter leaves dependencies external. Fresh 1.6.x
+installs already resolve `linkedom` 0.18.15 through `^0.18.13`, so pinning the older release would
+not shield existing users and would keep the unmaintained `cssom`. Every absolute ceiling still
+holds: the Cloudflare bundle is 2,172,244 raw and 525,698 gzip bytes, and Worker startup is 70.9 ms.
+
+### Behavior changes worth reading before upgrading
+
+- A configuration that still uses a 1.0 key (`include`, `exclude`, `respectNoindex`,
+  `stripTitleSuffix`, or the `dotmd`, `llmsTxt`, `llmsFullTxt`, `urlMap`, `sitemap`,
+  `sitemapAlias`, `robotsTxt` and `domainProfile` blocks, including `dotmd.dotmdMetadata` and
+  `domainProfile.contact`) stops the build. The error names every removed path with its canonical
+  path and prints a paste-ready canonical block. `AEO_PRINT_MIGRATION=1 astro build` on 1.6.x prints
+  the same block before you upgrade. `starlightAeo()` and `emdashAeo()` report these keys through
+  the same error.
+- Astro 5 and Node 20 are no longer supported. `peerDependencies.astro` is `>=6.0.0` and
+  `engines.node` is `>=22.22.1`, because the required `@astrojs/sitemap` dependency now
+  installs `sitemap` 10, which declares that floor. Stay on 1.6.x until you can move.
+- The `AeoHead` `author` prop is removed; use `authors`. A leftover `author` is ignored and reported
+  as the new `aeo-head-author-removed` build warning instead of rendering author tags.
+- The first build after upgrading extracts every page again and logs the processing cache reset
+  once, because the cache producer records the astro-aeo version.
+- Private-state locks now release by their captured nonce and PID even if the local hostname
+  changes during a build, preventing intermittent cold processing-cache builds. Foreign-host
+  locks are still never reclaimed based on a local PID check. Cache lock warnings include
+  sanitized failure causes and lock facts, and failed removals are reported without exposing
+  paths, PIDs, hostnames or nonces.
+- With the Node adapter on Astro 6 or Astro 7.4, add the site and any configured locale hosts to
+  `security.allowedDomains`. Otherwise Astro can see `localhost` instead of the request host, and
+  request-time `llms.txt`, `llms-full.txt` and corpus paths can return 404. Node builds with a
+  request-time corpus now warn about missing hostnames and show the configuration to add. The
+  check matches entries the way Astro does (protocol, hostname as written, and port together),
+  covers every enabled corpus family, and runs whichever order Astro resolves routes and config in.
+- A `__proto__` key in the Astro-AEO configuration is now kept as an ordinary key during merging
+  instead of reaching the object prototype.
+- On Cloudflare Workers, revalidating catalogs now finish their background refresh through
+  `locals.cfContext.waitUntil`, so newly published entries can appear after the `revalidate` window.
+
+### Major Changes
+
+- Remove the 1.0 configuration aliases and `AEO_PRINT_MIGRATION` from 2.0. Using a removed key is a
+  build-stopping `AeoConfigError` that lists every removed path, its canonical path and the
+  replacement block; a key set to `undefined` is still ignored. The published JSON schema drops
+  the 12 deprecated top-level properties.
+- Remove the `LegacyAeoConfig`, `ResolvedAeoConfig`, `DotmdOptions`, `LlmsTxtOptions`,
+  `LlmsFullTxtOptions`, `UrlMapOptions`, `RobotsTxtOptions`, `SitemapOptions`,
+  `SitemapAliasOptions`, `DomainProfileOptions` and `CatalogPage` declarations and the
+  `AeoHeadProps.author` prop. `AstroAeoConfig` is now exactly the canonical configuration.
+- Require Astro 6 or newer and Node 22.22.1 or newer. The Astro 5 request-pipeline branch is
+  removed; Astro 6.0 through 6.2 keep failing closed with `503` for request-time corpora.
+- The flat `AeoPageRecord` fields (`url`, `mdHref`, `title`, `description`, `markdown`,
+  `lastModified`, `aeoTokens`) and `source.strategy` are retained as stable fields and are no
+  longer marked deprecated.
+
+### Dependencies
+
+- Update `@astrojs/sitemap` to 3.7.6 (which installs `sitemap` 10 and sets the Node 22.22.1 floor), `linkedom` to 0.18.15, `schema-dts` to 2.1.0 and `turndown` to 7.2.5.
+- Development only, with no effect on the published package: Vitest 5, `@astrojs/react` 7,
+  Changesets 3, wrangler 4.170, EmDash 1.6 and Starlight 0.43.
+- The recipes now depend on `astro-aeo` `^2.0.0`, and the `ssr` recipe lists its site in
+  `security.allowedDomains`.
+
 ## 1.6.1
 
 ### Patch Changes

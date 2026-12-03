@@ -7,6 +7,7 @@ import starlightAeo from '../../src/starlight.js';
 // collection rewrite, never on a visitor's request.
 export default defineConfig({
   site: 'https://starlight-node.example.com',
+  security: { allowedDomains: [{ hostname: 'starlight-node.example.com' }] },
   output: 'server',
   adapter: node({ mode: 'standalone' }),
   integrations: [

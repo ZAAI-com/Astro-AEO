@@ -11,23 +11,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - astro: 5.18.2
-            adapter: 9.5.5
-            node: 20.19.5
           - astro: 6.2.2
             adapter: 10.0.6
-            node: 22.13.1
+            node: 22.22.1
           # Pin the actual 6.3 boundary pair. Later 10.1 adapter patches use
           # Node entrypoint exports introduced after Astro 6.3.x.
           - astro: 6.3.0
             adapter: 10.1.0
-            node: 22.13.1
+            node: 22.22.1
           # Pin the one-argument FetchState boundary that 7.2 introduced.
           - astro: 7.2.0
             adapter: 11.1.0
             node: 24
           - astro: 7.3.1
             adapter: 11.1.5
+            node: 24
+          # Pin the Host-trust change: from 7.4 the Node adapter rebuilds the
+          # request URL from Host only for security.allowedDomains, and 7.4
+          # requires Node 22.23.4 or newer.
+          - astro: 7.4.13
+            adapter: 11.1.14
             node: 24
     steps:
       - uses: actions/checkout@v7

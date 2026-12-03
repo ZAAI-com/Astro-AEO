@@ -27,18 +27,19 @@ third-party benchmark or hosted verification was performed.
 
 ## Supported surfaces
 
-The published floors remain Node **20.19.5** and Astro **5**. Contributor tooling requires
-Node **22.13** and pnpm **11**; the installed Astro version may require a higher Node version.
-A real Node 20 server must use a compatible Astro/adapter pair, not Astro 7.
+The published floors are Node **22.22.1** and Astro **6** since 2.0.0 (1.6.x supports Node
+20.19.5 and Astro 5). Contributor tooling requires Node **22.23.4** (Astro 7.4's floor) and pnpm
+**11**. 2.0.0 also removed the 1.0 configuration aliases; a configuration that still uses one
+fails with the canonical replacement.
 
 | Matrix | Contract |
 | --- | --- |
-| Astro 5.18.2 + Node adapter 9.5.5 + Node 20.19.5 | Direct authenticated Markdown and build output supported; live inventory corpora fail closed with 503. |
-| Astro 6.2.2 + Node adapter 10.0.6 + Node 22.13.1 | Same live-corpus restriction. |
-| Astro 6.3.0 + Node adapter 10.1.0 + Node 22.13.1 | Disposable rewrite state enables serial anonymous live corpora for rewriteable pages. |
+| Astro 6.2.2 + Node adapter 10.0.6 + Node 22.22.1 | Direct authenticated Markdown and build output supported; live inventory corpora fail closed with 503. |
+| Astro 6.3.0 + Node adapter 10.1.0 + Node 22.22.1 | Disposable rewrite state enables serial anonymous live corpora for rewriteable pages. |
 | Astro 7.2.0 + Node adapter 11.1.0, and Astro 7.3.1 + Node adapter 11.1.5 + Node 24 | Pinned request-state boundaries in CI. |
-| Astro 5, 6, 7 | Default output and declaration consumers in CI; Node 20.19.5, 22, 24 exercise plain public imports and non-build unit tests. |
-| Node, workerd, Deno | Local request contracts. Deno is pinned exactly in `.tool-versions`; a different installed version fails the contract. |
+| Astro 7.4.13 + Node adapter 11.1.14 + Node 24 | Pinned Host-trust boundary in CI: from Astro 7.4 the Node adapter builds the request URL from `Host` only for `security.allowedDomains`, so the fixture lists its site host. Astro 7.4 requires Node 22.23.4 or newer. |
+| Astro 6, 7 | Default output and declaration consumers in CI. Node 22.22.1, 24 and 26 run plain public imports and the default suite, build e2e included: Node 24 and 26 on the locked Astro 7, Node 22.22.1 on Astro 6 with Vite 7, because Astro 7.4 requires Node 22.23.4. |
+| Node, workerd, Deno, Bun | Local request contracts. Bun runs the Node adapter's standalone build, because Astro has no official Bun adapter. Deno and Bun are pinned exactly in `.tool-versions`; a different installed version fails the contract. |
 | Vercel and Netlify | Local emitted-handler contracts and build/artifact checks, not deployed certification. |
 | Git and tarball dependencies | Plain ESM source, Astro builds, optional-peer isolation, TypeScript 5.5 and JS/JSDoc consumers. Git evidence names the tested committed revision. |
 
@@ -46,17 +47,18 @@ A hybrid inventory containing a prerendered page that Astro cannot rewrite retur
 than an incomplete corpus. The build-time companion remains available. This is an in-process
 rewrite limitation, not permission to fall back to production loopback or caller credentials.
 
-The local 6.x evidence uses Node 22.14.0, not the exact CI 22.13.1 pin. CI matrices describe
+The local 6.x evidence uses Node 22.14.0, not the exact CI 22.22.1 pin. CI matrices describe
 required coverage, not a claim that hosted jobs ran in this workspace. Optional peers remain
 optional. Analytics does not install provider handlers; edge observation requires explicit injection.
 
 ## Dependency review
 
 `renovate.json` groups Astro/adapter changes for compatibility review and manages npm, GitHub
-Actions and the shared Deno pin. Automerge is disabled. Activating the Renovate app in the
+Actions and the shared Deno and Bun pins. Automerge is disabled. Activating the Renovate app in the
 repository remains an owner action, not something this configuration proves has happened.
 [Renovate asdf manager](https://docs.renovatebot.com/modules/manager/asdf/) supports `.tool-versions`;
-[setup-deno](https://github.com/denoland/setup-deno#version-from-file) reads the same file.
+[setup-deno](https://github.com/denoland/setup-deno#version-from-file) and
+[setup-bun](https://github.com/oven-sh/setup-bun) read the same file.
 
 No new mandatory runtime dependency was introduced by this release. Core/runtime/edge import
 closures stay Node-free; Node JSONL sinks enter only supported generated server modules.

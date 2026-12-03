@@ -20,6 +20,15 @@
       "groupName": "Deno local runtime pin"
     },
     {
+      "matchManagers": [
+        "asdf"
+      ],
+      "matchPackageNames": [
+        "bun"
+      ],
+      "groupName": "Bun local runtime pin"
+    },
+    {
       "matchPackageNames": [
         "astro",
         "@astrojs/node",
