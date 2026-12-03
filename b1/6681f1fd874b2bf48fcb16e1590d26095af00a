@@ -1,0 +1,32 @@
+cli/indexnow-prepare.js
+  s_a88a481db286ca::t_a0552a1bcd4b2c 51-52,56,58-59,61,64
+  s_a88a481db286ca::t_e743d6c18cfcee 19
+cli/indexnow-submit.js
+  s_a88a481db286ca::t_a0552a1bcd4b2c 67-68,72,74-75,77,80
+  s_a88a481db286ca::t_b30b015b81c14c 25
+cli/indexnow-prepare.test.js
+  s_a88a481db286ca::t_73cf6c081a78be 73-74,81-92
+  s_a88a481db286ca::t_c9f7d277e15aea 93-94
+cli/indexnow-submit.test.js
+  s_a88a481db286ca::t_73cf6c081a78be 115-128
+bin/astro-aeo.js
+  s_a88a481db286ca::t_a0552a1bcd4b2c 202-205
+cli/indexnow-io.js
+  s_a88a481db286ca::t_a0552a1bcd4b2c 118-133
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b16681f1fd874b2bf48fcb16e1590d26095af00a",
+  "prompts": {},
+  "sessions": {
+    "s_a88a481db286ca": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "51b62e03-4f2f-48cb-807d-13a37b88cdb8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
