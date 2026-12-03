@@ -1,0 +1,45 @@
+src/starlight/starlight-versions.e2e.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-47
+test/e2e/golden-output.e2e.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-58
+test/e2e/golden-1.2.e2e.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-36
+src/starlight/starlight.e2e.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-91
+src/starlight/starlight.ssr.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-83
+test/e2e/config-compat.e2e.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-112
+src/starlight/starlight-versions.ssr.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-85
+src/emdash/emdash.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-173
+src/starlight/starlight.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-100
+test/repo/workflows.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-55
+kit/config/vitest.config.js
+  s_6e417685d83f35::t_91164814aebfce 50
+test/e2e/index.e2e.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-156
+test/e2e/representations-1.2.e2e.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-88
+test/repo/action.test.js
+  s_6e417685d83f35::t_91164814aebfce 1-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "88dd4ae9b56943d2be87074053f537a17b206148",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
