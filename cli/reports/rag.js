@@ -4,7 +4,7 @@ import { readdir } from 'node:fs/promises';
 import { MAX_BYTES, MAX_ROWS, readText, optionalJson, safeFile, ReportInvocationError } from './io.js';
 import { assertContract, assertSnapshot } from './contracts.js';
 import { readManifest } from './inspect.js';
-import { evidenceHash } from '../../src/build/evidence.js';
+import { evidenceHash } from '../../src/cache/evidence.js';
 import { isRagRecord, planRagRecords } from '../../src/core/rag.js';
 import { inspectRootPathname, matchPath } from '../../src/shared/match.js';
 import { pagePathForMdPath } from '../../src/core/page-model.js';

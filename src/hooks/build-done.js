@@ -2,10 +2,10 @@
 import { stagePrivateRag } from '../build/rag.js';
 import { validateRagReplacement } from '../core/rag.js';
 import { normalizeVersionPages } from '../core/version-pages.js';
-import { cachedStage, runCachedPluginStage } from '../build/stage-cache.js';
-import { stageBuildEvidence } from '../build/evidence.js';
+import { cachedStage, runCachedPluginStage } from '../cache/stage-cache.js';
+import { stageBuildEvidence } from '../cache/evidence.js';
 import { collectPages } from '../build/collect.js';
-import { createArtifactWriter } from '../build/artifacts.js';
+import { createArtifactWriter } from '../output/build/artifacts.js';
 import { PLUGIN_PAGE_LOSS_CODES } from '../plugins/dispatcher.js';
 import { createDistHtmlSource } from '../sources/dist-html.js';
 import { stripSourceMarkers } from '../build/strip-markers.js';
@@ -24,8 +24,8 @@ import {
   diagnosticsManifestPath,
   serializeDiagnosticsManifest,
   writeDiagnosticsManifest,
-} from '../build/diagnostics.js';
-import { describeProcessingCacheReset, openProcessingCache } from '../build/processing-cache.js';
+} from '../cache/diagnostics.js';
+import { describeProcessingCacheReset, openProcessingCache } from '../cache/processing-cache.js';
 import {
   INDEXNOW_PUBLIC_PATH,
   collectIndexNowFingerprints,
@@ -50,7 +50,7 @@ import { siteScopeUrl, stableCanonical } from '../shared/html/canonical.js';
 import { enrichHtmlHead, stripAeoHeadMarkers } from '../core/head.js';
 import { catalogBreadcrumbTrail } from '../core/catalog-breadcrumbs.js';
 import { recommendedAuditDiagnostics } from '../audit/build.js';
-import { deploymentFactsPath, serializeDeploymentFacts } from '../build/deployment-facts.js';
+import { deploymentFactsPath, serializeDeploymentFacts } from '../cache/deployment-facts.js';
 import { EDGE_MANIFEST_ROUTE, serializeEdgeManifest } from '../build/edge-manifest.js';
 import { routePatternFor } from '../core/route-facts.js';
 import {

@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
-import { exactPathnameIdentity } from '../core/artifact-path.js';
+import { exactPathnameIdentity } from '../artifact-path.js';
 
 export const OWNERSHIP_MANIFEST_VERSION = 1;
 export const OWNERSHIP_MANIFEST_FILENAME = 'ownership-v1.json';

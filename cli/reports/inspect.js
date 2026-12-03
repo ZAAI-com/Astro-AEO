@@ -2,8 +2,8 @@
 import { join } from 'node:path';
 import { optionalJson, readJson, readText, ReportInvocationError } from './io.js';
 import { assertContract, assertSnapshot } from './contracts.js';
-import { matchesOutputRootId } from '../../src/build/ownership.js';
-import { evidenceHash } from '../../src/build/evidence.js';
+import { matchesOutputRootId } from '../../src/output/build/ownership.js';
+import { evidenceHash } from '../../src/cache/evidence.js';
 import { inspectRootPathname, matchPath } from '../../src/shared/match.js';
 
 /** @param {string} root @param {{manifest?:string;pages?:string[];dist?:string}} [options]

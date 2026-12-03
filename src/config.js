@@ -7,7 +7,7 @@ import { resolveSitemapPolicy } from './lib/sitemap.js';
 import { parseDocument } from './shared/html/html-document.js';
 import { assertValidExtractionOptions } from './core/extract/index.js';
 import { cloneJsonValue } from './shared/json-value.js';
-import { assertExactPathname } from './core/artifact-path.js';
+import { assertExactPathname } from './output/artifact-path.js';
 import { isPublicIp } from './shared/node/public-ip.js';
 import { resolveAnalytics, resolveCacheControl, resolveCorpusRag, resolveCorpusVersions, validateScalarOptions } from './lib/config-features.js';
 import { resolveProfileOrigins } from './lib/config-profile.js';

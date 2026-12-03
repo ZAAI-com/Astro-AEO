@@ -8,7 +8,7 @@ import { absoluteUrl, collectPages, mdHrefFor, resolveHtmlPath, stripLeadingFron
 import { resolveConfig } from '../config.js';
 import mdxRenderer from '../adapters/mdx.js';
 import { _clearGitCache } from '../lib/git-mtime.js';
-import { openProcessingCache } from './processing-cache.js';
+import { openProcessingCache } from '../cache/processing-cache.js';
 
 const roots = [];
 afterEach(() => {

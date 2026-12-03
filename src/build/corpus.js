@@ -8,7 +8,7 @@ import {
 } from '../core/corpus-manifest.js';
 import { sha256Digest } from '../shared/hash.js';
 import { normalizeOrigin } from '../shared/locale.js';
-import { cachedStage } from './stage-cache.js';
+import { cachedStage } from '../cache/stage-cache.js';
 
 /**
  * Materialize the runtime-safe logical corpus plan through the shared artifact
@@ -16,7 +16,7 @@ import { cachedStage } from './stage-cache.js';
  *
  * @param {any[]} inputPages
  * @param {import('../index.js').ResolvedAstroAeoConfig} config
- * @param {{ siteUrl: string; base: string; siteMeta: { name: string; description: string }; writer: any; runtime?: boolean; ragHook?: import('../core/rag-plan.js').RagHook; tokenizer?: unknown; i18n?: import('../shared/locale.js').LocaleSnapshot; diagnostics: import('../index.js').Diagnostic[]; cache?: import('./stage-cache.js').StageCache }} env
+ * @param {{ siteUrl: string; base: string; siteMeta: { name: string; description: string }; writer: any; runtime?: boolean; ragHook?: import('../core/rag-plan.js').RagHook; tokenizer?: unknown; i18n?: import('../shared/locale.js').LocaleSnapshot; diagnostics: import('../index.js').Diagnostic[]; cache?: import('../cache/stage-cache.js').StageCache }} env
  */
 export async function stageCorpusArtifacts(inputPages, config, env) {
   const origin = normalizeOrigin(env.siteUrl) ?? '';

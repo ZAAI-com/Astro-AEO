@@ -13,7 +13,7 @@ import { buildDomainProfile } from '../core/render/domain-profile.js';
 import { resolveSiteMeta } from '../core/site-meta.js';
 import { isOwnedArtifactPath } from '../core/owned-artifacts.js';
 import { inspectRootPathname, isIncluded, normalizeCatalogPathname } from '../shared/match.js';
-import { matchesExactPathname } from '../core/artifact-path.js';
+import { matchesExactPathname } from '../output/artifact-path.js';
 import { pageCatalogIdentity } from '../core/page-identity.js';
 import { cancelResponseBody, isHtmlResponse, isIdentityEncoded, isNullBodyStatus, isUtf8HtmlResponse } from '../shared/http/respond.js';
 import { enrichHtmlHead, stripAeoHeadMarkers } from '../core/head.js';

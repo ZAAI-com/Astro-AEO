@@ -13,7 +13,7 @@ import { graphReport } from './graph.js';
 import { renderDataReport } from './formats.js';
 import { readText, readStream, readBaseline, safeFile, writeOutput, MAX_BYTES } from './io.js';
 import { assertContract, assertSnapshot } from './contracts.js';
-import { createPageSnapshot, evidenceHash } from '../../src/build/evidence.js';
+import { createPageSnapshot, evidenceHash } from '../../src/cache/evidence.js';
 import { planRagRecords, serializeRagRecords } from '../../src/core/rag.js';
 import { BUILTIN_TOKENIZER_IDENTITY, countApproximateTokens } from '../../src/core/corpus-tokenizer.js';
 import { renderMarkdownDocument } from '../../src/core/render/markdown-doc.js';

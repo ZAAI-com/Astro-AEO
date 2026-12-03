@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { createPageSnapshot, evidenceHash, stageBuildEvidence } from './evidence.js';
-import { createArtifactWriter } from './artifacts.js';
+import { createArtifactWriter } from '../output/build/artifacts.js';
 
 const roots = [];
 afterEach(() => roots.splice(0).forEach((root) => rmSync(root, { recursive: true, force: true })));

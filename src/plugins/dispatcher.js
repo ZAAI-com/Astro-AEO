@@ -1,7 +1,7 @@
 // @ts-check
 import { AeoConfigError } from '../shared/errors.js';
 import { cloneJsonValue, deepFreeze, immutableJsonValue } from '../shared/json-value.js';
-import { assertExactPathname } from '../core/artifact-path.js';
+import { assertExactPathname } from '../output/artifact-path.js';
 import { recoveredHookDiagnostic } from '../core/plugin-recovery.js';
 
 export const PLUGIN_STAGES = /** @type {const} */ ([

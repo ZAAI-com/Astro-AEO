@@ -19,15 +19,15 @@ import { createGraph } from '../schema.js';
 import { createLocaleSnapshot } from '../shared/locale.js';
 import { onBuildDone } from './build-done.js';
 import { runDoctor } from '../../cli/doctor.js';
-import * as privateLock from '../build/private-lock.js';
-import * as diagnosticsManifest from '../build/diagnostics.js';
+import * as privateLock from '../cache/private-lock.js';
+import * as diagnosticsManifest from '../cache/diagnostics.js';
 import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
-vi.mock('../build/private-lock.js', { spy: true });
-vi.mock('../build/diagnostics.js', { spy: true });
+vi.mock('../cache/private-lock.js', { spy: true });
+vi.mock('../cache/diagnostics.js', { spy: true });
 
 // The module is spied on above, so a wrapper needs the real lock from the unmocked module.
-const { acquirePrivateLock: realAcquirePrivateLock } = await vi.importActual('../build/private-lock.js');
+const { acquirePrivateLock: realAcquirePrivateLock } = await vi.importActual('../cache/private-lock.js');
 const roots = [];
 
 test('exposes reciprocal version data to hooks and writes scoped archives through the shared writer', async () => {

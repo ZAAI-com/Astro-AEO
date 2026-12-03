@@ -10,7 +10,7 @@ import {
 } from './config.js';
 import { mdPathnameFor, pagePathForMdPath, basePrefix } from '../core/page-model.js';
 import { inspectRootPathname, isIncluded, normalizePath } from '../shared/match.js';
-import { exactPathnameIdentity, matchesExactPathname } from '../core/artifact-path.js';
+import { exactPathnameIdentity, matchesExactPathname } from '../output/artifact-path.js';
 import { extractPageMeta } from '../core/page-meta.js';
 import { COLLECT_FLAG, stripMarkersFromHtml } from '../core/extract/marker.js';
 import { stripAeoHeadMarkers } from '../core/head.js';

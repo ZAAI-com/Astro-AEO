@@ -19,7 +19,7 @@ import {
   nonSerializableWarning,
   runtimeConfigProjection,
 } from './virtual/serialize.js';
-import { createArtifactWriter } from './build/artifacts.js';
+import { createArtifactWriter } from './output/build/artifacts.js';
 import { preloadCatalogModules } from './build/catalogs.js';
 import {
   assertInlineMarkdownRenderersSupported,
@@ -29,7 +29,7 @@ import {
 import { createPluginDispatcher } from './plugins/dispatcher.js';
 import { runtimePluginModules } from './plugins/runtime-modules.js';
 import { createSemanticPlugin } from './core/semantic-plugin.js';
-import { exactPathnameIdentity } from './core/artifact-path.js';
+import { exactPathnameIdentity } from './output/artifact-path.js';
 import { absoluteUrl } from './core/page-model.js';
 import { corpusRoutePatterns } from './core/corpus-topology.js';
 import { contentRoutesFor } from './lib/content-routes.js';

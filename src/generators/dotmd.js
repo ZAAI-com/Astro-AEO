@@ -19,8 +19,8 @@ export { hasMarkdownAlternateLink, matchMarkdownAlternateLinks };
  *
  * @param {import('../build/collect.js').PageInfo[]} pages
  * @param {import('../index.js').ResolvedAstroAeoConfig} config
- * @param {ReturnType<typeof import('../build/artifacts.js').createArtifactWriter>} writer
- * @param {{ siteUrl?: string; diagnostics?: import('../index.js').Diagnostic[]; cache?: import('../build/stage-cache.js').StageCache }} [options]
+ * @param {ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter>} writer
+ * @param {{ siteUrl?: string; diagnostics?: import('../index.js').Diagnostic[]; cache?: import('../cache/stage-cache.js').StageCache }} [options]
  * @returns {number} count of .md files written
  */
 export function emitDotMd(pages, config, writer, options = {}) {
@@ -81,7 +81,7 @@ export function emitDotMd(pages, config, writer, options = {}) {
  * page's <head>. Idempotent in 'auto' mode.
  * @param {import('../build/collect.js').PageInfo} page
  * @param {'auto'|'always'} mode
- * @param {ReturnType<typeof import('../build/artifacts.js').createArtifactWriter>} writer
+ * @param {ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter>} writer
  */
 function injectAlternateLink(page, mode, writer) {
   if (writer.isDeferred) {

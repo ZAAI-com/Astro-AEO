@@ -1,8 +1,8 @@
 // @ts-check
 import { join } from 'node:path';
 import { serializeRagRecords } from '../core/rag.js';
-import { canonicalStringify } from './processing-cache.js';
-import { evidenceHash } from './evidence.js';
+import { canonicalStringify } from '../cache/processing-cache.js';
+import { evidenceHash } from '../cache/evidence.js';
 
 /** Private content exports are separate from sanitized evidence. The index
  * carries the same content-derived build digest, not a clock or timing value.

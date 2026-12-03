@@ -10,7 +10,7 @@ import { createDistHtmlSource } from '../sources/dist-html.js';
 import { getGitLastModified } from '../lib/git-mtime.js';
 import { normalizePath } from '../shared/match.js';
 import { stripMarkersFromHtml } from '../core/extract/marker.js';
-import { hasFunction } from './stage-cache.js';
+import { hasFunction } from '../cache/stage-cache.js';
 
 /**
  * @typedef {import('../core/page-model.js').BuildPage} BuildPage
@@ -31,7 +31,7 @@ import { hasFunction } from './stage-cache.js';
  * @property {{ warn: (m: string) => void }} logger
  * @property {import('../index.js').Diagnostic[]} [diagnostics]  Build diagnostics, for reporting skipped pages.
  * @property {import('../core/markdown-renderers.js').MarkdownRendererEntry[]} [renderers]
- * @property {import('./stage-cache.js').StageCache} [cache]
+ * @property {import('../cache/stage-cache.js').StageCache} [cache]
  * @property {(pathname: string, stage: string, outcome: string) => void} [observe]
  */
 

@@ -4,7 +4,7 @@ import { createServer as createTcpServer, getDefaultAutoSelectFamily, setDefault
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import * as privateLock from '../src/build/private-lock.js';
+import * as privateLock from '../src/cache/private-lock.js';
 import {
   createIndexNowStateManifest,
   parseIndexNowAcknowledgment,

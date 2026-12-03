@@ -1,6 +1,6 @@
 // @ts-check
 import { existsSync } from 'node:fs';
-import { createArtifactWriter } from '../build/artifacts.js';
+import { createArtifactWriter } from '../output/build/artifacts.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

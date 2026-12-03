@@ -7,7 +7,7 @@ import {
   rmSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { acquirePrivateLock, lockFailureCause } from './private-lock.js';
+import { acquirePrivateLock, lockFailureCause } from '../cache/private-lock.js';
 import {
   INDEXNOW_ACK_FILENAME,
   INDEXNOW_PENDING_FILENAME,

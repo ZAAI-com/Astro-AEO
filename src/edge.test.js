@@ -2,7 +2,7 @@
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, test, vi } from 'vitest';
-import { serializeDeploymentFacts } from './build/deployment-facts.js';
+import { serializeDeploymentFacts } from './cache/deployment-facts.js';
 import { serializeEdgeManifest } from './build/edge-manifest.js';
 import { cloudflareEdge } from './edge/cloudflare.js';
 import { netlifyEdge } from './edge/netlify.js';

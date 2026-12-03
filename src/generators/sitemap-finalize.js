@@ -2,7 +2,7 @@
 import { emitRobotsTxt } from './robots-txt.js';
 import { emitSitemapAlias } from './sitemap-alias.js';
 import { sitemapPathExists } from '../lib/sitemap.js';
-import { createArtifactWriter } from '../build/artifacts.js';
+import { createArtifactWriter } from '../output/build/artifacts.js';
 import { validateLocalSitemap } from '../build/sitemap-validate.js';
 import { rootLlmsAvailable } from '../core/render/robots-txt.js';
 

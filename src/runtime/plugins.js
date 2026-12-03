@@ -1,6 +1,6 @@
 // @ts-check
 import { immutableJsonValue } from '../shared/json-value.js';
-import { assertExactPathname, matchesExactPathname } from '../core/artifact-path.js';
+import { assertExactPathname, matchesExactPathname } from '../output/artifact-path.js';
 import { inspectRootPathname } from '../shared/match.js';
 import { textResponse } from '../shared/http/respond.js';
 import { recoveredHookDiagnostic } from '../core/plugin-recovery.js';

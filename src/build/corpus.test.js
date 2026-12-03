@@ -3,7 +3,7 @@ import { resolveConfig } from '../config.js';
 import { createLocaleSnapshot } from '../shared/locale.js';
 import { planCorpusArtifacts } from '../core/corpus-artifacts.js';
 import { stageCorpusArtifacts } from './corpus.js';
-import { canonicalStringify } from './processing-cache.js';
+import { canonicalStringify } from '../cache/processing-cache.js';
 
 const SITE = 'https://example.test';
 const FR_SITE = 'https://fr.example.test';
