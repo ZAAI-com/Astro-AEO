@@ -1,0 +1,20 @@
+kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_6c6fcce356fa45 22
+  s_6e417685d83f35::t_7c694672900032 23,771
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6706f625d2f6216af25e95bbf94500fed08e6aad",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
