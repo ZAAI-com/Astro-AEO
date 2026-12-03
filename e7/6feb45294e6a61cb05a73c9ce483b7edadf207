@@ -1,0 +1,32 @@
+.github/workflows/W2-Release.yml
+  s_6e417685d83f35::t_84dd764f9cafb7 28
+src/workflows.test.js
+  s_6e417685d83f35::t_a41a0e6f03e2a4 35-46
+.github/workflows/W-Node-Compat.yml
+  s_6e417685d83f35::t_84dd764f9cafb7 42
+.github/renovate.json
+  s_6e417685d83f35::t_272585c42a27c6 35-42
+  s_6e417685d83f35::t_f00ee7f823a617 34
+.tool-versions
+  s_6e417685d83f35::t_a41a0e6f03e2a4 1
+docs/STANDARDS_AND_COMPATIBILITY.md
+  s_6e417685d83f35::t_1ad3e47a2c336f 59-61
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_84dd764f9cafb7 25,57,115,140,157,197,231
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e76feb45294e6a61cb05a73c9ce483b7edadf207",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
