@@ -285,7 +285,9 @@ pnpm run compat:report
 ```
 
 `pnpm run release:check -- --quick` runs schema and migration-doc freshness, Changeset coverage,
-release metadata, both type checks, the default suite, packed-tarball inspection, and the
+release metadata, both type checks, the default suite, packed-tarball inspection (contents derived
+from every `exports` and `bin` target and the files they reach, through
+`kit/scripts/lib/import-closure.mjs`, with tests, tooling and untracked files forbidden), and the
 compatibility check against the previous release. The full gate additionally runs dev, SSR,
 adapter, package-install, bundle-baseline, and performance checks. `kit/scripts/release/compatibility-report.mjs`
 diffs exports, declarations, schema paths, CLI commands, audit rule IDs and artifact owners with
