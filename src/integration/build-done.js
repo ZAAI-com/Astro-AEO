@@ -1,7 +1,7 @@
 // @ts-check
 import { stagePrivateRag } from '../corpus/rag/build/rag-store.js';
 import { validateRagReplacement } from '../corpus/rag/rag-records.js';
-import { cachedStage, runCachedPluginStage } from '../cache/stage-cache.js';
+import { runCachedPluginStage } from '../cache/stage-cache.js';
 import { stageBuildEvidence } from '../cache/evidence.js';
 import { PLUGIN_PAGE_LOSS_CODES } from '../plugins/build/dispatcher.js';
 import { createDistHtmlSource } from '../page/build/dist-html.js';
@@ -18,24 +18,7 @@ import {
   readIndexNowPrivateState,
 } from '../discovery/indexnow/build/indexnow.js';
 import { stageIndexNowBuild } from './build-stages/indexnow.js';
-import { renderSchemaCorpus, validateCollectedSchemaGraphs } from '../semantic/schema-corpus.js';
-import { siteScopeUrl, stableCanonical } from '../shared/html/canonical.js';
-import { enrichHtmlHead, stripAeoHeadMarkers } from '../semantic/head.js';
-import { catalogBreadcrumbTrail } from '../semantic/catalog-breadcrumbs.js';
 import { EDGE_MANIFEST_ROUTE, serializeEdgeManifest } from '../edge/build/edge-manifest.js';
-import {
-  applySemanticGraphPatch,
-  reconcileSemanticEnvelope,
-  removeManagedGraph,
-  sameSemanticEntities,
-} from '../semantic/semantic-envelope.js';
-import { isGraphEnvelope, isPageRecord } from '../plugins/plugin-validation.js';
-import { uniqueDiagnostics } from '../shared/diagnostics.js';
-import {
-  HtmlDeltaConflictError,
-  SemanticTransformConflictError,
-  applyHtmlDelta,
-} from './build-stages/semantic.js';
 import { emitPluginArtifacts, runBuildComplete } from './build-stages/plugin-artifacts.js';
 import { createBuildContext } from './build-stages/context.js';
 import { loadBuildCatalogPages } from './build-stages/catalogs.js';
@@ -45,6 +28,8 @@ import {
   localizeAndVersionPages,
 } from './build-stages/pages.js';
 import { createBuildWriter } from './build-stages/writer.js';
+import { stageSemanticGraphs } from './build-stages/semantic.js';
+import { stageSchemaCorpus } from './build-stages/schema-corpus.js';
 
 /**
  * @typedef {object} BuildEnv
@@ -210,319 +195,11 @@ async function onBuildDoneLocked(config, options, env, session) {
     staleDeletion: !processingReadOnly,
   });
 
-  /** @type {{ page: import('../index.js').AeoPageRecord; graph: import('../schema.js').AeoGraph }[]} */
-  const semanticPages = [];
-  if (env.pluginDispatcher) {
-    for (let index = 0; index < pages.length; index++) {
-      const page = pages[index];
-      const { htmlPath: _htmlPath, mdPath: _mdPath, _generatedVersionAlternates: _generated, ...publicPage } = /** @type {typeof page & { _generatedVersionAlternates?: unknown }} */ (page);
-      // Astro exposes prerendered status pages as ordinary build pages. They
-      // remain eligible for an explicit AeoHead decision, but must never gain
-      // the default graph merely because they contain successful HTML bytes.
-      const allowGlobal = page.pathname !== '/404' && page.pathname !== '/500';
-      const semanticSite = {
-        siteUrl: env.siteUrl,
-        base: env.base,
-        trailingSlash: env.trailingSlash,
-        ...(env.i18n ? { i18n: env.i18n } : {}),
-      };
-      const breadcrumbTrail = catalogBreadcrumbTrail(
-        page.pathname,
-        catalogPages,
-        semanticSite,
-      );
-      const initial = {
-        html: page.representations.html ?? '',
-        page: publicPage,
-        site: semanticSite,
-        allowGlobal,
-        breadcrumbTrail,
-        graph: null,
-        explicit: false,
-      };
-      const baselineInput = {
-        html: initial.html,
-        page: publicPage,
-        config,
-        site: semanticSite,
-        allowGlobal,
-        breadcrumbTrail,
-      };
-      const { internalBaseline, authoredBaseline } = await cachedStage(processingCache,
-        'graph-baseline-v1', { ...initial, schema: config.schema, configSite: config.site, metadata: config.metadata },
-        () => ({
-          internalBaseline: enrichHtmlHead(baselineInput),
-          authoredBaseline: enrichHtmlHead({ ...baselineInput, inspectAuthored: true }),
-        }),
-        (value) => Boolean(value && typeof value === 'object' &&
-          /** @type {any} */ (value).internalBaseline?.page?.id === page.id &&
-          Array.isArray(/** @type {any} */ (value).authoredBaseline?.diagnostics)),
-        (outcome) => ctx.observe(page.pathname, 'graph-baseline', outcome),
-      );
-      const baseline = {
-        ...internalBaseline,
-        authoredGraph: authoredBaseline.authoredGraph,
-      };
-      const semantic = await ctx.runStage('graph:build', initial, {
-        pathname: page.pathname,
-        mode: 'build',
-        validate: (value) => isGraphEnvelope(value, {
-          id: page.id,
-          pathname: page.pathname,
-          site: semanticSite,
-        }),
-      });
-      const semanticDiagnostics = uniqueDiagnostics([
-        ...semantic.diagnostics,
-        ...authoredBaseline.diagnostics,
-      ]);
-      ctx.diagnostics.push(...semanticDiagnostics);
-      if (semantic.isolated) {
-        pages[index] = { ...page, diagnostics: [...page.diagnostics, ...semanticDiagnostics] };
-        if (page.htmlPath) writer.stageTransform(page.htmlPath, 'head-marker-redaction', stripAeoHeadMarkers);
-        continue;
-      }
-      const reconciled = reconcileSemanticEnvelope({
-        baseline,
-        value: /** @type {any} */ (semantic.value),
-        siteUrl: siteScopeUrl(env.siteUrl, env.base),
-        strictReferences: config.schema.strictReferences,
-        pathname: page.pathname,
-      });
-      if (!reconciled.valid) {
-        ctx.diagnostics.push(...reconciled.diagnostics);
-        pages[index] = {
-          ...page,
-          diagnostics: [...page.diagnostics, ...semanticDiagnostics, ...reconciled.diagnostics],
-        };
-        if (page.htmlPath) writer.stageTransform(page.htmlPath, 'head-marker-redaction', stripAeoHeadMarkers);
-        continue;
-      }
-      const value = reconciled.value;
-      ctx.diagnostics.push(...reconciled.diagnostics);
-      const candidate = isPageRecord(value.page) ? value.page : page;
-      const enrichedHtml = typeof value.html === 'string' ? value.html : stripAeoHeadMarkers(initial.html);
-      const enrichedPage = {
-        ...candidate,
-        representations: { ...candidate.representations, html: enrichedHtml },
-        diagnostics: [
-          ...candidate.diagnostics,
-          ...semanticDiagnostics,
-          ...reconciled.diagnostics,
-        ],
-      };
-      const corpusGraph = value.normalizedGraph?.entries ? value.normalizedGraph : value.graph;
-      if (corpusGraph?.entries) {
-        enrichedPage.entities = corpusGraph.entries.map((/** @type {any} */ entry) => entry.entity);
-        semanticPages.push({ page: enrichedPage, graph: corpusGraph });
-      }
-      pages[index] = /** @type {typeof page} */ ({ ...page, ...enrichedPage });
-      if (page.htmlPath) {
-        /** @param {import('../schema.js').AeoGraph | null | undefined} refreshedGraph */
-        const assertStaticCorpusStable = (refreshedGraph) => {
-          if (
-            !config.schema.corpus.enabled ||
-            env.runtimeCorpora ||
-            sameSemanticEntities(
-              refreshedGraph?.entries ? refreshedGraph : null,
-              corpusGraph?.entries ? corpusGraph : null,
-            )
-          ) return;
-          if (!ctx.diagnostics.some((diagnostic) =>
-            diagnostic.code === 'schema-corpus-late-semantic-change' &&
-            diagnostic.pathname === page.pathname)) {
-            ctx.diagnostics.push({
-              version: 1,
-              code: 'schema-corpus-late-semantic-change',
-              severity: 'error',
-              message: 'A page semantic graph changed after the static schema corpus was collected; the artifact transaction was aborted.',
-              pathname: page.pathname,
-            });
-          }
-          throw new SemanticTransformConflictError();
-        };
-        writer.stageTransform(page.htmlPath, 'semantic-head', (html) => {
-          const refreshedInternal = enrichHtmlHead({
-            html,
-            page: publicPage,
-            config,
-            site: semanticSite,
-            allowGlobal,
-            breadcrumbTrail,
-          });
-          if (!env.pluginDispatcher?.hasUserHooks('graph:build')) {
-            assertStaticCorpusStable(refreshedInternal.normalizedGraph ?? refreshedInternal.graph);
-            return refreshedInternal.html;
-          }
-
-          const refreshedAuthored = enrichHtmlHead({
-            html,
-            page: publicPage,
-            config,
-            site: semanticSite,
-            allowGlobal,
-            inspectAuthored: true,
-            breadcrumbTrail,
-          });
-          const refreshedBaseline = {
-            ...refreshedInternal,
-            authoredGraph: refreshedAuthored.authoredGraph,
-          };
-
-          // User graph hooks already ran once at the public lifecycle boundary.
-          // Reapply only their non-managed HTML delta, then regenerate managed
-          // JSON-LD against the latest authored graph and HTML bytes.
-          try {
-            const pluginHtml = applyHtmlDelta(
-              removeManagedGraph(refreshedInternal.html),
-              removeManagedGraph(baseline.html),
-              removeManagedGraph(enrichedHtml),
-            );
-            const replayed = applySemanticGraphPatch(
-              refreshedInternal.graph,
-              reconciled.changes.managedPatch,
-            );
-            if (!replayed.valid) {
-              if (!ctx.diagnostics.some((diagnostic) =>
-                diagnostic.code === 'plugin-graph-inconsistent' &&
-                diagnostic.pathname === page.pathname)) {
-                ctx.diagnostics.push({
-                  version: 1,
-                  code: 'plugin-graph-inconsistent',
-                  severity: 'error',
-                  message: 'A graph plugin change conflicted with semantic facts added later in the build.',
-                  pathname: page.pathname,
-                });
-              }
-              throw new SemanticTransformConflictError();
-            }
-            const finalized = reconcileSemanticEnvelope({
-              baseline: refreshedBaseline,
-              value: {
-                ...value,
-                html: pluginHtml,
-                graph: replayed.graph,
-                normalizedGraph: refreshedInternal.normalizedGraph,
-              },
-              siteUrl: siteScopeUrl(env.siteUrl, env.base),
-              strictReferences: config.schema.strictReferences,
-              pathname: page.pathname,
-            });
-            if (!finalized.valid) {
-              for (const diagnostic of finalized.diagnostics) {
-                if (!ctx.diagnostics.some((current) =>
-                  current.code === diagnostic.code && current.pathname === diagnostic.pathname)) {
-                  ctx.diagnostics.push(diagnostic);
-                }
-              }
-              throw new SemanticTransformConflictError();
-            }
-            const refreshedCorpusGraph = finalized.value.normalizedGraph?.entries
-              ? finalized.value.normalizedGraph
-              : finalized.value.graph;
-            assertStaticCorpusStable(refreshedCorpusGraph);
-            return finalized.value.html;
-          } catch (error) {
-            if (error instanceof HtmlDeltaConflictError && !ctx.diagnostics.some(
-              (diagnostic) =>
-                diagnostic.code === 'plugin-html-delta-conflict' &&
-                diagnostic.pathname === page.pathname,
-            )) {
-              ctx.diagnostics.push({
-                version: 1,
-                code: 'plugin-html-delta-conflict',
-                severity: 'error',
-                message: 'A plugin HTML replacement could not be reapplied safely after the page changed; the artifact transaction was aborted.',
-                pathname: page.pathname,
-              });
-            }
-            throw error;
-          }
-        });
-      }
-    }
-  }
+  const semanticPages = await stageSemanticGraphs(ctx, pages, catalogPages, writer);
 
   pages = localizeAndVersionPages(ctx, pages);
 
-  if (!config.schema.corpus.enabled && semanticPages.length > 0) {
-    const stableSite = stableCanonical(env.siteUrl);
-    if (stableSite) {
-      ctx.diagnostics.push(...validateCollectedSchemaGraphs(semanticPages, {
-        siteUrl: siteScopeUrl(stableSite, env.base) ?? stableSite,
-        strictReferences: config.schema.strictReferences,
-      }));
-    }
-  }
-
-  if (config.schema.corpus.enabled && !env.runtimeCorpora) {
-    const stableSite = stableCanonical(env.siteUrl);
-    if (!stableSite) {
-      ctx.diagnostics.push({
-        version: 1,
-        code: 'schema-corpus-canonical-missing',
-        severity: 'error',
-        message: 'The schema corpus requires a configured stable Astro site URL.',
-      });
-    } else {
-      try {
-        const graphPath = `${env.base || ''}${config.schema.corpus.graphPath}`;
-        const scopeUrl = siteScopeUrl(stableSite, env.base) ?? stableSite;
-        const corpus = renderSchemaCorpus(semanticPages, {
-          graphUrl: new URL(graphPath, stableSite).href,
-          siteUrl: scopeUrl,
-          strictReferences: config.schema.strictReferences,
-        });
-        ctx.diagnostics.push(...corpus.diagnostics);
-        writer.write({
-          route: config.schema.corpus.graphPath,
-          owner: { kind: 'core', name: 'schemaGraph' },
-          representation: corpus.graph,
-          group: 'astro-aeo/schema-corpus',
-        });
-        writer.write({
-          route: config.schema.corpus.mapPath,
-          owner: { kind: 'core', name: 'schemaMap' },
-          representation: corpus.map,
-          group: 'astro-aeo/schema-corpus',
-        });
-      } catch (error) {
-        const findings = /** @type {any} */ (error)?.result?.findings;
-        if (Array.isArray(findings) && findings.length > 0) {
-          ctx.diagnostics.push(...findings.map((finding) => ({
-            version: /** @type {const} */ (1),
-            code: typeof finding.code === 'string' ? finding.code : 'schema-corpus-invalid',
-            severity: finding.severity === 'warning' || finding.severity === 'info'
-              ? finding.severity
-              : /** @type {const} */ ('error'),
-            message: typeof finding.message === 'string'
-              ? finding.message
-              : 'The semantic corpus pair failed cross-page validation and was omitted.',
-          })));
-        } else {
-          ctx.diagnostics.push({
-            version: 1,
-            code: 'schema-corpus-invalid',
-            severity: 'error',
-            message: 'The semantic corpus pair failed cross-page validation and was omitted.',
-          });
-        }
-      }
-    }
-  } else if (config.schema.corpus.enabled) {
-    writer.write({
-      route: config.schema.corpus.graphPath,
-      owner: { kind: 'core', name: 'schemaGraph' },
-      runtime: true,
-      group: 'astro-aeo/schema-corpus',
-    });
-    writer.write({
-      route: config.schema.corpus.mapPath,
-      owner: { kind: 'core', name: 'schemaMap' },
-      runtime: true,
-      group: 'astro-aeo/schema-corpus',
-    });
-  }
+  stageSchemaCorpus(ctx, semanticPages, writer);
 
   if (env.pluginDispatcher) {
     await emitPluginArtifacts(
