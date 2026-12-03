@@ -1,0 +1,25 @@
+CHANGELOG.md
+  s_a88a481db286ca::t_6bdb2e36d0edc2 10
+  s_a88a481db286ca::t_0cff3b9ea5cd40 5-9,11-25
+  s_a88a481db286ca::t_c05ae4e0407be2 4
+package.json
+  s_a88a481db286ca::t_0cff3b9ea5cd40 3
+README.md
+  s_a88a481db286ca::t_6bdb2e36d0edc2 1749
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9589cbe4fc1ff2ab2b84022b8801174e9d21cbb3",
+  "prompts": {},
+  "sessions": {
+    "s_a88a481db286ca": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "51b62e03-4f2f-48cb-807d-13a37b88cdb8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
