@@ -1,0 +1,43 @@
+test/repo/architecture.config.js
+  s_6e417685d83f35::t_46b2a1964ca5f4 209
+cli/doctor.js
+  s_6e417685d83f35::t_2cfb98e78fa431 9
+kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_df54882e6a2b6e 26
+src/edge.js
+  s_6e417685d83f35::t_42fbf8c87d8a5b 8
+src/edge.test.js
+  s_6e417685d83f35::t_de1b5287eca7eb 6,12
+src/edge/build/edge-manifest.js
+  s_6e417685d83f35::t_2102cc4be4a9ad 2-3
+src/edge/cloudflare.js
+  s_6e417685d83f35::t_92cd44c73d9f5a 4
+src/edge/edge.e2e.test.js
+  s_6e417685d83f35::t_1dc30d282840aa 5-7
+src/edge/netlify.js
+  s_6e417685d83f35::t_7d16e4f5c2e474 4
+src/edge/runtime/handler.test.js
+  s_6e417685d83f35::t_7cccb3b6b2a37f 4,6-7
+src/edge/runtime/observation.test.js
+  s_6e417685d83f35::t_4ca282fdc7b783 2-4
+src/edge/vercel.js
+  s_6e417685d83f35::t_bf27d8ba00754d 4
+src/hooks/build-done.js
+  s_6e417685d83f35::t_f5b39197755972 54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "42b8e9a421619df9686e3e14831cadfabe9da7be",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
