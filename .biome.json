@@ -1,0 +1,3 @@
+{
+  "extends": ["./kit/config/biome.base.json"]
+}
