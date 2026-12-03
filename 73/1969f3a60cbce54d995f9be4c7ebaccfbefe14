@@ -1,0 +1,25 @@
+test/repo/roots.test.js
+  s_6e417685d83f35::t_87d6edb6e8af39 1-36
+test/setup/paths.js
+  s_6e417685d83f35::t_60fccf57b06910 1-27
+vitest.config.js
+  s_6e417685d83f35::t_5ef74d41153f6b 7-13
+kit/scripts/lib/paths.mjs
+  s_6e417685d83f35::t_c029ebd50887d7 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "731969f3a60cbce54d995f9be4c7ebaccfbefe14",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
