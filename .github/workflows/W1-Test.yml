@@ -22,7 +22,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: .tool-versions
           cache: 'pnpm'
       - uses: denoland/setup-deno@v2
         with:
@@ -54,7 +54,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: .tool-versions
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -112,7 +112,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: .tool-versions
           cache: 'pnpm'
       - uses: denoland/setup-deno@v2
         with:
@@ -137,7 +137,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: .tool-versions
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -154,7 +154,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: .tool-versions
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -194,7 +194,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: .tool-versions
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -228,7 +228,7 @@ jobs:
       # exercise the published artifact on that runtime.
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: .tool-versions
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

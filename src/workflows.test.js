@@ -32,6 +32,18 @@ describe('GitHub workflows', () => {
     }
   });
 
+  // CI runs on the Node pinned in .tool-versions, so a run is reproducible and Renovate
+  // owns the upgrade. Only a matrix leg, which tests one Node on purpose, names a version.
+  test('install Node only from the .tool-versions pin or a matrix leg', () => {
+    const steps = setupSteps('actions/setup-node');
+    const pinned = steps.filter((step) => !String(step.with['node-version'] ?? '').includes('matrix.'));
+    expect(pinned.length).toBeGreaterThan(0);
+    for (const step of pinned) {
+      expect(step, step.job).toMatchObject({ with: { 'node-version-file': '.tool-versions' } });
+      expect(step.with, step.job).not.toHaveProperty('node-version');
+    }
+  });
+
   // Every job that runs the Deno contract must also be able to run the Bun one.
   test('set up Bun wherever Deno is set up', () => {
     /** @param {string} action */

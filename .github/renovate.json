@@ -32,6 +32,15 @@
       "groupName": "Bun local runtime pin"
     },
     {
+      "matchManagers": [
+        "asdf"
+      ],
+      "matchPackageNames": [
+        "node"
+      ],
+      "groupName": "Node CI runtime pin"
+    },
+    {
       "matchPackageNames": [
         "astro",
         "@astrojs/node",

@@ -56,7 +56,9 @@ optional. Analytics does not install provider handlers; edge observation require
 `.github/renovate.json` groups Astro/adapter changes for compatibility review and manages npm, GitHub
 Actions and the shared Deno and Bun pins. Automerge is disabled. Activating the Renovate app in the
 repository remains an owner action, not something this configuration proves has happened.
-[Renovate asdf manager](https://docs.renovatebot.com/modules/manager/asdf/) supports `.tool-versions`;
+[Renovate asdf manager](https://docs.renovatebot.com/modules/manager/asdf/) supports `.tool-versions`,
+which also pins the primary CI Node;
+[setup-node](https://github.com/actions/setup-node/blob/main/docs/advanced-usage.md),
 [setup-deno](https://github.com/denoland/setup-deno#version-from-file) and
 [setup-bun](https://github.com/oven-sh/setup-bun) read the same file.
 
