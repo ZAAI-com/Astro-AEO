@@ -44,7 +44,9 @@ framework code that both builds share.
 
 `--enforce` applies the 1.4 safety ceilings embedded in the report:
 
-- Packed package at most 500,000 bytes and unpacked package at most 1,900,000 bytes.
+- Packed package at most 1,000,000 bytes and unpacked package at most 3,000,000 bytes.
+  2.0.1 measured 500,753 packed and 1,905,028 unpacked bytes, past the former 500,000 /
+  1,900,000 ceilings, and the release owner approved the raise on 2026-12-03.
   The measured 1.6.0 envelope (489,712 packed / 1,876,024 unpacked) was explicitly
   approved on 2026-10-04; prior ceilings were 450,000 / 1,530,000 bytes. The 1.5.3
   review-fix snapshot measured 400,193 packed and 1,523,619 unpacked bytes across 185 files.

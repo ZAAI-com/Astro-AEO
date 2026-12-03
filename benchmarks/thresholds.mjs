@@ -51,8 +51,13 @@ export const RELEASE_THRESHOLDS = Object.freeze({
   // Approved measured 1.6 envelope: 489,712 packed / 1,876,024 unpacked bytes.
   // Opt-in reports, evidence, topology, analytics and RAG add source, not dependencies.
   // Explicitly approved on 2026-10-04; retain all runtime/memory/bundle ceilings.
-  packagePackedBytes: 500_000,
-  packageUnpackedBytes: 1_900_000,
+  // 2.0.1's deferred review fixes (removed-key error hardening, lock-release
+  // reporting) measured 500,753 packed and 1,905,028 unpacked bytes across 235
+  // files, past both ceilings. The release owner raised them to 1,000,000 packed
+  // and 3,000,000 unpacked on 2026-12-03, so ordinary fixes stop gating a release;
+  // runtime, memory and bundle ceilings are unchanged and remain the binding limits.
+  packagePackedBytes: 1_000_000,
+  packageUnpackedBytes: 3_000_000,
   parse100KbP95Ms: 50,
   convert100KbP95Ms: 150,
   // The rich document repeats hidden glyphs, a definition term, a two-image
