@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { authoredCanonical, isLocalDevelopmentHostname } from '../../../shared/html/canonical.js';
 import { parseSitemapXml } from '../sitemap-xml.js';
 import { compareCodeUnits } from '../../../shared/compare.js';
+import { normalizeOrigin } from '../../../shared/locale.js';
 
 /**
  * @typedef {object} SitemapFinding
@@ -362,12 +363,6 @@ function safeHttpUrl(value) {
   } catch {
     return null;
   }
-}
-
-/** @param {unknown} value */
-function normalizeOrigin(value) {
-  const url = safeHttpUrl(value);
-  return url && !url.username && !url.password ? url.origin : null;
 }
 
 /** @param {string} base */

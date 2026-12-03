@@ -9,6 +9,7 @@ import {
 import { sha256Digest } from '../../shared/hash.js';
 import { normalizeOrigin } from '../../shared/locale.js';
 import { cachedStage } from '../../cache/stage-cache.js';
+import { withBase } from '../../shared/base-path.js';
 
 /**
  * Materialize the runtime-safe logical corpus plan through the shared artifact
@@ -194,10 +195,4 @@ function deterministicGzip(value) {
   bytes.fill(0, 4, 8);
   bytes[9] = 255;
   return new Uint8Array(bytes);
-}
-
-/** @param {string} pathname @param {string} base */
-function withBase(pathname, base) {
-  const prefix = base && base !== '/' ? base.replace(/\/$/, '') : '';
-  return prefix ? `${prefix}${pathname}` : pathname;
 }

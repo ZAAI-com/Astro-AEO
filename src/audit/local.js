@@ -13,6 +13,7 @@ import { extractPageFacts } from './facts.js';
 import { createFinding, fromDiagnostic, fromLegacyFinding } from './finding.js';
 import { auditApplicability } from './applicability.js';
 import { auditPages } from './site-rules.js';
+import { normalizeBase } from '../shared/base-path.js';
 
 /**
  * @typedef {import('./facts.js').PageFacts} PageFacts
@@ -265,12 +266,6 @@ function walk(directory) {
     if (stats.isSymbolicLink()) return [];
     return stats.isDirectory() ? walk(path) : [path];
   });
-}
-
-/** @param {string | undefined} base */
-function normalizeBase(base) {
-  const trimmed = (base ?? '').replace(/^\/+|\/+$/g, '');
-  return trimmed ? `/${trimmed}` : '';
 }
 
 /** Private evidence must not escape through a symlink or consume unbounded input.

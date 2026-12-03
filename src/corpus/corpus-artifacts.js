@@ -26,6 +26,7 @@ import {
   selectFullTxtPages,
 } from './render-llms-txt.js';
 import { compareCodeUnits } from '../shared/compare.js';
+import { withBase } from '../shared/base-path.js';
 
 /**
  * @typedef {object} CorpusTextArtifact
@@ -700,12 +701,6 @@ function localeOriginHref(locale, currentOrigin, base, pathname) {
   return locale.origin && normalizeOrigin(locale.origin) !== currentOrigin
     ? new URL(deployed, locale.origin).href
     : deployed;
-}
-
-/** @param {string} pathname @param {string} base */
-function withBase(pathname, base) {
-  const prefix = base && base !== '/' ? base.replace(/\/$/, '') : '';
-  return prefix ? `${prefix}${pathname}` : pathname;
 }
 
 /** @param {string|null} locale @param {CorpusTextArtifact[]} artifacts @param {string} mode @param {number} locales */

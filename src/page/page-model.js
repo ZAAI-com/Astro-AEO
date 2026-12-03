@@ -10,6 +10,7 @@ import { authoredCanonical, configuredCanonical, stableCanonical } from '../shar
 import { resolveMarkdownWithRenderers } from '../renderers/markdown-renderers.js';
 import { sourceKindFor } from './source-kind.js';
 import { sha256Digest } from '../shared/hash.js';
+import { basePrefix } from '../shared/base-path.js';
 
 /**
  * @typedef {object} SiteFacts
@@ -114,13 +115,8 @@ export function pagePathForMdPath(mdPathname) {
   return normalizePath(mdPathname.slice(0, -'.md'.length));
 }
 
-/**
- * @param {string} base
- * @returns {string}
- */
-export function basePrefix(base) {
-  return base && base !== '/' ? base.replace(/\/$/, '') : '';
-}
+// Importers of this module keep reading the helper here.
+export { basePrefix };
 
 /**
  * @param {object} input
