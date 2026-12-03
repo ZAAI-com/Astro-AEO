@@ -68,10 +68,6 @@ const sourcePage = (over = {}) => ({
 });
 const snapshot = (pages = [sourcePage()], ownership = [], complete = true) =>
   createPageSnapshot(pages, ownership, complete);
-const recalc = (value) => {
-  const { buildDigest, ...rest } = value;
-  return { ...rest, buildDigest: evidenceHash(rest) };
-};
 async function seed(file, value) {
   await mkdir(join(root, '.astro', 'aeo-cache'), { recursive: true });
   await writeFile(join(root, '.astro', 'aeo-cache', file), JSON.stringify(value));

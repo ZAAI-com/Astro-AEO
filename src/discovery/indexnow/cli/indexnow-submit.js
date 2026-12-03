@@ -6,10 +6,7 @@ import { isIP } from 'node:net';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import {
   INDEXNOW_ACK_FILENAME,
-  INDEXNOW_ACK_VERSION,
-  INDEXNOW_PENDING_FILENAME,
   acknowledgeIndexNowOperations,
-  normalizeOrigin,
   parseIndexNowAcknowledgment,
   parseIndexNowQueue,
   parseIndexNowStateManifest,

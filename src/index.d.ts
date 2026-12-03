@@ -1,5 +1,5 @@
 import type { AstroIntegration } from 'astro';
-import type { AeoGraph, EntityReference, GraphInput, SchemaEntity } from './schema.js';
+import type { EntityReference, SchemaEntity } from './schema.js';
 
 export type {
   AeoGraph,

@@ -16,23 +16,8 @@ export function normalizedCandidateId(value, canonical) {
   }
 }
 
-/** @param {unknown} input @returns {Record<string, any>[]} */
-function graphEntities(input) {
-  if (!input) return [];
-  if (Array.isArray(input)) return input.flatMap(graphEntities);
-  if (typeof input !== 'object') return [];
-  if (Array.isArray(/** @type {any} */ (input).entries)) {
-    return /** @type {any} */ (input).entries
-      .map((/** @type {any} */ entry) => entry.entity)
-      .filter(Boolean);
-  }
-  if (Array.isArray(/** @type {any} */ (input)['@graph']))
-    return /** @type {any} */ (input)['@graph'];
-  if (/** @type {any} */ (input).entity) return [/** @type {any} */ (input).entity];
-  return [input];
-}
-
-/** Exact JSON pointers for the shapes accepted by graphEntities.
+/** Exact JSON pointers for every entity in a graph input: an array of inputs, an object
+ * with `entries`, an object with `@graph`, an object with `entity`, or a bare entity.
  * @param {any} input @param {string} [pointer]
  * @returns {{ entity: any; pointer: string }[]}
  */

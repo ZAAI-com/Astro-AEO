@@ -1,5 +1,5 @@
 // @ts-check
-import { chmodSync, lstatSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { chmodSync, lstatSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { acquirePrivateLock, lockFailureCause } from '../../../cache/private-lock.js';
 import {

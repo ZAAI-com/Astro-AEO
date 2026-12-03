@@ -4,10 +4,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   INDEXNOW_ACK_FILENAME,
-  INDEXNOW_ACK_VERSION,
   INDEXNOW_PENDING_FILENAME,
   INDEXNOW_PREPARE_INPUT_FILENAME,
-  INDEXNOW_QUEUE_VERSION,
   parseIndexNowAcknowledgment,
   parseIndexNowPrepareInput,
   parseIndexNowQueue,

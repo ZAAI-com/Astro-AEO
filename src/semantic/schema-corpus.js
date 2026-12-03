@@ -12,7 +12,7 @@ export const SCHEMA_MAP_NAMESPACE = 'https://zaai.com/astro-aeo/schema-map/1';
  * @param {{ graphUrl: string; siteUrl: string; strictReferences?: boolean }} options
  */
 export function renderSchemaCorpus(records, options) {
-  const { orderedPages, graph, entities, knownEntityIds } = collectSiteGraph(records);
+  const { orderedPages, graph, knownEntityIds } = collectSiteGraph(records);
   const result = validateGraph(graph, {
     knownEntityIds,
     siteUrl: options.siteUrl,

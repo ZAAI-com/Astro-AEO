@@ -559,11 +559,6 @@ function stripFences(markdown) {
     .replace(/`[^`\n]*`/g, '');
 }
 
-/** @param {string | undefined} value */
-function absolute(value) {
-  return value && /^https?:\/\//i.test(value) ? value : undefined;
-}
-
 /** Audit known records only; an unobserved external target is not evidence of a defect.
  * @param {readonly PageFacts[]} pages @param {Finding[]} findings @param {string} [siteUrl]
  */

@@ -21,6 +21,10 @@ instead, so the rule keeps guarding everything else. Three statements carry
 `// biome-ignore format`: the formatter would move a JSDoc type cast onto a wider expression
 there, which changes what the cast covers.
 
+Biome does not read JSDoc types, so it reports an import that only a type comment uses as
+unused. Write such a type as `import('./file.js').Name` (or `typeof import('./file.js').name`)
+and drop the import, which also keeps a type-only reference out of the run-time import graph.
+
 ## Vitest projects
 
 `vitest.config.js` defines seven named projects. A caller must pass `--project`: with

@@ -1,9 +1,7 @@
 // @ts-check
-import { planRagRecords } from './rag/rag-records.js';
 import { finishRagPlan } from './rag/rag-plan.js';
 import { planVersionCorpus } from './versions/version-corpus.js';
 export { chunkTopology, isPotentialCorpusArtifactPath } from './corpus-topology.js';
-import { planSectionChunks } from './corpus-plan.js';
 import { serializeCorpusManifest } from './corpus-manifest.js';
 import { CorpusTokenizerError, runCorpusPlanWithTokenizer } from './corpus-tokenizer.js';
 import { normalizeOrigin } from '../shared/locale.js';
@@ -61,9 +59,9 @@ import { buildCorpusManifest } from './plan-manifest.js';
  *   tokenizerProbed?: boolean;
  *   tokenizerFallback?: 'preflight'|'count';
  *   cachedCount?: import('./corpus-tokenizer.js').CachedTokenCount;
- *   cachedRag?: (identity: unknown, produce: () => ReturnType<typeof planRagRecords>) => ReturnType<typeof planRagRecords>;
+ *   cachedRag?: (identity: unknown, produce: () => ReturnType<typeof import('./rag/rag-records.js').planRagRecords>) => ReturnType<typeof import('./rag/rag-records.js').planRagRecords>;
  *   cachedText?: (identity: unknown, produce: () => string) => Promise<string>;
- *   cachedChunks?: (identity: unknown, produce: () => ReturnType<typeof planSectionChunks>) => ReturnType<typeof planSectionChunks>;
+ *   cachedChunks?: (identity: unknown, produce: () => ReturnType<typeof import('./corpus-plan.js').planSectionChunks>) => ReturnType<typeof import('./corpus-plan.js').planSectionChunks>;
  *   requestTime?: boolean;
  *   note?: string;
  * }} input
