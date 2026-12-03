@@ -1,0 +1,20 @@
+test/adapters/runtime.test.js
+  s_17be867d835ef1::t_1219e2c4da1da4 139-140,144
+  s_17be867d835ef1::t_c0a39c478f8f24 137-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b0b55f2e501b49c83106df0cc5dfa42f1df5bd4e",
+  "prompts": {},
+  "sessions": {
+    "s_17be867d835ef1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d6fc6b5a-a2d1-483b-87c7-a777ecf419a0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
