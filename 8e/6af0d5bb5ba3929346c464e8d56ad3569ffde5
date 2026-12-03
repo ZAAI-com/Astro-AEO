@@ -1,0 +1,29 @@
+src/corpus/build/emit-corpus.js
+  s_6e417685d83f35::t_f8099b8520b80b 12
+src/audit/local.js
+  s_6e417685d83f35::t_f8099b8520b80b 16
+src/corpus/corpus-artifacts.js
+  s_6e417685d83f35::t_f8099b8520b80b 29
+src/discovery/sitemap/build/sitemap-validate.js
+  s_6e417685d83f35::t_f8099b8520b80b 8
+src/page/page-model.js
+  s_6e417685d83f35::t_f8099b8520b80b 13,118-119
+src/shared/base-path.js
+  s_6e417685d83f35::t_f8099b8520b80b 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8e6af0d5bb5ba3929346c464e8d56ad3569ffde5",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
