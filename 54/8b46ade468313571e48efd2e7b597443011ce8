@@ -1,0 +1,45 @@
+src/audit/validate-corpus.test.js
+  s_6e417685d83f35::t_5d4e3b13ea654f 67-86
+src/plugins/runtime/runtime-plugins.test.js
+  s_6e417685d83f35::t_c83f9ee954864c 492-541
+src/output/build/artifacts.test.js
+  s_6e417685d83f35::t_eec40d727b2215 993-1005,1007-1018
+  s_6e417685d83f35::t_b17095b75f1949 1006
+src/audit/local.test.js
+  s_6e417685d83f35::t_c41d9d96a38058 231-232,234-250
+  s_6e417685d83f35::t_40d5b5b1be2b05 233
+src/edge/runtime/handler.test.js
+  s_6e417685d83f35::t_09b3c6953c2e4e 165-189
+src/integration/build-done.test.js
+  s_6e417685d83f35::t_4f1c4325e123f0 973-1014
+src/page/build/catalogs.test.js
+  s_6e417685d83f35::t_72a89dc3aae9ec 372-394
+src/corpus/build/preload-tokenizer.test.js
+  s_6e417685d83f35::t_72a89dc3aae9ec 1-38
+src/renderers/build/preload-renderers.test.js
+  s_6e417685d83f35::t_72a89dc3aae9ec 168-195
+src/plugins/build/runtime-modules.test.js
+  s_6e417685d83f35::t_72a89dc3aae9ec 96-120
+src/plugins/build/dispatcher.test.js
+  s_6e417685d83f35::t_c83f9ee954864c 296-362
+src/serving/serve.test.js
+  s_6e417685d83f35::t_7bd089c87470f9 411-445
+src/discovery/sitemap/build/sitemap-validate.test.js
+  s_6e417685d83f35::t_5d4e3b13ea654f 179-212
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "548b46ade468313571e48efd2e7b597443011ce8",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
