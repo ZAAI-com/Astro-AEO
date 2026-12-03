@@ -1,0 +1,32 @@
+.github/CODE_OF_CONDUCT.md
+  s_6e417685d83f35::t_18a55e25837036 1-18,27-30,32-36,39-44
+  s_6e417685d83f35::t_cf5fee8de9909c 19-26,31,37-38
+.github/CODEOWNERS
+  s_6e417685d83f35::t_5a768fcd21cf4f 1-2
+.github/PULL_REQUEST_TEMPLATE.md
+  s_6e417685d83f35::t_105daab419dd96 13
+  s_6e417685d83f35::t_a5250ed141023d 15
+  s_6e417685d83f35::t_98d77cda5b322b 1-12,14,16-18
+.github/ISSUE_TEMPLATE/bug_report.yml
+  s_6e417685d83f35::t_8f5f929d4900ff 1-116
+.github/ISSUE_TEMPLATE/feature_request.yml
+  s_6e417685d83f35::t_e5f126661f8f88 1-42
+.github/ISSUE_TEMPLATE/config.yml
+  s_6e417685d83f35::t_5398f13dae312a 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "230cb27accecbb42829133d3662d7b7ea710268b",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
