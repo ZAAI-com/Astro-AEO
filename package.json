@@ -218,9 +218,9 @@
     "schema:check": "node kit/scripts/schema/check-schema.mjs",
     "changeset": "changeset",
     "changeset:check": "node kit/scripts/release/check-changesets.mjs --since origin/main",
-    "benchmark": "node --expose-gc benchmarks/run.mjs",
-    "benchmark:check": "node --expose-gc benchmarks/run.mjs --enforce",
-    "benchmark:audit": "node benchmarks/audit.mjs --enforce",
+    "benchmark": "node --expose-gc kit/benchmarks/run.mjs",
+    "benchmark:check": "node --expose-gc kit/benchmarks/run.mjs --enforce",
+    "benchmark:audit": "node kit/benchmarks/audit.mjs --enforce",
     "benchmark:baseline": "node kit/scripts/release/update-benchmark-baseline.mjs",
     "indexnow:smoke": "node kit/scripts/checks/indexnow-network-smoke.mjs",
     "package:smoke": "node kit/scripts/release/package-smoke.mjs",
@@ -230,6 +230,6 @@
     "demo:build": "astro build --root test/fixtures/sites/demo",
     "demo:validate": "node bin/astro-aeo.js validate test/fixtures/sites/demo/dist",
     "test:types:js": "node node_modules/typescript-floor/bin/tsc --noEmit -p test/fixtures/consumers/js-consumer/tsconfig.json",
-    "benchmark:projects": "node benchmarks/projects.mjs --prepare-baseline --enforce"
+    "benchmark:projects": "node kit/benchmarks/projects.mjs --prepare-baseline --enforce"
   }
 }

@@ -14,7 +14,8 @@ schema/*.json linguist-generated
 docs/rules.md linguist-generated
 pnpm-lock.yaml linguist-generated
 docs/release-evidence/*.json linguist-generated
-benchmarks/*.json linguist-generated
+kit/benchmarks/baselines/*.json linguist-generated
+kit/benchmarks/results/*.json linguist-generated
 
 test/fixtures/** linguist-vendored
 recipes/** linguist-documentation

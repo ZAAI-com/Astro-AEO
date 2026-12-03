@@ -71,7 +71,7 @@ try {
     process.execPath,
     [
       '--expose-gc',
-      'benchmarks/run.mjs',
+      'kit/benchmarks/run.mjs',
       '--enforce',
       '--require-complete',
       '--request-origin',

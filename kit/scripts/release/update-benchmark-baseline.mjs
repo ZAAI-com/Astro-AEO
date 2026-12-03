@@ -17,7 +17,7 @@ if (outputIndex >= 0 && (!outputValue || outputValue.startsWith('--'))) {
 const positional = argv.filter((value, index) =>
   !value.startsWith('--') && (outputIndex < 0 || index !== outputIndex + 1));
 const input = resolve(root, positional[0] ?? '.astro/aeo-benchmarks/1.4-reference.json');
-const output = resolve(root, outputValue ?? 'benchmarks/baseline-1.4.json');
+const output = resolve(root, outputValue ?? 'kit/benchmarks/baselines/baseline-1.4.json');
 const report = JSON.parse(await readFile(input, 'utf8'));
 
 if (!report.environment?.runnerClass) {

@@ -13,7 +13,6 @@
       "!schema",
       "!docs/release-evidence",
       "!docs/rules.md",
-      "!benchmarks/*.json",
       "!kit/benchmarks/baselines",
       "!kit/benchmarks/results",
       "!**/*.astro",

@@ -4,8 +4,8 @@ The benchmark harness records extraction time, retained heap, package size, runt
 optional request latency, and optional adapter bundle sizes as JSON.
 
 ```bash
-node --expose-gc benchmarks/run.mjs
-node --expose-gc benchmarks/run.mjs --enforce
+node --expose-gc kit/benchmarks/run.mjs
+node --expose-gc kit/benchmarks/run.mjs --enforce
 ```
 
 Results are written to `.astro/aeo-benchmarks/1.6.json`. That path is ignored by git. Use the same
@@ -25,7 +25,7 @@ reproducible on equivalent runners, but production Cloudflare hardware can diffe
 To include request latency against a running fixture:
 
 ```bash
-node --expose-gc benchmarks/run.mjs \
+node --expose-gc kit/benchmarks/run.mjs \
   --request-origin http://127.0.0.1:4321 \
   --html-path /about \
   --markdown-path /about.md
@@ -145,7 +145,7 @@ against `baseline-postfix-29729bb.json`, a reconstructed post-fix snapshot rathe
 1,530,000-byte unpacked ceiling by 283 bytes. Do not label a diagnostic overage run a passing release gate.
 
 ```bash
-node benchmarks/projects.mjs --baseline-root .context/baseline-1.6.0 \
+node kit/benchmarks/projects.mjs --baseline-root .context/baseline-1.6.0 \
   --samples 3 --counts 10,1000,10000 --output .context/batch12-projects.json --enforce
 ```
 
@@ -187,10 +187,10 @@ The archived baseline JSON retains its original independent toolchain and measur
 
 ## Reviewed local 1.6.0 evidence
 
-[Local complete measurements](1.6.0-local.json) and [real projects](1.6.0-projects.json) are
+[Local complete measurements](results/1.6.0-local.json) and [real projects](results/1.6.0-projects.json) are
 reviewed working-tree evidence, not replacement reference baselines or passing release gates.
 The latter includes two source-frozen current/control pairs and separately labelled three-sample
 `reconstructed` (`29729bb`) results up to 1,000 pages; later reports name that variant `baseline`. Control loads the integration module without registering
 it. These archived reports failed the prior package ceilings at review. The new 500,000 /
 1,900,000 ceilings are explicitly approved; subsequent gate results are recorded separately.
-Reference-runner relative timing and the 5% target remain unverified. See [release preparation](../docs/release-evidence/1.6.0-release-preparation.md).
+Reference-runner relative timing and the 5% target remain unverified. See [release preparation](../../docs/release-evidence/1.6.0-release-preparation.md).

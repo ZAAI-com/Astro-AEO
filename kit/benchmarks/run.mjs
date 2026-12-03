@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { spawnSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
-import { parseDocument } from '../src/core/html-document.js';
+import { parseDocument } from '../../src/core/html-document.js';
 import {
   DEFAULT_EXTRACTION,
   htmlToMarkdownWithDiagnostics,
-} from '../src/core/html-to-md.js';
-import { resolveConfig } from '../src/config.js';
-import { RuntimeCorpusLimitError, serveLlmsIndex } from '../src/runtime/serve.js';
+} from '../../src/core/html-to-md.js';
+import { resolveConfig } from '../../src/config.js';
+import { RuntimeCorpusLimitError, serveLlmsIndex } from '../../src/runtime/serve.js';
 import { RELEASE_THRESHOLDS } from './thresholds.mjs';
 import {
   compareBenchmarkReports,
@@ -22,7 +22,7 @@ import {
   summarizeLatency,
 } from './request-latency.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = parseArgs(process.argv.slice(2));
 const enforce = Boolean(args.enforce);
 const requireComplete = Boolean(args['require-complete']);
@@ -30,7 +30,7 @@ const iterations = positiveInteger(args.iterations, 20);
 const outputPath = resolve(root, String(args.output ?? '.astro/aeo-benchmarks/1.6.json'));
 const baselinePath = args.baseline === 'none'
   ? null
-  : resolve(root, String(args.baseline ?? 'benchmarks/baseline-1.6.0.json'));
+  : resolve(root, String(args.baseline ?? 'kit/benchmarks/baselines/baseline-1.6.0.json'));
 const thresholds = RELEASE_THRESHOLDS;
 const os = await import('node:os');
 

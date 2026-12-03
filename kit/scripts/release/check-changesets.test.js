@@ -36,7 +36,7 @@ const UNSHIPPED = [
   'test/fixtures/sites/demo/package.json',
   '.github/workflows/W1-Test.yml',
   'test/adapters/helpers.js',
-  'benchmarks/run.mjs',
+  'kit/benchmarks/run.mjs',
   'AGENTS.md',
   'CHANGELOG.md',
 ];

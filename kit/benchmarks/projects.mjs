@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
 function option(name, fallback) { const index = args.indexOf(name); return index < 0 ? fallback : args[index + 1]; }
 // The published release every 1.6.x project build is compared against.
@@ -66,7 +66,7 @@ try {
   async function run(project, edit = false) {
     const destination = join(project, 'measurement.json');
     await new Promise((accept, reject) => {
-      const child = spawn(process.execPath, [join(root, 'benchmarks/project-worker.mjs'), project, destination], {
+      const child = spawn(process.execPath, [join(root, 'kit/benchmarks/project-worker.mjs'), project, destination], {
         cwd: root, env: { ...process.env, AEO_BENCH_EDIT: edit ? '1' : '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
       let diagnostic = '';
       child.stdout.on('data', data => { diagnostic = (diagnostic + data).slice(-8000); });

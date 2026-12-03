@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { RELEASE_THRESHOLDS } from '../../../benchmarks/thresholds.mjs';
+import { RELEASE_THRESHOLDS } from '../../benchmarks/thresholds.mjs';
 
 const PACKED_LIMIT = RELEASE_THRESHOLDS.packagePackedBytes;
 const UNPACKED_LIMIT = RELEASE_THRESHOLDS.packageUnpackedBytes;

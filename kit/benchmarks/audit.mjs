@@ -4,8 +4,8 @@ import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { auditDist } from '../src/audit/local.js';
-import { createAuditReport, serializeAuditReport } from '../src/audit/report.js';
+import { auditDist } from '../../src/audit/local.js';
+import { createAuditReport, serializeAuditReport } from '../../src/audit/report.js';
 import { generateAuditFixture } from './audit-fixture.mjs';
 
 // Offline audit of a generated site: wall time, peak heap, and proof that two runs

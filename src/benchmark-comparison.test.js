@@ -3,7 +3,7 @@ import {
   compareBenchmarkReports,
   findBenchmarkRegressionExplanations,
   hasBenchmarkRegressionExplanation,
-} from '../benchmarks/comparison.mjs';
+} from '../kit/benchmarks/comparison.mjs';
 
 const baselineEnvironment = {
   node: 'v24.0.0',

@@ -1,5 +1,5 @@
 // A separate process keeps peak RSS measurable per build. Timing starts after the
-// Astro import, so module loading is excluded (see benchmarks/README.md).
+// Astro import, so module loading is excluded (see kit/benchmarks/README.md).
 import { build } from 'astro';
 import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
