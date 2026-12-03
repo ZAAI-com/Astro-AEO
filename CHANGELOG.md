@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 2.0.1
+
+### Patch Changes
+
+- Fix review findings deferred from the 2.0.0 release:
+
+  - A configuration key set to `undefined` is no longer reported as an unknown key, at any depth. It
+    is ignored exactly like an omitted key, as the README already promised.
+  - The error for removed 1.0 keys can no longer crash while it is being built. A BigInt value is
+    explained (`1n becomes "auto"`) instead of throwing a `TypeError`, a value that contains itself
+    prints as an `undefined /* circular */` placeholder instead of overflowing the stack, and a value
+    that cannot be read still produces the error with every removed path, without the replacement
+    block.
+  - The removed-key error now names each canonical section your config already has (for example an
+    existing `pages` block) and each key you set in both spellings, so pasting the printed block cannot
+    silently replace either one. `starlightAeo()` and `emdashAeo()` check your own options before they
+    add their defaults, so these notes never point at blocks the plugin added.
+  - A private-state lock that cannot be read when a build releases it is now reported as
+    `processing-cache-lock-unavailable` instead of being kept without a word.
+  - `.astro/aeo-cache/diagnostics-v1.json` now includes a lock-release failure. Release happens after
+    the manifest is written, so the failure used to reach only the build log.
+
 ## 2.0.0
 
 The compatibility-cleanup release that closes the 1.x roadmap. It removes the 1.0 configuration
