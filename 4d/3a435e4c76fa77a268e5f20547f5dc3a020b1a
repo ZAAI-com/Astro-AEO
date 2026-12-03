@@ -1,0 +1,128 @@
+src/starlight.e2e.test.js
+  s_6e417685d83f35::t_d665df12b45cf2 4-5,7,9,17-18
+src/static-adapter-corpus.ssr.test.js
+  s_6e417685d83f35::t_d665df12b45cf2 5,12,22-23
+src/runtime/dynamic-routes.dev.test.js
+  s_6e417685d83f35::t_87e7d33845f0f7 4
+  s_6e417685d83f35::t_336953a6900d9c 7,9,166-167
+src/index.e2e.test.js
+  s_6e417685d83f35::t_6ed00793bd9903 4-5,8,17-18,150-151
+src/runtime/fallback-routes.dev.test.js
+  s_6e417685d83f35::t_336953a6900d9c 7,17,19,143-144,186-187
+test/repo/roots.test.js
+  s_6e417685d83f35::t_25bdc2d0570004 2,5,36-39
+  s_6e417685d83f35::t_b4e26d75a5f873 40
+src/runtime/middleware-mixed.ssr.test.js
+  s_6e417685d83f35::t_d665df12b45cf2 6,10,32,38
+cli/doctor.test.js
+  s_6e417685d83f35::t_87e7d33845f0f7 5
+  s_6e417685d83f35::t_4627aca35056a4 12,376
+src/action.test.js
+  s_6e417685d83f35::t_8bf58173dab20e 3
+  s_6e417685d83f35::t_4627aca35056a4 6,8
+src/audit/rules.test.js
+  s_6e417685d83f35::t_87e7d33845f0f7 3
+  s_6e417685d83f35::t_4627aca35056a4 7,33,93
+cli/validate.test.js
+  s_6e417685d83f35::t_87e7d33845f0f7 3
+  s_6e417685d83f35::t_4627aca35056a4 12,14
+src/benchmark-fixture-parity.test.js
+  s_6e417685d83f35::t_4627aca35056a4 4,9-10
+src/hooks/build-done.test.js
+  s_6e417685d83f35::t_25bc4c672a5a15 206
+  s_6e417685d83f35::t_8bf58173dab20e 24
+src/marker-paths.e2e.test.js
+  s_6e417685d83f35::t_6ed00793bd9903 4-5,7,12-13
+cli/indexnow-cli.test.js
+  s_6e417685d83f35::t_4627aca35056a4 8,21,32
+  s_6e417685d83f35::t_87e7d33845f0f7 3
+src/runtime/rewrite-diagnostics.test.js
+  s_6e417685d83f35::t_b98db1aee261f7 2,15
+  s_6e417685d83f35::t_25bc4c672a5a15 111,113,171
+test/recipes/recipes.test.js
+  s_6e417685d83f35::t_3752ce16cfcbc9 6,8,43
+src/catalog-failure.e2e.test.js
+  s_6e417685d83f35::t_6ed00793bd9903 5,7,11-12
+src/edge.e2e.test.js
+  s_6e417685d83f35::t_6ed00793bd9903 4-5,9,14-15,74
+src/schema-components.ssr.test.js
+  s_6e417685d83f35::t_d665df12b45cf2 5,8,14,20
+test/adapters/helpers.js
+  s_6e417685d83f35::t_3752ce16cfcbc9 12,14,16-18,41,119
+src/core/extract/real-pages.test.js
+  s_6e417685d83f35::t_25bc4c672a5a15 6,10,30
+test/edge/cloudflare-workerd.test.js
+  s_6e417685d83f35::t_3752ce16cfcbc9 5-6,10,15,17
+src/core/version-corpus.e2e.test.js
+  s_6e417685d83f35::t_336953a6900d9c 6,11-12,51-52
+src/runtime/middleware.dev.test.js
+  s_6e417685d83f35::t_336953a6900d9c 4-5,8,13,162-163
+src/golden-output.e2e.test.js
+  s_6e417685d83f35::t_6ed00793bd9903 5,7,10,25-26
+src/config-compat.e2e.test.js
+  s_6e417685d83f35::t_6ed00793bd9903 5,17,21,39-40,72-73
+src/core/boundary.test.js
+  s_6e417685d83f35::t_25bc4c672a5a15 4,11-14,17,19-20,23-26
+src/rag.ssr.test.js
+  s_6e417685d83f35::t_336953a6900d9c 8,10-11,43
+scripts/check-changesets.test.js
+  s_6e417685d83f35::t_4627aca35056a4 9,11-12,65,80
+  s_6e417685d83f35::t_87e7d33845f0f7 7
+src/workflows.test.js
+  s_6e417685d83f35::t_4627aca35056a4 6,8
+test/recipes/emdash.test.js
+  s_6e417685d83f35::t_3752ce16cfcbc9 9-10,18,209,322
+src/build/processing-cache.test.js
+  s_6e417685d83f35::t_25bc4c672a5a15 239
+  s_6e417685d83f35::t_b98db1aee261f7 20
+src/starlight.ssr.test.js
+  s_6e417685d83f35::t_d665df12b45cf2 5,7,31,37
+src/schema-definition.test.js
+  s_6e417685d83f35::t_25bc4c672a5a15 2,6,13
+src/starlight-versions.ssr.test.js
+  s_6e417685d83f35::t_d665df12b45cf2 7,9,24-25,35
+src/schema-components.e2e.test.js
+  s_6e417685d83f35::t_d665df12b45cf2 5,8,13
+cli/reports/cli.test.js
+  s_6e417685d83f35::t_4627aca35056a4 3,5,11,16
+cli/audit-cli.test.js
+  s_6e417685d83f35::t_4627aca35056a4 8,10-11,19,47,167,169,219
+  s_6e417685d83f35::t_87e7d33845f0f7 5
+src/representations-1.2.e2e.test.js
+  s_6e417685d83f35::t_6ed00793bd9903 5,7,15-16
+src/analytics.dev.test.js
+  s_6e417685d83f35::t_d665df12b45cf2 6-7,14
+src/analytics.ssr.test.js
+  s_6e417685d83f35::t_d665df12b45cf2 8-9,14
+src/runtime/middleware.ssr.test.js
+  s_6e417685d83f35::t_d665df12b45cf2 6,12,57,70
+  s_6e417685d83f35::t_87e7d33845f0f7 3
+src/runtime/rewrite-fallback.dev.test.js
+  s_6e417685d83f35::t_336953a6900d9c 7,14,112-113,155-156
+src/audit/local.test.js
+  s_6e417685d83f35::t_dc3d073c8733be 12,190,369
+src/golden-1.2.e2e.test.js
+  s_6e417685d83f35::t_6ed00793bd9903 5,7,13-14
+src/sitemap.e2e.test.js
+  s_6e417685d83f35::t_6ed00793bd9903 4-5,7-8,11-12
+test/setup/paths.js
+  s_6e417685d83f35::t_ce3e626b55630b 28-32
+src/starlight-versions.e2e.test.js
+  s_6e417685d83f35::t_d665df12b45cf2 5,7-8,14-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4d3a435e4c76fa77a268e5f20547f5dc3a020b1a",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
