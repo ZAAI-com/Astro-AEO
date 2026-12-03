@@ -1,0 +1,21 @@
+src/lib/config-removed.test.js
+  s_a88a481db286ca::t_327094bfa0ed3b 181-198
+src/lib/config-removed.js
+  s_a88a481db286ca::t_2f73565143e8d7 198-202,349-377
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a27173bd86e3360062e80c30d88a6a22b758bea9",
+  "prompts": {},
+  "sessions": {
+    "s_a88a481db286ca": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "51b62e03-4f2f-48cb-807d-13a37b88cdb8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
