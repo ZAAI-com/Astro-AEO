@@ -1,7 +1,7 @@
 {
   "version": "2.0.1",
   "base": "2.0.0",
-  "head": "ff2d701",
+  "head": "8043495",
   "surfaces": {
     "artifactOwners": {
       "before": 8,
@@ -13,9 +13,19 @@
     },
     "auditRules": {
       "before": 258,
-      "after": 258,
+      "after": 267,
       "removed": [],
-      "added": [],
+      "added": [
+        "indexnow-canonical-conflict",
+        "indexnow-canonical-invalid",
+        "indexnow-canonical-unsafe",
+        "indexnow-fingerprint-failed",
+        "indexnow-lock-unavailable",
+        "indexnow-origin-unconfigured",
+        "indexnow-state-in-progress",
+        "indexnow-state-invalid",
+        "indexnow-state-locked"
+      ],
       "changed": [],
       "unexpected": []
     },
@@ -189,8 +199,8 @@
   ],
   "sizes": {
     "current": {
-      "packed": 500821,
-      "unpacked": 1905252,
+      "packed": 501578,
+      "unpacked": 1908018,
       "files": 235
     },
     "base": {
