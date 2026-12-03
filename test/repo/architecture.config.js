@@ -98,7 +98,7 @@ export const ALLOW = {
  *
  * @type {ReadonlyArray<readonly [string, string]>}
  */
-export const SCHEMA_EDGES = [['src/schema.js', 'src/shared/html/canonical.js']];
+export const SCHEMA_EDGES = [['src/schema/json.js', 'src/shared/html/canonical.js']];
 
 /** R3: bare imports allowed anywhere in the edge-safe zone. */
 export const BARE_ALLOW = [/^turndown$/, /^linkedom\/worker$/, /^astro:/, /^astro-aeo:/, /^virtual:astro-aeo\//];
