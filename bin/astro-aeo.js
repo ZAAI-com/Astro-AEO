@@ -199,6 +199,10 @@ async function runIndexNow(args) {
     }
     throw new IndexNowInvocationError('indexnow requires "prepare" or "submit"');
   } catch (error) {
+    // A lock-release failure during a failed run arrives attached to the error.
+    for (const warning of /** @type {any} */ (error)?.warnings ?? []) {
+      process.stderr.write(`astro-aeo: warning: ${warning}\n`);
+    }
     if (error instanceof IndexNowInvocationError) {
       process.stderr.write(`astro-aeo: ${error.message}\n`);
       process.exit(2);

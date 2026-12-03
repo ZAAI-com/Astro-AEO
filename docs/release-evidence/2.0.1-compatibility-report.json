@@ -1,0 +1,218 @@
+{
+  "version": "2.0.1",
+  "base": "2.0.0",
+  "head": "f6b47d8",
+  "surfaces": {
+    "artifactOwners": {
+      "before": 8,
+      "after": 8,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "auditRules": {
+      "before": 258,
+      "after": 267,
+      "removed": [],
+      "added": [
+        "indexnow-canonical-conflict",
+        "indexnow-canonical-invalid",
+        "indexnow-canonical-unsafe",
+        "indexnow-fingerprint-failed",
+        "indexnow-lock-unavailable",
+        "indexnow-origin-unconfigured",
+        "indexnow-state-in-progress",
+        "indexnow-state-invalid",
+        "indexnow-state-locked"
+      ],
+      "changed": [],
+      "unexpected": []
+    },
+    "bin": {
+      "before": 1,
+      "after": 1,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "cli": {
+      "before": 11,
+      "after": 11,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "declarations": {
+      "before": 317,
+      "after": 317,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "dependencies": {
+      "before": 5,
+      "after": 5,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "engines": {
+      "before": 1,
+      "after": 1,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "exports": {
+      "before": 109,
+      "after": 109,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "peerDependencies": {
+      "before": 6,
+      "after": 6,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "schema": {
+      "before": 142,
+      "after": 142,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    }
+  },
+  "memberLevelNotes": [],
+  "parity": [
+    {
+      "test": "src/golden-output.e2e.test.js",
+      "status": "passed (release:check default suite)",
+      "astro": "7.4.13"
+    },
+    {
+      "test": "src/config-compat.e2e.test.js",
+      "status": "passed (release:check default suite)",
+      "astro": "7.4.13"
+    }
+  ],
+  "gates": [
+    {
+      "name": "Configuration schema freshness",
+      "status": "passed"
+    },
+    {
+      "name": "Migration documentation freshness",
+      "status": "passed"
+    },
+    {
+      "name": "Changeset coverage",
+      "status": "passed"
+    },
+    {
+      "name": "Release metadata",
+      "status": "passed"
+    },
+    {
+      "name": "Current TypeScript declarations",
+      "status": "passed"
+    },
+    {
+      "name": "Oldest supported TypeScript consumer",
+      "status": "passed"
+    },
+    {
+      "name": "JavaScript/JSDoc consumer",
+      "status": "passed"
+    },
+    {
+      "name": "Unit, CLI, and static build tests",
+      "status": "passed"
+    },
+    {
+      "name": "Development-server contract",
+      "status": "passed"
+    },
+    {
+      "name": "Node adapter contract",
+      "status": "passed"
+    },
+    {
+      "name": "Base-path trailing-slash matrix",
+      "status": "passed"
+    },
+    {
+      "name": "Adapter build matrix",
+      "status": "passed"
+    },
+    {
+      "name": "Adapter local-runtime matrix",
+      "status": "passed"
+    },
+    {
+      "name": "Static edge handler in workerd",
+      "status": "passed"
+    },
+    {
+      "name": "Recipes build and audit clean",
+      "status": "passed"
+    },
+    {
+      "name": "Offline audit of 10,000 pages",
+      "status": "passed"
+    },
+    {
+      "name": "Adapter bundle baselines",
+      "status": "passed"
+    },
+    {
+      "name": "Packed tarball install and Astro build",
+      "status": "passed"
+    },
+    {
+      "name": "Git dependency install and Astro build",
+      "status": "passed"
+    },
+    {
+      "name": "IndexNow live transport smoke",
+      "status": "passed"
+    },
+    {
+      "name": "Paired project and warm-cache evidence",
+      "status": "passed"
+    },
+    {
+      "name": "Performance safety ceilings",
+      "status": "passed"
+    }
+  ],
+  "sizes": {
+    "current": {
+      "packed": 502381,
+      "unpacked": 1910505,
+      "files": 235
+    },
+    "base": {
+      "unpacked": 1898185,
+      "files": 235
+    }
+  },
+  "toolchain": {
+    "node": "24.15.0",
+    "pnpm": "11.17.0",
+    "astro": "7.4.13",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

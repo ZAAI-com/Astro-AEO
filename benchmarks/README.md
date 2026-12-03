@@ -44,7 +44,10 @@ framework code that both builds share.
 
 `--enforce` applies the 1.4 safety ceilings embedded in the report:
 
-- Packed package at most 500,000 bytes and unpacked package at most 1,900,000 bytes.
+- Packed package at most 1,000,000 bytes and unpacked package at most 3,000,000 bytes.
+  2.0.1 first measured 500,753 packed and 1,905,028 unpacked bytes, past the former 500,000 /
+  1,900,000 ceilings, and the release owner approved the raise on 2026-12-03. The released 2.0.1
+  package measures 502,381 packed and 1,910,505 unpacked bytes across 235 files.
   The measured 1.6.0 envelope (489,712 packed / 1,876,024 unpacked) was explicitly
   approved on 2026-10-04; prior ceilings were 450,000 / 1,530,000 bytes. The 1.5.3
   review-fix snapshot measured 400,193 packed and 1,523,619 unpacked bytes across 185 files.
@@ -52,10 +55,10 @@ framework code that both builds share.
   for the growth; packed and runtime bundle ceilings stay unchanged. The measured
   1.5.2 package is 383,686 packed and 1,460,846 unpacked bytes across 174 files; 1.5.0 was 377,711
   packed and 1,443,195 unpacked across 173 files. 1.4.0 was 355,650 packed and 1,375,031 unpacked
-  (1.3.1 was 290,286 and 1,163,361; 1.3 was 272,377 and 1,106,331). The packed ceiling is
-  deliberately loose: it exists to catch a dependency-scale mistake, not to gate ordinary
-  correctness work, and the unpacked ceiling plus the absolute bundle, startup, memory, and request
-  ceilings below stay close to their measurements.
+  (1.3.1 was 290,286 and 1,163,361; 1.3 was 272,377 and 1,106,331). Since 2.0.1 both package
+  ceilings are deliberately loose: they exist to catch a dependency-scale mistake, such as shipped
+  fixtures or a bundled dependency, not to gate ordinary correctness work. The absolute bundle,
+  startup, memory, and request ceilings below stay close to their measurements and remain binding.
 - 100 KB parse p95 below 50 ms and conversion p95 below 150 ms.
 - A denser 100 KB document built from the 1.5 extraction cases (hidden separators and tree glyphs,
   a definition term with an icon, a two-image figure, a Shiki code block) converts with a p95 below

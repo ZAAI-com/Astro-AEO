@@ -413,8 +413,10 @@ Replace them with:
 ```
 
 Merge the printed blocks into any canonical blocks you already have (for example an existing `site`
-key). Dates and regular expressions keep executable constructors. Functions appear as `undefined`
-TODO placeholders, so copy those callbacks by hand. A key set to `undefined` is ignored, as before.
+key). The error names each section your config already has, and each key you set in both spellings,
+so a second key cannot silently replace the first. Dates and regular expressions keep executable
+constructors. Functions and values that contain themselves appear as `undefined` placeholders, so
+copy those by hand. A key set to `undefined` is ignored, as before.
 
 | Removed in 2.0 | Canonical |
 | --- | --- |
@@ -1744,7 +1746,7 @@ permissions:
 steps:
   - uses: actions/checkout@v4
   - run: npm ci && npm run build
-  - uses: ZAAI-com/Astro-AEO@2.0.0
+  - uses: ZAAI-com/Astro-AEO@2.0.1
     with:
       target: dist            # or a deployed URL
       fail-on: error          # error, warning or none

@@ -7,7 +7,7 @@ import {
   rmSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { acquirePrivateLock } from './private-lock.js';
+import { acquirePrivateLock, lockFailureCause } from './private-lock.js';
 import {
   INDEXNOW_ACK_FILENAME,
   INDEXNOW_PENDING_FILENAME,
@@ -44,34 +44,58 @@ export function ensureIndexNowPrivateDirectory(projectRoot) {
   return directory;
 }
 
+const LOCK_MESSAGES = {
+  busy: 'IndexNow notification state is locked',
+  unsafe: 'IndexNow notification lock is unsafe',
+  changed: 'IndexNow notification lock changed during inspection',
+};
+
 /**
  * Hold an exclusive notification-state lock across a build, prepare, or submit
  * transaction. Only a well-formed same-host lock with a PID proven absent can
  * be reclaimed, and reclamation is atomic under the shared private-lock mutex.
- * The returned release function verifies its nonce before removing anything.
+ * The returned release function verifies its nonce before removing anything,
+ * and never throws: a release failure goes to `onReleaseError`.
  * @param {string} projectRoot
+ * @param {(error: unknown) => void} [onReleaseError]
  */
-export function acquireIndexNowLock(projectRoot) {
+export function acquireIndexNowLock(projectRoot, onReleaseError) {
   ensureIndexNowPrivateDirectory(projectRoot);
-  return acquirePrivateLock(indexNowPaths(projectRoot).lock, {
-    busy: 'IndexNow notification state is locked',
-    unsafe: 'IndexNow notification lock is unsafe',
-    changed: 'IndexNow notification lock changed during inspection',
-  });
+  return acquirePrivateLock(indexNowPaths(projectRoot).lock, LOCK_MESSAGES, onReleaseError);
+}
+
+/**
+ * The finding for a lock that could not be released. The lock stays behind, so
+ * every later build treats notification state as read-only until it is removed.
+ * The cause is a bounded code, never a path or an error message.
+ * @param {unknown} error
+ */
+export function indexNowLockReleaseDiagnostic(error) {
+  return {
+    version: /** @type {const} */ (1),
+    code: 'indexnow-lock-unavailable',
+    severity: /** @type {const} */ ('warning'),
+    message: 'The IndexNow notification lock could not be released; later builds treat IndexNow state as ' +
+      'read-only until .astro/aeo-cache/indexnow/lock is removed. ' +
+      `Cause: ${lockFailureCause(error, LOCK_MESSAGES)}.`,
+  };
 }
 
 /**
  * Load only strictly validated, regular non-symlink ledgers. A malformed file
  * or interrupted submit journal removes all acknowledgment/deletion authority
  * from this build and prevents it from replacing the prior private state.
+ * `diagnostics` describes the state when it was read. A failure to release the
+ * lock happens later, at `close()`, so it goes to `onLockReleaseError` instead.
  * @param {string} projectRoot
+ * @param {{ onLockReleaseError?: (error: unknown) => void }} [options]
  */
-export function readIndexNowPrivateState(projectRoot) {
+export function readIndexNowPrivateState(projectRoot, options = {}) {
   const paths = indexNowPaths(projectRoot);
   /** @type {import('../index.js').Diagnostic[]} */
   const diagnostics = [];
   let close = () => {};
-  try { close = acquireIndexNowLock(projectRoot); }
+  try { close = acquireIndexNowLock(projectRoot, options.onLockReleaseError); }
   catch {
     diagnostics.push(indexNowStateDiagnostic(
       'indexnow-state-locked',

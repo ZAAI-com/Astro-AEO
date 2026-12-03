@@ -111,43 +111,80 @@ const BLOCK_DESTINATIONS = new Map(
 export const MIGRATION_GUIDE =
   'See "Migrating to 2.0" in the astro-aeo README: https://github.com/ZAAI-com/Astro-AEO#migrating-to-20';
 
+/** Read result for a key whose getter throws: the key is present, its value unknown. */
+const UNREADABLE = Symbol('unreadable');
+
 /**
  * Throws when the configuration still uses a key removed in 2.0. The message names
  * every removed path with its canonical path and prints the replacement block.
- * Keys set to `undefined` are ignored.
+ * Keys set to `undefined` are ignored. Building the message never throws anything
+ * but the `AeoConfigError`, whatever values the configuration holds.
  *
  * @param {Record<string, any>} userConfig
  * @returns {void}
  */
 export function assertNoRemovedKeys(userConfig) {
   if (!isPlainObject(userConfig)) return;
+  /** @param {string} path @returns {any} */
+  const read = (path) => {
+    try {
+      return getPath(userConfig, path);
+    } catch {
+      return UNREADABLE;
+    }
+  };
   /** @type {string[]} */
   const lines = [];
   for (const name of REMOVED_TOP_LEVEL) {
-    if (userConfig[name] === undefined) continue;
-    const moves = LEGACY_MOVES.filter(
-      (move) => (move.from === name || move.from.startsWith(`${name}.`)) && getPath(userConfig, move.from) !== undefined,
-    );
+    const block = read(name);
+    if (block === undefined) continue;
+    // An unreadable block still names its own top-level move (`exclude` ->
+    // `pages.exclude`); a grouped block has none and falls back to its destination.
+    const moves = block === UNREADABLE
+      ? LEGACY_MOVES.filter((move) => move.from === name)
+      : LEGACY_MOVES.filter(
+        (move) => (move.from === name || move.from.startsWith(`${name}.`)) && read(move.from) !== undefined,
+      );
     if (moves.length === 0) {
       lines.push(`  ${name} -> ${BLOCK_DESTINATIONS.get(name) ?? name}`);
       continue;
     }
     for (const move of moves) {
-      const mapped = move.map ? ` (${describeMapped(move, getPath(userConfig, move.from))})` : '';
-      lines.push(`  ${move.from} -> ${move.to}${mapped}`);
+      lines.push(`  ${move.from} -> ${move.to}${mappedNote(move, read(move.from))}`);
     }
   }
   if (lines.length === 0) return;
 
-  const replacement = renderReplacement(userConfig);
+  /** @type {string[]} */
+  let replacement;
+  try {
+    const rendered = renderReplacement(userConfig);
+    replacement = rendered ? ['Replace them with:', '', rendered] : [];
+  } catch {
+    replacement = ['The replacement block could not be printed for these values.'];
+  }
   throw new AeoConfigError(
     [
       'astro-aeo: these 1.0 configuration keys were removed in 2.0:',
       ...lines,
-      ...(replacement ? ['Replace them with:', '', replacement] : []),
+      ...replacement,
       MIGRATION_GUIDE,
     ].join('\n'),
   );
+}
+
+/**
+ * @param {LegacyMove} move
+ * @param {any} value
+ * @returns {string}  ` (old becomes new)`, or '' when there is nothing to explain.
+ */
+function mappedNote(move, value) {
+  if (!move.map || value === UNREADABLE) return '';
+  try {
+    return ` (${describeMapped(move, value)})`;
+  } catch {
+    return '';
+  }
 }
 
 /**
@@ -157,7 +194,12 @@ export function assertNoRemovedKeys(userConfig) {
  */
 function describeMapped(move, value) {
   const mapped = /** @type {(v: any) => any} */ (move.map)(value);
-  return `${JSON.stringify(value) ?? String(value)} becomes ${JSON.stringify(mapped) ?? String(mapped)}`;
+  const state = renderState();
+  // One line, so an object value cannot break the `from -> to` list. Strings are
+  // JSON-escaped, so every newline here is layout.
+  /** @param {any} entry */
+  const inline = (entry) => renderMigrationValue(entry, 0, state).replace(/\n\s*/g, ' ');
+  return `${inline(value)} becomes ${inline(mapped)}`;
 }
 
 /**
@@ -170,6 +212,18 @@ export function printMigration(userConfig) {
 }
 
 /**
+ * @typedef {object} RenderState
+ * @property {boolean} hasFunction   A function was printed as a placeholder.
+ * @property {boolean} hasCircular   A value that contains itself was printed as a placeholder.
+ * @property {WeakSet<object>} seen  Containers on the current rendering path.
+ */
+
+/** @returns {RenderState} */
+function renderState() {
+  return { hasFunction: false, hasCircular: false, seen: new WeakSet() };
+}
+
+/**
  * @param {Record<string, any>} userConfig
  * @returns {string | null}
  */
@@ -177,7 +231,7 @@ function renderReplacement(userConfig) {
   const { lifted, movesBySection } = liftLegacy(userConfig);
   if (movesBySection.size === 0) return null;
 
-  const state = { hasFunction: false };
+  const state = renderState();
   const body = renderBlock(lifted, 1, state);
   return [
     body,
@@ -185,15 +239,52 @@ function renderReplacement(userConfig) {
     state.hasFunction
       ? 'Functions are printed as placeholders, copy those by hand.'
       : null,
+    state.hasCircular
+      ? 'Circular values are printed as placeholders, copy those by hand.'
+      : null,
+    ...mergeNotes(userConfig, lifted, movesBySection),
   ]
     .filter((line) => line !== null)
     .join('\n');
 }
 
 /**
+ * The printed block holds only migrated keys. Pasted next to a canonical section the
+ * config already has, one of the two keys would silently replace the other, so name
+ * every such section, and every key set in both spellings, instead of choosing.
+ *
+ * @param {Record<string, any>} userConfig
+ * @param {Record<string, any>} lifted
+ * @param {Map<string, LegacyMove[]>} movesBySection
+ * @returns {string[]}
+ */
+function mergeNotes(userConfig, lifted, movesBySection) {
+  /** @type {string[]} */
+  const notes = [];
+  for (const section of Object.keys(lifted)) {
+    if (userConfig[section] === undefined) continue;
+    notes.push(
+      `Your config already has a "${section}" block: merge these keys into it. ` +
+        `A second "${section}" key would replace the first.`,
+    );
+  }
+  const checked = new Set();
+  for (const moves of movesBySection.values()) {
+    for (const move of moves) {
+      if (checked.has(move.to)) continue;
+      checked.add(move.to);
+      if (getPath(userConfig, move.to) !== undefined) {
+        notes.push(`${move.to} is set in both spellings; keep one value.`);
+      }
+    }
+  }
+  return notes;
+}
+
+/**
  * @param {Record<string, any>} value
  * @param {number} depth
- * @param {{ hasFunction: boolean }} state
+ * @param {RenderState} state
  * @returns {string}
  */
 function renderBlock(value, depth, state) {
@@ -215,7 +306,7 @@ function renderPropertyKey(key) {
 /**
  * @param {any} value
  * @param {number} depth
- * @param {{ hasFunction: boolean }} state
+ * @param {RenderState} state
  * @returns {string}
  */
 function renderMigrationValue(value, depth, state) {
@@ -241,16 +332,64 @@ function renderMigrationValue(value, depth, state) {
       ? 'new Date(Number.NaN)'
       : `new Date(${JSON.stringify(value.toISOString())})`;
   }
+  if (value instanceof Set || value instanceof Map || Array.isArray(value) || isPlainObject(value)) {
+    // Only containers on the current path count, so a value shared by two keys
+    // still prints twice; one that contains itself would recurse forever.
+    if (state.seen.has(value)) {
+      state.hasCircular = true;
+      return 'undefined /* circular */';
+    }
+    state.seen.add(value);
+    try {
+      return renderContainer(value, depth, state);
+    } finally {
+      state.seen.delete(value);
+    }
+  }
+  return stringifyOther(value, state);
+}
+
+/** Stands in for a cycle inside `JSON.stringify`; no configuration string holds it. */
+const CIRCULAR = '\u0000astro-aeo-circular\u0000';
+
+/**
+ * Class instances and other non-plain values print as JSON (so `toJSON` still
+ * applies). A cycle inside one prints the circular placeholder instead of throwing.
+ * @param {any} value
+ * @param {RenderState} state
+ * @returns {string}
+ */
+function stringifyOther(value, state) {
+  /** @type {object[]} */
+  const path = [];
+  const json = JSON.stringify(value, function (_key, next) {
+    if (typeof next !== 'object' || next === null) return next;
+    // `this` is the object holding `next`; drop entries that are no longer above it.
+    while (path.length > 0 && path[path.length - 1] !== this) path.pop();
+    if (path.includes(next)) {
+      state.hasCircular = true;
+      return CIRCULAR;
+    }
+    path.push(next);
+    return next;
+  });
+  if (json === undefined) return 'undefined';
+  return json.replaceAll(JSON.stringify(CIRCULAR), 'undefined /* circular */');
+}
+
+/**
+ * @param {Set<any> | Map<any, any> | any[] | Record<string, any>} value
+ * @param {number} depth
+ * @param {RenderState} state
+ * @returns {string}
+ */
+function renderContainer(value, depth, state) {
   if (value instanceof Set) return `new Set(${renderMigrationValue([...value], depth, state)})`;
   if (value instanceof Map) return `new Map(${renderMigrationValue([...value], depth, state)})`;
   if (Array.isArray(value)) {
     return `[${value.map((entry) => renderMigrationValue(entry, depth, state)).join(', ')}]`;
   }
-  if (isPlainObject(value)) {
-    if (Object.keys(value).length === 0) return '{}';
-    const pad = '  '.repeat(depth);
-    return `{\n${renderBlock(value, depth + 1, state)}\n${pad}}`;
-  }
-  const json = JSON.stringify(value);
-  return json === undefined ? 'undefined' : json;
+  if (Object.keys(value).length === 0) return '{}';
+  const pad = '  '.repeat(depth);
+  return `{\n${renderBlock(value, depth + 1, state)}\n${pad}}`;
 }

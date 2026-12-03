@@ -9,6 +9,10 @@ const [project, destination] = process.argv.slice(2);
 const start = performance.now();
 await build({ root: pathToFileURL(`${project}/`), logLevel: 'silent' });
 const durationMs = performance.now() - start;
+// Read memory before walking dist and parsing the trace and diagnostics files,
+// so the measurement covers the build alone.
+const peakRssBytes = process.resourceUsage().maxRSS * 1024;
+const heapUsedBytes = process.memoryUsage().heapUsed;
 async function bytes(directory) {
   let total = 0;
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -36,7 +40,7 @@ try {
   diagnosticMessages = [...new Set((manifest?.diagnostics ?? [])
     .filter((entry) => entry.code.startsWith('processing-cache-')).map((entry) => entry.message))].sort();
 } catch (error) { if (error.code !== 'ENOENT') throw error; }
-await writeFile(destination, JSON.stringify({ durationMs, peakRssBytes: process.resourceUsage().maxRSS * 1024,
-  heapUsedBytes: process.memoryUsage().heapUsed, outputBytes: await bytes(join(project, 'dist')),
+await writeFile(destination, JSON.stringify({ durationMs, peakRssBytes,
+  heapUsedBytes, outputBytes: await bytes(join(project, 'dist')),
   work, buildDigest: trace?.buildDigest ?? null, cacheReasons: trace?.cacheReasons ?? null,
   diagnosticCodes, diagnosticMessages }), { mode: 0o600 });

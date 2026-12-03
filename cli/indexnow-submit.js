@@ -17,11 +17,12 @@ import {
   serializeIndexNowQueue,
   validateRootPath,
 } from '../src/build/indexnow-state.js';
-import { acquireIndexNowLock } from '../src/build/indexnow.js';
+import { acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../src/build/indexnow.js';
 import { isPublicIp } from '../src/build/public-ip.js';
 import {
   IndexNowInvocationError,
   IndexNowRemoteError,
+  attachWarnings,
   errorMessage,
   readJsonFile,
   writePrivateFile,
@@ -58,14 +59,26 @@ const MAX_STATE_RESPONSE = MAX_INDEXNOW_STATE_BYTES;
 export async function submitIndexNow(queueFile, options = {}) {
   const queuePath = resolve(queueFile);
   const root = resolve(options.projectRoot ?? process.cwd());
+  /** @type {unknown[]} */
+  const releaseErrors = [];
   let release;
-  try { release = acquireIndexNowLock(root); }
+  try { release = acquireIndexNowLock(root, (error) => releaseErrors.push(error)); }
   catch { throw new IndexNowInvocationError('IndexNow notification state is locked or unsafe'); }
+  /** @param {unknown[]} errors */
+  const lockWarnings = (errors) => errors.map((error) => indexNowLockReleaseDiagnostic(error).message);
+  let result;
   try {
-    return await submitIndexNowLocked(queuePath, root, options);
-  } finally {
+    result = await submitIndexNowLocked(queuePath, root, options);
+  } catch (error) {
     release();
+    // A failed run can leave the lock behind too; report it with the error.
+    throw attachWarnings(error, lockWarnings(releaseErrors));
   }
+  release();
+  // The lock outlives a failed release and keeps later builds read-only, so say so.
+  // The work itself completed, so the exit status does not change.
+  result.warnings.push(...lockWarnings(releaseErrors));
+  return result;
 }
 
 /** @param {string} queuePath @param {string} root @param {SubmitOptions} options */

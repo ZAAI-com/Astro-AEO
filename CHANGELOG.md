@@ -2,6 +2,46 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 2.0.1
+
+Benchmark regression explanation: the release benchmark still compares against the published 1.6.0
+baseline, so it reports the Cloudflare bundle growth that 2.0.0 explained. Astro-AEO's share is
+1,592,252 raw and 366,092 gzip bytes against 1.6.0's 1,305,826 and 306,547, within 16 raw and 6 gzip
+bytes of 2.0.0's measurement (the bundle embeds its absolute build path, so the exact count moves by
+a few bytes with the build directory). The growth remains `linkedom` 0.18.15's bundled worker; 2.0.1
+adds no runtime bundle code of note. Every absolute ceiling still holds, and the baseline moves at 2.1.0.
+
+### Patch Changes
+
+- Fix review findings deferred from the 2.0.0 release:
+
+  - A configuration key set to `undefined` is no longer reported as an unknown key, at any depth. It
+    is ignored exactly like an omitted key, as the README already promised.
+  - The error for removed 1.0 keys can no longer crash while it is being built. A BigInt value is
+    explained (`1n becomes "auto"`) instead of throwing a `TypeError`, a value that contains itself
+    prints as an `undefined /* circular */` placeholder instead of overflowing the stack, and a value
+    that cannot be read still produces the error with every removed path, without the replacement
+    block. A class instance that contains itself gets the same placeholder, and a mapped value stays
+    on its one `from -> to` line.
+  - The removed-key error now names each canonical section your config already has (for example an
+    existing `pages` block) and each key you set in both spellings, so pasting the printed block cannot
+    silently replace either one. `starlightAeo()` and `emdashAeo()` check your own options before they
+    add their defaults, so these notes never point at blocks the plugin added.
+  - A processing-cache lock that cannot be read when a build releases it is now reported as
+    `processing-cache-lock-unavailable` instead of being kept without a word.
+  - `.astro/aeo-cache/diagnostics-v1.json` now includes a lock-release failure. Release happens after
+    the manifest is written, so the failure used to reach only the build log.
+  - An IndexNow notification lock that cannot be released is now reported as
+    `indexnow-lock-unavailable`: in the build log and diagnostics manifest, and as a warning from
+    `astro-aeo indexnow prepare` and `astro-aeo indexnow submit` (their exit status is unchanged).
+    The failure used to be silent, and the lock it leaves behind keeps every later build's IndexNow
+    state read-only until it is removed. The warning is printed even when the command itself fails.
+  - Nine IndexNow diagnostic codes, the new one included, are now listed in the rule registry and
+    `docs/rules.md`, so their audit findings link to documentation: `indexnow-canonical-conflict`,
+    `indexnow-canonical-invalid`, `indexnow-canonical-unsafe`, `indexnow-fingerprint-failed`,
+    `indexnow-origin-unconfigured`, `indexnow-state-in-progress`, `indexnow-state-invalid`,
+    `indexnow-state-locked` and `indexnow-lock-unavailable`.
+
 ## 2.0.0
 
 The compatibility-cleanup release that closes the 1.x roadmap. It removes the 1.0 configuration
