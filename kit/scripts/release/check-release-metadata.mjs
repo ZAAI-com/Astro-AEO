@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 import { readFile, readdir } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { basename, dirname, resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { releaseEvidenceErrors } from './release-evidence.mjs';
+import { PACKAGE_ROOT, REPO_ROOT } from '../lib/paths.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-const changelog = await readFile(resolve(root, 'CHANGELOG.md'), 'utf8');
+const pkg = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
+const changelog = await readFile(resolve(PACKAGE_ROOT, 'CHANGELOG.md'), 'utf8');
 const args = process.argv.slice(2);
 const tagIndex = args.indexOf('--tag');
 const explicitTag = tagIndex >= 0 ? args[tagIndex + 1] : undefined;
@@ -26,7 +25,7 @@ if (tag && tag !== pkg.version) {
   errors.push(`release tag ${JSON.stringify(tag)} does not match package version ${JSON.stringify(pkg.version)}`);
 }
 
-const changesetDir = resolve(root, '.changeset');
+const changesetDir = resolve(REPO_ROOT, '.changeset');
 const pending = (await readdir(changesetDir, { withFileTypes: true }).catch(() => []))
   .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md')
   .map((entry) => basename(entry.name));
@@ -35,7 +34,7 @@ if (requireTag && pending.length > 0) {
 }
 if (requireTag) {
   const evidencePath = resolve(
-    root,
+    REPO_ROOT,
     'docs',
     'release-evidence',
     `${pkg.version}-semantic-validation.md`,

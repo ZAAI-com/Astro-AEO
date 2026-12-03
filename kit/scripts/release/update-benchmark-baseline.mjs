@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import { PACKAGE_ROOT } from '../lib/paths.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const argv = process.argv.slice(2);
 // A shared developer machine can measure deterministic sizes but not timings.
 // Recording its noisy samples under a runner class would let a later run on the
@@ -24,8 +23,8 @@ if (!positional[0] || !outputValue) {
   );
   process.exit(1);
 }
-const input = resolve(root, positional[0]);
-const output = resolve(root, outputValue);
+const input = resolve(PACKAGE_ROOT, positional[0]);
+const output = resolve(PACKAGE_ROOT, outputValue);
 const report = JSON.parse(await readFile(input, 'utf8'));
 
 if (!report.environment?.runnerClass) {

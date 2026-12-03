@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { PACKAGE_ROOT, REPO_ROOT } from '../lib/paths.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+const pkg = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
 const args = process.argv.slice(2);
 const quick = args.includes('--quick');
 const skipPerformance = args.includes('--skip-performance');
@@ -19,7 +18,7 @@ const writeCompatReport = args.includes('--compat-report');
 
 if (requireClean) {
   const worktree = spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], {
-    cwd: root,
+    cwd: REPO_ROOT,
     encoding: 'utf8',
   });
   if (worktree.status !== 0) throw new Error('Could not inspect the Git worktree before release.');
@@ -97,7 +96,7 @@ const completed = [];
 for (const [name, command, commandArgs] of steps) {
   console.log(`\n==> ${name}`);
   const result = spawnSync(command, commandArgs, {
-    cwd: root,
+    cwd: PACKAGE_ROOT,
     stdio: 'inherit',
     env: { ...process.env, ASTRO_AEO_RELEASE_STEPS: JSON.stringify(completed) },
   });

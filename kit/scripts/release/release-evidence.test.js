@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { releaseEvidenceErrors } from '../kit/scripts/release/release-evidence.mjs';
+import { releaseEvidenceErrors } from './release-evidence.mjs';
 
 const passed = `# Astro-AEO 1.2.0 semantic validation evidence
 

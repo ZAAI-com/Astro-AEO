@@ -1,26 +1,25 @@
 #!/usr/bin/env node
 import { serializeReportSchemas } from './report-schemas.mjs';
 import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { buildSchema, serializeSchema } from './schema-definition.mjs';
 import { serializeRagRecordSchema, serializeRagIndexSchema } from './rag-schema.mjs';
 import { serializeAnalyticsEventSchema } from './analytics-schema.mjs';
 import { serializeAuditReportSchema } from './audit-report-schema.mjs';
+import { PACKAGE_ROOT } from '../lib/paths.mjs';
 import { resolveConfig } from '../../../src/config.js';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const destination = resolve(root, 'schema/astro-aeo.schema.json');
+const destination = resolve(PACKAGE_ROOT, 'schema/astro-aeo.schema.json');
 const committed = await readFile(destination, 'utf8').catch(() => '');
 const expected = serializeSchema();
 
-const auditDestination = resolve(root, 'schema/audit-report-v1.schema.json');
+const auditDestination = resolve(PACKAGE_ROOT, 'schema/audit-report-v1.schema.json');
 if (await readFile(auditDestination, 'utf8').catch(() => '') !== serializeAuditReportSchema()) {
   console.error('schema/audit-report-v1.schema.json is stale. Run: node kit/scripts/schema/generate-schema.mjs');
   process.exitCode = 1;
 }
 
-if (await readFile(resolve(root, 'schema/analytics-event-v1.schema.json'), 'utf8').catch(() => '') !== serializeAnalyticsEventSchema()) {
+if (await readFile(resolve(PACKAGE_ROOT, 'schema/analytics-event-v1.schema.json'), 'utf8').catch(() => '') !== serializeAnalyticsEventSchema()) {
   console.error('schema/analytics-event-v1.schema.json is stale. Run: node kit/scripts/schema/generate-schema.mjs');
   process.exitCode = 1;
 }
@@ -84,14 +83,14 @@ function isPlainObject(value) {
 }
 
 for (const [file, serialize] of [['rag-record-v1.schema.json',serializeRagRecordSchema],['rag-index-v1.schema.json',serializeRagIndexSchema]]) {
-  if (await readFile(resolve(root,'schema',file),'utf8').catch(()=>'') !== serialize()) {
+  if (await readFile(resolve(PACKAGE_ROOT,'schema',file),'utf8').catch(()=>'') !== serialize()) {
     console.error(`schema/${file} is stale. Run: node kit/scripts/schema/generate-schema.mjs`);
     process.exitCode = 1;
   }
 }
 
 for (const [name, body] of Object.entries(serializeReportSchemas())) {
-  if (await readFile(resolve(root, 'schema', name + '.schema.json'), 'utf8').catch(() => '') !== body) {
+  if (await readFile(resolve(PACKAGE_ROOT, 'schema', name + '.schema.json'), 'utf8').catch(() => '') !== body) {
     console.error('schema/' + name + '.schema.json is stale. Run: node kit/scripts/schema/generate-schema.mjs');
     process.exitCode = 1;
   }

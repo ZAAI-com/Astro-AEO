@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
+import { REPO_ROOT } from '../lib/paths.mjs';
 
-const TOOL_VERSIONS = readFileSync(new URL('../../../.tool-versions', import.meta.url), 'utf8');
+const TOOL_VERSIONS = readFileSync(join(REPO_ROOT, '.tool-versions'), 'utf8');
 
 // Each pinned runtime prints its version differently: `deno --version` starts
 // with "deno 2.9.8", while `bun --version` prints the bare "1.4.5".

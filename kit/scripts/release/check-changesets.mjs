@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 import { readdir, readFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, relative, resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { PACKAGE_ROOT, REPO_ROOT } from '../lib/paths.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const sinceIndex = process.argv.indexOf('--since');
 const since = sinceIndex >= 0 ? process.argv[sinceIndex + 1] : 'origin/main';
 if (!since) throw new Error('--since requires a Git reference.');
 
 const status = spawnSync('pnpm', ['exec', 'changeset', 'status', `--since=${since}`], {
-  cwd: root,
+  cwd: REPO_ROOT,
   encoding: 'utf8',
 });
 if (status.status === 0) {
@@ -18,7 +17,7 @@ if (status.status === 0) {
   process.exit(0);
 }
 
-const pending = (await readdir(resolve(root, '.changeset')))
+const pending = (await readdir(resolve(REPO_ROOT, '.changeset')))
   .filter((name) => name.endsWith('.md') && name !== 'README.md');
 if (pending.length > 0) {
   process.stderr.write(status.stdout);
@@ -26,10 +25,10 @@ if (pending.length > 0) {
   throw new Error('Changeset validation failed with pending changeset files.');
 }
 
-const currentPackage = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-const currentChangelog = await readFile(resolve(root, 'CHANGELOG.md'), 'utf8');
-const basePackage = JSON.parse(gitShow(`${since}:package.json`));
-const baseChangelog = gitShow(`${since}:CHANGELOG.md`);
+const currentPackage = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
+const currentChangelog = await readFile(resolve(PACKAGE_ROOT, 'CHANGELOG.md'), 'utf8');
+const basePackage = JSON.parse(gitShow(`${since}:${packagePath('package.json')}`));
+const baseChangelog = gitShow(`${since}:${packagePath('CHANGELOG.md')}`);
 const version = String(currentPackage.version);
 const releaseHeading = new RegExp(`^## ${escapeRegex(version)}\\s*$`, 'm');
 
@@ -51,11 +50,16 @@ throw new Error(
 );
 
 function gitShow(specifier) {
-  const result = spawnSync('git', ['show', specifier], { cwd: root, encoding: 'utf8' });
+  const result = spawnSync('git', ['show', specifier], { cwd: REPO_ROOT, encoding: 'utf8' });
   if (result.status !== 0) {
     throw new Error(`Could not read ${specifier}. Fetch the base branch before checking changesets.`);
   }
   return result.stdout;
+}
+
+/** Repository-relative Git path of a file in the package. */
+function packagePath(file) {
+  return relative(REPO_ROOT, join(PACKAGE_ROOT, file)).split(sep).join('/');
 }
 
 function compareVersions(left, right) {

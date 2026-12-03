@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { RELEASE_THRESHOLDS } from '../../benchmarks/thresholds.mjs';
+import { PACKAGE_ROOT, REPO_ROOT } from '../lib/paths.mjs';
 
 const PACKED_LIMIT = RELEASE_THRESHOLDS.packagePackedBytes;
 const UNPACKED_LIMIT = RELEASE_THRESHOLDS.packageUnpackedBytes;
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const gitInstall = process.argv.includes('--git');
 const inspectOnly = process.argv.includes('--inspect-only');
 const allowSizeOverage = process.argv.includes('--allow-size-overage');
@@ -19,7 +19,7 @@ await mkdir(packDirectory);
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
-    cwd: options.cwd ?? root,
+    cwd: options.cwd ?? PACKAGE_ROOT,
     encoding: 'utf8',
     stdio: options.capture ? 'pipe' : 'inherit',
     env: { ...process.env, ...options.env },
@@ -48,7 +48,7 @@ try {
     sizeErrors.push(`unpacked size ${metadata.unpackedSize} exceeds ${UNPACKED_LIMIT} bytes`);
   }
 
-  const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+  const pkg = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
   const files = new Set(metadata.files.map((file) => file.path));
   const exportFiles = [];
   for (const value of Object.values(pkg.exports ?? {})) {
@@ -122,11 +122,11 @@ try {
     await mkdir(resolve(consumer, 'src/pages'), { recursive: true });
     const tarball = resolve(packDirectory, metadata.filename);
     // Only a Git install needs a revision; tarball mode also runs outside a checkout.
-    const revision = gitInstall ? run('git', ['rev-parse', 'HEAD'], { capture: true }).trim() : null;
-    const dependency = gitInstall ? `git+${pathToFileURL(root).href}#${revision}` : `file:${tarball}`;
+    const revision = gitInstall ? run('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, capture: true }).trim() : null;
+    const dependency = gitInstall ? `git+${pathToFileURL(REPO_ROOT).href}#${revision}` : `file:${tarball}`;
     console.log(`Installing ${gitInstall ? `Git HEAD ${revision} (committed files only)` : 'the working-tree tarball'}.`);
     const installedAstro = JSON.parse(
-      await readFile(resolve(root, 'node_modules/astro/package.json'), 'utf8'),
+      await readFile(resolve(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'),
     ).version;
     await writeFile(
       resolve(consumer, 'package.json'),
@@ -220,10 +220,10 @@ for (const [specifier, peer] of [['astro-aeo/mdx', '@mdx-js/mdx'], ['astro-aeo/d
     // importable adapter subpaths. Core imports and the ordinary Astro build
     // above deliberately run before either peer is declared by the consumer.
     const installedMdx = JSON.parse(
-      await readFile(resolve(root, 'node_modules/@mdx-js/mdx/package.json'), 'utf8'),
+      await readFile(resolve(PACKAGE_ROOT, 'node_modules/@mdx-js/mdx/package.json'), 'utf8'),
     ).version;
     const installedDefuddle = JSON.parse(
-      await readFile(resolve(root, 'node_modules/defuddle/package.json'), 'utf8'),
+      await readFile(resolve(PACKAGE_ROOT, 'node_modules/defuddle/package.json'), 'utf8'),
     ).version;
     const consumerPackage = JSON.parse(await readFile(resolve(consumer, 'package.json'), 'utf8'));
     consumerPackage.dependencies['@mdx-js/mdx'] = installedMdx;
@@ -259,9 +259,9 @@ if (defuddleResult.status !== 'rendered' || !defuddleResult.markdown.includes('P
       const directory = resolve(consumer, 'fixtures', fixture);
       await mkdir(directory, { recursive: true });
       for (const file of ['tsconfig.json', fixture === 'types-consumer' ? 'consumer.ts' : 'consumer.js']) {
-        await writeFile(resolve(directory, file), await readFile(resolve(root, 'test', 'fixtures', 'consumers', fixture, file)));
+        await writeFile(resolve(directory, file), await readFile(resolve(PACKAGE_ROOT, 'test', 'fixtures', 'consumers', fixture, file)));
       }
-      run('node', [resolve(root, 'node_modules/typescript-floor/bin/tsc'), '--noEmit',
+      run('node', [resolve(PACKAGE_ROOT, 'node_modules/typescript-floor/bin/tsc'), '--noEmit',
         '-p', resolve(directory, 'tsconfig.json')], { cwd: consumer });
     }
     console.log(`${gitInstall ? 'Git dependency' : 'Packed tarball'} imports, Astro build, TypeScript and JSDoc consumers passed.`);

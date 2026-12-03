@@ -5,15 +5,15 @@ import { spawn, execFileSync } from 'node:child_process';
 import { RELEASE_THRESHOLDS } from './thresholds.mjs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
+import { PACKAGE_ROOT, REPO_ROOT } from '../scripts/lib/paths.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
 function option(name, fallback) { const index = args.indexOf(name); return index < 0 ? fallback : args[index + 1]; }
 // The published release every 1.6.x project build is compared against.
 const BASELINE_TAG = '1.6.0';
 const baselineRef = `refs/tags/${BASELINE_TAG}^{commit}`;
-const baseline = resolve(option('--baseline-root', join(root, `.context/baseline-${BASELINE_TAG}`)));
+const baseline = resolve(option('--baseline-root', join(REPO_ROOT, `.context/baseline-${BASELINE_TAG}`)));
 let createdBaseline = false;
 /** @type {string | undefined} */
 let temporary;
@@ -25,16 +25,19 @@ try {
     catch (error) {
       if (error.code !== 'ENOENT') throw error;
       await mkdir(dirname(baseline), { recursive: true });
-      execFileSync('git', ['worktree', 'add', '--detach', baseline, baselineRef], { cwd: root, stdio: 'inherit' });
-      await symlink(join(root, 'node_modules'), join(baseline, 'node_modules'), 'dir');
+      execFileSync('git', ['worktree', 'add', '--detach', baseline, baselineRef], { cwd: REPO_ROOT, stdio: 'inherit' });
+      await symlink(join(PACKAGE_ROOT, 'node_modules'), join(baseline, 'node_modules'), 'dir');
       createdBaseline = true;
     }
   }
   const baselineRevision = execFileSync('git', ['-C', baseline, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-  const expectedRevision = execFileSync('git', ['rev-parse', '--verify', baselineRef], { cwd: root, encoding: 'utf8' }).trim();
+  const expectedRevision = execFileSync('git', ['rev-parse', '--verify', baselineRef], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
   if (baselineRevision !== expectedRevision || execFileSync('git', ['-C', baseline, 'status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' }).trim()) {
     throw new Error(`The baseline must be a clean checkout of the published ${BASELINE_TAG} tag.`);
   }
+  // Each tree names its own entry, so a tree with another internal layout still builds.
+  const currentEntry = await packageEntry(PACKAGE_ROOT);
+  const baselineEntry = await packageEntry(baseline);
   const samples = Number(option('--samples', '3'));
   const baselineProjectMax = Number(option('--baseline-project-max-pages', '1000'));
   const counts = option('--counts', '10,1000,10000').split(',').map(Number);
@@ -44,12 +47,12 @@ try {
   // Fixed-input public output contracts, not a timing or historical extrapolation.
   // 10/1,000 were reviewed against the former 29729bb baseline output; 10,000 is the measured current contract.
   const outputCeilings = { 10: 12856, 1000: 1245586, 10000: 12648586 };
-  const output = resolve(option('--output', '.context/batch12-projects.json'));
+  const output = resolve(option('--output', join(REPO_ROOT, '.context/batch12-projects.json')));
   temporary = await mkdtemp(join(tmpdir(), 'aeo-project-benchmark-'));
-  const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: root, encoding: 'utf8' }))[0];
+  const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: PACKAGE_ROOT, encoding: 'utf8' }))[0];
   const report = { version: 1, package: { packedBytes: packed.size, unpackedBytes: packed.unpackedSize }, baseline: { revision: baselineRevision, tag: BASELINE_TAG, kind: 'published-release', publishedRelease: true },
     environment: { node: process.version, platform: process.platform, architecture: process.arch,
-      astro: JSON.parse(await readFile(join(root, 'node_modules/astro/package.json'), 'utf8')).version,
+      astro: JSON.parse(await readFile(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8')).version,
       runnerClass: process.env.ASTRO_AEO_BENCHMARK_RUNNER ?? null }, samples,
     timingPolicy: 'Descriptive unless the declared reference runner matches; p95 uses nearest rank and small-sample uncertainty is disclosed.',
     outputByteCeilings: outputCeilings,
@@ -66,8 +69,8 @@ try {
   async function run(project, edit = false) {
     const destination = join(project, 'measurement.json');
     await new Promise((accept, reject) => {
-      const child = spawn(process.execPath, [join(root, 'kit/benchmarks/project-worker.mjs'), project, destination], {
-        cwd: root, env: { ...process.env, AEO_BENCH_EDIT: edit ? '1' : '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
+      const child = spawn(process.execPath, [join(PACKAGE_ROOT, 'kit/benchmarks/project-worker.mjs'), project, destination], {
+        cwd: PACKAGE_ROOT, env: { ...process.env, AEO_BENCH_EDIT: edit ? '1' : '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
       let diagnostic = '';
       child.stdout.on('data', data => { diagnostic = (diagnostic + data).slice(-8000); });
       child.stderr.on('data', data => { diagnostic = (diagnostic + data).slice(-8000); });
@@ -85,9 +88,9 @@ try {
         if (variant === 'baseline' && count > baselineProjectMax) continue;
         const project = join(temporary, `${count}-${pair}-${variant}`);
         await mkdir(join(project, 'src/pages'), { recursive: true });
-        await symlink(join(root, 'node_modules'), join(project, 'node_modules'), 'dir');
+        await symlink(join(PACKAGE_ROOT, 'node_modules'), join(project, 'node_modules'), 'dir');
         await writeFile(join(project, 'package.json'), '{"type":"module"}\n');
-        const integration = pathToFileURL(join(variant === 'baseline' ? baseline : root, 'src/index.js')).href;
+        const integration = pathToFileURL(variant === 'baseline' ? baselineEntry : currentEntry).href;
         await writeFile(join(project, 'astro.config.mjs'),
           `import aeo from ${JSON.stringify(integration)};\nexport default { site:'https://benchmark.example.test', integrations:${variant === 'control' ? '[]' : '[aeo()]'} };\n`);
         await writeFile(join(project, 'src/pages/[slug].astro'), `---\nexport function getStaticPaths() { return Array.from({length:${count}}, (_,index)=>({params:{slug:'p'+index},props:{index}})); }\nconst {index}=Astro.props;\nconst edit=process.env.AEO_BENCH_EDIT==='1' && index===0;\n---\n<html><head><title>Page {index}</title><meta name="description" content={'Deterministic page '+index} /></head><body><main><h1>Page {index}</h1><h2>Guide</h2><p>{edit ? 'Edited body' : 'Deterministic body'} {index}. Each page includes repeatable prose and a stable heading.</p><pre><code class="language-js">const value = 42;</code></pre></main></body></html>\n`);
@@ -133,5 +136,16 @@ try {
   if (report.failures.length) { console.error(report.failures.join('\n')); process.exitCode = 1; }
 } finally {
   if (temporary) await rm(temporary, { recursive: true, force: true });
-  if (createdBaseline) execFileSync('git', ['worktree', 'remove', '--force', baseline], { cwd: root, stdio: 'inherit' });
+  if (createdBaseline) execFileSync('git', ['worktree', 'remove', '--force', baseline], { cwd: REPO_ROOT, stdio: 'inherit' });
+}
+
+/**
+ * Absolute path of the package entry a tree publishes: `exports['.']`, its `default` target.
+ *
+ * @param {string} tree  Directory holding the tree's `package.json`.
+ */
+async function packageEntry(tree) {
+  const pkg = JSON.parse(await readFile(join(tree, 'package.json'), 'utf8'));
+  const target = pkg.exports['.'];
+  return join(tree, typeof target === 'string' ? target : target.default);
 }

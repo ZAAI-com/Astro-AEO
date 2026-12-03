@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { readFile, readdir, stat, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { spawnSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
@@ -21,16 +20,16 @@ import {
   measurePairedRequestLatency,
   summarizeLatency,
 } from './request-latency.mjs';
+import { PACKAGE_ROOT, REPO_ROOT } from '../scripts/lib/paths.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = parseArgs(process.argv.slice(2));
 const enforce = Boolean(args.enforce);
 const requireComplete = Boolean(args['require-complete']);
 const iterations = positiveInteger(args.iterations, 20);
-const outputPath = resolve(root, String(args.output ?? '.astro/aeo-benchmarks/1.6.json'));
+const outputPath = resolve(PACKAGE_ROOT, String(args.output ?? '.astro/aeo-benchmarks/1.6.json'));
 const baselinePath = args.baseline === 'none'
   ? null
-  : resolve(root, String(args.baseline ?? 'kit/benchmarks/baselines/baseline-1.6.0.json'));
+  : resolve(PACKAGE_ROOT, String(args.baseline ?? 'kit/benchmarks/baselines/baseline-1.6.0.json'));
 const thresholds = RELEASE_THRESHOLDS;
 const os = await import('node:os');
 
@@ -192,7 +191,7 @@ async function measureRetainedHeap(html, conversions) {
 
 function packageMetadata() {
   const result = spawnSync('npm', ['pack', '--dry-run', '--json'], {
-    cwd: root,
+    cwd: PACKAGE_ROOT,
     encoding: 'utf8',
   });
   if (result.status !== 0) throw new Error(result.stderr || 'npm pack --dry-run failed');
@@ -333,9 +332,9 @@ async function measureBundle(path) {
 
 async function measureBundlePair(withIntegration, withoutIntegration) {
   if (!withIntegration) return null;
-  const measured = await measureBundle(resolve(root, String(withIntegration)));
+  const measured = await measureBundle(resolve(PACKAGE_ROOT, String(withIntegration)));
   if (!withoutIntegration) return measured;
-  const baseline = await measureBundle(resolve(root, String(withoutIntegration)));
+  const baseline = await measureBundle(resolve(PACKAGE_ROOT, String(withoutIntegration)));
   return {
     ...measured,
     baseline,
@@ -433,7 +432,7 @@ async function compareWithBaseline(report, baseline) {
 }
 
 async function explanatoryBenchmarkNotes() {
-  const directory = resolve(root, '.changeset');
+  const directory = resolve(REPO_ROOT, '.changeset');
   let entries;
   try {
     entries = await readdir(directory, { withFileTypes: true });
@@ -450,8 +449,8 @@ async function explanatoryBenchmarkNotes() {
       contents: await readFile(resolve(directory, entry.name), 'utf8'),
     });
   }
-  const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-  const changelog = await readFile(resolve(root, 'CHANGELOG.md'), 'utf8');
+  const pkg = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
+  const changelog = await readFile(resolve(PACKAGE_ROOT, 'CHANGELOG.md'), 'utf8');
   return findBenchmarkRegressionExplanations({
     changesets,
     changelog,

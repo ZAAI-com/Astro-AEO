@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { LEGACY_MOVES } from '../../../src/lib/config-removed.js';
+import { REPO_ROOT } from '../lib/paths.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const readme = await readFile(resolve(root, 'README.md'), 'utf8');
+const readme = await readFile(resolve(REPO_ROOT, 'README.md'), 'utf8');
 const start = readme.indexOf('### Migrating to 2.0');
 const end = readme.indexOf('\n### ', start + 4);
 

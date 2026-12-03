@@ -12,10 +12,10 @@
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PACKAGE_ROOT, REPO_ROOT } from '../lib/paths.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const DECLARATION_ROOTS = ['src', 'components'];
 
 /**
@@ -45,7 +45,7 @@ export const MEMBER_LEVEL_NOTES = [];
 
 /**
  * @param {ReadText} read
- * @param {string[]} files  Repository-relative paths of the tree being described.
+ * @param {string[]} files  Package-relative paths of the tree being described.
  * @returns {Surfaces}
  */
 export function collectSurfaces(read, files) {
@@ -249,9 +249,12 @@ function matches(pattern, entry) {
 function gitTree(ref) {
   const listed = git(['ls-tree', '-r', '--name-only', ref]);
   return {
-    files: listed.split('\n').filter(Boolean),
+    files: listed.split('\n').filter(Boolean)
+      .map((file) => relative(PACKAGE_ROOT, join(REPO_ROOT, file)).split(sep).join('/'))
+      .filter((file) => !file.startsWith('../')),
     read: (path) => {
-      const result = spawnSync('git', ['show', `${ref}:${path}`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      const repoPath = relative(REPO_ROOT, join(PACKAGE_ROOT, path)).split(sep).join('/');
+      const result = spawnSync('git', ['show', `${ref}:${repoPath}`], { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
       return result.status === 0 ? result.stdout : null;
     },
   };
@@ -262,13 +265,13 @@ function workingTree() {
   /** @param {string} dir @returns {string[]} */
   const walk = (dir) => readdirSync(dir).flatMap((entry) => {
     const full = join(dir, entry);
-    return statSync(full).isDirectory() ? walk(full) : [relative(ROOT, full).split(sep).join('/')];
+    return statSync(full).isDirectory() ? walk(full) : [relative(PACKAGE_ROOT, full).split(sep).join('/')];
   });
   return {
-    files: ['src', 'components', 'bin', 'cli', 'schema'].flatMap((dir) => walk(join(ROOT, dir))),
+    files: ['src', 'components', 'bin', 'cli', 'schema'].flatMap((dir) => walk(join(PACKAGE_ROOT, dir))),
     read: (path) => {
       try {
-        return readFileSync(join(ROOT, path), 'utf8');
+        return readFileSync(join(PACKAGE_ROOT, path), 'utf8');
       } catch {
         return null;
       }
@@ -278,14 +281,14 @@ function workingTree() {
 
 /** @param {string[]} args */
 function git(args) {
-  const result = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const result = spawnSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (result.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${result.stderr.trim()}`);
   return result.stdout;
 }
 
 /** @param {string} command @param {string[]} args */
 function capture(command, args) {
-  const result = spawnSync(command, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const result = spawnSync(command, args, { cwd: PACKAGE_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return { ok: result.status === 0, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
 }
 
@@ -293,7 +296,7 @@ const PARITY_TESTS = ['src/golden-output.e2e.test.js', 'src/config-compat.e2e.te
 const DEFAULT_SUITE_STEP = 'Unit, CLI, and static build tests';
 
 function installedAstro() {
-  return JSON.parse(readFileSync(join(ROOT, 'node_modules/astro/package.json'), 'utf8')).version;
+  return JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8')).version;
 }
 
 /** Runs both parity tests in one Vitest call and records each file's own result. */
@@ -390,7 +393,7 @@ function releaseSteps(raw) {
 function toolchain() {
   const version = (/** @type {string} */ pkg) => {
     try {
-      return JSON.parse(readFileSync(join(ROOT, 'node_modules', pkg, 'package.json'), 'utf8')).version;
+      return JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules', pkg, 'package.json'), 'utf8')).version;
     } catch {
       return 'not installed';
     }
@@ -475,7 +478,7 @@ async function main() {
   const base = baseIndex >= 0 ? args[baseIndex + 1] : '2.0.0';
   if (!base) throw new Error('--base requires a tag.');
   const check = args.includes('--check');
-  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  const pkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
 
   const before = gitTree(base);
   const after = workingTree();
@@ -511,10 +514,10 @@ async function main() {
     sizes: args.includes('--sizes') ? measureSizes(base) : null,
     toolchain: toolchain(),
   };
-  const stem = join(ROOT, 'docs', 'release-evidence', `${pkg.version}-compatibility-report`);
+  const stem = join(REPO_ROOT, 'docs', 'release-evidence', `${pkg.version}-compatibility-report`);
   writeFileSync(`${stem}.json`, `${JSON.stringify(report, null, 2)}\n`);
   writeFileSync(`${stem}.md`, renderMarkdown(report));
-  console.log(`Wrote ${relative(ROOT, stem)}.md and .json.`);
+  console.log(`Wrote ${relative(REPO_ROOT, stem)}.md and .json.`);
   if (unexpected.length) {
     console.error(`Unexpected differences from ${base}:`);
     for (const line of unexpected) console.error(`  ${line}`);

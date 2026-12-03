@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   measurePairedRequestLatency,
   summarizePairedRequestLatency,
-} from '../kit/benchmarks/request-latency.mjs';
+} from './request-latency.mjs';
 
 describe('paired request benchmarks', () => {
   it('subtracts runner jitter shared by HTML and Markdown', () => {

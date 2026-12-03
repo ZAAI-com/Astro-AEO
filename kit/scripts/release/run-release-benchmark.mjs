@@ -2,22 +2,21 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { PACKAGE_ROOT } from '../lib/paths.mjs';
 import { spawnProcessTree, stopProcessTree } from '../lib/process-tree.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const nodePort = 4581;
 const cloudflarePort = 4582;
 const origin = `http://127.0.0.1:${nodePort}`;
-const astroPackage = JSON.parse(readFileSync(resolve(root, 'node_modules/astro/package.json'), 'utf8'));
-const astroBin = resolve(root, 'node_modules/astro', typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro);
-const wranglerBin = resolve(root, 'node_modules/wrangler/bin/wrangler.js');
+const astroPackage = JSON.parse(readFileSync(resolve(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'));
+const astroBin = resolve(PACKAGE_ROOT, 'node_modules/astro', typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro);
+const wranglerBin = resolve(PACKAGE_ROOT, 'node_modules/wrangler/bin/wrangler.js');
 
 for (const adapter of ['node', 'cloudflare']) rebuildAdapter(adapter);
 
-const entry = resolve(root, 'test/fixtures/adapters/node/dist/server/entry.mjs');
+const entry = resolve(PACKAGE_ROOT, 'test/fixtures/adapters/node/dist/server/entry.mjs');
 const server = spawnProcessTree(process.execPath, [entry], {
-  cwd: resolve(root, 'test/fixtures/adapters/node'),
+  cwd: resolve(PACKAGE_ROOT, 'test/fixtures/adapters/node'),
   env: { ...process.env, HOST: '127.0.0.1', PORT: String(nodePort) },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
@@ -31,14 +30,14 @@ const cloudflare = spawnProcessTree(
     'preview',
     '--ignore-lock',
     '--root',
-    resolve(root, 'test/fixtures/adapters/cloudflare'),
+    resolve(PACKAGE_ROOT, 'test/fixtures/adapters/cloudflare'),
     '--host',
     '127.0.0.1',
     '--port',
     String(cloudflarePort),
   ],
   {
-    cwd: root,
+    cwd: PACKAGE_ROOT,
     // Keep Astro 7.2's agent-aware preview command attached so the benchmark
     // can measure readiness and stop the complete process tree. Astro 7.3
     // refuses to start against a live <root>/.astro/preview.json, so
@@ -92,7 +91,7 @@ try {
       String(cloudflareStartupMs),
       ...process.argv.slice(2),
     ],
-    { cwd: root, stdio: 'inherit', env: process.env },
+    { cwd: PACKAGE_ROOT, stdio: 'inherit', env: process.env },
   );
   if (result.status !== 0) process.exitCode = result.status ?? 1;
 } finally {
@@ -137,7 +136,7 @@ async function waitForCloudflarePreview(url, child, readOutput) {
 }
 
 function measureCloudflareStartup() {
-  const profile = resolve(root, '.astro/aeo-benchmarks/cloudflare-startup.cpuprofile');
+  const profile = resolve(PACKAGE_ROOT, '.astro/aeo-benchmarks/cloudflare-startup.cpuprofile');
   mkdirSync(dirname(profile), { recursive: true });
   rmSync(profile, { force: true });
   const result = spawnSync(
@@ -147,7 +146,7 @@ function measureCloudflareStartup() {
       'check',
       'startup',
       '--cwd',
-      resolve(root, 'test/fixtures/adapters/cloudflare'),
+      resolve(PACKAGE_ROOT, 'test/fixtures/adapters/cloudflare'),
       '--config',
       'dist/server/wrangler.json',
       '--args=--no-bundle',
@@ -155,7 +154,7 @@ function measureCloudflareStartup() {
       profile,
     ],
     {
-      cwd: root,
+      cwd: PACKAGE_ROOT,
       encoding: 'utf8',
       env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' },
     },
@@ -172,7 +171,7 @@ async function stop(child) {
 }
 
 function rebuildAdapter(adapter) {
-  const fixture = resolve(root, 'test/fixtures/adapters', adapter);
+  const fixture = resolve(PACKAGE_ROOT, 'test/fixtures/adapters', adapter);
   for (const generated of ['dist', '.wrangler']) {
     rmSync(resolve(fixture, generated), {
       recursive: true,
@@ -182,7 +181,7 @@ function rebuildAdapter(adapter) {
     });
   }
   const result = spawnSync(process.execPath, [astroBin, 'build', '--root', fixture], {
-    cwd: root,
+    cwd: PACKAGE_ROOT,
     env: process.env,
     stdio: 'inherit',
   });

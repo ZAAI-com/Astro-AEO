@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import { PACKAGE_ROOT } from '../lib/paths.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const astro = resolve(root, 'node_modules/.bin/astro');
+const astro = resolve(PACKAGE_ROOT, 'node_modules/.bin/astro');
 
 for (const fixture of ['node-baseline', 'cloudflare-baseline']) {
   console.log(`Building ${fixture}`);
-  const result = spawnSync(astro, ['build', '--root', resolve(root, 'test/fixtures/adapters', fixture)], {
-    cwd: root,
+  const result = spawnSync(astro, ['build', '--root', resolve(PACKAGE_ROOT, 'test/fixtures/adapters', fixture)], {
+    cwd: PACKAGE_ROOT,
     stdio: 'inherit',
     env: process.env,
   });
