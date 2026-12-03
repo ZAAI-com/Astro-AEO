@@ -18,7 +18,6 @@ import {
   nonSerializableWarning,
   runtimeConfigProjection,
 } from './serving/build/serialize.js';
-import { createArtifactWriter } from './output/build/artifacts.js';
 import { preloadCatalogModules } from './page/build/catalogs.js';
 import {
   assertInlineMarkdownRenderersSupported,
@@ -61,152 +60,63 @@ import {
   redirectOwnsNotFound,
 } from './integration/fallback-routes.js';
 import { sitemapFinalizerIntegration } from './integration/sitemap-finalizer.js';
+import { createIntegrationState } from './integration/state.js';
 
 /**
  * @param {import('./index.js').AstroAeoConfig} [userConfig]
  * @returns {import('astro').AstroIntegration}
  */
 export default function aeo(userConfig = {}) {
-  /** @type {ReturnType<typeof resolveConfig>} */
-  let config;
-  let siteUrl = '';
-  let base = '';
-  /** @type {'always'|'never'|'ignore'} */
-  let trailingSlash = 'ignore';
-  /** @type {'directory'|'file'} */
-  let buildFormat = 'directory';
-  let projectRoot = '';
-  let pagesDir = '';
-  let localeSnapshot = createLocaleSnapshot(undefined);
-  /** @type {URL | undefined} */
-  let publicDir;
-  /** @type {'dev'|'build'|'preview'} */
-  let command = 'build';
-  /** @type {'dev'|'build'|'preview'|'sync'} */
-  let astroLifecycleCommand = 'build';
-  const sitemapState = {
-    expected: false,
-    siteUrl: '',
-    base: '',
-  };
-  /** @type {Map<string, string>} */
-  const routeEntrypoints = new Map();
-  /** @type {{ pattern: RegExp; routePattern: string }[]} */
-  const pageRoutePatterns = [];
-  /** @type {Set<string>} */
-  const resolvedRoutePaths = new Set();
-  /** @type {{ pattern: RegExp; prerendered: boolean }[]} */
-  const resolvedRouteMatchers = [];
-  /** @type {Set<string>} */
-  const runtimeProjectPaths = new Set();
-  /** @type {Set<string>} */
-  const runtimePublicPaths = new Set();
-  /** @type {RegExp[]} */
-  const runtimeProjectPatterns = [];
-  /** @type {Set<string>} */
-  const runtimePagePaths = new Set();
-  let serverOutput = false;
-  let adapterFallbacks = false;
-  let hasOnDemandProjectPage = false;
-  /** @type {{ enabled: boolean, security: any, logger: { warn(message: string): void } } | undefined} */
-  let allowedDomainsCheck;
-  let allowedDomainsWarned = false;
+  const state = createIntegrationState(userConfig);
   const warnMissingAllowedDomains = () => {
-    if (allowedDomainsWarned || !allowedDomainsCheck?.enabled) return;
-    if (corpusRoutePatterns(config).length === 0) return;
-    if (!runtimeOwnsCorpus(hasOnDemandProjectPage, localeSnapshot)) return;
+    if (state.allowedDomainsWarned || !state.allowedDomainsCheck?.enabled) return;
+    if (corpusRoutePatterns(state.config).length === 0) return;
+    if (!runtimeOwnsCorpus(state.hasOnDemandProjectPage, state.localeSnapshot)) return;
     const missing = hostnamesMissingFromAllowedDomains(
-      [siteUrl, ...(localeSnapshot?.origins ?? [])],
-      allowedDomainsCheck.security?.allowedDomains,
+      [state.siteUrl, ...(state.localeSnapshot?.origins ?? [])],
+      state.allowedDomainsCheck.security?.allowedDomains,
     );
     if (missing.length === 0) return;
-    allowedDomainsWarned = true;
-    allowedDomainsCheck.logger.warn(allowedDomainsWarning(
+    state.allowedDomainsWarned = true;
+    state.allowedDomainsCheck.logger.warn(allowedDomainsWarning(
       missing,
-      Array.isArray(allowedDomainsCheck.security?.allowedDomains) &&
-        allowedDomainsCheck.security.allowedDomains.length > 0,
+      Array.isArray(state.allowedDomainsCheck.security?.allowedDomains) &&
+        state.allowedDomainsCheck.security.allowedDomains.length > 0,
     ));
   };
-  let hasObservableRuntimeRoute = false;
-  const declaredContentRoutes = new Set();
-  /** @type {ReturnType<typeof edgeProviderOf>} */
-  let edgeProvider = null;
-  /** @type {{ specifier?: string; failed?: boolean }} */
-  let analyticsModule = {};
-  /** @type {import('./analytics.js').AnalyticsSurface} */
-  let observationSurface = 'astro';
-  /** @type {string | null} */
-  let adapterName = null;
-  let hasDynamicProjectPage = false;
-  let hasOnDemandDynamicProjectPage = false;
-  let hasPrerenderedCustom404 = false;
-  // Two independent latches. One shared flag let whichever message fired first
-  // suppress the other, so a project with both an on-demand dynamic page and
-  // `devDynamicDiscovery: false` never heard about the second problem.
-  let developmentOnDemandWarningEmitted = false;
-  let developmentDiscoveryWarningEmitted = false;
-  let initialDynamicRoutesCaptured = false;
-  /** @type {{ origin: string; nonce: string } | null} */
-  let devLoopback = null;
-  /** @type {{ entrypoint: string; pattern: string; params: string[]; segments: Array<Array<{ content: string; dynamic: boolean; spread: boolean }>> }[]} */
-  let initialDynamicRoutes = [];
-  /** @type {import('./index.js').Diagnostic[]} */
-  const buildDiagnostics = [];
-  /** @type {import('./index.js').Diagnostic[]} */
-  const catalogDiagnostics = [];
-  /** @type {import('./index.js').Diagnostic[]} */
-  const rendererDiagnostics = [];
-  /** Live diagnostics bag passed to the artifact writer and sitemap finalizer. */
-  /** @type {import('./index.js').Diagnostic[]} */
-  let activeDiagnostics = [];
-  /** Absolute canonical URLs accepted by sitemap validation for runtime pages. */
-  /** @type {Set<string>} */
-  const runtimeCanonicalUrls = new Set();
-  /** @type {{ module: string; specifier: string; namespace: any }[]} */
-  let catalogModules = [];
-  /** @type {import('./renderers/build/preload-renderers.js').LoadedMarkdownRenderer[]} */
-  let markdownRenderers = [];
-  /** @type {import('./corpus/build/preload-tokenizer.js').LoadedCorpusTokenizer | undefined} */
-  let corpusTokenizer;
-  /** @type {{ warn: (message: string) => void } | undefined} */
-  let integrationLogger;
-  /** @type {ReturnType<typeof createArtifactWriter> | undefined} */
-  let artifactWriter;
-  /** @type {Awaited<ReturnType<typeof createPluginDispatcher>> | undefined} */
-  let pluginDispatcher;
 
   /**
    * @returns {Record<string, unknown>}
    */
   function runtimeSnapshot() {
-    const sitemapPath = config.discovery.robots.sitemapPath;
+    const sitemapPath = state.config.discovery.robots.sitemapPath;
     const sitemapAvailable =
-      Boolean(publicDir && sitemapPathExists(publicDir, sitemapPath)) ||
-      sitemapPathMatchesRoute(sitemapPath, [...resolvedRoutePaths]);
+      Boolean(state.publicDir && sitemapPathExists(state.publicDir, sitemapPath)) ||
+      sitemapPathMatchesRoute(sitemapPath, [...state.resolvedRoutePaths]);
     return {
-      command,
-      config: runtimeConfigProjection(config),
-      site: { siteUrl, base, trailingSlash, buildFormat, i18n: localeSnapshot },
+      command: state.command,
+      config: runtimeConfigProjection(state.config),
+      site: { siteUrl: state.siteUrl, base: state.base, trailingSlash: state.trailingSlash, buildFormat: state.buildFormat, i18n: state.localeSnapshot },
       sitemapAvailable,
       // The build wrote real corpus bytes, so a live render would be a second and
       // worse answer. Astro exposes injectRoute only in config:setup and has no
       // removeRoute, so the fallback routes cannot be withdrawn once the project
       // turns out to be fully prerendered. The runtime declines instead.
-      buildOwnsCorpora: command !== 'dev' && !hasOnDemandProjectPage,
+      buildOwnsCorpora: state.command !== 'dev' && !state.hasOnDemandProjectPage,
       // The build writes gzip siblings only for a corpus it owns, so analytics lists
       // them from this one decision instead of re-deriving it.
-      buildGzipsCorpus: command !== 'dev' && config.corpus.compression.gzip &&
-        !runtimeOwnsCorpus(hasOnDemandProjectPage, localeSnapshot),
+      buildGzipsCorpus: state.command !== 'dev' && state.config.corpus.compression.gzip &&
+        !runtimeOwnsCorpus(state.hasOnDemandProjectPage, state.localeSnapshot),
       // A dynamic route has no concrete pathname, so it never reaches staticPaths
       // and a live corpus would silently omit its getStaticPaths() results. Without
       // one, both answers agree and declining would only cost a working response.
-      dynamicPagesUnreachable: hasDynamicProjectPage,
-      staticPaths: [...runtimePagePaths],
-      projectPaths: [...new Set([...runtimeProjectPaths, ...runtimePublicPaths])],
-      projectPatterns: runtimeProjectPatterns,
-      routePatterns: pageRoutePatterns,
+      dynamicPagesUnreachable: state.hasDynamicProjectPage,
+      staticPaths: [...state.runtimePagePaths],
+      projectPaths: [...new Set([...state.runtimeProjectPaths, ...state.runtimePublicPaths])],
+      projectPatterns: state.runtimeProjectPatterns,
+      routePatterns: state.pageRoutePatterns,
       standaloneSources: {},
-      pluginManifest: pluginDispatcher?.runtimeManifest ?? { version: 1, plugins: [] },
+      pluginManifest: state.pluginDispatcher?.runtimeManifest ?? { version: 1, plugins: [] },
     };
   }
 
@@ -217,20 +127,20 @@ export default function aeo(userConfig = {}) {
    * @returns {{ origin: string; nonce: string } | null}
    */
   function devLoopbackConfig() {
-    return astroLifecycleCommand === 'dev' ? devLoopback : null;
+    return state.astroLifecycleCommand === 'dev' ? state.devLoopback : null;
   }
 
   /** @returns {import('./serving/build/virtual-plugin.js').DynamicRouteModuleConfig | null} */
   function dynamicRouteModuleConfig() {
     if (
-      astroLifecycleCommand !== 'dev' ||
-      !config ||
-      config.pages.devDynamicDiscovery === false
+      state.astroLifecycleCommand !== 'dev' ||
+      !state.config ||
+      state.config.pages.devDynamicDiscovery === false
     ) {
       return null;
     }
-    if (config.pages.devDynamicDiscovery === 'hot') {
-      const relativePagesDir = projectRoot && pagesDir ? relative(projectRoot, pagesDir) : '..';
+    if (state.config.pages.devDynamicDiscovery === 'hot') {
+      const relativePagesDir = state.projectRoot && state.pagesDir ? relative(state.projectRoot, state.pagesDir) : '..';
       const safeRelative = relativePagesDir &&
         !isAbsolute(relativePagesDir) &&
         relativePagesDir !== '..' &&
@@ -238,11 +148,11 @@ export default function aeo(userConfig = {}) {
       return {
         mode: 'hot',
         routes: [],
-        projectRoot,
+        projectRoot: state.projectRoot,
         // Hot discovery owns this warning: only the loader sees routes that appear
         // after the last astro:routes:resolved, and a single owner keeps the
         // message from being emitted twice when the two orders interleave.
-        warnOnDemand: config.pages.catalogs.length === 0,
+        warnOnDemand: state.config.pages.catalogs.length === 0,
         ...(safeRelative
           ? { pagesGlob: `/${escapeViteGlobPath(relativePagesDir)}/**/*` }
           : {}),
@@ -250,9 +160,9 @@ export default function aeo(userConfig = {}) {
     }
     return {
       mode: 'startup',
-      routes: initialDynamicRoutes.map((route) => ({
+      routes: state.initialDynamicRoutes.map((route) => ({
         ...route,
-        specifier: resolveRouteEntrypoint(route.entrypoint, projectRoot),
+        specifier: resolveRouteEntrypoint(route.entrypoint, state.projectRoot),
       })),
     };
   }
@@ -261,57 +171,57 @@ export default function aeo(userConfig = {}) {
     name: 'astro-aeo',
     hooks: {
       'astro:config:setup': async ({ config: astroConfig, command: astroCommand, addMiddleware, injectRoute, updateConfig, logger }) => {
-        config = resolveConfig(userConfig, logger);
-        integrationLogger = logger;
-        astroLifecycleCommand = astroCommand;
-        developmentOnDemandWarningEmitted = false;
-        developmentDiscoveryWarningEmitted = false;
-        devLoopback = null;
-        initialDynamicRoutesCaptured = false;
-        initialDynamicRoutes = [];
-        if (astroConfig.root) projectRoot = fileURLToPath(astroConfig.root);
-        const nonSerializable = findNonSerializable(runtimeConfigProjection(config));
+        state.config = resolveConfig(state.userConfig, logger);
+        state.integrationLogger = logger;
+        state.astroLifecycleCommand = astroCommand;
+        state.developmentOnDemandWarningEmitted = false;
+        state.developmentDiscoveryWarningEmitted = false;
+        state.devLoopback = null;
+        state.initialDynamicRoutesCaptured = false;
+        state.initialDynamicRoutes = [];
+        if (astroConfig.root) state.projectRoot = fileURLToPath(astroConfig.root);
+        const nonSerializable = findNonSerializable(runtimeConfigProjection(state.config));
         if (nonSerializable.length > 0) logger.warn(nonSerializableWarning(nonSerializable));
-        command = astroCommand === 'dev' ? 'dev' : astroCommand === 'preview' ? 'preview' : 'build';
-        pluginDispatcher = await createPluginDispatcher({
-          command,
-          plugins: config.plugins,
-          internalPlugins: [createSemanticPlugin(config)],
+        state.command = astroCommand === 'dev' ? 'dev' : astroCommand === 'preview' ? 'preview' : 'build';
+        state.pluginDispatcher = await createPluginDispatcher({
+          command: state.command,
+          plugins: state.config.plugins,
+          internalPlugins: [createSemanticPlugin(state.config)],
         });
         const hasUserSitemap = (astroConfig.integrations ?? []).some(
           (i) => i && i.name === '@astrojs/sitemap',
         );
         const plan = resolveSitemapPlan({
-          mode: config.discovery.sitemap.mode,
+          mode: state.config.discovery.sitemap.mode,
           hasUserSitemap,
           hasSite: Boolean(astroConfig.site),
         });
         if (plan.warning) logger.warn(plan.warning);
-        sitemapState.expected = plan.expected;
+        state.sitemapState.expected = plan.expected;
 
-        adapterFallbacks = Boolean(astroConfig.adapter);
-        declaredContentRoutes.clear();
+        state.adapterFallbacks = Boolean(astroConfig.adapter);
+        state.declaredContentRoutes.clear();
         const declaredBase = (astroConfig.base ?? '').replace(/\/$/, '');
-        for (const pattern of contentRoutesFor(integration)) {
-          declaredContentRoutes.add(pattern);
-          if (declaredBase) declaredContentRoutes.add(`${declaredBase}${pattern}`);
+        for (const pattern of contentRoutesFor(state.integration)) {
+          state.declaredContentRoutes.add(pattern);
+          if (declaredBase) state.declaredContentRoutes.add(`${declaredBase}${pattern}`);
         }
-        adapterName = typeof astroConfig.adapter?.name === 'string' ? astroConfig.adapter.name : null;
-        edgeProvider = edgeProviderOf(config.plugins);
-        observationSurface = analyticsSurface(adapterName, command);
-        validateAnalyticsSurface(config.analytics, observationSurface, adapterName);
+        state.adapterName = typeof astroConfig.adapter?.name === 'string' ? astroConfig.adapter.name : null;
+        state.edgeProvider = edgeProviderOf(state.config.plugins);
+        state.observationSurface = analyticsSurface(state.adapterName, state.command);
+        validateAnalyticsSurface(state.config.analytics, state.observationSurface, state.adapterName);
         // Static edge negotiation exists for sites with no server. The gate reads the
         // adapter the project configured, never `serverOutput`, which Astro-AEO's own
         // fallback routes turn on for any adapter.
-        if (edgeProvider && astroConfig.adapter) {
+        if (state.edgeProvider && astroConfig.adapter) {
           throw new Error(
-            `astro-aeo: the ${edgeProvider} static edge plugin is for sites without an adapter. ` +
+            `astro-aeo: the ${state.edgeProvider} static edge plugin is for sites without an adapter. ` +
             'This project configures one, so the Astro middleware already negotiates: remove the edge plugin.',
           );
         }
-        if (edgeProvider && config.markdown.negotiation === 'off') {
+        if (state.edgeProvider && state.config.markdown.negotiation === 'off') {
           throw new Error(
-            `astro-aeo: the ${edgeProvider} static edge plugin needs markdown.negotiation set to "response" or "redirect".`,
+            `astro-aeo: the ${state.edgeProvider} static edge plugin needs markdown.negotiation set to "response" or "redirect".`,
           );
         }
         // A generated artifact is a middleware claim, not a route, so Astro's router
@@ -324,9 +234,9 @@ export default function aeo(userConfig = {}) {
         //
         // This stays separate from `adapterFallbacks`, which also promotes a build to
         // server output: `astro dev` must imply nothing about the build.
-        const devFallbackRoutes = command === 'dev' && redirectOwnsNotFound(astroConfig);
-        if ((adapterFallbacks || devFallbackRoutes) && injectRoute) {
-          const runtimeClaims = pluginDispatcher.runtimeManifest.plugins.flatMap(
+        const devFallbackRoutes = state.command === 'dev' && redirectOwnsNotFound(astroConfig);
+        if ((state.adapterFallbacks || devFallbackRoutes) && injectRoute) {
+          const runtimeClaims = state.pluginDispatcher.runtimeManifest.plugins.flatMap(
             (plugin) => plugin.claims,
           );
           // `astro:config:done` is where `pagesDir` is normally recorded, and that runs
@@ -336,30 +246,30 @@ export default function aeo(userConfig = {}) {
             ? fileURLToPath(new URL('pages/', astroConfig.srcDir))
             : '';
           injectRuntimeFallbackRoutes(
-            config,
+            state.config,
             injectRoute,
             runtimeClaims,
-            command === 'dev',
+            state.command === 'dev',
             setupPagesDir,
           );
         }
 
         const added = [];
         if (plan.register) {
-          added.push(sitemap(/** @type {any} */ (config.discovery.sitemap.options)));
+          added.push(sitemap(/** @type {any} */ (state.config.discovery.sitemap.options)));
         }
         added.push(
           sitemapFinalizerIntegration(
-            config,
-            sitemapState,
+            state.config,
+            state.sitemapState,
             () => ({
-              routePaths: resolvedRoutePaths,
-              routeMatchers: resolvedRouteMatchers,
-              publicDir,
-              runtimeUrls: runtimeCanonicalUrls,
+              routePaths: state.resolvedRoutePaths,
+              routeMatchers: state.resolvedRouteMatchers,
+              publicDir: state.publicDir,
+              runtimeUrls: state.runtimeCanonicalUrls,
             }),
-            () => artifactWriter,
-            (diagnostic) => activeDiagnostics.push(diagnostic),
+            () => state.artifactWriter,
+            (diagnostic) => state.activeDiagnostics.push(diagnostic),
           ),
         );
         updateConfig({
@@ -368,18 +278,18 @@ export default function aeo(userConfig = {}) {
             plugins: [
               aeoRuntimeConfigPlugin(
                 runtimeSnapshot,
-                () => catalogModules.map(({ module, specifier, revalidate }) => ({ module, specifier, revalidate })),
-                () => runtimeMarkdownSourceEntries(routeEntrypoints, projectRoot),
-                () => runtimeMarkdownRendererModules(markdownRenderers),
+                () => state.catalogModules.map(({ module, specifier, revalidate }) => ({ module, specifier, revalidate })),
+                () => runtimeMarkdownSourceEntries(state.routeEntrypoints, state.projectRoot),
+                () => runtimeMarkdownRendererModules(state.markdownRenderers),
                 () => runtimePluginModules(
-                  pluginDispatcher?.runtimeManifest ?? { version: 1, plugins: [] },
-                  projectRoot,
+                  state.pluginDispatcher?.runtimeManifest ?? { version: 1, plugins: [] },
+                  state.projectRoot,
                 ),
-                () => runtimeCorpusTokenizerModule(corpusTokenizer),
+                () => runtimeCorpusTokenizerModule(state.corpusTokenizer),
                 dynamicRouteModuleConfig,
                 devLoopbackConfig,
               ),
-              ...(config.analytics.enabled && (!edgeProvider || command === 'dev') ? [analyticsMiddlewarePlugin(() => ({ config: config.analytics, surface: observationSurface, adapterName, ...analyticsModule }))] : []),
+              ...(state.config.analytics.enabled && (!state.edgeProvider || state.command === 'dev') ? [analyticsMiddlewarePlugin(() => ({ config: state.config.analytics, surface: state.observationSurface, adapterName: state.adapterName, ...state.analyticsModule }))] : []),
             ],
           },
         });
@@ -391,57 +301,57 @@ export default function aeo(userConfig = {}) {
       // development server's bound address here, which is the one destination
       // the development loopback fallback is allowed to use.
       'astro:server:start': ({ address }) => {
-        if (astroLifecycleCommand !== 'dev' || !address) {
-          devLoopback = null;
+        if (state.astroLifecycleCommand !== 'dev' || !address) {
+          state.devLoopback = null;
           return;
         }
-        devLoopback = { origin: loopbackOrigin(address), nonce: randomUUID() };
+        state.devLoopback = { origin: loopbackOrigin(address), nonce: randomUUID() };
       },
 
       'astro:config:done': async ({ config: astroConfig, logger, injectTypes, buildOutput }) => {
-        config = config ?? resolveConfig(userConfig, logger);
-        siteUrl = astroConfig.site ? astroConfig.site.toString().replace(/\/$/, '') : '';
-        base = astroConfig.base && astroConfig.base !== '/' ? astroConfig.base : '';
-        trailingSlash = astroConfig.trailingSlash ?? 'ignore';
-        buildFormat = astroConfig.build?.format === 'file' ? 'file' : 'directory';
-        localeSnapshot = createLocaleSnapshot(astroConfig.i18n, siteUrl);
-        serverOutput = buildOutput === 'server' || astroConfig.output === 'server' || adapterFallbacks;
-        projectRoot = fileURLToPath(astroConfig.root);
-        pagesDir = astroConfig.srcDir
+        state.config = state.config ?? resolveConfig(state.userConfig, logger);
+        state.siteUrl = astroConfig.site ? astroConfig.site.toString().replace(/\/$/, '') : '';
+        state.base = astroConfig.base && astroConfig.base !== '/' ? astroConfig.base : '';
+        state.trailingSlash = astroConfig.trailingSlash ?? 'ignore';
+        state.buildFormat = astroConfig.build?.format === 'file' ? 'file' : 'directory';
+        state.localeSnapshot = createLocaleSnapshot(astroConfig.i18n, state.siteUrl);
+        state.serverOutput = buildOutput === 'server' || astroConfig.output === 'server' || state.adapterFallbacks;
+        state.projectRoot = fileURLToPath(astroConfig.root);
+        state.pagesDir = astroConfig.srcDir
           ? fileURLToPath(new URL('pages/', astroConfig.srcDir))
-          : resolve(projectRoot, 'src/pages');
-        publicDir = astroConfig.publicDir;
-        runtimePublicPaths.clear();
-        if (publicDir) {
-          for (const pathname of publicRuntimePathnames(publicDir)) {
-            runtimePublicPaths.add(pathname);
+          : resolve(state.projectRoot, 'src/pages');
+        state.publicDir = astroConfig.publicDir;
+        state.runtimePublicPaths.clear();
+        if (state.publicDir) {
+          for (const pathname of publicRuntimePathnames(state.publicDir)) {
+            state.runtimePublicPaths.add(pathname);
           }
         }
-        catalogDiagnostics.length = 0;
-        catalogModules = await preloadCatalogModules(
-          config.pages.catalogs,
-          projectRoot,
+        state.catalogDiagnostics.length = 0;
+        state.catalogModules = await preloadCatalogModules(
+          state.config.pages.catalogs,
+          state.projectRoot,
           logger,
-          catalogDiagnostics,
+          state.catalogDiagnostics,
         );
-        rendererDiagnostics.length = 0;
-        markdownRenderers = await preloadMarkdownRenderers(
-          config.markdown.renderers ?? [],
-          projectRoot,
+        state.rendererDiagnostics.length = 0;
+        state.markdownRenderers = await preloadMarkdownRenderers(
+          state.config.markdown.renderers ?? [],
+          state.projectRoot,
           logger,
-          rendererDiagnostics,
+          state.rendererDiagnostics,
         );
-        analyticsModule = await preloadAnalytics(config.analytics, projectRoot, logger);
-        corpusTokenizer = await preloadCorpusTokenizer(
-          config.corpus.tokenizer,
-          projectRoot,
+        state.analyticsModule = await preloadAnalytics(state.config.analytics, state.projectRoot, logger);
+        state.corpusTokenizer = await preloadCorpusTokenizer(
+          state.config.corpus.tokenizer,
+          state.projectRoot,
           logger,
-          rendererDiagnostics,
+          state.rendererDiagnostics,
         );
-        assertInlineMarkdownRenderersSupported(config.markdown.renderers ?? [], {
-          command,
-          serverOutput,
-          hasOnDemandPage: hasOnDemandProjectPage,
+        assertInlineMarkdownRenderersSupported(state.config.markdown.renderers ?? [], {
+          command: state.command,
+          serverOutput: state.serverOutput,
+          hasOnDemandPage: state.hasOnDemandProjectPage,
         });
 
         injectTypes({
@@ -456,43 +366,42 @@ export default function aeo(userConfig = {}) {
         });
 
         // An edge plugin is exactly how a project without an adapter negotiates.
-        if (config.markdown.negotiation !== 'off' && !astroConfig.adapter && !edgeProvider) {
+        if (state.config.markdown.negotiation !== 'off' && !astroConfig.adapter && !state.edgeProvider) {
           logger.warn(
-            `astro-aeo: markdown.negotiation is "${config.markdown.negotiation}" but this project has no adapter, so every route is prerendered and none can negotiate. ` +
+            `astro-aeo: markdown.negotiation is "${state.config.markdown.negotiation}" but this project has no adapter, so every route is prerendered and none can negotiate. ` +
               'Astro does not expose request headers to a prerendered route. Add an adapter and mark the routes that should negotiate with `export const prerender = false`, or set markdown.negotiation to "off". The .md companions are unaffected.',
           );
         }
         // The Node adapter rebuilds a request's URL from Host only for allowed domains,
         // so a runtime-owned corpus would see localhost and answer 404 in production.
         // Route facts may arrive before or after this hook, so both hooks run the check.
-        allowedDomainsCheck = {
-          enabled: command === 'build' && adapterName === '@astrojs/node' && Boolean(siteUrl),
+        state.allowedDomainsCheck = {
+          enabled: state.command === 'build' && state.adapterName === '@astrojs/node' && Boolean(state.siteUrl),
           security: astroConfig.security,
           logger,
         };
         warnMissingAllowedDomains();
-        sitemapState.siteUrl = siteUrl;
-        sitemapState.base = base;
+        state.sitemapState.siteUrl = state.siteUrl;
+        state.sitemapState.base = state.base;
       },
 
       'astro:routes:resolved': ({ routes }) => {
-        routeEntrypoints.clear();
-        pageRoutePatterns.length = 0;
-        resolvedRoutePaths.clear();
-        resolvedRouteMatchers.length = 0;
-        runtimeProjectPaths.clear();
-        runtimeProjectPatterns.length = 0;
-        runtimePagePaths.clear();
-        hasOnDemandProjectPage = false;
-        hasObservableRuntimeRoute = false;
-        hasDynamicProjectPage = false;
-        hasOnDemandDynamicProjectPage = false;
-        hasPrerenderedCustom404 = false;
-        artifactWriter = undefined;
-        buildDiagnostics.length = 0;
-        activeDiagnostics = [];
-        runtimeCanonicalUrls.clear();
-        /** @type {typeof initialDynamicRoutes} */
+        state.routeEntrypoints.clear();
+        state.pageRoutePatterns.length = 0;
+        state.resolvedRoutePaths.clear();
+        state.resolvedRouteMatchers.length = 0;
+        state.runtimeProjectPaths.clear();
+        state.runtimeProjectPatterns.length = 0;
+        state.runtimePagePaths.clear();
+        state.hasOnDemandProjectPage = false;
+        state.hasObservableRuntimeRoute = false;
+        state.hasDynamicProjectPage = false;
+        state.hasOnDemandDynamicProjectPage = false;
+        state.hasPrerenderedCustom404 = false;
+        state.artifactWriter = undefined;
+        state.activeDiagnostics = [];
+        state.runtimeCanonicalUrls.clear();
+        /** @type {typeof state.initialDynamicRoutes} */
         const currentDynamicRoutes = [];
         for (const route of routes) {
           const pathname = /** @type {string | undefined} */ (route.pathname);
@@ -501,7 +410,7 @@ export default function aeo(userConfig = {}) {
             ? canonicalRuntimePath(normalizedPathname)
             : undefined;
           const entrypoint = /** @type {string | undefined} */ (route.entrypoint);
-          if (entrypoint && isRuntimeFallbackEntrypoint(entrypoint, projectRoot)) continue;
+          if (entrypoint && isRuntimeFallbackEntrypoint(entrypoint, state.projectRoot)) continue;
           const type = /** @type {string | undefined} */ (route.type);
           const origin = /** @type {string | undefined} */ (route.origin);
           const projectRoute = origin === undefined || origin === 'project';
@@ -512,27 +421,27 @@ export default function aeo(userConfig = {}) {
           // That omission applies in `astro dev` too, where the same routes are
           // injected for a project whose 404 is a redirect.
           const ownedRoute = origin !== 'internal';
-          if (ownedRoute && normalizedPathname) resolvedRoutePaths.add(normalizedPathname);
+          if (ownedRoute && normalizedPathname) state.resolvedRoutePaths.add(normalizedPathname);
           if (ownedRoute && pathname && entrypoint) {
-            routeEntrypoints.set(normalizedPathname, entrypoint);
+            state.routeEntrypoints.set(normalizedPathname, entrypoint);
           }
-          if (ownedRoute && runtimePathname) runtimeProjectPaths.add(runtimePathname);
+          if (ownedRoute && runtimePathname) state.runtimeProjectPaths.add(runtimePathname);
           const pattern = /** @type {RegExp | undefined} */ (
             route.patternRegex ?? (route.pattern instanceof RegExp ? route.pattern : undefined)
           );
           const routePattern = /** @type {string | undefined} */ (
             typeof route.pattern === 'string' ? route.pattern : route.route
           );
-          const relativePattern = routePattern && base && routePattern.startsWith(`${base}/`)
-            ? routePattern.slice(base.length) : routePattern;
-          const contentRoute = projectRoute || (origin === 'external' && declaredContentRoutes.has(relativePattern));
+          const relativePattern = routePattern && state.base && routePattern.startsWith(`${state.base}/`)
+            ? routePattern.slice(state.base.length) : routePattern;
+          const contentRoute = projectRoute || (origin === 'external' && state.declaredContentRoutes.has(relativePattern));
           if (contentRoute && type === 'page' && pattern instanceof RegExp && typeof routePattern === 'string') {
-            pageRoutePatterns.push({ pattern, routePattern });
+            state.pageRoutePatterns.push({ pattern, routePattern });
           }
           const prerendered = /** @type {boolean | undefined} */ (
             route.isPrerendered ?? route.prerender
           );
-          if (ownedRoute && (type === 'page' || type === 'endpoint') && prerendered === false) hasObservableRuntimeRoute = true;
+          if (ownedRoute && (type === 'page' || type === 'endpoint') && prerendered === false) state.hasObservableRuntimeRoute = true;
           const ownsExtensionPath =
             ownedRoute &&
             !normalizedPathname &&
@@ -547,8 +456,8 @@ export default function aeo(userConfig = {}) {
           // emitted files. Dynamic endpoints and extension-bearing page
           // patterns remain project ownership and continue to win.
           if (ownsExtensionPath) {
-            resolvedRouteMatchers.push({ pattern, prerendered: prerendered !== false });
-            runtimeProjectPatterns.push(pattern);
+            state.resolvedRouteMatchers.push({ pattern, prerendered: prerendered !== false });
+            state.runtimeProjectPatterns.push(pattern);
           }
           if (
             contentRoute &&
@@ -557,21 +466,21 @@ export default function aeo(userConfig = {}) {
             runtimePathname !== '/404' &&
             runtimePathname !== '/500'
           ) {
-            runtimePagePaths.add(runtimePathname);
+            state.runtimePagePaths.add(runtimePathname);
           }
           if (contentRoute && type === 'page' && prerendered === false) {
-            hasOnDemandProjectPage = true;
-            if (edgeProvider) {
+            state.hasOnDemandProjectPage = true;
+            if (state.edgeProvider) {
               throw new Error(
-                `astro-aeo: the ${edgeProvider} static edge plugin requires every page to be prerendered, ` +
+                `astro-aeo: the ${state.edgeProvider} static edge plugin requires every page to be prerendered, ` +
                 `but ${routePattern ?? pathname ?? 'a page route'} renders on demand.`,
               );
             }
           }
           const dynamicProjectPage = contentRoute && type === 'page' && pathname == null;
           if (dynamicProjectPage) {
-            hasDynamicProjectPage = true;
-            if (prerendered === false) hasOnDemandDynamicProjectPage = true;
+            state.hasDynamicProjectPage = true;
+            if (prerendered === false) state.hasOnDemandDynamicProjectPage = true;
             if (
               prerendered === true &&
               typeof entrypoint === 'string' &&
@@ -594,42 +503,42 @@ export default function aeo(userConfig = {}) {
             }
           }
           if (projectRoute && normalizedPathname === '/404' && prerendered === true) {
-            hasPrerenderedCustom404 = true;
+            state.hasPrerenderedCustom404 = true;
           }
         }
         warnMissingAllowedDomains();
-        if (config.analytics.enabled && command !== 'dev' && !hasObservableRuntimeRoute && !edgeProvider) {
+        if (state.config.analytics.enabled && state.command !== 'dev' && !state.hasObservableRuntimeRoute && !state.edgeProvider) {
           throw new AeoConfigError('astro-aeo: enabled analytics requires an observable on-demand route middleware or an explicitly declared static edge surface. Integration configuration does not install deployment handlers.');
         }
-        assertInlineMarkdownRenderersSupported(config.markdown.renderers ?? [], {
-          command,
-          serverOutput,
-          hasOnDemandPage: hasOnDemandProjectPage,
+        assertInlineMarkdownRenderersSupported(state.config.markdown.renderers ?? [], {
+          command: state.command,
+          serverOutput: state.serverOutput,
+          hasOnDemandPage: state.hasOnDemandProjectPage,
         });
-        if (astroLifecycleCommand === 'dev' && !initialDynamicRoutesCaptured) {
-          initialDynamicRoutes = currentDynamicRoutes;
-          initialDynamicRoutesCaptured = true;
+        if (state.astroLifecycleCommand === 'dev' && !state.initialDynamicRoutesCaptured) {
+          state.initialDynamicRoutes = currentDynamicRoutes;
+          state.initialDynamicRoutesCaptured = true;
         }
-        if (astroLifecycleCommand === 'dev' && config.pages.catalogs.length === 0) {
+        if (state.astroLifecycleCommand === 'dev' && state.config.pages.catalogs.length === 0) {
           // Both conditions can hold at once, and they describe different gaps,
           // so neither message shadows the other.
           if (
-            hasOnDemandDynamicProjectPage &&
-            config.pages.devDynamicDiscovery !== 'hot' &&
-            !developmentOnDemandWarningEmitted
+            state.hasOnDemandDynamicProjectPage &&
+            state.config.pages.devDynamicDiscovery !== 'hot' &&
+            !state.developmentOnDemandWarningEmitted
           ) {
-            developmentOnDemandWarningEmitted = true;
-            integrationLogger?.warn(
+            state.developmentOnDemandWarningEmitted = true;
+            state.integrationLogger?.warn(
               'astro-aeo: on-demand dynamic page routes require pages.catalogs for development corpus enumeration.',
             );
           }
           if (
-            config.pages.devDynamicDiscovery === false &&
-            hasDynamicProjectPage &&
-            !developmentDiscoveryWarningEmitted
+            state.config.pages.devDynamicDiscovery === false &&
+            state.hasDynamicProjectPage &&
+            !state.developmentDiscoveryWarningEmitted
           ) {
-            developmentDiscoveryWarningEmitted = true;
-            integrationLogger?.warn(
+            state.developmentDiscoveryWarningEmitted = true;
+            state.integrationLogger?.warn(
               'astro-aeo: the development corpus is incomplete because pages.devDynamicDiscovery is false and no pages.catalogs module is configured.',
             );
           }
@@ -651,13 +560,13 @@ export default function aeo(userConfig = {}) {
         // static file cannot be correct for every host it answers on. Astro rejects
         // prerendered routes under i18n.domains, so this only reaches a domains
         // project whose pages all come from catalogs.
-        const corpusOwnedByRuntime = runtimeOwnsCorpus(hasOnDemandProjectPage, localeSnapshot);
+        const corpusOwnedByRuntime = runtimeOwnsCorpus(state.hasOnDemandProjectPage, state.localeSnapshot);
         /** @type {import('./index.js').Diagnostic[]} */
         const routeDiagnostics = [];
         if (
           corpusOwnedByRuntime &&
-          hasDynamicProjectPage &&
-          config.pages.catalogs.length === 0
+          state.hasDynamicProjectPage &&
+          state.config.pages.catalogs.length === 0
         ) {
           routeDiagnostics.push({
             version: 1,
@@ -666,11 +575,11 @@ export default function aeo(userConfig = {}) {
             message:
               'Request-time middleware owns the corpus for this build, so dynamic page routes cannot be enumerated without a pages.catalogs module.',
           });
-          integrationLogger?.warn(
+          state.integrationLogger?.warn(
             'astro-aeo: this build renders a page on demand, so request-time middleware owns the corpus. Dynamic page routes need pages.catalogs to appear in llms.txt and llms-full.txt.',
           );
         }
-        if (hasPrerenderedCustom404 && config.markdown.negotiation !== 'off') {
+        if (state.hasPrerenderedCustom404 && state.config.markdown.negotiation !== 'off') {
           routeDiagnostics.push({
             version: 1,
             code: 'prerendered-custom-404-negotiation',
@@ -679,22 +588,21 @@ export default function aeo(userConfig = {}) {
             message:
               'A prerendered custom 404 cannot inspect Accept headers; direct .md requests remain available.',
           });
-          integrationLogger?.warn(
+          state.integrationLogger?.warn(
             'astro-aeo: the custom /404 route is prerendered and cannot negotiate Markdown. Keep direct .md companions, or render the 404 on demand.',
           );
         }
         const diagnostics = [
-          ...catalogDiagnostics,
-          ...rendererDiagnostics,
-          ...buildDiagnostics,
+          ...state.catalogDiagnostics,
+          ...state.rendererDiagnostics,
           ...routeDiagnostics,
         ];
-        activeDiagnostics = diagnostics;
-        runtimeCanonicalUrls.clear();
-        if (siteUrl) {
-          for (const pathname of runtimePagePaths) {
+        state.activeDiagnostics = diagnostics;
+        state.runtimeCanonicalUrls.clear();
+        if (state.siteUrl) {
+          for (const pathname of state.runtimePagePaths) {
             try {
-              runtimeCanonicalUrls.add(absoluteUrl(siteUrl, base, pathname, trailingSlash));
+              state.runtimeCanonicalUrls.add(absoluteUrl(state.siteUrl, state.base, pathname, state.trailingSlash));
             } catch {
               // Skip paths that cannot form a canonical absolute URL.
             }
@@ -703,42 +611,43 @@ export default function aeo(userConfig = {}) {
             const pathname = typeof page?.pathname === 'string' ? page.pathname : null;
             if (!pathname) continue;
             try {
-              runtimeCanonicalUrls.add(absoluteUrl(siteUrl, base, pathname, trailingSlash));
+              state.runtimeCanonicalUrls.add(absoluteUrl(state.siteUrl, state.base, pathname, state.trailingSlash));
             } catch {
               // Skip paths that cannot form a canonical absolute URL.
             }
           }
         }
-        artifactWriter = await onBuildDone(config, /** @type {any} */ (options), {
-          siteUrl,
-          base,
-          trailingSlash,
-          buildFormat,
-          projectRoot,
-          routeEntrypoints,
-          routePatterns: pageRoutePatterns,
-          resolvedRoutePaths,
-          resolvedRouteMatchers,
-          publicDir,
+        state.artifactWriter = await onBuildDone(state.config, /** @type {any} */ (options), {
+          siteUrl: state.siteUrl,
+          base: state.base,
+          trailingSlash: state.trailingSlash,
+          buildFormat: state.buildFormat,
+          projectRoot: state.projectRoot,
+          routeEntrypoints: state.routeEntrypoints,
+          routePatterns: state.pageRoutePatterns,
+          resolvedRoutePaths: state.resolvedRoutePaths,
+          resolvedRouteMatchers: state.resolvedRouteMatchers,
+          publicDir: state.publicDir,
           diagnostics,
           runtimeCorpora: corpusOwnedByRuntime,
-          onDemandPages: hasOnDemandProjectPage,
-          catalogModules,
-          markdownRenderers,
-          corpusTokenizer: corpusTokenizer?.implementation,
-          pluginDispatcher,
-          i18n: localeSnapshot,
-          edgeProvider,
-          adapterName,
-          serverOutput,
+          onDemandPages: state.hasOnDemandProjectPage,
+          catalogModules: state.catalogModules,
+          markdownRenderers: state.markdownRenderers,
+          corpusTokenizer: state.corpusTokenizer?.implementation,
+          pluginDispatcher: state.pluginDispatcher,
+          i18n: state.localeSnapshot,
+          edgeProvider: state.edgeProvider,
+          adapterName: state.adapterName,
+          serverOutput: state.serverOutput,
         });
       },
     },
   };
+  state.integration = integration;
   Object.defineProperty(integration, INDEXNOW_PREPARE_PROVIDER, {
     enumerable: false,
     value: ({ root, astroConfig }) => {
-      const resolved = resolveConfig(userConfig);
+      const resolved = resolveConfig(state.userConfig);
       if (!resolved.discovery.indexNow.enabled) {
         throw new Error('astro-aeo: discovery.indexNow.enabled is false in the loaded config');
       }
