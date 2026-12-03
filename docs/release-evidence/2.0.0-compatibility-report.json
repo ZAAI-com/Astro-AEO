@@ -1,7 +1,7 @@
 {
   "version": "2.0.0",
   "base": "1.6.1",
-  "head": "62902ad",
+  "head": "b0b55f2",
   "surfaces": {
     "artifactOwners": {
       "before": 8,
@@ -63,7 +63,7 @@
       "removed": [],
       "added": [],
       "changed": [
-        "node: >=20.19.5 -> >=22.12.0"
+        "node: >=20.19.5 -> >=22.22.1"
       ],
       "unexpected": []
     },
@@ -141,12 +141,12 @@
     {
       "test": "src/golden-output.e2e.test.js",
       "status": "passed (release:check default suite)",
-      "astro": "7.3.5"
+      "astro": "7.4.13"
     },
     {
       "test": "src/config-compat.e2e.test.js",
       "status": "passed (release:check default suite)",
-      "astro": "7.3.5"
+      "astro": "7.4.13"
     }
   ],
   "gates": [
@@ -241,9 +241,9 @@
   ],
   "sizes": {
     "current": {
-      "packed": 495899,
-      "unpacked": 1888255,
-      "files": 234
+      "packed": 498835,
+      "unpacked": 1898185,
+      "files": 235
     },
     "base": {
       "unpacked": 1896582,
@@ -253,8 +253,8 @@
   "toolchain": {
     "node": "24.15.0",
     "pnpm": "11.17.0",
-    "astro": "7.3.5",
+    "astro": "7.4.13",
     "typescript": "7.0.2",
-    "vitest": "4.1.11"
+    "vitest": "5.1.2"
   }
 }
