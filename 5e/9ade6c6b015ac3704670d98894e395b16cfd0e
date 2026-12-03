@@ -1,0 +1,23 @@
+test/repo/architecture.config.js
+  s_6e417685d83f35::t_3eddaef0618bda 7-9
+  s_6e417685d83f35::t_5f19a17d136b9e 6
+  s_6e417685d83f35::t_48b3ca360e3b0f 5,154-155,157
+test/repo/architecture.test.js
+  s_6e417685d83f35::t_3e3a3f888f4250 304-309
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5e9ade6c6b015ac3704670d98894e395b16cfd0e",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
