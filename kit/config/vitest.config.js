@@ -47,6 +47,7 @@ export default defineConfig({
             'kit/**/*.test.{js,ts}',
             // Repository-wide checks (roots, path tripwire). The rest of test/ has its own projects.
             'test/repo/**/*.test.js',
+            'test/e2e/**/*.test.js',
           ],
           // The two e2e suites that boot a server are opt-in: *.dev.test.js spawns
           // `astro dev` (`test:dev`), *.ssr.test.js builds and boots an adapter server

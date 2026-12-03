@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
-import { REPO_ROOT } from '../test/setup/paths.js';
+import { REPO_ROOT } from '../setup/paths.js';
 
 const action = parse(readFileSync(join(REPO_ROOT, 'action.yml'), 'utf8'));
 const steps = action.runs.steps;
