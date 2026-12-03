@@ -1,0 +1,31 @@
+src/integration/fallback-routes.js
+  s_6e417685d83f35::t_d67a71c081dcae 1-75,77-199
+  s_6e417685d83f35::t_92f8deb30ce54d 76
+src/integration/sitemap-finalizer.js
+  s_6e417685d83f35::t_d67a71c081dcae 1-5,7-41
+  s_6e417685d83f35::t_92f8deb30ce54d 6
+src/index.js
+  s_6e417685d83f35::t_5fdcc58bc957af 6,50-63
+src/integration/runtime-snapshot.js
+  s_6e417685d83f35::t_92f8deb30ce54d 39
+  s_6e417685d83f35::t_d67a71c081dcae 1-38,40-82
+src/integration/route-paths.js
+  s_6e417685d83f35::t_d67a71c081dcae 1-17,19-52
+  s_6e417685d83f35::t_92f8deb30ce54d 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a9b53d1ecffe82ae094a8b25cee385b408117f27",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
