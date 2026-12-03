@@ -1,0 +1,34 @@
+docs/contributing/testing.md
+  s_6e417685d83f35::t_81368cb75c7f99 197-199,202-204,207-219
+  s_6e417685d83f35::t_184f00ecd5d869 171
+AGENTS.md
+  s_6e417685d83f35::t_c0cd8f96d2dd91 131
+package.json
+  s_6e417685d83f35::t_c0cd8f96d2dd91 215
+.github/CONTRIBUTING.md
+  s_6e417685d83f35::t_5dd822282ed0f1 61-63
+docs/contributing/releasing.md
+  s_6e417685d83f35::t_c0cd8f96d2dd91 65
+kit/scripts/release/release-check.mjs
+  s_6e417685d83f35::t_c0cd8f96d2dd91 35
+kit/README.md
+  s_6e417685d83f35::t_81368cb75c7f99 49
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_c0cd8f96d2dd91 42-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "da553ff482055c9a984a1f4b66c7f61f6dc32887",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
