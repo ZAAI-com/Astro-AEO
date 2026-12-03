@@ -1,0 +1,56 @@
+src/corpus/corpus-artifacts.test.js
+  s_6e417685d83f35::t_669db253a6ff79 174
+test/contracts/hreflang-url.js
+  s_6e417685d83f35::t_669db253a6ff79 5-6
+kit/scripts/release/package-smoke.mjs
+  s_6e417685d83f35::t_669db253a6ff79 12
+src/discovery/sitemap/build/sitemap-validate.test.js
+  s_6e417685d83f35::t_669db253a6ff79 151
+kit/scripts/checks/indexnow-network-smoke.mjs
+  s_6e417685d83f35::t_669db253a6ff79 65
+test/repo/architecture.test.js
+  s_6e417685d83f35::t_669db253a6ff79 109-110
+src/serving/runtime-config.js
+  s_6e417685d83f35::t_669db253a6ff79 7,14
+src/discovery/sitemap/build/sitemap-validate.js
+  s_6e417685d83f35::t_669db253a6ff79 216
+src/index.d.ts
+  s_6e417685d83f35::t_669db253a6ff79 1178
+src/config/config.test.js
+  s_6e417685d83f35::t_669db253a6ff79 373
+kit/scripts/schema/rag-schema.mjs
+  s_6e417685d83f35::t_669db253a6ff79 5
+src/serving/middleware.dev.test.js
+  s_6e417685d83f35::t_669db253a6ff79 287
+src/audit/validate.js
+  s_6e417685d83f35::t_669db253a6ff79 103
+src/serving/static-adapter-corpus.ssr.test.js
+  s_6e417685d83f35::t_669db253a6ff79 20
+test/repo/architecture.rules.js
+  s_6e417685d83f35::t_669db253a6ff79 7
+src/page/build/dist-html.js
+  s_6e417685d83f35::t_669db253a6ff79 10-11
+src/shared/locale.js
+  s_6e417685d83f35::t_669db253a6ff79 270-271
+AGENTS.md
+  s_6e417685d83f35::t_7de727f93bc37d 33
+  s_6e417685d83f35::t_299cdbc1f1d045 26-27,30,32,43,45,47-52,60,62,65,76,80-85,89-90,100,106-108,111-112,127-129,137,142,144,148,150-152,155-156,160,172-173,200,219-220,223-224,232,307
+  s_6e417685d83f35::t_43516a6613379b 174-175
+  s_6e417685d83f35::t_f45c4bab0ad6d0 34-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0574a7d384e159848ea151596a19b3939753128a",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
