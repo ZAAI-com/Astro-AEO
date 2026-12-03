@@ -1,0 +1,37 @@
+src/serving/serve/standalone.js
+  s_6e417685d83f35::t_2e19c11ec1fd32 1-61
+src/serving/serve/catalogs.js
+  s_6e417685d83f35::t_2e19c11ec1fd32 1-238
+src/serving/serve.js
+  s_6e417685d83f35::t_df9e78d5c37b7d 2-3,32-54
+src/serving/serve/markdown.js
+  s_6e417685d83f35::t_2e19c11ec1fd32 1-76
+src/serving/serve/site.js
+  s_6e417685d83f35::t_2e19c11ec1fd32 1-161
+src/serving/serve/corpus.js
+  s_6e417685d83f35::t_2e19c11ec1fd32 1-454
+src/serving/serve/errors.js
+  s_6e417685d83f35::t_2e19c11ec1fd32 1-45
+src/serving/serve/inventory.js
+  s_6e417685d83f35::t_2e19c11ec1fd32 1-66
+test/repo/architecture.config.js
+  s_6e417685d83f35::t_516933870c331e 177
+src/serving/serve/page.js
+  s_6e417685d83f35::t_2e19c11ec1fd32 1-387
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a484dbfb07cb29c99a327fe76f9ad166048f70f7",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
