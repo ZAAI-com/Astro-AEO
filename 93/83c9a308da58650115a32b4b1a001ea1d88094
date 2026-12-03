@@ -1,0 +1,21 @@
+test/repo/paths.test.js
+  s_6e417685d83f35::t_a29afcd3333bf1 1-26,28-30,32-33,35-38,40,45-47,62-101,103-254,259-278,281,283-286,288-335
+  s_6e417685d83f35::t_66ae0eeb525b8f 27,31,34,39,41-44,48-61,102,279-280,282,287
+  s_6e417685d83f35::t_60d56505ab1df4 255-258
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9383c9a308da58650115a32b4b1a001ea1d88094",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
