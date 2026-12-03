@@ -51,13 +51,26 @@ function countsUpFromItself(line) {
 }
 
 /**
+ * Whether a line turns its own location into a folder above it, for example
+ * `fileURLToPath(new URL('../../', import.meta.url))`. A test may still name a sibling file
+ * this way (`new URL('../serving/fallback.js', import.meta.url)`).
+ *
+ * @param {string} line
+ */
+function climbsToAFolder(line) {
+  return line.includes('import.meta.url') && /['"`](?:\.\.\/)*\.\.\/?['"`]/.test(line);
+}
+
+/**
  * @param {string} directory
+ * @param {string} [skip] A folder to leave out.
  * @returns {string[]}
  */
-function scripts(directory) {
+function scripts(directory, skip) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
-    if (entry.isDirectory()) return scripts(path);
+    if (path === skip) return [];
+    if (entry.isDirectory()) return scripts(path, skip);
     return /\.(?:m?js)$/.test(entry.name) ? [path] : [];
   });
 }
@@ -82,6 +95,29 @@ describe('tool roots', () => {
       readFileSync(file, 'utf8')
         .split('\n')
         .flatMap((line, index) => (countsUpFromItself(line) ? [`${relative(PACKAGE_ROOT, file)}:${index + 1}`] : [])),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  test('the folder detector spares a sibling file', () => {
+    expect(climbsToAFolder("const ROOT = fileURLToPath(new URL('../../', import.meta.url));")).toBe(true);
+    expect(climbsToAFolder("const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');")).toBe(true);
+    expect(climbsToAFolder("const FALLBACK = fileURLToPath(new URL('../serving/fallback.js', import.meta.url));")).toBe(false);
+  });
+
+  // Tests take the roots from test/setup/paths.js, so a moved test keeps finding the package.
+  test('tests take their roots from test/setup/paths.js', () => {
+    const self = join(PACKAGE_ROOT, 'test/repo/roots.test.js');
+    const fixtures = join(PACKAGE_ROOT, 'test/fixtures');
+    const files = [
+      ...scripts(join(PACKAGE_ROOT, 'src')).filter((file) => file.endsWith('.test.js')),
+      ...scripts(join(PACKAGE_ROOT, 'test'), fixtures),
+    ].filter((file) => file !== self);
+    expect(files.length).toBeGreaterThan(150);
+    const offenders = files.flatMap((file) =>
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .flatMap((line, index) => (climbsToAFolder(line) ? [`${relative(PACKAGE_ROOT, file)}:${index + 1}`] : [])),
     );
     expect(offenders).toEqual([]);
   });

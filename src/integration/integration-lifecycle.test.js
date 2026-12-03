@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findNonSerializable } from '../serving/build/serialize.js';
+import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
 /** @type {Array<() => Record<string, unknown>>} */
 const snapshotGetters = [];
@@ -24,7 +25,6 @@ vi.mock('../serving/build/virtual-plugin.js', async (importOriginal) => {
 
 const { default: aeo } = await import('../index.js');
 
-const PACKAGE_ROOT = fileURLToPath(new URL('../../', import.meta.url)).replace(/\/$/, '');
 const FALLBACK = fileURLToPath(new URL('../serving/fallback.js', import.meta.url));
 
 function createLogger() {
