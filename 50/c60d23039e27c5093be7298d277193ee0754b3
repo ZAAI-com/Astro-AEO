@@ -1,0 +1,97 @@
+kit/scripts/checks/indexnow-network-smoke.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-92
+test/recipes/emdash.test.js
+  s_6e417685d83f35::t_1d6c8c374929e5 8
+src/audit/rules.test.js
+  s_6e417685d83f35::t_1d6c8c374929e5 5
+.github/workflows/W-Node-Compat.yml
+  s_6e417685d83f35::t_1d6c8c374929e5 52
+kit/scripts/release/check-changesets.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-73
+kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_7289298d0a3400 1-142
+kit/scripts/release/build-benchmark-baselines.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-17
+kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-4,6-530
+  s_6e417685d83f35::t_cd017bbe189fd3 5
+kit/scripts/release/update-benchmark-baseline.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-77
+test/adapters/runtime.test.js
+  s_6e417685d83f35::t_1d6c8c374929e5 3
+kit/scripts/schema/generate-schema.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-33
+kit/scripts/release/check-release-metadata.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-56
+kit/scripts/schema/rule-docs.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-26
+AGENTS.md
+  s_6e417685d83f35::t_d6b1b0223ec267 152,260,290,298
+kit/scripts/release/release-evidence.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-33
+test/adapters/helpers.js
+  s_6e417685d83f35::t_1d6c8c374929e5 11
+package.json
+  s_6e417685d83f35::t_d6b1b0223ec267 217-218,224-228
+  s_6e417685d83f35::t_1d6c8c374929e5 205,210,220
+kit/scripts/schema/rag-schema.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-49
+src/process-tree.test.js
+  s_6e417685d83f35::t_1d6c8c374929e5 3
+test/repo/paths.test.js
+  s_6e417685d83f35::t_fac8dc24b9f42d 274,280,283,318,323
+benchmarks/README.md
+  s_6e417685d83f35::t_d6b1b0223ec267 18,103,122,125
+kit/scripts/checks/check-runtime-version.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-30
+kit/scripts/checks/check-migration-docs.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-43
+kit/scripts/schema/generate-rule-docs.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-9
+kit/scripts/release/run-release-benchmark.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-192
+kit/scripts/release/compatibility-report.test.js
+  s_6e417685d83f35::t_7289298d0a3400 1-326
+kit/scripts/schema/schema-definition.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-655
+kit/scripts/release/package-smoke.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-272
+kit/scripts/checks/test-node-server-compat.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-124
+kit/scripts/schema/report-schemas.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-64
+kit/scripts/release/release-check.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-111
+kit/scripts/schema/analytics-schema.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-32
+kit/scripts/schema/check-schema.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-98
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_1d6c8c374929e5 63
+src/schema-definition.test.js
+  s_6e417685d83f35::t_1d6c8c374929e5 4
+src/audit/report.test.js
+  s_6e417685d83f35::t_1d6c8c374929e5 3
+src/release-evidence.test.js
+  s_6e417685d83f35::t_1d6c8c374929e5 2
+kit/scripts/schema/audit-report-schema.mjs
+  s_6e417685d83f35::t_7289298d0a3400 1-76
+docs/rules.md
+  s_6e417685d83f35::t_8ee8ea63a55fe9 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "50c60d23039e27c5093be7298d277193ee0754b3",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
