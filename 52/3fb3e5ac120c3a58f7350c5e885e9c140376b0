@@ -1,0 +1,30 @@
+docs/STANDARDS_AND_COMPATIBILITY.md
+  s_b240727db3b6f9::t_286aa3a919ec24 31
+  s_b240727db3b6f9::t_6d9b53254e5454 32-33
+CONTRIBUTING.md
+  s_b240727db3b6f9::t_3d0378e5204535 8-10
+docs/release-evidence/2.0.0-semantic-validation.md
+  s_b240727db3b6f9::t_774820e0c1844c 151
+  s_b240727db3b6f9::t_5aca4381500112 145-146
+src/integration-hooks.test.js
+  s_b240727db3b6f9::t_ba1b7cd7c93784 1313-1315
+AGENTS.md
+  s_b240727db3b6f9::t_af36e010857ae4 229-232
+  s_b240727db3b6f9::t_537868ec8100cf 228
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "523fb3e5ac120c3a58f7350c5e885e9c140376b0",
+  "prompts": {},
+  "sessions": {
+    "s_b240727db3b6f9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2fe039d-1d68-4148-a2b4-029f9e731d91",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
