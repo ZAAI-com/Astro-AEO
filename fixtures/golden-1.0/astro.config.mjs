@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import aeo from '../../src/index.js';
+import aeo from 'astro-aeo';
 
 // The 1.0 configuration of this fixture, translated key for key into the
 // canonical spelling (2.0 removed the 1.0 aliases). expected.json is unchanged:

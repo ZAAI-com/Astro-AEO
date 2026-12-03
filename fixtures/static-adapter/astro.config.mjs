@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
-import aeo from '../../src/index.js';
+import aeo from 'astro-aeo';
 
 // The shape from issue #8: static output with an adapter installed, every page
 // route prerendered, and a single on-demand endpoint. Astro-AEO's own injected

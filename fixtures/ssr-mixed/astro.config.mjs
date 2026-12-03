@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
-import aeo from '../../src/index.js';
+import aeo from 'astro-aeo';
 
 export default defineConfig({
   site: 'https://mixed.example.com',

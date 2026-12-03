@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
-import aeo from '../../src/index.js';
+import aeo from 'astro-aeo';
 const mode = process.env.AEO_ANALYTICS_MODE;
 export default defineConfig({
   site: 'https://analytics.example.test', base: '/docs', output: 'server', adapter: node({ mode: 'standalone' }),

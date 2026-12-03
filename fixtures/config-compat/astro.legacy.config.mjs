@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import aeo from '../../src/index.js';
+import aeo from 'astro-aeo';
 
 // The same site as astro.canonical.config.mjs, spelled with every 1.0 key. 2.0
 // removed those keys, so this build must fail and name each one. Keep the two in

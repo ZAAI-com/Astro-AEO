@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
-import aeo from '../../../src/index.js';
+import aeo from 'astro-aeo';
 
 const trailingSlash = process.env.ASTRO_AEO_TRAILING_SLASH ?? 'ignore';
 if (!['always', 'never', 'ignore'].includes(trailingSlash)) {

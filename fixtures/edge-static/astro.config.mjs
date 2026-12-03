@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
-import aeo from '../../src/index.js';
-import { cloudflareEdge } from '../../src/edge/cloudflare.js';
+import aeo from 'astro-aeo';
+import { cloudflareEdge } from 'astro-aeo/edge/cloudflare';
 
 // A fully static site with no adapter: content negotiation happens in the host's
 // edge layer, from the manifest this build emits.

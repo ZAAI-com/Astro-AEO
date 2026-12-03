@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
-import aeo from '../../../src/index.js';
+import aeo from 'astro-aeo';
 
 export default defineConfig({
   site: 'https://adapter.example.com',

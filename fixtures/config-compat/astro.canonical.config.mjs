@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import aeo from '../../src/index.js';
+import aeo from 'astro-aeo';
 
 // The canonical spelling of astro.legacy.config.mjs. Its build must stay
 // byte-identical to the one the published 1.6.1 release produced (expected-1.6.json).

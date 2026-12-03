@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import vercel from '@astrojs/vercel';
-import aeo from '../../../src/index.js';
+import aeo from 'astro-aeo';
 import providerPlugin from '../shared/provider-plugin.mjs';
 
 export default defineConfig({

@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import aeo from '../../src/index.js';
+import aeo from 'astro-aeo';
 
 export default defineConfig({
   site: 'https://marker-paths.example.com',

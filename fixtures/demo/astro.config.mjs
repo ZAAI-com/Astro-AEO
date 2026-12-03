@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import aeo from '../../src/index.js';
+import aeo from 'astro-aeo';
 
 // Demo site: exercises every astro-aeo feature. Doubles as the e2e fixture.
 export default defineConfig({

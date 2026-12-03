@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
-import aeo from '../../../src/index.js';
+import aeo from 'astro-aeo';
 
 // Issue #8 was reported on this adapter. Static output plus an adapter, every page
 // route prerendered, one on-demand endpoint. Astro-AEO's injected fallback routes

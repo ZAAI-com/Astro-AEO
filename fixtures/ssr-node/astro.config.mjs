@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
-import aeo from '../../src/index.js';
+import aeo from 'astro-aeo';
 
 // On-demand rendering, which is the only place content negotiation can apply:
 // Astro does not expose request headers to a prerendered route.

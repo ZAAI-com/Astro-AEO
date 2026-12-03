@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
-import starlightAeo from '../../src/starlight.js';
+import starlightAeo from 'astro-aeo/starlight';
 import node from '@astrojs/node';
 
 export default defineConfig({

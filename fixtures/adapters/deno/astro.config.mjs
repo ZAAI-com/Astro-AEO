@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import deno from '@deno/astro-adapter';
-import aeo from '../../../src/index.js';
+import aeo from 'astro-aeo';
 
 export default defineConfig({
   site: 'https://adapter.example.com',

@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 import starlight from '@astrojs/starlight';
-import starlightAeo from '../../src/starlight.js';
+import starlightAeo from 'astro-aeo/starlight';
 
 // Docs rendered on demand: the inferred marker must exist only on Astro-AEO's own
 // collection rewrite, never on a visitor's request.

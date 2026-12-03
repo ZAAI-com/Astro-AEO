@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import aeo from '../../src/index.js';
+import aeo from 'astro-aeo';
 
 export default defineConfig({
   site: 'https://owned.example.com',
