@@ -1,0 +1,22 @@
+src/integration/build-done.test.js
+  s_6e417685d83f35::t_41776df4b73939 25,31,1693-1695,1712-1739,1741-1751,1754-1759,1775-1776
+  s_6e417685d83f35::t_af93c0bc3ce0b2 24,30
+  s_6e417685d83f35::t_ef774cd1f1a6ea 1564-1692,1696-1711,1760-1774
+  s_6e417685d83f35::t_3a8afce65f31e4 1462-1563,1740,1752-1753,1777-1991
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c127e62e0c68d1f7a6110886243c576a5985c78e",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
