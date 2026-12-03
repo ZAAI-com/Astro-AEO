@@ -50,9 +50,18 @@ const FALLBACK_ROOTS = ['src', 'components', 'bin', 'cli', 'schema'];
  */
 export const EXPECTED_REMOVALS = {};
 
-/** Values this release changes on purpose, as `name: from -> to`. Empty for 2.0.x.
- * @type {Record<string, string[]>} */
-export const EXPECTED_CHANGES = {};
+/**
+ * Values this release changes on purpose, as `name: from -> to`. This release moves
+ * files, so each retargeted `exports` and `bin` entry is listed here. The table goes
+ * back to empty when the default base moves to the release that ships the move.
+ * @type {Record<string, string[]>}
+ */
+export const EXPECTED_CHANGES = {
+  exports: [
+    './defuddle [default]: ./src/adapters/defuddle.js -> ./src/defuddle.js',
+    './mdx [default]: ./src/adapters/mdx.js -> ./src/mdx.js',
+  ],
+};
 
 /**
  * Member-level declaration changes this release makes on purpose. The surface diff

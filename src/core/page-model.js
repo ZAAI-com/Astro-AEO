@@ -1,13 +1,13 @@
 // @ts-check
 import { isPageVersion, isVersionGroup } from './page-version.js';
-import { createTurndown } from './html-to-md.js';
-import { extractMarkdown } from './extract/index.js';
+import { createTurndown } from '../extract/html-to-md.js';
+import { extractMarkdown } from '../extract/extractor.js';
 import { extractMetaContent, extractPageMeta, makeTitleStripper } from './page-meta.js';
 import { isIncluded, normalizePath } from '../shared/match.js';
 import { parseDocument } from '../shared/html/html-document.js';
 import { readMarker, removeMarkers, stripMarkersFromHtml } from './extract/marker.js';
 import { authoredCanonical, configuredCanonical, stableCanonical } from '../shared/html/canonical.js';
-import { resolveMarkdownWithRenderers } from './markdown-renderers.js';
+import { resolveMarkdownWithRenderers } from '../renderers/markdown-renderers.js';
 import { sourceKindFor } from './source-kind.js';
 import { sha256Digest } from '../shared/hash.js';
 
@@ -51,7 +51,7 @@ import { sha256Digest } from '../shared/hash.js';
  * @property {'prerendered'|'on-demand'} rendering
  * @property {string} [lastModified]  ISO timestamp when known.
  * @property {string[]} aeoTokens
- * @property {import('./extract/index.js').ExtractionDiagnostics} [extraction]
+ * @property {import('../extract/extractor.js').ExtractionDiagnostics} [extraction]
  * @property {{ kind: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; strategy?: 'marker'|'markdown-route'|'rendered'|'catalog'; path?: string; body?: string; hash?: string }} source
  * @property {import('../index.js').Diagnostic[]} diagnostics
  */
@@ -130,8 +130,8 @@ export function basePrefix(base) {
  * @param {SiteFacts} input.site
  * @param {import('turndown')} [input.td]
  * @param {() => Promise<import('turndown')>} [input.getTurndown]
- * @param {{ markdown?: string; body?: string; title?: string; description?: string; image?: string; language?: string; version?: string; versionGroup?: string; alternates?: import('../index.js').PageAlternate[]; published?: string; lastModified?: string; authors?: unknown[]; entities?: unknown[]; directives?: Partial<Record<'index'|'includeInLlms'|'includeInLlmsFull'|'generateMarkdown', boolean>>; kind?: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; path?: string; hash?: string; strategy?: 'markdown-route'|'catalog'; extraction?: import('./extract/index.js').ExtractionDiagnostics }} [input.authored]
- * @param {import('./markdown-renderers.js').MarkdownRendererEntry[]} [input.renderers]
+ * @param {{ markdown?: string; body?: string; title?: string; description?: string; image?: string; language?: string; version?: string; versionGroup?: string; alternates?: import('../index.js').PageAlternate[]; published?: string; lastModified?: string; authors?: unknown[]; entities?: unknown[]; directives?: Partial<Record<'index'|'includeInLlms'|'includeInLlmsFull'|'generateMarkdown', boolean>>; kind?: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; path?: string; hash?: string; strategy?: 'markdown-route'|'catalog'; extraction?: import('../extract/extractor.js').ExtractionDiagnostics }} [input.authored]
+ * @param {import('../renderers/markdown-renderers.js').MarkdownRendererEntry[]} [input.renderers]
  * @param {boolean} [input.allowMarker]
  * @param {'prerendered'|'on-demand'} [input.rendering]
  * @param {string} [input.publicPathname] URL-encoded pathname used for emitted links.
@@ -180,7 +180,7 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
     ? marker.sourceBody : markerMarkdown ?? markerBody ?? authoredMarkdown ?? authored?.body;
   const sourceHash = typeof sourceBody === 'string' ? await sha256Digest(sourceBody) : undefined;
   let markdown = '';
-  /** @type {import('./extract/index.js').ExtractionDiagnostics | undefined} */
+  /** @type {import('../extract/extractor.js').ExtractionDiagnostics | undefined} */
   let extraction = authoredWins ? authored?.extraction : undefined;
   /** @type {import('../index.js').Diagnostic[]} */
   const rendererDiagnostics = [];

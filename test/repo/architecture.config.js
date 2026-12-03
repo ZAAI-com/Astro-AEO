@@ -204,7 +204,6 @@ export const LEGACY = {
     'src/lib/serialize-jsonld.js': 'edge',
     // Edge-safe in the feature layout and already clean, so checked from now on.
     'src/lib/entity-id.js': 'edge', // to schema/
-    'src/adapters/': 'edge', // to src/mdx.js and src/defuddle.js
     'components/': 'edge', // to schema/components/, page/, semantic/ and src/components.js
     // Node zone in both layouts.
     'src/build/': 'node',
@@ -221,9 +220,6 @@ export const LEGACY = {
     'bin/': 'node',
   },
   renamed: {
-    'src/adapters/mdx.js': 'src/mdx.js',
-    'src/adapters/defuddle.js': 'src/defuddle.js',
-    'src/core/extract/index.js': 'src/extract/extractor.js',
     'src/runtime/edge/handler.js': 'src/edge/runtime/handler.js',
     'src/runtime/dev-loopback.js': 'src/serving/dev-loopback.js',
     'src/runtime/rewrite-diagnostics.js': 'src/serving/rewrite-diagnostics.js',

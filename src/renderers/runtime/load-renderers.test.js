@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { loadRuntimeMarkdownRenderers } from './markdown-renderers.js';
+import { loadRuntimeMarkdownRenderers } from './load-renderers.js';
 
 afterEach(() => vi.restoreAllMocks());
 

@@ -1,7 +1,7 @@
 // @ts-check
 import { DOMParser as LinkedomDOMParser } from 'linkedom/worker';
 import { parseDocument } from '../shared/html/html-document.js';
-import { addKeepRule, extractMarkdown, NEVER_CONTENT } from './extract/index.js';
+import { addKeepRule, extractMarkdown, NEVER_CONTENT } from './extractor.js';
 
 /** @typedef {typeof import('turndown')} TurndownConstructor */
 /** @typedef {() => Promise<{ default: TurndownConstructor } | TurndownConstructor>} TurndownImporter */
@@ -149,10 +149,10 @@ export async function createTurndown() {
 
 /**
  * @param {string} html
- * @param {import('../core/extract/index.js').ExtractionOptions} extraction
+ * @param {import('./extractor.js').ExtractionOptions} extraction
  * @param {import('turndown')} [td]
  * @param {{ baseUrl?: string }} [context]
- * @returns {Promise<{ markdown: string; diagnostics: import('../core/extract/index.js').ExtractionDiagnostics }>}
+ * @returns {Promise<{ markdown: string; diagnostics: import('./extractor.js').ExtractionDiagnostics }>}
  */
 export async function htmlToMarkdownWithDiagnostics(html, extraction, td, context = {}) {
   return extractMarkdown(parseDocument(html), extraction, td ?? (await createTurndown()), context);
@@ -167,7 +167,7 @@ export async function htmlToMarkdown(html, td) {
   return (await htmlToMarkdownWithDiagnostics(html, DEFAULT_EXTRACTION, td)).markdown;
 }
 
-/** @type {import('../core/extract/index.js').ExtractionOptions} */
+/** @type {import('./extractor.js').ExtractionOptions} */
 export const DEFAULT_EXTRACTION = {
   selectors: ['article', 'main'],
   removeSelectors: ['nav', 'footer'],

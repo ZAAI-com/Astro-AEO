@@ -1,12 +1,12 @@
 // @ts-check
 import { isAbsolute, resolve, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { AeoConfigError } from '../shared/errors.js';
+import { AeoConfigError } from '../../shared/errors.js';
 import {
   MarkdownRendererShapeError,
   rendererOptions,
   validateMarkdownRendererModule,
-} from '../core/markdown-renderers.js';
+} from '../markdown-renderers.js';
 
 const FILE_URL = /^file:/i;
 const REMOTE_URL = /^[a-z][a-z\d+.-]*:/i;
@@ -21,8 +21,8 @@ const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (
  * @property {string} [module]
  * @property {string} [specifier]
  * @property {boolean} inline
- * @property {import('../index.js').JsonValue} [options]
- * @property {import('../index.js').CacheDeclaration} [cache]
+ * @property {import('../../index.js').JsonValue} [options]
+ * @property {import('../../index.js').CacheDeclaration} [cache]
  * @property {(input: any) => unknown | Promise<unknown>} render
  */
 
@@ -34,7 +34,7 @@ const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (
  * @param {unknown[]} configured
  * @param {string} projectRoot
  * @param {{ warn: (message: string) => void }} logger
- * @param {import('../index.js').Diagnostic[]} [diagnostics]
+ * @param {import('../../index.js').Diagnostic[]} [diagnostics]
  * @param {(specifier: string) => Promise<any>} [load]
  * @returns {Promise<LoadedMarkdownRenderer[]>}
  */
@@ -262,7 +262,7 @@ function displayModule(module) {
 }
 
 /**
- * @param {import('../index.js').Diagnostic[]} diagnostics
+ * @param {import('../../index.js').Diagnostic[]} diagnostics
  * @param {{ warn: (message: string) => void }} logger
  * @param {{ code: string; message: string; sourcePath?: string }} finding
  */

@@ -2,7 +2,7 @@
 import { validateRagReplacement } from '../core/rag.js';
 import { normalizeVersionPages } from '../core/version-pages.js';
 import { buildPage, absoluteUrl, basePrefix, pagePathForMdPath } from '../core/page-model.js';
-import { createTurndown } from '../core/html-to-md.js';
+import { createTurndown } from '../extract/html-to-md.js';
 import { renderMarkdownDocument } from '../core/render/markdown-doc.js';
 import {
   isPotentialCorpusArtifactPath,
@@ -28,7 +28,7 @@ import {
   isPageMetadata,
   isPageRecord,
 } from '../core/plugin-validation.js';
-import { loadRuntimeMarkdownRenderers } from './markdown-renderers.js';
+import { loadRuntimeMarkdownRenderers } from '../renderers/runtime/load-renderers.js';
 import { loadRuntimePlugins } from './plugins.js';
 import { loadRuntimeCorpusTokenizer } from './corpus-tokenizer.js';
 import { discoverRuntimeDynamicPaths } from './dynamic-routes.js';
@@ -64,7 +64,7 @@ import {
 /** @typedef {{ body: string | null; source: Response | null }} MarkdownResult */
 /** @typedef {{ module: string; revalidate?: number | false; load: () => Promise<import('../page.js').PageCatalog> }} RuntimeCatalogLoader */
 /** @typedef {{ listed: any[] | null; expiresAt: number }} RuntimeCatalogListing */
-/** @typedef {import('./markdown-renderers.js').RuntimeMarkdownRendererLoader} RuntimeMarkdownRendererLoader */
+/** @typedef {import('../renderers/runtime/load-renderers.js').RuntimeMarkdownRendererLoader} RuntimeMarkdownRendererLoader */
 /** @typedef {import('./plugins.js').RuntimePluginLoader} RuntimePluginLoader */
 /** @typedef {import('./corpus-tokenizer.js').RuntimeCorpusTokenizerLoader} RuntimeCorpusTokenizerLoader */
 /** @typedef {import('./dynamic-routes.js').RuntimeDynamicRouteSource} RuntimeDynamicRouteSource */

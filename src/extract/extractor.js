@@ -1,5 +1,5 @@
 // @ts-check
-import { AeoConfigError } from '../../shared/errors.js';
+import { AeoConfigError } from '../shared/errors.js';
 
 export const NEVER_CONTENT = ['script', 'style', 'noscript', 'iframe', 'head', 'meta', 'base', 'link'];
 

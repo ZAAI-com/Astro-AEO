@@ -62,11 +62,11 @@
     },
     "./mdx": {
       "types": "./src/adapters.d.ts",
-      "default": "./src/adapters/mdx.js"
+      "default": "./src/mdx.js"
     },
     "./defuddle": {
       "types": "./src/adapters.d.ts",
-      "default": "./src/adapters/defuddle.js"
+      "default": "./src/defuddle.js"
     },
     "./middleware": {
       "types": "./src/runtime/middleware.d.ts",

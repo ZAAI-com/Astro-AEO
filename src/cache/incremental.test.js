@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import * as extraction from '../core/extract/index.js';
+import * as extraction from '../extract/extractor.js';
 import { resolveConfig } from '../config.js';
 import { collectPages } from '../build/collect.js';
 import { openProcessingCache } from './processing-cache.js';

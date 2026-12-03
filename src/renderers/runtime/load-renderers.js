@@ -2,18 +2,18 @@
 import {
   rendererOptions,
   validateMarkdownRendererModule,
-} from '../core/markdown-renderers.js';
+} from '../markdown-renderers.js';
 
 /**
  * @typedef {object} RuntimeMarkdownRendererLoader
  * @property {string} name
  * @property {string} module
- * @property {import('../index.js').JsonValue} [options]
- * @property {import('../index.js').CacheDeclaration} [cache]
+ * @property {import('../../index.js').JsonValue} [options]
+ * @property {import('../../index.js').CacheDeclaration} [cache]
  * @property {() => Promise<unknown>} load
  */
 
-/** @type {WeakMap<RuntimeMarkdownRendererLoader[], Promise<import('../core/markdown-renderers.js').MarkdownRendererEntry[]>>} */
+/** @type {WeakMap<RuntimeMarkdownRendererLoader[], Promise<import('../markdown-renderers.js').MarkdownRendererEntry[]>>} */
 const cache = new WeakMap();
 
 /**
@@ -33,7 +33,7 @@ export function loadRuntimeMarkdownRenderers(loaders) {
 
 /** @param {RuntimeMarkdownRendererLoader[]} loaders */
 async function loadAll(loaders) {
-  /** @type {import('../core/markdown-renderers.js').MarkdownRendererEntry[]} */
+  /** @type {import('../markdown-renderers.js').MarkdownRendererEntry[]} */
   const renderers = [];
   for (const loader of loaders) {
     try {

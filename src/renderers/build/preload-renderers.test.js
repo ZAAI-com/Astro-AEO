@@ -5,7 +5,7 @@ import {
   preloadMarkdownRenderers,
   resolveRendererSpecifier,
   runtimeMarkdownRendererModules,
-} from './markdown-renderers.js';
+} from './preload-renderers.js';
 
 describe('Markdown renderer preflight', () => {
   test('promotes the explicit MDX adapter and otherwise preserves configuration order', () => {

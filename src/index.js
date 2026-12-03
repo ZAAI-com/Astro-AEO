@@ -25,7 +25,7 @@ import {
   assertInlineMarkdownRenderersSupported,
   preloadMarkdownRenderers,
   runtimeMarkdownRendererModules,
-} from './build/markdown-renderers.js';
+} from './renderers/build/preload-renderers.js';
 import { createPluginDispatcher } from './plugins/dispatcher.js';
 import { runtimePluginModules } from './plugins/runtime-modules.js';
 import { createSemanticPlugin } from './core/semantic-plugin.js';
@@ -170,7 +170,7 @@ export default function aeo(userConfig = {}) {
   const runtimeCanonicalUrls = new Set();
   /** @type {{ module: string; specifier: string; namespace: any }[]} */
   let catalogModules = [];
-  /** @type {import('./build/markdown-renderers.js').LoadedMarkdownRenderer[]} */
+  /** @type {import('./renderers/build/preload-renderers.js').LoadedMarkdownRenderer[]} */
   let markdownRenderers = [];
   /** @type {import('./build/corpus-tokenizer.js').LoadedCorpusTokenizer | undefined} */
   let corpusTokenizer;

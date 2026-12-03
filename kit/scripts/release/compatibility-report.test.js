@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
   EXPECTED_CHANGES,
@@ -20,6 +22,7 @@ import {
   resolveParityTests,
   schemaPaths,
 } from './compatibility-report.mjs';
+import { PACKAGE_ROOT } from '../lib/paths.mjs';
 
 /**
  * The allowlists 2.0.0 shipped with, kept to prove the comparison on a real major
@@ -189,11 +192,30 @@ describe('comparison', () => {
     expect(result.engines.unexpected).toEqual([]);
   });
 
-  test('the 2.0.x defaults expect no removal, change or member-level note', () => {
+  test('the defaults expect no removal and only retargeted entry files', () => {
     expect(DEFAULT_BASE).toBe('2.0.1');
     expect(EXPECTED_REMOVALS).toEqual({});
-    expect(EXPECTED_CHANGES).toEqual({});
     expect(MEMBER_LEVEL_NOTES).toEqual([]);
+    // Files move, nothing else changes: each expected change is an `exports` condition
+    // or a `bin` entry of the current package.json, spelled with its current target,
+    // and that target exists.
+    const pkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
+    /** @type {Record<string, Record<string, string>>} */
+    const targets = {
+      exports: exportSurface(pkg.exports).values,
+      bin: typeof pkg.bin === 'string' ? { [pkg.name]: pkg.bin } : pkg.bin ?? {},
+    };
+    for (const [surface, entries] of Object.entries(EXPECTED_CHANGES)) {
+      expect(['exports', 'bin']).toContain(surface);
+      for (const entry of entries) {
+        const match = /^(.+): (\S+) -> (\S+)$/u.exec(entry);
+        expect(match, entry).not.toBeNull();
+        const [, name, , to] = /** @type {RegExpExecArray} */ (match);
+        if (surface === 'exports') expect(name, entry).toMatch(/^\.\S* \[[^\]]+\]$/u);
+        expect(targets[surface][name], entry).toBe(to);
+        expect(existsSync(join(PACKAGE_ROOT, to)), entry).toBe(true);
+      }
+    }
     const result = compareSurfaces(
       collectSurfaces(BASE.read, BASE.files),
       collectSurfaces(current.read, current.files),

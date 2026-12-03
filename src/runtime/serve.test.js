@@ -18,7 +18,7 @@ import {
   serveMarkdown,
   serveSchemaCorpus,
 } from './serve.js';
-import mdxRenderer from '../adapters/mdx.js';
+import mdxRenderer from '../mdx.js';
 import { createGraph } from '../schema.js';
 import { createLocaleSnapshot } from '../shared/locale.js';
 

@@ -20,7 +20,7 @@ export const RUNTIME = VIRTUAL;
 /** @type {{ module: string; load: () => Promise<import('../page.js').PageCatalog> }[]} */
 export const RUNTIME_CATALOG_LOADERS = VIRTUAL_CATALOG_LOADERS;
 
-/** @type {import('./markdown-renderers.js').RuntimeMarkdownRendererLoader[]} */
+/** @type {import('../renderers/runtime/load-renderers.js').RuntimeMarkdownRendererLoader[]} */
 export const RUNTIME_MARKDOWN_RENDERER_LOADERS = VIRTUAL_MARKDOWN_RENDERER_LOADERS;
 
 /** @type {import('./plugins.js').RuntimePluginLoader[]} */

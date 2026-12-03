@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { isAbsolute, resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createTurndown } from '../core/html-to-md.js';
+import { createTurndown } from '../extract/html-to-md.js';
 import { makeTitleStripper } from '../core/page-meta.js';
 import { buildPage, mdPathnameFor, toIsoTimestamp } from '../core/page-model.js';
 import { createDistHtmlSource } from '../sources/dist-html.js';
@@ -30,7 +30,7 @@ import { hasFunction } from '../cache/stage-cache.js';
  * @property {Map<string, string>} routeEntrypoints  Normalized pathname -> source entrypoint.
  * @property {{ warn: (m: string) => void }} logger
  * @property {import('../index.js').Diagnostic[]} [diagnostics]  Build diagnostics, for reporting skipped pages.
- * @property {import('../core/markdown-renderers.js').MarkdownRendererEntry[]} [renderers]
+ * @property {import('../renderers/markdown-renderers.js').MarkdownRendererEntry[]} [renderers]
  * @property {import('../cache/stage-cache.js').StageCache} [cache]
  * @property {(pathname: string, stage: string, outcome: string) => void} [observe]
  */
@@ -206,7 +206,7 @@ function validCachedPageResult(value) {
  * @param {import('../page.js').PageDescriptor} descriptor
  * @param {string} pathname
  * @param {CollectContext} ctx
- * @returns {{ markdown?: string; body?: string; title?: string; description?: string; image?: string; language?: string; version?: string; versionGroup?: string; alternates?: import('../index.js').PageAlternate[]; published?: string; lastModified?: string; authors?: unknown[]; entities?: unknown[]; directives?: Partial<Record<'index'|'includeInLlms'|'includeInLlmsFull'|'generateMarkdown', boolean>>; kind?: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; path?: string; hash?: string; strategy?: 'markdown-route'|'catalog'; extraction?: import('../core/extract/index.js').ExtractionDiagnostics } | undefined}
+ * @returns {{ markdown?: string; body?: string; title?: string; description?: string; image?: string; language?: string; version?: string; versionGroup?: string; alternates?: import('../index.js').PageAlternate[]; published?: string; lastModified?: string; authors?: unknown[]; entities?: unknown[]; directives?: Partial<Record<'index'|'includeInLlms'|'includeInLlmsFull'|'generateMarkdown', boolean>>; kind?: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; path?: string; hash?: string; strategy?: 'markdown-route'|'catalog'; extraction?: import('../extract/extractor.js').ExtractionDiagnostics } | undefined}
  */
 function authoredSource(descriptor, pathname, ctx) {
   const catalogMarkdown =

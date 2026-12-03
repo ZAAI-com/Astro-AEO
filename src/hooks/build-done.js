@@ -84,7 +84,7 @@ import {
  * @property {boolean} [runtimeCorpora]            A page renders on demand, so middleware owns the corpus paths.
  * @property {boolean} [onDemandPages]             A project page renders on demand, outside the build inventory.
  * @property {{ module: string; specifier: string; namespace: any }[]} [catalogModules]
- * @property {import('../core/markdown-renderers.js').MarkdownRendererEntry[]} [markdownRenderers]
+ * @property {import('../renderers/markdown-renderers.js').MarkdownRendererEntry[]} [markdownRenderers]
  * @property {Awaited<ReturnType<typeof import('../plugins/dispatcher.js').createPluginDispatcher>>} [pluginDispatcher]
  * @property {'cloudflare'|'netlify'|'vercel'|null} [edgeProvider] Static edge negotiation provider, when configured.
  * @property {string | null} [adapterName]

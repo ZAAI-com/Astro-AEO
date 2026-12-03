@@ -5,7 +5,7 @@ import { assertNoRemovedKeys } from './lib/config-removed.js';
 import { AeoConfigError } from './shared/errors.js';
 import { resolveSitemapPolicy } from './lib/sitemap.js';
 import { parseDocument } from './shared/html/html-document.js';
-import { assertValidExtractionOptions } from './core/extract/index.js';
+import { assertValidExtractionOptions } from './extract/extractor.js';
 import { cloneJsonValue } from './shared/json-value.js';
 import { assertExactPathname } from './output/artifact-path.js';
 import { isPublicIp } from './shared/node/public-ip.js';
