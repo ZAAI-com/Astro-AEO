@@ -18,8 +18,8 @@ import {
 import { resolveSiteMeta } from '../config.js';
 import { emitDotMd } from '../markdown/build/dotmd.js';
 import { stageCorpusArtifacts } from '../corpus/build/emit-corpus.js';
-import { emitDomainProfile } from '../generators/domain-profile.js';
-import { emitUrlMap } from '../generators/url-map.js';
+import { emitDomainProfile } from '../discovery/build/emit-domain-profile.js';
+import { emitUrlMap } from '../discovery/build/url-map.js';
 import {
   diagnosticsManifestPath,
   serializeDiagnosticsManifest,
@@ -35,14 +35,14 @@ import {
   indexNowStatePathname,
   normalizeIndexNowOrigin,
   readIndexNowPrivateState,
-} from '../build/indexnow.js';
+} from '../discovery/indexnow/build/indexnow.js';
 import {
   prepareIndexNowQueue,
   serializeIndexNowAcknowledgment,
   serializeIndexNowPrepareInput,
   serializeIndexNowQueue,
   serializeIndexNowStateManifest,
-} from '../build/indexnow-state.js';
+} from '../discovery/indexnow/build/indexnow-state.js';
 import { createLocaleSnapshot, normalizeOrigin, normalizePageAlternates, resolvePageLocale } from '../shared/locale.js';
 import { isOwnedArtifactPath } from '../core/owned-artifacts.js';
 import { renderSchemaCorpus, validateCollectedSchemaGraphs } from '../semantic/schema-corpus.js';
@@ -975,9 +975,9 @@ function stageIndexNowBuild(options) {
   // at all: a locked or invalid private ledger, or a read-only processing cache.
   const stateUnavailable = processingReadOnly || privateState.readOnly;
   const readOnly = stateUnavailable;
-  /** @type {import('../build/indexnow-state.js').IndexNowAcknowledgmentV1} */
+  /** @type {import('../discovery/indexnow/build/indexnow-state.js').IndexNowAcknowledgmentV1} */
   const priorAck = stateUnavailable ? { version: 1, origins: [] } : privateState.acknowledgment;
-  /** @type {import('../build/indexnow-state.js').IndexNowQueueV1} */
+  /** @type {import('../discovery/indexnow/build/indexnow-state.js').IndexNowQueueV1} */
   const priorQueue = stateUnavailable ? { version: 1, origins: [] } : privateState.queue;
   const stateMode = config.discovery.indexNow.state;
   const configuredOrigins = eligibleIndexNowOrigins({

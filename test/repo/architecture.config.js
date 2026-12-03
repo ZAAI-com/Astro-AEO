@@ -205,7 +205,6 @@ export const LEGACY = {
     // Node zone in both layouts.
     'src/build/': 'node',
     'src/lib/': 'node',
-    'src/generators/': 'node',
     'src/hooks/': 'node',
     'src/virtual/': 'node',
     'src/server/': 'node',

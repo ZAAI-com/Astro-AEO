@@ -51,7 +51,7 @@ function emittedBy(suffixes) {
 describe('audit rule registry', () => {
   it.each([
     ['validator CLI', ['cli/validate.js', 'cli/validate-corpus.js'], 70],
-    ['sitemap validator', ['src/build/sitemap-validate.js', 'src/core/sitemap-xml.js'], 25],
+    ['sitemap validator', ['src/discovery/sitemap/build/sitemap-validate.js', 'src/discovery/sitemap/sitemap-xml.js'], 25],
     ['schema graph validator', ['src/schema.js'], 12],
     ['audit rules', ['src/audit/site-rules.js'], 10],
     ['build diagnostics', ['.js'], 170],

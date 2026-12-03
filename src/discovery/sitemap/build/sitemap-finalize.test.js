@@ -3,8 +3,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { createArtifactWriter } from '../output/build/artifacts.js';
-import { resolveConfig } from '../config.js';
+import { createArtifactWriter } from '../../../output/build/artifacts.js';
+import { resolveConfig } from '../../../config.js';
 import { finalizeSitemapOutputs } from './sitemap-finalize.js';
 
 const VALID_SITEMAP =
@@ -47,7 +47,7 @@ describe('finalizeSitemapOutputs', () => {
   });
 
   /**
-   * @param {import('../index.js').AstroAeoConfig} [userConfig]
+   * @param {import('../../../index.js').AstroAeoConfig} [userConfig]
    * @param {{
    *   sitemapPolicy?: 'auto'|'always'|'never';
    *   sitemapExpected?: boolean;

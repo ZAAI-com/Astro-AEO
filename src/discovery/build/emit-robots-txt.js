@@ -1,17 +1,17 @@
 // @ts-check
-import { createArtifactWriter } from '../output/build/artifacts.js';
-import { buildRobotsTxt, rootLlmsAvailable } from '../core/render/robots-txt.js';
+import { createArtifactWriter } from '../../output/build/artifacts.js';
+import { buildRobotsTxt, rootLlmsAvailable } from '../render-robots-txt.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export { buildRobotsTxt, rootLlmsAvailable } from '../core/render/robots-txt.js';
+export { buildRobotsTxt, rootLlmsAvailable } from '../render-robots-txt.js';
 
 /**
  * Write /robots.txt. Warns (but still overwrites) when one already exists in the
  * build output, e.g. copied from public/.
  *
  * @param {URL} distDir
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../index.js').ResolvedAstroAeoConfig} config
  * @param {string} siteUrl
  * @param {{ warn: (m: string) => void }} [logger]
  * @param {string} [base]  Astro base path, prefixed onto the emitted URLs.

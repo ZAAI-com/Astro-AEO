@@ -1,5 +1,5 @@
 // @ts-check
-import { canonicalLanguage } from '../shared/locale.js';
+import { canonicalLanguage } from '../../shared/locale.js';
 
 const SITEMAP_NAMESPACE = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 const XHTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';

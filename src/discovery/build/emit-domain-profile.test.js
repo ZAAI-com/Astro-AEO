@@ -1,6 +1,6 @@
 import { test, expect, describe } from 'vitest';
-import { buildDomainProfile } from './domain-profile.js';
-import { resolveConfig } from '../config.js';
+import { buildDomainProfile } from './emit-domain-profile.js';
+import { resolveConfig } from '../../config.js';
 
 describe('buildDomainProfile', () => {
   test('applies only the active origin override while retaining shared author fields', () => {

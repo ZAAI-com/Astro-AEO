@@ -2,14 +2,14 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import * as privateLock from '../src/cache/private-lock.js';
+import * as privateLock from '../../../cache/private-lock.js';
 import {
   createIndexNowStateManifest,
   parseIndexNowAcknowledgment,
   parseIndexNowQueue,
   serializeIndexNowPrepareInput,
   sha256,
-} from '../src/build/indexnow-state.js';
+} from '../build/indexnow-state.js';
 import { writePrivateFile } from './indexnow-io.js';
 import { prepareIndexNow } from './indexnow-prepare.js';
 

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { HREFLANG_URL_CONTRACT } from '../../test/contracts/hreflang-url.js';
+import { HREFLANG_URL_CONTRACT } from '../../../../test/contracts/hreflang-url.js';
 import { validateLocalSitemap } from './sitemap-validate.js';
 
 const NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';

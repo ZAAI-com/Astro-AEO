@@ -10,8 +10,8 @@ import {
   resolveSitemapPlan,
   sitemapPathExists,
   sitemapPathMatchesRoute,
-} from './lib/sitemap.js';
-import { finalizeSitemapOutputs } from './generators/sitemap-finalize.js';
+} from './discovery/sitemap/build/sitemap-plan.js';
+import { finalizeSitemapOutputs } from './discovery/sitemap/build/sitemap-finalize.js';
 import { onBuildDone } from './hooks/build-done.js';
 import { aeoRuntimeConfigPlugin } from './virtual/plugin.js';
 import {
@@ -45,8 +45,8 @@ import {
   indexNowPaths,
   indexNowStatePathname,
   normalizeIndexNowOrigin,
-} from './build/indexnow.js';
-import { parseIndexNowPrepareInput } from './build/indexnow-state.js';
+} from './discovery/indexnow/build/indexnow.js';
+import { parseIndexNowPrepareInput } from './discovery/indexnow/build/indexnow-state.js';
 import { analyticsMiddlewarePlugin, analyticsSurface, preloadAnalytics, validateAnalyticsSurface } from './build/analytics.js';
 import { edgeProviderOf } from './edge/plugin.js';
 

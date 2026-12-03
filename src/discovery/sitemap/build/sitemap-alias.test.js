@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { emitSitemapAlias } from './sitemap-alias.js';
-import { resolveConfig } from '../config.js';
+import { resolveConfig } from '../../../config.js';
 
 // A byte sequence that is NOT valid UTF-8 (0xFF 0xFE ...), so a happy-path copy
 // that round-tripped through a utf8 string would corrupt it. Proves copyFileSync.
@@ -31,7 +31,7 @@ describe('emitSitemapAlias', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  /** @param {Partial<import('../index.js').SitemapAliasCanonicalOptions>} [alias] */
+  /** @param {Partial<import('../../../index.js').SitemapAliasCanonicalOptions>} [alias] */
   const cfg = (alias) => resolveConfig({ discovery: { sitemap: { alias } } });
 
   test('disabled: returns false, writes nothing, no warning', () => {

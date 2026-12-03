@@ -3,7 +3,7 @@ import { isIP } from 'node:net';
 import { deepMerge, isPlainObject } from './shared/object-path.js';
 import { assertNoRemovedKeys } from './lib/config-removed.js';
 import { AeoConfigError } from './shared/errors.js';
-import { resolveSitemapPolicy } from './lib/sitemap.js';
+import { resolveSitemapPolicy } from './discovery/sitemap/build/sitemap-plan.js';
 import { parseDocument } from './shared/html/html-document.js';
 import { assertValidExtractionOptions } from './extract/extractor.js';
 import { cloneJsonValue } from './shared/json-value.js';

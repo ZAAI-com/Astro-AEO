@@ -1,5 +1,5 @@
 // @ts-check
-import { normalizeOrigin } from '../../shared/locale.js';
+import { normalizeOrigin } from '../shared/locale.js';
 
 /**
  * The /.well-known/domain-profile.json body. Pure, so the build and the runtime
@@ -8,7 +8,7 @@ import { normalizeOrigin } from '../../shared/locale.js';
 
 /**
  * Build the domain-profile object from config.
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../index.js').ResolvedAstroAeoConfig} config
  * @param {string} siteUrl  Site origin (fallback for website).
  * @returns {Record<string, unknown>}
  */

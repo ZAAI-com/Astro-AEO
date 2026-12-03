@@ -3,9 +3,9 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test } from 'vitest';
-import { serializeIndexNowQueue } from '../src/build/indexnow-state.js';
+import { serializeIndexNowQueue } from '../build/indexnow-state.js';
 import { writePrivateFile } from './indexnow-io.js';
-import { CLI_BIN } from '../test/setup/paths.js';
+import { CLI_BIN } from '../../../../test/setup/paths.js';
 
 const roots = [];
 afterEach(() => {

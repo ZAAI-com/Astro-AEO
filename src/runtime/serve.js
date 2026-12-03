@@ -8,8 +8,8 @@ import {
   isPotentialCorpusArtifactPath,
   planCorpusArtifacts,
 } from '../corpus/corpus-artifacts.js';
-import { buildRobotsTxt, rootLlmsAvailable } from '../core/render/robots-txt.js';
-import { buildDomainProfile } from '../core/render/domain-profile.js';
+import { buildRobotsTxt, rootLlmsAvailable } from '../discovery/render-robots-txt.js';
+import { buildDomainProfile } from '../discovery/render-domain-profile.js';
 import { resolveSiteMeta } from '../page/site-meta.js';
 import { isOwnedArtifactPath } from '../core/owned-artifacts.js';
 import { inspectRootPathname, isIncluded, normalizeCatalogPathname } from '../shared/match.js';

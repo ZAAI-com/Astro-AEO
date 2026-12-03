@@ -9,7 +9,7 @@ import { categoryFor, getRule, helpUrlFor } from './rules.js';
  * @typedef {import('../index.js').Finding} Finding
  * @typedef {import('../index.js').Diagnostic} Diagnostic
  * @typedef {import('../schema.js').GraphFinding} GraphFinding
- * @typedef {import('../build/sitemap-validate.js').SitemapFinding} SitemapFinding
+ * @typedef {import('../discovery/sitemap/build/sitemap-validate.js').SitemapFinding} SitemapFinding
  * @typedef {import('../../cli/validate.js').LegacyFinding} LegacyFinding
  * @typedef {import('../../cli/validate.js').ValidateResult} ValidateResult
  */

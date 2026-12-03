@@ -15,10 +15,10 @@ import {
   prepareIndexNowQueue,
   serializeIndexNowAcknowledgment,
   serializeIndexNowQueue,
-} from '../src/build/indexnow-state.js';
+} from '../build/indexnow-state.js';
 import { IndexNowInvocationError, attachWarnings, errorMessage, readJsonFile, writePrivateFile } from './indexnow-io.js';
 import { createSafeHttpsTransport, MAX_INDEXNOW_STATE_BYTES } from './indexnow-submit.js';
-import { INDEXNOW_PREPARE_PROVIDER, acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../src/build/indexnow.js';
+import { INDEXNOW_PREPARE_PROVIDER, acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../build/indexnow.js';
 
 /**
  * @typedef {{
@@ -100,7 +100,7 @@ async function prepareIndexNowLocked(distDir, options, source, root) {
     ...configuredOrigins.keys(),
   ])].sort(codeUnitCompare);
   const warnings = [...staleOriginWarnings];
-  /** @type {Map<string, import('../src/build/indexnow-state.js').UrlFingerprint[]>} */
+  /** @type {Map<string, import('../build/indexnow-state.js').UrlFingerprint[]>} */
   const publicAcknowledgments = new Map();
 
   for (const origin of allOrigins) {
@@ -206,7 +206,7 @@ function readOptionalQueue(path, root) {
   catch (error) { throw new IndexNowInvocationError(`invalid IndexNow pending queue: ${errorMessage(error)}`); }
 }
 
-/** @param {import('../src/build/indexnow-state.js').IndexNowPrepareInputV1} input */
+/** @param {import('../build/indexnow-state.js').IndexNowPrepareInputV1} input */
 function configuredOriginMap(input) {
   return new Map(input.origins.map((item) => [item.origin, item]));
 }
@@ -214,9 +214,9 @@ function configuredOriginMap(input) {
 /**
  * Filter stale cache state against the origins the prepare input still
  * configures, so retired origins cannot inherit its key and submission mode.
- * @param {import('../src/build/indexnow-state.js').IndexNowPrepareInputV1} input
- * @param {import('../src/build/indexnow-state.js').IndexNowAcknowledgmentV1} priorAck
- * @param {import('../src/build/indexnow-state.js').IndexNowQueueV1} priorQueue
+ * @param {import('../build/indexnow-state.js').IndexNowPrepareInputV1} input
+ * @param {import('../build/indexnow-state.js').IndexNowAcknowledgmentV1} priorAck
+ * @param {import('../build/indexnow-state.js').IndexNowQueueV1} priorQueue
  */
 function scopeToConfiguredOrigins(input, priorAck, priorQueue) {
   // Scope against every eligible origin, not only the per-origin overrides.
@@ -244,7 +244,7 @@ function scopeToConfiguredOrigins(input, priorAck, priorQueue) {
   };
 }
 
-/** @param {import('../src/build/indexnow-state.js').UrlFingerprint[]} values */
+/** @param {import('../build/indexnow-state.js').UrlFingerprint[]} values */
 function groupCurrentOrigins(values) {
   const output = new Set();
   for (const item of values) {

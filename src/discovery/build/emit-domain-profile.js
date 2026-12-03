@@ -1,7 +1,7 @@
 // @ts-check
-import { buildDomainProfile } from '../core/render/domain-profile.js';
+import { buildDomainProfile } from '../render-domain-profile.js';
 
-export { buildDomainProfile } from '../core/render/domain-profile.js';
+export { buildDomainProfile } from '../render-domain-profile.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url';
  * Write /.well-known/domain-profile.json (schema.org identity for the site).
  *
  * @param {URL} distDir
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../index.js').ResolvedAstroAeoConfig} config
  * @param {string} siteUrl  Site origin without trailing slash (fallback for website).
- * @param {ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter>} writer
+ * @param {ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>} writer
  */
 export function emitDomainProfile(distDir, config, siteUrl, writer) {
   if (!config.site.profile.enabled) return;

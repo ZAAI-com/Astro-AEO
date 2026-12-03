@@ -1,17 +1,17 @@
 // @ts-check
-import { emitRobotsTxt } from './robots-txt.js';
+import { emitRobotsTxt } from '../../build/emit-robots-txt.js';
 import { emitSitemapAlias } from './sitemap-alias.js';
-import { sitemapPathExists } from '../lib/sitemap.js';
-import { createArtifactWriter } from '../output/build/artifacts.js';
-import { validateLocalSitemap } from '../build/sitemap-validate.js';
-import { rootLlmsAvailable } from '../core/render/robots-txt.js';
+import { sitemapPathExists } from './sitemap-plan.js';
+import { createArtifactWriter } from '../../../output/build/artifacts.js';
+import { validateLocalSitemap } from './sitemap-validate.js';
+import { rootLlmsAvailable } from '../../render-robots-txt.js';
 
 /**
  * Finalize sitemap-dependent outputs after every configured sitemap integration
  * has had a chance to write its files.
  *
  * @param {URL} distDir
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../../index.js').ResolvedAstroAeoConfig} config
  * @param {object} options
  * @param {string} options.siteUrl
  * @param {string} options.base
@@ -21,7 +21,7 @@ import { rootLlmsAvailable } from '../core/render/robots-txt.js';
  *   Dynamic project routes, for collision checks.
  * @param {URL} [options.publicDir]           Astro's publicDir, for collision checks.
  * @param {Iterable<string>} [options.runtimeUrls] Canonical runtime URLs accepted by the sitemap.
- * @param {(diagnostic: import('../index.js').Diagnostic) => void} [options.onDiagnostic]
+ * @param {(diagnostic: import('../../../index.js').Diagnostic) => void} [options.onDiagnostic]
  * @param {ReturnType<typeof createArtifactWriter>} [options.writer]
  *   The writer retained from the main build phase.
  * @param {{ info: (m: string) => void; warn: (m: string) => void }} options.logger

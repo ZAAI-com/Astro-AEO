@@ -4,14 +4,14 @@ import { createServer as createTcpServer, getDefaultAutoSelectFamily, setDefault
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import * as privateLock from '../src/cache/private-lock.js';
+import * as privateLock from '../../../cache/private-lock.js';
 import {
   createIndexNowStateManifest,
   parseIndexNowAcknowledgment,
   parseIndexNowQueue,
   serializeIndexNowQueue,
   sha256,
-} from '../src/build/indexnow-state.js';
+} from '../build/indexnow-state.js';
 import { IndexNowInvocationError, writePrivateFile } from './indexnow-io.js';
 import {
   INDEXNOW_ENDPOINT,

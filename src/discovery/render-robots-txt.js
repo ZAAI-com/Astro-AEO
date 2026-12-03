@@ -1,5 +1,5 @@
 // @ts-check
-import { CRAWLER_REGISTRY, crawlerRegistryEntry } from '../crawler-registry.js';
+import { CRAWLER_REGISTRY, crawlerRegistryEntry } from './crawler-registry.js';
 
 /**
  * The robots.txt body. Pure, so the build and the runtime emit the same text.
@@ -9,7 +9,7 @@ import { CRAWLER_REGISTRY, crawlerRegistryEntry } from '../crawler-registry.js';
  * Whether a root `/llms.txt` advertisement is topology-appropriate. Locale-only
  * indexes do not emit or serve a root index; callers may still override with an
  * explicit accepted claim.
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../index.js').ResolvedAstroAeoConfig} config
  */
 export function rootLlmsAvailable(config) {
   return Boolean(config.corpus.index.enabled && config.i18n.indexes !== 'locale');
@@ -17,7 +17,7 @@ export function rootLlmsAvailable(config) {
 
 /**
  * Build the robots.txt body from config.
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../index.js').ResolvedAstroAeoConfig} config
  * @param {string} siteUrl  Site origin without trailing slash.
  * @param {string} [base]   Astro base path (e.g. "" or "/docs"); prefixed onto
  *                          the Sitemap and llms.txt URLs, which deploy under it.
@@ -51,7 +51,7 @@ export function buildRobotsTxt(
 /**
  * The 1.2 renderer is intentionally kept as its own path. With no Content
  * Signals, every newline and ordering decision remains byte-for-byte identical.
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../index.js').ResolvedAstroAeoConfig} config
  * @param {string} siteUrl
  * @param {string} base
  * @param {boolean} sitemapAvailable
@@ -88,7 +88,7 @@ function buildCustomRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvail
 /**
  * Render an RFC 9309 group policy from a frozen registry plus explicit token
  * overrides. `extraLines` deliberately remains an unparsed escape hatch.
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../index.js').ResolvedAstroAeoConfig} config
  * @param {string} siteUrl
  * @param {string} base
  * @param {boolean} sitemapAvailable

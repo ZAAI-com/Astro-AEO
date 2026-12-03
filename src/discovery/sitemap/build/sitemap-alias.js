@@ -1,6 +1,6 @@
 // @ts-check
 import { existsSync } from 'node:fs';
-import { createArtifactWriter } from '../output/build/artifacts.js';
+import { createArtifactWriter } from '../../../output/build/artifacts.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
  * integration in src/index.js for the ordering.
  *
  * @param {URL} distDir
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../../index.js').ResolvedAstroAeoConfig} config
  * @param {{ warn: (m: string) => void }} [logger]
  * @param {ReturnType<typeof createArtifactWriter>} [writer]  Shared writer, when one exists.
  * @returns {boolean}

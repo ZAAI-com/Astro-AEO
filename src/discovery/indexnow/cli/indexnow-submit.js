@@ -16,9 +16,9 @@ import {
   serializeIndexNowAcknowledgment,
   serializeIndexNowQueue,
   validateRootPath,
-} from '../src/build/indexnow-state.js';
-import { acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../src/build/indexnow.js';
-import { isPublicIp } from '../src/shared/node/public-ip.js';
+} from '../build/indexnow-state.js';
+import { acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../build/indexnow.js';
+import { isPublicIp } from '../../../shared/node/public-ip.js';
 import {
   IndexNowInvocationError,
   IndexNowRemoteError,
@@ -110,7 +110,7 @@ async function submitIndexNowLocked(queuePath, root, options) {
     return { originQueue, key, keyLocation };
   });
 
-  /** @type {Map<string, import('../src/build/indexnow-state.js').UrlFingerprint[]>} */
+  /** @type {Map<string, import('../build/indexnow-state.js').UrlFingerprint[]>} */
   const ackByOrigin = new Map(acknowledgment.origins.map((item) => [item.origin, item.acknowledged]));
   /** @type {string[]} */
   const warnings = [];
@@ -284,7 +284,7 @@ export function createSafeHttpsTransport(dependencies = {}) {
  * IndexNow requires the key file path to be a prefix of every submitted URL.
  * The comparison runs against the decoded, canonicalized pathname: an encoded
  * separator must never authorize a URL that decodes outside the prefix.
- * @param {import('../src/build/indexnow-state.js').IndexNowOperation[]} operations
+ * @param {import('../build/indexnow-state.js').IndexNowOperation[]} operations
  * @param {string} keyLocation
  * @param {string} origin
  */
@@ -343,7 +343,7 @@ function canonicalQueuePathname(rawPathname, original) {
  * @param {string} origin
  * @param {string} key
  * @param {string} keyLocation
- * @param {import('../src/build/indexnow-state.js').IndexNowOperation[]} batch
+ * @param {import('../build/indexnow-state.js').IndexNowOperation[]} batch
  * @param {(milliseconds: number) => Promise<void>} sleep
  * @param {() => number} now
  */
@@ -389,7 +389,7 @@ export function retryDelay(header, attempt, now) {
   return Math.min(30_000, milliseconds ?? (attempt === 0 ? 1_000 : 2_000));
 }
 
-/** @param {import('../src/build/indexnow-state.js').IndexNowKeySource} source @param {string} root @param {Record<string, string | undefined>} env */
+/** @param {import('../build/indexnow-state.js').IndexNowKeySource} source @param {string} root @param {Record<string, string | undefined>} env */
 function resolveKey(source, root, env) {
   let key;
   if (source.source === 'env') key = env[source.name ?? 'ASTRO_AEO_INDEXNOW_KEY'];
@@ -407,7 +407,7 @@ function resolveKey(source, root, env) {
 /** @param {string} path @param {string} [root] */
 function readAcknowledgment(path, root) {
   if (!existsSync(path)) {
-    return /** @type {import('../src/build/indexnow-state.js').IndexNowAcknowledgmentV1} */ ({ version: 1, origins: [] });
+    return /** @type {import('../build/indexnow-state.js').IndexNowAcknowledgmentV1} */ ({ version: 1, origins: [] });
   }
   try { return parseIndexNowAcknowledgment(readJsonFile(path, root)); }
   catch (error) {
@@ -419,12 +419,12 @@ function readAcknowledgment(path, root) {
  * @param {string} progressPath
  * @param {string} queuePath
  * @param {string} ackPath
- * @param {import('../src/build/indexnow-state.js').IndexNowQueueV1} queue
- * @param {Map<string, import('../src/build/indexnow-state.js').UrlFingerprint[]>} ackByOrigin
+ * @param {import('../build/indexnow-state.js').IndexNowQueueV1} queue
+ * @param {Map<string, import('../build/indexnow-state.js').UrlFingerprint[]>} ackByOrigin
  * @param {string} root
  */
 function persistProgress(progressPath, queuePath, ackPath, queue, ackByOrigin, root) {
-  /** @type {import('../src/build/indexnow-state.js').IndexNowAcknowledgmentV1} */
+  /** @type {import('../build/indexnow-state.js').IndexNowAcknowledgmentV1} */
   const acknowledgment = {
     version: 1,
     origins: [...ackByOrigin.entries()]

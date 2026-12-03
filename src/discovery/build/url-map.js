@@ -23,11 +23,11 @@ export function resolveWithinRoot(projectRoot, filepath) {
  * Write a Markdown table of every page to a file under the project root
  * (default docs/Url-Map.md), for committing as a content audit.
  *
- * @param {import('../page/build/collect.js').PageInfo[]} pages
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../page/build/collect.js').PageInfo[]} pages
+ * @param {import('../../index.js').ResolvedAstroAeoConfig} config
  * @param {string} projectRoot
  * @param {Date} generatedAt
- * @param {ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter>} writer
+ * @param {ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>} writer
  * @returns {boolean} whether the URL map was written
  */
 export function emitUrlMap(pages, config, projectRoot, generatedAt, writer) {

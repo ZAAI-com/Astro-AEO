@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { matchMarkdownAlternateLinks } from '../src/markdown/build/dotmd.js';
 import { extractMetaContent, extractTitle } from '../src/page/page-meta.js';
-import { validateLocalSitemap } from '../src/build/sitemap-validate.js';
+import { validateLocalSitemap } from '../src/discovery/sitemap/build/sitemap-validate.js';
 import { validateCorpusArtifacts } from './validate-corpus.js';
 
 /**

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../test/setup/paths.js';
 
 const OWNED = fixture('sites', 'sitemap-owned');
 const FILTERED = fixture('sites', 'sitemap-filtered');

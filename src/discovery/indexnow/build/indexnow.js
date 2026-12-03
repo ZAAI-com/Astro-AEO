@@ -7,7 +7,7 @@ import {
   rmSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { acquirePrivateLock, lockFailureCause } from '../cache/private-lock.js';
+import { acquirePrivateLock, lockFailureCause } from '../../../cache/private-lock.js';
 import {
   INDEXNOW_ACK_FILENAME,
   INDEXNOW_PENDING_FILENAME,
@@ -92,7 +92,7 @@ export function indexNowLockReleaseDiagnostic(error) {
  */
 export function readIndexNowPrivateState(projectRoot, options = {}) {
   const paths = indexNowPaths(projectRoot);
-  /** @type {import('../index.js').Diagnostic[]} */
+  /** @type {import('../../../index.js').Diagnostic[]} */
   const diagnostics = [];
   let close = () => {};
   try { close = acquireIndexNowLock(projectRoot, options.onLockReleaseError); }
@@ -126,10 +126,10 @@ export function readIndexNowPrivateState(projectRoot, options = {}) {
 /**
  * Fingerprint indexable canonical HTML pages. A failed normalization preserves
  * the last acknowledged fingerprint for that URL, preventing a false removal.
- * @param {import('../page/page-model.js').AeoPageRecord[]} pages
+ * @param {import('../../../page/page-model.js').AeoPageRecord[]} pages
  * @param {{
  *   acknowledged?: import('./indexnow-state.js').UrlFingerprint[];
- *   graphFor?: (page: import('../page/page-model.js').AeoPageRecord) => unknown;
+ *   graphFor?: (page: import('../../../page/page-model.js').AeoPageRecord) => unknown;
  *   origins?: Iterable<string>;
  * }} [options]
  */
@@ -141,7 +141,7 @@ export function collectIndexNowFingerprints(pages, options = {}) {
   /** @type {Map<string, import('./indexnow-state.js').UrlFingerprint>} */
   const current = new Map();
   const conflicted = new Set();
-  /** @type {import('../index.js').Diagnostic[]} */
+  /** @type {import('../../../index.js').Diagnostic[]} */
   const diagnostics = [];
 
   for (const page of pages) {
@@ -237,7 +237,7 @@ function safeEntryExists(path) {
   }
 }
 
-/** @param {ReturnType<typeof indexNowPaths>} paths @param {import('../index.js').Diagnostic[]} diagnostics @param {boolean} readOnly */
+/** @param {ReturnType<typeof indexNowPaths>} paths @param {import('../../../index.js').Diagnostic[]} diagnostics @param {boolean} readOnly */
 function emptyPrivateState(paths, diagnostics, readOnly) {
   return {
     paths,
@@ -253,7 +253,7 @@ function indexNowStateDiagnostic(code, message) {
   return { version: /** @type {const} */ (1), code, severity: /** @type {const} */ ('warning'), message };
 }
 
-/** @param {string} code @param {import('../page/page-model.js').AeoPageRecord} page @param {string} message */
+/** @param {string} code @param {import('../../../page/page-model.js').AeoPageRecord} page @param {string} message */
 function pageDiagnostic(code, page, message) {
   return { version: /** @type {const} */ (1), code, severity: /** @type {const} */ ('error'), message, pathname: page.pathname };
 }

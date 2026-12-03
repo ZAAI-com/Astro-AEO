@@ -8,7 +8,7 @@ import {
   resolveSitemapPolicy,
   sitemapPathExists,
   sitemapPathMatchesRoute,
-} from './sitemap.js';
+} from './sitemap-plan.js';
 
 describe('resolveSitemapPlan', () => {
   test('auto with site and no user sitemap: auto-register and expect output', () => {
