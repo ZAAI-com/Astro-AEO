@@ -87,8 +87,8 @@ plain ESM with no package build step.
 
 - `src/starlight.js` is a Starlight plugin that registers `aeo()` itself and uses only Starlight's
   public plugin and route-data APIs; it never imports Starlight, so the peer stays optional.
-  `src/starlight/route-data.js` is route middleware inside the consumer's SSR bundle (the boundary
-  test covers `src/starlight/`). It writes an `inferred` marker only under the collection flag, and
+  `src/starlight/route-data.js` is route middleware inside the consumer's SSR bundle (the
+  architecture guard keeps `src/starlight/` edge-safe). It writes an `inferred` marker only under the collection flag, and
   `readMarker` prefers an authored marker over an inferred one. `src/starlight/markdown.js` converts
   source line by line and returns a fallback, never partial output, for anything it would have to
   evaluate. Its fixtures are Astro 7 only and declare their dependencies so Vite bundles Starlight.
@@ -113,7 +113,7 @@ plain ESM with no package build step.
   subpath) lazily imports the bridge: the native build pass cannot load it and lists nothing, while
   the server bundle reads EmDash's public plugin read API over EmDash's own database connection.
   `inventory.js` and `url-pattern.js` are pure and mirror EmDash's sitemap rules and URL patterns. The
-  boundary test covers `src/emdash/`. The `emdash` and `emdash-<template>` recipes need a seeded
+  architecture guard keeps `src/emdash/` edge-safe. The `emdash` and `emdash-<template>` recipes need a seeded
   database and a running server, so `test/recipes/emdash.test.js` builds and checks each one once.
   `emdash-cloudflare` runs in workerd through `astro preview`; the harness seeds Miniflare's local
   D1 file with EmDash's CLI after the first request creates it, then waits one `revalidate` window.
@@ -121,8 +121,8 @@ plain ESM with no package build step.
 - Static edge negotiation is for sites with no adapter. `src/edge/` holds the provider plugin
   factories and re-exports the handlers; `src/runtime/edge/handler.js` is the one decision function and
   `cloudflare.js`, `netlify.js` and `vercel.js` only adapt a host to it. All of it is bundled into an
-  edge runtime, so the boundary test covers it and pins each provider's import closure. The edge plugin
-  registers no hook: `src/index.js` recognizes its `astroAeoEdge` field, gates on the raw
+  edge runtime, so the architecture guard keeps it edge-safe and pins each provider's import closure.
+  The edge plugin registers no hook: `src/index.js` recognizes its `astroAeoEdge` field, gates on the raw
   `astroConfig.adapter` plus `hasOnDemandProjectPage` (never `serverOutput`, which any adapter turns
   on), and `build-done` writes the manifest as the core artifact `edgeManifest`. Its body comes from a
   `produce` callback the deferred writer runs after ownership resolution and before anything hashes
@@ -163,9 +163,10 @@ plain ESM with no package build step.
 
 ### Runtime invariants
 
-- `src/core/` and `src/runtime/` may not import `node:` modules or reach modules that do. The
-  boundary test enforces this because these modules enter consumer SSR and edge bundles. Keep
-  runtime imports lightweight.
+- Edge-safe code (`src/core/`, `src/runtime/` and every other path the zones in
+  `test/repo/architecture.config.js` mark edge-safe) may not import `node:` modules or reach modules
+  that do. The architecture guard (`test/repo/architecture.test.js`) enforces this because these
+  modules enter consumer SSR and edge bundles. Keep runtime imports lightweight.
 - Astro blanks request headers and query strings for prerendered routes. Content negotiation is
   therefore on-demand only; direct `.md` requests are handled separately and work on static
   projects.
@@ -221,7 +222,7 @@ plain ESM with no package build step.
   `linkedom/worker`, the type-only Schema.org vocabulary package `schema-dts`, and `yaml`. `yaml`
   exists for one reason: `astro-aeo fix` edits `render.yaml` in place, and only a document-level
   YAML API keeps a project's comments, anchors and key order. It is loaded by a dynamic `import()`
-  in `cli/fix/render-yaml.js` and nowhere else; the boundary test's bare-import allowlist keeps it
+  in `cli/fix/render-yaml.js` and nowhere else; the architecture guard's bare-import rules keep it
   and every other new package out of the bundled runtime code. Do not add another without a
   comparably strong reason.
 - House style forbids em dashes. Use a colon, comma, or parentheses.
