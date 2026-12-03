@@ -1310,9 +1310,9 @@ describe('Node adapter allowedDomains warning', () => {
     expect(warnings[0]).toContain("security: { allowedDomains: [{ hostname: 'example.test' }] },");
   });
 
-  test('warns once in either hook order', async () => {
-    expect(await lifecycle({ configFirst: true })).toHaveLength(1);
-    expect(await lifecycle({ configFirst: true, repeatRoutes: true })).toHaveLength(1);
+  test.each([true, false])('warns once in either hook order (configFirst: %s)', async (configFirst) => {
+    expect(await lifecycle({ configFirst })).toHaveLength(1);
+    expect(await lifecycle({ configFirst, repeatRoutes: true })).toHaveLength(1);
   });
 
   test('covers every runtime corpus family, not only llms.txt and llms-full.txt', async () => {

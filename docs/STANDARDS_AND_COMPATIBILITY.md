@@ -28,9 +28,9 @@ third-party benchmark or hosted verification was performed.
 ## Supported surfaces
 
 The published floors are Node **22.22.1** and Astro **6** since 2.0.0 (1.6.x supports Node
-20.19.5 and Astro 5). Contributor tooling requires Node **22.13** and pnpm **11**. 2.0.0 also
-removed the 1.0 configuration aliases; a configuration that still uses one fails with the
-canonical replacement.
+20.19.5 and Astro 5). Contributor tooling requires Node **22.23.4** (Astro 7.4's floor) and pnpm
+**11**. 2.0.0 also removed the 1.0 configuration aliases; a configuration that still uses one
+fails with the canonical replacement.
 
 | Matrix | Contract |
 | --- | --- |
