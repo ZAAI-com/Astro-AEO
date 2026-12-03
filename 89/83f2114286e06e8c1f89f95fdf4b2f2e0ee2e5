@@ -1,0 +1,135 @@
+src/starlight/README.md
+  s_6e417685d83f35::t_3dd28d0b38c03c 88-147,149-165
+  s_6e417685d83f35::t_a9d8b64ce554d4 148
+src/discovery/indexnow/README.md
+  s_6e417685d83f35::t_fe169f21f9105f 91
+  s_6e417685d83f35::t_61e645c0f24418 29-85,87-90,92-95
+  s_6e417685d83f35::t_e53a75a9cbf96a 86
+src/extract/README.md
+  s_6e417685d83f35::t_c76e13f57987b5 98-100
+  s_6e417685d83f35::t_1aff40fa60d4b6 93-97,101-166
+src/discovery/README.md
+  s_6e417685d83f35::t_36aee82e8beda7 41-75,78-99,101-109,112
+  s_6e417685d83f35::t_b12f98040b78a9 76-77
+  s_6e417685d83f35::t_c491069632683b 3-4
+  s_6e417685d83f35::t_a6d06f122a1df4 110-111
+  s_6e417685d83f35::t_9203834620c7da 100
+src/corpus/README.md
+  s_6e417685d83f35::t_c76e13f57987b5 161-163
+  s_6e417685d83f35::t_f86506e335b609 3-4,212-213
+  s_6e417685d83f35::t_027ac701e4ce9f 156-160,164-211,214-260
+src/edge/README.md
+  s_6e417685d83f35::t_3e846447ce26c1 85
+  s_6e417685d83f35::t_037210016a4c5d 63-84,86-113,116,120-134
+  s_6e417685d83f35::t_4b95d044689864 114-115
+  s_6e417685d83f35::t_c2c80ab853c1cf 117-119
+src/integration/integration-lifecycle.test.js
+  s_6e417685d83f35::t_05e9beb3e49aba 175-190
+src/renderers/README.md
+  s_6e417685d83f35::t_6a9249c7e631ad 36-40,44-110
+  s_6e417685d83f35::t_c76e13f57987b5 41-43
+src/doctor/README.md
+  s_6e417685d83f35::t_1db713af6a104e 131-194
+src/discovery/sitemap/README.md
+  s_6e417685d83f35::t_37da6ebe3cfec5 44-108
+src/audit/README.md
+  s_6e417685d83f35::t_96f2849e3dbcfa 220-334
+src/plugins/README.md
+  s_6e417685d83f35::t_37297ba25ed6e9 57-92,97-105,109-129
+  s_6e417685d83f35::t_73c73f45a5ff2f 93-96
+  s_6e417685d83f35::t_59862de4279d50 106-108
+src/cli/README.md
+  s_6e417685d83f35::t_985004227a1527 95
+  s_6e417685d83f35::t_e36017581f91b8 17-94,96-103
+src/page/README.md
+  s_6e417685d83f35::t_c76e13f57987b5 198-200
+  s_6e417685d83f35::t_8f9609c9f6168f 193-197,201-245,248-275,277-293
+  s_6e417685d83f35::t_8a23b379756fbb 246-247,276
+src/corpus/rag/README.md
+  s_6e417685d83f35::t_7ed0a0d7f182f5 110-114,118-183
+  s_6e417685d83f35::t_c76e13f57987b5 115-117
+test/fixtures/golden/golden-1.0/README.md
+  s_6e417685d83f35::t_cc5c01bdb56611 14
+src/serving/README.md
+  s_6e417685d83f35::t_f1b14274d6dae1 200-201
+  s_6e417685d83f35::t_15a1354ce0f9a8 312-314
+  s_6e417685d83f35::t_28d59ad25c71b2 164-199,202-208,210-301,303-311,315-321
+  s_6e417685d83f35::t_56e53fc8168475 209
+  s_6e417685d83f35::t_b2f06a31785458 302
+src/analytics/README.md
+  s_6e417685d83f35::t_4b6a89803b29f9 136
+  s_6e417685d83f35::t_90809bfcf73981 75-122,126-135,137-148
+  s_6e417685d83f35::t_743a5cc7bf5012 123-125
+src/cache/README.md
+  s_6e417685d83f35::t_4ae2bd36337bf5 70-72
+  s_6e417685d83f35::t_dd69a9bdb3cc51 67-69
+  s_6e417685d83f35::t_4c48b474dcb5d8 73-75
+  s_e3e535ac79a07d::t_f46f84d8cd19c1 40-66,76-117
+src/emdash/README.md
+  s_6e417685d83f35::t_b99cb2b9b488f1 118-170,172-187
+  s_6e417685d83f35::t_ceaa186e257061 171
+src/reports/README.md
+  s_6e417685d83f35::t_8741ba1640763b 183
+  s_6e417685d83f35::t_9e739e851b5f43 153-182,184-193,197-216
+  s_6e417685d83f35::t_bf0d78d7193edb 194-196
+src/schema/README.md
+  s_6e417685d83f35::t_cfbed606c01b07 193-258,260-270
+  s_6e417685d83f35::t_1aebce724a062e 259
+AGENTS.md
+  s_6e417685d83f35::t_94fea1eb52fff4 8,14-16,21-25,28-33,35-40,63,72,76-80,84-85,93,109-112,116,118,120-121,127-133,136-137
+  s_6e417685d83f35::t_bac27c680953ca 65-67
+  s_6e417685d83f35::t_05e9beb3e49aba 74-75
+  s_6e417685d83f35::t_91acba2ee78ec1 68-69
+  s_6e417685d83f35::t_c9fb61e75d700a 70-71
+  s_6e417685d83f35::t_30bcb3e6e22b82 147-149
+  s_6e417685d83f35::t_75d2e958d18018 3-4,9-13,17-20,26-27,34,41-62,64,73,81-83,86-88,91-92,97-108,113-115,117,138-144,146
+  s_6e417685d83f35::t_e776662c525186 89-90
+  s_6e417685d83f35::t_ed06db95e6d78b 119
+  s_6e417685d83f35::t_8223ff0de43a4a 123
+  s_6e417685d83f35::t_ec23ad71fd0f1b 145
+  s_6e417685d83f35::t_c42afe74d15074 122
+src/semantic/README.md
+  s_6e417685d83f35::t_613f9798c20c4a 93-95
+  s_6e417685d83f35::t_b1b202d61f5ac8 57-92,96-126
+src/markdown/README.md
+  s_6e417685d83f35::t_c76e13f57987b5 20-22
+  s_6e417685d83f35::t_b5310713dba23f 12-14
+  s_6e417685d83f35::t_e8c32c282e7a82 73-75,79
+  s_6e417685d83f35::t_4430be34787fb4 15-19,23-72,76-78,80
+  s_6e417685d83f35::t_ddce89ab566af2 11
+src/integration/README.md
+  s_6e417685d83f35::t_4360c99e9b27bb 122-123
+  s_6e417685d83f35::t_93ff4a891502e6 12-104,110-121,124-142,146-188
+  s_6e417685d83f35::t_041df714a6ede1 105-109
+  s_6e417685d83f35::t_de98bd03490dc4 143-145
+src/config/README.md
+  s_6e417685d83f35::t_cf4d54dc57d5e3 198-200
+  s_6e417685d83f35::t_6bb15aa06685a2 182-197,201-261
+.github/CONTRIBUTING.md
+  s_6e417685d83f35::t_9087cdcbc24753 6-11,36-38,42-43,47-50,55,58,62-65
+  s_6e417685d83f35::t_cc5c01bdb56611 61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8983f2114286e06e8c1f89f95fdf4b2f2e0ee2e5",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_e3e535ac79a07d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a3e064805be366cc4",
+        "model": "unknown"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
