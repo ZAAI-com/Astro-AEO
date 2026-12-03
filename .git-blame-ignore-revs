@@ -1,0 +1,10 @@
+# Commits that `git blame` should skip: mechanical rewrites that touch many lines
+# without changing what the code does. GitHub applies this file by itself. Locally:
+#
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# Entries are full commit hashes. A squash merge or a rebase gives a commit a new
+# hash and turns its entry into a no-op; test/repo/blame-ignore.test.js catches that.
+
+# Format code with Biome for one house style
+d581b6d58a36d39666051c4a6c272e482adac274
