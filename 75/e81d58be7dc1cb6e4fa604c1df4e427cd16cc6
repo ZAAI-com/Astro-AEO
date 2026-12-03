@@ -1,0 +1,23 @@
+benchmarks/thresholds.mjs
+  s_a88a481db286ca::t_3fd0c02b783aae 54-55
+  s_a88a481db286ca::t_4062a87d2dd057 56-60
+benchmarks/README.md
+  s_a88a481db286ca::t_30b32417985982 48
+  s_a88a481db286ca::t_4062a87d2dd057 47,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "75e81d58be7dc1cb6e4fa604c1df4e427cd16cc6",
+  "prompts": {},
+  "sessions": {
+    "s_a88a481db286ca": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "51b62e03-4f2f-48cb-807d-13a37b88cdb8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
