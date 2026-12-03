@@ -103,7 +103,8 @@ ASTRO_AEO_BENCHMARK_RUNNER=astro-aeo-m2-pro-reference \
   node kit/scripts/release/run-release-benchmark.mjs \
   --baseline none \
   --output .astro/aeo-benchmarks/1.4-reference.json
-pnpm run benchmark:baseline
+pnpm run benchmark:baseline .astro/aeo-benchmarks/1.4-reference.json \
+  --output kit/benchmarks/baselines/baseline-1.6.0.json
 ```
 
 The updater refuses reports without a runner class or with a failed safety ceiling. Raw request
@@ -122,11 +123,13 @@ ASTRO_AEO_BENCHMARK_RUNNER=portable-size-only \
   node kit/scripts/release/run-release-benchmark.mjs \
   --baseline none \
   --output .astro/aeo-benchmarks/1.4-reference.json
-node kit/scripts/release/update-benchmark-baseline.mjs --sizes-only
+node kit/scripts/release/update-benchmark-baseline.mjs .astro/aeo-benchmarks/1.4-reference.json \
+  --output kit/benchmarks/baselines/baseline-1.6.0.json --sizes-only
 ```
 
-The updater writes `baseline-1.4.json` unless `--output <path>` names another file, as it did for
-`baseline-1.6.0.json`. The complete run still has to pass every absolute ceiling, so a size-only
+The updater has no default report or destination: it writes only the file `--output <path>` names,
+as it did for `baseline-1.6.0.json`, so it cannot overwrite a historical baseline by accident.
+The complete run still has to pass every absolute ceiling, so a size-only
 reference is a full measurement with the environment-sensitive samples withheld rather than a
 partial one. Keep the machine idle: unrelated builds or test runs inflate the conversion p95
 enough to fail the run.
