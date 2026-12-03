@@ -1,0 +1,44 @@
+src/corpus/rag/rag-records.js
+  s_6e417685d83f35::t_b94dedc57f5f3f 7,110,118,123
+src/shared/object.js
+  s_6e417685d83f35::t_771f81eaa09c3b 1-25
+src/defuddle.js
+  s_6e417685d83f35::t_b94dedc57f5f3f 5
+src/semantic/semantic-envelope.js
+  s_6e417685d83f35::t_b94dedc57f5f3f 10
+src/discovery/indexnow/build/indexnow-state.js
+  s_6e417685d83f35::t_b94dedc57f5f3f 7
+src/renderers/markdown-renderers.js
+  s_6e417685d83f35::t_b94dedc57f5f3f 3
+src/shared/object-path.js
+  s_6e417685d83f35::t_6a56c9f6493e4b 2,4
+  s_6e417685d83f35::t_b94dedc57f5f3f 5
+src/audit/validate-corpus.js
+  s_6e417685d83f35::t_b94dedc57f5f3f 11,372-373,380,393,409
+src/output/build/ownership.js
+  s_6e417685d83f35::t_b94dedc57f5f3f 6
+src/corpus/corpus-tokenizer.js
+  s_6e417685d83f35::t_b94dedc57f5f3f 3
+src/plugins/plugin-validation.js
+  s_6e417685d83f35::t_b94dedc57f5f3f 6,16,38,71,81,94,112,121,134,144,152,160,170,192,203,211,330,336
+src/renderers/build/preload-renderers.js
+  s_6e417685d83f35::t_b94dedc57f5f3f 10
+src/semantic/head.js
+  s_6e417685d83f35::t_b94dedc57f5f3f 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a680a7343764d9eb13a4216de6fa76f855f39d51",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
