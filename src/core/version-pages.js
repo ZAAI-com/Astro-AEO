@@ -1,10 +1,10 @@
 // @ts-check
 import { isPageVersion, isVersionGroup } from './page-version.js';
-import { inspectRootPathname } from './match.js';
+import { inspectRootPathname } from '../shared/match.js';
 import { corpusVersions } from './corpus-topology.js';
 
 /** Explicit logical cross-version identity. Never strip an arbitrary segment.
- * @param {any} page @param {{ base?: string; i18n?: import('./locale.js').LocaleSnapshot }} site
+ * @param {any} page @param {{ base?: string; i18n?: import('../shared/locale.js').LocaleSnapshot }} site
  */
 export function versionPageIdentity(page, site = {}) {
   if (typeof page.versionGroup === 'string' && page.versionGroup.trim()) return page.versionGroup;
@@ -34,7 +34,7 @@ export function versionPageIdentity(page, site = {}) {
  * fail closed, rather than guessing a canonical or generating asymmetric links.
  * @template T
  * @param {T[]} input @param {import('../index.js').ResolvedCorpusVersions | undefined} versions
- * @param {{ base?: string; i18n?: import('./locale.js').LocaleSnapshot }} [site]
+ * @param {{ base?: string; i18n?: import('../shared/locale.js').LocaleSnapshot }} [site]
  * @returns {{ pages: T[]; diagnostics: import('../index.js').Diagnostic[] }}
  */
 export function normalizeVersionPages(input, versions, site = {}) {

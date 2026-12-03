@@ -2,7 +2,7 @@
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { authoredCanonical, isLocalDevelopmentHostname } from '../core/canonical.js';
+import { authoredCanonical, isLocalDevelopmentHostname } from '../shared/html/canonical.js';
 import { parseSitemapXml } from '../core/sitemap-xml.js';
 
 /**

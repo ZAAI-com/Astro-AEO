@@ -1,5 +1,5 @@
 // @ts-check
-import { inspectRootPathname } from './match.js';
+import { inspectRootPathname } from '../shared/match.js';
 
 /**
  * Require one canonical, exact URL pathname spelling for configured artifact

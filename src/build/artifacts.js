@@ -2,7 +2,7 @@
 import { writeFileSync, mkdirSync, lstatSync, copyFileSync, constants, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inspectRootPathname, normalizePath } from '../core/match.js';
+import { inspectRootPathname, normalizePath } from '../shared/match.js';
 import { exactPathnameIdentity } from '../core/artifact-path.js';
 import {
   fileEtag,

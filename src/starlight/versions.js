@@ -1,5 +1,5 @@
 // @ts-check
-import { inspectRootPathname } from '../core/match.js';
+import { inspectRootPathname } from '../shared/match.js';
 import { isVersionGroup } from '../core/page-version.js';
 
 /** Interpret only configured prefixes using public Starlight route data.

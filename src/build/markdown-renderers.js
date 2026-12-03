@@ -1,7 +1,7 @@
 // @ts-check
 import { isAbsolute, resolve, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { AeoConfigError } from '../lib/errors.js';
+import { AeoConfigError } from '../shared/errors.js';
 import {
   MarkdownRendererShapeError,
   rendererOptions,

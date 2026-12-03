@@ -12,13 +12,13 @@ import { buildRobotsTxt, rootLlmsAvailable } from '../core/render/robots-txt.js'
 import { buildDomainProfile } from '../core/render/domain-profile.js';
 import { resolveSiteMeta } from '../core/site-meta.js';
 import { isOwnedArtifactPath } from '../core/owned-artifacts.js';
-import { inspectRootPathname, isIncluded, normalizeCatalogPathname } from '../core/match.js';
+import { inspectRootPathname, isIncluded, normalizeCatalogPathname } from '../shared/match.js';
 import { matchesExactPathname } from '../core/artifact-path.js';
 import { pageCatalogIdentity } from '../core/page-identity.js';
-import { cancelResponseBody, isHtmlResponse, isIdentityEncoded, isNullBodyStatus, isUtf8HtmlResponse } from './respond.js';
+import { cancelResponseBody, isHtmlResponse, isIdentityEncoded, isNullBodyStatus, isUtf8HtmlResponse } from '../shared/http/respond.js';
 import { enrichHtmlHead, stripAeoHeadMarkers } from '../core/head.js';
 import { renderSchemaCorpus } from '../core/schema-corpus.js';
-import { isLocalDevelopmentHostname, siteScopeUrl, stableCanonical } from '../core/canonical.js';
+import { isLocalDevelopmentHostname, siteScopeUrl, stableCanonical } from '../shared/html/canonical.js';
 import { catalogBreadcrumbTrail } from '../core/catalog-breadcrumbs.js';
 import { reconcileSemanticEnvelope } from '../core/semantic-envelope.js';
 import {
@@ -32,7 +32,7 @@ import { loadRuntimeMarkdownRenderers } from './markdown-renderers.js';
 import { loadRuntimePlugins } from './plugins.js';
 import { loadRuntimeCorpusTokenizer } from './corpus-tokenizer.js';
 import { discoverRuntimeDynamicPaths } from './dynamic-routes.js';
-import { parseDocument } from '../core/html-document.js';
+import { parseDocument } from '../shared/html/html-document.js';
 import { readMarker } from '../core/extract/marker.js';
 import { routePatternFor } from '../core/route-facts.js';
 import { createSemanticPlugin } from '../core/semantic-plugin.js';
@@ -41,13 +41,13 @@ import {
   normalizeOrigin,
   normalizePageAlternates,
   resolvePageLocale,
-} from '../core/locale.js';
+} from '../shared/locale.js';
 
 /**
  * @typedef {object} Runtime
  * @property {'dev'|'build'|'preview'} command
  * @property {import('../index.js').ResolvedAstroAeoConfig} config
- * @property {{ siteUrl: string; stableSiteUrl?: string; base: string; trailingSlash: 'always'|'never'|'ignore'; i18n?: import('../core/locale.js').LocaleSnapshot }} site
+ * @property {{ siteUrl: string; stableSiteUrl?: string; base: string; trailingSlash: 'always'|'never'|'ignore'; i18n?: import('../shared/locale.js').LocaleSnapshot }} site
  * @property {boolean} [sitemapAvailable]
  * @property {boolean} [buildOwnsCorpora]  The build emitted real corpus bytes for these paths.
  * @property {boolean} [buildGzipsCorpus]  The build wrote gzip siblings for its corpus artifacts.
@@ -1290,7 +1290,7 @@ function siteForRequest(runtime, origin) {
     : { ...runtime.site, siteUrl, stableSiteUrl };
 }
 
-/** @param {any} page @param {any} routeLocale @param {import('../core/locale.js').LocaleSnapshot} snapshot @param {string} activeOrigin */
+/** @param {any} page @param {any} routeLocale @param {import('../shared/locale.js').LocaleSnapshot} snapshot @param {string} activeOrigin */
 function expectedPageOrigin(page, routeLocale, snapshot, activeOrigin) {
   if (!snapshot.primaryOrigin && snapshot.origins.length === 0) return activeOrigin;
   const locale = snapshot.locales.find((entry) => entry.locale === page.locale) ?? routeLocale;
@@ -1298,7 +1298,7 @@ function expectedPageOrigin(page, routeLocale, snapshot, activeOrigin) {
   return expected ?? normalizeOrigin(page.origin) ?? activeOrigin;
 }
 
-/** @param {string} origin @returns {import('../core/locale.js').LocaleSnapshot} */
+/** @param {string} origin @returns {import('../shared/locale.js').LocaleSnapshot} */
 function emptyLocaleSnapshot(origin) {
   const normalized = normalizeOrigin(origin) ?? undefined;
   return {

@@ -1,8 +1,8 @@
 // @ts-check
-import { immutableJsonValue } from '../core/json-value.js';
+import { immutableJsonValue } from '../shared/json-value.js';
 import { assertExactPathname, matchesExactPathname } from '../core/artifact-path.js';
-import { inspectRootPathname } from '../core/match.js';
-import { textResponse } from './respond.js';
+import { inspectRootPathname } from '../shared/match.js';
+import { textResponse } from '../shared/http/respond.js';
 import { recoveredHookDiagnostic } from '../core/plugin-recovery.js';
 
 const PLUGIN_STAGES = new Set([

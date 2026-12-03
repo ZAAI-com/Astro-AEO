@@ -8,7 +8,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { acquirePrivateLock, inspectPrivateLock, lockFailureCause } from './private-lock.js';
-import { extractionProducer } from './package-version.js';
+import { extractionProducer } from '../shared/node/package-version.js';
 
 export const PROCESSING_CACHE_VERSION = 1;
 export const PROCESSING_CACHE_DIRECTORY = 'processing-v1';
@@ -20,7 +20,7 @@ const LOCK_MESSAGES = {
 
 /**
  * @typedef {{ blob: string; dependencies?: string[] }} CacheEntry
- * @typedef {import('./package-version.js').ExtractionProducer} CacheProducer
+ * @typedef {import('../shared/node/package-version.js').ExtractionProducer} CacheProducer
  * @typedef {{ version: 1; producer?: unknown; entries: Record<string, CacheEntry> }} CacheState
  * @typedef {{ from: CacheProducer | undefined; to: CacheProducer; dropped: number }} CacheReset
  */

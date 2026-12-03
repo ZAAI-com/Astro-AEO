@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { canonicalStringify } from './processing-cache.js';
-import { inspectRootPathname } from '../core/match.js';
+import { inspectRootPathname } from '../shared/match.js';
 
 /** Content-derived identities never contain timestamps or cache outcomes.
  * @param {unknown} value

@@ -43,10 +43,10 @@ import {
   serializeIndexNowQueue,
   serializeIndexNowStateManifest,
 } from '../build/indexnow-state.js';
-import { createLocaleSnapshot, normalizeOrigin, normalizePageAlternates, resolvePageLocale } from '../core/locale.js';
+import { createLocaleSnapshot, normalizeOrigin, normalizePageAlternates, resolvePageLocale } from '../shared/locale.js';
 import { isOwnedArtifactPath } from '../core/owned-artifacts.js';
 import { renderSchemaCorpus, validateCollectedSchemaGraphs } from '../core/schema-corpus.js';
-import { siteScopeUrl, stableCanonical } from '../core/canonical.js';
+import { siteScopeUrl, stableCanonical } from '../shared/html/canonical.js';
 import { enrichHtmlHead, stripAeoHeadMarkers } from '../core/head.js';
 import { catalogBreadcrumbTrail } from '../core/catalog-breadcrumbs.js';
 import { recommendedAuditDiagnostics } from '../audit/build.js';
@@ -89,7 +89,7 @@ import {
  * @property {'cloudflare'|'netlify'|'vercel'|null} [edgeProvider] Static edge negotiation provider, when configured.
  * @property {string | null} [adapterName]
  * @property {boolean} [serverOutput]
- * @property {import('../core/locale.js').LocaleSnapshot} [i18n]
+ * @property {import('../shared/locale.js').LocaleSnapshot} [i18n]
  * @property {import('../index.js').CorpusTokenizerModule} [corpusTokenizer]
  */
 

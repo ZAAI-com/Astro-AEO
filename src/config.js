@@ -1,14 +1,14 @@
 // @ts-check
 import { isIP } from 'node:net';
-import { deepMerge, isPlainObject } from './lib/object-path.js';
+import { deepMerge, isPlainObject } from './shared/object-path.js';
 import { assertNoRemovedKeys } from './lib/config-removed.js';
-import { AeoConfigError } from './lib/errors.js';
+import { AeoConfigError } from './shared/errors.js';
 import { resolveSitemapPolicy } from './lib/sitemap.js';
-import { parseDocument } from './core/html-document.js';
+import { parseDocument } from './shared/html/html-document.js';
 import { assertValidExtractionOptions } from './core/extract/index.js';
-import { cloneJsonValue } from './core/json-value.js';
+import { cloneJsonValue } from './shared/json-value.js';
 import { assertExactPathname } from './core/artifact-path.js';
-import { isPublicIp } from './build/public-ip.js';
+import { isPublicIp } from './shared/node/public-ip.js';
 import { resolveAnalytics, resolveCacheControl, resolveCorpusRag, resolveCorpusVersions, validateScalarOptions } from './lib/config-features.js';
 import { resolveProfileOrigins } from './lib/config-profile.js';
 

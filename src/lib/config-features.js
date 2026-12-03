@@ -1,7 +1,7 @@
 // @ts-check
-import { AeoConfigError } from './errors.js';
-import { isPlainObject, getPath } from './object-path.js';
-import { cloneJsonValue } from '../core/json-value.js';
+import { AeoConfigError } from '../shared/errors.js';
+import { isPlainObject, getPath } from '../shared/object-path.js';
+import { cloneJsonValue } from '../shared/json-value.js';
 import { isPageVersion } from '../core/page-version.js';
 
 /** Validate scalar options before defaults can hide malformed input. @param {any} config */

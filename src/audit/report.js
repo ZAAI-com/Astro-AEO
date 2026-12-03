@@ -1,5 +1,5 @@
 // @ts-check
-import { compareCodeUnits } from '../core/hash.js';
+import { compareCodeUnits } from '../shared/hash.js';
 import { AUDIT_CATEGORIES } from './rules.js';
 import { scoreFindings } from './score.js';
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { sha256Hex } from './hash.js';
+import { sha256Hex } from '../shared/hash.js';
 import {
   chunkPathname,
   formatChunkPart,

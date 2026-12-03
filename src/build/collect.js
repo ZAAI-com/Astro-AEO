@@ -8,7 +8,7 @@ import { makeTitleStripper } from '../core/page-meta.js';
 import { buildPage, mdPathnameFor, toIsoTimestamp } from '../core/page-model.js';
 import { createDistHtmlSource } from '../sources/dist-html.js';
 import { getGitLastModified } from '../lib/git-mtime.js';
-import { normalizePath } from '../core/match.js';
+import { normalizePath } from '../shared/match.js';
 import { stripMarkersFromHtml } from '../core/extract/marker.js';
 import { hasFunction } from './stage-cache.js';
 

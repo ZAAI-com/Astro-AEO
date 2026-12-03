@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { spawnSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
-import { parseDocument } from '../../src/core/html-document.js';
+import { parseDocument } from '../../src/shared/html/html-document.js';
 import {
   DEFAULT_EXTRACTION,
   htmlToMarkdownWithDiagnostics,

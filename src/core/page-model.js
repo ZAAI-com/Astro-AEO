@@ -3,13 +3,13 @@ import { isPageVersion, isVersionGroup } from './page-version.js';
 import { createTurndown } from './html-to-md.js';
 import { extractMarkdown } from './extract/index.js';
 import { extractMetaContent, extractPageMeta, makeTitleStripper } from './page-meta.js';
-import { isIncluded, normalizePath } from './match.js';
-import { parseDocument } from './html-document.js';
+import { isIncluded, normalizePath } from '../shared/match.js';
+import { parseDocument } from '../shared/html/html-document.js';
 import { readMarker, removeMarkers, stripMarkersFromHtml } from './extract/marker.js';
-import { authoredCanonical, configuredCanonical, stableCanonical } from './canonical.js';
+import { authoredCanonical, configuredCanonical, stableCanonical } from '../shared/html/canonical.js';
 import { resolveMarkdownWithRenderers } from './markdown-renderers.js';
 import { sourceKindFor } from './source-kind.js';
-import { sha256Digest } from './hash.js';
+import { sha256Digest } from '../shared/hash.js';
 
 /**
  * @typedef {object} SiteFacts

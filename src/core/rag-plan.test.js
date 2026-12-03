@@ -5,7 +5,7 @@ import { createPluginDispatcher } from '../plugins/dispatcher.js';
 import { validateRagReplacement } from './rag.js';
 import { countApproximateTokens } from './corpus-tokenizer.js';
 import { isPotentialCorpusArtifactPath, corpusRoutePatterns } from './corpus-topology.js';
-import { sha256Digest } from './hash.js';
+import { sha256Digest } from '../shared/hash.js';
 
 const origin = 'https://example.test';
 const page = (locale = 'en', version) => ({ id: `/${locale}/${version ?? 'guide'}`, pathname: `/${locale}/${version ?? 'guide'}`,

@@ -1,6 +1,6 @@
 // @ts-check
-import { AeoConfigError } from '../lib/errors.js';
-import { cloneJsonValue, deepFreeze, immutableJsonValue } from '../core/json-value.js';
+import { AeoConfigError } from '../shared/errors.js';
+import { cloneJsonValue, deepFreeze, immutableJsonValue } from '../shared/json-value.js';
 import { assertExactPathname } from '../core/artifact-path.js';
 import { recoveredHookDiagnostic } from '../core/plugin-recovery.js';
 

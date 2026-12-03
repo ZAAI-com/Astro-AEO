@@ -1,8 +1,8 @@
 import { test, expect, describe, beforeAll } from 'vitest';
-import { parseDocument } from '../html-document.js';
+import { parseDocument } from '../../shared/html/html-document.js';
 import { assertValidSelectors, cleanRoot, extractMarkdown, selectContentRoots } from './index.js';
 import { createTurndown, DEFAULT_EXTRACTION, htmlToMarkdown } from '../html-to-md.js';
-import { AeoConfigError } from '../../lib/errors.js';
+import { AeoConfigError } from '../../shared/errors.js';
 
 const doc = (html) => parseDocument(html);
 const page = (body) => `<!doctype html><html><head><title>T</title></head><body>${body}</body></html>`;

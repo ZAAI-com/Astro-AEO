@@ -2,7 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { createJsonlSink } from '../server/analytics-node.js';
-import { AeoConfigError } from '../lib/errors.js';
+import { AeoConfigError } from '../shared/errors.js';
 import { resolveCorpusTokenizerSpecifier } from './corpus-tokenizer.js';
 import { toSource } from '../virtual/serialize.js';
 

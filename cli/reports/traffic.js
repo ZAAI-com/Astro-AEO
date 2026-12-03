@@ -1,5 +1,5 @@
 // @ts-check
-import { inspectRootPathname } from '../../src/core/match.js';
+import { inspectRootPathname } from '../../src/shared/match.js';
 import { assertContract } from './contracts.js';
 import { MAX_BYTES, MAX_ROWS, ReportInvocationError } from './io.js';
 

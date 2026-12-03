@@ -1,5 +1,5 @@
 // @ts-check
-import { htmlTagAttribute, removeHtmlElements } from '../html-head-ranges.js';
+import { htmlTagAttribute, removeHtmlElements } from '../../shared/html/html-head-ranges.js';
 
 export const MARKER_SELECTOR = 'script[data-astro-aeo-marker]';
 export const MARKER_MIME = 'application/vnd.astro-aeo+json';

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { planRagRecords, isRagRecord, serializeRagRecords, validateRagReplacement } from './rag.js';
 import { countApproximateTokens, BUILTIN_TOKENIZER_IDENTITY } from './corpus-tokenizer.js';
-import { sha256Digest } from './hash.js';
+import { sha256Digest } from '../shared/hash.js';
 
 const page = (pathname = '/guide', extra = {}) => ({ pathname, url: `https://example.test${pathname}`,
   canonicalUrl: `https://example.test${pathname}`, title: 'Guide', locale: 'en', language: 'en',

@@ -20,7 +20,7 @@ import {
 } from './serve.js';
 import mdxRenderer from '../adapters/mdx.js';
 import { createGraph } from '../schema.js';
-import { createLocaleSnapshot } from '../core/locale.js';
+import { createLocaleSnapshot } from '../shared/locale.js';
 
 const html = (title = 'Page') =>
   `<!doctype html><html><head><title>${title}</title></head><body><main><h1>${title}</h1></main></body></html>`;

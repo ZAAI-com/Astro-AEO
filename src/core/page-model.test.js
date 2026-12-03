@@ -12,7 +12,7 @@ import { resolveConfig } from '../config.js';
 import { defineAeoPage } from '../page.js';
 import { serializeJsonLd } from '../lib/serialize-jsonld.js';
 import mdxRenderer from '../adapters/mdx.js';
-import { sha256Digest } from './hash.js';
+import { sha256Digest } from '../shared/hash.js';
 
 const site = { siteUrl: 'https://x.com', base: '', trailingSlash: 'always' };
 const page = (body, head = '') =>

@@ -6,7 +6,7 @@ import { assertContract, assertSnapshot } from './contracts.js';
 import { readManifest } from './inspect.js';
 import { evidenceHash } from '../../src/build/evidence.js';
 import { isRagRecord, planRagRecords } from '../../src/core/rag.js';
-import { inspectRootPathname, matchPath } from '../../src/core/match.js';
+import { inspectRootPathname, matchPath } from '../../src/shared/match.js';
 import { pagePathForMdPath } from '../../src/core/page-model.js';
 import { BUILTIN_TOKENIZER_IDENTITY, countApproximateTokens } from '../../src/core/corpus-tokenizer.js';
 

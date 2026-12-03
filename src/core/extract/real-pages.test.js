@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test, expect, describe, beforeAll } from 'vitest';
-import { parseDocument } from '../html-document.js';
+import { parseDocument } from '../../shared/html/html-document.js';
 import { extractMarkdown } from './index.js';
 import { createTurndown, DEFAULT_EXTRACTION } from '../html-to-md.js';
 import { fixture } from '../../../test/setup/paths.js';

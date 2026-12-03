@@ -1,6 +1,6 @@
 // @ts-check
 
-import { inspectRootPathname } from './match.js';
+import { inspectRootPathname } from '../shared/match.js';
 
 /**
  * Cross-domain catalog page identity. Build and runtime must use the same key

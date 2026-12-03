@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { resolveConfig } from '../config.js';
-import { createLocaleSnapshot } from '../core/locale.js';
+import { createLocaleSnapshot } from '../shared/locale.js';
 import { planCorpusArtifacts } from '../core/corpus-artifacts.js';
 import { stageCorpusArtifacts } from './corpus.js';
 import { canonicalStringify } from './processing-cache.js';

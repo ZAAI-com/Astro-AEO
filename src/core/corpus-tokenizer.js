@@ -1,5 +1,5 @@
 // @ts-check
-import { immutableJsonValue } from './json-value.js';
+import { immutableJsonValue } from '../shared/json-value.js';
 
 /** The identity recorded for the built-in deterministic approximation. */
 export const BUILTIN_TOKENIZER_IDENTITY = Object.freeze({

@@ -1,8 +1,8 @@
 // @ts-check
 // The 1.0 configuration spelling, removed in 2.0. The table stays so a 1.0 config
 // fails with the exact canonical replacement instead of being silently ignored.
-import { AeoConfigError } from './errors.js';
-import { getPath, isPlainObject, setPath } from './object-path.js';
+import { AeoConfigError } from '../shared/errors.js';
+import { getPath, isPlainObject, setPath } from '../shared/object-path.js';
 
 /**
  * @typedef {object} LegacyMove

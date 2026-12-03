@@ -1,5 +1,5 @@
 // @ts-check
-import { parseDocument } from '../core/html-document.js';
+import { parseDocument } from '../shared/html/html-document.js';
 import { jsonLdEntities, schemaTypes, validSchemaDate, schemaTimestamp } from '../core/schema-google.js';
 import { createFinding } from './finding.js';
 

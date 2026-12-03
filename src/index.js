@@ -1,5 +1,5 @@
 // @ts-check
-import { AeoConfigError } from './lib/errors.js';
+import { AeoConfigError } from './shared/errors.js';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isAbsolute, relative, resolve } from 'node:path';
@@ -34,7 +34,7 @@ import { absoluteUrl } from './core/page-model.js';
 import { corpusRoutePatterns } from './core/corpus-topology.js';
 import { contentRoutesFor } from './lib/content-routes.js';
 import { allowedDomainsWarning, hostnamesMissingFromAllowedDomains } from './lib/allowed-domains.js';
-import { createLocaleSnapshot } from './core/locale.js';
+import { createLocaleSnapshot } from './shared/locale.js';
 import {
   preloadCorpusTokenizer,
   runtimeCorpusTokenizerModule,
@@ -807,7 +807,7 @@ export default function aeo(userConfig = {}) {
  * configured origin cannot be answered by one static file, so either keeps the
  * corpus with request-time middleware.
  * @param {boolean} hasOnDemandProjectPage
- * @param {import('./core/locale.js').LocaleSnapshot | undefined | null} localeSnapshot
+ * @param {import('./shared/locale.js').LocaleSnapshot | undefined | null} localeSnapshot
  */
 function runtimeOwnsCorpus(hasOnDemandProjectPage, localeSnapshot) {
   return hasOnDemandProjectPage || (localeSnapshot?.origins?.length ?? 0) > 1;

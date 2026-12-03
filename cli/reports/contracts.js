@@ -1,7 +1,7 @@
 // @ts-check
 import { readFileSync } from 'node:fs';
 import { ReportInvocationError } from './io.js';
-import { inspectRootPathname } from '../../src/core/match.js';
+import { inspectRootPathname } from '../../src/shared/match.js';
 import { evidenceHash } from '../../src/build/evidence.js';
 /** @type {Map<string, any>} */
 const schemas = new Map();

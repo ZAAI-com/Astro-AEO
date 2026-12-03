@@ -1,5 +1,5 @@
 // @ts-check
-import { htmlElementRanges, htmlTagAttribute } from './html-head-ranges.js';
+import { htmlElementRanges, htmlTagAttribute } from '../shared/html/html-head-ranges.js';
 
 /**
  * @typedef {object} PageMeta

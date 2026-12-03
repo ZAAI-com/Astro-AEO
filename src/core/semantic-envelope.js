@@ -6,7 +6,7 @@ import {
   htmlTagAttribute,
   insertIntoHead,
   removeHtmlElements,
-} from './html-head-ranges.js';
+} from '../shared/html/html-head-ranges.js';
 
 /**
  * Reconcile the two graph views exposed to lifecycle plugins and regenerate the

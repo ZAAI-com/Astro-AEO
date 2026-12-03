@@ -18,7 +18,7 @@ import {
   validateRootPath,
 } from '../src/build/indexnow-state.js';
 import { acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../src/build/indexnow.js';
-import { isPublicIp } from '../src/build/public-ip.js';
+import { isPublicIp } from '../src/shared/node/public-ip.js';
 import {
   IndexNowInvocationError,
   IndexNowRemoteError,

@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import * as privateLock from './private-lock.js';
-import { extractionProducer } from './package-version.js';
+import { extractionProducer } from '../shared/node/package-version.js';
 import { canonicalStringify, describeProcessingCacheReset, openProcessingCache } from './processing-cache.js';
 import { cachedStage } from './stage-cache.js';
 import { PACKAGE_ROOT } from '../../test/setup/paths.js';

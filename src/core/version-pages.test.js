@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createLocaleSnapshot } from './locale.js';
+import { createLocaleSnapshot } from '../shared/locale.js';
 import { normalizeVersionPages, versionPageIdentity } from './version-pages.js';
 
 const versions = { current: 'v2', order: ['v1'] };

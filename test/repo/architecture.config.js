@@ -201,13 +201,10 @@ export const LEGACY = {
     // Edge-safe in the old boundary test.
     'src/core/': 'edge',
     'src/runtime/': 'edge',
-    'src/lib/errors.js': 'edge',
     'src/lib/serialize-jsonld.js': 'edge',
     // Edge-safe in the feature layout and already clean, so checked from now on.
-    'src/lib/object-path.js': 'edge', // to shared/
     'src/lib/entity-id.js': 'edge', // to schema/
     'src/adapters/': 'edge', // to src/mdx.js and src/defuddle.js
-    'cli/accept-contract.js': 'edge', // to shared/http/
     'components/': 'edge', // to schema/components/, page/, semantic/ and src/components.js
     // Node zone in both layouts.
     'src/build/': 'node',
@@ -226,7 +223,6 @@ export const LEGACY = {
   renamed: {
     'src/adapters/mdx.js': 'src/mdx.js',
     'src/adapters/defuddle.js': 'src/defuddle.js',
-    'src/core/canonical.js': 'src/shared/html/canonical.js',
     'src/core/extract/index.js': 'src/extract/extractor.js',
     'src/runtime/edge/handler.js': 'src/edge/runtime/handler.js',
     'src/runtime/dev-loopback.js': 'src/serving/dev-loopback.js',

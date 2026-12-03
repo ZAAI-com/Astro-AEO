@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { serializeDeploymentFacts } from '../src/build/deployment-facts.js';
 import { outputRootId, representationMetadata } from '../src/build/ownership.js';
-import { prefersMarkdown } from '../src/runtime/negotiate.js';
+import { prefersMarkdown } from '../src/shared/http/negotiate.js';
 import { DoctorInvocationError, runDoctor } from './doctor.js';
 import { runFix } from './fix/index.js';
 import { CLI_BIN } from '../test/setup/paths.js';

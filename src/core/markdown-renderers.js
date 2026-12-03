@@ -1,5 +1,5 @@
 // @ts-check
-import { immutableJsonValue } from './json-value.js';
+import { immutableJsonValue } from '../shared/json-value.js';
 
 /**
  * @typedef {object} MarkdownRendererEntry

@@ -7,7 +7,7 @@ import { deploymentFactsPath } from '../src/build/deployment-facts.js';
 import { fileEtag, isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest, resolveRecordedOutputPath } from '../src/build/ownership.js';
 import { extractPageFacts } from '../src/audit/facts.js';
 import { EDGE_MANIFEST_PATHNAME, readEdgeManifest } from '../src/runtime/edge/handler.js';
-import { ACCEPT_CONTRACT } from './accept-contract.js';
+import { ACCEPT_CONTRACT } from '../src/shared/http/accept-contract.js';
 import { FixRefusal, detectProviders } from './fix/index.js';
 import { fixHeadersFile } from './fix/headers.js';
 import { fixRenderYaml } from './fix/render-yaml.js';

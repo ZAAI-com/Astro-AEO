@@ -6,7 +6,7 @@ import {
   htmlTagAttribute,
   insertIntoHead,
   replaceHeadTag,
-} from './html-head-ranges.js';
+} from '../shared/html/html-head-ranges.js';
 
 /** @param {string} html */
 export function hasMarkdownAlternateLink(html) {

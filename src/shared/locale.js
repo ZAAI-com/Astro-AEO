@@ -1,6 +1,6 @@
 // @ts-check
-import { isLocalDevelopmentHostname } from './canonical.js';
-import { parseDocument } from './html-document.js';
+import { isLocalDevelopmentHostname } from './html/canonical.js';
+import { parseDocument } from './html/html-document.js';
 
 /**
  * @typedef {{ locale: string; path: string; language: string; aliases: string[]; origin?: string }} NormalizedLocale

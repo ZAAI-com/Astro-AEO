@@ -1,5 +1,5 @@
 // @ts-check
-import { isLoopbackHostname } from './core/canonical.js';
+import { isLoopbackHostname } from './shared/html/canonical.js';
 
 const SCHEMA_CONTEXT = 'https://schema.org';
 const GRAPH_VERSION = 1;

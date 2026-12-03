@@ -1,7 +1,7 @@
 // @ts-check
 import Defuddle from 'defuddle';
 import { createTurndown, htmlToMarkdownWithDiagnostics } from '../core/html-to-md.js';
-import { parseDocument } from '../core/html-document.js';
+import { parseDocument } from '../shared/html/html-document.js';
 
 const FORCED_OPTIONS = new Set([
   'debug',

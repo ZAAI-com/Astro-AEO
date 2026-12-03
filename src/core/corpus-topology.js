@@ -1,6 +1,6 @@
 // @ts-check
 import { isPageVersion } from './page-version.js';
-import { inspectRootPathname } from './match.js';
+import { inspectRootPathname } from '../shared/match.js';
 
 /** Shared shape for generation, runtime matching and fallback-route ownership.
  * @param {'auto'|'global'|'locale'|'both'} mode @param {number} [localeCount]

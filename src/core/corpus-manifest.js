@@ -1,6 +1,6 @@
 // @ts-check
 import { normalizePublishedText } from './corpus-tokenizer.js';
-import { compareCodeUnits, sha256Digest } from './hash.js';
+import { compareCodeUnits, sha256Digest } from '../shared/hash.js';
 
 /**
  * Normalize and sort the versioned public manifest. Input records are cloned;

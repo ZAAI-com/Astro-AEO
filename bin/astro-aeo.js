@@ -11,7 +11,7 @@ import { IndexNowInvocationError } from '../cli/indexnow-io.js';
 import { AuditInvocationError, runAudit } from '../cli/audit.js';
 import { DoctorInvocationError, runDoctor } from '../cli/doctor.js';
 import { FixRefusal, runFix } from '../cli/fix/index.js';
-import { readPackageVersion } from '../src/build/package-version.js';
+import { readPackageVersion } from '../src/shared/node/package-version.js';
 
 const HELP = `astro-aeo - Answer Engine Optimization for Astro
 

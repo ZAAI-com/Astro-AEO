@@ -16,7 +16,7 @@ import { resolveConfig } from '../config.js';
 import { createPluginDispatcher } from '../plugins/dispatcher.js';
 import { createSemanticPlugin } from '../core/semantic-plugin.js';
 import { createGraph } from '../schema.js';
-import { createLocaleSnapshot } from '../core/locale.js';
+import { createLocaleSnapshot } from '../shared/locale.js';
 import { onBuildDone } from './build-done.js';
 import { runDoctor } from '../../cli/doctor.js';
 import * as privateLock from '../build/private-lock.js';

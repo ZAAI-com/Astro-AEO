@@ -10,7 +10,7 @@ import { chunkPathname, resolveSectionSlugs } from './corpus-blocks.js';
 import { createCorpusManifest, serializeCorpusManifest } from './corpus-manifest.js';
 import { corpusPageIdentity } from './page-identity.js';
 import { CorpusTokenizerError, normalizePublishedText, runCorpusPlanWithTokenizer } from './corpus-tokenizer.js';
-import { normalizeOrigin } from './locale.js';
+import { normalizeOrigin } from '../shared/locale.js';
 import { renderMarkdownDocument } from './render/markdown-doc.js';
 import {
   renderGroupedLlmsFullTxt,
@@ -57,7 +57,7 @@ import {
  *   siteMeta: { name: string; description: string };
  *   origin: string;
  *   base: string;
- *   i18n?: import('./locale.js').LocaleSnapshot;
+ *   i18n?: import('../shared/locale.js').LocaleSnapshot;
  *   tokenizer?: unknown;
  *   tokenizerOptions?: unknown;
  *   tokenizerProbed?: boolean;
@@ -611,7 +611,7 @@ async function planUnversionedCorpus(input) {
   };
 }
 
-/** @param {any[]} pages @param {import('./locale.js').LocaleSnapshot | undefined} i18n @param {import('../index.js').ResolvedAstroAeoConfig} config */
+/** @param {any[]} pages @param {import('../shared/locale.js').LocaleSnapshot | undefined} i18n @param {import('../index.js').ResolvedAstroAeoConfig} config */
 export function localeGroups(pages, i18n, config) {
   /** @type {Map<string, { locale: string|null; language: string|null; origin?: string; pages: any[] }>} */
   const groups = new Map();

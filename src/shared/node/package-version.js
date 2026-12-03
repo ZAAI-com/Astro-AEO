@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
  */
 export function readPackageVersion() {
   try {
-    const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+    const pkg = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
     return typeof pkg?.version === 'string' && pkg.version.trim() ? pkg.version : undefined;
   } catch {
     return undefined;

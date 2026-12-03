@@ -1,8 +1,8 @@
 // @ts-check
 import { assertExactPathname } from '../../core/artifact-path.js';
-import { inspectRootPathname } from '../../core/match.js';
-import { prefersMarkdown } from '../negotiate.js';
-import { MARKDOWN_CONTENT_TYPE, isNotModified, responseBodyForbidden } from '../respond.js';
+import { inspectRootPathname } from '../../shared/match.js';
+import { prefersMarkdown } from '../../shared/http/negotiate.js';
+import { MARKDOWN_CONTENT_TYPE, isNotModified, responseBodyForbidden } from '../../shared/http/respond.js';
 
 /**
  * Content negotiation for a fully static deployment, run by the host's edge

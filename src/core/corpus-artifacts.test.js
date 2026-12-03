@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { resolveConfig } from '../config.js';
-import { createLocaleSnapshot } from './locale.js';
+import { createLocaleSnapshot } from '../shared/locale.js';
 import { planCorpusArtifacts } from './corpus-artifacts.js';
 import { BUILTIN_CORPUS_TOKENIZER } from './corpus-tokenizer.js';
 import { renderLlmsFullTxt, renderLlmsTxt } from './render/llms-txt.js';
@@ -428,7 +428,7 @@ describe('logical corpus artifact planner', () => {
 
   test('hashes published companion Markdown and nulls companion-less pages', async () => {
     const { renderMarkdownDocument } = await import('./render/markdown-doc.js');
-    const { sha256Digest } = await import('./hash.js');
+    const { sha256Digest } = await import('../shared/hash.js');
     const { normalizePublishedText, countApproximateTokens } = await import('./corpus-tokenizer.js');
     const config = resolveConfig({
       corpus: { manifest: { enabled: true }, index: { includeHtmlOnly: true } },

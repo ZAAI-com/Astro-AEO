@@ -1,5 +1,5 @@
 import { test, expect, describe } from 'vitest';
-import { ACCEPT_CONTRACT } from '../../test/contracts/accept.js';
+import { ACCEPT_CONTRACT } from '../../../test/contracts/accept.js';
 import { parseAccept, prefersMarkdown } from './negotiate.js';
 
 describe('parseAccept', () => {

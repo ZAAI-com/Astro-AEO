@@ -2,10 +2,10 @@
 import { extname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isPageVersion, isVersionGroup } from '../core/page-version.js';
-import { normalizeCatalogPathname, normalizePath } from '../core/match.js';
+import { normalizeCatalogPathname, normalizePath } from '../shared/match.js';
 import { pageCatalogIdentity } from '../core/page-identity.js';
 import { toIsoTimestamp } from '../core/page-model.js';
-import { normalizeOrigin } from '../core/locale.js';
+import { normalizeOrigin } from '../shared/locale.js';
 
 /**
  * Loading the page catalogs a project configured.

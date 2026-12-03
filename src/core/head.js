@@ -1,6 +1,6 @@
 // @ts-check
-import { parseDocument } from './html-document.js';
-import { authoredCanonical, configuredCanonical, siteScopeUrl, stableCanonical } from './canonical.js';
+import { parseDocument } from '../shared/html/html-document.js';
+import { authoredCanonical, configuredCanonical, siteScopeUrl, stableCanonical } from '../shared/html/canonical.js';
 import { createGraph, createId, serializeGraph, validateGraph } from '../schema.js';
 import {
   hasHtmlHead,
@@ -10,7 +10,7 @@ import {
   insertIntoHead,
   removeHtmlElements,
   removeHeadTags,
-} from './html-head-ranges.js';
+} from '../shared/html/html-head-ranges.js';
 
 export const HEAD_MARKER_MIME = 'application/vnd.astro-aeo-head+json';
 export const HEAD_MARKER_ATTRIBUTE = 'data-astro-aeo-head';

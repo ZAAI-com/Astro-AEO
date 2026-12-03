@@ -1,6 +1,6 @@
 // @ts-check
 import { ANALYTICS_CRAWLER_REGISTRY, CRAWLER_REGISTRY_VERSION } from '../../core/crawler-registry.js';
-import { inspectRootPathname } from '../../core/match.js';
+import { inspectRootPathname } from '../../shared/match.js';
 import { createConsoleSink } from './delivery.js';
 
 const IDENTITIES = ANALYTICS_CRAWLER_REGISTRY.map(({ token }) => ({ token,

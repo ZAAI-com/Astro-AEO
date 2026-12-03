@@ -4,7 +4,7 @@ import { renderMarkdownDocument } from '../core/render/markdown-doc.js';
 import { pageMarkdown } from '../core/render/page-markdown.js';
 import { hasMarkdownCompanion } from '../core/render/markdown-companion.js';
 import { mdPathnameFor } from '../core/page-model.js';
-import { normalizeOrigin } from '../core/locale.js';
+import { normalizeOrigin } from '../shared/locale.js';
 import {
   hasMarkdownAlternateLink,
   matchMarkdownAlternateLinks,
