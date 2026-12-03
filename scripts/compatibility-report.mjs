@@ -4,13 +4,14 @@
 // EXPECTED_REMOVALS; any other removal or change fails, so a major release cannot
 // drop a public name by accident. Not shipped: `scripts/` is outside the package.
 //
-//   node scripts/compatibility-report.mjs [--base 1.6.1] [--check] [--run-parity] [--sizes]
+//   node scripts/compatibility-report.mjs [--base 2.0.0] [--check] [--run-parity] [--sizes]
 //
 // --check        compare and exit non-zero on an unexpected difference; write nothing
 // --run-parity   run the byte-parity e2e tests and record their result
 // --sizes        pack the working tree and read the base release's size from npm
 import { spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,37 +19,23 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DECLARATION_ROOTS = ['src', 'components'];
 
 /**
- * The removals 2.0.0 makes on purpose. Keys are surface names; values are exact
- * entries or `prefix*` patterns.
+ * The removals this release makes on purpose. Keys are surface names; values are
+ * exact entries or `prefix*` patterns. Empty for 2.0.x: a patch release removes
+ * nothing. The 2.0.0 list is in git history and in its compatibility report.
  * @type {Record<string, string[]>}
  */
-export const EXPECTED_REMOVALS = {
-  declarations: [
-    'src/index.d.ts#DotmdOptions',
-    'src/index.d.ts#LlmsTxtOptions',
-    'src/index.d.ts#LlmsFullTxtOptions',
-    'src/index.d.ts#UrlMapOptions',
-    'src/index.d.ts#RobotsTxtOptions',
-    'src/index.d.ts#SitemapOptions',
-    'src/index.d.ts#SitemapAliasOptions',
-    'src/index.d.ts#DomainProfileOptions',
-    'src/index.d.ts#LegacyAeoConfig',
-    'src/index.d.ts#ResolvedAeoConfig',
-    'src/page.d.ts#CatalogPage',
-  ],
-  schema: [
-    'include', 'exclude', 'respectNoindex', 'stripTitleSuffix',
-    'dotmd', 'dotmd.*', 'llmsTxt', 'llmsTxt.*', 'llmsFullTxt', 'llmsFullTxt.*', 'urlMap', 'urlMap.*',
-    'sitemap', 'sitemap.*', 'sitemapAlias', 'sitemapAlias.*', 'robotsTxt', 'robotsTxt.*',
-    'domainProfile', 'domainProfile.*',
-  ],
-};
+export const EXPECTED_REMOVALS = {};
 
-/** Values that 2.0.0 changes on purpose, as `name: from -> to`. */
-export const EXPECTED_CHANGES = {
-  peerDependencies: ['astro: >=5.0.0 -> >=6.0.0'],
-  engines: ['node: >=20.19.5 -> >=22.22.1'],
-};
+/** Values this release changes on purpose, as `name: from -> to`. Empty for 2.0.x.
+ * @type {Record<string, string[]>} */
+export const EXPECTED_CHANGES = {};
+
+/**
+ * Member-level declaration changes this release makes on purpose. The surface diff
+ * sees exported names only, so these are listed by hand. Empty for 2.0.x.
+ * @type {string[]}
+ */
+export const MEMBER_LEVEL_NOTES = [];
 
 /**
  * @typedef {(path: string) => string | null} ReadText
@@ -69,7 +56,8 @@ export function collectSurfaces(read, files) {
     .flatMap((file) => declarationNames(read(file) ?? '').map((name) => `${file}#${name}`));
   const schemaText = read('schema/astro-aeo.schema.json');
   return {
-    exports: listSurface(Object.keys(pkg.exports ?? {})),
+    exports: exportSurface(pkg.exports ?? {}),
+    bin: valueSurface(typeof pkg.bin === 'string' ? { [pkg.name]: pkg.bin } : pkg.bin ?? {}),
     dependencies: listSurface(Object.keys(pkg.dependencies ?? {})),
     peerDependencies: valueSurface(pkg.peerDependencies ?? {}),
     engines: valueSurface(pkg.engines ?? {}),
@@ -88,6 +76,40 @@ export function collectSurfaces(read, files) {
 /** @param {string[]} values @returns {Surface} */
 function listSurface(values) {
   return { list: [...new Set(values)].sort(), values: {} };
+}
+
+/**
+ * Each subpath, plus one `<subpath> [<condition>]` entry per condition with its
+ * target as the value, so a dropped or retargeted condition is a removal or a
+ * change. Nested conditions join with dots; a string export is `[default]`.
+ * @param {unknown} exportsField @returns {Surface}
+ */
+export function exportSurface(exportsField) {
+  /** @type {Record<string, string>} */
+  const values = {};
+  /** @type {string[]} */
+  const list = [];
+  /** @param {string} subpath @param {unknown} target @param {string[]} conditions */
+  const flatten = (subpath, target, conditions) => {
+    if (target && typeof target === 'object' && !Array.isArray(target)) {
+      for (const [condition, next] of Object.entries(target)) flatten(subpath, next, [...conditions, condition]);
+      return;
+    }
+    const entry = `${subpath} [${conditions.length ? conditions.join('.') : 'default'}]`;
+    list.push(entry);
+    values[entry] = Array.isArray(target) ? target.map(String).join(', ') : String(target);
+  };
+  // A string, array or condition-only `exports` describes the package root.
+  const keys = exportsField && typeof exportsField === 'object' ? Object.keys(exportsField) : [];
+  const field = typeof exportsField === 'string' || Array.isArray(exportsField) ||
+    (keys.length > 0 && !keys.some((key) => key.startsWith('.')))
+    ? { '.': exportsField }
+    : /** @type {Record<string, unknown>} */ (exportsField ?? {});
+  for (const [subpath, target] of Object.entries(field)) {
+    list.push(subpath);
+    flatten(subpath, target, []);
+  }
+  return { list: [...new Set(list)].sort(), values };
 }
 
 /** @param {Record<string, unknown>} record @returns {Surface} */
@@ -124,19 +146,30 @@ export function schemaPaths(schema, prefix = '') {
   });
 }
 
-/** @param {string} text @returns {string[]} */
+/**
+ * Commands from the help text's usage lines. `a|b` alternatives expand into one
+ * command each, so dropping a mode is a removal; parsing stops at the first word
+ * that is neither a plain word nor alternatives.
+ * @param {string} text @returns {string[]}
+ */
 export function cliCommands(text) {
   const usage = text.slice(text.indexOf('Usage:'), text.indexOf('\n\n', text.indexOf('Usage:')));
   const commands = [];
   for (const line of usage.split('\n')) {
     const words = line.trim().split(/\s+/);
     if (words[0] !== 'astro-aeo') continue;
-    const command = [];
+    /** @type {string[][]} */
+    let prefixes = [[]];
     for (const word of words.slice(1)) {
-      if (!/^[a-z][a-z-]*$/.test(word)) break;
-      command.push(word);
+      if (/^[a-z][a-z-]*$/.test(word)) {
+        prefixes = prefixes.map((prefix) => [...prefix, word]);
+      } else if (/^[a-z][a-z-]*(\|[a-z][a-z-]*)+$/.test(word)) {
+        prefixes = prefixes.flatMap((prefix) => word.split('|').map((choice) => [...prefix, choice]));
+      } else {
+        break;
+      }
     }
-    if (command.length) commands.push(command.join(' '));
+    for (const prefix of prefixes) if (prefix.length) commands.push(prefix.join(' '));
   }
   return commands;
 }
@@ -235,9 +268,45 @@ function installedAstro() {
   return JSON.parse(readFileSync(join(ROOT, 'node_modules/astro/package.json'), 'utf8')).version;
 }
 
+/** Runs both parity tests in one Vitest call and records each file's own result. */
 function runParity() {
-  const run = capture(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', ...PARITY_TESTS]);
-  return PARITY_TESTS.map((test) => ({ test, status: run.ok ? 'passed' : 'failed', astro: installedAstro() }));
+  const directory = mkdtempSync(join(tmpdir(), 'aeo-parity-'));
+  const output = join(directory, 'vitest.json');
+  try {
+    const run = capture(process.execPath, [
+      'node_modules/vitest/vitest.mjs', 'run', ...PARITY_TESTS, '--reporter=json', `--outputFile=${output}`,
+    ]);
+    let text = null;
+    try {
+      text = readFileSync(output, 'utf8');
+    } catch {}
+    const reason = `Vitest wrote no JSON report (exit ${run.ok ? 0 : 'non-zero'}): ${(run.stderr.trim().split('\n').pop() ?? '').slice(0, 200)}`;
+    return parityFromVitestJson(text, reason, installedAstro());
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+/**
+ * @param {string | null} text  Vitest's JSON report, or null when it wrote none.
+ * @param {string} reason       Why both tests failed when the report is unusable.
+ * @param {string} astro
+ * @returns {{ test: string; status: 'passed' | 'failed' | 'not run'; astro: string; reason?: string }[]}
+ */
+export function parityFromVitestJson(text, reason, astro) {
+  /** @type {{ name?: unknown; status?: unknown }[] | null} */
+  let results = null;
+  try {
+    const parsed = text === null ? null : JSON.parse(text);
+    if (Array.isArray(parsed?.testResults)) results = parsed.testResults;
+  } catch {}
+  if (!results) return PARITY_TESTS.map((test) => ({ test, status: 'failed', astro, reason }));
+  return PARITY_TESTS.map((test) => {
+    const result = results.find((entry) =>
+      typeof entry?.name === 'string' && entry.name.split(sep).join('/').endsWith(`/${test}`));
+    const status = result?.status === 'passed' ? 'passed' : result?.status === 'failed' ? 'failed' : 'not run';
+    return { test, status, astro };
+  });
 }
 
 /** The default suite includes both parity tests, so a passed release:check step covers them.
@@ -320,16 +389,21 @@ export function renderMarkdown(report) {
       lines.push(`${label}:`, '', ...entries.map((/** @type {string} */ entry) => `- \`${entry}\``), '');
     }
   }
+  const notes = /** @type {string[]} */ (report.memberLevelNotes ?? []);
   lines.push(
-    'Member-level declaration changes are not detected by this diff. 2.0.0 removes one:',
-    '`AeoHeadProps.author` (use `authors`). See CHANGELOG.md.',
+    notes.length
+      ? 'Member-level declaration changes are not detected by this diff. This release makes these on purpose:'
+      : 'Member-level declaration changes are not detected by this diff. None are expected in this release.',
     '',
+    ...(notes.length ? [...notes.map((note) => `- ${note}`), ''] : []),
     '## Byte parity',
     '',
   );
   if (report.parity) {
     lines.push('| Test | Status | Astro |', '| --- | --- | --- |');
-    for (const entry of report.parity) lines.push(`| \`${entry.test}\` | ${entry.status} | ${entry.astro} |`);
+    for (const entry of report.parity) {
+      lines.push(`| \`${entry.test}\` | ${entry.status}${entry.reason ? ` (${entry.reason})` : ''} | ${entry.astro} |`);
+    }
   } else {
     lines.push('Not run. Pass `--run-parity` to run the golden-1.0 and 1.6 byte-parity tests.');
   }
@@ -357,7 +431,7 @@ export function renderMarkdown(report) {
 async function main() {
   const args = process.argv.slice(2);
   const baseIndex = args.indexOf('--base');
-  const base = baseIndex >= 0 ? args[baseIndex + 1] : '1.6.1';
+  const base = baseIndex >= 0 ? args[baseIndex + 1] : '2.0.0';
   if (!base) throw new Error('--base requires a tag.');
   const check = args.includes('--check');
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
@@ -390,6 +464,7 @@ async function main() {
       after: currentSurfaces[name]?.list.length ?? 0,
       ...entry,
     }])),
+    memberLevelNotes: MEMBER_LEVEL_NOTES,
     parity: args.includes('--run-parity') ? runParity() : parityFromGates(releaseSteps(process.env.ASTRO_AEO_RELEASE_STEPS)),
     gates: releaseSteps(process.env.ASTRO_AEO_RELEASE_STEPS),
     sizes: args.includes('--sizes') ? measureSizes(base) : null,
@@ -404,9 +479,9 @@ async function main() {
     for (const line of unexpected) console.error(`  ${line}`);
     process.exitCode = 1;
   }
-  const failedParity = (report.parity ?? []).filter((entry) => entry.status === 'failed');
+  const failedParity = (report.parity ?? []).filter((entry) => entry.status === 'failed' || entry.status === 'not run');
   if (failedParity.length) {
-    console.error(`Byte-parity tests failed: ${failedParity.map((entry) => entry.test).join(', ')}`);
+    console.error(`Byte-parity tests failed or did not run: ${failedParity.map((entry) => `${entry.test} (${entry.status})`).join(', ')}`);
     process.exitCode = 1;
   }
 }
