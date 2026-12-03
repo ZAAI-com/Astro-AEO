@@ -1,59 +1,35 @@
 // @ts-check
 import { stagePrivateRag } from '../corpus/rag/build/rag-store.js';
 import { validateRagReplacement } from '../corpus/rag/rag-records.js';
-import { normalizeVersionPages } from '../corpus/versions/version-pages.js';
 import { cachedStage, runCachedPluginStage } from '../cache/stage-cache.js';
 import { stageBuildEvidence } from '../cache/evidence.js';
-import { collectPages } from '../page/build/collect.js';
-import { createArtifactWriter } from '../output/build/artifacts.js';
 import { PLUGIN_PAGE_LOSS_CODES } from '../plugins/build/dispatcher.js';
 import { createDistHtmlSource } from '../page/build/dist-html.js';
 import { stripSourceMarkers } from './strip-markers.js';
-import {
-  importCatalogModule,
-  loadCatalogPages,
-  mergeCatalogPages,
-  resolveCatalogSpecifier,
-} from '../page/build/catalogs.js';
 import { resolveSiteMeta } from '../config/config.js';
 import { emitDotMd } from '../markdown/build/dotmd.js';
 import { stageCorpusArtifacts } from '../corpus/build/emit-corpus.js';
 import { emitDomainProfile } from '../discovery/build/emit-domain-profile.js';
 import { emitUrlMap } from '../discovery/build/url-map.js';
-import {
-  diagnosticsManifestPath,
-  serializeDiagnosticsManifest,
-  writeDiagnosticsManifest,
-} from '../cache/diagnostics.js';
+import { writeDiagnosticsManifest } from '../cache/diagnostics.js';
 import { describeProcessingCacheReset, openProcessingCache } from '../cache/processing-cache.js';
 import {
   indexNowLockReleaseDiagnostic,
   readIndexNowPrivateState,
 } from '../discovery/indexnow/build/indexnow.js';
 import { stageIndexNowBuild } from './build-stages/indexnow.js';
-import { createLocaleSnapshot, normalizeOrigin, normalizePageAlternates, resolvePageLocale } from '../shared/locale.js';
-import { isOwnedArtifactPath } from '../serving/owned-artifacts.js';
 import { renderSchemaCorpus, validateCollectedSchemaGraphs } from '../semantic/schema-corpus.js';
 import { siteScopeUrl, stableCanonical } from '../shared/html/canonical.js';
 import { enrichHtmlHead, stripAeoHeadMarkers } from '../semantic/head.js';
 import { catalogBreadcrumbTrail } from '../semantic/catalog-breadcrumbs.js';
-import { recommendedAuditDiagnostics } from '../audit/build.js';
-import { deploymentFactsPath, serializeDeploymentFacts } from '../cache/deployment-facts.js';
 import { EDGE_MANIFEST_ROUTE, serializeEdgeManifest } from '../edge/build/edge-manifest.js';
-import { routePatternFor } from '../page/route-facts.js';
 import {
   applySemanticGraphPatch,
   reconcileSemanticEnvelope,
   removeManagedGraph,
   sameSemanticEntities,
 } from '../semantic/semantic-envelope.js';
-import {
-  isExtractionEnvelope,
-  isGraphEnvelope,
-  isPageDescriptor,
-  isPageMetadata,
-  isPageRecord,
-} from '../plugins/plugin-validation.js';
+import { isGraphEnvelope, isPageRecord } from '../plugins/plugin-validation.js';
 import { uniqueDiagnostics } from '../shared/diagnostics.js';
 import {
   HtmlDeltaConflictError,
@@ -62,6 +38,13 @@ import {
 } from './build-stages/semantic.js';
 import { emitPluginArtifacts, runBuildComplete } from './build-stages/plugin-artifacts.js';
 import { createBuildContext } from './build-stages/context.js';
+import { loadBuildCatalogPages } from './build-stages/catalogs.js';
+import {
+  collectAndRunPageStages,
+  discoverPageDescriptors,
+  localizeAndVersionPages,
+} from './build-stages/pages.js';
+import { createBuildWriter } from './build-stages/writer.js';
 
 /**
  * @typedef {object} BuildEnv
@@ -203,165 +186,10 @@ async function onBuildDoneLocked(config, options, env, session) {
     processingCache,
   });
 
-  // Astro includes concrete prerendered `getStaticPaths()` results in this build
-  // page list. Catalogs add request-time or external inventory and may enrich a
-  // matching concrete descriptor with exact source and metadata.
-  const catalogModules = env.catalogModules;
-  const buildCatalogs = catalogModules
-    ? catalogModules.map(({ module }) => ({ module }))
-    : config.pages.catalogs;
-  const loadedCatalogs = buildCatalogs.length
-    ? await loadCatalogPages(
-        buildCatalogs,
-        (/** @type {string} */ module) => {
-          const preloaded = catalogModules?.find((candidate) => candidate.module === module);
-          return preloaded
-            ? Promise.resolve(preloaded.namespace)
-            : importCatalogModule(resolveCatalogSpecifier(module, env.projectRoot));
-        },
-        logger,
-        {
-          command: 'build',
-          siteUrl: env.siteUrl,
-          base: env.base,
-          trailingSlash: env.trailingSlash,
-        },
-        ctx.diagnostics,
-      )
-    : { pages: [], inventoryComplete: true };
-  const loadedCatalogPages = loadedCatalogs.pages;
-  // A descriptor may name any host Astro is configured for, but only those. An
-  // unconfigured origin would otherwise reach the corpus planner and invent a
-  // locale family for a host this project does not publish.
-  const configuredOrigins = new Set([
-    ...(env.i18n?.origins ?? []),
-    // An origin named only for IndexNow is still one this project publishes. Dropping
-    // its pages here while keeping its acknowledgments would read as a mass removal.
-    ...config.discovery.indexNow.origins.map((item) => item.origin),
-    ...(normalizeOrigin(env.siteUrl) ? [/** @type {string} */ (normalizeOrigin(env.siteUrl))] : []),
-  ]);
-  const catalogPages = loadedCatalogPages.filter((page) => {
-    if (isOwnedArtifactPath(page.pathname, config)) {
-      ctx.diagnostics.push({
-        version: 1,
-        code: 'catalog-owned-artifact-excluded',
-        severity: 'warning',
-        message: `Catalog page ${page.pathname} was excluded because Astro-AEO owns that artifact path.`,
-        pathname: page.pathname,
-        ...(page.sourcePath ? { sourcePath: page.sourcePath } : {}),
-      });
-      return false;
-    }
-    const origin = page.origin === undefined ? null : normalizeOrigin(page.origin);
-    if (origin && !configuredOrigins.has(origin)) {
-      ctx.diagnostics.push({
-        version: 1,
-        code: 'catalog-unconfigured-origin',
-        severity: 'warning',
-        message: `Catalog page ${page.pathname} names an origin this project is not configured for and was excluded.`,
-        pathname: page.pathname,
-        ...(page.sourcePath ? { sourcePath: page.sourcePath } : {}),
-      });
-      return false;
-    }
-    return true;
-  });
-  if (catalogPages.length) {
-    logger.info(`astro-aeo: ${catalogPages.length} page(s) contributed by catalogs`);
-  }
+  const { loadedCatalogs, catalogPages } = await loadBuildCatalogPages(ctx);
 
-  let pageDescriptors = mergeCatalogPages(rawPages.map((page) => ({ ...page,
-    routePattern: routePatternFor(page.pathname, env.routePatterns) ??
-      routePatternFor(`${env.base.replace(/\/$/, '')}/${page.pathname.replace(/^\//, '')}`, env.routePatterns),
-  })), catalogPages);
-  // Marker removal covers every concrete page Astro reported, including a page
-  // a discovered hook later isolates before collection. The marker payload is
-  // private transport and must never depend on lifecycle eligibility.
-  const markerDescriptors = [...pageDescriptors];
-  if (env.pluginDispatcher) {
-    const discovered = [];
-    for (const descriptor of pageDescriptors) {
-      const result = await ctx.runStage('page:discovered', descriptor, {
-        pathname: descriptor.pathname,
-        mode: 'build',
-        validate: (value) => isPageDescriptor(value) && value.pathname === descriptor.pathname,
-      });
-      ctx.diagnostics.push(...result.diagnostics);
-      if (!result.isolated) discovered.push(result.value);
-    }
-    pageDescriptors = discovered;
-  }
-  let pages = await collectPages(pageDescriptors, config, {
-    distDir: dir,
-    siteUrl: env.siteUrl,
-    base: env.base,
-    trailingSlash: env.trailingSlash,
-    buildFormat: env.buildFormat,
-    projectRoot: env.projectRoot,
-    routeEntrypoints: env.routeEntrypoints,
-    logger,
-    diagnostics: ctx.diagnostics,
-    renderers: env.markdownRenderers,
-    cache: processingCache,
-    observe: ctx.observe,
-  });
-
-  if (config.corpus.versions) {
-    const initialVersions = normalizeVersionPages(pages.map((page) => {
-      const localized = resolvePageLocale(page, env.i18n ?? createLocaleSnapshot(undefined, env.siteUrl), {
-        unresolvedLanguage: config.i18n.unresolvedLanguage, siteDefaultLocale: config.site.defaultLocale,
-      }).page;
-      return localized;
-    }), config.corpus.versions, { base: env.base, i18n: env.i18n });
-    ctx.diagnostics.push(...initialVersions.diagnostics);
-    pages = initialVersions.pages;
-  }
-
-  if (env.pluginDispatcher) {
-    const processed = [];
-    for (const original of pages) {
-      const extracted = await ctx.runStage('page:extract', {
-        representations: original.representations,
-        extraction: original.extraction ?? null,
-        source: original.source,
-      }, {
-        pathname: original.pathname,
-        mode: 'build',
-        validate: isExtractionEnvelope,
-      });
-      ctx.diagnostics.push(...extracted.diagnostics);
-      if (extracted.isolated) continue;
-      let page = {
-        ...original,
-        ...('representations' in extracted.value ? { representations: extracted.value.representations } : {}),
-        ...('extraction' in extracted.value ? { extraction: extracted.value.extraction ?? undefined } : {}),
-        ...('source' in extracted.value ? { source: extracted.value.source ?? undefined } : {}),
-      };
-      page.markdown = page.representations.markdown ?? '';
-      const { htmlPath: _htmlPath, mdPath: _mdPath, _generatedVersionAlternates: _generated, ...publicPage } = /** @type {typeof page & { _generatedVersionAlternates?: unknown }} */ (page);
-      const transformed = await ctx.runStage('page:transform', publicPage, {
-        pathname: page.pathname,
-        mode: 'build',
-        validate: (value) => isPageRecord(value) && value.id === page.id && value.pathname === page.pathname,
-      });
-      ctx.diagnostics.push(...transformed.diagnostics);
-      if (transformed.isolated) continue;
-      page = {
-        ...original,
-        ...transformed.value,
-        markdown: transformed.value.representations.markdown ?? '',
-      };
-      const metadata = await ctx.runStage('page:metadata', page.metadata, {
-        pathname: page.pathname,
-        mode: 'build',
-        validate: isPageMetadata,
-      });
-      ctx.diagnostics.push(...metadata.diagnostics);
-      if (metadata.isolated) continue;
-      processed.push({ ...page, metadata: metadata.value, title: metadata.value.title, description: metadata.value.description ?? '' });
-    }
-    pages = processed;
-  }
+  const { pageDescriptors, markerDescriptors } = await discoverPageDescriptors(ctx, rawPages, catalogPages);
+  let pages = await collectAndRunPageStages(ctx, pageDescriptors);
 
   const home = pages.find((p) => p.pathname === '/');
   const { name: siteName, description: siteDescription } = resolveSiteMeta(
@@ -375,52 +203,12 @@ async function onBuildDoneLocked(config, options, env, session) {
   // then this build has no stale deletion authority and IndexNow state waits.
   const processingReadOnly = processingCache.enabled && processingCache.readOnly;
 
-  // One writer for the whole build, so it can see every claim and report a
-  // collision between two generators, a project route, or a public/ file.
-  const writer = createArtifactWriter({
-    distDir: dir,
-    logger,
-    routePaths: env.resolvedRoutePaths,
-    routeMatchers: env.resolvedRouteMatchers,
-    publicDir: env.publicDir,
-    deferred: true,
-    projectRoot: env.projectRoot,
-    base: env.base,
-    replacePaths: config.artifacts?.replace ?? [],
-    diagnostics: ctx.diagnostics,
-    failOn: config.validation?.failOn ?? 'error',
-    validationOnBuild: config.validation?.onBuild ?? 'artifacts',
-    // Pulled only under `validation.onBuild: 'recommended'`, after every page is final.
-    diagnosticsProvider: () => [
-      ...pages.flatMap((page) => page.diagnostics),
-      ...recommendedAuditDiagnostics(pages),
-    ],
-    onDiagnostics: () => writeManifest(pages),
+  const writer = createBuildWriter(ctx, {
+    getPages: () => pages,
+    writeManifest,
     onSettled: releaseLocks,
     staleDeletion: !processingReadOnly,
   });
-  if (env.projectRoot) {
-    /** @type {any} */ (writer).stagePrivateWrite?.(
-      deploymentFactsPath(env.projectRoot),
-      () => serializeDeploymentFacts({
-        output: env.serverOutput ? 'server' : 'static',
-        adapter: env.adapterName ?? null,
-        base: env.base,
-        buildFormat: env.buildFormat,
-        trailingSlash: env.trailingSlash,
-        negotiation: config.markdown.enabled ? config.markdown.negotiation : 'off',
-        edgeProvider: env.edgeProvider ?? null,
-        ownership: /** @type {any} */ (writer).ledgerArtifacts?.() ??
-          /** @type {any} */ (writer).resolve?.().manifestEntries ?? [],
-      }),
-      { mode: 0o600, confineTo: env.projectRoot },
-    );
-  }
-  /** @type {any} */ (writer).stagePrivateWrite?.(
-    diagnosticsManifestPath(env.projectRoot),
-    () => serializeDiagnosticsManifest(pages, ctx.diagnostics),
-    { mode: 0o600, confineTo: env.projectRoot },
-  );
 
   /** @type {{ page: import('../index.js').AeoPageRecord; graph: import('../schema.js').AeoGraph }[]} */
   const semanticPages = [];
@@ -655,50 +443,7 @@ async function onBuildDoneLocked(config, options, env, session) {
     }
   }
 
-  let localizedPages = pages.map((page) => {
-    const result = resolvePageLocale(page, env.i18n ?? {
-      locales: [],
-      origins: env.siteUrl ? [env.siteUrl] : [],
-      ...(env.siteUrl ? { primaryOrigin: env.siteUrl } : {}),
-      prefixDefaultLocale: false,
-      manual: false,
-    }, {
-      unresolvedLanguage: config.i18n?.unresolvedLanguage ?? 'default',
-      siteDefaultLocale: config.site.defaultLocale,
-    });
-    ctx.diagnostics.push(...result.diagnostics);
-    return result.excluded ? { ...result.page, corpusExcluded: true } : result.page;
-  });
-  // Preserve the ordinary pre-i18n project shape when one rendered language
-  // is present and catalog pages carry no language declaration. The sole
-  // observed language is the deterministic project default for this build.
-  if ((env.i18n?.locales.length ?? 0) === 0) {
-    const concrete = [...new Set(localizedPages.flatMap((page) =>
-      !page.corpusExcluded && page.language && page.locale ? [page.language] : [],
-    ))];
-    if (concrete.length === 1) {
-      localizedPages = localizedPages.map((page) => page.corpusExcluded || page.locale != null
-        ? page
-        : { ...page, locale: concrete[0], language: concrete[0] });
-    }
-  }
-  const alternates = normalizePageAlternates(localizedPages);
-  ctx.diagnostics.push(...alternates.diagnostics);
-  const versioned = normalizeVersionPages(alternates.pages, config.corpus.versions, { base: env.base, i18n: env.i18n });
-  ctx.diagnostics.push(...versioned.diagnostics);
-  pages = versioned.pages;
-  if (
-    (config.i18n?.indexes === 'locale' || config.i18n?.indexes === 'both') &&
-    pages.some((page) => !page.corpusExcluded && page.locale == null)
-  ) {
-    ctx.diagnostics.push({
-      version: 1,
-      code: 'corpus-locale-required',
-      severity: 'error',
-      message: `i18n.indexes "${config.i18n.indexes}" requires every corpus page to resolve to a concrete locale.`,
-    });
-    pages = pages.map((page) => page.locale == null ? { ...page, corpusExcluded: true } : page);
-  }
+  pages = localizeAndVersionPages(ctx, pages);
 
   if (!config.schema.corpus.enabled && semanticPages.length > 0) {
     const stableSite = stableCanonical(env.siteUrl);
