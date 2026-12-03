@@ -1,0 +1,21 @@
+.gitattributes
+  s_6e417685d83f35::t_bd632329a1507f 1-21
+.editorconfig
+  s_6e417685d83f35::t_38ebfde945c934 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c6fdf4abe52761253e17167afbe93a1acbec7402",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
