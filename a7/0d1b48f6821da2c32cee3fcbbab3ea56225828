@@ -1,0 +1,58 @@
+src/build/indexnow-state.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 6
+src/core/corpus-blocks.test.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 2
+src/core/rag-plan.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 4-5
+src/core/page-model.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 12
+src/core/rag.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 4
+src/core/rag.test.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 4
+src/build/edge-manifest.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 2
+src/core/page-model.test.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 15
+src/core/rag-plan.test.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 8
+src/core/hash.test.js
+  s_6e417685d83f35::t_e8f05ca8cec485 1-26
+src/core/corpus-plan.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 3
+src/core/corpus-blocks.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 2
+src/core/corpus-artifacts.test.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 431
+src/build/corpus.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 9
+src/build/collect.test.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 1
+src/core/hash.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 2-3
+  s_6e417685d83f35::t_ba7a1b1c815f59 1,4-78
+src/core/corpus-manifest.js
+  s_6e417685d83f35::t_ba7a1b1c815f59 3
+src/audit/live.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 3
+src/audit/report.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 2
+src/core/corpus-manifest.test.js
+  s_6e417685d83f35::t_c9a66bb9dc3b90 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a70d1b48f6821da2c32cee3fcbbab3ea56225828",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
