@@ -170,7 +170,7 @@ export const SUB_AREAS = {
   corpus: ['rag', 'versions'],
   discovery: ['indexnow', 'sitemap'],
   doctor: ['fix'],
-  integration: ['hooks'],
+  integration: ['build-stages', 'hooks'],
 };
 
 /** R10: top-level folders of the old layout, which must not come back as `src/<name>/`. */
