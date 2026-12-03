@@ -1,0 +1,29 @@
+AGENTS.md
+  s_6e417685d83f35::t_910eed7074d1f4 151
+src/hooks/build-done.test.js
+  s_6e417685d83f35::t_910eed7074d1f4 17
+src/core/plugin-validation.test.js
+  s_6e417685d83f35::t_910eed7074d1f4 1-154
+src/hooks/build-done.js
+  s_6e417685d83f35::t_910eed7074d1f4 68
+src/index.js
+  s_6e417685d83f35::t_910eed7074d1f4 31
+cli/validate-report.test.js
+  s_6e417685d83f35::t_527098adb401c1 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1279dbb72082065e4a30c81da5ebd86e42701c39",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
