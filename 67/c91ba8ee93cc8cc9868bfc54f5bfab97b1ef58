@@ -1,0 +1,36 @@
+test/repo/architecture.config.js
+  s_6e417685d83f35::t_510b5777100f3a 101
+src/schema/merge.js
+  s_6e417685d83f35::t_31f295de191fd4 134
+  s_6e417685d83f35::t_b881188715cf3e 1-133,135-526
+src/schema/json.js
+  s_6e417685d83f35::t_b881188715cf3e 1-151,153-227
+  s_6e417685d83f35::t_e94e751a4b163a 152
+src/schema/entity.js
+  s_6e417685d83f35::t_b881188715cf3e 1-135,137-142,144-253
+  s_6e417685d83f35::t_61f4c14db17f32 136,143
+src/schema/validate.js
+  s_6e417685d83f35::t_b881188715cf3e 1-397
+src/audit/rules.test.js
+  s_6e417685d83f35::t_510b5777100f3a 55
+src/schema.js
+  s_6e417685d83f35::t_9d9a3468ac5679 2-33
+src/schema/constants.js
+  s_6e417685d83f35::t_b881188715cf3e 1-193
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "67c91ba8ee93cc8cc9868bfc54f5bfab97b1ef58",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
