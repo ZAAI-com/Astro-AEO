@@ -1,0 +1,25 @@
+src/corpus/corpus-artifacts.js
+  s_6e417685d83f35::t_8930978b018583 142-148,154-162
+  s_6e417685d83f35::t_70878f4f6edf9c 2,6,9,21-32
+src/corpus/plan-families.js
+  s_6e417685d83f35::t_dee3a1aba9717a 44
+  s_6e417685d83f35::t_8930978b018583 1-43,45-360
+src/corpus/plan-text.js
+  s_6e417685d83f35::t_8930978b018583 1-113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3810368dda4c94dfe873ca55615dd19a67a4864f",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
