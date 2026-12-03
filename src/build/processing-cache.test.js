@@ -17,6 +17,7 @@ import * as privateLock from './private-lock.js';
 import { extractionProducer } from './package-version.js';
 import { canonicalStringify, describeProcessingCacheReset, openProcessingCache } from './processing-cache.js';
 import { cachedStage } from './stage-cache.js';
+import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
 vi.mock('./private-lock.js', { spy: true });
 
@@ -235,7 +236,7 @@ describe('processing cache', () => {
     const require = createRequire(import.meta.url);
     expect(extractionProducer()).toEqual({
       name: 'astro-aeo',
-      version: JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version,
+      version: JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8')).version,
       dependencies: {
         turndown: require('turndown/package.json').version,
         linkedom: require('linkedom/package.json').version,

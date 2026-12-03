@@ -2,19 +2,15 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 import { verifySchemaComponents } from '../test/contracts/schema-components.js';
 
-const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'test/fixtures/sites/schema-tools/static');
-const astroDir = join(REPO, 'node_modules/astro');
-const astroPackage = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
-const astroBin = join(astroDir, typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro);
+const FIXTURE = fixture('sites', 'schema-tools', 'static');
 
 let html;
 let output;
 beforeAll(() => {
-  const build = spawnSync(process.execPath, [astroBin, 'build', '--root', FIXTURE], { cwd: REPO, encoding: 'utf8' });
+  const build = spawnSync(process.execPath, [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: PACKAGE_ROOT, encoding: 'utf8' });
   output = build.stdout + build.stderr;
   expect(build.status, output).toBe(0);
   html = readFileSync(join(FIXTURE, 'dist/index.html'), 'utf8');

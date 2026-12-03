@@ -21,6 +21,7 @@ import { onBuildDone } from './build-done.js';
 import { runDoctor } from '../../cli/doctor.js';
 import * as privateLock from '../build/private-lock.js';
 import * as diagnosticsManifest from '../build/diagnostics.js';
+import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
 vi.mock('../build/private-lock.js', { spy: true });
 vi.mock('../build/diagnostics.js', { spy: true });
@@ -202,7 +203,7 @@ describe('staged build plugin pipeline', () => {
     );
     writer.commit();
 
-    const version = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
+    const version = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8')).version;
     expect(infos.filter((message) => message.includes('processing cache reset'))).toEqual([
       `astro-aeo: processing cache reset after an extractor change (an earlier astro-aeo -> astro-aeo ${version}); ` +
         '1 cached page(s) will be extracted again',

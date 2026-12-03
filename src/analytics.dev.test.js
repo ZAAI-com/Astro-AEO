@@ -3,18 +3,15 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { request as httpRequest } from 'node:http';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-const repo = fileURLToPath(new URL('..', import.meta.url)); const root = join(repo, 'test/fixtures/sites/analytics-node');
-const astroDir = join(repo, 'node_modules/astro'); const { bin } = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
+const root = fixture('sites', 'analytics-node');
 const events = (output) => output.split('\n').filter((line) => line.startsWith('astro-aeo:analytics-v1 ')).map((line) => JSON.parse(line.slice('astro-aeo:analytics-v1 '.length)));
 test('development records console alongside a configured module and excludes collection/loopback re-entries', async () => {
   const listener = createServer().listen(0, '127.0.0.1'); await once(listener, 'listening'); const port = listener.address().port; listener.close(); await once(listener, 'close');
   const env = { ...process.env, AEO_ANALYTICS_MODE: 'module', ASTRO_DEV_BACKGROUND: '1' }; delete env.NODE_OPTIONS;
   for (const key of Object.keys(env)) if (/^(VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
   let output = '';
-  const server = spawn(process.execPath, [join(astroDir, typeof bin === 'string' ? bin : bin.astro), 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)], { cwd: repo, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const server = spawn(process.execPath, [ASTRO_BIN, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)], { cwd: PACKAGE_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stdout.on('data', (data) => { output += data; }); server.stderr.on('data', (data) => { output += data; });
   const get = (path) => new Promise((resolve, reject) => {
     const request = httpRequest(`http://127.0.0.1:${port}/docs${path}`, {}, (response) => {

@@ -3,9 +3,9 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { auditDist } from '../../src/audit/local.js';
-import { ASTRO_BIN, REPO } from '../adapters/helpers.js';
+import { ASTRO_BIN, PACKAGE_ROOT, REPO_ROOT } from '../setup/paths.js';
 
-const RECIPES = join(REPO, 'recipes');
+const RECIPES = join(REPO_ROOT, 'recipes');
 const names = readdirSync(RECIPES).filter((name) => statSync(join(RECIPES, name)).isDirectory()).sort();
 // An on-demand site has no HTML files to audit: its pages exist at request time.
 const ON_DEMAND = new Set(['ssr']);
@@ -40,7 +40,7 @@ describe('recipes', () => {
 
   test.each(names.filter((name) => !isEmDash(name)))('%s builds and audits with no errors', (name) => {
     const root = join(RECIPES, name);
-    const build = spawnSync(process.execPath, [ASTRO_BIN, 'build', '--root', root], { cwd: REPO, encoding: 'utf8' });
+    const build = spawnSync(process.execPath, [ASTRO_BIN, 'build', '--root', root], { cwd: PACKAGE_ROOT, encoding: 'utf8' });
     expect(build.status, `${build.stdout}${build.stderr}`).toBe(0);
     // A misspelled or misplaced option is ignored with a warning, so a recipe would
     // silently stop showing what its README promises. Astro logs warnings to stdout.

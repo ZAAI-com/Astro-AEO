@@ -1,8 +1,7 @@
 import { test, expect, describe, afterEach } from 'vitest';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { validateDist } from './validate.js';
@@ -10,9 +9,9 @@ import { countApproximateTokens, normalizePublishedText } from '../src/core/corp
 import { normalizeCorpusManifest } from '../src/core/corpus-manifest.js';
 import { buildRobotsTxt } from '../src/generators/robots-txt.js';
 import { resolveConfig } from '../src/config.js';
+import { fixture } from '../test/setup/paths.js';
 
-const DIR = dirname(fileURLToPath(import.meta.url));
-const FIX = join(DIR, '..', 'test', 'fixtures', 'prebuilt');
+const FIX = fixture('prebuilt');
 
 describe('validateDist', () => {
   test('valid dist passes with no errors', () => {

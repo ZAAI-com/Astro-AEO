@@ -1,12 +1,12 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test } from 'vitest';
 import { serializeIndexNowQueue } from '../src/build/indexnow-state.js';
 import { writePrivateFile } from './indexnow-io.js';
+import { CLI_BIN } from '../test/setup/paths.js';
 
-const BIN = resolve('bin/astro-aeo.js');
 const roots = [];
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
@@ -18,7 +18,7 @@ describe('indexnow CLI dispatch', () => {
     roots.push(root);
     const queue = join(root, 'pending-v1.json');
     writePrivateFile(queue, serializeIndexNowQueue({ version: 1, origins: [] }));
-    const result = spawnSync(process.execPath, [BIN, 'indexnow', 'submit', queue], {
+    const result = spawnSync(process.execPath, [CLI_BIN, 'indexnow', 'submit', queue], {
       cwd: root,
       encoding: 'utf8',
       env: {},
@@ -29,7 +29,7 @@ describe('indexnow CLI dispatch', () => {
   });
 
   test('uses exit 2 for invalid invocation', () => {
-    const result = spawnSync(process.execPath, [BIN, 'indexnow', 'prepare', '--source', 'unsafe'], {
+    const result = spawnSync(process.execPath, [CLI_BIN, 'indexnow', 'prepare', '--source', 'unsafe'], {
       encoding: 'utf8',
     });
     expect(result.status).toBe(2);

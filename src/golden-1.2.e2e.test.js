@@ -2,23 +2,16 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 
-const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'test/fixtures/golden/golden-1.2');
+const FIXTURE = fixture('golden', 'golden-1.2');
 const HTML_PATH = join(FIXTURE, 'dist/index.html');
 const EXPECTED = JSON.parse(readFileSync(join(FIXTURE, 'expected.json'), 'utf8'));
-const astroPackage = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));
-const astroBin = join(
-  REPO,
-  'node_modules/astro',
-  typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro,
-);
 
 describe('the 1.2 semantic golden output', () => {
   beforeAll(() => {
-    execFileSync('node', [astroBin, 'build', '--root', FIXTURE], {
-      cwd: REPO,
+    execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], {
+      cwd: PACKAGE_ROOT,
       stdio: 'ignore',
     });
   });

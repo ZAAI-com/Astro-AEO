@@ -2,18 +2,19 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { ACCEPT_CONTRACT } from '../contracts/accept.js';
-import { ASTRO_BIN, REPO, startProcess, stopProcess, waitForReady } from '../adapters/helpers.js';
+import { startProcess, stopProcess, waitForReady } from '../adapters/helpers.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../setup/paths.js';
 
 // The Cloudflare handler in real workerd, in front of the real static build: the
 // assets binding, streamed bodies and header handling are the platform's, not a mock's.
-const FIXTURE = join(REPO, 'test/fixtures/sites/edge-static');
+const FIXTURE = fixture('sites', 'edge-static');
 const ORIGIN = 'http://127.0.0.1:4584';
 let server;
 
 beforeAll(async () => {
-  const build = spawnSync(process.execPath, [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: REPO, encoding: 'utf8' });
+  const build = spawnSync(process.execPath, [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: PACKAGE_ROOT, encoding: 'utf8' });
   if (build.status !== 0) throw new Error(`${build.stdout}${build.stderr}`);
-  server = startProcess(join(REPO, 'node_modules/.bin/wrangler'), [
+  server = startProcess(join(PACKAGE_ROOT, 'node_modules/.bin/wrangler'), [
     'dev',
     '--config', join(FIXTURE, 'wrangler.jsonc'),
     '--ip', '127.0.0.1',

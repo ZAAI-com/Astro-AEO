@@ -25,3 +25,8 @@ const astroBinName = typeof astroPackage.bin === 'string' ? astroPackage.bin : a
 
 /** Absolute path of the Astro CLI entry, for spawning `astro` with `process.execPath`. */
 export const ASTRO_BIN = join(PACKAGE_ROOT, 'node_modules/astro', astroBinName);
+
+const ownPackage = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
+
+/** Absolute path of the `astro-aeo` CLI entry, read from `package.json` `bin`, so it follows the bin file. */
+export const CLI_BIN = join(PACKAGE_ROOT, ownPackage.bin['astro-aeo']);

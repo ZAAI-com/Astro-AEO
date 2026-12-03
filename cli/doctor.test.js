@@ -2,15 +2,15 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { serializeDeploymentFacts } from '../src/build/deployment-facts.js';
 import { outputRootId, representationMetadata } from '../src/build/ownership.js';
 import { prefersMarkdown } from '../src/runtime/negotiate.js';
 import { DoctorInvocationError, runDoctor } from './doctor.js';
 import { runFix } from './fix/index.js';
+import { CLI_BIN } from '../test/setup/paths.js';
 
-const BIN = resolve('bin/astro-aeo.js');
 /** @type {string[]} */
 const roots = [];
 afterEach(() => {
@@ -373,7 +373,7 @@ describe('doctor --url', () => {
 describe('doctor and fix through the CLI', () => {
   test('exit codes: 1 for a missing check, 0 once fixed, 2 for a bad invocation or a refusal', () => {
     const root = project({ 'vercel.json': '{}' });
-    const run = (/** @type {string[]} */ args) => spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8' });
+    const run = (/** @type {string[]} */ args) => spawnSync(process.execPath, [CLI_BIN, ...args], { encoding: 'utf8' });
     expect(run(['doctor', root]).status).toBe(1);
     const dry = run(['fix', root]);
     expect(dry.status).toBe(0);

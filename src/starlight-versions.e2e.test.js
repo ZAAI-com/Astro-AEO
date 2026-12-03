@@ -1,20 +1,18 @@
 import { beforeAll, expect, test, describe } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 
-const repo = fileURLToPath(new URL('..', import.meta.url));
-const root = join(repo, 'test/fixtures/sites/starlight-versions-static');
-const astroDir = join(repo, 'node_modules/astro');
-const astro = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
+const root = fixture('sites', 'starlight-versions-static');
+const astro = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'));
 const supported = Number(astro.version.split('.')[0]) >= 7;
 const read = (pathname) => readFileSync(join(root, 'dist', pathname), 'utf8');
 
 beforeAll(() => {
   if (!supported) return;
-  const result = spawnSync(process.execPath, [join(astroDir, typeof astro.bin === 'string' ? astro.bin : astro.bin.astro), 'build', '--root', root],
-    { cwd: repo, encoding: 'utf8' });
+  const result = spawnSync(process.execPath, [ASTRO_BIN, 'build', '--root', root],
+    { cwd: PACKAGE_ROOT, encoding: 'utf8' });
   expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
 });
 

@@ -1,8 +1,8 @@
 // @ts-check
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { accessSync, constants, existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { ASTRO_BIN, PACKAGE_ROOT, REPO_ROOT, fixture } from '../setup/paths.js';
+import { ASTRO_BIN, CLI_BIN, PACKAGE_ROOT, REPO_ROOT, fixture } from '../setup/paths.js';
 
 describe('repository roots', () => {
   test('PACKAGE_ROOT is the astro-aeo package', () => {
@@ -32,5 +32,10 @@ describe('repository roots', () => {
 
   test('ASTRO_BIN is an existing file', () => {
     expect(statSync(ASTRO_BIN).isFile()).toBe(true);
+  });
+
+  test('CLI_BIN is an existing executable file', () => {
+    expect(statSync(CLI_BIN).isFile()).toBe(true);
+    expect(() => accessSync(CLI_BIN, constants.X_OK)).not.toThrow();
   });
 });

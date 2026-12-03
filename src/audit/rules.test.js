@@ -1,11 +1,11 @@
 // @ts-check
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { renderRuleDocs } from '../../scripts/rule-docs.mjs';
 import { AUDIT_CATEGORIES, categoryFor, getRule, helpUrlFor, listRules } from './rules.js';
+import { PACKAGE_ROOT, REPO_ROOT } from '../../test/setup/paths.js';
 
-const ROOT = resolve('.');
 const CODE = "'((?:schema\\.)?[a-z][a-z0-9]*(?:-[a-z0-9]+)+)'";
 // Codes reach a finding three ways: a `code:` property, the first argument of an
 // emitter helper such as `report` or a `pageDiagnostic`-style builder (after an
@@ -30,7 +30,7 @@ function sourceFiles(directory) {
   });
 }
 
-const sources = [...sourceFiles(join(ROOT, 'src')), ...sourceFiles(join(ROOT, 'cli'))]
+const sources = [...sourceFiles(join(PACKAGE_ROOT, 'src')), ...sourceFiles(join(PACKAGE_ROOT, 'cli'))]
   .filter((path) => !path.endsWith(join('audit', 'rules.js')))
   .map((path) => ({ path, text: readFileSync(path, 'utf8') }));
 
@@ -90,6 +90,6 @@ describe('audit rule registry', () => {
   });
 
   it('keeps docs/rules.md current', () => {
-    expect(readFileSync(join(ROOT, 'docs/rules.md'), 'utf8')).toBe(renderRuleDocs());
+    expect(readFileSync(join(REPO_ROOT, 'docs/rules.md'), 'utf8')).toBe(renderRuleDocs());
   });
 });

@@ -3,16 +3,13 @@ import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../test/setup/paths.js';
 
 // A separate root preserves the direct prerendered regression without hiding
 // this mixed inventory's inability to render every page in the server bundle.
-const REPO = fileURLToPath(new URL('../..', import.meta.url));
-const FIXTURE = join(REPO, 'test/fixtures/sites/ssr-mixed');
+const FIXTURE = fixture('sites', 'ssr-mixed');
 const PORT = 4463;
 const BASE = `http://127.0.0.1:${PORT}`;
-const astroPkg = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));
-const astroBin = join(REPO, 'node_modules/astro', typeof astroPkg.bin === 'string' ? astroPkg.bin : astroPkg.bin.astro);
 let server;
 
 function siteRequest(path, method = 'GET', headers = {}) {
@@ -32,13 +29,13 @@ function siteRequest(path, method = 'GET', headers = {}) {
 }
 
 beforeAll(async () => {
-  execFileSync('node', [astroBin, 'build', '--root', FIXTURE], { cwd: REPO, stdio: 'ignore' });
+  execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: PACKAGE_ROOT, stdio: 'ignore' });
   const env = { ...process.env, HOST: '127.0.0.1', PORT: String(PORT) };
   for (const key of Object.keys(env)) {
     if (/^(VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
   }
   delete env.NODE_OPTIONS;
-  server = spawn('node', [join(FIXTURE, 'dist/server/entry.mjs')], { cwd: REPO, env, stdio: 'ignore' });
+  server = spawn('node', [join(FIXTURE, 'dist/server/entry.mjs')], { cwd: PACKAGE_ROOT, env, stdio: 'ignore' });
   for (let attempt = 0; attempt < 100; attempt++) {
     try {
       const response = await fetch(`${BASE}/`);

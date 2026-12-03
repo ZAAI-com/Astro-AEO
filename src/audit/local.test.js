@@ -9,6 +9,7 @@ import { createAuditReport, serializeAuditReport } from './report.js';
 import {createPageSnapshot} from '../build/evidence.js';
 import {outputRootId} from '../build/ownership.js';
 import { scoreFindings } from './score.js';
+import { fixture } from '../../test/setup/paths.js';
 
 /** @type {string[]} */
 const roots = [];
@@ -186,7 +187,7 @@ describe('offline audit', () => {
   });
 
   it('reports the legacy validator findings under their original codes', () => {
-    const findings = auditDist('test/fixtures/prebuilt/dist-broken').findings;
+    const findings = auditDist(fixture('prebuilt', 'dist-broken')).findings;
     expect(findings.map((finding) => finding.ruleId)).toEqual(expect.arrayContaining(['missing-md', 'orphan-md', 'no-llms-full']));
   });
 
@@ -365,7 +366,7 @@ describe('offline audit', () => {
 
   it('produces identical bytes on a second run', () => {
     const run = () => serializeAuditReport(createAuditReport({
-      toolVersion: 't', target: { kind: 'dist', value: 'd' }, ...auditDist('test/fixtures/prebuilt/dist-broken'),
+      toolVersion: 't', target: { kind: 'dist', value: 'd' }, ...auditDist(fixture('prebuilt', 'dist-broken')),
     }));
     expect(run()).toBe(run());
   });

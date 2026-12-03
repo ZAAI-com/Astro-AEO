@@ -1,4 +1,5 @@
 // @ts-check
+import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   companionRewriteWarning,
@@ -11,6 +12,7 @@ import {
   warnDevCompanionRewriteFailure,
   warnDevCorpusRewriteFailure,
 } from './rewrite-diagnostics.js';
+import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
 /** The shape Astro throws: an AstroError carrying a stable `title`. */
 function noMatchingStaticPath(pathname = '/alpha/') {
@@ -106,9 +108,9 @@ describe('isForbiddenPrerenderedRewriteError', () => {
     const { createRequire } = await import('node:module');
     const { existsSync } = await import('node:fs');
     const { pathToFileURL } = await import('node:url');
-    const legacy = new URL('../../node_modules/astro/dist/core/errors/errors-data.js', import.meta.url);
+    const legacy = join(PACKAGE_ROOT, 'node_modules/astro/dist/core/errors/errors-data.js');
     const errorsUrl = existsSync(legacy)
-      ? legacy
+      ? pathToFileURL(legacy)
       : pathToFileURL(
           createRequire(createRequire(import.meta.url).resolve('astro/package.json')).resolve(
             '@astrojs/runtime/_internal/core/errors/errors-data.js',
@@ -166,7 +168,7 @@ describe('isForbiddenPrerenderedRewriteError', () => {
   test('is thrown only for a prerendered target, whose render Astro makes anonymous', async () => {
     const { readFileSync } = await import('node:fs');
     const read = (/** @type {string} */ relative) =>
-      readFileSync(new URL(`../../node_modules/astro/dist/core/${relative}`, import.meta.url), 'utf8');
+      readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/dist/core', relative), 'utf8');
 
     // The throw site: guarded by the target route's own `prerender` flag.
     expect(read('middleware/sequence.js')).toContain('routeData.prerender === true');

@@ -1,28 +1,23 @@
 import { beforeAll, afterAll, expect, test } from 'vitest';
 import { execFileSync, spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 import { verifySchemaComponents } from '../test/contracts/schema-components.js';
 
-const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'test/fixtures/sites/schema-tools/node');
-const astroDir = join(REPO, 'node_modules/astro');
-const astroPackage = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
-const astroBin = join(astroDir, typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro);
+const FIXTURE = fixture('sites', 'schema-tools', 'node');
 
 let server;
 let origin;
 let logs = '';
 beforeAll(async () => {
-  execFileSync(process.execPath, [astroBin, 'build', '--root', FIXTURE], { cwd: REPO, stdio: 'pipe' });
+  execFileSync(process.execPath, [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: PACKAGE_ROOT, stdio: 'pipe' });
   const port = await freePort();
   origin = `http://127.0.0.1:${port}`;
   const env = { ...process.env, HOST: '127.0.0.1', PORT: String(port) };
   for (const key of Object.keys(env)) if (/^(VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
   delete env.NODE_OPTIONS;
-  server = spawn(process.execPath, [join(FIXTURE, 'dist/server/entry.mjs')], { cwd: REPO, env, stdio: 'pipe' });
+  server = spawn(process.execPath, [join(FIXTURE, 'dist/server/entry.mjs')], { cwd: PACKAGE_ROOT, env, stdio: 'pipe' });
   server.stdout.on('data', (chunk) => { logs += chunk.toString(); });
   server.stderr.on('data', (chunk) => { logs += chunk.toString(); });
   for (let attempt = 0; attempt < 100; attempt++) {

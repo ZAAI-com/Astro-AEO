@@ -1,28 +1,21 @@
 import { test, expect, describe, beforeAll } from 'vitest';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { ASTRO_BIN, CLI_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 import { verifyTabPanels } from '../test/contracts/tab-panels.js';
 
-const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DEMO = join(REPO, 'test', 'fixtures', 'sites', 'demo');
+const DEMO = fixture('sites', 'demo');
 const DIST = join(DEMO, 'dist');
 let buildOutput = '';
 
 /** @param {string} p */
 const read = (p) => readFileSync(join(DIST, p), 'utf8');
 
-// Resolve Astro's CLI entry from its own bin field so this works across major
-// versions instead of hard-coding one release's bin path.
-const astroDir = join(REPO, 'node_modules', 'astro');
-const astroBinField = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8')).bin;
-const astroBin = join(astroDir, typeof astroBinField === 'string' ? astroBinField : astroBinField.astro);
-
 beforeAll(() => {
   // Build under Node (the runtime real consumers use), not the Bun test runner.
-  const result = spawnSync('node', [astroBin, 'build', '--root', DEMO], {
-    cwd: REPO,
+  const result = spawnSync('node', [ASTRO_BIN, 'build', '--root', DEMO], {
+    cwd: PACKAGE_ROOT,
     encoding: 'utf8',
   });
   buildOutput = `${result.stdout ?? ''}${result.stderr ?? ''}`;
@@ -154,8 +147,8 @@ describe('demo build outputs', () => {
   });
 
   test('CLI validator passes on the build', () => {
-    const out = execFileSync('node', [join(REPO, 'bin', 'astro-aeo.js'), 'validate', DIST], {
-      cwd: REPO,
+    const out = execFileSync('node', [CLI_BIN, 'validate', DIST], {
+      cwd: PACKAGE_ROOT,
       encoding: 'utf8',
     });
     expect(out).toContain('PASS');

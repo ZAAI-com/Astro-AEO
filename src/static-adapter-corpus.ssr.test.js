@@ -2,23 +2,15 @@ import { test, expect, describe, beforeAll } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 
 // Issue #8: a project whose page routes are all prerendered got no corpus at all
 // once an adapter was installed. Astro-AEO injects `prerender: false` fallback
 // routes for every adapter, Astro promotes the build to server output on the first
 // such route, and the old ownership rule read that promotion back as proof that a
 // server was required. Only a real build proves the files reach disk.
-const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'test/fixtures/sites/static-adapter');
+const FIXTURE = fixture('sites', 'static-adapter');
 const CLIENT = join(FIXTURE, 'dist/client');
-
-const astroPkg = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));
-const astroBin = join(
-  REPO,
-  'node_modules/astro',
-  typeof astroPkg.bin === 'string' ? astroPkg.bin : astroPkg.bin.astro,
-);
 
 let buildOutput = '';
 
@@ -27,8 +19,8 @@ beforeAll(() => {
   // lines asserted below do arrive on stdout. Capture both streams anyway, as
   // src/index.e2e.test.js does, so a message that moves to stderr cannot turn a negative
   // assertion vacuous, and surface a non-zero exit instead of throwing a bare status.
-  const result = spawnSync('node', [astroBin, 'build', '--root', FIXTURE], {
-    cwd: REPO,
+  const result = spawnSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], {
+    cwd: PACKAGE_ROOT,
     encoding: 'utf8',
   });
   buildOutput = `${result.stdout ?? ''}${result.stderr ?? ''}`;

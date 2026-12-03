@@ -1,19 +1,16 @@
 import { test, expect, describe, beforeAll, afterAll } from 'vitest';
 import { spawn } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../test/setup/paths.js';
 import { verifyTabPanels } from '../../test/contracts/tab-panels.js';
 
-const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const DEMO = join(REPO, 'test', 'fixtures', 'sites', 'demo');
+const DEMO = fixture('sites', 'demo');
 const PORT = 4329;
 
 // Resolve Astro's CLI entry from its own bin field so this works across major
 // versions instead of hard-coding one release's bin path.
-const astroDir = join(REPO, 'node_modules', 'astro');
-const astroBinField = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8')).bin;
-const astroBin = join(astroDir, typeof astroBinField === 'string' ? astroBinField : astroBinField.astro);
+const astroDir = join(PACKAGE_ROOT, 'node_modules', 'astro');
 // 127.0.0.1, not "localhost": Node's fetch resolves localhost to ::1, but the
 // Astro dev server binds IPv4, so localhost would never connect under Vitest.
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -162,8 +159,8 @@ beforeAll(async () => {
   server = spawn(
     'node',
     // --host 127.0.0.1 pins the dev server to IPv4 loopback so it matches BASE.
-    [astroBin, 'dev', '--root', DEMO, '--host', '127.0.0.1', '--port', String(PORT)],
-    { cwd: REPO, stdio: ['ignore', 'pipe', 'pipe'], env: childEnv },
+    [ASTRO_BIN, 'dev', '--root', DEMO, '--host', '127.0.0.1', '--port', String(PORT)],
+    { cwd: PACKAGE_ROOT, stdio: ['ignore', 'pipe', 'pipe'], env: childEnv },
   );
   server.stdout?.setEncoding('utf8');
   server.stderr?.setEncoding('utf8');

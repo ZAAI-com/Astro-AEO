@@ -2,7 +2,7 @@ import { test, expect, describe, beforeAll } from 'vitest';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 import { LEGACY_MOVES } from './lib/config-removed.js';
 
 // The 2.0 compatibility guarantee, asserted by building the same site twice:
@@ -14,17 +14,11 @@ import { LEGACY_MOVES } from './lib/config-removed.js';
 // This uses its own fixture root rather than the demo, because vitest runs test
 // files in parallel and two `astro build` runs against one root clobber each
 // other's output directory.
-const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'test/fixtures/golden/config-compat');
+const FIXTURE = fixture('golden', 'config-compat');
 const CANONICAL_DIST = join(FIXTURE, 'dist-canonical');
 const EXPECTED = JSON.parse(readFileSync(join(FIXTURE, 'expected-1.6.json'), 'utf8'));
 
-const astroPkg = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));
-const astroBin = join(
-  REPO,
-  'node_modules/astro',
-  typeof astroPkg.bin === 'string' ? astroPkg.bin : astroPkg.bin.astro,
-);
+const astroPkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'));
 
 // expected-1.6.json holds Astro 7's rendering; other majors render HTML differently.
 const EXPECTED_ASTRO_MAJOR = 7;
@@ -42,8 +36,8 @@ describe('a 1.0 configuration is rejected', () => {
   /** @type {import('node:child_process').SpawnSyncReturns<string>} */
   let legacy;
   beforeAll(() => {
-    legacy = spawnSync('node', [astroBin, 'build', '--root', FIXTURE, '--config', 'astro.legacy.config.mjs'], {
-      cwd: REPO,
+    legacy = spawnSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE, '--config', 'astro.legacy.config.mjs'], {
+      cwd: PACKAGE_ROOT,
       encoding: 'utf8',
     });
   });
@@ -75,8 +69,8 @@ describe('a 1.0 configuration is rejected', () => {
 
 describe('a canonical configuration builds what 1.6 built', () => {
   beforeAll(() => {
-    execFileSync('node', [astroBin, 'build', '--root', FIXTURE, '--config', 'astro.canonical.config.mjs'], {
-      cwd: REPO,
+    execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE, '--config', 'astro.canonical.config.mjs'], {
+      cwd: PACKAGE_ROOT,
       stdio: 'ignore',
     });
   });

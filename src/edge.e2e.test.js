@@ -1,22 +1,18 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 import { readEdgeManifest } from './runtime/edge/handler.js';
 import { auditDist } from './audit/local.js';
 
-const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
-const FIXTURE = join(REPO, 'test', 'fixtures', 'sites', 'edge-static');
+const FIXTURE = fixture('sites', 'edge-static');
 const DIST = join(FIXTURE, 'dist');
-const astroDir = join(REPO, 'node_modules', 'astro');
-const astroBinField = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8')).bin;
-const astroBin = join(astroDir, typeof astroBinField === 'string' ? astroBinField : astroBinField.astro);
 let output;
 
 beforeAll(() => {
-  const result = spawnSync('node', [astroBin, 'build', '--root', FIXTURE], {
-    cwd: REPO,
+  const result = spawnSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], {
+    cwd: PACKAGE_ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -75,7 +71,7 @@ describe('static edge negotiation build', () => {
       negotiation: 'response',
       edgeProvider: 'cloudflare',
     });
-    expect(text).not.toContain(REPO);
+    expect(text).not.toContain(PACKAGE_ROOT);
     if (process.platform !== 'win32') expect(statSync(path).mode & 0o777).toBe(0o600);
   });
 });

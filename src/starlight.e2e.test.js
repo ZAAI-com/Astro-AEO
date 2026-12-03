@@ -1,25 +1,21 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 
-const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
-const FIXTURE = join(REPO, 'test', 'fixtures', 'sites', 'starlight-static');
+const FIXTURE = fixture('sites', 'starlight-static');
 const DIST = join(FIXTURE, 'dist');
-const astroDir = join(REPO, 'node_modules', 'astro');
-const astroPackage = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
-const astroBinField = astroPackage.bin;
+const astroPackage = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules', 'astro', 'package.json'), 'utf8'));
 // The pinned Starlight needs Astro 7, so the Astro 6 matrix job skips this file.
 const SUPPORTED = Number(astroPackage.version.split('.')[0]) >= 7;
-const astroBin = join(astroDir, typeof astroBinField === 'string' ? astroBinField : astroBinField.astro);
 const read = (file) => readFileSync(join(DIST, file), 'utf8');
 let output;
 
 beforeAll(() => {
   if (!SUPPORTED) return;
-  const result = spawnSync('node', [astroBin, 'build', '--root', FIXTURE], {
-    cwd: REPO,
+  const result = spawnSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], {
+    cwd: PACKAGE_ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });

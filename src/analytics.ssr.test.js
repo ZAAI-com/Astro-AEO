@@ -5,14 +5,13 @@ import { createServer } from 'node:net';
 import { request as httpRequest } from 'node:http';
 import { readdirSync, readFileSync, existsSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-const repo = fileURLToPath(new URL('..', import.meta.url)); const root = join(repo, 'test/fixtures/sites/analytics-node');
-const astroDir = join(repo, 'node_modules/astro'); const { bin } = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
+const root = fixture('sites', 'analytics-node');
 function files(dir, prefix = '') {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? files(join(dir, entry.name), `${prefix}${entry.name}/`) : [[`${prefix}${entry.name}`, readFileSync(join(dir, entry.name), 'utf8')]]);
 }
 function build(mode) {
-  const output = execFileSync(process.execPath, [join(astroDir, typeof bin === 'string' ? bin : bin.astro), 'build', '--root', root], { cwd: repo, env: { ...process.env, AEO_ANALYTICS_MODE: mode, ASTRO_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }, stdio: 'pipe' }).toString();
+  const output = execFileSync(process.execPath, [ASTRO_BIN, 'build', '--root', root], { cwd: PACKAGE_ROOT, env: { ...process.env, AEO_ANALYTICS_MODE: mode, ASTRO_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }, stdio: 'pipe' }).toString();
   expect(output).not.toContain('astro-aeo:analytics-v1 '); // Prerender collection never records events.
   return files(join(root, 'dist/server'));
 }

@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { auditDist } from '../../src/audit/local.js';
 import { spawnProcessTree } from '../../scripts/process-tree.mjs';
-import { ASTRO_BIN, REPO, fetchWithHost, stopProcess, waitForReady } from '../adapters/helpers.js';
+import { fetchWithHost, stopProcess, waitForReady } from '../adapters/helpers.js';
+import { ASTRO_BIN, PACKAGE_ROOT, REPO_ROOT } from '../setup/paths.js';
 
 // Every EmDash site renders on demand, so a build emits no page HTML. Each recipe
 // is built once here, audited, then served from its standalone Node entry so the
@@ -14,7 +15,7 @@ import { ASTRO_BIN, REPO, fetchWithHost, stopProcess, waitForReady } from '../ad
 // emdash-<template> recipes mirror EmDash's own templates; `emdash` mixes them, and
 // `emdash-cloudflare` runs the same site in workerd on a local D1 database.
 
-const EMDASH_BIN = join(REPO, 'node_modules/emdash/dist/cli/index.mjs');
+const EMDASH_BIN = join(PACKAGE_ROOT, 'node_modules/emdash/dist/cli/index.mjs');
 const HOST = 'recipe.example.com';
 const MARKDOWN_ACCEPT = 'text/markdown;q=0.9,text/html;q=0.8';
 // EmDash requires Node 22.16 or newer.
@@ -205,7 +206,7 @@ async function waitForListing(base, links) {
 }
 
 describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
-  const root = join(REPO, 'recipes', recipe.name);
+  const root = join(REPO_ROOT, 'recipes', recipe.name);
   /** @type {import('node:child_process').ChildProcess | undefined} */
   let server;
   const cloudflare = recipe.platform === 'cloudflare';
@@ -318,7 +319,7 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
 
   test('the build emitted no corpus files and no database outside the recipe', () => {
     expect(existsSync(join(root, 'dist/client/llms.txt'))).toBe(false);
-    expect(existsSync(join(REPO, 'data.db'))).toBe(false);
+    expect(existsSync(join(REPO_ROOT, 'data.db'))).toBe(false);
   });
 
   test.skipIf(!recipe.late)('lists a newly published entry without a restart', async () => {

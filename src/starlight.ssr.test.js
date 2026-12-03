@@ -1,17 +1,12 @@
 import { test, expect, describe, beforeAll, afterAll } from 'vitest';
 import { execFileSync, spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 
-const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'test/fixtures/sites/starlight-node');
+const FIXTURE = fixture('sites', 'starlight-node');
 const PORT = 4473;
 const SITE_HOST = 'starlight-node.example.com';
-
-const astroPkg = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));
-const astroBin = join(REPO, 'node_modules/astro', typeof astroPkg.bin === 'string' ? astroPkg.bin : astroPkg.bin.astro);
 
 let server;
 
@@ -33,13 +28,13 @@ function get(path, headers = {}) {
 }
 
 beforeAll(async () => {
-  execFileSync('node', [astroBin, 'build', '--root', FIXTURE], { cwd: REPO, stdio: 'ignore' });
+  execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: PACKAGE_ROOT, stdio: 'ignore' });
   const env = { ...process.env, HOST: '127.0.0.1', PORT: String(PORT) };
   for (const key of Object.keys(env)) {
     if (/^(VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
   }
   delete env.NODE_OPTIONS;
-  server = spawn('node', [join(FIXTURE, 'dist/server/entry.mjs')], { cwd: REPO, env, stdio: 'ignore' });
+  server = spawn('node', [join(FIXTURE, 'dist/server/entry.mjs')], { cwd: PACKAGE_ROOT, env, stdio: 'ignore' });
   for (let attempt = 0; ; attempt++) {
     try {
       await get('/');

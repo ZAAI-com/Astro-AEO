@@ -3,14 +3,13 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT } from '../../test/setup/paths.js';
 import { runDoctor } from '../../cli/doctor.js';
 import { runReport } from '../../cli/report.js';
 import { gunzipSync } from 'node:zlib';
 
-const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-mkdirSync(join(repo, '.astro'), { recursive: true });
-const root = mkdtempSync(join(repo, '.astro', 'version-topology-e2e-'));
+mkdirSync(join(PACKAGE_ROOT, '.astro'), { recursive: true });
+const root = mkdtempSync(join(PACKAGE_ROOT, '.astro', 'version-topology-e2e-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 function write(pathname, contents) {
   const target = join(root, pathname);
@@ -45,14 +44,12 @@ import { AeoPage } from 'astro-aeo/components';
 </body></html>
 `);
   }
-  const astroDir = join(repo, 'node_modules', 'astro');
-  const { bin } = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
   const env = { ...process.env, ASTRO_DEV_BACKGROUND: '1' };
   delete env.NODE_ENV;
   delete env.NODE_OPTIONS;
   for (const key of Object.keys(env)) if (/^(?:VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
-  const child = spawn(process.execPath, [join(astroDir, typeof bin === 'string' ? bin : bin.astro), 'build', '--root', root],
-    { cwd: repo, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, [ASTRO_BIN, 'build', '--root', root],
+    { cwd: PACKAGE_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let output = '';
   child.stdout.on('data', (chunk) => { output += String(chunk); });
   child.stderr.on('data', (chunk) => { output += String(chunk); });

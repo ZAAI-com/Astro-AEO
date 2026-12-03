@@ -1,17 +1,13 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT } from '../../test/setup/paths.js';
 
-const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const TEMP_PARENT = join(REPO, '.astro');
+const TEMP_PARENT = join(PACKAGE_ROOT, '.astro');
 mkdirSync(TEMP_PARENT, { recursive: true });
-const astroDir = join(REPO, 'node_modules', 'astro');
-const astroBinField = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8')).bin;
-const astroBin = join(astroDir, typeof astroBinField === 'string' ? astroBinField : astroBinField.astro);
 const roots = [];
 const servers = new Set();
 
@@ -167,8 +163,8 @@ async function startServer(root) {
   let output = '';
   const child = spawn(
     'node',
-    [astroBin, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)],
-    { cwd: REPO, env, stdio: ['ignore', 'pipe', 'pipe'] },
+    [ASTRO_BIN, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)],
+    { cwd: PACKAGE_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] },
   );
   servers.add(child);
   child.stdout.on('data', (chunk) => { output += String(chunk).replace(ANSI, ''); });

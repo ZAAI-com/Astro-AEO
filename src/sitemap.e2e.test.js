@@ -1,20 +1,15 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 
-const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OWNED = join(REPO, 'test', 'fixtures', 'sites', 'sitemap-owned');
-const FILTERED = join(REPO, 'test', 'fixtures', 'sites', 'sitemap-filtered');
-
-const astroDir = join(REPO, 'node_modules', 'astro');
-const astroBinField = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8')).bin;
-const astroBin = join(astroDir, typeof astroBinField === 'string' ? astroBinField : astroBinField.astro);
+const OWNED = fixture('sites', 'sitemap-owned');
+const FILTERED = fixture('sites', 'sitemap-filtered');
 
 function build(root) {
-  execFileSync('node', [astroBin, 'build', '--root', root], {
-    cwd: REPO,
+  execFileSync('node', [ASTRO_BIN, 'build', '--root', root], {
+    cwd: PACKAGE_ROOT,
     stdio: 'ignore',
   });
 }

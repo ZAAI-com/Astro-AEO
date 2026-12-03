@@ -2,13 +2,13 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { AuditInvocationError, runAudit } from './audit.js';
+import { CLI_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 
-const BIN = resolve('bin/astro-aeo.js');
-const VALID = resolve('test/fixtures/prebuilt/dist-valid');
-const BROKEN = resolve('test/fixtures/prebuilt/dist-broken');
+const VALID = fixture('prebuilt', 'dist-valid');
+const BROKEN = fixture('prebuilt', 'dist-broken');
 /** @type {string[]} */
 const roots = [];
 afterEach(() => {
@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 /** @param {string[]} args @param {string} [cwd] */
-const audit = (args, cwd) => spawnSync(process.execPath, [BIN, 'audit', ...args], { encoding: 'utf8', ...(cwd ? { cwd } : {}) });
+const audit = (args, cwd) => spawnSync(process.execPath, [CLI_BIN, 'audit', ...args], { encoding: 'utf8', ...(cwd ? { cwd } : {}) });
 
 describe('audit CLI', () => {
   test.each([
@@ -44,7 +44,7 @@ describe('audit CLI', () => {
     expect(robots.match(/Content-Signal:/g)).toHaveLength(2);
     writeFileSync(join(dist, 'robots.txt'), robots);
 
-    const validate = spawnSync(process.execPath, [BIN, 'validate', dist, '--strict'], { encoding: 'utf8' });
+    const validate = spawnSync(process.execPath, [CLI_BIN, 'validate', dist, '--strict'], { encoding: 'utf8' });
     expect(validate.status, validate.stdout + validate.stderr).toBe(0);
     const report = JSON.parse(audit([dist, '--format', 'json', '--fail-on', 'none']).stdout);
     expect(report.findings.filter((finding) => finding.ruleId === 'robots-unknown-line')).toEqual([]);
@@ -164,9 +164,9 @@ describe('audit CLI', () => {
   });
 
   test('records the target relative to the working directory, never absolute', () => {
-    const report = JSON.parse(audit([VALID, '--format', 'json']).stdout);
+    const report = JSON.parse(audit([VALID, '--format', 'json'], PACKAGE_ROOT).stdout);
     expect(report.target).toEqual({ kind: 'dist', value: 'test/fixtures/prebuilt/dist-valid' });
-    expect(JSON.stringify(report)).not.toContain(process.cwd());
+    expect(JSON.stringify(report)).not.toContain(PACKAGE_ROOT);
   });
 
   test('--output writes the whole report atomically and keeps stdout empty', () => {
@@ -216,7 +216,7 @@ describe('audit CLI', () => {
   });
 
   test('validate is unchanged by the audit command', () => {
-    const result = spawnSync(process.execPath, [BIN, 'validate', BROKEN, '--json'], { encoding: 'utf8' });
+    const result = spawnSync(process.execPath, [CLI_BIN, 'validate', BROKEN, '--json'], { encoding: 'utf8' });
     expect(result.status).toBe(1);
     expect(Object.keys(JSON.parse(result.stdout))).toEqual(['ok', 'errors', 'warnings', 'pagesChecked', 'artifactsChecked', 'sitemapsChecked']);
   });

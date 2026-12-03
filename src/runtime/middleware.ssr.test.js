@@ -1,24 +1,21 @@
 import { test, expect, describe, beforeAll, afterAll } from 'vitest';
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../test/setup/paths.js';
 import { verifyTabPanels } from '../../test/contracts/tab-panels.js';
 
 // The on-demand half of the contract. Everything here is untestable against a
 // static build or `astro dev`, because Astro does not expose request headers to a
 // prerendered route: content negotiation only exists on an adapter.
-const REPO = fileURLToPath(new URL('../..', import.meta.url));
-const FIXTURE = join(REPO, 'test/fixtures/sites/ssr-node');
+const FIXTURE = fixture('sites', 'ssr-node');
 const PORT = 4462;
 // The adapter binds `localhost`, which can resolve to ::1 while the server listens
 // on IPv4. HOST pins it, and the tests use the same literal.
 const BASE = `http://127.0.0.1:${PORT}`;
 const SITE_HOST = 'ssr.example.com';
 
-const astroPkg = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));
-const astroBin = join(REPO, 'node_modules/astro', typeof astroPkg.bin === 'string' ? astroPkg.bin : astroPkg.bin.astro);
 
 let server;
 
@@ -57,7 +54,7 @@ function siteRequest(path, headers = {}, method = 'GET') {
 }
 
 beforeAll(async () => {
-  execFileSync('node', [astroBin, 'build', '--root', FIXTURE], { cwd: REPO, stdio: 'ignore' });
+  execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: PACKAGE_ROOT, stdio: 'ignore' });
   expect(existsSync(join(FIXTURE, 'dist/client/llms.txt'))).toBe(false);
   expect(existsSync(join(FIXTURE, 'dist/client/llms-full.txt'))).toBe(false);
   const env = {
@@ -70,7 +67,7 @@ beforeAll(async () => {
     if (/^(VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
   }
   delete env.NODE_OPTIONS;
-  server = spawn('node', [join(FIXTURE, 'dist/server/entry.mjs')], { cwd: REPO, env, stdio: 'ignore' });
+  server = spawn('node', [join(FIXTURE, 'dist/server/entry.mjs')], { cwd: PACKAGE_ROOT, env, stdio: 'ignore' });
   await waitForReady();
 });
 

@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-
-const root = process.cwd();
+import { fixture } from '../test/setup/paths.js';
 
 describe('benchmark fixture parity', () => {
   for (const adapter of ['node', 'cloudflare']) {
     it(`mirrors the ${adapter} application surface without Astro-AEO`, () => {
-      const withIntegration = join(root, 'test/fixtures/adapters', adapter);
-      const baseline = join(root, 'test/fixtures/adapters', `${adapter}-baseline`);
+      const withIntegration = fixture('adapters', adapter);
+      const baseline = fixture('adapters', `${adapter}-baseline`);
 
       expect(filesBelow(join(baseline, 'src'))).toEqual(filesBelow(join(withIntegration, 'src')));
       for (const config of [

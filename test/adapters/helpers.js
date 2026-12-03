@@ -8,15 +8,14 @@ import {
   statSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { spawnProcessTree, stopProcessTree } from '../../scripts/process-tree.mjs';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture as sharedFixture } from '../setup/paths.js';
 
-export const REPO = fileURLToPath(new URL('../..', import.meta.url));
-export const FIXTURES = join(REPO, 'test/fixtures/adapters');
+export { ASTRO_BIN };
 
-const astroPackage = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));
-const astroBinName = typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro;
-export const ASTRO_BIN = join(REPO, 'node_modules/astro', astroBinName);
+/** The package root, under the name existing callers import. */
+export const REPO = PACKAGE_ROOT;
+export const FIXTURES = sharedFixture('adapters');
 
 /** @param {string} name */
 export function fixture(name) {
@@ -39,7 +38,7 @@ export function buildAdapter(name, options = {}) {
   const args = [ASTRO_BIN, 'build', '--root', fixture(name)];
   if (options.config) args.push('--config', options.config);
   return execFileSync(process.execPath, args, {
-    cwd: REPO,
+    cwd: PACKAGE_ROOT,
     env: cleanEnvironment(),
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -117,7 +116,7 @@ export function executableAvailable(executable) {
  */
 export function startProcess(command, args, options = {}) {
   const child = spawnProcessTree(command, args, {
-    cwd: REPO,
+    cwd: PACKAGE_ROOT,
     env: { ...cleanEnvironment(), ...options.env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });

@@ -1,28 +1,29 @@
 import { test, expect, describe } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
 // `src/core/` and `src/runtime/` are the halves of the pipeline that have to run
 // where there is no filesystem: bundled into a consumer's SSR output, and
 // eventually on an edge runtime. A `node:` import there does not fail here, it
 // fails at the consumer's build, which is why this is asserted rather than left
 // to review.
-const CORE = fileURLToPath(new URL('.', import.meta.url));
-const RUNTIME = fileURLToPath(new URL('../runtime/', import.meta.url));
-const SCHEMA = fileURLToPath(new URL('../schema.js', import.meta.url));
+const SRC = join(PACKAGE_ROOT, 'src');
+const CORE = join(SRC, 'core');
+const RUNTIME = join(SRC, 'runtime');
+const SCHEMA = join(SRC, 'schema.js');
 // The Starlight route middleware and everything it imports run inside the consumer's
 // SSR bundle on every collected page, exactly like the runtime directory.
-const STARLIGHT = fileURLToPath(new URL('../starlight/', import.meta.url));
+const STARLIGHT = join(SRC, 'starlight');
 // The edge subpaths are bundled into a Worker, an Edge Function or Routing Middleware.
-const EDGE = fileURLToPath(new URL('../edge/', import.meta.url));
-const EDGE_ENTRY = fileURLToPath(new URL('../edge.js', import.meta.url));
+const EDGE = join(SRC, 'edge');
+const EDGE_ENTRY = join(SRC, 'edge.js');
 // The EmDash catalog is bundled into the consumer's server and, on Cloudflare, a
 // Worker. It builds its descriptors with the pure content and page helpers.
-const EMDASH = fileURLToPath(new URL('../emdash/', import.meta.url));
-const CONTENT = fileURLToPath(new URL('../content.js', import.meta.url));
-const ANALYTICS = fileURLToPath(new URL('../analytics.js', import.meta.url));
-const PAGE = fileURLToPath(new URL('../page.js', import.meta.url));
+const EMDASH = join(SRC, 'emdash');
+const CONTENT = join(SRC, 'content.js');
+const ANALYTICS = join(SRC, 'analytics.js');
+const PAGE = join(SRC, 'page.js');
 
 /** @returns {string[]} every .js file under `dir`, excluding tests. */
 function sourceFiles(dir) {

@@ -5,11 +5,10 @@ import { createServer } from 'node:net';
 import { request as httpRequest } from 'node:http';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT } from '../test/setup/paths.js';
 
-const repo=dirname(dirname(fileURLToPath(import.meta.url)));
-mkdirSync(join(repo,'.astro'),{recursive:true});
-const root=mkdtempSync(join(repo,'.astro/rag-ssr-'));
+mkdirSync(join(PACKAGE_ROOT,'.astro'),{recursive:true});
+const root=mkdtempSync(join(PACKAGE_ROOT,'.astro/rag-ssr-'));
 afterAll(()=>rmSync(root,{recursive:true,force:true}));
 function write(file,body){const path=join(root,file);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,body);}
 const env=()=>{const value={...process.env,ASTRO_DEV_BACKGROUND:'1'};delete value.NODE_ENV;delete value.NODE_OPTIONS;
@@ -41,9 +40,7 @@ import {AeoPage} from 'astro-aeo/components';
 const path=Astro.params.path??'';const version=path.includes('/v1/')?'v1':undefined;
 ---
 <html lang="en"><head><title>Runtime docs</title></head><body><AeoPage markdown={\`# Public docs\n\nPublished \${version??'v2'} guide.\`} version={version}/><main><h1>Runtime docs</h1></main></body></html>`);
-  const astroPackage=JSON.parse(readFileSync(join(repo,'node_modules/astro/package.json'),'utf8'));
-  const astro=join(repo,'node_modules/astro',typeof astroPackage.bin==='string'?astroPackage.bin:astroPackage.bin.astro);
-  execFileSync(process.execPath,[astro,'build','--root',root],{cwd:repo,env:env(),stdio:'pipe'});
+  execFileSync(process.execPath,[ASTRO_BIN,'build','--root',root],{cwd:PACKAGE_ROOT,env:env(),stdio:'pipe'});
   const index=JSON.parse(readFileSync(join(root,'.astro/aeo-cache/rag-v1/index-v1.json'),'utf8'));
   expect(index).toMatchObject({version:1,inventoryComplete:false,buildTimeIncomplete:true,files:[]});
   const snapshot=JSON.parse(readFileSync(join(root,'.astro/aeo-cache/pages-v1.json'),'utf8'));

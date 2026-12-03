@@ -4,22 +4,15 @@ import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT } from '../../test/setup/paths.js';
 
 // Astro's `findRouteToRewrite` commits to the first route whose pattern matches,
 // and its only rejection branch reads `route.distURL`, which a development
 // server never populates. `/[category]` therefore shadows `/[...slug]` for every
 // path the latter owns, and every in-process rewrite to one of them throws.
 // The build is unaffected, which is what the parity assertion below protects.
-const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const TEMP_PARENT = join(REPO, '.astro');
+const TEMP_PARENT = join(PACKAGE_ROOT, '.astro');
 mkdirSync(TEMP_PARENT, { recursive: true });
-const astroDir = join(REPO, 'node_modules', 'astro');
-const astroBinField = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8')).bin;
-const astroBin = join(
-  astroDir,
-  typeof astroBinField === 'string' ? astroBinField : astroBinField.astro,
-);
 // The dev server colourises its output whenever CI is set.
 const ANSI = new RegExp(String.fromCharCode(27) + '\\[[0-9;]*m', 'g');
 /** @type {string[]} */
@@ -116,8 +109,8 @@ async function startServer(root) {
   let output = '';
   const child = spawn(
     'node',
-    [astroBin, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)],
-    { cwd: REPO, env: childEnv(), stdio: ['ignore', 'pipe', 'pipe'] },
+    [ASTRO_BIN, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)],
+    { cwd: PACKAGE_ROOT, env: childEnv(), stdio: ['ignore', 'pipe', 'pipe'] },
   );
   servers.add(child);
   child.stdout.on('data', (chunk) => { output += String(chunk).replace(ANSI, ''); });
@@ -159,8 +152,8 @@ async function waitFor(predicate, label, details) {
 /** @param {string} root */
 async function build(root) {
   let output = '';
-  const child = spawn('node', [astroBin, 'build', '--root', root], {
-    cwd: REPO,
+  const child = spawn('node', [ASTRO_BIN, 'build', '--root', root], {
+    cwd: PACKAGE_ROOT,
     env: childEnv(),
     stdio: ['ignore', 'pipe', 'pipe'],
   });

@@ -3,8 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
+import { REPO_ROOT } from '../test/setup/paths.js';
 
-const directory = '.github/workflows';
+const directory = join(REPO_ROOT, '.github/workflows');
 const workflows = readdirSync(directory)
   .filter((name) => /\.ya?ml$/.test(name))
   .map((name) => ({ name, workflow: parse(readFileSync(join(directory, name), 'utf8')) }));

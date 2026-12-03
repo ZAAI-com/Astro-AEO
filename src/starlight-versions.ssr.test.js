@@ -3,14 +3,10 @@ import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { request as httpRequest } from 'node:http';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 
-const repo = fileURLToPath(new URL('..', import.meta.url));
-const root = join(repo, 'test/fixtures/sites/starlight-versions-node');
-const astroDir = join(repo, 'node_modules/astro');
-const { bin } = JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8'));
+const root = fixture('sites', 'starlight-versions-node');
 let server;
 let base;
 let output = '';
@@ -25,8 +21,8 @@ const get = (pathname) => new Promise((resolve, reject) => {
 });
 
 beforeAll(async () => {
-  execFileSync(process.execPath, [join(astroDir, typeof bin === 'string' ? bin : bin.astro), 'build', '--root', root],
-    { cwd: repo, stdio: 'pipe' });
+  execFileSync(process.execPath, [ASTRO_BIN, 'build', '--root', root],
+    { cwd: PACKAGE_ROOT, stdio: 'pipe' });
   const listener = createServer().listen(0, '127.0.0.1');
   await once(listener, 'listening');
   const port = listener.address().port;
@@ -36,7 +32,7 @@ beforeAll(async () => {
   const env = { ...process.env, HOST: '127.0.0.1', PORT: String(port) };
   delete env.NODE_OPTIONS;
   for (const key of Object.keys(env)) if (/^(VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
-  server = spawn(process.execPath, [join(root, 'dist/server/entry.mjs')], { cwd: repo, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  server = spawn(process.execPath, [join(root, 'dist/server/entry.mjs')], { cwd: PACKAGE_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stdout.on('data', (data) => { output += data; });
   server.stderr.on('data', (data) => { output += data; });
   for (let attempt = 0; ; attempt++) {

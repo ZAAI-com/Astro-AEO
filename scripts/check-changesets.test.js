@@ -4,12 +4,12 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { PACKAGE_ROOT, REPO_ROOT } from '../test/setup/paths.js';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const packageJson = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-const writtenConfig = JSON.parse(await readFile(resolve(root, '.changeset', 'config.json'), 'utf8'));
+const packageJson = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
+const writtenConfig = JSON.parse(await readFile(resolve(REPO_ROOT, '.changeset', 'config.json'), 'utf8'));
 
 // @changesets/git and @changesets/config are dependencies of the CLI, not of this
 // package, so pnpm's strict layout only lets them resolve from the CLI's own folder.
@@ -62,7 +62,7 @@ describe('changeset changedFilePatterns', () => {
   test('declare exactly the files package.json publishes', () => {
     const expected = packageJson.files.map((/** @type {string} */ entry) => {
       if (entry.startsWith('!')) return entry;
-      return statSync(resolve(root, entry)).isDirectory() ? `${entry}/**` : entry;
+      return statSync(resolve(PACKAGE_ROOT, entry)).isDirectory() ? `${entry}/**` : entry;
     });
     /** @param {string[]} list */
     const split = (list) => ({
@@ -77,7 +77,7 @@ describe('changeset changedFilePatterns', () => {
   });
 
   test('validate with the installed Changesets config loader', async () => {
-    const result = await readConfig(root);
+    const result = await readConfig(REPO_ROOT);
     expect(result.errors).toBeUndefined();
     expect(result.config.changedFilePatterns).toEqual(writtenConfig.changedFilePatterns);
     expect(result.config.format).toBe(false);

@@ -2,18 +2,12 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../test/setup/paths.js';
 
-const REPO = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE = join(REPO, 'test/fixtures/golden/golden-1.0');
+const FIXTURE = fixture('golden', 'golden-1.0');
 const ACTUAL = join(FIXTURE, 'dist');
 const GOLDEN = JSON.parse(readFileSync(join(FIXTURE, 'expected.json'), 'utf8'));
-const astroPkg = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));
-const astroBin = join(
-  REPO,
-  'node_modules/astro',
-  typeof astroPkg.bin === 'string' ? astroPkg.bin : astroPkg.bin.astro,
-);
+const astroPkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'));
 
 // The bytes in expected.json were frozen against this Astro major.
 const GOLDEN_ASTRO_MAJOR = 7;
@@ -28,8 +22,8 @@ function walk(directory, base = directory) {
 
 describe('the current static pipeline preserves genuine 1.0 output', () => {
   beforeAll(() => {
-    execFileSync('node', [astroBin, 'build', '--root', FIXTURE], {
-      cwd: REPO,
+    execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], {
+      cwd: PACKAGE_ROOT,
       stdio: 'ignore',
     });
   });
