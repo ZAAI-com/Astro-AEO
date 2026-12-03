@@ -1,0 +1,33 @@
+src/extract/figures.js
+  s_6e417685d83f35::t_6abc5b043e70fa 1-198
+src/extract/sanitize.js
+  s_6e417685d83f35::t_6abc5b043e70fa 1-96
+src/extract/extractor.js
+  s_6e417685d83f35::t_6abc5b043e70fa 2-3,5-11,13-15
+src/extract/tabs.js
+  s_6e417685d83f35::t_6abc5b043e70fa 1-93
+src/extract/raw-html.js
+  s_6e417685d83f35::t_6abc5b043e70fa 1-166
+src/extract/chrome.js
+  s_6e417685d83f35::t_6abc5b043e70fa 1-189
+src/extract/code-blocks.js
+  s_6e417685d83f35::t_6abc5b043e70fa 1-70
+src/extract/dom.js
+  s_6e417685d83f35::t_6abc5b043e70fa 1-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b8e511cd0b111fd5cea6050c48c1893a0cd51986",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
