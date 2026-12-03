@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   existsSync,
   mkdtempSync,
@@ -19,6 +19,11 @@ import { createGraph } from '../schema.js';
 import { createLocaleSnapshot } from '../core/locale.js';
 import { onBuildDone } from './build-done.js';
 import { runDoctor } from '../../cli/doctor.js';
+import * as privateLock from '../build/private-lock.js';
+import * as diagnosticsManifest from '../build/diagnostics.js';
+
+vi.mock('../build/private-lock.js', { spy: true });
+vi.mock('../build/diagnostics.js', { spy: true });
 
 const roots = [];
 
@@ -62,6 +67,7 @@ test('exposes reciprocal version data to hooks and writes scoped archives throug
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
@@ -1338,5 +1344,41 @@ describe('catalog origins', () => {
       .toBe('/elsewhere');
     expect(diagnostics.some(({ code, pathname }) =>
       code === 'catalog-unconfigured-origin' && pathname === '/fr/guide')).toBe(false);
+  });
+});
+
+describe('lock release after the artifact transaction', () => {
+  const html = '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>';
+
+  test('records a lock-release failure in the diagnostics manifest', async () => {
+    const files = fixture(html);
+    vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementationOnce((_path, _messages, onReleaseError) =>
+      () => onReleaseError?.(Object.assign(new Error('private filesystem details'), { code: 'EACCES' })));
+    const writes = vi.spyOn(diagnosticsManifest, 'writeDiagnosticsManifest');
+    const writer = await onBuildDone(config(), { dir: files.dir, pages: [{ pathname: '/' }], logger },
+      environment(files.root, undefined, []));
+    const before = writes.mock.calls.length;
+    writer.commit();
+    // Once inside the transaction, once more after the release failure joined the list.
+    expect(writes.mock.calls.length - before).toBe(2);
+    const manifest = JSON.parse(readFileSync(join(files.root, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'));
+    expect(manifest.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'processing-cache-lock-unavailable',
+      message: expect.stringContaining('Cause: filesystem:EACCES.'),
+    }));
+    expect(manifest.pages.map((page) => page.pathname)).toEqual(['/']);
+    expect(JSON.stringify(manifest)).not.toContain('private filesystem details');
+  });
+
+  test('a normal build writes the manifest once in the transaction and not again at release', async () => {
+    const files = fixture(html);
+    const writes = vi.spyOn(diagnosticsManifest, 'writeDiagnosticsManifest');
+    const writer = await onBuildDone(config(), { dir: files.dir, pages: [{ pathname: '/' }], logger },
+      environment(files.root, undefined, []));
+    const before = writes.mock.calls.length;
+    writer.commit();
+    expect(writes.mock.calls.length - before).toBe(1);
+    expect(existsSync(join(files.root, '.astro/aeo-cache/processing-v1'))).toBe(true);
+    expect(existsSync(join(files.root, '.astro/aeo-cache/processing-v1/lock'))).toBe(false);
   });
 });

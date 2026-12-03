@@ -60,10 +60,12 @@ export function acquirePrivateLock(path, messages, onReleaseError) {
     if (!held) return;
     held = false;
     try {
-      const current = readPrivateLock(path);
+      // Unlike reclamation, release must tell a lock it cannot read from an
+      // absent or foreign one: an unreadable lock stays behind and is reported.
+      const current = readLockForRelease(path);
       // A hostname can change during a long build. The captured nonce and PID
       // prove ownership; consulting the current hostname would strand our lock.
-      if (current?.nonce === nonce && current.pid === record.pid) {
+      if (current.kind === 'record' && current.record.nonce === nonce && current.record.pid === record.pid) {
         const stat = lstatSync(path);
         if (stat.isFile() && !stat.isSymbolicLink()) rmSync(path, { force: true });
       }
@@ -129,18 +131,64 @@ export function readPrivateLock(path) {
     fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
     if (!fstatSync(fd).isFile()) return null;
     const value = JSON.parse(readFileSync(fd, 'utf8'));
-    return value?.version === 1 &&
-      typeof value.hostname === 'string' && value.hostname &&
-      Number.isSafeInteger(value.pid) && value.pid > 0 &&
-      typeof value.nonce === 'string' && /^[A-Za-z0-9-]{8,128}$/u.test(value.nonce) &&
-      Object.keys(value).every((key) => ['version', 'hostname', 'pid', 'nonce'].includes(key))
-      ? value
-      : null;
+    return isValidLockRecord(value) ? value : null;
   } catch {
     return null;
   } finally {
     if (fd !== undefined) { try { closeSync(fd); } catch {} }
   }
+}
+
+/**
+ * The release-time read. A missing lock is `absent`, and a symlink, non-file
+ * or invalid record is `other`; neither grants removal. Every other filesystem
+ * failure throws, so the owner learns its lock may have been left behind.
+ *
+ * @param {string} path
+ * @returns {{ kind: 'absent' } | { kind: 'other' } | { kind: 'record'; record: { version: 1; hostname: string; pid: number; nonce: string } }}
+ */
+function readLockForRelease(path) {
+  /** @param {unknown} error */
+  const code = (error) => /** @type {any} */ (error)?.code;
+  let fd;
+  try {
+    let stat;
+    try {
+      stat = lstatSync(path);
+    } catch (error) {
+      if (code(error) === 'ENOENT') return { kind: 'absent' };
+      throw error;
+    }
+    if (!stat.isFile() || stat.isSymbolicLink()) return { kind: 'other' };
+    try {
+      fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+    } catch (error) {
+      if (code(error) === 'ENOENT') return { kind: 'absent' };
+      // O_NOFOLLOW met a symlink swapped in after the lstat.
+      if (code(error) === 'ELOOP') return { kind: 'other' };
+      throw error;
+    }
+    if (!fstatSync(fd).isFile()) return { kind: 'other' };
+    let value;
+    try {
+      value = JSON.parse(readFileSync(fd, 'utf8'));
+    } catch (error) {
+      if (error instanceof SyntaxError) return { kind: 'other' };
+      throw error;
+    }
+    return isValidLockRecord(value) ? { kind: 'record', record: value } : { kind: 'other' };
+  } finally {
+    if (fd !== undefined) { try { closeSync(fd); } catch {} }
+  }
+}
+
+/** @param {any} value */
+function isValidLockRecord(value) {
+  return Boolean(value?.version === 1 &&
+    typeof value.hostname === 'string' && value.hostname &&
+    Number.isSafeInteger(value.pid) && value.pid > 0 &&
+    typeof value.nonce === 'string' && /^[A-Za-z0-9-]{8,128}$/u.test(value.nonce) &&
+    Object.keys(value).every((key) => ['version', 'hostname', 'pid', 'nonce'].includes(key)));
 }
 
 /**

@@ -45,12 +45,56 @@ describe('acquirePrivateLock', () => {
   test('release is idempotent and never removes a replacement lock', () => {
     const directory = tempDirectory();
     const path = join(directory, 'lock');
-    const release = acquirePrivateLock(path, MESSAGES);
+    const onReleaseError = vi.fn();
+    const release = acquirePrivateLock(path, MESSAGES, onReleaseError);
     const replacement = JSON.stringify({ ...readPrivateLock(path), nonce: 'replacement-nonce' });
     writeFileSync(path, replacement);
     release();
     release();
     expect(readFileSync(path, 'utf8')).toBe(replacement);
+    expect(onReleaseError).not.toHaveBeenCalled();
+    rmSync(directory, { recursive: true, force: true });
+  });
+
+  test('leaves an invalid lock record in place without reporting it', () => {
+    const directory = tempDirectory();
+    const path = join(directory, 'lock');
+    const onReleaseError = vi.fn();
+    const release = acquirePrivateLock(path, MESSAGES, onReleaseError);
+    for (const contents of ['not json', JSON.stringify({ version: 2 })]) {
+      writeFileSync(path, contents);
+      release();
+      expect(readFileSync(path, 'utf8')).toBe(contents);
+    }
+    expect(onReleaseError).not.toHaveBeenCalled();
+    rmSync(directory, { recursive: true, force: true });
+  });
+
+  test('a lock that is already gone at release reports nothing', () => {
+    const directory = tempDirectory();
+    const path = join(directory, 'lock');
+    const onReleaseError = vi.fn();
+    const release = acquirePrivateLock(path, MESSAGES, onReleaseError);
+    rmSync(path);
+    expect(() => release()).not.toThrow();
+    expect(onReleaseError).not.toHaveBeenCalled();
+    rmSync(directory, { recursive: true, force: true });
+  });
+
+  test('reports a lock it cannot read at release and leaves it in place', async () => {
+    const directory = tempDirectory();
+    const path = join(directory, 'lock');
+    const onReleaseError = vi.fn();
+    const release = acquirePrivateLock(path, MESSAGES, onReleaseError);
+    const original = (await vi.importActual('node:fs')).openSync;
+    const error = Object.assign(new Error('private filesystem details'), { code: 'EACCES' });
+    vi.spyOn(fs, 'openSync').mockImplementation((target, ...args) => {
+      if (target === path) throw error;
+      return original(target, ...args);
+    });
+    expect(() => release()).not.toThrow();
+    expect(onReleaseError).toHaveBeenCalledExactlyOnceWith(error);
+    expect(existsSync(path)).toBe(true);
     rmSync(directory, { recursive: true, force: true });
   });
 

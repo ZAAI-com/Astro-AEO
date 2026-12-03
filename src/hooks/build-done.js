@@ -113,12 +113,34 @@ export async function onBuildDone(config, options, env) {
     : undefined;
   if (indexNowPrivate) buildDiagnostics.push(...indexNowPrivate.diagnostics);
 
+  /** Pages the last diagnostics manifest of this build described; null until one is written. */
+  /** @type {import('../core/page-model.js').BuildPage[] | null} */
+  let manifestPages = null;
+  /** @param {import('../core/page-model.js').BuildPage[]} pages */
+  const writeManifest = (pages) => {
+    writeDiagnosticsManifest(env.projectRoot, pages, buildDiagnostics);
+    manifestPages = pages;
+  };
+
   let locksReleased = false;
   const releaseLocks = () => {
     if (locksReleased) return;
     locksReleased = true;
+    const reported = buildDiagnostics.length;
     processingCache.close();
     indexNowPrivate?.close();
+    // Release runs after the artifact transaction committed the manifest, so a
+    // lock-release failure would otherwise reach only the logger.
+    if (manifestPages && buildDiagnostics.length > reported) {
+      try {
+        writeDiagnosticsManifest(env.projectRoot, manifestPages, buildDiagnostics);
+      } catch (error) {
+        logger.warn(
+          'astro-aeo: the diagnostics manifest could not record the lock-release failure ' +
+            `(${/** @type {any} */ (error)?.code ?? 'unknown error'}).`,
+        );
+      }
+    }
   };
 
   try {
@@ -131,6 +153,7 @@ export async function onBuildDone(config, options, env) {
       processingCache,
       indexNowPrivate,
       releaseLocks,
+      writeManifest,
     });
   } catch (error) {
     // Writer onSettled only runs after commit. Release immediately when setup or
@@ -153,6 +176,7 @@ export async function onBuildDone(config, options, env) {
  *   processingCache: ReturnType<typeof openProcessingCache>;
  *   indexNowPrivate: ReturnType<typeof readIndexNowPrivateState> | undefined;
  *   releaseLocks: () => void;
+ *   writeManifest: (pages: import('../core/page-model.js').BuildPage[]) => void;
  * }} session
  */
 async function onBuildDoneLocked(config, options, env, session) {
@@ -165,6 +189,7 @@ async function onBuildDoneLocked(config, options, env, session) {
     processingCache,
     indexNowPrivate,
     releaseLocks,
+    writeManifest,
   } = session;
 
   // Astro includes concrete prerendered `getStaticPaths()` results in this build
@@ -377,7 +402,7 @@ async function onBuildDoneLocked(config, options, env, session) {
       ...pages.flatMap((page) => page.diagnostics),
       ...recommendedAuditDiagnostics(pages),
     ],
-    onDiagnostics: () => writeDiagnosticsManifest(env.projectRoot, pages, env.diagnostics ?? []),
+    onDiagnostics: () => writeManifest(pages),
     onSettled: releaseLocks,
     staleDeletion: !processingReadOnly,
   });
@@ -899,7 +924,7 @@ async function onBuildDoneLocked(config, options, env, session) {
   // Keep diagnostics observable for integrations and test harnesses that call
   // only the primary build hook. The late finalizer writes the same sanitized
   // payload again inside the artifact transaction for normal Astro builds.
-  writeDiagnosticsManifest(env.projectRoot, pages, env.diagnostics ?? []);
+  writeManifest(pages);
   if (processingCache.stats.reset) logger.info(describeProcessingCacheReset(processingCache.stats.reset));
   logger.info(
     `astro-aeo: processing cache ${processingCache.stats.hits} hit(s), ` +
