@@ -45,15 +45,19 @@ export function emitDotMd(pages, config, writer, options = {}) {
         severity: 'warning',
         message:
           `Catalog page ${page.pathname} is published on ${page.origin}, so no .md companion was ` +
-          'written into this origin\'s output.',
+          "written into this origin's output.",
         pathname: page.pathname,
       });
       continue;
     }
 
     const key = options.cache?.key('artifact-markdown-v1', {
-      title: page.title, url: page.url, description: page.description, markdown: pageMarkdown(page),
-      frontmatter: config.markdown.frontmatter, includeLastModified: config.markdown.includeLastModified,
+      title: page.title,
+      url: page.url,
+      description: page.description,
+      markdown: pageMarkdown(page),
+      frontmatter: config.markdown.frontmatter,
+      includeLastModified: config.markdown.includeLastModified,
       ...(config.markdown.includeLastModified ? { lastModified: page.lastModified } : {}),
     });
     const cached = key ? options.cache?.get(key) : undefined;
@@ -85,10 +89,8 @@ export function emitDotMd(pages, config, writer, options = {}) {
  */
 function injectAlternateLink(page, mode, writer) {
   if (writer.isDeferred) {
-    writer.stageTransform(
-      page.htmlPath,
-      'markdown-alternate',
-      (html) => withMarkdownAlternateLink(html, page.mdHref, mode),
+    writer.stageTransform(page.htmlPath, 'markdown-alternate', (html) =>
+      withMarkdownAlternateLink(html, page.mdHref, mode),
     );
     return;
   }

@@ -31,8 +31,10 @@ export function localeGroups(pages, i18n, config) {
   }
   const configured = new Map((i18n?.locales ?? []).map((locale, index) => [locale.locale, index]));
   const ordered = [...groups.values()].sort((left, right) => {
-    const leftOrder = configured.get(/** @type {string} */ (left.locale)) ?? Number.MAX_SAFE_INTEGER;
-    const rightOrder = configured.get(/** @type {string} */ (right.locale)) ?? Number.MAX_SAFE_INTEGER;
+    const leftOrder =
+      configured.get(/** @type {string} */ (left.locale)) ?? Number.MAX_SAFE_INTEGER;
+    const rightOrder =
+      configured.get(/** @type {string} */ (right.locale)) ?? Number.MAX_SAFE_INTEGER;
     return leftOrder - rightOrder || compareCodeUnits(left.locale ?? '', right.locale ?? '');
   });
   const preserveLegacyOrder = ordered.length <= 1 && (i18n?.locales.length ?? 0) === 0;
@@ -46,26 +48,32 @@ export function localeGroups(pages, i18n, config) {
 function participatesInCorpus(page, config) {
   if (config.corpus.rag.enabled && isRagEligible(page)) return true;
   if (config.corpus.index.enabled && isLlmsEligible(page, config)) return true;
-  return (config.corpus.full.enabled || config.corpus.small.enabled || config.corpus.chunks.enabled) &&
-    selectFullTxtPages([page], config).length > 0;
+  return (
+    (config.corpus.full.enabled || config.corpus.small.enabled || config.corpus.chunks.enabled) &&
+    selectFullTxtPages([page], config).length > 0
+  );
 }
 
 /** @param {any[]} pages @param {import('../index.js').ResolvedAstroAeoConfig} config */
 export function manifestSections(pages, config) {
-  return /** @type {{ title: string; pages: any[] }[]} */ (groupSections(
-    pages.filter((page) => participatesInCorpus(page, config)),
-    config.corpus.index.sections,
-    config.corpus.index.defaultSection,
-  ));
+  return /** @type {{ title: string; pages: any[] }[]} */ (
+    groupSections(
+      pages.filter((page) => participatesInCorpus(page, config)),
+      config.corpus.index.sections,
+      config.corpus.index.defaultSection,
+    )
+  );
 }
 
 /** @param {any[]} pages @param {import('../index.js').ResolvedAstroAeoConfig} config */
 export function fullSections(pages, config) {
-  return /** @type {{ title: string; pages: any[] }[]} */ (groupSections(
-    selectFullTxtPages(pages, config),
-    config.corpus.index.sections,
-    config.corpus.index.defaultSection,
-  ));
+  return /** @type {{ title: string; pages: any[] }[]} */ (
+    groupSections(
+      selectFullTxtPages(pages, config),
+      config.corpus.index.sections,
+      config.corpus.index.defaultSection,
+    )
+  );
 }
 
 /** @param {{ title: string; pages: any[] }[]} sections */
@@ -89,8 +97,10 @@ export function planPage(page) {
 
 /** @param {any} left @param {any} right */
 function comparePages(left, right) {
-  return compareCodeUnits(left.canonicalUrl ?? left.url, right.canonicalUrl ?? right.url) ||
-    compareCodeUnits(left.id, right.id);
+  return (
+    compareCodeUnits(left.canonicalUrl ?? left.url, right.canonicalUrl ?? right.url) ||
+    compareCodeUnits(left.id, right.id)
+  );
 }
 
 /** @param {{ locale: string|null; origin?: string }} locale @param {string} currentOrigin @param {string} base @param {string} pathname */
@@ -103,14 +113,18 @@ export function localeOriginHref(locale, currentOrigin, base, pathname) {
 
 /** @param {string|null} locale @param {CorpusTextArtifact[]} artifacts @param {string} mode @param {number} locales */
 export function selectCanonicalArtifact(locale, artifacts, mode, locales) {
-  const direct = artifacts.filter((artifact) => artifact.kind !== 'alias' && artifact.locale === locale);
-  const shared = mode === 'global' && locales > 1
-    ? artifacts.filter((artifact) => artifact.kind !== 'alias' && artifact.locale === null)
-    : [];
-  return [...direct, ...shared].sort((left, right) =>
-    kindOrder(left.kind) - kindOrder(right.kind) ||
-    (left.part ?? 0) - (right.part ?? 0) ||
-    compareCodeUnits(left.pathname, right.pathname),
+  const direct = artifacts.filter(
+    (artifact) => artifact.kind !== 'alias' && artifact.locale === locale,
+  );
+  const shared =
+    mode === 'global' && locales > 1
+      ? artifacts.filter((artifact) => artifact.kind !== 'alias' && artifact.locale === null)
+      : [];
+  return [...direct, ...shared].sort(
+    (left, right) =>
+      kindOrder(left.kind) - kindOrder(right.kind) ||
+      (left.part ?? 0) - (right.part ?? 0) ||
+      compareCodeUnits(left.pathname, right.pathname),
   )[0];
 }
 
@@ -124,7 +138,7 @@ const PLANNER_INFO_CODES = new Set(['small-corpus-truncated']);
 
 /** @param {CorpusTextArtifact['kind']} kind */
 function kindOrder(kind) {
-  return ({ index: 0, full: 1, small: 2, chunk: 3, alias: 4, rag: 5 })[kind];
+  return { index: 0, full: 1, small: 2, chunk: 3, alias: 4, rag: 5 }[kind];
 }
 
 /** @param {Array<{ code: string; severity: 'info'|'warning'|'error'; message: string; pathname?: string; details?: unknown }>} target @param {any[]} source @param {string|null} [locale] @param {string} [section] */

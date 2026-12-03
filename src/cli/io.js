@@ -27,8 +27,9 @@ export async function safeFile(file, root, allowMissing = false) {
   const anchor = root ? resolve(root) : isWithin(cwd, target) ? cwd : dirname(target);
   if (!isWithin(anchor, target)) throw new ReportInvocationError('Report input escapes its root.');
   const ancestors = [];
-  for (let part = target;; part = dirname(part)) {
-    ancestors.push(part); if (part === anchor || part === dirname(part)) break;
+  for (let part = target; ; part = dirname(part)) {
+    ancestors.push(part);
+    if (part === anchor || part === dirname(part)) break;
   }
   // Top down catches a linked parent even when its requested child is missing.
   for (const part of ancestors.reverse()) {
@@ -37,11 +38,17 @@ export async function safeFile(file, root, allowMissing = false) {
       throw new ReportInvocationError('Cannot read report input.');
     });
     if (!stat) continue;
-    const systemAlias = stat.isSymbolicLink() && part !== target && ['/var','/tmp'].includes(part) &&
-      await realpath(part) === '/private' + part;
-    if (stat.isSymbolicLink() && !systemAlias) throw new ReportInvocationError('Report files and project directories must not be symlinks.');
-    if (part !== target && !stat.isDirectory() && !systemAlias) throw new ReportInvocationError('Report input has an unsafe parent.');
-    if (part === target && !stat.isFile()) throw new ReportInvocationError('Report input must be a regular file.');
+    const systemAlias =
+      stat.isSymbolicLink() &&
+      part !== target &&
+      ['/var', '/tmp'].includes(part) &&
+      (await realpath(part)) === '/private' + part;
+    if (stat.isSymbolicLink() && !systemAlias)
+      throw new ReportInvocationError('Report files and project directories must not be symlinks.');
+    if (part !== target && !stat.isDirectory() && !systemAlias)
+      throw new ReportInvocationError('Report input has an unsafe parent.');
+    if (part === target && !stat.isFile())
+      throw new ReportInvocationError('Report input must be a regular file.');
   }
   return target;
 }
@@ -54,7 +61,9 @@ export async function sameFile(a, b) {
   const fold = (/** @type {string} */ path) => path.normalize('NFC').toLowerCase();
   if (['darwin', 'win32'].includes(process.platform) && fold(a) === fold(b)) return true;
   const [left, right] = await Promise.all([stat(a).catch(() => null), stat(b).catch(() => null)]);
-  return Boolean(left && right && left.ino !== 0 && left.dev === right.dev && left.ino === right.ino);
+  return Boolean(
+    left && right && left.ino !== 0 && left.dev === right.dev && left.ino === right.ino,
+  );
 }
 
 /** @param {string} file @param {string} [root] @param {{ remaining: number }} [budget] */
@@ -63,35 +72,53 @@ export async function readText(file, root, budget = { remaining: MAX_BYTES }) {
   const handle = await open(target, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
     const stat = await handle.stat();
-    if (!stat.isFile() || stat.size > budget.remaining) throw new ReportInvocationError('Report input exceeds the byte limit or is not a regular file.');
+    if (!stat.isFile() || stat.size > budget.remaining)
+      throw new ReportInvocationError(
+        'Report input exceeds the byte limit or is not a regular file.',
+      );
     const chunks = [];
     let bytes = 0;
     for await (const chunk of handle.createReadStream({ autoClose: false })) {
       bytes += chunk.length;
-      if (bytes > budget.remaining) throw new ReportInvocationError('Report input exceeds the byte limit.');
+      if (bytes > budget.remaining)
+        throw new ReportInvocationError('Report input exceeds the byte limit.');
       chunks.push(chunk);
     }
     budget.remaining -= bytes;
     return decodeUtf8(Buffer.concat(chunks));
-  } finally { await handle.close(); }
+  } finally {
+    await handle.close();
+  }
 }
 
 /** @param {string} text */
 export function parseJson(text) {
-  try { return JSON.parse(text); } catch { throw new ReportInvocationError('Report input is not valid JSON.'); }
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new ReportInvocationError('Report input is not valid JSON.');
+  }
 }
 /** @param {string} file @param {string} [root] */
-export async function readJson(file, root) { return parseJson(await readText(file, root)); }
+export async function readJson(file, root) {
+  return parseJson(await readText(file, root));
+}
 /** @param {string} file @param {string} [root] */
 export async function optionalJson(file, root) {
   await safeFile(file, root, true);
-  try { await lstat(file); } catch (error) { if (/** @type {any} */ (error).code === 'ENOENT') return null; throw error; }
+  try {
+    await lstat(file);
+  } catch (error) {
+    if (/** @type {any} */ (error).code === 'ENOENT') return null;
+    throw error;
+  }
   return readJson(file, root);
 }
 
 /** No parser is fed an unbounded stream. @param {AsyncIterable<Uint8Array|string>} stream */
 export async function readStream(stream) {
-  const chunks = []; let bytes = 0;
+  const chunks = [];
+  let bytes = 0;
   for await (const raw of stream) {
     const chunk = Buffer.from(raw);
     bytes += chunk.length;
@@ -106,31 +133,49 @@ export async function readStream(stream) {
 export async function readBaseline(input, fetcher = fetch) {
   if (!/^https?:\/\//i.test(input)) return readJson(resolve(input));
   let url;
-  try { url = new URL(input); } catch { throw new ReportInvocationError('Invalid baseline URL.'); }
-  if (url.username || url.password || url.hash) throw new ReportInvocationError('Baseline URL must not contain credentials or a fragment.');
+  try {
+    url = new URL(input);
+  } catch {
+    throw new ReportInvocationError('Invalid baseline URL.');
+  }
+  if (url.username || url.password || url.hash)
+    throw new ReportInvocationError('Baseline URL must not contain credentials or a fragment.');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 2000);
   try {
     const response = await fetcher(url, { redirect: 'manual', signal: controller.signal });
-    if (!response.ok || !response.body) throw new ReportInvocationError('Baseline URL did not return a usable response.');
+    if (!response.ok || !response.body)
+      throw new ReportInvocationError('Baseline URL did not return a usable response.');
     const length = Number(response.headers.get('content-length'));
-    if (length > MAX_BYTES) { await response.body.cancel(); throw new ReportInvocationError('Report input exceeds the byte limit.'); }
+    if (length > MAX_BYTES) {
+      await response.body.cancel();
+      throw new ReportInvocationError('Report input exceeds the byte limit.');
+    }
     return parseJson(await readStream(/** @type {any} */ (response.body)));
   } catch (error) {
     if (error instanceof ReportInvocationError) throw error;
     throw new ReportInvocationError('Cannot fetch baseline URL.');
-  } finally { clearTimeout(timer); }
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Explicit exports only, sibling atomic private writes, no overwrite through symlinks.
  * @param {string} file @param {string} text */
 export async function writeOutput(file, text) {
-  const target = resolve(file), parent = dirname(target);
+  const target = resolve(file),
+    parent = dirname(target);
   let anchor = parent;
   while (true) {
-    try { await lstat(anchor); break; } catch (error) {
-      if (/** @type {any} */ (error).code !== 'ENOENT') throw new ReportInvocationError('Cannot create report output.');
-      const next = dirname(anchor); if (next === anchor) throw new ReportInvocationError('Cannot create report output.'); anchor = next;
+    try {
+      await lstat(anchor);
+      break;
+    } catch (error) {
+      if (/** @type {any} */ (error).code !== 'ENOENT')
+        throw new ReportInvocationError('Cannot create report output.');
+      const next = dirname(anchor);
+      if (next === anchor) throw new ReportInvocationError('Cannot create report output.');
+      anchor = next;
     }
   }
   // Reject a linked ancestor below the caller's filesystem alias first, so a
@@ -141,16 +186,28 @@ export async function writeOutput(file, text) {
   const canonical = await realpath(anchor);
   await mkdir(parent, { recursive: true });
   const parentReal = await realpath(parent);
-  if (parentReal !== canonical && !parentReal.startsWith(canonical + sep)) throw new ReportInvocationError('Unsafe report output parent.');
+  if (parentReal !== canonical && !parentReal.startsWith(canonical + sep))
+    throw new ReportInvocationError('Unsafe report output parent.');
   const temporary = target + '.' + randomBytes(8).toString('hex') + '.tmp';
   const handle = await open(temporary, 'wx', 0o600);
-  try { await handle.writeFile(text, 'utf8'); await handle.sync(); await handle.close(); await rename(temporary, target); }
-  catch { await handle.close().catch(() => {}); await unlink(temporary).catch(() => {}); throw new ReportInvocationError('Cannot write report output.'); }
+  try {
+    await handle.writeFile(text, 'utf8');
+    await handle.sync();
+    await handle.close();
+    await rename(temporary, target);
+  } catch {
+    await handle.close().catch(() => {});
+    await unlink(temporary).catch(() => {});
+    throw new ReportInvocationError('Cannot write report output.');
+  }
 }
 
 /** Reject malformed bytes, rather than silently changing data before hashing.
  * @param {Uint8Array} bytes */
 function decodeUtf8(bytes) {
-  try { return new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
-  catch { throw new ReportInvocationError('Report input is not valid UTF-8.'); }
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    throw new ReportInvocationError('Report input is not valid UTF-8.');
+  }
 }

@@ -181,11 +181,14 @@ function devLoopbackModuleSource(loopback) {
 function dynamicRoutesModuleSource(config) {
   if (!config) return 'export const list = () => [];\n';
   if (config.mode === 'startup') {
-    const routes = config.routes.map((route) =>
-      `{ entrypoint: ${JSON.stringify(route.entrypoint)}, pattern: ${JSON.stringify(route.pattern)}, ` +
-      `params: ${toSource(route.params)}, segments: ${toSource(route.segments)}, ` +
-      `load: () => import(${JSON.stringify(route.specifier)}) }`
-    ).join(', ');
+    const routes = config.routes
+      .map(
+        (route) =>
+          `{ entrypoint: ${JSON.stringify(route.entrypoint)}, pattern: ${JSON.stringify(route.pattern)}, ` +
+          `params: ${toSource(route.params)}, segments: ${toSource(route.segments)}, ` +
+          `load: () => import(${JSON.stringify(route.specifier)}) }`,
+      )
+      .join(', ');
     return markDevelopmentDynamicRouteLoader(`const list = () => [${routes}];\n`);
   }
 
@@ -194,8 +197,8 @@ function dynamicRoutesModuleSource(config) {
   if (!pagesGlob || !pagesGlob.startsWith('/') || !projectRoot) {
     return markDevelopmentDynamicRouteLoader(
       `export const list = () => { ` +
-      `throw new Error("astro-aeo-hot-routes-unavailable"); ` +
-      `};\n`,
+        `throw new Error("astro-aeo-hot-routes-unavailable"); ` +
+        `};\n`,
     );
   }
   return hotDynamicRoutesModuleSource(projectRoot, pagesGlob, config.warnOnDemand === true);
@@ -210,70 +213,70 @@ function dynamicRoutesModuleSource(config) {
 function hotDynamicRoutesModuleSource(projectRoot, pagesGlob, warnOnDemand) {
   return markDevelopmentDynamicRouteLoader(
     `const __astroAeoLoadRoutes = async () => {\n` +
-    `  try {\n` +
-    `    const value = await import("virtual:astro:routes");\n` +
-    `    return value.routes;\n` +
-    `  } catch {\n` +
-    `    throw new Error("astro-aeo-hot-routes-unavailable");\n` +
-    `  }\n` +
-    `};\n` +
-    `const __astroAeoFreshModules = import.meta.glob(${JSON.stringify(pagesGlob)}, { exhaustive: true });\n` +
-    `const __astroAeoRoot = ${JSON.stringify(normalizeFsPath(projectRoot))};\n` +
-    `const __astroAeoFail = () => { throw new Error("astro-aeo-hot-routes-unavailable"); };\n` +
-    `if (import.meta.hot) {\n` +
-    `  import.meta.hot.data.astroAeoModules = __astroAeoFreshModules;\n` +
-    `  import.meta.hot.accept();\n` +
-    `}\n` +
-    // Adding a page file re-executes this module, and import.meta.hot.data does not
-    // survive that on every Vite version, so the guard lives on the development
-    // process instead. One warning per dev server, whatever the module lifetime.
-    `const __astroAeoWarnedKey = ${JSON.stringify(DEV_ON_DEMAND_WARNING_KEY)};\n` +
-    `const __astroAeoWarnOnDemand = () => {\n` +
-    `  if (!${JSON.stringify(warnOnDemand)}) return;\n` +
-    `  const scope = globalThis;\n` +
-    `  if (scope[Symbol.for(__astroAeoWarnedKey)]) return;\n` +
-    `  scope[Symbol.for(__astroAeoWarnedKey)] = true;\n` +
-    `  console.warn("astro-aeo: on-demand dynamic page routes require pages.catalogs for development corpus enumeration.");\n` +
-    `};\n` +
-    `const __astroAeoEntrypointKey = (value) => {\n` +
-    `  if (typeof value !== "string" || value.length === 0) return null;\n` +
-    `  let key = value.replace(/\\\\/g, "/").replace(/[?#].*$/, "");\n` +
-    `  if (key.startsWith("file://")) {\n` +
-    `    try { key = decodeURIComponent(new URL(key).pathname); } catch { return null; }\n` +
-    `  }\n` +
-    `  if (key === __astroAeoRoot) key = "/";\n` +
-    `  else if (key.startsWith(__astroAeoRoot + "/")) key = key.slice(__astroAeoRoot.length);\n` +
-    `  if (!key.startsWith("/")) key = "/" + key;\n` +
-    `  return key.replace(/\\/{2,}/g, "/");\n` +
-    `};\n` +
-    `const list = async () => {\n` +
-    `  const __astroAeoRoutes = await __astroAeoLoadRoutes();\n` +
-    `  if (!Array.isArray(__astroAeoRoutes)) return __astroAeoFail();\n` +
-    `  const __astroAeoModules = import.meta.hot?.data.astroAeoModules ?? __astroAeoFreshModules;\n` +
-    `  const loaders = [];\n` +
-    `  for (const value of __astroAeoRoutes) {\n` +
-    `    if (!value || typeof value !== "object" || Array.isArray(value)) return __astroAeoFail();\n` +
-    `    const wrapped = Object.hasOwn(value, "routeData");\n` +
-    `    const route = wrapped ? value.routeData : value;\n` +
-    `    if (!route || typeof route !== "object" || Array.isArray(route)) return __astroAeoFail();\n` +
-    `    const origin = route.origin;\n` +
-    `    const type = route.type;\n` +
-    `    const pathname = route.pathname;\n` +
-    `    if (!["page", "endpoint", "redirect", "fallback"].includes(type)) return __astroAeoFail();\n` +
-    `    if ((origin !== undefined && typeof origin !== "string") || (pathname != null && typeof pathname !== "string")) return __astroAeoFail();\n` +
-    `    if ((origin !== undefined && origin !== "project") || type !== "page" || pathname != null) continue;\n` +
-    `    const prerendered = route.isPrerendered ?? route.prerender;\n` +
-    `    if (typeof prerendered !== "boolean") return __astroAeoFail();\n` +
-    `    if (!prerendered) { __astroAeoWarnOnDemand(); continue; }\n` +
-    `    const sourceEntrypoint = route.entrypoint ?? route.component;\n` +
-    `    const entrypoint = __astroAeoEntrypointKey(sourceEntrypoint);\n` +
-    `    const pattern = typeof route.pattern === "string" ? route.pattern : route.route;\n` +
-    `    const load = entrypoint ? __astroAeoModules[entrypoint] : undefined;\n` +
-    `    if (!entrypoint || typeof pattern !== "string" || !Array.isArray(route.params) || !Array.isArray(route.segments) || typeof load !== "function") return __astroAeoFail();\n` +
-    `    loaders.push({ entrypoint, pattern, params: route.params, segments: route.segments, load });\n` +
-    `  }\n` +
-    `  return loaders;\n` +
-    `};\n`,
+      `  try {\n` +
+      `    const value = await import("virtual:astro:routes");\n` +
+      `    return value.routes;\n` +
+      `  } catch {\n` +
+      `    throw new Error("astro-aeo-hot-routes-unavailable");\n` +
+      `  }\n` +
+      `};\n` +
+      `const __astroAeoFreshModules = import.meta.glob(${JSON.stringify(pagesGlob)}, { exhaustive: true });\n` +
+      `const __astroAeoRoot = ${JSON.stringify(normalizeFsPath(projectRoot))};\n` +
+      `const __astroAeoFail = () => { throw new Error("astro-aeo-hot-routes-unavailable"); };\n` +
+      `if (import.meta.hot) {\n` +
+      `  import.meta.hot.data.astroAeoModules = __astroAeoFreshModules;\n` +
+      `  import.meta.hot.accept();\n` +
+      `}\n` +
+      // Adding a page file re-executes this module, and import.meta.hot.data does not
+      // survive that on every Vite version, so the guard lives on the development
+      // process instead. One warning per dev server, whatever the module lifetime.
+      `const __astroAeoWarnedKey = ${JSON.stringify(DEV_ON_DEMAND_WARNING_KEY)};\n` +
+      `const __astroAeoWarnOnDemand = () => {\n` +
+      `  if (!${JSON.stringify(warnOnDemand)}) return;\n` +
+      `  const scope = globalThis;\n` +
+      `  if (scope[Symbol.for(__astroAeoWarnedKey)]) return;\n` +
+      `  scope[Symbol.for(__astroAeoWarnedKey)] = true;\n` +
+      `  console.warn("astro-aeo: on-demand dynamic page routes require pages.catalogs for development corpus enumeration.");\n` +
+      `};\n` +
+      `const __astroAeoEntrypointKey = (value) => {\n` +
+      `  if (typeof value !== "string" || value.length === 0) return null;\n` +
+      `  let key = value.replace(/\\\\/g, "/").replace(/[?#].*$/, "");\n` +
+      `  if (key.startsWith("file://")) {\n` +
+      `    try { key = decodeURIComponent(new URL(key).pathname); } catch { return null; }\n` +
+      `  }\n` +
+      `  if (key === __astroAeoRoot) key = "/";\n` +
+      `  else if (key.startsWith(__astroAeoRoot + "/")) key = key.slice(__astroAeoRoot.length);\n` +
+      `  if (!key.startsWith("/")) key = "/" + key;\n` +
+      `  return key.replace(/\\/{2,}/g, "/");\n` +
+      `};\n` +
+      `const list = async () => {\n` +
+      `  const __astroAeoRoutes = await __astroAeoLoadRoutes();\n` +
+      `  if (!Array.isArray(__astroAeoRoutes)) return __astroAeoFail();\n` +
+      `  const __astroAeoModules = import.meta.hot?.data.astroAeoModules ?? __astroAeoFreshModules;\n` +
+      `  const loaders = [];\n` +
+      `  for (const value of __astroAeoRoutes) {\n` +
+      `    if (!value || typeof value !== "object" || Array.isArray(value)) return __astroAeoFail();\n` +
+      `    const wrapped = Object.hasOwn(value, "routeData");\n` +
+      `    const route = wrapped ? value.routeData : value;\n` +
+      `    if (!route || typeof route !== "object" || Array.isArray(route)) return __astroAeoFail();\n` +
+      `    const origin = route.origin;\n` +
+      `    const type = route.type;\n` +
+      `    const pathname = route.pathname;\n` +
+      `    if (!["page", "endpoint", "redirect", "fallback"].includes(type)) return __astroAeoFail();\n` +
+      `    if ((origin !== undefined && typeof origin !== "string") || (pathname != null && typeof pathname !== "string")) return __astroAeoFail();\n` +
+      `    if ((origin !== undefined && origin !== "project") || type !== "page" || pathname != null) continue;\n` +
+      `    const prerendered = route.isPrerendered ?? route.prerender;\n` +
+      `    if (typeof prerendered !== "boolean") return __astroAeoFail();\n` +
+      `    if (!prerendered) { __astroAeoWarnOnDemand(); continue; }\n` +
+      `    const sourceEntrypoint = route.entrypoint ?? route.component;\n` +
+      `    const entrypoint = __astroAeoEntrypointKey(sourceEntrypoint);\n` +
+      `    const pattern = typeof route.pattern === "string" ? route.pattern : route.route;\n` +
+      `    const load = entrypoint ? __astroAeoModules[entrypoint] : undefined;\n` +
+      `    if (!entrypoint || typeof pattern !== "string" || !Array.isArray(route.params) || !Array.isArray(route.segments) || typeof load !== "function") return __astroAeoFail();\n` +
+      `    loaders.push({ entrypoint, pattern, params: route.params, segments: route.segments, load });\n` +
+      `  }\n` +
+      `  return loaders;\n` +
+      `};\n`,
   );
 }
 

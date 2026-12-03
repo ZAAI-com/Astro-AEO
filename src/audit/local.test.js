@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { UnsafeAuditRootError, auditDist } from './local.js';
 import { auditLive } from './live.js';
 import { createAuditReport, serializeAuditReport } from './report.js';
-import {createPageSnapshot} from '../cache/evidence.js';
-import {outputRootId} from '../output/build/ownership.js';
+import { createPageSnapshot } from '../cache/evidence.js';
+import { outputRootId } from '../output/build/ownership.js';
 import { scoreFindings } from './score.js';
 import { fixture } from '../../test/setup/paths.js';
 
@@ -21,10 +21,12 @@ const WORDS = Array.from({ length: 60 }, (_, index) => `word${index}`).join(' ')
 
 /** @param {{ title: string; description?: string; canonical?: string; body?: string; head?: string; lang?: string }} page */
 function html(page) {
-  return `<!doctype html><html${page.lang === '' ? '' : ` lang="${page.lang ?? 'en'}"`}><head><title>${page.title}</title>`
-    + (page.description ? `<meta name="description" content="${page.description}">` : '')
-    + (page.canonical ? `<link rel="canonical" href="${page.canonical}">` : '')
-    + `${page.head ?? ''}</head><body><main><h1 id="top">${page.title}</h1>${page.body ?? ''}</main></body></html>`;
+  return (
+    `<!doctype html><html${page.lang === '' ? '' : ` lang="${page.lang ?? 'en'}"`}><head><title>${page.title}</title>` +
+    (page.description ? `<meta name="description" content="${page.description}">` : '') +
+    (page.canonical ? `<link rel="canonical" href="${page.canonical}">` : '') +
+    `${page.head ?? ''}</head><body><main><h1 id="top">${page.title}</h1>${page.body ?? ''}</main></body></html>`
+  );
 }
 
 /** @param {Record<string, string>} files */
@@ -45,54 +47,139 @@ function rulesOf(project, options) {
 }
 
 describe('offline audit', () => {
-  it.each(['explicit', 'manifest', 'profile'])('resolves offline author IDs using the %s origin including deployment base', async (source) => {
-    const documentUrl = 'https://example.com/docs/guide/';
-    const entities = [{ '@type': 'Article', '@id': '#article', author: { '@id': '#author' } },
-      { '@type': 'Person', '@id': `${documentUrl}#author`, name: 'Ada', url: 'https://example.com/ada' }];
-    const contents = html({ title: 'Guide', description: 'Guide', canonical: './', body: '<article><p>Content.</p></article>',
-      head: `<script type="application/ld+json">${JSON.stringify(entities)}</script>` });
-    const project = site({ 'dist/guide/index.html': contents,
-      ...(source === 'profile' ? { 'dist/.well-known/domain-profile.json': JSON.stringify({ url: 'https://example.com' }) } : {}),
-      ...(source === 'manifest' ? { 'dist/llms/manifest.json': JSON.stringify({ version: 1, origin: 'https://example.com', base: '/docs', tokenizer: { name: 'test', version: '1', approximate: true }, locales: ['en'], pages: [], artifacts: [{}] }) } : {}),
-    });
-    const local = auditDist(join(project, 'dist'), { base: '/docs', heuristics: true, schemaTarget: 'google', ...(source === 'explicit' ? { siteUrl: 'https://example.com' } : {}) });
-    const fetch = /** @type {typeof globalThis.fetch} */ (async () => new Response(contents, { headers: { 'content-type': 'text/html' } }));
-    const live = await auditLive(documentUrl, { heuristics: true, schemaTarget: 'google', fetch });
-    const comparable = (findings) => findings.filter((finding) => /^(editorial|google)-/.test(finding.ruleId)).map(({ ruleId, severity, message, evidence }) => ({ ruleId, severity, message, evidence }));
-    expect(comparable(local.findings)).toEqual(comparable(live.findings));
-    expect(local.findings.some((finding) => finding.ruleId === 'editorial-missing-attribution')).toBe(false);
-  });
-  it.each(['identified', 'anonymous'])('preserves distinct %s Google entities consistently in local and live audits', async (identity) => {
-    const canonical = 'https://example.com/';
-    const entities = [1, 2].map((number) => ({
-      '@context': 'https://schema.org', '@type': 'Product',
-      ...(identity === 'identified' ? { '@id': `${canonical}#product-${number}` } : {}),
-      offers: { '@type': 'Offer', price: 10, priceCurrency: 'USD' },
-    }));
-    const contents = html({ title: 'Products', description: 'Published products', canonical,
-      head: entities.map((entity) => `<script type="application/ld+json">${JSON.stringify(entity)}</script>`).join(''),
-    });
-    const project = site({ 'dist/index.html': contents });
-    const local = auditDist(join(project, 'dist'), { schemaTarget: 'google' });
-    const fetch = /** @type {typeof globalThis.fetch} */ (async () => new Response(contents, {
-      headers: { 'content-type': 'text/html' },
-    }));
-    const live = await auditLive(canonical, { schemaTarget: 'google', fetch });
-    const google = (findings) => findings.filter((finding) => finding.ruleId.startsWith('google-'));
-    const comparable = (findings) => google(findings).map(({ ruleId, severity, message, evidence }) => ({ ruleId, severity, message, evidence }));
-    expect(comparable(local.findings)).toEqual(comparable(live.findings));
-    const required = google(local.findings).filter((finding) => finding.severity === 'warning');
-    expect(required).toHaveLength(2);
-    expect(required.every((finding) => Boolean(finding.evidence))).toBe(true);
-    expect(new Set(required.map((finding) => finding.evidence)).size).toBe(2);
-    for (const findings of [local.findings, live.findings]) {
-      const scored = scoreFindings(google(findings));
-      expect(scored.findings.reduce((total, finding) => total + finding.deduction, 0)).toBe(10);
-      expect(scored.scores.categories.find((category) => category.category === 'structured-data')?.score).toBe(90);
-    }
-    expect(auditDist(join(project, 'dist')).findings.some((finding) => finding.ruleId.startsWith('google-'))).toBe(false);
-    expect((await auditLive(canonical, { fetch })).findings.some((finding) => finding.ruleId.startsWith('google-'))).toBe(false);
-  });
+  it.each(['explicit', 'manifest', 'profile'])(
+    'resolves offline author IDs using the %s origin including deployment base',
+    async (source) => {
+      const documentUrl = 'https://example.com/docs/guide/';
+      const entities = [
+        { '@type': 'Article', '@id': '#article', author: { '@id': '#author' } },
+        {
+          '@type': 'Person',
+          '@id': `${documentUrl}#author`,
+          name: 'Ada',
+          url: 'https://example.com/ada',
+        },
+      ];
+      const contents = html({
+        title: 'Guide',
+        description: 'Guide',
+        canonical: './',
+        body: '<article><p>Content.</p></article>',
+        head: `<script type="application/ld+json">${JSON.stringify(entities)}</script>`,
+      });
+      const project = site({
+        'dist/guide/index.html': contents,
+        ...(source === 'profile'
+          ? {
+              'dist/.well-known/domain-profile.json': JSON.stringify({
+                url: 'https://example.com',
+              }),
+            }
+          : {}),
+        ...(source === 'manifest'
+          ? {
+              'dist/llms/manifest.json': JSON.stringify({
+                version: 1,
+                origin: 'https://example.com',
+                base: '/docs',
+                tokenizer: { name: 'test', version: '1', approximate: true },
+                locales: ['en'],
+                pages: [],
+                artifacts: [{}],
+              }),
+            }
+          : {}),
+      });
+      const local = auditDist(join(project, 'dist'), {
+        base: '/docs',
+        heuristics: true,
+        schemaTarget: 'google',
+        ...(source === 'explicit' ? { siteUrl: 'https://example.com' } : {}),
+      });
+      const fetch = /** @type {typeof globalThis.fetch} */ (
+        async () => new Response(contents, { headers: { 'content-type': 'text/html' } })
+      );
+      const live = await auditLive(documentUrl, {
+        heuristics: true,
+        schemaTarget: 'google',
+        fetch,
+      });
+      const comparable = (findings) =>
+        findings
+          .filter((finding) => /^(editorial|google)-/.test(finding.ruleId))
+          .map(({ ruleId, severity, message, evidence }) => ({
+            ruleId,
+            severity,
+            message,
+            evidence,
+          }));
+      expect(comparable(local.findings)).toEqual(comparable(live.findings));
+      expect(
+        local.findings.some((finding) => finding.ruleId === 'editorial-missing-attribution'),
+      ).toBe(false);
+    },
+  );
+  it.each(['identified', 'anonymous'])(
+    'preserves distinct %s Google entities consistently in local and live audits',
+    async (identity) => {
+      const canonical = 'https://example.com/';
+      const entities = [1, 2].map((number) => ({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        ...(identity === 'identified' ? { '@id': `${canonical}#product-${number}` } : {}),
+        offers: { '@type': 'Offer', price: 10, priceCurrency: 'USD' },
+      }));
+      const contents = html({
+        title: 'Products',
+        description: 'Published products',
+        canonical,
+        head: entities
+          .map((entity) => `<script type="application/ld+json">${JSON.stringify(entity)}</script>`)
+          .join(''),
+      });
+      const project = site({ 'dist/index.html': contents });
+      const local = auditDist(join(project, 'dist'), { schemaTarget: 'google' });
+      const fetch = /** @type {typeof globalThis.fetch} */ (
+        async () =>
+          new Response(contents, {
+            headers: { 'content-type': 'text/html' },
+          })
+      );
+      const live = await auditLive(canonical, { schemaTarget: 'google', fetch });
+      const google = (findings) =>
+        findings.filter((finding) => finding.ruleId.startsWith('google-'));
+      const comparable = (findings) =>
+        google(findings).map(({ ruleId, severity, message, evidence }) => ({
+          ruleId,
+          severity,
+          message,
+          evidence,
+        }));
+      expect(comparable(local.findings)).toEqual(comparable(live.findings));
+      const required = google(local.findings).filter((finding) => finding.severity === 'warning');
+      expect(required).toHaveLength(2);
+      expect(required.every((finding) => Boolean(finding.evidence))).toBe(true);
+      expect(new Set(required.map((finding) => finding.evidence)).size).toBe(2);
+      for (const findings of [local.findings, live.findings]) {
+        const scored = scoreFindings(google(findings));
+        expect(scored.findings.reduce((total, finding) => total + finding.deduction, 0)).toBe(10);
+        expect(
+          scored.scores.categories.find((category) => category.category === 'structured-data')
+            ?.score,
+        ).toBe(90);
+      }
+      expect(
+        auditDist(join(project, 'dist')).findings.some((finding) =>
+          finding.ruleId.startsWith('google-'),
+        ),
+      ).toBe(false);
+      expect(
+        (await auditLive(canonical, { fetch })).findings.some((finding) =>
+          finding.ruleId.startsWith('google-'),
+        ),
+      ).toBe(false);
+    },
+  );
 
   it('refuses a symlinked build root or parent before reading outside files', () => {
     const project = site({ 'dist/index.html': html({ title: 'Home' }) });
@@ -111,8 +198,12 @@ describe('offline audit', () => {
       'dist/about.html': html({ title: 'About' }),
       'dist/about.md': '',
     });
-    expect(rulesOf(project).filter((finding) => finding.ruleId === 'markdown-empty').map((finding) => finding.url).sort())
-      .toEqual(['/', '/about', '/guide/install/']);
+    expect(
+      rulesOf(project)
+        .filter((finding) => finding.ruleId === 'markdown-empty')
+        .map((finding) => finding.url)
+        .sort(),
+    ).toEqual(['/', '/about', '/guide/install/']);
   });
 
   it('does not read symlinked companions or directories as Markdown', () => {
@@ -123,72 +214,134 @@ describe('offline audit', () => {
     });
     symlinkSync(join(project, 'outside.md'), join(project, 'dist/guide.md'));
     mkdirSync(join(project, 'dist/other.md'));
-    expect(rulesOf(project).filter((finding) => finding.ruleId.startsWith('markdown-'))).toEqual([]);
+    expect(rulesOf(project).filter((finding) => finding.ruleId.startsWith('markdown-'))).toEqual(
+      [],
+    );
   });
 
-  it.each(['explicit', 'manifest', 'profile'])('resolves absolute local links using the %s origin', (source) => {
-    const origin = 'https://example.com';
-    const project = site({
-      'dist/index.html': html({
-        title: 'Home',
-        body: '<a href="https://example.com/docs/gone/">gone</a>'
-          + '<a href="//example.com/docs/de/#missing">anchor</a>'
-          + '<a href="https://example.com/docs/de/#top">ok</a>'
-          + '<a href="https://external.example/docs/gone/">external</a>'
-          + '<a href="https://example.com/elsewhere/">outside base</a><a href="mailto:x@example.com">mail</a>',
-        head: '<link rel="alternate" hreflang="de" href="https://example.com/docs/de/">'
-          + '<link rel="alternate" hreflang="fr" href="https://example.com/docs/fr/">'
-          + '<link rel="alternate" hreflang="es" href="https://example.com/docs/es/">',
-      }),
-      'dist/de/index.html': html({ title: 'Deutsch', head: '<link rel="alternate" hreflang="en" href="//example.com/docs/">' }),
-      'dist/es/index.html': html({ title: 'Español' }),
-      // Deliberately contradict lower-priority metadata to test precedence.
-      'dist/.well-known/domain-profile.json': JSON.stringify({ url: source === 'profile' ? origin : 'https://other.example' }),
-      ...(source === 'profile' ? {} : {
-        'dist/llms/manifest.json': JSON.stringify({
-          version: 1, origin: source === 'manifest' ? origin : 'https://other.example', base: '/docs',
-          tokenizer: { name: 'test', version: '1', approximate: true },
-          locales: [{ origin, locale: null, language: null, canonicalArtifact: '/docs/llms.txt' }],
-          pages: [],
-          artifacts: [{ origin, pathname: '/docs/llms.txt', kind: 'index', locale: null, section: null, part: null,
-            tokenCount: 0, hash: `sha256:${'0'.repeat(64)}`, encoding: 'identity', sourcePathname: null }],
+  it.each(['explicit', 'manifest', 'profile'])(
+    'resolves absolute local links using the %s origin',
+    (source) => {
+      const origin = 'https://example.com';
+      const project = site({
+        'dist/index.html': html({
+          title: 'Home',
+          body:
+            '<a href="https://example.com/docs/gone/">gone</a>' +
+            '<a href="//example.com/docs/de/#missing">anchor</a>' +
+            '<a href="https://example.com/docs/de/#top">ok</a>' +
+            '<a href="https://external.example/docs/gone/">external</a>' +
+            '<a href="https://example.com/elsewhere/">outside base</a><a href="mailto:x@example.com">mail</a>',
+          head:
+            '<link rel="alternate" hreflang="de" href="https://example.com/docs/de/">' +
+            '<link rel="alternate" hreflang="fr" href="https://example.com/docs/fr/">' +
+            '<link rel="alternate" hreflang="es" href="https://example.com/docs/es/">',
         }),
-      }),
-    });
-    const findings = rulesOf(project, { base: '/docs', ...(source === 'explicit' ? { siteUrl: origin } : {}) });
-    expect(findings.filter((finding) => ['link-internal-broken', 'link-anchor-missing', 'hreflang-target-missing', 'hreflang-return-missing'].includes(finding.ruleId))
-      .map((finding) => [finding.ruleId, finding.evidence])).toEqual([
-      ['link-internal-broken', 'https://example.com/docs/gone/'],
-      ['link-anchor-missing', '//example.com/docs/de/#missing'],
-      ['hreflang-target-missing', 'https://example.com/docs/fr/'],
-      ['hreflang-return-missing', 'https://example.com/docs/es/'],
-    ]);
-  });
+        'dist/de/index.html': html({
+          title: 'Deutsch',
+          head: '<link rel="alternate" hreflang="en" href="//example.com/docs/">',
+        }),
+        'dist/es/index.html': html({ title: 'Español' }),
+        // Deliberately contradict lower-priority metadata to test precedence.
+        'dist/.well-known/domain-profile.json': JSON.stringify({
+          url: source === 'profile' ? origin : 'https://other.example',
+        }),
+        ...(source === 'profile'
+          ? {}
+          : {
+              'dist/llms/manifest.json': JSON.stringify({
+                version: 1,
+                origin: source === 'manifest' ? origin : 'https://other.example',
+                base: '/docs',
+                tokenizer: { name: 'test', version: '1', approximate: true },
+                locales: [
+                  { origin, locale: null, language: null, canonicalArtifact: '/docs/llms.txt' },
+                ],
+                pages: [],
+                artifacts: [
+                  {
+                    origin,
+                    pathname: '/docs/llms.txt',
+                    kind: 'index',
+                    locale: null,
+                    section: null,
+                    part: null,
+                    tokenCount: 0,
+                    hash: `sha256:${'0'.repeat(64)}`,
+                    encoding: 'identity',
+                    sourcePathname: null,
+                  },
+                ],
+              }),
+            }),
+      });
+      const findings = rulesOf(project, {
+        base: '/docs',
+        ...(source === 'explicit' ? { siteUrl: origin } : {}),
+      });
+      expect(
+        findings
+          .filter((finding) =>
+            [
+              'link-internal-broken',
+              'link-anchor-missing',
+              'hreflang-target-missing',
+              'hreflang-return-missing',
+            ].includes(finding.ruleId),
+          )
+          .map((finding) => [finding.ruleId, finding.evidence]),
+      ).toEqual([
+        ['link-internal-broken', 'https://example.com/docs/gone/'],
+        ['link-anchor-missing', '//example.com/docs/de/#missing'],
+        ['hreflang-target-missing', 'https://example.com/docs/fr/'],
+        ['hreflang-return-missing', 'https://example.com/docs/es/'],
+      ]);
+    },
+  );
 
   it('falls back from an invalid manifest to a profile and never infers an origin from canonical links', () => {
     const project = site({
-      'dist/index.html': html({ title: 'Home', canonical: 'https://example.com/',
-        body: '<a href="https://example.com/gone/">absolute</a><a href="/missing/">relative</a>' }),
+      'dist/index.html': html({
+        title: 'Home',
+        canonical: 'https://example.com/',
+        body: '<a href="https://example.com/gone/">absolute</a><a href="/missing/">relative</a>',
+      }),
       'dist/llms/manifest.json': JSON.stringify({ version: 99, origin: 'https://example.com' }),
       'dist/.well-known/domain-profile.json': '{bad json',
     });
-    const broken = () => rulesOf(project).filter((finding) => finding.ruleId === 'link-internal-broken').map((finding) => finding.evidence);
+    const broken = () =>
+      rulesOf(project)
+        .filter((finding) => finding.ruleId === 'link-internal-broken')
+        .map((finding) => finding.evidence);
     expect(broken()).toEqual(['/missing/']);
-    writeFileSync(join(project, 'dist/.well-known/domain-profile.json'), JSON.stringify({ url: 'https://example.com/' }));
+    writeFileSync(
+      join(project, 'dist/.well-known/domain-profile.json'),
+      JSON.stringify({ url: 'https://example.com/' }),
+    );
     expect(broken()).toEqual(['https://example.com/gone/', '/missing/']);
   });
 
   it('reports missing HTML language offline except for noindex pages', () => {
     const project = site({
       'dist/index.html': html({ title: 'Home', lang: '' }),
-      'dist/private.html': html({ title: 'Private', lang: '', head: '<meta name="robots" content="noindex">' }),
+      'dist/private.html': html({
+        title: 'Private',
+        lang: '',
+        head: '<meta name="robots" content="noindex">',
+      }),
     });
-    expect(rulesOf(project).filter((finding) => finding.ruleId === 'html-lang-missing').map((finding) => finding.url)).toEqual(['/']);
+    expect(
+      rulesOf(project)
+        .filter((finding) => finding.ruleId === 'html-lang-missing')
+        .map((finding) => finding.url),
+    ).toEqual(['/']);
   });
 
   it('reports the legacy validator findings under their original codes', () => {
     const findings = auditDist(fixture('prebuilt', 'dist-broken')).findings;
-    expect(findings.map((finding) => finding.ruleId)).toEqual(expect.arrayContaining(['missing-md', 'orphan-md', 'no-llms-full']));
+    expect(findings.map((finding) => finding.ruleId)).toEqual(
+      expect.arrayContaining(['missing-md', 'orphan-md', 'no-llms-full']),
+    );
   });
 
   it('finds broken links and missing anchors, and accepts every spelling of a real target', () => {
@@ -196,9 +349,10 @@ describe('offline audit', () => {
       'dist/index.html': html({
         title: 'Home',
         description: 'Home page',
-        body: '<a href="/about">a</a><a href="/about/">b</a><a href="about/index.html#top">c</a><a href="/logo.svg">d</a>'
-          + '<a href="/gone/">e</a><a href="/about/#nope">f</a><a href="https://elsewhere.example/x">g</a><a href="mailto:a@b.c">h</a>'
-          + '<a href="/%E0%A4%A">i</a>',
+        body:
+          '<a href="/about">a</a><a href="/about/">b</a><a href="about/index.html#top">c</a><a href="/logo.svg">d</a>' +
+          '<a href="/gone/">e</a><a href="/about/#nope">f</a><a href="https://elsewhere.example/x">g</a><a href="mailto:a@b.c">h</a>' +
+          '<a href="/%E0%A4%A">i</a>',
       }),
       'dist/about/index.html': html({ title: 'About', description: 'About page' }),
       'dist/logo.svg': '<svg/>',
@@ -213,18 +367,30 @@ describe('offline audit', () => {
   it('never resolves a link outside the audited directory', () => {
     const project = site({
       'secret.txt': 'x',
-      'dist/index.html': html({ title: 'Home', description: 'd', body: '<a href="/../secret.txt">x</a><a href="/%2e%2e/secret.txt">y</a>' }),
+      'dist/index.html': html({
+        title: 'Home',
+        description: 'd',
+        body: '<a href="/../secret.txt">x</a><a href="/%2e%2e/secret.txt">y</a>',
+      }),
     });
     // Both normalize to /secret.txt inside dist, which does not exist: the parent's file is never consulted.
-    expect(rulesOf(project).filter((finding) => finding.ruleId === 'link-internal-broken')).toHaveLength(2);
+    expect(
+      rulesOf(project).filter((finding) => finding.ruleId === 'link-internal-broken'),
+    ).toHaveLength(2);
   });
 
   it('strips the base and leaves paths outside it alone', () => {
     const project = site({
-      'dist/index.html': html({ title: 'Home', description: 'd', body: '<a href="/docs/guide/">in</a><a href="/other/">out</a><a href="/docs/gone/">gone</a>' }),
+      'dist/index.html': html({
+        title: 'Home',
+        description: 'd',
+        body: '<a href="/docs/guide/">in</a><a href="/other/">out</a><a href="/docs/gone/">gone</a>',
+      }),
       'dist/guide/index.html': html({ title: 'Guide', description: 'g' }),
     });
-    const broken = rulesOf(project, { base: '/docs' }).filter((finding) => finding.ruleId === 'link-internal-broken');
+    const broken = rulesOf(project, { base: '/docs' }).filter(
+      (finding) => finding.ruleId === 'link-internal-broken',
+    );
     expect(broken.map((finding) => finding.evidence)).toEqual(['/docs/gone/']);
   });
 
@@ -241,10 +407,16 @@ describe('offline audit', () => {
     ['//docs//', ['/docs/gone/']],
   ])('normalizes the base %j before resolving internal links', (base, expected) => {
     const project = site({
-      'dist/index.html': html({ title: 'Home', description: 'd', body: '<a href="/docs/guide/">in</a><a href="/other/">out</a><a href="/docs/gone/">gone</a><a href="/guide/">bare</a>' }),
+      'dist/index.html': html({
+        title: 'Home',
+        description: 'd',
+        body: '<a href="/docs/guide/">in</a><a href="/other/">out</a><a href="/docs/gone/">gone</a><a href="/guide/">bare</a>',
+      }),
       'dist/guide/index.html': html({ title: 'Guide', description: 'g' }),
     });
-    const broken = rulesOf(project, { base }).filter((finding) => finding.ruleId === 'link-internal-broken');
+    const broken = rulesOf(project, { base }).filter(
+      (finding) => finding.ruleId === 'link-internal-broken',
+    );
     expect(broken.map((finding) => finding.evidence)).toEqual(expected);
   });
 
@@ -257,9 +429,12 @@ describe('offline audit', () => {
     });
     const duplicates = rulesOf(project).filter((finding) => finding.ruleId.endsWith('-duplicate'));
     expect(duplicates.map((finding) => `${finding.ruleId} ${finding.url}`).sort()).toEqual([
-      'canonical-duplicate /a/', 'canonical-duplicate /b/',
-      'description-duplicate /a/', 'description-duplicate /b/',
-      'title-duplicate /a/', 'title-duplicate /b/',
+      'canonical-duplicate /a/',
+      'canonical-duplicate /b/',
+      'description-duplicate /a/',
+      'description-duplicate /b/',
+      'title-duplicate /a/',
+      'title-duplicate /b/',
     ]);
   });
 
@@ -299,40 +474,59 @@ describe('offline audit', () => {
       'dist/index.html': html({
         title: 'Home',
         description: 'd',
-        head: '<script type="application/ld+json">{not json</script>'
-          + '<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"javascript:alert(1)"},{"@type":"Person","@id":"https://example.com/#me","name":"Me"}]}</script>'
-          + '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","author":{"@id":"https://example.com/#elsewhere"}}</script>',
+        head:
+          '<script type="application/ld+json">{not json</script>' +
+          '<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"javascript:alert(1)"},{"@type":"Person","@id":"https://example.com/#me","name":"Me"}]}</script>' +
+          '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","author":{"@id":"https://example.com/#elsewhere"}}</script>',
       }),
     });
     const structured = rulesOf(project).filter((finding) => finding.category === 'structured-data');
-    expect(structured.map((finding) => finding.ruleId).sort()).toEqual(['authored-jsonld-malformed', 'schema.invalid-graph']);
+    expect(structured.map((finding) => finding.ruleId).sort()).toEqual([
+      'authored-jsonld-malformed',
+      'schema.invalid-graph',
+    ]);
     expect(structured.every((finding) => finding.file === '/index.html')).toBe(true);
   });
 
   it('checks hreflang targets and return links, and counts languages', () => {
     const project = site({
-      'dist/index.html': html({ title: 'Home', description: 'en', head: '<link rel="alternate" hreflang="de" href="/de/"><link rel="alternate" hreflang="fr" href="/fr/">' }),
+      'dist/index.html': html({
+        title: 'Home',
+        description: 'en',
+        head: '<link rel="alternate" hreflang="de" href="/de/"><link rel="alternate" hreflang="fr" href="/fr/">',
+      }),
       'dist/de/index.html': html({ title: 'Start', description: 'de', lang: 'de' }),
     });
     const result = auditDist(join(project, 'dist'));
     expect(result.languageCount).toBe(2);
-    expect(result.findings.filter((finding) => finding.category === 'internationalization').map((finding) => `${finding.ruleId} ${finding.evidence}`).sort())
-      .toEqual(['hreflang-return-missing /de/', 'hreflang-target-missing /fr/']);
+    expect(
+      result.findings
+        .filter((finding) => finding.category === 'internationalization')
+        .map((finding) => `${finding.ruleId} ${finding.evidence}`)
+        .sort(),
+    ).toEqual(['hreflang-return-missing /de/', 'hreflang-target-missing /fr/']);
   });
 
   it('checks hreflang targets and return links on a local development origin', () => {
     const project = site({
       'dist/index.html': html({
         title: 'Home',
-        head: '<link rel="alternate" hreflang="de" href="http://localhost:4321/de/">'
-          + '<link rel="alternate" hreflang="fr" href="http://localhost:4321/fr/">',
+        head:
+          '<link rel="alternate" hreflang="de" href="http://localhost:4321/de/">' +
+          '<link rel="alternate" hreflang="fr" href="http://localhost:4321/fr/">',
       }),
       'dist/de/index.html': html({ title: 'Start', lang: 'de' }),
     });
     const findings = rulesOf(project, { siteUrl: 'http://localhost:4321' });
-    expect(findings.filter((finding) => finding.category === 'internationalization')
-      .map((finding) => `${finding.ruleId} ${finding.evidence}`).sort())
-      .toEqual(['hreflang-return-missing http://localhost:4321/de/', 'hreflang-target-missing http://localhost:4321/fr/']);
+    expect(
+      findings
+        .filter((finding) => finding.category === 'internationalization')
+        .map((finding) => `${finding.ruleId} ${finding.evidence}`)
+        .sort(),
+    ).toEqual([
+      'hreflang-return-missing http://localhost:4321/de/',
+      'hreflang-target-missing http://localhost:4321/fr/',
+    ]);
   });
 
   it('reads the sanitized private manifests and never reports an absolute path', () => {
@@ -341,13 +535,40 @@ describe('offline audit', () => {
       '.astro/aeo-cache/diagnostics-v1.json': JSON.stringify({
         version: 1,
         generatedAt: '2026-01-01T00:00:00.000Z',
-        pages: [{ pathname: '/', diagnostics: [{ version: 1, code: 'mdx-parse-failed', severity: 'warning', message: 'm', pathname: '/', sourcePath: '/Users/someone/site/src/pages/index.mdx', details: { body: 'SECRET' } }] }],
-        diagnostics: [{ version: 1, code: 'catalog-load-failed', severity: 'warning', message: 'c', sourcePath: 'src/catalog.js' }],
+        pages: [
+          {
+            pathname: '/',
+            diagnostics: [
+              {
+                version: 1,
+                code: 'mdx-parse-failed',
+                severity: 'warning',
+                message: 'm',
+                pathname: '/',
+                sourcePath: '/Users/someone/site/src/pages/index.mdx',
+                details: { body: 'SECRET' },
+              },
+            ],
+          },
+        ],
+        diagnostics: [
+          {
+            version: 1,
+            code: 'catalog-load-failed',
+            severity: 'warning',
+            message: 'c',
+            sourcePath: 'src/catalog.js',
+          },
+        ],
       }),
     });
     const result = auditDist(join(project, 'dist'));
-    const serialized = serializeAuditReport(createAuditReport({ toolVersion: 't', target: { kind: 'dist', value: 'dist' }, ...result }));
-    expect(result.findings.map((finding) => finding.ruleId)).toEqual(expect.arrayContaining(['mdx-parse-failed', 'catalog-load-failed']));
+    const serialized = serializeAuditReport(
+      createAuditReport({ toolVersion: 't', target: { kind: 'dist', value: 'dist' }, ...result }),
+    );
+    expect(result.findings.map((finding) => finding.ruleId)).toEqual(
+      expect.arrayContaining(['mdx-parse-failed', 'catalog-load-failed']),
+    );
     expect(serialized).toContain('src/catalog.js');
     expect(serialized).not.toContain('SECRET');
     expect(serialized).not.toContain('/Users/someone');
@@ -362,64 +583,135 @@ describe('offline audit', () => {
         generatedAt: '2026-01-01T00:00:00.000Z',
         pages: [],
         diagnostics: [
-          { version: 1, code: 'small-corpus-truncated', severity: 'info', message: 't', pathname: '/' },
-          { version: 1, code: 'small-corpus-first-block-omitted', severity: 'warning', message: 'f', pathname: '/' },
+          {
+            version: 1,
+            code: 'small-corpus-truncated',
+            severity: 'info',
+            message: 't',
+            pathname: '/',
+          },
+          {
+            version: 1,
+            code: 'small-corpus-first-block-omitted',
+            severity: 'warning',
+            message: 'f',
+            pathname: '/',
+          },
         ],
       }),
     });
-    const findings = auditDist(join(project, 'dist')).findings
-      .filter((finding) => finding.ruleId.startsWith('small-corpus-'))
+    const findings = auditDist(join(project, 'dist'))
+      .findings.filter((finding) => finding.ruleId.startsWith('small-corpus-'))
       .map((finding) => `${finding.ruleId} ${finding.severity}`)
       .sort();
-    expect(findings).toEqual(['small-corpus-first-block-omitted warning', 'small-corpus-truncated info']);
+    expect(findings).toEqual([
+      'small-corpus-first-block-omitted warning',
+      'small-corpus-truncated info',
+    ]);
   });
 
   it('skips symlinks and redirect stubs', () => {
     const project = site({
       'outside/index.html': html({ title: 'Outside', description: '' }),
       'dist/index.html': html({ title: 'Home', description: 'd' }),
-      'dist/old/index.html': '<!doctype html><title>Redirecting to: /</title><meta http-equiv="refresh" content="0;url=/">',
+      'dist/old/index.html':
+        '<!doctype html><title>Redirecting to: /</title><meta http-equiv="refresh" content="0;url=/">',
     });
     symlinkSync(join(project, 'outside'), join(project, 'dist', 'linked'));
     expect(auditDist(join(project, 'dist')).pagesChecked).toBe(1);
   });
 
   it('produces identical bytes on a second run', () => {
-    const run = () => serializeAuditReport(createAuditReport({
-      toolVersion: 't', target: { kind: 'dist', value: 'd' }, ...auditDist(fixture('prebuilt', 'dist-broken')),
-    }));
+    const run = () =>
+      serializeAuditReport(
+        createAuditReport({
+          toolVersion: 't',
+          target: { kind: 'dist', value: 'd' },
+          ...auditDist(fixture('prebuilt', 'dist-broken')),
+        }),
+      );
     expect(run()).toBe(run());
   });
 });
 
-describe('private audit evidence safety',() => {
-  it('does not inspect symlinked private diagnostic evidence',() => {
-    const project=site({'dist/index.html':html({title:'Guide',description:'A guide'})});
-    const external=join(project,'outside.json');
-    writeFileSync(external,JSON.stringify({version:1,diagnostics:[{version:1,code:'artifact-generated-conflict',severity:'error',message:'private body secret'}]}));
-    const cache=join(project,'.astro','aeo-cache');mkdirSync(cache,{recursive:true});
-    symlinkSync(external,join(cache,'diagnostics-v1.json'));
-    const result=auditDist(join(project,'dist'),{projectRoot:project});
+describe('private audit evidence safety', () => {
+  it('does not inspect symlinked private diagnostic evidence', () => {
+    const project = site({ 'dist/index.html': html({ title: 'Guide', description: 'A guide' }) });
+    const external = join(project, 'outside.json');
+    writeFileSync(
+      external,
+      JSON.stringify({
+        version: 1,
+        diagnostics: [
+          {
+            version: 1,
+            code: 'artifact-generated-conflict',
+            severity: 'error',
+            message: 'private body secret',
+          },
+        ],
+      }),
+    );
+    const cache = join(project, '.astro', 'aeo-cache');
+    mkdirSync(cache, { recursive: true });
+    symlinkSync(external, join(cache, 'diagnostics-v1.json'));
+    const result = auditDist(join(project, 'dist'), { projectRoot: project });
     expect(JSON.stringify(result)).not.toContain('private body secret');
-    expect(result.applicability.find((entry) => entry.category==='build')?.status).toBe('unknown');
+    expect(result.applicability.find((entry) => entry.category === 'build')?.status).toBe(
+      'unknown',
+    );
   });
 });
 
-describe('audit evidence identity checks',() => {
-  it('matches independent evidence and warns when trace/deployment identities disagree',() => {
-    const project=site({'dist/index.html':html({title:'Guide',description:'A guide'})});
-    const cache=join(project,'.astro','aeo-cache');mkdirSync(cache,{recursive:true});
-    const snapshot=createPageSnapshot([],[],true);
-    writeFileSync(join(cache,'pages-v1.json'),JSON.stringify(snapshot));
-    writeFileSync(join(cache,'ownership-v1.json'),JSON.stringify({version:1,base:'/',outputRootId:outputRootId(join(project,'dist')),artifacts:[],groups:[]}));
-    writeFileSync(join(cache,'trace-v1.json'),JSON.stringify({version:1,buildDigest:snapshot.buildDigest}));
-    expect(auditDist(join(project,'dist'),{projectRoot:project}).findings.some((item) => item.ruleId==='audit-evidence-mismatch')).toBe(false);
-    writeFileSync(join(cache,'trace-v1.json'),JSON.stringify({version:1,buildDigest:'sha256:'+'0'.repeat(64),secret:'not evidence'}));
-    const trace=auditDist(join(project,'dist'),{projectRoot:project});
-    expect(trace.findings.some((item) => item.ruleId==='audit-evidence-mismatch')).toBe(true);
+describe('audit evidence identity checks', () => {
+  it('matches independent evidence and warns when trace/deployment identities disagree', () => {
+    const project = site({ 'dist/index.html': html({ title: 'Guide', description: 'A guide' }) });
+    const cache = join(project, '.astro', 'aeo-cache');
+    mkdirSync(cache, { recursive: true });
+    const snapshot = createPageSnapshot([], [], true);
+    writeFileSync(join(cache, 'pages-v1.json'), JSON.stringify(snapshot));
+    writeFileSync(
+      join(cache, 'ownership-v1.json'),
+      JSON.stringify({
+        version: 1,
+        base: '/',
+        outputRootId: outputRootId(join(project, 'dist')),
+        artifacts: [],
+        groups: [],
+      }),
+    );
+    writeFileSync(
+      join(cache, 'trace-v1.json'),
+      JSON.stringify({ version: 1, buildDigest: snapshot.buildDigest }),
+    );
+    expect(
+      auditDist(join(project, 'dist'), { projectRoot: project }).findings.some(
+        (item) => item.ruleId === 'audit-evidence-mismatch',
+      ),
+    ).toBe(false);
+    writeFileSync(
+      join(cache, 'trace-v1.json'),
+      JSON.stringify({
+        version: 1,
+        buildDigest: 'sha256:' + '0'.repeat(64),
+        secret: 'not evidence',
+      }),
+    );
+    const trace = auditDist(join(project, 'dist'), { projectRoot: project });
+    expect(trace.findings.some((item) => item.ruleId === 'audit-evidence-mismatch')).toBe(true);
     expect(JSON.stringify(trace)).not.toContain('not evidence');
-    writeFileSync(join(cache,'trace-v1.json'),JSON.stringify({version:1,buildDigest:snapshot.buildDigest}));
-    writeFileSync(join(cache,'deployment-v1.json'),JSON.stringify({version:1,ownershipDigest:'sha256:'+'0'.repeat(64)}));
-    expect(auditDist(join(project,'dist'),{projectRoot:project}).findings.some((item) => item.ruleId==='audit-evidence-mismatch')).toBe(true);
+    writeFileSync(
+      join(cache, 'trace-v1.json'),
+      JSON.stringify({ version: 1, buildDigest: snapshot.buildDigest }),
+    );
+    writeFileSync(
+      join(cache, 'deployment-v1.json'),
+      JSON.stringify({ version: 1, ownershipDigest: 'sha256:' + '0'.repeat(64) }),
+    );
+    expect(
+      auditDist(join(project, 'dist'), { projectRoot: project }).findings.some(
+        (item) => item.ruleId === 'audit-evidence-mismatch',
+      ),
+    ).toBe(true);
   });
 });

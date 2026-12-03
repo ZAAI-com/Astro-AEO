@@ -22,9 +22,12 @@ function graphEntities(input) {
   if (Array.isArray(input)) return input.flatMap(graphEntities);
   if (typeof input !== 'object') return [];
   if (Array.isArray(/** @type {any} */ (input).entries)) {
-    return /** @type {any} */ (input).entries.map((/** @type {any} */ entry) => entry.entity).filter(Boolean);
+    return /** @type {any} */ (input).entries
+      .map((/** @type {any} */ entry) => entry.entity)
+      .filter(Boolean);
   }
-  if (Array.isArray(/** @type {any} */ (input)['@graph'])) return /** @type {any} */ (input)['@graph'];
+  if (Array.isArray(/** @type {any} */ (input)['@graph']))
+    return /** @type {any} */ (input)['@graph'];
   if (/** @type {any} */ (input).entity) return [/** @type {any} */ (input).entity];
   return [input];
 }
@@ -35,10 +38,19 @@ function graphEntities(input) {
  */
 function locatedGraphEntities(input, pointer = '') {
   if (!input || typeof input !== 'object') return [];
-  if (Array.isArray(input)) return input.flatMap((value, index) => locatedGraphEntities(value, `${pointer}/${index}`));
-  if (Array.isArray(input.entries)) return /** @type {any[]} */ (input.entries).flatMap((entry, index) => entry?.entity
-    ? [{ entity: entry.entity, pointer: `${pointer}/entries/${index}/entity` }] : []);
-  if (Array.isArray(input['@graph'])) return /** @type {any[]} */ (input['@graph']).map((entity, index) => ({ entity, pointer: `${pointer}/@graph/${index}` }));
+  if (Array.isArray(input))
+    return input.flatMap((value, index) => locatedGraphEntities(value, `${pointer}/${index}`));
+  if (Array.isArray(input.entries))
+    return /** @type {any[]} */ (input.entries).flatMap((entry, index) =>
+      entry?.entity
+        ? [{ entity: entry.entity, pointer: `${pointer}/entries/${index}/entity` }]
+        : [],
+    );
+  if (Array.isArray(input['@graph']))
+    return /** @type {any[]} */ (input['@graph']).map((entity, index) => ({
+      entity,
+      pointer: `${pointer}/@graph/${index}`,
+    }));
   return [{ entity: input.entity || input, pointer: input.entity ? `${pointer}/entity` : pointer }];
 }
 
@@ -57,11 +69,13 @@ export function graphInputs(input, provenance) {
     const entries = /** @type {any[]} */ (/** @type {any} */ (input).entries);
     return entries.flatMap((entry) =>
       entry?.entity && typeof entry.entity === 'object'
-        ? [{
-            entity: entry.entity,
-            ...(entry.roles === undefined ? {} : { roles: entry.roles }),
-            provenance: entry.provenance ?? provenance,
-          }]
+        ? [
+            {
+              entity: entry.entity,
+              ...(entry.roles === undefined ? {} : { roles: entry.roles }),
+              provenance: entry.provenance ?? provenance,
+            },
+          ]
         : [],
     );
   }
@@ -75,11 +89,13 @@ export function graphInputs(input, provenance) {
   }
   if (/** @type {any} */ (input).entity) {
     const entry = /** @type {any} */ (input);
-    return [{
-      entity: entry.entity,
-      ...(entry.roles === undefined ? {} : { roles: entry.roles }),
-      provenance: entry.provenance ?? provenance,
-    }];
+    return [
+      {
+        entity: entry.entity,
+        ...(entry.roles === undefined ? {} : { roles: entry.roles }),
+        provenance: entry.provenance ?? provenance,
+      },
+    ];
   }
   return [{ entity: /** @type {Record<string, any>} */ (input), provenance }];
 }
@@ -94,7 +110,15 @@ export function graphInputs(input, provenance) {
  * @param {readonly string[]} input.infer
  * @param {ReadonlyArray<{ name: string; item: string }> | null} input.breadcrumbTrail
  */
-export function inferredEntities({ page, html, config, site, canonicalUrl, infer, breadcrumbTrail }) {
+export function inferredEntities({
+  page,
+  html,
+  config,
+  site,
+  canonicalUrl,
+  infer,
+  breadcrumbTrail,
+}) {
   const entities = [];
   const siteUrl = stableCanonical(site.siteUrl);
   // biome-ignore format: the formatter would move a JSDoc cast onto a wider expression
@@ -155,12 +179,14 @@ function breadcrumbEntity(html, canonical, catalogTrail) {
   const container = [...document.querySelectorAll('nav,[role="navigation"]')].find((element) =>
     /breadcrumb/i.test(element.getAttribute('aria-label') ?? element.getAttribute('class') ?? ''),
   );
-  const links = container ? [...container.querySelectorAll('a[href]')]
-    .map((linkElement) => ({
-      name: (linkElement.textContent ?? '').replace(/\s+/g, ' ').trim(),
-      item: stableCanonical(linkElement.getAttribute('href'), canonical),
-    }))
-    .filter((item) => item.name && item.item) : [];
+  const links = container
+    ? [...container.querySelectorAll('a[href]')]
+        .map((linkElement) => ({
+          name: (linkElement.textContent ?? '').replace(/\s+/g, ' ').trim(),
+          item: stableCanonical(linkElement.getAttribute('href'), canonical),
+        }))
+        .filter((item) => item.name && item.item)
+    : [];
   // A linked trail is complete only when it reaches the current document.
   // Unlinked current-page text and arbitrary ancestor links are not enough
   // evidence to manufacture the missing breadcrumb relationship.
@@ -177,7 +203,8 @@ function breadcrumbEntity(html, canonical, catalogTrail) {
     if (name && canonicalItem) catalog.push({ name, item: canonicalItem });
   }
   const catalogCurrent = catalog.at(-1)?.item;
-  if (catalog.length < 2 || !catalogCurrent || !sameDocument(catalogCurrent, canonical)) return null;
+  if (catalog.length < 2 || !catalogCurrent || !sameDocument(catalogCurrent, canonical))
+    return null;
   catalog[catalog.length - 1] = { name: catalog[catalog.length - 1].name, item: canonical };
   return breadcrumbList(canonical, catalog);
 }
@@ -188,7 +215,10 @@ function breadcrumbList(canonical, items) {
     '@id': `${canonical}#breadcrumbs`,
     '@type': 'BreadcrumbList',
     itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem', position: index + 1, name: item.name, item: item.item,
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: item.item,
     })),
   };
 }
@@ -205,50 +235,62 @@ function breadcrumbList(canonical, items) {
 export function inspectAuthoredJsonLd(html, pathname, options) {
   const entries = [];
   const diagnostics = [];
-  const scripts = htmlElementRanges(html, 'script').filter(({ source }) =>
-    attr(source, 'type')?.toLowerCase() === 'application/ld+json',
+  const scripts = htmlElementRanges(html, 'script').filter(
+    ({ source }) => attr(source, 'type')?.toLowerCase() === 'application/ld+json',
   );
   for (const script of scripts) {
     try {
       const entities = locatedGraphEntities(JSON.parse(script.content));
       for (const { entity, pointer } of entities) {
         try {
-          if (!entity || typeof entity !== 'object' || Array.isArray(entity)) throw new TypeError('Invalid JSON-LD entity');
+          if (!entity || typeof entity !== 'object' || Array.isArray(entity))
+            throw new TypeError('Invalid JSON-LD entity');
           const withoutContext = Object.fromEntries(
             Object.entries(entity).filter(([key]) => key !== '@context'),
           );
-          const result = validateGraph([{
-            entity: /** @type {any} */ (withoutContext),
-            provenance: { source: 'authored-jsonld', pathname, pointer },
-          }], {
-            documentCanonical: options.canonicalUrl,
-            siteUrl: options.siteUrl,
-            strictReferences: false,
-          });
+          const result = validateGraph(
+            [
+              {
+                entity: /** @type {any} */ (withoutContext),
+                provenance: { source: 'authored-jsonld', pathname, pointer },
+              },
+            ],
+            {
+              documentCanonical: options.canonicalUrl,
+              siteUrl: options.siteUrl,
+              strictReferences: false,
+            },
+          );
           if (!result.valid) throw new TypeError('Invalid JSON-LD entity');
           entries.push(...result.graph.entries);
         } catch {
-          diagnostics.push(diagnostic(
-            'authored-jsonld-invalid',
-            options.severity,
-            'Invalid authored JSON-LD was omitted from Astro-AEO graph validation.',
-            pathname,
-          ));
+          diagnostics.push(
+            diagnostic(
+              'authored-jsonld-invalid',
+              options.severity,
+              'Invalid authored JSON-LD was omitted from Astro-AEO graph validation.',
+              pathname,
+            ),
+          );
         }
       }
     } catch {
-      diagnostics.push(diagnostic(
-        'authored-jsonld-malformed',
-        options.severity,
-        'Malformed authored JSON-LD was omitted from Astro-AEO graph validation.',
-        pathname,
-      ));
+      diagnostics.push(
+        diagnostic(
+          'authored-jsonld-malformed',
+          options.severity,
+          'Malformed authored JSON-LD was omitted from Astro-AEO graph validation.',
+          pathname,
+        ),
+      );
     }
   }
   const graph = createGraph(entries, { conflictPolicy: 'first' });
-  const byId = new Map(graph.entries.flatMap(({ entity }) =>
-    typeof entity['@id'] === 'string' ? [[entity['@id'], entity]] : [],
-  ));
+  const byId = new Map(
+    graph.entries.flatMap(({ entity }) =>
+      typeof entity['@id'] === 'string' ? [[entity['@id'], entity]] : [],
+    ),
+  );
   return { graph, byId, diagnostics };
 }
 
@@ -292,10 +334,13 @@ export function matchingAuthoredEntity(inferred, authored, canonical, siteUrl) {
   return authored.find((entity) => {
     if (!entityTypes(entity).includes(type)) return false;
     const authoredUrls = Array.isArray(entity.url) ? entity.url : [entity.url];
-    if (authoredUrls.some((value) => {
-      const authoredUrl = stableCanonical(value, expected);
-      return Boolean(authoredUrl && sameDocument(authoredUrl, expected));
-    })) return true;
+    if (
+      authoredUrls.some((value) => {
+        const authoredUrl = stableCanonical(value, expected);
+        return Boolean(authoredUrl && sameDocument(authoredUrl, expected));
+      })
+    )
+      return true;
     const authoredId = stableCanonical(entity['@id'], expected);
     return Boolean(authoredId && sameDocument(authoredId, expected));
   });
@@ -338,5 +383,7 @@ export function graphFindings(findings, pathname) {
 export function withDefaultOrganizationId(organization, site) {
   if (organization['@id']) return organization;
   const stableSite = stableCanonical(site.siteUrl);
-  return stableSite ? { ...organization, '@id': `${stableSite.replace(/\/$/, '')}/#organization` } : organization;
+  return stableSite
+    ? { ...organization, '@id': `${stableSite.replace(/\/$/, '')}/#organization` }
+    : organization;
 }

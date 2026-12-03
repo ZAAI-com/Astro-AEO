@@ -80,14 +80,18 @@ export function resolveClaimSet(env, claims, report) {
       conflictPeers.set(claim.id, peers);
       decisions.set(claim.id, { status: 'conflict' });
     }
-    const conflictKey = related.map((claim) => claim.id).sort((a, b) => a - b).join(',');
+    const conflictKey = related
+      .map((claim) => claim.id)
+      .sort((a, b) => a - b)
+      .join(',');
     if (reportedConflictGroups.has(conflictKey)) return;
     reportedConflictGroups.add(conflictKey);
     const pathname = related.find((claim) => claim.served)?.served.pathname;
     const claimants = related
-      .map((claim) =>
-        `${claim.owner.kind} "${claim.owner.name}"` +
-        (claim.owner.claimId ? ` claim "${claim.owner.claimId}"` : ''),
+      .map(
+        (claim) =>
+          `${claim.owner.kind} "${claim.owner.name}"` +
+          (claim.owner.claimId ? ` claim "${claim.owner.claimId}"` : ''),
       )
       .sort()
       .join(', ');
@@ -101,7 +105,8 @@ export function resolveClaimSet(env, claims, report) {
   for (const [key, related] of byServed) markConflict(related, related[0].served.pathname ?? key);
   for (const [path, related] of byDestination) markConflict(related, artifactPathLabel(env, path));
   const destinations = [...byDestination.entries()];
-  const comparisonKey = (/** @type {string} */ path) => process.platform === 'win32' ? path.toLowerCase() : path;
+  const comparisonKey = (/** @type {string} */ path) =>
+    process.platform === 'win32' ? path.toLowerCase() : path;
   /** @type {Map<string, number[]>} */
   const destinationOrder = new Map();
   destinations.forEach(([path], index) => {
@@ -130,8 +135,10 @@ export function resolveClaimSet(env, claims, report) {
   for (const { left, right } of overlaps) {
     const [leftPath, leftClaims] = destinations[left];
     const [rightPath, rightClaims] = destinations[right];
-    markConflict([...leftClaims, ...rightClaims],
-      `${artifactPathLabel(env, leftPath)} and ${artifactPathLabel(env, rightPath)}`);
+    markConflict(
+      [...leftClaims, ...rightClaims],
+      `${artifactPathLabel(env, leftPath)} and ${artifactPathLabel(env, rightPath)}`,
+    );
   }
 
   for (const claim of claims) {
@@ -163,11 +170,13 @@ export function resolveClaimSet(env, claims, report) {
     }
 
     const blockers = externalOwnersFor(env, claim);
-    const stale = blockers.length === 1 && blockers[0].kind === 'existing-output' && isPriorOwned(env, claim);
+    const stale =
+      blockers.length === 1 && blockers[0].kind === 'existing-output' && isPriorOwned(env, claim);
     if (stale) blockers.length = 0;
-    const authorized = claim.owner.kind === 'plugin'
-      ? claim.artifact.replace === true
-      : replacements.has(claim.served.key);
+    const authorized =
+      claim.owner.kind === 'plugin'
+        ? claim.artifact.replace === true
+        : replacements.has(claim.served.key);
     if (blockers.length && !authorized) {
       decisions.set(claim.id, { status: 'preserved', blockers });
       report(
@@ -200,7 +209,7 @@ export function resolveClaimSet(env, claims, report) {
   for (const [group, members] of groups) {
     const causes = members.filter((member) => decisions.get(member.id)?.status !== 'emit');
     if (!causes.length) continue;
-    const causedBy = causes.flatMap((member) => member.served ? [member.served.pathname] : []);
+    const causedBy = causes.flatMap((member) => (member.served ? [member.served.pathname] : []));
     for (const member of members) {
       if (decisions.get(member.id)?.status === 'emit') {
         decisions.set(member.id, { status: 'group-skipped', group, causedBy });
@@ -220,21 +229,32 @@ export function resolveClaimSet(env, claims, report) {
       ...claim.content,
       contents: claim.produce((/** @type {string} */ pathname, /** @type {string} */ ownerName) => {
         const served = normalizeArtifactPathname(pathname);
-        return served !== null && (byServed.get(served.key) ?? []).some((candidate) =>
-          candidate.owner.kind === 'core' &&
-          candidate.owner.name === ownerName &&
-          decisions.get(candidate.id)?.status === 'emit');
+        return (
+          served !== null &&
+          (byServed.get(served.key) ?? []).some(
+            (candidate) =>
+              candidate.owner.kind === 'core' &&
+              candidate.owner.name === ownerName &&
+              decisions.get(candidate.id)?.status === 'emit',
+          )
+        );
       }),
     };
   }
 
   const manifestEntries = buildManifestEntries(env, claims, byServed, decisions, conflictPeers);
-  const manifestGroups = [...groups.entries()].map(([id, members]) => ({
-    id,
-    mode: 'all-or-none',
-    pathnames: members.flatMap((member) => member.served ? [member.served.pathname] : []).sort(),
-    status: members.every((member) => decisions.get(member.id)?.status === 'emit') ? 'emitted' : 'skipped',
-  })).sort((a, b) => a.id.localeCompare(b.id));
+  const manifestGroups = [...groups.entries()]
+    .map(([id, members]) => ({
+      id,
+      mode: 'all-or-none',
+      pathnames: members
+        .flatMap((member) => (member.served ? [member.served.pathname] : []))
+        .sort(),
+      status: members.every((member) => decisions.get(member.id)?.status === 'emit')
+        ? 'emitted'
+        : 'skipped',
+    }))
+    .sort((a, b) => a.id.localeCompare(b.id));
 
   const value = { decisions, manifestEntries, manifestGroups, byServed };
   return value;
@@ -258,11 +278,7 @@ function externalOwnersFor(env, claim) {
   ) {
     owners.push({ kind: 'public-file' });
   }
-  if (
-    !claim.artifact.runtime &&
-    pathEntryExists(claim.artifact.path) &&
-    owners.length === 0
-  ) {
+  if (!claim.artifact.runtime && pathEntryExists(claim.artifact.path) && owners.length === 0) {
     owners.push({ kind: 'existing-output' });
   }
   return owners;
@@ -285,7 +301,10 @@ export function projectRouteOwns(env, servedKey, servedBase = env.base) {
 function projectRendering(env, servedKey) {
   const { base, routeMatchers } = env;
   const appPath = withoutBase(servedKey, base) ?? servedKey;
-  return routeMatchers.some(({ pattern, prerendered }) => !prerendered && (patternMatches(pattern, appPath) || patternMatches(pattern, servedKey)))
+  return routeMatchers.some(
+    ({ pattern, prerendered }) =>
+      !prerendered && (patternMatches(pattern, appPath) || patternMatches(pattern, servedKey)),
+  )
     ? 'on-demand'
     : 'prerendered';
 }
@@ -297,13 +316,12 @@ function isPriorOwned(env, claim) {
   const outputPath = relativeOutputPath(root, claim.artifact.path);
   if (!outputPath) return false;
   const previous = previousUsable.artifacts.find(
-    (/** @type {any} */ entry) =>
-      entry?.status === 'emitted' && entry.outputPath === outputPath,
+    (/** @type {any} */ entry) => entry?.status === 'emitted' && entry.outputPath === outputPath,
   );
   return Boolean(
     previous?.representation?.etag &&
-    pathEntryIsRegularFile(claim.artifact.path) &&
-    fileEtag(claim.artifact.path) === previous.representation.etag
+      pathEntryIsRegularFile(claim.artifact.path) &&
+      fileEtag(claim.artifact.path) === previous.representation.etag,
   );
 }
 
@@ -315,8 +333,9 @@ function buildManifestEntries(env, claims, byServed, decisions, conflictPeers) {
     const claim = related[0];
     const decision = decisions.get(claim.id);
     if (decision.status === 'conflict') {
-      const peers = [...(conflictPeers.get(claim.id) ?? new Set([claim.id]))]
-        .map((id) => claims[id]);
+      const peers = [...(conflictPeers.get(claim.id) ?? new Set([claim.id]))].map(
+        (id) => claims[id],
+      );
       const owners = new Map();
       for (const peer of peers) {
         const key = `${peer.owner.kind}:${peer.owner.name}`;

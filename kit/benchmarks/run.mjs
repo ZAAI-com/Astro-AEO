@@ -5,21 +5,12 @@ import { performance } from 'node:perf_hooks';
 import { spawnSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import { parseDocument } from '../../src/shared/html/html-document.js';
-import {
-  DEFAULT_EXTRACTION,
-  htmlToMarkdownWithDiagnostics,
-} from '../../src/extract/html-to-md.js';
+import { DEFAULT_EXTRACTION, htmlToMarkdownWithDiagnostics } from '../../src/extract/html-to-md.js';
 import { resolveConfig } from '../../src/config/config.js';
 import { RuntimeCorpusLimitError, serveLlmsIndex } from '../../src/serving/serve.js';
 import { RELEASE_THRESHOLDS } from './thresholds.mjs';
-import {
-  compareBenchmarkReports,
-  findBenchmarkRegressionExplanations,
-} from './comparison.mjs';
-import {
-  measurePairedRequestLatency,
-  summarizeLatency,
-} from './request-latency.mjs';
+import { compareBenchmarkReports, findBenchmarkRegressionExplanations } from './comparison.mjs';
+import { measurePairedRequestLatency, summarizeLatency } from './request-latency.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../scripts/lib/paths.mjs';
 
 const args = parseArgs(process.argv.slice(2));
@@ -27,15 +18,17 @@ const enforce = Boolean(args.enforce);
 const requireComplete = Boolean(args['require-complete']);
 const iterations = positiveInteger(args.iterations, 20);
 const outputPath = resolve(PACKAGE_ROOT, String(args.output ?? '.astro/aeo-benchmarks/1.6.json'));
-const baselinePath = args.baseline === 'none'
-  ? null
-  : resolve(PACKAGE_ROOT, String(args.baseline ?? 'kit/benchmarks/baselines/baseline-1.6.0.json'));
+const baselinePath =
+  args.baseline === 'none'
+    ? null
+    : resolve(
+        PACKAGE_ROOT,
+        String(args.baseline ?? 'kit/benchmarks/baselines/baseline-1.6.0.json'),
+      );
 const thresholds = RELEASE_THRESHOLDS;
 const os = await import('node:os');
 
-const documents = new Map(
-  [10_000, 100_000, 1_000_000].map((size) => [size, makeDocument(size)]),
-);
+const documents = new Map([10_000, 100_000, 1_000_000].map((size) => [size, makeDocument(size)]));
 
 const extraction = {};
 for (const [size, html] of documents) {
@@ -44,11 +37,12 @@ for (const [size, html] of documents) {
   // p95 from turning one or two incidental pauses into the release result.
   parseDocument(html);
   await convert(html);
-  const samples = size >= 1_000_000
-    ? Math.max(iterations, 20)
-    : size >= 100_000
-      ? Math.max(iterations, 100)
-      : Math.max(iterations, 50);
+  const samples =
+    size >= 1_000_000
+      ? Math.max(iterations, 20)
+      : size >= 100_000
+        ? Math.max(iterations, 100)
+        : Math.max(iterations, 50);
   extraction[String(size)] = {
     bytes: Buffer.byteLength(html),
     parse: summarize(await sample(samples, () => parseDocument(html))),
@@ -86,9 +80,8 @@ const bundles = {
     args['cloudflare-baseline-bundle'],
   ),
 };
-const cloudflareStartupMs = args['cloudflare-startup-ms'] === undefined
-  ? null
-  : Number(args['cloudflare-startup-ms']);
+const cloudflareStartupMs =
+  args['cloudflare-startup-ms'] === undefined ? null : Number(args['cloudflare-startup-ms']);
 
 const report = {
   version: 1,
@@ -172,7 +165,11 @@ function round(value) {
 
 async function measureRetainedHeap(html, conversions) {
   if (typeof global.gc !== 'function') {
-    return { conversions, retainedBytes: null, note: 'Run Node with --expose-gc to measure retained heap.' };
+    return {
+      conversions,
+      retainedBytes: null,
+      note: 'Run Node with --expose-gc to measure retained heap.',
+    };
   }
   await convert(html);
   global.gc();
@@ -284,22 +281,26 @@ async function benchmarkRequests(origin, count, paths) {
   await first.arrayBuffer();
   const firstResponseMs = performance.now() - firstStart;
 
-  const latency = await measurePairedRequestLatency(async (kind) => {
-    const request = kind === 'directMarkdown'
-      ? { url: `${base}${paths.markdownPath}`, init: undefined, label: 'direct Markdown' }
-      : kind === 'negotiatedMarkdown'
-        ? {
-            url: `${base}${paths.htmlPath}`,
-            init: { headers: { accept: 'text/markdown, text/html;q=0.5' } },
-            label: 'negotiated Markdown',
-          }
-        : { url: `${base}${paths.htmlPath}`, init: undefined, label: 'HTML' };
-    const start = performance.now();
-    const response = await fetch(request.url, request.init);
-    await response.arrayBuffer();
-    if (!response.ok) throw new Error(`${request.label} benchmark returned ${response.status}`);
-    return performance.now() - start;
-  }, { pairs: Math.max(count, 200), warmup: 20 });
+  const latency = await measurePairedRequestLatency(
+    async (kind) => {
+      const request =
+        kind === 'directMarkdown'
+          ? { url: `${base}${paths.markdownPath}`, init: undefined, label: 'direct Markdown' }
+          : kind === 'negotiatedMarkdown'
+            ? {
+                url: `${base}${paths.htmlPath}`,
+                init: { headers: { accept: 'text/markdown, text/html;q=0.5' } },
+                label: 'negotiated Markdown',
+              }
+            : { url: `${base}${paths.htmlPath}`, init: undefined, label: 'HTML' };
+      const start = performance.now();
+      const response = await fetch(request.url, request.init);
+      await response.arrayBuffer();
+      if (!response.ok) throw new Error(`${request.label} benchmark returned ${response.status}`);
+      return performance.now() - start;
+    },
+    { pairs: Math.max(count, 200), warmup: 20 },
+  );
 
   const etagResponse = await fetch(`${base}${paths.markdownPath}`);
   await etagResponse.arrayBuffer();
@@ -359,38 +360,59 @@ function evaluate(report, limits, options) {
   const convert100 = report.extraction['100000'].convert.p95Ms;
   const convertRich = report.extraction['100000-rich']?.convert.p95Ms;
   if (report.package.packedBytes > limits.packagePackedBytes) {
-    failures.push(`packed package ${report.package.packedBytes} > ${limits.packagePackedBytes} bytes`);
+    failures.push(
+      `packed package ${report.package.packedBytes} > ${limits.packagePackedBytes} bytes`,
+    );
   }
   if (report.package.unpackedBytes > limits.packageUnpackedBytes) {
-    failures.push(`unpacked package ${report.package.unpackedBytes} > ${limits.packageUnpackedBytes} bytes`);
+    failures.push(
+      `unpacked package ${report.package.unpackedBytes} > ${limits.packageUnpackedBytes} bytes`,
+    );
   }
-  if (parse100 > limits.parse100KbP95Ms) failures.push(`100 KB parse p95 ${parse100} > ${limits.parse100KbP95Ms} ms`);
-  if (convert100 > limits.convert100KbP95Ms) failures.push(`100 KB conversion p95 ${convert100} > ${limits.convert100KbP95Ms} ms`);
+  if (parse100 > limits.parse100KbP95Ms)
+    failures.push(`100 KB parse p95 ${parse100} > ${limits.parse100KbP95Ms} ms`);
+  if (convert100 > limits.convert100KbP95Ms)
+    failures.push(`100 KB conversion p95 ${convert100} > ${limits.convert100KbP95Ms} ms`);
   if (convertRich > limits.convertRich100KbP95Ms) {
     failures.push(`100 KB rich conversion p95 ${convertRich} > ${limits.convertRich100KbP95Ms} ms`);
   }
-  if (report.memory.retainedBytes !== null && report.memory.retainedBytes > limits.retainedHeapBytes) {
-    failures.push(`retained heap ${report.memory.retainedBytes} > ${limits.retainedHeapBytes} bytes`);
+  if (
+    report.memory.retainedBytes !== null &&
+    report.memory.retainedBytes > limits.retainedHeapBytes
+  ) {
+    failures.push(
+      `retained heap ${report.memory.retainedBytes} > ${limits.retainedHeapBytes} bytes`,
+    );
   }
   for (const count of ['1', '10', '50']) {
     if (report.corpus[count].peakConcurrency > limits.corpusConcurrency) {
-      failures.push(`corpus ${count} used ${report.corpus[count].peakConcurrency} concurrent renders`);
+      failures.push(
+        `corpus ${count} used ${report.corpus[count].peakConcurrency} concurrent renders`,
+      );
     }
   }
   if (!report.corpus['51'].refused || report.corpus['51'].fetches !== 0) {
     failures.push('51-page corpus was not refused before rendering');
   }
   if (report.requests?.p95OverheadMs > limits.requestP95OverheadMs) {
-    failures.push(`Markdown request p95 overhead ${report.requests.p95OverheadMs} > ${limits.requestP95OverheadMs} ms`);
+    failures.push(
+      `Markdown request p95 overhead ${report.requests.p95OverheadMs} > ${limits.requestP95OverheadMs} ms`,
+    );
   }
   if (report.requests && report.requests.conditionalStatus !== 304) {
-    failures.push(`conditional Markdown request returned ${report.requests.conditionalStatus}, expected 304`);
+    failures.push(
+      `conditional Markdown request returned ${report.requests.conditionalStatus}, expected 304`,
+    );
   }
   if (report.bundles.cloudflare?.rawBytes > limits.cloudflareRawBytes) {
-    failures.push(`Cloudflare raw bundle ${report.bundles.cloudflare.rawBytes} > ${limits.cloudflareRawBytes} bytes`);
+    failures.push(
+      `Cloudflare raw bundle ${report.bundles.cloudflare.rawBytes} > ${limits.cloudflareRawBytes} bytes`,
+    );
   }
   if (report.bundles.cloudflare?.gzipBytes > limits.cloudflareGzipBytes) {
-    failures.push(`Cloudflare gzip bundle ${report.bundles.cloudflare.gzipBytes} > ${limits.cloudflareGzipBytes} bytes`);
+    failures.push(
+      `Cloudflare gzip bundle ${report.bundles.cloudflare.gzipBytes} > ${limits.cloudflareGzipBytes} bytes`,
+    );
   }
   if (
     report.cloudflareStartupMs !== null &&
@@ -404,10 +426,7 @@ function evaluate(report, limits, options) {
     if (!report.requests) failures.push('request benchmarks were not recorded');
     if (!report.bundles.node) failures.push('Node bundle sizes were not recorded');
     if (!report.bundles.cloudflare) failures.push('Cloudflare bundle sizes were not recorded');
-    if (
-      report.cloudflareStartupMs === null ||
-      !Number.isFinite(report.cloudflareStartupMs)
-    ) {
+    if (report.cloudflareStartupMs === null || !Number.isFinite(report.cloudflareStartupMs)) {
       failures.push('Cloudflare Worker startup active time was not recorded');
     }
   }
@@ -464,17 +483,24 @@ function benchmarkRunnerClass() {
 }
 
 function makeDocument(targetBytes) {
-  const prefix = '<!doctype html><html><head><title>Benchmark</title></head><body><main><article><h1>Benchmark</h1>';
+  const prefix =
+    '<!doctype html><html><head><title>Benchmark</title></head><body><main><article><h1>Benchmark</h1>';
   const suffix = '</article></main></body></html>';
-  const block = '<section><h2>Deterministic heading</h2><p>Astro-AEO benchmark text with <a href="/relative">a relative link</a> and repeatable content.</p><pre><code class="language-js">const value = 42;</code></pre></section>';
-  const count = Math.max(1, Math.ceil((targetBytes - prefix.length - suffix.length) / block.length));
+  const block =
+    '<section><h2>Deterministic heading</h2><p>Astro-AEO benchmark text with <a href="/relative">a relative link</a> and repeatable content.</p><pre><code class="language-js">const value = 42;</code></pre></section>';
+  const count = Math.max(
+    1,
+    Math.ceil((targetBytes - prefix.length - suffix.length) / block.length),
+  );
   return `${prefix}${block.repeat(count)}${suffix}`;
 }
 
 function makeRichDocument(targetBytes) {
-  const prefix = '<!doctype html><html><head><title>Benchmark</title></head><body><main><article><h1>Benchmark</h1>';
+  const prefix =
+    '<!doctype html><html><head><title>Benchmark</title></head><body><main><article><h1>Benchmark</h1>';
   const suffix = '</article></main></body></html>';
-  const block = '<section><h2>Rich heading</h2>' +
+  const block =
+    '<section><h2>Rich heading</h2>' +
     '<ul><li class="flex"> <span>github.com</span> <span aria-hidden="true">\u2192</span> <span>alias@example.com</span> </li>' +
     '<li class="flex"> <span aria-hidden="true" class="whitespace-pre">\u2502   \u251c\u2500\u2500 </span> <span>docs/</span> </li></ul>' +
     '<dl><dt><div class="icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18"></path></svg></div>Term</dt>' +
@@ -483,7 +509,10 @@ function makeRichDocument(targetBytes) {
     '<span>Before</span><span>After</span></div><figcaption>Drag to compare.</figcaption></figure>' +
     '<pre class="astro-code" data-language="bash"><code><span class="line"><span>npm</span><span> install</span></span></code></pre>' +
     '</section>';
-  const count = Math.max(1, Math.ceil((targetBytes - prefix.length - suffix.length) / block.length));
+  const count = Math.max(
+    1,
+    Math.ceil((targetBytes - prefix.length - suffix.length) / block.length),
+  );
   return `${prefix}${block.repeat(count)}${suffix}`;
 }
 
@@ -494,7 +523,8 @@ function parseArgs(argv) {
     if (!argument.startsWith('--')) continue;
     const equals = argument.indexOf('=');
     if (equals >= 0) parsed[argument.slice(2, equals)] = argument.slice(equals + 1);
-    else if (argv[index + 1] && !argv[index + 1].startsWith('--')) parsed[argument.slice(2)] = argv[++index];
+    else if (argv[index + 1] && !argv[index + 1].startsWith('--'))
+      parsed[argument.slice(2)] = argv[++index];
     else parsed[argument.slice(2)] = true;
   }
   return parsed;
@@ -502,6 +532,7 @@ function parseArgs(argv) {
 
 function positiveInteger(value, fallback) {
   const parsed = Number(value ?? fallback);
-  if (!Number.isInteger(parsed) || parsed < 1) throw new Error(`Expected a positive integer, received ${value}`);
+  if (!Number.isInteger(parsed) || parsed < 1)
+    throw new Error(`Expected a positive integer, received ${value}`);
   return parsed;
 }

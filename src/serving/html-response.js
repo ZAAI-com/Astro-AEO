@@ -31,10 +31,12 @@ export function isMarkdownEligible(pathname, html) {
   const { config } = RUNTIME;
   if (!isIncluded(pathname, config.pages)) return false;
   const meta = extractPageMeta(html);
-  return !meta.isRedirect &&
+  return (
+    !meta.isRedirect &&
     !(config.pages.respectNoindex && meta.noindex) &&
     !meta.aeoTokens.has('skip') &&
-    !meta.aeoTokens.has('no-dotmd');
+    !meta.aeoTokens.has('no-dotmd')
+  );
 }
 
 /** @param {string} pathname @param {string} html */
@@ -42,9 +44,11 @@ export function isSemanticEligible(pathname, html) {
   const { config } = RUNTIME;
   if (!isIncluded(pathname, config.pages)) return false;
   const meta = extractPageMeta(html);
-  return !meta.isRedirect &&
+  return (
+    !meta.isRedirect &&
     !(config.pages.respectNoindex && meta.noindex) &&
-    !meta.aeoTokens.has('skip');
+    !meta.aeoTokens.has('skip')
+  );
 }
 
 /**
@@ -74,11 +78,7 @@ export async function htmlResponse(html, source, request, options) {
   if (options.vary) headers.set('vary', mergeCommaHeader(headers.get('vary'), 'Accept'));
   const forbidden = responseBodyForbidden(request, source.status);
   if (options.changed || forbidden) cancelResponseBody(source);
-  const body = forbidden
-    ? null
-    : options.changed
-      ? html
-      : source.body;
+  const body = forbidden ? null : options.changed ? html : source.body;
   return new Response(body, {
     status: source.status,
     statusText: source.statusText,
@@ -125,7 +125,9 @@ export async function redactAeoHeadMarkers(response, request, requestHeadersAvai
 function canonicalLink(pagePath, context) {
   if (pagePath === null) return {};
   const origin = RUNTIME.site.siteUrl || context.url.origin;
-  return { link: `<${origin}${basePrefix(RUNTIME.site.base)}${withTrailingSlash(pagePath)}>; rel="canonical"` };
+  return {
+    link: `<${origin}${basePrefix(RUNTIME.site.base)}${withTrailingSlash(pagePath)}>; rel="canonical"`,
+  };
 }
 
 /**
@@ -139,7 +141,10 @@ export function representationHeaders(source, pagePath, context, negotiated) {
   const headers = inheritedRepresentationHeaders(source ?? undefined);
   // Successful representations only, as in the edge helpers: an error page
   // keeps the project's own policy, so a long-lived value cannot cache it.
-  if (RUNTIME.config.markdown.cacheControl !== undefined && (source?.ok || source?.status === 304)) {
+  if (
+    RUNTIME.config.markdown.cacheControl !== undefined &&
+    (source?.ok || source?.status === 304)
+  ) {
     headers.set('cache-control', RUNTIME.config.markdown.cacheControl);
   }
   stripInternalHeaders(headers);

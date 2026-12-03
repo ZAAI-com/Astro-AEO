@@ -6,7 +6,11 @@ import { extractMetaContent, extractPageMeta, makeTitleStripper } from './page-m
 import { isIncluded, normalizePath } from '../shared/match.js';
 import { parseDocument } from '../shared/html/html-document.js';
 import { readMarker, removeMarkers, stripMarkersFromHtml } from './page-marker.js';
-import { authoredCanonical, configuredCanonical, stableCanonical } from '../shared/html/canonical.js';
+import {
+  authoredCanonical,
+  configuredCanonical,
+  stableCanonical,
+} from '../shared/html/canonical.js';
 import { resolveMarkdownWithRenderers } from '../renderers/markdown-renderers.js';
 import { sourceKindFor } from './source-kind.js';
 import { sha256Digest } from '../shared/hash.js';
@@ -136,7 +140,22 @@ export { basePrefix };
  * @param {{ key: (stage: string, inputs: unknown) => string; get: (key: string) => unknown; put: (key: string, value: unknown) => void }} [input.extractionCache]
  * @returns {Promise<{ page: AeoPage } | { skip: SkipReason }>}
  */
-export async function buildPage({ pathname: rawPathname, html, config, site, td, getTurndown, authored, renderers = [], allowMarker = true, rendering = 'on-demand', publicPathname, routePattern, strip, extractionCache }) {
+export async function buildPage({
+  pathname: rawPathname,
+  html,
+  config,
+  site,
+  td,
+  getTurndown,
+  authored,
+  renderers = [],
+  allowMarker = true,
+  rendering = 'on-demand',
+  publicPathname,
+  routePattern,
+  strip,
+  extractionCache,
+}) {
   const pathname = normalizePath(rawPathname || '/');
   const emittedPathname = normalizePath(publicPathname ?? pathname);
 
@@ -167,13 +186,17 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
   // An MDX entry body from `defineAeoPage({ source })`. It is never published
   // as Markdown: only a registered renderer may convert it, and otherwise the
   // rendered HTML is extracted. It still speaks for the page over a route source.
-  const markerBody = !markerWins && marker?.sourceKind === 'mdx' && typeof marker.sourceBody === 'string'
-    ? marker.sourceBody
-    : undefined;
+  const markerBody =
+    !markerWins && marker?.sourceKind === 'mdx' && typeof marker.sourceBody === 'string'
+      ? marker.sourceBody
+      : undefined;
   const authoredWins = !markerWins && markerBody === undefined && authoredMarkdown !== undefined;
-  const sourceMarkdown = markerMarkdown ?? (markerBody === undefined ? authoredMarkdown : undefined);
-  const sourceBody = typeof marker?.sourceBody === 'string'
-    ? marker.sourceBody : markerMarkdown ?? markerBody ?? authoredMarkdown ?? authored?.body;
+  const sourceMarkdown =
+    markerMarkdown ?? (markerBody === undefined ? authoredMarkdown : undefined);
+  const sourceBody =
+    typeof marker?.sourceBody === 'string'
+      ? marker.sourceBody
+      : (markerMarkdown ?? markerBody ?? authoredMarkdown ?? authored?.body);
   const sourceHash = typeof sourceBody === 'string' ? await sha256Digest(sourceBody) : undefined;
   let markdown = '';
   /** @type {import('../extract/extractor.js').ExtractionDiagnostics | undefined} */
@@ -197,7 +220,9 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
           ? {
               source: {
                 kind: 'mdx',
-                ...(typeof marker?.sourcePath === 'string' && marker.sourcePath ? { path: marker.sourcePath } : {}),
+                ...(typeof marker?.sourcePath === 'string' && marker.sourcePath
+                  ? { path: marker.sourcePath }
+                  : {}),
                 body: markerBody,
               },
             }
@@ -225,19 +250,30 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
       // output policies. An unsafe renderer still runs on every build, but its
       // decline does not force an identical HTML conversion again.
       const key = extractionCache?.key('extraction-v2', {
-        html: document.toString(), extraction: config.markdown.extraction, baseUrl: url,
+        html: document.toString(),
+        extraction: config.markdown.extraction,
+        baseUrl: url,
       });
       const cached = key ? extractionCache?.get(key) : undefined;
-      const reusable = cached && typeof cached === 'object' &&
-        typeof /** @type {any} */ (cached).markdown === 'string' &&
-        typeof /** @type {any} */ (cached).plainText === 'string' &&
-        typeof /** @type {any} */ (cached).diagnostics?.strategy === 'string';
+      const reusable =
+        cached &&
+        typeof cached === 'object' &&
+        typeof (/** @type {any} */ (cached).markdown) === 'string' &&
+        typeof (/** @type {any} */ (cached).plainText) === 'string' &&
+        typeof (/** @type {any} */ (cached).diagnostics?.strategy) === 'string';
       const extracted = reusable
         ? /** @type {ReturnType<typeof extractMarkdown>} */ (cached)
-        : extractMarkdown(document, config.markdown.extraction,
-            td ?? (await (getTurndown ?? createTurndown)()), { baseUrl: url });
-      extractedPlainText = reusable ? /** @type {any} */ (cached).plainText : documentPlainText(document);
-      if (key && !reusable) extractionCache?.put(key, { ...extracted, plainText: extractedPlainText });
+        : extractMarkdown(
+            document,
+            config.markdown.extraction,
+            td ?? (await (getTurndown ?? createTurndown)()),
+            { baseUrl: url },
+          );
+      extractedPlainText = reusable
+        ? /** @type {any} */ (cached).plainText
+        : documentPlainText(document);
+      if (key && !reusable)
+        extractionCache?.put(key, { ...extracted, plainText: extractedPlainText });
       markdown = extracted.markdown;
       extraction = extracted.diagnostics;
     }
@@ -245,7 +281,8 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
 
   const title = marker?.title || authored?.title || meta.title;
   const description = marker?.description || authored?.description || meta.description;
-  const image = marker?.image || authored?.image || extractMetaContent(cleanHtml, { property: 'og:image' });
+  const image =
+    marker?.image || authored?.image || extractMetaContent(cleanHtml, { property: 'og:image' });
   const declaredLanguage = marker?.language || authored?.language || undefined;
   const version = [marker?.version, authored?.version].find(isPageVersion);
   const versionGroup = [marker?.versionGroup, authored?.versionGroup].find(isVersionGroup);
@@ -268,10 +305,12 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
       : typeof authoredDirectives[key] === 'boolean'
         ? authoredDirectives[key]
         : fallback;
-  const sourcePath = typeof marker?.sourcePath === 'string' && marker.sourcePath
-    ? marker.sourcePath
-    : authored?.path;
-  const kind = marker?.sourceKind ?? authored?.kind ?? sourceKindFor(sourcePath, sourceMarkdown !== undefined);
+  const sourcePath =
+    typeof marker?.sourcePath === 'string' && marker.sourcePath
+      ? marker.sourcePath
+      : authored?.path;
+  const kind =
+    marker?.sourceKind ?? authored?.kind ?? sourceKindFor(sourcePath, sourceMarkdown !== undefined);
   const mdHref = mdHrefFor(emittedPathname, site.base);
   const markdownUrl = stableSite ? new URL(mdHref, stableSite).href : undefined;
   const authors = Array.isArray(marker?.authors)
@@ -298,12 +337,19 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
       ...(versionGroup ? { versionGroup } : {}),
       ...(marker?.versionLinks === true ? { versionLinks: true } : {}),
       // Copy only the declared fields: the marker is authored JSON and may carry extra keys.
-      ...(typeof marker?.localeFallback?.requested === 'string' ? { localeFallback: {
-        requested: marker.localeFallback.requested,
-        ...(typeof marker.localeFallback.source === 'string' ? { source: marker.localeFallback.source } : {}),
-      } } : {}),
+      ...(typeof marker?.localeFallback?.requested === 'string'
+        ? {
+            localeFallback: {
+              requested: marker.localeFallback.requested,
+              ...(typeof marker.localeFallback.source === 'string'
+                ? { source: marker.localeFallback.source }
+                : {}),
+            },
+          }
+        : {}),
       ...(Array.isArray(marker?.alternates ?? authored?.alternates)
-        ? { alternates: marker?.alternates ?? authored?.alternates } : {}),
+        ? { alternates: marker?.alternates ?? authored?.alternates }
+        : {}),
       languageSources: {
         ...(language ? { initial: language } : {}),
         ...(declaredLanguage ? { declared: declaredLanguage } : {}),
@@ -315,7 +361,11 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
         ...(description ? { description } : {}),
         ...(image ? { image } : {}),
         ...(canonicalUrl
-          ? { canonicalSource: authoredLink.canonical ? /** @type {const} */ ('authored') : /** @type {const} */ ('inferred') }
+          ? {
+              canonicalSource: authoredLink.canonical
+                ? /** @type {const} */ ('authored')
+                : /** @type {const} */ ('inferred'),
+            }
           : {}),
       },
       representations: {
@@ -344,36 +394,42 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
       ...(extraction ? { extraction } : {}),
       source: {
         kind,
-        strategy: markerWins || (rendererWins && markerBody !== undefined)
-          ? 'marker'
-          : authoredWins
-            ? authored?.strategy ?? 'markdown-route'
-            : rendererWins && authored?.strategy
-              ? authored.strategy
-              : 'rendered',
+        strategy:
+          markerWins || (rendererWins && markerBody !== undefined)
+            ? 'marker'
+            : authoredWins
+              ? (authored?.strategy ?? 'markdown-route')
+              : rendererWins && authored?.strategy
+                ? authored.strategy
+                : 'rendered',
         ...(sourcePath ? { path: sourcePath } : {}),
         ...(typeof sourceBody === 'string' ? { body: sourceBody, hash: sourceHash } : {}),
       },
       diagnostics: [
         ...rendererDiagnostics,
         ...(typeof marker?.sourceFallback === 'string' && !markerWins
-          ? [{
-            version: /** @type {const} */ (1),
-            code: 'authored-source-fallback',
-            severity: /** @type {const} */ ('info'),
-            // The reason is a fixed slug from the plugin that wrote the marker, never page content.
-            message: `The authored source could not be used (${marker.sourceFallback.replace(/[^a-z-]/g, '').slice(0, 40)}); rendered extraction was used.`,
-            pathname,
-          }]
+          ? [
+              {
+                version: /** @type {const} */ (1),
+                code: 'authored-source-fallback',
+                severity: /** @type {const} */ ('info'),
+                // The reason is a fixed slug from the plugin that wrote the marker, never page content.
+                message: `The authored source could not be used (${marker.sourceFallback.replace(/[^a-z-]/g, '').slice(0, 40)}); rendered extraction was used.`,
+                pathname,
+              },
+            ]
           : []),
         ...(authoredLink.conflict
-          ? [{
-            version: /** @type {const} */ (1),
-            code: 'canonical-conflict',
-            severity: /** @type {const} */ ('warning'),
-            message: 'Multiple valid authored canonical URLs were found; the configured site canonical was used when available.',
-            pathname,
-          }]
+          ? [
+              {
+                version: /** @type {const} */ (1),
+                code: 'canonical-conflict',
+                severity: /** @type {const} */ ('warning'),
+                message:
+                  'Multiple valid authored canonical URLs were found; the configured site canonical was used when available.',
+                pathname,
+              },
+            ]
           : []),
       ],
     },

@@ -5,11 +5,17 @@ const site = { siteUrl: 'https://example.com', base: '/docs', trailingSlash: 'ne
 
 describe('catalog breadcrumb ancestry', () => {
   test('uses only a complete authored catalog chain with stable canonicals', () => {
-    expect(catalogBreadcrumbTrail('/guides/install', [
-      { pathname: '/', title: 'Home' },
-      { pathname: '/guides', title: 'Guides' },
-      { pathname: '/guides/install', title: 'Install' },
-    ], site)).toEqual([
+    expect(
+      catalogBreadcrumbTrail(
+        '/guides/install',
+        [
+          { pathname: '/', title: 'Home' },
+          { pathname: '/guides', title: 'Guides' },
+          { pathname: '/guides/install', title: 'Install' },
+        ],
+        site,
+      ),
+    ).toEqual([
       { name: 'Home', item: 'https://example.com/docs/' },
       { name: 'Guides', item: 'https://example.com/docs/guides' },
       { name: 'Install', item: 'https://example.com/docs/guides/install' },
@@ -42,18 +48,26 @@ describe('catalog breadcrumb ancestry', () => {
       { pathname: '/guides', title: 'Guides' },
     ];
     expect(catalogBreadcrumbTrail('/guides', descriptors, { ...site, siteUrl: '' })).toBeNull();
-    expect(catalogBreadcrumbTrail('/guides', descriptors, {
-      ...site,
-      siteUrl: 'http://localhost:4321',
-    })).toBeNull();
+    expect(
+      catalogBreadcrumbTrail('/guides', descriptors, {
+        ...site,
+        siteUrl: 'http://localhost:4321',
+      }),
+    ).toBeNull();
   });
 
   test('matches encoded catalog paths without turning path text into a label', () => {
-    expect(catalogBreadcrumbTrail('/guides/café', [
-      { pathname: '/', title: 'Start' },
-      { pathname: '/guides', title: 'Reference' },
-      { pathname: '/guides/caf%C3%A9', title: 'Authored café title' },
-    ], { ...site, base: '' })).toEqual([
+    expect(
+      catalogBreadcrumbTrail(
+        '/guides/café',
+        [
+          { pathname: '/', title: 'Start' },
+          { pathname: '/guides', title: 'Reference' },
+          { pathname: '/guides/caf%C3%A9', title: 'Authored café title' },
+        ],
+        { ...site, base: '' },
+      ),
+    ).toEqual([
       { name: 'Start', item: 'https://example.com/' },
       { name: 'Reference', item: 'https://example.com/guides' },
       { name: 'Authored café title', item: 'https://example.com/guides/caf%C3%A9' },

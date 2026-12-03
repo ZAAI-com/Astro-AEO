@@ -21,38 +21,42 @@ vi.mock('./runtime-config.js', async () => {
       load: async () => {
         discovery.loads++;
         return {
-          list: () => [{
-            entrypoint: 'src/pages/products/[slug].astro',
-            pattern: '/products/[slug]',
-            params: ['slug'],
-            segments: [
-              [{ content: 'products', dynamic: false, spread: false }],
-              [{ content: 'slug', dynamic: true, spread: false }],
-            ],
-            load: async () => ({
-              getStaticPaths() {
-                throw new Error(secret);
-              },
-            }),
-          }],
+          list: () => [
+            {
+              entrypoint: 'src/pages/products/[slug].astro',
+              pattern: '/products/[slug]',
+              params: ['slug'],
+              segments: [
+                [{ content: 'products', dynamic: false, spread: false }],
+                [{ content: 'slug', dynamic: true, spread: false }],
+              ],
+              load: async () => ({
+                getStaticPaths() {
+                  throw new Error(secret);
+                },
+              }),
+            },
+          ],
         };
       },
     },
     RUNTIME_MARKDOWN_RENDERER_LOADERS: [],
-    RUNTIME_PLUGIN_LOADERS: [{
-      name: 'feed',
-      module: './feed.js',
-      stages: ['artifact:generate'],
-      claims: [{ id: 'feed', pathname: '/feed.txt' }],
-      load: async () => ({
+    RUNTIME_PLUGIN_LOADERS: [
+      {
         name: 'feed',
-        apiVersion: 1,
-        setup(api) {
-          api.claimArtifact({ id: 'feed', pathname: '/feed.txt' });
-          api.on('artifact:generate', () => ({ body: 'feed' }));
-        },
-      }),
-    }],
+        module: './feed.js',
+        stages: ['artifact:generate'],
+        claims: [{ id: 'feed', pathname: '/feed.txt' }],
+        load: async () => ({
+          name: 'feed',
+          apiVersion: 1,
+          setup(api) {
+            api.claimArtifact({ id: 'feed', pathname: '/feed.txt' });
+            api.on('artifact:generate', () => ({ body: 'feed' }));
+          },
+        }),
+      },
+    ],
     RUNTIME_CORPUS_TOKENIZER_LOADER: undefined,
   };
 });
@@ -110,7 +114,10 @@ describe('dynamic route discovery middleware failures', () => {
       '<!doctype html><html><head><title>Ordinary</title></head><body><main>Ordinary</main></body></html>',
       { headers: { 'content-type': 'text/html' } },
     );
-    const response = await onRequest(context('/ordinary'), vi.fn(async () => source));
+    const response = await onRequest(
+      context('/ordinary'),
+      vi.fn(async () => source),
+    );
     expect(response.status).toBe(200);
     expect(discovery.loads).toBe(0);
   });

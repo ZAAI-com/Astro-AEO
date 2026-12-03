@@ -26,7 +26,9 @@ async function runtimeConfigSource(options = {}) {
       config: { integrations: [], site: new URL('https://example.test') },
       command: 'dev',
       addMiddleware() {},
-      updateConfig: (value) => { updated = value; },
+      updateConfig: (value) => {
+        updated = value;
+      },
       logger,
     });
     await integration.hooks['astro:config:done']({
@@ -76,10 +78,7 @@ async function runRouteLifecycle(options = {}) {
   const distRoot = join(root, 'dist');
   mkdirSync(publicRoot, { recursive: true });
   mkdirSync(distRoot, { recursive: true });
-  writeFileSync(
-    join(root, 'catalog.mjs'),
-    'export default { listPages() { return []; } };\n',
-  );
+  writeFileSync(join(root, 'catalog.mjs'), 'export default { listPages() { return []; } };\n');
   const warnings = [];
   const infos = [];
   let updated;
@@ -109,30 +108,34 @@ async function runRouteLifecycle(options = {}) {
       command: options.command ?? 'build',
       addMiddleware() {},
       injectRoute() {},
-      updateConfig: (value) => { updated = value; },
-      logger,
-    });
-    const finishConfig = () => integration.hooks['astro:config:done']({
-      config: {
-        site: new URL('https://example.test'),
-        base: options.base ?? '/',
-        trailingSlash: 'ignore',
-        build: { format: 'directory' },
-        root: rootUrl,
-        srcDir: new URL(options.srcDir ?? 'src/', rootUrl),
-        publicDir: pathToFileURL(`${publicRoot}/`),
-        output: options.output ?? 'static',
-        ...(options.i18n ? { i18n: options.i18n } : {}),
-        ...(options.security ? { security: options.security } : {}),
-        ...(options.adapter ? { adapter: { name: options.adapterName ?? 'test-adapter' } } : {}),
+      updateConfig: (value) => {
+        updated = value;
       },
       logger,
-      injectTypes() {},
-      buildOutput: options.buildOutput ?? 'static',
     });
-    const resolveRoutes = () => integration.hooks['astro:routes:resolved']({
-      routes: options.routes ?? [],
-    });
+    const finishConfig = () =>
+      integration.hooks['astro:config:done']({
+        config: {
+          site: new URL('https://example.test'),
+          base: options.base ?? '/',
+          trailingSlash: 'ignore',
+          build: { format: 'directory' },
+          root: rootUrl,
+          srcDir: new URL(options.srcDir ?? 'src/', rootUrl),
+          publicDir: pathToFileURL(`${publicRoot}/`),
+          output: options.output ?? 'static',
+          ...(options.i18n ? { i18n: options.i18n } : {}),
+          ...(options.security ? { security: options.security } : {}),
+          ...(options.adapter ? { adapter: { name: options.adapterName ?? 'test-adapter' } } : {}),
+        },
+        logger,
+        injectTypes() {},
+        buildOutput: options.buildOutput ?? 'static',
+      });
+    const resolveRoutes = () =>
+      integration.hooks['astro:routes:resolved']({
+        routes: options.routes ?? [],
+      });
     if (options.configFirst ?? true) {
       await finishConfig();
       resolveRoutes();
@@ -185,22 +188,37 @@ const dynamicRoute = (overrides = {}) => ({
 describe('integration diagnostics and declarations', () => {
   test('injects version topology without duplicate dynamic route shapes', async () => {
     const injected = [];
-    const integration = aeo({ i18n: { indexes: 'both' }, corpus: {
-      versions: { current: 'v2', order: ['v1'] }, small: { enabled: true },
-      chunks: { enabled: true }, manifest: { enabled: true },
-    } });
-    await integration.hooks['astro:config:setup']({ config: {
-      adapter: { name: 'test-adapter' }, integrations: [],
-      root: new URL('file:///tmp/astro-aeo-version-routes/'), site: new URL('https://example.test'),
-    }, command: 'build', injectRoute: (route) => injected.push(route), addMiddleware() {}, updateConfig() {},
+    const integration = aeo({
+      i18n: { indexes: 'both' },
+      corpus: {
+        versions: { current: 'v2', order: ['v1'] },
+        small: { enabled: true },
+        chunks: { enabled: true },
+        manifest: { enabled: true },
+      },
+    });
+    await integration.hooks['astro:config:setup']({
+      config: {
+        adapter: { name: 'test-adapter' },
+        integrations: [],
+        root: new URL('file:///tmp/astro-aeo-version-routes/'),
+        site: new URL('https://example.test'),
+      },
+      command: 'build',
+      injectRoute: (route) => injected.push(route),
+      addMiddleware() {},
+      updateConfig() {},
       logger: { warn() {}, info() {}, error() {}, debug() {} },
     });
     const patterns = injected.map((route) => route.pattern);
-    expect(patterns).toEqual(expect.arrayContaining([
-      '/[astroAeoLocale]/[astroAeoVersion]/llms.txt',
-      '/[astroAeoLocale]/[astroAeoVersion]/llms/[astroAeoChunk].txt',
-      '/[astroAeoVersion]/llms-[astroAeoAlias].txt', '/[astroAeoVersion]/llms/manifest.json',
-    ]));
+    expect(patterns).toEqual(
+      expect.arrayContaining([
+        '/[astroAeoLocale]/[astroAeoVersion]/llms.txt',
+        '/[astroAeoLocale]/[astroAeoVersion]/llms/[astroAeoChunk].txt',
+        '/[astroAeoVersion]/llms-[astroAeoAlias].txt',
+        '/[astroAeoVersion]/llms/manifest.json',
+      ]),
+    );
     const shapes = patterns.map((pattern) => pattern.replace(/\[[^\]]+\]/g, '[param]'));
     expect(new Set(shapes).size).toBe(shapes.length);
     expect(injected.every((route) => route.prerender === false)).toBe(true);
@@ -250,7 +268,9 @@ describe('integration diagnostics and declarations', () => {
       command: 'build',
       injectRoute: (route) => injected.push(route),
       addMiddleware() {},
-      updateConfig: (value) => { updated = value; },
+      updateConfig: (value) => {
+        updated = value;
+      },
       logger,
     });
 
@@ -386,7 +406,9 @@ describe('integration diagnostics and declarations', () => {
       command: 'dev',
       injectRoute: (route) => injected.push(route),
       addMiddleware() {},
-      updateConfig: (value) => { updated = value; },
+      updateConfig: (value) => {
+        updated = value;
+      },
       logger,
     });
 
@@ -400,14 +422,15 @@ describe('integration diagnostics and declarations', () => {
     // A dynamic pattern has to render on demand to be dispatched at all, while an
     // exact path is prerendered so its internal rewrites stay in process: Astro
     // forbids an on-demand route from rewriting to a prerendered page.
-    expect(Object.fromEntries(injected.map(({ pattern, prerender }) => [pattern, prerender])))
-      .toEqual({
-        '/[...astroAeoMarkdown].md': false,
-        '/llms.txt': true,
-        '/llms-full.txt': true,
-        '/[astroAeoLocale]/llms.txt': false,
-        '/[astroAeoLocale]/llms-full.txt': false,
-      });
+    expect(
+      Object.fromEntries(injected.map(({ pattern, prerender }) => [pattern, prerender])),
+    ).toEqual({
+      '/[...astroAeoMarkdown].md': false,
+      '/llms.txt': true,
+      '/llms-full.txt': true,
+      '/[astroAeoLocale]/llms.txt': false,
+      '/[astroAeoLocale]/llms-full.txt': false,
+    });
     expect(new Set(injected.map(({ entrypoint }) => entrypoint)).size).toBe(1);
 
     await integration.hooks['astro:config:done']({
@@ -488,7 +511,10 @@ describe('integration diagnostics and declarations', () => {
     // `de` has to be a locale the project configures, in either spelling Astro
     // accepts, for the prefixed form to mean the router's 404 rather than a page.
     const cases = [
-      { redirects: { '/de/404': '/de/error/' }, i18n: { defaultLocale: 'en', locales: ['en', 'de'] } },
+      {
+        redirects: { '/de/404': '/de/error/' },
+        i18n: { defaultLocale: 'en', locales: ['en', 'de'] },
+      },
       {
         redirects: { '/de/404': '/de/error/' },
         i18n: { defaultLocale: 'en', locales: ['en', { path: 'de', codes: ['de-AT'] }] },
@@ -511,8 +537,10 @@ describe('integration diagnostics and declarations', () => {
         updateConfig() {},
         logger: { warn() {}, info() {}, error() {}, debug() {} },
       });
-      expect(injected.map(({ pattern }) => pattern), JSON.stringify(redirects))
-        .toContain('/[...astroAeoMarkdown].md');
+      expect(
+        injected.map(({ pattern }) => pattern),
+        JSON.stringify(redirects),
+      ).toContain('/[...astroAeoMarkdown].md');
     }
   });
 
@@ -550,19 +578,20 @@ describe('integration diagnostics and declarations', () => {
       discovery: { sitemap: { mode: 'disabled' } },
     });
     const logger = { warn() {}, info() {}, error() {}, debug() {} };
-    const setup = (command) => integration.hooks['astro:config:setup']({
-      config: {
-        integrations: [],
-        root,
-        site: new URL('https://example.test'),
-        redirects: { '/404/': '/error/' },
-      },
-      command,
-      injectRoute: (route) => injected.push(route),
-      addMiddleware() {},
-      updateConfig() {},
-      logger,
-    });
+    const setup = (command) =>
+      integration.hooks['astro:config:setup']({
+        config: {
+          integrations: [],
+          root,
+          site: new URL('https://example.test'),
+          redirects: { '/404/': '/error/' },
+        },
+        command,
+        injectRoute: (route) => injected.push(route),
+        addMiddleware() {},
+        updateConfig() {},
+        logger,
+      });
     await setup('dev');
     expect(injected.length).toBeGreaterThan(0);
     injected.length = 0;
@@ -583,18 +612,20 @@ describe('integration diagnostics and declarations', () => {
       injectTypes() {},
       buildOutput: 'static',
     });
-    expect(() => integration.hooks['astro:routes:resolved']({
-      routes: [
-        {
-          type: 'page',
-          origin: 'project',
-          pathname: '/about',
-          pattern: '/about',
-          entrypoint: '/tmp/astro-aeo-dev-server-output/src/pages/about.astro',
-          prerender: true,
-        },
-      ],
-    })).not.toThrow();
+    expect(() =>
+      integration.hooks['astro:routes:resolved']({
+        routes: [
+          {
+            type: 'page',
+            origin: 'project',
+            pathname: '/about',
+            pattern: '/about',
+            entrypoint: '/tmp/astro-aeo-dev-server-output/src/pages/about.astro',
+            prerender: true,
+          },
+        ],
+      }),
+    ).not.toThrow();
   });
 
   test('treats integration routes as runtime owners without claiming Astro internal routes', async () => {
@@ -611,7 +642,9 @@ describe('integration diagnostics and declarations', () => {
       command: 'build',
       injectRoute() {},
       addMiddleware() {},
-      updateConfig: (value) => { updated = value; },
+      updateConfig: (value) => {
+        updated = value;
+      },
       logger,
     });
     await integration.hooks['astro:config:done']({
@@ -721,7 +754,9 @@ describe('integration diagnostics and declarations', () => {
         command: 'build',
         injectRoute() {},
         addMiddleware() {},
-        updateConfig: (value) => { updated = value; },
+        updateConfig: (value) => {
+          updated = value;
+        },
         logger,
       });
       await integration.hooks['astro:config:done']({
@@ -782,8 +817,7 @@ describe('integration diagnostics and declarations', () => {
         logger,
       });
 
-      const resolveRoutes = () =>
-        integration.hooks['astro:routes:resolved']({ routes: [] });
+      const resolveRoutes = () => integration.hooks['astro:routes:resolved']({ routes: [] });
       const finishConfig = () =>
         integration.hooks['astro:config:done']({
           config: {
@@ -819,12 +853,10 @@ describe('integration diagnostics and declarations', () => {
       const failures = manifest.diagnostics.filter(
         (diagnostic) => diagnostic.code === 'catalog-load-failed',
       );
-      expect(failures).toEqual([
-        expect.objectContaining({ sourcePath: './missing-catalog.js' }),
-      ]);
-      expect(
-        warnings.filter((message) => message.includes('./missing-catalog.js')),
-      ).toHaveLength(1);
+      expect(failures).toEqual([expect.objectContaining({ sourcePath: './missing-catalog.js' })]);
+      expect(warnings.filter((message) => message.includes('./missing-catalog.js'))).toHaveLength(
+        1,
+      );
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -847,14 +879,15 @@ describe('integration diagnostics and declarations', () => {
     });
 
     expect(result.warningsBeforeBuildDone).toEqual([]);
-    expect(result.warnings).toEqual(expect.arrayContaining([
-      expect.stringContaining('request-time middleware owns the corpus'),
-      expect.stringContaining('custom /404 route is prerendered'),
-    ]));
-    expect(result.diagnostics.map(({ code }) => code)).toEqual(expect.arrayContaining([
-      'dynamic-routes-unindexed',
-      'prerendered-custom-404-negotiation',
-    ]));
+    expect(result.warnings).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('request-time middleware owns the corpus'),
+        expect.stringContaining('custom /404 route is prerendered'),
+      ]),
+    );
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(
+      expect.arrayContaining(['dynamic-routes-unindexed', 'prerendered-custom-404-negotiation']),
+    );
   });
 
   test.each([true, false])(
@@ -867,9 +900,14 @@ describe('integration diagnostics and declarations', () => {
         configFirst,
         routes: [dynamicRoute()],
       });
-      expect(result.warnings.some((message) =>
-        message.includes('request-time middleware owns the corpus'))).toBe(false);
-      expect(result.diagnostics.some(({ code }) => code === 'dynamic-routes-unindexed')).toBe(false);
+      expect(
+        result.warnings.some((message) =>
+          message.includes('request-time middleware owns the corpus'),
+        ),
+      ).toBe(false);
+      expect(result.diagnostics.some(({ code }) => code === 'dynamic-routes-unindexed')).toBe(
+        false,
+      );
     },
   );
 
@@ -892,11 +930,15 @@ describe('integration diagnostics and declarations', () => {
       ],
     });
     expect(result.infos).toContainEqual(expect.stringContaining('corpus artifact'));
-    expect(result.infos.some((message) =>
-      message.includes('request-time middleware owns'))).toBe(false);
+    expect(result.infos.some((message) => message.includes('request-time middleware owns'))).toBe(
+      false,
+    );
     expect(result.diagnostics.some(({ code }) => code === 'dynamic-routes-unindexed')).toBe(false);
-    expect(result.warnings.some((message) =>
-      message.includes('request-time middleware owns the corpus'))).toBe(false);
+    expect(
+      result.warnings.some((message) =>
+        message.includes('request-time middleware owns the corpus'),
+      ),
+    ).toBe(false);
   });
 
   test('leaves the corpus to middleware once a project page renders on demand', async () => {
@@ -982,7 +1024,11 @@ describe('integration diagnostics and declarations', () => {
 
   test.each([
     ['one origin', undefined, true],
-    ['several origins', { locales: ['en', 'fr'], defaultLocale: 'en', domains: { fr: 'https://fr.example.test' } }, false],
+    [
+      'several origins',
+      { locales: ['en', 'fr'], defaultLocale: 'en', domains: { fr: 'https://fr.example.test' } },
+      false,
+    ],
   ])('tells analytics the build gzips the corpus only for %s', async (_label, i18n, gzips) => {
     const result = await runRouteLifecycle({
       adapter: true,
@@ -1007,8 +1053,9 @@ describe('integration diagnostics and declarations', () => {
       routes: [prerenderedHome],
     });
     expect(result.infos).toContainEqual(expect.stringContaining('corpus artifact'));
-    expect(result.infos.some((message) =>
-      message.includes('request-time middleware owns'))).toBe(false);
+    expect(result.infos.some((message) => message.includes('request-time middleware owns'))).toBe(
+      false,
+    );
   });
 
   test.each([
@@ -1022,30 +1069,41 @@ describe('integration diagnostics and declarations', () => {
         { type: 'page', origin: 'project', pathname: '/live', isPrerendered: false },
       ],
     });
-    expect(result.warnings).toContainEqual(expect.stringContaining('request-time middleware owns the corpus'));
-    expect(result.diagnostics).toContainEqual(expect.objectContaining({
-      code: 'dynamic-routes-unindexed',
-    }));
+    expect(result.warnings).toContainEqual(
+      expect.stringContaining('request-time middleware owns the corpus'),
+    );
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'dynamic-routes-unindexed',
+      }),
+    );
   });
 
-  test.each(['startup', 'hot'])('silently enables %s discovery for prerendered dev routes', async (mode) => {
-    const result = await runRouteLifecycle({
-      command: 'dev',
-      userConfig: { pages: { devDynamicDiscovery: mode } },
-      routes: [dynamicRoute()],
-    });
-    expect(result.warnings.some((message) =>
-      message.includes('on-demand dynamic page routes') ||
-      message.includes('devDynamicDiscovery is false'))).toBe(false);
-    expect(result.runtimeSource).toContain(`mode: ${JSON.stringify(mode)}`);
-    if (mode === 'startup') {
-      expect(result.dynamicSource).toContain('src/pages/products/[slug].astro');
-      expect(result.dynamicSource).toContain('load: () => import(');
-    } else {
-      expect(result.dynamicSource).toContain('virtual:astro:routes');
-      expect(result.dynamicSource).toContain('import.meta.glob("/src/pages/**/*"');
-    }
-  });
+  test.each(['startup', 'hot'])(
+    'silently enables %s discovery for prerendered dev routes',
+    async (mode) => {
+      const result = await runRouteLifecycle({
+        command: 'dev',
+        userConfig: { pages: { devDynamicDiscovery: mode } },
+        routes: [dynamicRoute()],
+      });
+      expect(
+        result.warnings.some(
+          (message) =>
+            message.includes('on-demand dynamic page routes') ||
+            message.includes('devDynamicDiscovery is false'),
+        ),
+      ).toBe(false);
+      expect(result.runtimeSource).toContain(`mode: ${JSON.stringify(mode)}`);
+      if (mode === 'startup') {
+        expect(result.dynamicSource).toContain('src/pages/products/[slug].astro');
+        expect(result.dynamicSource).toContain('load: () => import(');
+      } else {
+        expect(result.dynamicSource).toContain('virtual:astro:routes');
+        expect(result.dynamicSource).toContain('import.meta.glob("/src/pages/**/*"');
+      }
+    },
+  );
 
   test.each([
     ['square brackets', 'src[tenant]/', '/src\\[tenant\\]/pages/**/*'],
@@ -1068,8 +1126,9 @@ describe('integration diagnostics and declarations', () => {
       userConfig: { pages: { devDynamicDiscovery: false } },
       routes: [dynamicRoute()],
     });
-    expect(result.warnings.filter((message) => message.includes('devDynamicDiscovery is false')))
-      .toHaveLength(1);
+    expect(
+      result.warnings.filter((message) => message.includes('devDynamicDiscovery is false')),
+    ).toHaveLength(1);
     expect(result.runtimeSource).toContain('export const DYNAMIC_ROUTE_SOURCE = null');
   });
 
@@ -1079,8 +1138,9 @@ describe('integration diagnostics and declarations', () => {
       repeatRoutes: true,
       routes: [dynamicRoute({ isPrerendered: false })],
     });
-    expect(result.warnings.filter((message) => message.includes('on-demand dynamic page routes')))
-      .toHaveLength(1);
+    expect(
+      result.warnings.filter((message) => message.includes('on-demand dynamic page routes')),
+    ).toHaveLength(1);
   });
 
   test('hot discovery leaves the on-demand warning to the generated loader', async () => {
@@ -1092,10 +1152,12 @@ describe('integration diagnostics and declarations', () => {
       userConfig: { pages: { devDynamicDiscovery: 'hot' } },
       routes: [dynamicRoute({ isPrerendered: false })],
     });
-    expect(result.warnings.some((message) =>
-      message.includes('on-demand dynamic page routes'))).toBe(false);
-    expect(result.dynamicSource)
-      .toContain('console.warn("astro-aeo: on-demand dynamic page routes');
+    expect(
+      result.warnings.some((message) => message.includes('on-demand dynamic page routes')),
+    ).toBe(false);
+    expect(result.dynamicSource).toContain(
+      'console.warn("astro-aeo: on-demand dynamic page routes',
+    );
   });
 
   test('a configured catalog suppresses development dynamic-route warnings', async () => {
@@ -1109,17 +1171,24 @@ describe('integration diagnostics and declarations', () => {
       },
       routes: [dynamicRoute({ isPrerendered: false })],
     });
-    expect(result.warnings.some((message) =>
-      message.includes('on-demand dynamic page routes') ||
-      message.includes('devDynamicDiscovery is false'))).toBe(false);
+    expect(
+      result.warnings.some(
+        (message) =>
+          message.includes('on-demand dynamic page routes') ||
+          message.includes('devDynamicDiscovery is false'),
+      ),
+    ).toBe(false);
   });
 
-  test.each(['preview', 'sync'])('keeps %s silent and excludes development loaders', async (command) => {
-    const result = await runRouteLifecycle({ command, routes: [dynamicRoute()] });
-    expect(result.warnings).toEqual([]);
-    expect(result.runtimeSource).toContain('export const DYNAMIC_ROUTE_SOURCE = null');
-    expect(result.runtimeSource).not.toContain('import("astro-aeo:dynamic-routes")');
-  });
+  test.each(['preview', 'sync'])(
+    'keeps %s silent and excludes development loaders',
+    async (command) => {
+      const result = await runRouteLifecycle({ command, routes: [dynamicRoute()] });
+      expect(result.warnings).toEqual([]);
+      expect(result.runtimeSource).toContain('export const DYNAMIC_ROUTE_SOURCE = null');
+      expect(result.runtimeSource).not.toContain('import("astro-aeo:dynamic-routes")');
+    },
+  );
 
   test('freezes startup route files at the first development resolution', async () => {
     const first = dynamicRoute();
@@ -1154,18 +1223,45 @@ describe('integration diagnostics and declarations', () => {
     expect(result.diagnostics.some(({ code }) => code === 'dynamic-routes-unindexed')).toBe(false);
   });
 
-  test.each([true, false])('only declared external docs page shapes transfer ownership with config-first=%s', async (configFirst) => {
-    const docs = dynamicRoute({ origin: 'external', pattern: '/docs/[...slug]', isPrerendered: false });
-    const ordinary = await runRouteLifecycle({ adapter: true, base: '/docs', buildOutput: 'server', routes: [docs] });
-    expect(ordinary.runtimeSource).toContain('"buildOwnsCorpora": true');
-    const declared = await runRouteLifecycle({ adapter: true, base: '/docs', buildOutput: 'server',
-      configFirst, declaredContentRoutes: ['/[...slug]'], routes: [docs] });
-    expect(declared.runtimeSource).toContain('"buildOwnsCorpora": false');
-    expect(declared.diagnostics.some(({ code }) => code === 'dynamic-routes-unindexed')).toBe(true);
-    const unrelated = await runRouteLifecycle({ adapter: true, base: '/docs', buildOutput: 'server',
-      declaredContentRoutes: ['/[...slug]'], routes: [dynamicRoute({ origin: 'external', pattern: '/docs/[...other]', isPrerendered: false })] });
-    expect(unrelated.runtimeSource).toContain('"buildOwnsCorpora": true');
-  });
+  test.each([true, false])(
+    'only declared external docs page shapes transfer ownership with config-first=%s',
+    async (configFirst) => {
+      const docs = dynamicRoute({
+        origin: 'external',
+        pattern: '/docs/[...slug]',
+        isPrerendered: false,
+      });
+      const ordinary = await runRouteLifecycle({
+        adapter: true,
+        base: '/docs',
+        buildOutput: 'server',
+        routes: [docs],
+      });
+      expect(ordinary.runtimeSource).toContain('"buildOwnsCorpora": true');
+      const declared = await runRouteLifecycle({
+        adapter: true,
+        base: '/docs',
+        buildOutput: 'server',
+        configFirst,
+        declaredContentRoutes: ['/[...slug]'],
+        routes: [docs],
+      });
+      expect(declared.runtimeSource).toContain('"buildOwnsCorpora": false');
+      expect(declared.diagnostics.some(({ code }) => code === 'dynamic-routes-unindexed')).toBe(
+        true,
+      );
+      const unrelated = await runRouteLifecycle({
+        adapter: true,
+        base: '/docs',
+        buildOutput: 'server',
+        declaredContentRoutes: ['/[...slug]'],
+        routes: [
+          dynamicRoute({ origin: 'external', pattern: '/docs/[...other]', isPrerendered: false }),
+        ],
+      });
+      expect(unrelated.runtimeSource).toContain('"buildOwnsCorpora": true');
+    },
+  );
 
   test('treats a null pathname as an unresolved dynamic page', async () => {
     const result = await runRouteLifecycle({
@@ -1192,8 +1288,9 @@ describe('integration diagnostics and declarations', () => {
     integration.hooks['astro:routes:resolved']({
       routes: [{ type: 'page', origin: 'internal', pathname: undefined, prerender: false }],
     });
-    expect(warnings.some((message) =>
-      message.includes('request-time middleware owns the corpus'))).toBe(false);
+    expect(
+      warnings.some((message) => message.includes('request-time middleware owns the corpus')),
+    ).toBe(false);
   });
 
   test('runtime corpus candidates contain project pages, not endpoints or error routes', async () => {
@@ -1204,7 +1301,9 @@ describe('integration diagnostics and declarations', () => {
       config: { integrations: [] },
       command: 'build',
       addMiddleware() {},
-      updateConfig: (value) => { updated = value; },
+      updateConfig: (value) => {
+        updated = value;
+      },
       logger,
     });
     await integration.hooks['astro:config:done']({
@@ -1251,9 +1350,7 @@ describe('integration diagnostics and declarations', () => {
     const id = plugin.resolveId('astro-aeo:runtime-config');
     const source = plugin.load(id);
     expect(source).toContain('"staticPaths": ["/about"]');
-    expect(source).toContain(
-      '"projectPaths": ["/about", "/api", "/old", "/404", "/500"]',
-    );
+    expect(source).toContain('"projectPaths": ["/about", "/api", "/old", "/404", "/500"]');
     expect(source).not.toContain('"projectPaths": ["/_image"]');
     expect(source).toContain(
       '"projectPatterns": [new RegExp("^\\\\/project\\\\/([^/]+?)\\\\.md$", "")]',
@@ -1265,16 +1362,18 @@ describe('integration diagnostics and declarations', () => {
     expect(await runtimeConfigSource({ publicSitemap: true })).toContain(
       '"sitemapAvailable": true',
     );
-    expect(await runtimeConfigSource({
-      routes: [
-        {
-          type: 'endpoint',
-          origin: 'project',
-          pathname: '/sitemap-index.xml',
-          prerender: false,
-        },
-      ],
-    })).toContain('"sitemapAvailable": true');
+    expect(
+      await runtimeConfigSource({
+        routes: [
+          {
+            type: 'endpoint',
+            origin: 'project',
+            pathname: '/sitemap-index.xml',
+            prerender: false,
+          },
+        ],
+      }),
+    ).toContain('"sitemapAvailable": true');
     expect(await runtimeConfigSource()).toContain('"sitemapAvailable": false');
   });
 });
@@ -1300,7 +1399,9 @@ describe('Node adapter allowedDomains warning', () => {
       userConfig: { corpus: { index: { enabled: true }, full: { enabled: true } } },
       ...overrides,
     });
-    return warningsBeforeBuildDone.filter((message) => String(message).includes('security.allowedDomains'));
+    return warningsBeforeBuildDone.filter((message) =>
+      String(message).includes('security.allowedDomains'),
+    );
   };
 
   test('names the site host and gives a paste-ready block when it is not allowed', async () => {
@@ -1310,14 +1411,19 @@ describe('Node adapter allowedDomains warning', () => {
     expect(warnings[0]).toContain("security: { allowedDomains: [{ hostname: 'example.test' }] },");
   });
 
-  test.each([true, false])('warns once in either hook order (configFirst: %s)', async (configFirst) => {
-    expect(await lifecycle({ configFirst })).toHaveLength(1);
-    expect(await lifecycle({ configFirst, repeatRoutes: true })).toHaveLength(1);
-  });
+  test.each([true, false])(
+    'warns once in either hook order (configFirst: %s)',
+    async (configFirst) => {
+      expect(await lifecycle({ configFirst })).toHaveLength(1);
+      expect(await lifecycle({ configFirst, repeatRoutes: true })).toHaveLength(1);
+    },
+  );
 
   test('covers every runtime corpus family, not only llms.txt and llms-full.txt', async () => {
     const warnings = await lifecycle({
-      userConfig: { corpus: { index: { enabled: false }, full: { enabled: false }, small: { enabled: true } } },
+      userConfig: {
+        corpus: { index: { enabled: false }, full: { enabled: false }, small: { enabled: true } },
+      },
     });
     expect(warnings).toHaveLength(1);
   });
@@ -1330,7 +1436,9 @@ describe('Node adapter allowedDomains warning', () => {
   });
 
   test('warns, asking to append, when the only entry names another port', async () => {
-    const warnings = await lifecycle({ security: { allowedDomains: [{ hostname: 'example.test', port: '8080' }] } });
+    const warnings = await lifecycle({
+      security: { allowedDomains: [{ hostname: 'example.test', port: '8080' }] },
+    });
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('to the existing security.allowedDomains array');
   });
@@ -1338,9 +1446,11 @@ describe('Node adapter allowedDomains warning', () => {
   test('stays silent for other adapters, astro dev and a disabled corpus', async () => {
     expect(await lifecycle({ adapterName: '@astrojs/cloudflare' })).toEqual([]);
     expect(await lifecycle({ command: 'dev' })).toEqual([]);
-    expect(await lifecycle({
-      userConfig: { corpus: { index: { enabled: false }, full: { enabled: false } } },
-    })).toEqual([]);
+    expect(
+      await lifecycle({
+        userConfig: { corpus: { index: { enabled: false }, full: { enabled: false } } },
+      }),
+    ).toEqual([]);
   });
 
   test('stays silent when every page is prerendered, because the build owns the corpus', async () => {

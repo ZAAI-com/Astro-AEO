@@ -42,12 +42,17 @@ export function assertReservedKeywords(value, pointer, root = false) {
   }
   if (!isPlainObject(value)) return;
   if (Object.hasOwn(value, '@context')) {
-    throw new TypeError(`Schema entity at ${pointer || '/'} must not contain @context; createGraph owns the context`);
+    throw new TypeError(
+      `Schema entity at ${pointer || '/'} must not contain @context; createGraph owns the context`,
+    );
   }
   if (root || Object.hasOwn(value, '@type')) {
     const type = value['@type'];
     const types = Array.isArray(type) ? type : [type];
-    if (types.length === 0 || types.some((item) => typeof item !== 'string' || item.trim() === '')) {
+    if (
+      types.length === 0 ||
+      types.some((item) => typeof item !== 'string' || item.trim() === '')
+    ) {
       throw new TypeError(`Schema entity at ${pointer || '/'} requires a non-empty @type`);
     }
   }
@@ -76,10 +81,7 @@ export function assertSafeUrl(url, label) {
   if (url.username !== '' || url.password !== '') {
     throw new TypeError(`${label} must not contain credentials`);
   }
-  if (
-    (url.protocol === 'http:' || url.protocol === 'https:') &&
-    isLoopbackHostname(url.hostname)
-  ) {
+  if ((url.protocol === 'http:' || url.protocol === 'https:') && isLoopbackHostname(url.hostname)) {
     throw new TypeError(`${label} must not use a loopback host`);
   }
   if (hasControl(url.href)) throw new TypeError(`${label} contains control characters`);
@@ -109,7 +111,8 @@ export function cloneJson(value, pointer, ancestors) {
     ancestors.add(value);
     const result = [];
     for (let index = 0; index < value.length; index++) {
-      if (!Object.hasOwn(value, index)) throw new TypeError(`Sparse schema array at ${pointer || '/'}`);
+      if (!Object.hasOwn(value, index))
+        throw new TypeError(`Sparse schema array at ${pointer || '/'}`);
       const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
       if (descriptor?.get !== undefined || descriptor?.set !== undefined) {
         throw new TypeError(`Schema accessor is not allowed at ${pointer}/${index}`);
@@ -202,7 +205,10 @@ export function sortJson(value) {
 export function deepEqual(first, second) {
   if (Object.is(first, second)) return true;
   if (Array.isArray(first) && Array.isArray(second)) {
-    return first.length === second.length && first.every((value, index) => deepEqual(value, second[index]));
+    return (
+      first.length === second.length &&
+      first.every((value, index) => deepEqual(value, second[index]))
+    );
   }
   if (isPlainObject(first) && isPlainObject(second)) {
     const left = Object.keys(first);

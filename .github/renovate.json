@@ -1,43 +1,23 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ],
-  "enabledManagers": [
-    "npm",
-    "github-actions",
-    "asdf"
-  ],
+  "extends": ["config:recommended"],
+  "enabledManagers": ["npm", "github-actions", "asdf"],
   "rangeStrategy": "bump",
-  "ignorePaths": [
-    "**/node_modules/**"
-  ],
+  "ignorePaths": ["**/node_modules/**"],
   "packageRules": [
     {
-      "matchManagers": [
-        "asdf"
-      ],
-      "matchDepNames": [
-        "deno"
-      ],
+      "matchManagers": ["asdf"],
+      "matchDepNames": ["deno"],
       "groupName": "Deno local runtime pin"
     },
     {
-      "matchManagers": [
-        "asdf"
-      ],
-      "matchDepNames": [
-        "bun"
-      ],
+      "matchManagers": ["asdf"],
+      "matchDepNames": ["bun"],
       "groupName": "Bun local runtime pin"
     },
     {
-      "matchManagers": [
-        "asdf"
-      ],
-      "matchDepNames": [
-        "node"
-      ],
+      "matchManagers": ["asdf"],
+      "matchDepNames": ["node"],
       "allowedVersions": "^24",
       "groupName": "Node CI runtime pin"
     },

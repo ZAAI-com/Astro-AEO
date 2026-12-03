@@ -13,16 +13,19 @@ async function rejectedCacheDeclaration(stage, cache) {
   let error;
   const dispatcher = await createPluginDispatcher({
     command: 'build',
-    plugins: [{
-      name: 'declares', apiVersion: 1,
-      setup(api) {
-        try {
-          api.on(/** @type {any} */ (stage), () => {}, /** @type {any} */ ({ cache }));
-        } catch (caught) {
-          error = caught;
-        }
+    plugins: [
+      {
+        name: 'declares',
+        apiVersion: 1,
+        setup(api) {
+          try {
+            api.on(/** @type {any} */ (stage), () => {}, /** @type {any} */ ({ cache }));
+          } catch (caught) {
+            error = caught;
+          }
+        },
       },
-    }],
+    ],
   });
   return { error, registered: dispatcher.hasUserHooks(/** @type {any} */ (stage)) };
 }
@@ -33,18 +36,20 @@ describe('plugin dispatcher', () => {
     // failure code added later fails here instead of silently weakening
     // consumers such as the IndexNow inventory completeness check.
     const source = readFileSync(new URL('./dispatcher.js', import.meta.url), 'utf8');
-    const emitted = new Set([...source.matchAll(/failure\([^)]*'(plugin-[a-z-]+)'\)/g)].map((match) => match[1]));
+    const emitted = new Set(
+      [...source.matchAll(/failure\([^)]*'(plugin-[a-z-]+)'\)/g)].map((match) => match[1]),
+    );
     emitted.delete('plugin-scope-isolated');
     expect([...PLUGIN_PAGE_LOSS_CODES].sort()).toEqual([...emitted].sort());
     expect(PLUGIN_PAGE_LOSS_CODES.includes('plugin-scope-isolated')).toBe(false);
   });
 
-
   test('runs hooks sequentially with frozen replacement values', async () => {
     const seen = [];
     const plugins = [
       {
-        name: 'first', apiVersion: 1,
+        name: 'first',
+        apiVersion: 1,
         setup(api) {
           api.on('page:metadata', ({ value }) => {
             seen.push(Object.isFrozen(value));
@@ -53,7 +58,8 @@ describe('plugin dispatcher', () => {
         },
       },
       {
-        name: 'second', apiVersion: 1,
+        name: 'second',
+        apiVersion: 1,
         setup(api) {
           api.on('page:metadata', ({ value }) => {
             seen.push(value.title);
@@ -70,10 +76,17 @@ describe('plugin dispatcher', () => {
   test('isolates thrown hooks without persisting thrown values', async () => {
     const dispatcher = await createPluginDispatcher({
       command: 'build',
-      plugins: [{
-        name: 'broken', apiVersion: 1,
-        setup(api) { api.on('graph:build', () => { throw new Error('SECRET'); }); },
-      }],
+      plugins: [
+        {
+          name: 'broken',
+          apiVersion: 1,
+          setup(api) {
+            api.on('graph:build', () => {
+              throw new Error('SECRET');
+            });
+          },
+        },
+      ],
     });
     const result = await dispatcher.run('graph:build', { entries: [] }, { pathname: '/one' });
     expect(result.isolated).toBe(true);
@@ -87,18 +100,28 @@ describe('plugin dispatcher', () => {
       command: 'build',
       plugins: [
         {
-          name: 'malformed', apiVersion: 1,
+          name: 'malformed',
+          apiVersion: 1,
           setup(api) {
             api.on('page:metadata', () => ({ action: 'keep', diagnostics: 'private payload' }));
           },
         },
         {
-          name: 'later', apiVersion: 1,
-          setup(api) { api.on('page:metadata', () => { laterRan = true; }); },
+          name: 'later',
+          apiVersion: 1,
+          setup(api) {
+            api.on('page:metadata', () => {
+              laterRan = true;
+            });
+          },
         },
       ],
     });
-    const result = await dispatcher.run('page:metadata', { title: 'original' }, { pathname: '/one' });
+    const result = await dispatcher.run(
+      'page:metadata',
+      { title: 'original' },
+      { pathname: '/one' },
+    );
     expect(result.isolated).toBe(true);
     expect(laterRan).toBe(false);
     expect(result.diagnostics).toEqual([
@@ -110,23 +133,33 @@ describe('plugin dispatcher', () => {
   test('retains diagnostic context without retaining plugin-authored message payloads', async () => {
     const dispatcher = await createPluginDispatcher({
       command: 'build',
-      plugins: [{
-        name: 'reporter', apiVersion: 1,
-        setup(api) {
-          api.on('page:metadata', () => ({
-            action: 'keep',
-            diagnostics: [{
-              code: 'source-warning',
-              severity: 'warning',
-              message: 'Authorization: Bearer SECRET <script data-astro-aeo-page>PRIVATE</script>',
-            }],
-          }));
+      plugins: [
+        {
+          name: 'reporter',
+          apiVersion: 1,
+          setup(api) {
+            api.on('page:metadata', () => ({
+              action: 'keep',
+              diagnostics: [
+                {
+                  code: 'source-warning',
+                  severity: 'warning',
+                  message:
+                    'Authorization: Bearer SECRET <script data-astro-aeo-page>PRIVATE</script>',
+                },
+              ],
+            }));
+          },
         },
-      }],
+      ],
     });
-    const result = await dispatcher.run('page:metadata', { title: 'original' }, {
-      pathname: '/one',
-    });
+    const result = await dispatcher.run(
+      'page:metadata',
+      { title: 'original' },
+      {
+        pathname: '/one',
+      },
+    );
 
     expect(result.isolated).toBe(false);
     expect(result.diagnostics).toEqual([
@@ -143,23 +176,30 @@ describe('plugin dispatcher', () => {
   test('clones and freezes replacements before public contract validation', async () => {
     const dispatcher = await createPluginDispatcher({
       command: 'build',
-      plugins: [{
-        name: 'replace', apiVersion: 1,
-        setup(api) {
-          api.on('page:metadata', ({ value }) => ({
-            action: 'replace',
-            value: { ...value, title: 'replacement' },
-          }));
+      plugins: [
+        {
+          name: 'replace',
+          apiVersion: 1,
+          setup(api) {
+            api.on('page:metadata', ({ value }) => ({
+              action: 'replace',
+              value: { ...value, title: 'replacement' },
+            }));
+          },
         },
-      }],
+      ],
     });
     let validatedFrozen = false;
-    const result = await dispatcher.run('page:metadata', { title: 'original' }, {
-      validate(value) {
-        validatedFrozen = Object.isFrozen(value) && Object.getPrototypeOf(value) === null;
-        return true;
+    const result = await dispatcher.run(
+      'page:metadata',
+      { title: 'original' },
+      {
+        validate(value) {
+          validatedFrozen = Object.isFrozen(value) && Object.getPrototypeOf(value) === null;
+          return true;
+        },
       },
-    });
+    );
     expect(result.isolated).toBe(false);
     expect(validatedFrozen).toBe(true);
   });
@@ -167,11 +207,16 @@ describe('plugin dispatcher', () => {
   test('validates exact artifact claims and produces a payload-free runtime manifest', async () => {
     const dispatcher = await createPluginDispatcher({
       command: 'build',
-      plugins: [{
-        name: 'feed', apiVersion: 1,
-        runtime: { entrypoint: './runtime.js', options: { format: 'text' } },
-        setup(api) { api.claimArtifact({ id: 'feed', pathname: '/feed.txt' }); },
-      }],
+      plugins: [
+        {
+          name: 'feed',
+          apiVersion: 1,
+          runtime: { entrypoint: './runtime.js', options: { format: 'text' } },
+          setup(api) {
+            api.claimArtifact({ id: 'feed', pathname: '/feed.txt' });
+          },
+        },
+      ],
     });
     expect(dispatcher.claims).toEqual([{ id: 'feed', pathname: '/feed.txt', plugin: 'feed' }]);
     expect(dispatcher.runtimeManifest.plugins[0]).toMatchObject({ name: 'feed', stages: [] });
@@ -179,9 +224,14 @@ describe('plugin dispatcher', () => {
 
   test('rejects cache declarations outside the page and graph stages', async () => {
     for (const stage of ['artifact:generate', 'artifact:validate', 'build:complete']) {
-      const { error, registered } = await rejectedCacheDeclaration(stage, { pure: true, version: '1' });
+      const { error, registered } = await rejectedCacheDeclaration(stage, {
+        pure: true,
+        version: '1',
+      });
       expect(error).toBeInstanceOf(AeoConfigError);
-      expect(error.message).toBe(`astro-aeo: plugin "declares" cannot declare cache behavior for ${stage}.`);
+      expect(error.message).toBe(
+        `astro-aeo: plugin "declares" cannot declare cache behavior for ${stage}.`,
+      );
       expect(registered).toBe(false);
     }
   });
@@ -199,7 +249,9 @@ describe('plugin dispatcher', () => {
     ]) {
       const { error, registered } = await rejectedCacheDeclaration('page:metadata', cache);
       expect(error).toBeInstanceOf(AeoConfigError);
-      expect(error.message).toBe('astro-aeo: plugin "declares" registered an invalid cache declaration for page:metadata.');
+      expect(error.message).toBe(
+        'astro-aeo: plugin "declares" registered an invalid cache declaration for page:metadata.',
+      );
       expect(registered).toBe(false);
     }
   });
@@ -209,7 +261,8 @@ describe('plugin dispatcher', () => {
       command: 'build',
       plugins: [
         {
-          name: 'first', apiVersion: 1,
+          name: 'first',
+          apiVersion: 1,
           runtime: { entrypoint: './first.js' },
           setup(api) {
             api.on('graph:build', () => {}, { cache: { pure: true, version: 'graph-1' } });
@@ -218,9 +271,12 @@ describe('plugin dispatcher', () => {
           },
         },
         {
-          name: 'second', apiVersion: 1,
+          name: 'second',
+          apiVersion: 1,
           runtime: { entrypoint: './second.js' },
-          setup(api) { api.on('page:metadata', () => {}); },
+          setup(api) {
+            api.on('page:metadata', () => {});
+          },
         },
       ],
     });
@@ -242,19 +298,25 @@ describe('plugin dispatcher', () => {
   test('distinguishes omitted runtime options from explicit null', async () => {
     const omitted = await createPluginDispatcher({
       command: 'build',
-      plugins: [{
-        name: 'omitted', apiVersion: 1,
-        runtime: { entrypoint: './omitted.js' },
-        setup() {},
-      }],
+      plugins: [
+        {
+          name: 'omitted',
+          apiVersion: 1,
+          runtime: { entrypoint: './omitted.js' },
+          setup() {},
+        },
+      ],
     });
     const explicit = await createPluginDispatcher({
       command: 'build',
-      plugins: [{
-        name: 'explicit', apiVersion: 1,
-        runtime: { entrypoint: './explicit.js', options: null },
-        setup() {},
-      }],
+      plugins: [
+        {
+          name: 'explicit',
+          apiVersion: 1,
+          runtime: { entrypoint: './explicit.js', options: null },
+          setup() {},
+        },
+      ],
     });
 
     expect(omitted.runtimeManifest.plugins[0]).not.toHaveProperty('options');
@@ -264,33 +326,59 @@ describe('plugin dispatcher', () => {
   test('uses the configuration exact-path contract for encoded claims', async () => {
     const encoded = await createPluginDispatcher({
       command: 'build',
-      plugins: [{
-        name: 'encoded', apiVersion: 1,
-        setup(api) { api.claimArtifact({ id: 'feed', pathname: '/caf%C3%A9.txt' }); },
-      }],
+      plugins: [
+        {
+          name: 'encoded',
+          apiVersion: 1,
+          setup(api) {
+            api.claimArtifact({ id: 'feed', pathname: '/caf%C3%A9.txt' });
+          },
+        },
+      ],
     });
     expect(encoded.claims[0].pathname).toBe('/caf%C3%A9.txt');
 
-    await expect(createPluginDispatcher({
-      command: 'build',
-      plugins: [{
-        name: 'ambiguous', apiVersion: 1,
-        setup(api) { api.claimArtifact({ id: 'feed', pathname: '/caf%c3%a9.txt' }); },
-      }],
-    })).rejects.toThrow(/failed during setup/);
+    await expect(
+      createPluginDispatcher({
+        command: 'build',
+        plugins: [
+          {
+            name: 'ambiguous',
+            apiVersion: 1,
+            setup(api) {
+              api.claimArtifact({ id: 'feed', pathname: '/caf%c3%a9.txt' });
+            },
+          },
+        ],
+      }),
+    ).rejects.toThrow(/failed during setup/);
   });
 
   test('rejects duplicate names, reserved names, and traversal claims', async () => {
     const plugin = { name: 'same', apiVersion: 1, setup() {} };
-    await expect(createPluginDispatcher({ command: 'build', plugins: [plugin, plugin] })).rejects.toThrow(/duplicate/);
-    await expect(createPluginDispatcher({
-      command: 'build',
-      plugins: [{ name: 'astro-aeo:user', apiVersion: 1, setup() {} }],
-    })).rejects.toThrow(/reserved/);
-    await expect(createPluginDispatcher({
-      command: 'build',
-      plugins: [{ name: 'bad', apiVersion: 1, setup(api) { api.claimArtifact({ id: 'x', pathname: '/../x' }); } }],
-    })).rejects.toThrow(/failed during setup/);
+    await expect(
+      createPluginDispatcher({ command: 'build', plugins: [plugin, plugin] }),
+    ).rejects.toThrow(/duplicate/);
+    await expect(
+      createPluginDispatcher({
+        command: 'build',
+        plugins: [{ name: 'astro-aeo:user', apiVersion: 1, setup() {} }],
+      }),
+    ).rejects.toThrow(/reserved/);
+    await expect(
+      createPluginDispatcher({
+        command: 'build',
+        plugins: [
+          {
+            name: 'bad',
+            apiVersion: 1,
+            setup(api) {
+              api.claimArtifact({ id: 'x', pathname: '/../x' });
+            },
+          },
+        ],
+      }),
+    ).rejects.toThrow(/failed during setup/);
   });
 });
 
@@ -300,7 +388,14 @@ describe('plugin diagnostic sanitizing', () => {
   const reported = [
     { code: 'Bad Code!', severity: 'info', message: 'SECRET' },
     { code: 'x'.repeat(90), message: 'payload' },
-    { code: '***', severity: 'error', message: 'payload', pathname: '/ignored', sourcePath: '/ignored', details: { leak: 1 } },
+    {
+      code: '***',
+      severity: 'error',
+      message: 'payload',
+      pathname: '/ignored',
+      sourcePath: '/ignored',
+      details: { leak: 1 },
+    },
   ];
 
   /**
@@ -313,9 +408,30 @@ describe('plugin diagnostic sanitizing', () => {
     const details = { plugin, stage: 'page:metadata' };
     const long = 'x'.repeat(80);
     return [
-      { version: 1, code: 'bad-code-', severity: 'info', message: `Plugin "${shown}" reported bad-code- during page:metadata.`, ...at, details },
-      { version: 1, code: long, severity: 'warning', message: `Plugin "${shown}" reported ${long} during page:metadata.`, ...at, details },
-      { version: 1, code: '---', severity: 'error', message: `Plugin "${shown}" reported --- during page:metadata.`, ...at, details },
+      {
+        version: 1,
+        code: 'bad-code-',
+        severity: 'info',
+        message: `Plugin "${shown}" reported bad-code- during page:metadata.`,
+        ...at,
+        details,
+      },
+      {
+        version: 1,
+        code: long,
+        severity: 'warning',
+        message: `Plugin "${shown}" reported ${long} during page:metadata.`,
+        ...at,
+        details,
+      },
+      {
+        version: 1,
+        code: '---',
+        severity: 'error',
+        message: `Plugin "${shown}" reported --- during page:metadata.`,
+        ...at,
+        details,
+      },
     ];
   }
 
@@ -328,15 +444,24 @@ describe('plugin diagnostic sanitizing', () => {
   ])('sanitizes diagnostics from %j for pathname %j', async (name, shown, pathname) => {
     const dispatcher = await createPluginDispatcher({
       command: 'build',
-      plugins: [{
-        name, apiVersion: 1,
-        setup(api) {
-          api.on('page:metadata', () => ({ action: 'keep', diagnostics: reported }));
+      plugins: [
+        {
+          name,
+          apiVersion: 1,
+          setup(api) {
+            api.on('page:metadata', () => ({ action: 'keep', diagnostics: reported }));
+          },
         },
-      }],
+      ],
     });
-    const result = await dispatcher.run('page:metadata', { title: 'x' }, pathname === undefined ? {} : { pathname });
-    expect(JSON.stringify(result.diagnostics)).toBe(JSON.stringify(expected(name, shown, pathname)));
+    const result = await dispatcher.run(
+      'page:metadata',
+      { title: 'x' },
+      pathname === undefined ? {} : { pathname },
+    );
+    expect(JSON.stringify(result.diagnostics)).toBe(
+      JSON.stringify(expected(name, shown, pathname)),
+    );
   });
 
   test('drops undefined members and freezes the input, and rejects what JSON cannot carry', async () => {
@@ -344,19 +469,29 @@ describe('plugin diagnostic sanitizing', () => {
     const seen = [];
     const dispatcher = await createPluginDispatcher({
       command: 'build',
-      plugins: [{
-        name: 'reader', apiVersion: 1,
-        setup(api) {
-          api.on('page:metadata', ({ value }) => { seen.push(value, Object.isFrozen(value)); });
+      plugins: [
+        {
+          name: 'reader',
+          apiVersion: 1,
+          setup(api) {
+            api.on('page:metadata', ({ value }) => {
+              seen.push(value, Object.isFrozen(value));
+            });
+          },
         },
-      }],
+      ],
     });
-    await dispatcher.run('page:metadata', { a: 1, b: undefined, c: [1, undefined] }, { pathname: '/' });
+    await dispatcher.run(
+      'page:metadata',
+      { a: 1, b: undefined, c: [1, undefined] },
+      { pathname: '/' },
+    );
     expect(seen).toEqual([{ a: 1, c: [1, null] }, true]);
     expect(Object.keys(/** @type {object} */ (seen[0]))).toEqual(['a', 'c']);
     for (const input of [{ n: 1n }, undefined, () => 1]) {
-      await expect(dispatcher.run('page:metadata', input, {}))
-        .rejects.toThrow(new TypeError('page:metadata input must be serializable.'));
+      await expect(dispatcher.run('page:metadata', input, {})).rejects.toThrow(
+        new TypeError('page:metadata input must be serializable.'),
+      );
     }
   });
 });

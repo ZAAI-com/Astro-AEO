@@ -1,8 +1,5 @@
 // @ts-check
-import {
-  rendererOptions,
-  validateMarkdownRendererModule,
-} from '../markdown-renderers.js';
+import { rendererOptions, validateMarkdownRendererModule } from '../markdown-renderers.js';
 
 /**
  * @typedef {object} RuntimeMarkdownRendererLoader
@@ -46,8 +43,10 @@ async function loadAll(loaders) {
       }
       if (
         Boolean(implementation.cache) !== Boolean(loader.cache) ||
-        (implementation.cache && loader.cache &&
-          (implementation.cache.pure !== loader.cache.pure || implementation.cache.version !== loader.cache.version))
+        (implementation.cache &&
+          loader.cache &&
+          (implementation.cache.pure !== loader.cache.pure ||
+            implementation.cache.version !== loader.cache.version))
       ) {
         throw new TypeError('runtime renderer cache declaration changed after preflight');
       }
@@ -70,11 +69,13 @@ async function loadAll(loaders) {
         module: loader.module,
         render: () => ({
           status: 'continue',
-          diagnostics: [{
-            code: 'markdown-renderer-runtime-load-failed',
-            severity: 'warning',
-            message,
-          }],
+          diagnostics: [
+            {
+              code: 'markdown-renderer-runtime-load-failed',
+              severity: 'warning',
+              message,
+            },
+          ],
         }),
       });
     }

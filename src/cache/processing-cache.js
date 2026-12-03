@@ -1,11 +1,6 @@
 // @ts-check
 import { createHash } from 'node:crypto';
-import {
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-} from 'node:fs';
+import { lstatSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { acquirePrivateLock, inspectPrivateLock, lockFailureCause } from './private-lock.js';
 import { extractionProducer } from '../shared/node/package-version.js';
@@ -91,7 +86,9 @@ export function openProcessingCache(projectRoot, options) {
   }
 
   /** @param {string} key */
-  function accessed(key) { for (const capture of captures) capture.add(key); }
+  function accessed(key) {
+    for (const capture of captures) capture.add(key);
+  }
 
   const api = {
     root,
@@ -121,8 +118,13 @@ export function openProcessingCache(projectRoot, options) {
     key(stage, inputs) {
       // Only HTML extraction depends on parser/converter dependency versions.
       const stageProducer = /^graph/.test(stage)
-        ? { name: producer.name, version: producer.version, dependencies: { linkedom: producer.dependencies.linkedom } }
-        : /^(extraction|normalization)/.test(stage) ? producer
+        ? {
+            name: producer.name,
+            version: producer.version,
+            dependencies: { linkedom: producer.dependencies.linkedom },
+          }
+        : /^(extraction|normalization)/.test(stage)
+          ? producer
           : { name: producer.name, version: producer.version };
       return `${stage}:${sha256(canonicalStringify({ stage, producer: stageProducer, inputs }))}`;
     },
@@ -166,7 +168,12 @@ export function openProcessingCache(projectRoot, options) {
       const bytes = Buffer.from(canonicalStringify(value), 'utf8');
       const blob = sha256(bytes);
       pendingBlobs.set(blob, bytes);
-      state.entries[key] = { blob, ...(dependencies.length ? { dependencies: dependencies.filter((dependency) => dependency !== key) } : {}) };
+      state.entries[key] = {
+        blob,
+        ...(dependencies.length
+          ? { dependencies: dependencies.filter((dependency) => dependency !== key) }
+          : {}),
+      };
       accessed(key);
       retain(key);
       stats.writes++;
@@ -186,7 +193,9 @@ export function openProcessingCache(projectRoot, options) {
       if (!options.enabled || readOnly || !writer.stagePrivateWrite) return;
       const entries = sweep
         ? Object.fromEntries(
-            [...touchedKeys].filter((key) => state.entries[key]).map((key) => [key, state.entries[key]]),
+            [...touchedKeys]
+              .filter((key) => state.entries[key])
+              .map((key) => [key, state.entries[key]]),
           )
         : state.entries;
       const retained = new Set(Object.values(entries).map((entry) => entry.blob));
@@ -197,11 +206,7 @@ export function openProcessingCache(projectRoot, options) {
       }
       writer.stagePrivateWrite(
         statePath,
-        `${JSON.stringify(
-          { version: 1, producer, entries },
-          null,
-          2,
-        )}\n`,
+        `${JSON.stringify({ version: 1, producer, entries }, null, 2)}\n`,
         { mode: 0o600, confineTo: root },
       );
       if (writer.stagePrivateDelete) {
@@ -229,10 +234,12 @@ export function openProcessingCache(projectRoot, options) {
   } catch (error) {
     readOnly = true;
     const facts = inspectPrivateLock(lockPath);
-    report('processing-cache-lock-unavailable',
+    report(
+      'processing-cache-lock-unavailable',
       'The processing cache is locked or unavailable; this build is cold and cache state is read-only. ' +
-      `Cause: ${lockFailureCause(error, LOCK_MESSAGES)}; lock present: ${facts.present}; mutex present: ${facts.mutexPresent}; ` +
-      `pid alive: ${facts.record?.pidAlive ?? 'unknown'}; same host: ${facts.record?.sameHost ?? 'unknown'}.`);
+        `Cause: ${lockFailureCause(error, LOCK_MESSAGES)}; lock present: ${facts.present}; mutex present: ${facts.mutexPresent}; ` +
+        `pid alive: ${facts.record?.pidAlive ?? 'unknown'}; same host: ${facts.record?.sameHost ?? 'unknown'}.`,
+    );
   }
 
   if (!readOnly && fileExists(statePath)) {
@@ -242,7 +249,10 @@ export function openProcessingCache(projectRoot, options) {
       state = parsed;
     } catch {
       readOnly = true;
-      report('processing-cache-invalid', 'The processing cache state is invalid; this build is cold and grants no reusable-state authority.');
+      report(
+        'processing-cache-invalid',
+        'The processing cache state is invalid; this build is cold and grants no reusable-state authority.',
+      );
     }
     if (!readOnly) resetForOtherProducer();
   }
@@ -252,24 +262,35 @@ export function openProcessingCache(projectRoot, options) {
     const keys = Object.keys(state.entries);
     const from = readProducer(state.producer);
     if (keys.length === 0 || (from && sameProducer(from, producer))) return;
-    const affected = !from || from.version !== producer.version ? keys
-      : keys.filter((key) => /^(extraction|normalization)/.test(key) ||
-        (key.startsWith('graph') && from.dependencies.linkedom !== producer.dependencies.linkedom));
+    const affected =
+      !from || from.version !== producer.version
+        ? keys
+        : keys.filter(
+            (key) =>
+              /^(extraction|normalization)/.test(key) ||
+              (key.startsWith('graph') &&
+                from.dependencies.linkedom !== producer.dependencies.linkedom),
+          );
     const dropped = affected.length;
     stats.invalidations['package-version'] = dropped;
     stats.reset = { from, to: producer, dropped };
     const removed = new Set(affected);
-    state = { version: 1, entries: Object.fromEntries(
-      Object.entries(state.entries).filter(([key]) => !removed.has(key)),
-    ) };
+    state = {
+      version: 1,
+      entries: Object.fromEntries(
+        Object.entries(state.entries).filter(([key]) => !removed.has(key)),
+      ),
+    };
   }
 
   /** Acquire or safely reclaim a same-host dead-process lock. */
   function acquireLock() {
     releaseLock = acquirePrivateLock(lockPath, LOCK_MESSAGES, (error) => {
-      report('processing-cache-lock-unavailable',
+      report(
+        'processing-cache-lock-unavailable',
         'The processing cache lock could not be released; a later build may be cold and read-only. ' +
-        `Cause: ${lockFailureCause(error, LOCK_MESSAGES)}.`);
+          `Cause: ${lockFailureCause(error, LOCK_MESSAGES)}.`,
+      );
     });
     lockOwned = true;
   }
@@ -298,7 +319,7 @@ function canonicalValue(value) {
     return Object.fromEntries(
       Object.entries(/** @type {Record<string, unknown>} */ (value))
         .filter(([, item]) => item !== undefined)
-        .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
+        .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
         .map(([key, item]) => [key, canonicalValue(item)]),
     );
   }
@@ -322,9 +343,10 @@ function readProducer(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const candidate = /** @type {any} */ (value);
   if (candidate.name !== 'astro-aeo' || typeof candidate.version !== 'string') return undefined;
-  const dependencies = candidate.dependencies && typeof candidate.dependencies === 'object'
-    ? candidate.dependencies
-    : {};
+  const dependencies =
+    candidate.dependencies && typeof candidate.dependencies === 'object'
+      ? candidate.dependencies
+      : {};
   return {
     name: 'astro-aeo',
     version: candidate.version,
@@ -337,9 +359,11 @@ function readProducer(value) {
 
 /** @param {CacheProducer} left @param {CacheProducer} right */
 function sameProducer(left, right) {
-  return left.version === right.version &&
+  return (
+    left.version === right.version &&
     left.dependencies.turndown === right.dependencies.turndown &&
-    left.dependencies.linkedom === right.dependencies.linkedom;
+    left.dependencies.linkedom === right.dependencies.linkedom
+  );
 }
 
 /**
@@ -362,15 +386,23 @@ export function describeProcessingCacheReset(reset) {
       .filter((name) => from.dependencies[name] !== to.dependencies[name])
       .map((name) => `${name} ${from.dependencies[name]} -> ${to.dependencies[name]}`);
   }
-  return `astro-aeo: processing cache reset after an extractor change (${changes.join(', ')}); ` +
-    `${dropped} cached page(s) will be extracted again`;
+  return (
+    `astro-aeo: processing cache reset after an extractor change (${changes.join(', ')}); ` +
+    `${dropped} cached page(s) will be extracted again`
+  );
 }
 
 /** @param {unknown} value @returns {value is CacheState} */
 function validState(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const candidate = /** @type {any} */ (value);
-  if (candidate.version !== 1 || !candidate.entries || typeof candidate.entries !== 'object' || Array.isArray(candidate.entries)) return false;
+  if (
+    candidate.version !== 1 ||
+    !candidate.entries ||
+    typeof candidate.entries !== 'object' ||
+    Array.isArray(candidate.entries)
+  )
+    return false;
   // `producer` is deliberately not validated: it only explains a reset, and a
   // missing or malformed one resets entries instead of making the cache read-only.
   // biome-ignore format: the formatter would move a JSDoc cast onto a wider expression

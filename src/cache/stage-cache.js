@@ -35,8 +35,11 @@ export async function cachedStage(cache, stage, inputs, produce, validate, obser
   let result;
   /** @type {string[] | undefined} */
   let dependencies;
-  try { result = await produce(); }
-  finally { dependencies = finish?.(); }
+  try {
+    result = await produce();
+  } finally {
+    dependencies = finish?.();
+  }
   if (key && validate(result)) cache?.put(key, result, dependencies);
   return result;
 }
@@ -51,13 +54,32 @@ export async function cachedStage(cache, stage, inputs, produce, validate, obser
  * @param {unknown} [dependencies]
  * @param {(outcome: 'hit'|'miss'|'bypass') => void} [observe]
  */
-export async function runCachedPluginStage(dispatcher, cache, stage, initial, context, dependencies, observe) {
+export async function runCachedPluginStage(
+  dispatcher,
+  cache,
+  stage,
+  initial,
+  context,
+  dependencies,
+  observe,
+) {
   const identity = dispatcher.cacheIdentity(stage);
   if (identity?.length === 0) return dispatcher.run(stage, initial, context);
-  const validate = (/** @type {any} */ result) => Boolean(result && !result.isolated &&
-    !result.dropped && Array.isArray(result.diagnostics) && result.diagnostics.length === 0 &&
-    (!context.validate || context.validate(result.value)));
-  return cachedStage(identity === null ? undefined : cache, `${stage}-v1`,
+  const validate = (/** @type {any} */ result) =>
+    Boolean(
+      result &&
+        !result.isolated &&
+        !result.dropped &&
+        Array.isArray(result.diagnostics) &&
+        result.diagnostics.length === 0 &&
+        (!context.validate || context.validate(result.value)),
+    );
+  return cachedStage(
+    identity === null ? undefined : cache,
+    `${stage}-v1`,
     { initial, pathname: context.pathname, mode: context.mode, identity, dependencies },
-    () => dispatcher.run(stage, initial, context), validate, observe);
+    () => dispatcher.run(stage, initial, context),
+    validate,
+    observe,
+  );
 }

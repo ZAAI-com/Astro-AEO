@@ -27,9 +27,10 @@ for (const size of ['10000', '100000', '1000000']) {
   );
 }
 for (const count of ['1', '10', '50', '51']) {
-  ENVIRONMENT_SENSITIVE_METRICS.push(
-    [`corpus.${count}.durationMs`, `${count}-route corpus duration`],
-  );
+  ENVIRONMENT_SENSITIVE_METRICS.push([
+    `corpus.${count}.durationMs`,
+    `${count}-route corpus duration`,
+  ]);
 }
 
 /**

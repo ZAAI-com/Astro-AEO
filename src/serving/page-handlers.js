@@ -59,11 +59,15 @@ export async function serveCompanion(req, context, next) {
           !isHtmlResponse(source) ||
           (source.status >= 300 && source.status < 400))
       ) {
-        return forwardSourceResponse(source, {
-          request: req.original.request,
-          origin: req.original.origin,
-          search: req.original.search,
-        }, /** @type {string} */ (req.encodedMdPagePath ?? req.mdPagePath));
+        return forwardSourceResponse(
+          source,
+          {
+            request: req.original.request,
+            origin: req.original.origin,
+            search: req.original.search,
+          },
+          /** @type {string} */ (req.encodedMdPagePath ?? req.mdPagePath),
+        );
       }
       cancelResponseBody(source);
       const status = source && !source.ok ? source.status : 404;
@@ -91,7 +95,12 @@ export async function serveCompanion(req, context, next) {
       request: context.request,
       requestHeadersAvailable: req.requestHeadersAvailable,
       status: source?.status ?? 200,
-      headers: representationHeaders(source, req.encodedMdPagePath ?? req.mdPagePath, context, false),
+      headers: representationHeaders(
+        source,
+        req.encodedMdPagePath ?? req.mdPagePath,
+        context,
+        false,
+      ),
     });
   }
   return null;
@@ -106,10 +115,9 @@ export async function serveCompanion(req, context, next) {
  * @returns {Promise<Response>}
  */
 export async function negotiateHtml(req, context, next) {
-  const negotiation = RUNTIME.config.markdown.enabled
-    ? RUNTIME.config.markdown.negotiation
-    : 'off';
-  const wantsMarkdown = req.requestHeadersAvailable &&
+  const negotiation = RUNTIME.config.markdown.enabled ? RUNTIME.config.markdown.negotiation : 'off';
+  const wantsMarkdown =
+    req.requestHeadersAvailable &&
     negotiation !== 'off' &&
     prefersMarkdown(context.request.headers.get('accept'));
   const pagePath = normalizePath(req.pathname);
@@ -156,7 +164,8 @@ export async function negotiateHtml(req, context, next) {
   const descriptor = catalogDescriptors.find(
     (candidate) => catalogRuntimePath(candidate.pathname).canonical === pagePath,
   );
-  const eligible = RUNTIME.config.markdown.enabled &&
+  const eligible =
+    RUNTIME.config.markdown.enabled &&
     isMarkdownEligible(pagePath, cleanHtml) &&
     descriptor?.directives?.generateMarkdown !== false;
   const vary = req.requestHeadersAvailable && negotiation !== 'off';
@@ -209,13 +218,10 @@ export async function negotiateHtml(req, context, next) {
     cancelResponseBody(source);
   }
 
-  const mode = RUNTIME.config.markdown.enabled
-    ? RUNTIME.config.markdown.alternateLink
-    : 'never';
+  const mode = RUNTIME.config.markdown.enabled ? RUNTIME.config.markdown.alternateLink : 'never';
   const href = `${basePrefix(RUNTIME.site.base)}${mdPathnameFor(encodedPagePath)}`;
-  let output = eligible && mode !== 'never'
-    ? withMarkdownAlternateLink(cleanHtml, href, mode)
-    : cleanHtml;
+  let output =
+    eligible && mode !== 'never' ? withMarkdownAlternateLink(cleanHtml, href, mode) : cleanHtml;
 
   if (semanticEligible) {
     try {
@@ -227,11 +233,13 @@ export async function negotiateHtml(req, context, next) {
         pluginLoaders: RUNTIME_PLUGIN_LOADERS,
       });
       if (page) {
-        output = (await enrichRuntimePageGraph(output, page, RUNTIME, {
-          pluginLoaders: RUNTIME_PLUGIN_LOADERS,
-          catalogDescriptors,
-          allowGlobal: true,
-        })).html;
+        output = (
+          await enrichRuntimePageGraph(output, page, RUNTIME, {
+            pluginLoaders: RUNTIME_PLUGIN_LOADERS,
+            catalogDescriptors,
+            allowGlobal: true,
+          })
+        ).html;
       } else {
         output = stripAeoHeadMarkers(output);
       }

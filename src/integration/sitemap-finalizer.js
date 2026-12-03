@@ -10,7 +10,13 @@ import { createArtifactWriter } from '../output/build/artifacts.js';
  * @param {(diagnostic: import('../index.js').Diagnostic) => void} [onDiagnostic]
  * @returns {import('astro').AstroIntegration}
  */
-export function sitemapFinalizerIntegration(config, state, collisionInputs, retainedWriter, onDiagnostic) {
+export function sitemapFinalizerIntegration(
+  config,
+  state,
+  collisionInputs,
+  retainedWriter,
+  onDiagnostic,
+) {
   return {
     name: 'astro-aeo/sitemap-finalizer',
     hooks: {

@@ -37,8 +37,10 @@ export const COLLECT_FLAG = 'astroAeoCollect';
  * @returns {PageMarker | null}
  */
 export function readMarker(document) {
-  const el = document.querySelector(`${MARKER_SELECTOR}:not([data-astro-aeo-marker="${INFERRED_MARKER}"])`)
-    ?? document.querySelector(MARKER_SELECTOR);
+  const el =
+    document.querySelector(
+      `${MARKER_SELECTOR}:not([data-astro-aeo-marker="${INFERRED_MARKER}"])`,
+    ) ?? document.querySelector(MARKER_SELECTOR);
   if (!el) return null;
   try {
     const parsed = JSON.parse(el.textContent ?? '');
@@ -46,18 +48,24 @@ export function readMarker(document) {
     // Authored content and metadata retain precedence. Ecosystem route facts
     // still fill missing version fields; a true untranslated-route status is
     // independent of which marker supplied the content.
-    const inferred = document.querySelector(`${MARKER_SELECTOR}[data-astro-aeo-marker="${INFERRED_MARKER}"]`);
+    const inferred = document.querySelector(
+      `${MARKER_SELECTOR}[data-astro-aeo-marker="${INFERRED_MARKER}"]`,
+    );
     if (inferred && inferred !== el) {
       try {
         const facts = JSON.parse(inferred.textContent ?? '');
-        if (facts && typeof facts === 'object' && !Array.isArray(facts)) return {
-          ...(['version', 'versionGroup', 'versionLinks'].reduce((result, key) => {
-            if (parsed[key] === undefined && facts[key] !== undefined) result[key] = facts[key];
-            return result;
-          }, /** @type {Record<string, any>} */ ({}))),
-          ...parsed,
-          ...(facts.localeFallback ? { localeFallback: facts.localeFallback } : {}),
-        };
+        if (facts && typeof facts === 'object' && !Array.isArray(facts))
+          return {
+            ...['version', 'versionGroup', 'versionLinks'].reduce(
+              (result, key) => {
+                if (parsed[key] === undefined && facts[key] !== undefined) result[key] = facts[key];
+                return result;
+              },
+              /** @type {Record<string, any>} */ ({}),
+            ),
+            ...parsed,
+            ...(facts.localeFallback ? { localeFallback: facts.localeFallback } : {}),
+          };
       } catch {}
     }
     return parsed;

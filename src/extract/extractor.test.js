@@ -1,11 +1,17 @@
 import { test, expect, describe, beforeAll } from 'vitest';
 import { parseDocument } from '../shared/html/html-document.js';
-import { assertValidSelectors, cleanRoot, extractMarkdown, selectContentRoots } from './extractor.js';
+import {
+  assertValidSelectors,
+  cleanRoot,
+  extractMarkdown,
+  selectContentRoots,
+} from './extractor.js';
 import { createTurndown, DEFAULT_EXTRACTION, htmlToMarkdown } from './html-to-md.js';
 import { AeoConfigError } from '../shared/errors.js';
 
 const doc = (html) => parseDocument(html);
-const page = (body) => `<!doctype html><html><head><title>T</title></head><body>${body}</body></html>`;
+const page = (body) =>
+  `<!doctype html><html><head><title>T</title></head><body>${body}</body></html>`;
 let td;
 beforeAll(async () => {
   td = await createTurndown();
@@ -13,27 +19,33 @@ beforeAll(async () => {
 
 describe('selectContentRoots', () => {
   test('a grid of repeated article cards is a listing, so a broader selector decides', () => {
-    const d = doc(page(
-      '<main><h1>Blog</h1><p>Intro</p><div class="grid"><article>A</article><article>B</article></div></main>',
-    ));
+    const d = doc(
+      page(
+        '<main><h1>Blog</h1><p>Intro</p><div class="grid"><article>A</article><article>B</article></div></main>',
+      ),
+    );
     const { roots, strategy } = selectContentRoots(d, ['article', 'main']);
     expect(strategy).toBe('main');
     expect(roots.map((root) => root.tagName)).toEqual(['MAIN']);
   });
 
   test('cards wrapped in their own list items or grid cells still count as repeated', () => {
-    const d = doc(page(
-      '<main><h1>Posts</h1><ul><li><article>A</article></li><li><article>B</article></li></ul>' +
-      '<div class="cols"><div><article>C</article></div><div><article>D</article></div></div></main>',
-    ));
+    const d = doc(
+      page(
+        '<main><h1>Posts</h1><ul><li><article>A</article></li><li><article>B</article></li></ul>' +
+          '<div class="cols"><div><article>C</article></div><div><article>D</article></div></div></main>',
+      ),
+    );
     expect(selectContentRoots(d, ['article', 'main']).strategy).toBe('main');
   });
 
   test('a lone article next to a grid of related cards is kept on its own', () => {
-    const d = doc(page(
-      '<main><article id="post"><h1>Post</h1></article>' +
-      '<section><h2>Related</h2><article>A</article><article>B</article></section></main>',
-    ));
+    const d = doc(
+      page(
+        '<main><article id="post"><h1>Post</h1></article>' +
+          '<section><h2>Related</h2><article>A</article><article>B</article></section></main>',
+      ),
+    );
     const { roots, strategy } = selectContentRoots(d, ['article', 'main']);
     expect(strategy).toBe('article');
     expect(roots.map((root) => root.id)).toEqual(['post']);
@@ -51,7 +63,11 @@ describe('selectContentRoots', () => {
   });
 
   test('multiple top-level matches in separate places are all selected, in document order', () => {
-    const d = doc(page('<section><article><h1>One</h1></article></section><div><p>Aside</p><article><h1>Two</h1></article></div>'));
+    const d = doc(
+      page(
+        '<section><article><h1>One</h1></article></section><div><p>Aside</p><article><h1>Two</h1></article></div>',
+      ),
+    );
     const { roots } = selectContentRoots(d, ['article']);
     expect(roots).toHaveLength(2);
     expect(roots[0].textContent).toContain('One');
@@ -79,14 +95,18 @@ describe('selectContentRoots', () => {
   });
 
   test('never-content elements cannot become extraction roots', () => {
-    const d = doc(page('<script>SECRET_SCRIPT</script><iframe>SECRET_FRAME</iframe><main>Safe.</main>'));
+    const d = doc(
+      page('<script>SECRET_SCRIPT</script><iframe>SECRET_FRAME</iframe><main>Safe.</main>'),
+    );
     const result = selectContentRoots(d, ['script', 'iframe', 'main']);
     expect(result.strategy).toBe('main');
     expect(result.roots[0].textContent).toBe('Safe.');
   });
 
   test('does not select content nested inside configured chrome', () => {
-    const d = doc(page('<nav><article>Navigation teaser</article></nav><main>Actual content</main>'));
+    const d = doc(
+      page('<nav><article>Navigation teaser</article></nav><main>Actual content</main>'),
+    );
     const result = selectContentRoots(d, ['article', 'main'], ['nav', 'footer']);
     expect(result.strategy).toBe('main');
     expect(result.roots[0].textContent).toBe('Actual content');
@@ -105,7 +125,9 @@ describe('selectContentRoots', () => {
 
 describe('cleanRoot', () => {
   test('removes the never-content tags and the configured chrome', () => {
-    const d = doc(page('<main><nav>skip</nav><p>keep</p><script>evil()</script><footer>skip</footer></main>'));
+    const d = doc(
+      page('<main><nav>skip</nav><p>keep</p><script>evil()</script><footer>skip</footer></main>'),
+    );
     const root = d.querySelector('main');
     const removed = cleanRoot(root, { removeSelectors: ['nav', 'footer'], keepSelectors: [] });
     expect(removed).toBe(3);
@@ -115,7 +137,9 @@ describe('cleanRoot', () => {
   });
 
   test('removal beats keepSelectors, and the unsafe tags can never be restored', () => {
-    const d = doc(page('<main><aside class="x">drop</aside><script class="x">evil()</script></main>'));
+    const d = doc(
+      page('<main><aside class="x">drop</aside><script class="x">evil()</script></main>'),
+    );
     const root = d.querySelector('main');
     cleanRoot(root, { removeSelectors: ['aside'], keepSelectors: ['.x'] });
     expect(root.innerHTML).toBe('');
@@ -147,7 +171,11 @@ describe('extractMarkdown', () => {
   });
 
   test('keepSelectors preserves an element as raw HTML', () => {
-    const d = doc(page('<main><p>Before.</p><div class="widget" data-shot="x"><b class="bold">raw</b></div></main>'));
+    const d = doc(
+      page(
+        '<main><p>Before.</p><div class="widget" data-shot="x"><b class="bold">raw</b></div></main>',
+      ),
+    );
     const { markdown } = extractMarkdown(
       d,
       { ...DEFAULT_EXTRACTION, keepSelectors: ['.widget'] },
@@ -173,8 +201,11 @@ describe('extractMarkdown', () => {
 
   test('keepSelectors minimizes a selected div root and retains semantic attributes', () => {
     const { markdown, diagnostics } = extractMarkdown(
-      doc(page('<div class="selected" data-shot="x"><a href="/guide" class="link">Guide</a></div>')),
-      { ...DEFAULT_EXTRACTION, selectors: ['.selected'], keepSelectors: ['.selected'] }, td,
+      doc(
+        page('<div class="selected" data-shot="x"><a href="/guide" class="link">Guide</a></div>'),
+      ),
+      { ...DEFAULT_EXTRACTION, selectors: ['.selected'], keepSelectors: ['.selected'] },
+      td,
     );
     expect(markdown).toBe('<a href="/guide">Guide</a>');
     expect(diagnostics.keptHtmlBlocks).toBe(1);
@@ -186,7 +217,9 @@ describe('extractMarkdown', () => {
   });
 
   test('forbidden configured roots never leak their contents through fallback', () => {
-    const d = doc(page('<script>SECRET_SCRIPT</script><iframe>SECRET_FRAME</iframe><p>Safe body.</p>'));
+    const d = doc(
+      page('<script>SECRET_SCRIPT</script><iframe>SECRET_FRAME</iframe><p>Safe body.</p>'),
+    );
     const { markdown } = extractMarkdown(
       d,
       { ...DEFAULT_EXTRACTION, selectors: ['script', 'iframe'] },
@@ -236,11 +269,7 @@ describe('extractMarkdown', () => {
   });
 
   test('keeps fragment content that begins with a closing body tag', () => {
-    const { markdown } = extractMarkdown(
-      doc('</body><p>After</p>'),
-      DEFAULT_EXTRACTION,
-      td,
-    );
+    const { markdown } = extractMarkdown(doc('</body><p>After</p>'), DEFAULT_EXTRACTION, td);
     expect(markdown).toBe('After');
   });
 
@@ -328,30 +357,36 @@ describe('resolveUrls', () => {
 });
 
 describe('conversion fidelity', () => {
-  const convert = (body) =>
-    extractMarkdown(doc(page(body)), DEFAULT_EXTRACTION, td).markdown;
+  const convert = (body) => extractMarkdown(doc(page(body)), DEFAULT_EXTRACTION, td).markdown;
 
   describe('semantic tab panels', () => {
     test.each(['hidden', 'aria-hidden="true"', 'hidden aria-hidden="true"'])(
-      'retains visible and inactive panel content with %s', (hidden) => {
-        const md = convert('<main><div role="tabpanel"><p>Visible instructions.</p></div>' +
-          `<div role="tabpanel" ${hidden}><p>Inactive instructions.</p></div></main>`);
+      'retains visible and inactive panel content with %s',
+      (hidden) => {
+        const md = convert(
+          '<main><div role="tabpanel"><p>Visible instructions.</p></div>' +
+            `<div role="tabpanel" ${hidden}><p>Inactive instructions.</p></div></main>`,
+        );
         expect(md).toBe('Visible instructions.\n\nInactive instructions.');
       },
     );
 
     test('retains nested inactive panels in document order', () => {
-      const md = convert('<main><section role="tabpanel" hidden><h2>Outer</h2>' +
-        '<section role="tabpanel" aria-hidden="true"><p>Inner instructions.</p></section>' +
-        '<p>Outer conclusion.</p></section></main>');
+      const md = convert(
+        '<main><section role="tabpanel" hidden><h2>Outer</h2>' +
+          '<section role="tabpanel" aria-hidden="true"><p>Inner instructions.</p></section>' +
+          '<p>Outer conclusion.</p></section></main>',
+      );
       expect(md).toBe('## Outer\n\nInner instructions.\n\nOuter conclusion.');
     });
 
     test('keeps inactive panel images without mistaking them for theme alternatives', () => {
-      const md = convert('<main><figure><div role="tabpanel"><img src="/npm.png" alt="npm setup"></div>' +
-        '<div role="tabpanel" hidden><img src="/pnpm.png" alt="pnpm setup"></div>' +
-        '<div role="tabpanel" aria-hidden="true"><img src="/bun.png" alt="bun setup"></div>' +
-        '<img aria-hidden="true" src="/dark.png" alt="Dark alternative"></figure></main>');
+      const md = convert(
+        '<main><figure><div role="tabpanel"><img src="/npm.png" alt="npm setup"></div>' +
+          '<div role="tabpanel" hidden><img src="/pnpm.png" alt="pnpm setup"></div>' +
+          '<div role="tabpanel" aria-hidden="true"><img src="/bun.png" alt="bun setup"></div>' +
+          '<img aria-hidden="true" src="/dark.png" alt="Dark alternative"></figure></main>',
+      );
       expect(md).toContain('![npm setup](/npm.png)');
       expect(md).toContain('![pnpm setup](/pnpm.png)');
       expect(md).toContain('![bun setup](/bun.png)');
@@ -359,60 +394,87 @@ describe('conversion fidelity', () => {
     });
 
     test('only neutralizes hiding on panels, not hidden ancestors, descendants or controls', () => {
-      const md = convert('<main><div hidden><div role="tabpanel">Hidden ancestor.</div></div>' +
-        '<div aria-hidden="true"><div role="tabpanel">Decorative ancestor.</div></div>' +
-        '<section role="tabpanel" hidden><p>Panel content.</p><span hidden>Hidden child.</span>' +
-        '<span aria-hidden="true">Decorative child.</span><button hidden aria-controls="tab">Hidden control.</button>' +
-        '<button>Copy</button><p>Before <span aria-hidden="true">→</span> After</p></section>' +
-        '<nav hidden>Navigation.</nav><div role="tab" hidden>Tab control.</div></main>');
+      const md = convert(
+        '<main><div hidden><div role="tabpanel">Hidden ancestor.</div></div>' +
+          '<div aria-hidden="true"><div role="tabpanel">Decorative ancestor.</div></div>' +
+          '<section role="tabpanel" hidden><p>Panel content.</p><span hidden>Hidden child.</span>' +
+          '<span aria-hidden="true">Decorative child.</span><button hidden aria-controls="tab">Hidden control.</button>' +
+          '<button>Copy</button><p>Before <span aria-hidden="true">→</span> After</p></section>' +
+          '<nav hidden>Navigation.</nav><div role="tab" hidden>Tab control.</div></main>',
+      );
       expect(md).toBe('Panel content.\n\nBefore → After');
     });
 
     test('removal selectors and never-content boundaries still win over panels and keeps', () => {
-      const { markdown } = extractMarkdown(doc(page('<main><p>Safe.</p>' +
-        '<section role="tabpanel" hidden class="remove">Explicit removal.</section>' +
-        '<nav><section role="tabpanel" hidden>Navigation.</section></nav>' +
-        '<script role="tabpanel" hidden>Unsafe script.</script>' +
-        '<iframe role="tabpanel" hidden>Unsafe frame.</iframe>' +
-        '<template role="tabpanel" hidden><p>Inert template.</p></template>' +
-        '<section role="tabpanel" hidden><p>Panel content.</p><script>Nested script.</script></section>' +
-        '</main>')), {
-        ...DEFAULT_EXTRACTION,
-        removeSelectors: [...DEFAULT_EXTRACTION.removeSelectors, '.remove'],
-        keepSelectors: ['[role="tabpanel"][hidden]'],
-      }, td);
+      const { markdown } = extractMarkdown(
+        doc(
+          page(
+            '<main><p>Safe.</p>' +
+              '<section role="tabpanel" hidden class="remove">Explicit removal.</section>' +
+              '<nav><section role="tabpanel" hidden>Navigation.</section></nav>' +
+              '<script role="tabpanel" hidden>Unsafe script.</script>' +
+              '<iframe role="tabpanel" hidden>Unsafe frame.</iframe>' +
+              '<template role="tabpanel" hidden><p>Inert template.</p></template>' +
+              '<section role="tabpanel" hidden><p>Panel content.</p><script>Nested script.</script></section>' +
+              '</main>',
+          ),
+        ),
+        {
+          ...DEFAULT_EXTRACTION,
+          removeSelectors: [...DEFAULT_EXTRACTION.removeSelectors, '.remove'],
+          keepSelectors: ['[role="tabpanel"][hidden]'],
+        },
+        td,
+      );
       expect(markdown).toBe('Safe.\n\n<section><p>Panel content.</p></section>');
     });
 
     test('matches keep selectors before neutralizing the selected root panel', () => {
-      const document = doc(page('<section role="tabpanel" hidden aria-hidden="true"><b>Root panel.</b></section>'));
+      const document = doc(
+        page('<section role="tabpanel" hidden aria-hidden="true"><b>Root panel.</b></section>'),
+      );
       const root = document.querySelector('[role="tabpanel"]');
-      cleanRoot(root, { removeSelectors: [], keepSelectors: ['[role="tabpanel"][hidden][aria-hidden="true"]'] });
+      cleanRoot(root, {
+        removeSelectors: [],
+        keepSelectors: ['[role="tabpanel"][hidden][aria-hidden="true"]'],
+      });
       expect(root.hasAttribute('hidden')).toBe(false);
       expect(root.hasAttribute('aria-hidden')).toBe(false);
       expect(root.hasAttribute('data-astro-aeo-keep')).toBe(true);
-      const { markdown } = extractMarkdown(document, {
-        ...DEFAULT_EXTRACTION,
-        selectors: ['[role="tabpanel"]'],
-      }, td);
+      const { markdown } = extractMarkdown(
+        document,
+        {
+          ...DEFAULT_EXTRACTION,
+          selectors: ['[role="tabpanel"]'],
+        },
+        td,
+      );
       expect(markdown).toBe('<section><b>Root panel.</b></section>');
     });
 
     test('does not change an explicitly visible panel aria-hidden attribute', () => {
-      const document = doc(page('<main><div role="tabpanel" aria-hidden="false"><p>Visible.</p></div></main>'));
+      const document = doc(
+        page('<main><div role="tabpanel" aria-hidden="false"><p>Visible.</p></div></main>'),
+      );
       expect(extractMarkdown(document, DEFAULT_EXTRACTION, td).markdown).toBe('Visible.');
       expect(document.querySelector('[role="tabpanel"]').getAttribute('aria-hidden')).toBe('false');
     });
   });
 
   test('conversion preserves the source tree and cross-root accessible labels', () => {
-    const d = doc(page('<article><span id="label">Account  &amp; settings</span></article>' +
-      '<article><a href="/account" aria-labelledby="label"></a>' +
-      '<pre><code>&lt;tag&gt; &amp;amp;  two spaces\nnext</code></pre></article>'));
+    const d = doc(
+      page(
+        '<article><span id="label">Account  &amp; settings</span></article>' +
+          '<article><a href="/account" aria-labelledby="label"></a>' +
+          '<pre><code>&lt;tag&gt; &amp;amp;  two spaces\nnext</code></pre></article>',
+      ),
+    );
     const roots = [...d.querySelectorAll('article')];
     const { markdown } = extractMarkdown(d, DEFAULT_EXTRACTION, td);
-    expect(markdown).toBe('Account & settings\n\n[Account & settings](/account)\n\n' +
-      '```\n<tag> &amp;  two spaces\nnext\n```');
+    expect(markdown).toBe(
+      'Account & settings\n\n[Account & settings](/account)\n\n' +
+        '```\n<tag> &amp;  two spaces\nnext\n```',
+    );
     expect([...d.querySelectorAll('article')]).toEqual(roots);
     expect(d.getElementById('label').textContent).toBe('Account  & settings');
     expect(d.querySelector('code').textContent).toBe('<tag> &amp;  two spaces\nnext');
@@ -426,33 +488,80 @@ describe('conversion fidelity', () => {
 
   describe('code fence languages', () => {
     test.each([
-      ['Shiki data-language', '<pre class="astro-code" data-language="bash"><code><span class="line"><span>npm</span><span> i</span></span></code></pre>', '```bash\nnpm i\n```'],
-      ['plaintext data-language', '<pre data-language="plaintext"><code>a \u2192 b</code></pre>', '```\na \u2192 b\n```'],
-      ['uppercase data-language', '<pre data-language="JavaScript"><code>x</code></pre>', '```javascript\nx\n```'],
+      [
+        'Shiki data-language',
+        '<pre class="astro-code" data-language="bash"><code><span class="line"><span>npm</span><span> i</span></span></code></pre>',
+        '```bash\nnpm i\n```',
+      ],
+      [
+        'plaintext data-language',
+        '<pre data-language="plaintext"><code>a \u2192 b</code></pre>',
+        '```\na \u2192 b\n```',
+      ],
+      [
+        'uppercase data-language',
+        '<pre data-language="JavaScript"><code>x</code></pre>',
+        '```javascript\nx\n```',
+      ],
       ['code data-language', '<pre><code data-language="ts">x</code></pre>', '```ts\nx\n```'],
       ['code lang-*', '<pre><code class="lang-js">x</code></pre>', '```js\nx\n```'],
       ['pre language-*', '<pre class="language-js"><code>x</code></pre>', '```js\nx\n```'],
-      ['explicit class wins over data-language', '<pre data-language="bash"><code class="language-text">x</code></pre>', '```text\nx\n```'],
-      ['newline after pre', '<pre data-language="bash">\n<code>npm install</code></pre>', '```bash\nnpm install\n```'],
-      ['caption filename', '<figure><figcaption>index.html (what most bots see)</figcaption><pre><code>&lt;p&gt;</code></pre></figure>', '_index.html (what most bots see)_\n\n```html\n<p>\n```'],
-      ['caption prose', '<figure><figcaption>Running the server with Node.js</figcaption><pre><code>npm start</code></pre></figure>', '_Running the server with Node.js_\n\n```\nnpm start\n```'],
-      ['caption prose opening with a name', '<figure><figcaption>Next.js build output</figcaption><pre><code>ready</code></pre></figure>', '_Next.js build output_\n\n```\nready\n```'],
-      ['caption filename before a colon', '<figure><figcaption>astro.config.mjs: the integration</figcaption><pre><code>x</code></pre></figure>', '_astro.config.mjs: the integration_\n\n```js\nx\n```'],
-      ['pre without code is unchanged', '<pre data-language="bash">npm install</pre>', 'npm install'],
+      [
+        'explicit class wins over data-language',
+        '<pre data-language="bash"><code class="language-text">x</code></pre>',
+        '```text\nx\n```',
+      ],
+      [
+        'newline after pre',
+        '<pre data-language="bash">\n<code>npm install</code></pre>',
+        '```bash\nnpm install\n```',
+      ],
+      [
+        'caption filename',
+        '<figure><figcaption>index.html (what most bots see)</figcaption><pre><code>&lt;p&gt;</code></pre></figure>',
+        '_index.html (what most bots see)_\n\n```html\n<p>\n```',
+      ],
+      [
+        'caption prose',
+        '<figure><figcaption>Running the server with Node.js</figcaption><pre><code>npm start</code></pre></figure>',
+        '_Running the server with Node.js_\n\n```\nnpm start\n```',
+      ],
+      [
+        'caption prose opening with a name',
+        '<figure><figcaption>Next.js build output</figcaption><pre><code>ready</code></pre></figure>',
+        '_Next.js build output_\n\n```\nready\n```',
+      ],
+      [
+        'caption filename before a colon',
+        '<figure><figcaption>astro.config.mjs: the integration</figcaption><pre><code>x</code></pre></figure>',
+        '_astro.config.mjs: the integration_\n\n```js\nx\n```',
+      ],
+      [
+        'pre without code is unchanged',
+        '<pre data-language="bash">npm install</pre>',
+        'npm install',
+      ],
     ])('%s', (_name, body, expected) => {
       expect(convert(`<main>${body}</main>`)).toBe(expected);
     });
 
     test('Expressive Code lines join with newlines', () => {
-      const md = convert('<main><figure class="frame"><figcaption><span class="sr-only">Terminal window</span></figcaption>' +
-        '<pre data-language="sh"><code><div class="ec-line"><div class="code"><span>::</span><span>:note</span></div></div>' +
-        '<div class="ec-line"><div class="code"><span>two</span></div></div></code></pre></figure></main>');
+      const md = convert(
+        '<main><figure class="frame"><figcaption><span class="sr-only">Terminal window</span></figcaption>' +
+          '<pre data-language="sh"><code><div class="ec-line"><div class="code"><span>::</span><span>:note</span></div></div>' +
+          '<div class="ec-line"><div class="code"><span>two</span></div></div></code></pre></figure></main>',
+      );
       expect(md).toContain('```sh\n:::note\ntwo\n```');
     });
 
     test('kept raw HTML stays byte-stable', () => {
-      const html = '<main><div class="keep"><pre data-language="bash">\n<code>x</code></pre></div></main>';
-      const md = extractMarkdown(doc(page(html)), { ...DEFAULT_EXTRACTION, keepSelectors: ['.keep'] }, td).markdown;
+      const html =
+        '<main><div class="keep"><pre data-language="bash">\n<code>x</code></pre></div></main>';
+      const md = extractMarkdown(
+        doc(page(html)),
+        { ...DEFAULT_EXTRACTION, keepSelectors: ['.keep'] },
+        td,
+      ).markdown;
       expect(md).toContain('<pre>\n<code>x</code></pre>');
       expect(md).not.toContain('```');
     });
@@ -480,13 +589,21 @@ describe('conversion fidelity', () => {
   });
 
   test('unwrapped wrappers that CSS lays out apart keep their words apart', () => {
-    const table = (cell) => convert(`<main><table><tr><th>${cell}</th></tr><tr><td><ul><li>x</li></ul></td></tr></table></main>`);
-    expect(table('<span><span>Name</span> <span>Pilot</span></span><span class="mt-2 block">Summary</span>'))
-      .toContain('<th>Name Pilot Summary</th>');
+    const table = (cell) =>
+      convert(
+        `<main><table><tr><th>${cell}</th></tr><tr><td><ul><li>x</li></ul></td></tr></table></main>`,
+      );
+    expect(
+      table(
+        '<span><span>Name</span> <span>Pilot</span></span><span class="mt-2 block">Summary</span>',
+      ),
+    ).toContain('<th>Name Pilot Summary</th>');
     expect(table('<div>Pilot</div><div>Fleet</div>')).toContain('<th>Pilot Fleet</th>');
     expect(table('<span>A</span><b>b</b>')).toContain('<th>A<b>b</b></th>');
     expect(table('Total<span>5</span>')).toContain('<th>Total5</th>');
-    expect(table('<span>Pilot</span><span>.</span><span>Fleet</span><span>)</span>')).toContain('<th>Pilot. Fleet)</th>');
+    expect(table('<span>Pilot</span><span>.</span><span>Fleet</span><span>)</span>')).toContain(
+      '<th>Pilot. Fleet)</th>',
+    );
   });
 
   test('tables with block content in a cell stay HTML', () => {
@@ -503,73 +620,105 @@ describe('conversion fidelity', () => {
   });
 
   test('light and dark screenshots emit only the light variant', () => {
-    const md = convert('<main><figure><img class="dark:hidden" src="/light.png" alt="Dashboard"><img class="hidden dark:block" src="/dark.png" alt="Dashboard dark mode"><figcaption>Dashboard</figcaption></figure></main>');
+    const md = convert(
+      '<main><figure><img class="dark:hidden" src="/light.png" alt="Dashboard"><img class="hidden dark:block" src="/dark.png" alt="Dashboard dark mode"><figcaption>Dashboard</figcaption></figure></main>',
+    );
     expect(md).toBe('![Dashboard](/light.png)\n\n_Dashboard_');
-    const wrapped = convert('<main><figure><div class="dark:hidden"><img src="/light.png" alt="Dashboard"></div><div class="hidden dark:block"><img src="/dark.png" alt="Dashboard dark mode"></div></figure></main>');
+    const wrapped = convert(
+      '<main><figure><div class="dark:hidden"><img src="/light.png" alt="Dashboard"></div><div class="hidden dark:block"><img src="/dark.png" alt="Dashboard dark mode"></div></figure></main>',
+    );
     expect(wrapped).toBe('![Dashboard](/light.png)');
   });
 
   test('a dark: utility on a shared wrapper does not collapse distinct images', () => {
-    const md = convert('<main><figure><div class="overflow-hidden border dark:border-zinc-800"><img src="/a.png" alt="Before"><img src="/b.png" alt="After"></div></figure></main>');
+    const md = convert(
+      '<main><figure><div class="overflow-hidden border dark:border-zinc-800"><img src="/a.png" alt="Before"><img src="/b.png" alt="After"></div></figure></main>',
+    );
     expect(md).toBe('![Before](/a.png) ![After](/b.png)');
   });
 
   test('a hidden dark:block pair keeps one image', () => {
-    const md = convert('<main><figure><img class="block dark:hidden" src="/l.png" alt="Light"><img class="hidden dark:!block" src="/d.png" alt="Dark"></figure></main>');
+    const md = convert(
+      '<main><figure><img class="block dark:hidden" src="/l.png" alt="Light"><img class="hidden dark:!block" src="/d.png" alt="Dark"></figure></main>',
+    );
     expect(md).toBe('![Light](/l.png)');
   });
 
   test('a dark-first pair yields the light image', () => {
-    const md = convert('<main><figure><img class="hidden dark:block" src="/d.png" alt="Dark"><img class="dark:hidden" src="/l.png" alt="Light"></figure></main>');
+    const md = convert(
+      '<main><figure><img class="hidden dark:block" src="/d.png" alt="Dark"><img class="dark:hidden" src="/l.png" alt="Light"></figure></main>',
+    );
     expect(md).toBe('![Light](/l.png)');
   });
 
   test('a Starlight sl-hidden pair keeps the light image', () => {
-    const md = convert('<main><figure><img class="light:sl-hidden" src="/d.png" alt="Dark"><img class="dark:sl-hidden" src="/l.png" alt="Light"></figure></main>');
+    const md = convert(
+      '<main><figure><img class="light:sl-hidden" src="/d.png" alt="Dark"><img class="dark:sl-hidden" src="/l.png" alt="Light"></figure></main>',
+    );
     expect(md).toBe('![Light](/l.png)');
   });
 
   test('aria-hidden alternates are dropped only while a shown image remains', () => {
-    const md = convert('<main><figure><img src="/a.png" alt="Dots"><img aria-hidden="true" src="/b.png" alt="Smart"><img aria-hidden="true" src="/c.png" alt="Standard"></figure></main>');
+    const md = convert(
+      '<main><figure><img src="/a.png" alt="Dots"><img aria-hidden="true" src="/b.png" alt="Smart"><img aria-hidden="true" src="/c.png" alt="Standard"></figure></main>',
+    );
     expect(md).toBe('![Dots](/a.png)');
-    const all = convert('<main><figure><div aria-hidden="true"><img src="/a.png" alt="A"><img src="/b.png" alt="B"></div></figure></main>');
+    const all = convert(
+      '<main><figure><div aria-hidden="true"><img src="/a.png" alt="A"><img src="/b.png" alt="B"></div></figure></main>',
+    );
     expect(all).toContain('![A](/a.png)');
     expect(all).toContain('![B](/b.png)');
   });
 
   test('an image followed by inline labels is separated by spaces', () => {
-    const md = convert('<main><figure><div><img src="/a.png" alt="A"><span>One</span><span>Two</span></div></figure></main>');
+    const md = convert(
+      '<main><figure><div><img src="/a.png" alt="A"><span>One</span><span>Two</span></div></figure></main>',
+    );
     expect(md).toBe('![A](/a.png) One Two');
   });
 
   test('images inside an inline wrapper get no leading indentation', () => {
     const shots = [0, 1, 2, 3, 4].map((i) => `<img src="/g${i}.png" alt="Shot ${i}">`).join('');
-    const md = convert(`<main><p>Intro.</p><astro-island><figure>${shots}<figcaption>Gallery</figcaption></figure></astro-island></main>`);
-    expect(md).toBe(`Intro.\n\n${[0, 1, 2, 3, 4].map((i) => `![Shot ${i}](/g${i}.png)`).join(' ')}\n\n_Gallery_`);
+    const md = convert(
+      `<main><p>Intro.</p><astro-island><figure>${shots}<figcaption>Gallery</figcaption></figure></astro-island></main>`,
+    );
+    expect(md).toBe(
+      `Intro.\n\n${[0, 1, 2, 3, 4].map((i) => `![Shot ${i}](/g${i}.png)`).join(' ')}\n\n_Gallery_`,
+    );
   });
 
   test('code token spans inside a figure are not spaced', () => {
-    const md = convert('<main><figure data-rehype-pretty-code-figure><img src="/a.png" alt="A"><pre><code><span data-line><span>console</span><span>.log(</span><span>"a"</span><span>)</span></span></code></pre></figure></main>');
+    const md = convert(
+      '<main><figure data-rehype-pretty-code-figure><img src="/a.png" alt="A"><pre><code><span data-line><span>console</span><span>.log(</span><span>"a"</span><span>)</span></span></code></pre></figure></main>',
+    );
     expect(md).toContain('console.log("a")');
   });
 
   test('figcaption punctuation spans are not spaced', () => {
-    const md = convert('<main><figure><img src="/a.png" alt="A"><figcaption><a href="/src">Source</a><span>.</span> Price <span>$</span><span>5</span></figcaption></figure></main>');
+    const md = convert(
+      '<main><figure><img src="/a.png" alt="A"><figcaption><a href="/src">Source</a><span>.</span> Price <span>$</span><span>5</span></figcaption></figure></main>',
+    );
     expect(md).toBe('![A](/a.png)\n\n_[Source](/src). Price $5_');
   });
 
   test('image-free figures do not space a caption before its punctuation', () => {
-    const md = convert('<main><figure><pre><code>x</code></pre><figcaption><a href="/s">Source</a><span>.</span></figcaption></figure></main>');
+    const md = convert(
+      '<main><figure><pre><code>x</code></pre><figcaption><a href="/s">Source</a><span>.</span></figcaption></figure></main>',
+    );
     expect(md).toBe('```\nx\n```\n\n_[Source](/s)._');
   });
 
   test('image-free charts retain their label when they have no readable text', () => {
-    const md = convert('<main><figure><div role="region" aria-label="Solar production by day"><svg><path/></svg></div></figure></main>');
+    const md = convert(
+      '<main><figure><div role="region" aria-label="Solar production by day"><svg><path/></svg></div></figure></main>',
+    );
     expect(md).toBe('Solar production by day');
   });
 
   test('image-free chart labels do not concatenate adjacent legend items', () => {
-    const md = convert('<main><figure><div><span>Under 20 kWh</span><span>20 to 40 kWh</span></div><figcaption>Daily solar</figcaption></figure></main>');
+    const md = convert(
+      '<main><figure><div><span>Under 20 kWh</span><span>20 to 40 kWh</span></div><figcaption>Daily solar</figcaption></figure></main>',
+    );
     expect(md).toBe('Under 20 kWh 20 to 40 kWh\n\n_Daily solar_');
   });
 
@@ -582,25 +731,42 @@ describe('conversion fidelity', () => {
 
   describe('definition terms with block markup stay one bold run', () => {
     test.each([
-      ['an icon wrapper whose svg is dropped',
+      [
+        'an icon wrapper whose svg is dropped',
         '<dt class="font-semibold"> <div class="absolute flex size-10 bg-accent"> ' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true" class="size-6"> <path d="M3 12h3l3-9 4 18 3-9h5"></path> </svg> ' +
-        '</div> Track Data Leaks </dt><dd>Instantly know.</dd>',
-        '**Track Data Leaks**\n\nInstantly know.'],
+          '<svg viewBox="0 0 24 24" aria-hidden="true" class="size-6"> <path d="M3 12h3l3-9 4 18 3-9h5"></path> </svg> ' +
+          '</div> Track Data Leaks </dt><dd>Instantly know.</dd>',
+        '**Track Data Leaks**\n\nInstantly know.',
+      ],
       ['a heading', '<dt><h3>Title</h3></dt><dd>d</dd>', '**Title**\n\nd'],
-      ['a header block before the label', '<dt><header><span>Kicker</span></header>Label</dt><dd>d</dd>',
-        '**Kicker Label**\n\nd'],
-      ['an icon image', '<dt><div><img src="/i.png" alt="Icon"></div>Label</dt><dd>d</dd>',
-        '**![Icon](/i.png) Label**\n\nd'],
+      [
+        'a header block before the label',
+        '<dt><header><span>Kicker</span></header>Label</dt><dd>d</dd>',
+        '**Kicker Label**\n\nd',
+      ],
+      [
+        'an icon image',
+        '<dt><div><img src="/i.png" alt="Icon"></div>Label</dt><dd>d</dd>',
+        '**![Icon](/i.png) Label**\n\nd',
+      ],
       ['a term that is already bold', '<dt><strong>Term</strong></dt><dd>d</dd>', '**Term**\n\nd'],
       ['a partly bold term', '<dt><b>Term</b> extra</dt><dd>d</dd>', '**Term extra**\n\nd'],
-      ['a step badge glued to its label', '<dt><span class="badge">1</span>Configure</dt><dd>d</dd>',
-        '**1 Configure**\n\nd'],
-      ['a label before trailing punctuation', '<dt><span class="n">Timeout</span>:</dt><dd>d</dd>',
-        '**Timeout:**\n\nd'],
+      [
+        'a step badge glued to its label',
+        '<dt><span class="badge">1</span>Configure</dt><dd>d</dd>',
+        '**1 Configure**\n\nd',
+      ],
+      [
+        'a label before trailing punctuation',
+        '<dt><span class="n">Timeout</span>:</dt><dd>d</dd>',
+        '**Timeout:**\n\nd',
+      ],
       ['an in-word emphasis', '<dt><em>Re</em>boot</dt><dd>d</dd>', '**_Re_boot**\n\nd'],
-      ['a list inside the term', '<dt>Label<ul><li>a</li><li>b</li></ul></dt><dd>d</dd>',
-        '**Label**\n\n-   a\n-   b\n\nd'],
+      [
+        'a list inside the term',
+        '<dt>Label<ul><li>a</li><li>b</li></ul></dt><dd>d</dd>',
+        '**Label**\n\n-   a\n-   b\n\nd',
+      ],
       ['a term holding only a list', '<dt><ul><li>a</li></ul></dt><dd>d</dd>', '-   a\n\nd'],
     ])('%s', (_name, body, expected) => {
       expect(convert(`<main><dl>${body}</dl></main>`)).toBe(expected);
@@ -630,8 +796,8 @@ describe('conversion fidelity', () => {
     test('an arrow between two values in one row is kept', () => {
       const md = convert(
         '<main><ul role="list"><li class="flex flex-wrap"> <span class="font-medium">github.com</span> ' +
-        `${hidden('→', ' class="text-gray-400"')} <span class="font-mono">github.com@yourdomain.com</span> ` +
-        '<span class="ml-auto"> Catch-All </span> </li></ul></main>',
+          `${hidden('→', ' class="text-gray-400"')} <span class="font-mono">github.com@yourdomain.com</span> ` +
+          '<span class="ml-auto"> Catch-All </span> </li></ul></main>',
       );
       expect(md).toBe('-   github.com → github.com@yourdomain.com Catch-All');
     });
@@ -639,41 +805,47 @@ describe('conversion fidelity', () => {
     test('separators between spans are kept and spaced', () => {
       const md = convert(
         `<main><div class="flex"> <span>1 user</span> ${hidden('·')} <span>2 orgs</span> ${hidden('·')} ` +
-        '<span>7 repos</span> </div>' +
-        `<p class="mt-8">\nOpen source${hidden('·', ' class="mx-2"')}Privacy-first\n</p></main>`,
+          '<span>7 repos</span> </div>' +
+          `<p class="mt-8">\nOpen source${hidden('·', ' class="mx-2"')}Privacy-first\n</p></main>`,
       );
       expect(md).toBe('1 user · 2 orgs · 7 repos\n\nOpen source · Privacy-first');
     });
 
     test('a colon separator attaches to its label', () => {
-      const md = convert(`<main><p><span>Status</span>${hidden(':')}<span>Stable</span></p></main>`);
+      const md = convert(
+        `<main><p><span>Status</span>${hidden(':')}<span>Stable</span></p></main>`,
+      );
       expect(md).toBe('Status: Stable');
     });
 
     test('a separator padded with no-break spaces is kept', () => {
-      const md = convert(`<main><p><span>Before</span>${hidden('\u00a0\u2014\u00a0')}<span>After</span></p></main>`);
+      const md = convert(
+        `<main><p><span>Before</span>${hidden('\u00a0\u2014\u00a0')}<span>After</span></p></main>`,
+      );
       expect(md).toBe('Before \u2014 After');
     });
 
     test('tree prefixes keep their depth, across the icon before the name', () => {
       const md = convert(
         '<main><ul>' +
-        treeRow('├── ', 'manuelgruber/') +
-        treeRow('│   ├── ', '.github/') +
-        treeRow('│   │   │   └── ', 'deep/') +
-        treeRow('    └── ', 'example.ai/') +
-        '</ul></main>',
+          treeRow('├── ', 'manuelgruber/') +
+          treeRow('│   ├── ', '.github/') +
+          treeRow('│   │   │   └── ', 'deep/') +
+          treeRow('    └── ', 'example.ai/') +
+          '</ul></main>',
       );
       const nbsp = (/** @type {number} */ n) => '\u00a0'.repeat(n);
       expect(md).toBe(
         `-   ├── manuelgruber/\n-   │${nbsp(3)}├── .github/\n` +
-        `-   │${nbsp(3)}│${nbsp(3)}│${nbsp(3)}└── deep/\n-   ${nbsp(4)}└── example.ai/`,
+          `-   │${nbsp(3)}│${nbsp(3)}│${nbsp(3)}└── deep/\n-   ${nbsp(4)}└── example.ai/`,
       );
     });
 
     test('unwrapped glyphs are not counted as removed nodes', () => {
       const { diagnostics } = extractMarkdown(
-        doc(page(`<main><p><span>a</span> ${hidden('·')} <span>b</span> ${hidden('·')}</p></main>`)),
+        doc(
+          page(`<main><p><span>a</span> ${hidden('·')} <span>b</span> ${hidden('·')}</p></main>`),
+        ),
         DEFAULT_EXTRACTION,
         td,
       );
@@ -681,24 +853,44 @@ describe('conversion fidelity', () => {
     });
 
     test.each([
-      ['a link arrow', `<p><a href="/docs">Read the docs ${hidden('→')}</a></p>`, '[Read the docs](/docs)'],
-      ['a separator list item in a breadcrumb',
+      [
+        'a link arrow',
+        `<p><a href="/docs">Read the docs ${hidden('→')}</a></p>`,
+        '[Read the docs](/docs)',
+      ],
+      [
+        'a separator list item in a breadcrumb',
         '<ol><li><a href="/">Home</a></li><li aria-hidden="true">/</li><li><a href="/docs">Docs</a></li></ol>',
-        '1.  [Home](/)\n2.  [Docs](/docs)'],
-      ['a separator followed only by a Copy button',
-        `<p>Note ${hidden('→')}<button>Copy</button></p>`, 'Note'],
+        '1.  [Home](/)\n2.  [Docs](/docs)',
+      ],
+      [
+        'a separator followed only by a Copy button',
+        `<p>Note ${hidden('→')}<button>Copy</button></p>`,
+        'Note',
+      ],
       ['a Copied label', `<p>Run it <span aria-hidden="true">Copied</span></p>`, 'Run it'],
       ['a heading anchor', '<h2>Title <a href="#title" aria-hidden="true">#</a></h2>', '## Title'],
-      ['shell prompts in a code block',
-        `<pre><code>${hidden('$ ')}npm i\n${hidden('$ ')}npm test</code></pre>`, '```\nnpm i\nnpm test\n```'],
-      ['an emoji check mark with a variation selector',
-        `<p>Done ${hidden('✔️')} ok</p>`, 'Done ok'],
-      ['a glyph at the end of a block', `<p><span>Trailing</span> ${hidden('|')}</p><p>Next</p>`, 'Trailing\n\nNext'],
-      ['an arrow between two links',
+      [
+        'shell prompts in a code block',
+        `<pre><code>${hidden('$ ')}npm i\n${hidden('$ ')}npm test</code></pre>`,
+        '```\nnpm i\nnpm test\n```',
+      ],
+      ['an emoji check mark with a variation selector', `<p>Done ${hidden('✔️')} ok</p>`, 'Done ok'],
+      [
+        'a glyph at the end of a block',
+        `<p><span>Trailing</span> ${hidden('|')}</p><p>Next</p>`,
+        'Trailing\n\nNext',
+      ],
+      [
+        'an arrow between two links',
         `<div><a href="/a">GitHub</a>${hidden('→')}<a href="/b">npm</a>${hidden('→')}</div>`,
-        '[GitHub](/a)[npm](/b)'],
-      ['a box-drawing divider with nothing after it',
-        `<p>A</p><div>${hidden('────────')}</div><p>B</p>`, 'A\n\nB'],
+        '[GitHub](/a)[npm](/b)',
+      ],
+      [
+        'a box-drawing divider with nothing after it',
+        `<p>A</p><div>${hidden('────────')}</div><p>B</p>`,
+        'A\n\nB',
+      ],
     ])('%s is dropped', (_name, body, expected) => {
       expect(convert(`<main>${body}</main>`)).toBe(expected);
     });
@@ -718,7 +910,9 @@ describe('conversion fidelity', () => {
     );
     expect(md).toContain('<table>');
     expect(md).toContain('aria-label="Safe label"');
-    expect(md).not.toMatch(/onclick|onerror|style=|javascript:|data:image|srcset|ping=|object data=/i);
+    expect(md).not.toMatch(
+      /onclick|onerror|style=|javascript:|data:image|srcset|ping=|object data=/i,
+    );
   });
 
   test('raw HTML drops active metadata and resource elements', () => {
@@ -757,7 +951,9 @@ describe('regressions the regex extractor could not handle', () => {
   });
 
   test('a closing tag inside a script string no longer truncates the page', async () => {
-    const md = await htmlToMarkdown(page('<main><h1>Real</h1><script>var s = "</main>";</script><p>Kept.</p></main>'));
+    const md = await htmlToMarkdown(
+      page('<main><h1>Real</h1><script>var s = "</main>";</script><p>Kept.</p></main>'),
+    );
     expect(md).toContain('Kept.');
     expect(md).not.toContain('var s');
   });
@@ -773,15 +969,23 @@ describe('assertValidSelectors', () => {
   const probe = doc('<html></html>');
 
   test('accepts real selectors', () => {
-    expect(() => assertValidSelectors(probe, 'markdown.extraction.selectors', ['main', 'article.post > h1'])).not.toThrow();
+    expect(() =>
+      assertValidSelectors(probe, 'markdown.extraction.selectors', ['main', 'article.post > h1']),
+    ).not.toThrow();
   });
 
   test('rejects an invalid selector as a configuration error', () => {
-    expect(() => assertValidSelectors(probe, 'markdown.extraction.selectors', ['main['])).toThrow(AeoConfigError);
-    expect(() => assertValidSelectors(probe, 'markdown.extraction.selectors', ['main['])).toThrow(/invalid CSS selector/);
+    expect(() => assertValidSelectors(probe, 'markdown.extraction.selectors', ['main['])).toThrow(
+      AeoConfigError,
+    );
+    expect(() => assertValidSelectors(probe, 'markdown.extraction.selectors', ['main['])).toThrow(
+      /invalid CSS selector/,
+    );
   });
 
   test('rejects an empty selector, which would silently match nothing', () => {
-    expect(() => assertValidSelectors(probe, 'markdown.extraction.removeSelectors', ['  '])).toThrow(AeoConfigError);
+    expect(() =>
+      assertValidSelectors(probe, 'markdown.extraction.removeSelectors', ['  ']),
+    ).toThrow(AeoConfigError);
   });
 });

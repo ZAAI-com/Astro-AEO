@@ -20,26 +20,66 @@ afterEach(() => {
 
 function page(over = {}) {
   return {
-    id: '/', pathname: '/', url: 'https://example.com/', canonicalUrl: 'https://example.com/',
-    metadata: { title: 'Home' }, representations: { markdown: '# Home' }, markdown: '# Home',
-    directives: { index: true, includeInLlms: true, includeInLlmsFull: true, generateMarkdown: true },
-    authors: [], entities: [], dates: {}, alternates: [], aeoTokens: [], diagnostics: [],
-    source: { kind: 'rendered' }, rendering: 'prerendered', mdHref: '/index.md', title: 'Home', description: '',
+    id: '/',
+    pathname: '/',
+    url: 'https://example.com/',
+    canonicalUrl: 'https://example.com/',
+    metadata: { title: 'Home' },
+    representations: { markdown: '# Home' },
+    markdown: '# Home',
+    directives: {
+      index: true,
+      includeInLlms: true,
+      includeInLlmsFull: true,
+      generateMarkdown: true,
+    },
+    authors: [],
+    entities: [],
+    dates: {},
+    alternates: [],
+    aeoTokens: [],
+    diagnostics: [],
+    source: { kind: 'rendered' },
+    rendering: 'prerendered',
+    mdHref: '/index.md',
+    title: 'Home',
+    description: '',
     ...over,
   };
 }
 
 describe('build IndexNow helpers', () => {
   test('filters non-indexable pages and diagnoses unsafe canonical URLs', () => {
-    const result = collectIndexNowFingerprints([
-      page(),
-      page({ id: '/private', pathname: '/private', url: 'https://example.com/private', canonicalUrl: 'https://example.com/private', directives: { index: false } }),
-      page({ id: '/bad', pathname: '/bad', url: 'http://example.com/bad', canonicalUrl: 'http://example.com/bad' }),
-      page({ id: '/404', pathname: '/404', url: 'https://example.com/404', canonicalUrl: 'https://example.com/404' }),
-    ], { origins: ['https://example.com'] });
+    const result = collectIndexNowFingerprints(
+      [
+        page(),
+        page({
+          id: '/private',
+          pathname: '/private',
+          url: 'https://example.com/private',
+          canonicalUrl: 'https://example.com/private',
+          directives: { index: false },
+        }),
+        page({
+          id: '/bad',
+          pathname: '/bad',
+          url: 'http://example.com/bad',
+          canonicalUrl: 'http://example.com/bad',
+        }),
+        page({
+          id: '/404',
+          pathname: '/404',
+          url: 'https://example.com/404',
+          canonicalUrl: 'https://example.com/404',
+        }),
+      ],
+      { origins: ['https://example.com'] },
+    );
     expect(result.current).toHaveLength(1);
     expect(result.current[0].url).toBe('https://example.com/');
-    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'indexnow-canonical-unsafe', pathname: '/bad' }));
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'indexnow-canonical-unsafe', pathname: '/bad' }),
+    );
   });
 
   test('retains an acknowledged fingerprint when semantic normalization fails', () => {
@@ -52,18 +92,25 @@ describe('build IndexNow helpers', () => {
       graphFor: () => cycle,
     });
     expect(result.current).toEqual([acknowledged]);
-    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'indexnow-fingerprint-failed' }));
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'indexnow-fingerprint-failed' }),
+    );
   });
 
   test('does not let a later duplicate hide a canonical fingerprint conflict', () => {
     const acknowledged = { url: 'https://example.com/', fingerprint: sha256('prior') };
-    const result = collectIndexNowFingerprints([
-      page({ markdown: '# First', representations: { markdown: '# First' } }),
-      page({ markdown: '# Conflicting', representations: { markdown: '# Conflicting' } }),
-      page({ markdown: '# First', representations: { markdown: '# First' } }),
-    ], { origins: ['https://example.com'], acknowledged: [acknowledged] });
+    const result = collectIndexNowFingerprints(
+      [
+        page({ markdown: '# First', representations: { markdown: '# First' } }),
+        page({ markdown: '# Conflicting', representations: { markdown: '# Conflicting' } }),
+        page({ markdown: '# First', representations: { markdown: '# First' } }),
+      ],
+      { origins: ['https://example.com'], acknowledged: [acknowledged] },
+    );
     expect(result.current).toEqual([acknowledged]);
-    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'indexnow-canonical-conflict' }));
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'indexnow-canonical-conflict' }),
+    );
   });
 
   test('fails private ledgers closed on malformed files, symlinks, and progress journals', () => {
@@ -122,18 +169,33 @@ describe('build IndexNow helpers', () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-lock-'));
     roots.push(root);
     const acquire = privateLock.acquirePrivateLock;
-    vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation((path, messages, onReleaseError) => {
-      const release = acquire(path, messages, onReleaseError);
-      return () => { release(); onReleaseError?.(Object.assign(new Error('private filesystem details'), { code: 'EACCES' })); };
-    });
+    vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation(
+      (path, messages, onReleaseError) => {
+        const release = acquire(path, messages, onReleaseError);
+        return () => {
+          release();
+          onReleaseError?.(
+            Object.assign(new Error('private filesystem details'), { code: 'EACCES' }),
+          );
+        };
+      },
+    );
     const errors = [];
-    const state = readIndexNowPrivateState(root, { onLockReleaseError: (error) => errors.push(error) });
+    const state = readIndexNowPrivateState(root, {
+      onLockReleaseError: (error) => errors.push(error),
+    });
     state.close();
     expect(errors).toEqual([expect.objectContaining({ code: 'EACCES' })]);
     const diagnostic = indexNowLockReleaseDiagnostic(errors[0]);
-    expect(diagnostic).toMatchObject({ version: 1, code: 'indexnow-lock-unavailable', severity: 'warning' });
+    expect(diagnostic).toMatchObject({
+      version: 1,
+      code: 'indexnow-lock-unavailable',
+      severity: 'warning',
+    });
     expect(diagnostic.message).toContain('Cause: filesystem:EACCES.');
     expect(diagnostic.message).not.toContain('private filesystem details');
-    expect(indexNowLockReleaseDiagnostic(new Error('/home/me/secret')).message).toContain('Cause: unknown.');
+    expect(indexNowLockReleaseDiagnostic(new Error('/home/me/secret')).message).toContain(
+      'Cause: unknown.',
+    );
   });
 });

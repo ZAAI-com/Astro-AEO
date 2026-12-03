@@ -14,13 +14,15 @@ export function isOwnedArtifactPath(pathname, config) {
     pathname === '/.well-known/astro-aeo-indexnow-v1.json' &&
     config.discovery.indexNow.enabled &&
     config.discovery.indexNow.state === 'public'
-  ) return true;
+  )
+    return true;
   if (pathname === '/.well-known/domain-profile.json' && config.site.profile.enabled) return true;
   if (
     config.schema.corpus.enabled &&
     (matchesExactPathname(pathname, config.schema.corpus.graphPath) ||
       matchesExactPathname(pathname, config.schema.corpus.mapPath))
-  ) return true;
+  )
+    return true;
   if (
     config.discovery.sitemap.mode !== 'disabled' &&
     config.discovery.sitemap.alias.enabled &&

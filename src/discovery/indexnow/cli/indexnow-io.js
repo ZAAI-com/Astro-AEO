@@ -25,16 +25,27 @@ import { dirname, resolve, sep } from 'node:path';
 export function readJsonFile(path, root) {
   if (root !== undefined) assertCanonicallyInsideRoot(dirname(path), root);
   let stat;
-  try { stat = lstatSync(path); }
-  catch (error) { throw new IndexNowInvocationError(`cannot read ${path}: ${errorMessage(error)}`); }
+  try {
+    stat = lstatSync(path);
+  } catch (error) {
+    throw new IndexNowInvocationError(`cannot read ${path}: ${errorMessage(error)}`);
+  }
   if (!stat.isFile() || stat.isSymbolicLink()) {
-    throw new IndexNowInvocationError(`cannot read ${path}: IndexNow state must be a regular non-symlink file`);
+    throw new IndexNowInvocationError(
+      `cannot read ${path}: IndexNow state must be a regular non-symlink file`,
+    );
   }
   let raw;
-  try { raw = readFileSync(path, 'utf8'); }
-  catch (error) { throw new IndexNowInvocationError(`cannot read ${path}: ${errorMessage(error)}`); }
-  try { return JSON.parse(raw); }
-  catch { throw new IndexNowInvocationError(`cannot parse ${path} as JSON`); }
+  try {
+    raw = readFileSync(path, 'utf8');
+  } catch (error) {
+    throw new IndexNowInvocationError(`cannot read ${path}: ${errorMessage(error)}`);
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new IndexNowInvocationError(`cannot parse ${path} as JSON`);
+  }
 }
 
 /**
@@ -74,7 +85,9 @@ export function writePrivateFile(path, contents, root) {
     renameSync(temporary, path);
   } catch (error) {
     if (fd !== undefined) closeSync(fd);
-    try { unlinkSync(temporary); } catch {}
+    try {
+      unlinkSync(temporary);
+    } catch {}
     throw new IndexNowInvocationError(`cannot write ${path}: ${errorMessage(error)}`);
   }
 }

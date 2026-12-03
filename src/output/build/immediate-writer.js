@@ -5,13 +5,25 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizePath } from '../../shared/match.js';
 import { OWNER_ORDER } from './writer-content.js';
-import { displayPath, isAlreadyExistsError, pathEntryExists, pathWithin, patternMatches } from './writer-paths.js';
+import {
+  displayPath,
+  isAlreadyExistsError,
+  pathEntryExists,
+  pathWithin,
+  patternMatches,
+} from './writer-paths.js';
 
 /** @typedef {import('./artifacts.js').Artifact} Artifact */
 /** @typedef {import('./artifacts.js').ArtifactOwner} ArtifactOwner */
 
 /** @param {Parameters<typeof import('./artifacts.js').createArtifactWriter>[0]} deps */
-export function createImmediateArtifactWriter({ distDir, logger, routePaths, routeMatchers, publicDir }) {
+export function createImmediateArtifactWriter({
+  distDir,
+  logger,
+  routePaths,
+  routeMatchers,
+  publicDir,
+}) {
   const root = fileURLToPath(distDir);
   const routes = routePaths ? new Set([...routePaths].map(normalizePath)) : undefined;
   const matchers = routeMatchers ?? [];

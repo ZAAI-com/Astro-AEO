@@ -119,8 +119,15 @@ function wrapInline(delimiter, content) {
   const outside = (ws) => (ws.includes('\n') ? ws : '');
   /** @param {string} ws */
   const inside = (ws) => (ws.includes('\n') ? '' : ws);
-  return outside(lead) + delimiter + inside(lead) + body.replace(/[ \t]*\n(?:[ \t]*\n)+[ \t]*/g, ' ')
-    + inside(trail) + delimiter + outside(trail);
+  return (
+    outside(lead) +
+    delimiter +
+    inside(lead) +
+    body.replace(/[ \t]*\n(?:[ \t]*\n)+[ \t]*/g, ' ') +
+    inside(trail) +
+    delimiter +
+    outside(trail)
+  );
 }
 
 /** @returns {Promise<import('turndown')>} */

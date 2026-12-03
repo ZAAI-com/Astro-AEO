@@ -33,7 +33,6 @@ import {
   snapshotLocals,
 } from './fresh-state.js';
 
-
 /** @type {Promise<{ fetchHtml: (target: string) => Promise<import('./serve.js').HtmlLoad | null> } | null> | null} */
 let loopbackTransport = null;
 
@@ -63,9 +62,8 @@ export function htmlFetcher(context, next, opts = {}) {
     let prepared = null;
     try {
       const targetUrl = new URL(target, origin);
-      const headers = corpus || !headersAvailable
-        ? new Headers()
-        : new Headers(sourceRequest.headers);
+      const headers =
+        corpus || !headersAvailable ? new Headers() : new Headers(sourceRequest.headers);
       sanitizeSourceHeaders(headers);
       if (corpus) {
         headers.set(INTERNAL_PURPOSE_HEADER, CORPUS_PURPOSE);
@@ -189,11 +187,7 @@ export function htmlFetcher(context, next, opts = {}) {
         // so the loopback is equivalent to it rather than a downgrade from it.
         // `rewrite-diagnostics.test.js` pins both halves against the installed
         // Astro so a release that changes either one fails there.
-        if (
-          !headersAvailable ||
-          isNoMatchingStaticPathError(error) ||
-          forbiddenPrerendered
-        ) {
+        if (!headersAvailable || isNoMatchingStaticPathError(error) || forbiddenPrerendered) {
           // The loopback URL must be the rewrite target, query included, so a
           // preserved query cannot change meaning between the two paths.
           const loopback = await devLoopbackHtml(
@@ -209,8 +203,8 @@ export function htmlFetcher(context, next, opts = {}) {
           // record once the loopback has had its turn. A loopback that never loaded
           // does, because then every companion of a prerendered page 404s silently
           // with nothing naming the cause.
-          const rescued = loopback !== null ||
-            (forbiddenPrerendered && (await devLoopbackTransport()) !== null);
+          const rescued =
+            loopback !== null || (forbiddenPrerendered && (await devLoopbackTransport()) !== null);
           if (rescued) opts.failures?.forgive(before);
           return loopback;
         }
@@ -224,7 +218,10 @@ export function htmlFetcher(context, next, opts = {}) {
 
   return (pathname) => {
     const result = tail.then(() => loadOne(pathname));
-    tail = result.then(() => undefined, () => undefined);
+    tail = result.then(
+      () => undefined,
+      () => undefined,
+    );
     return result;
   };
 }

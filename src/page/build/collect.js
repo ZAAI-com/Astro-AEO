@@ -82,22 +82,33 @@ export async function collectPages(rawPages, config, ctx) {
     const cache = ctx.cache;
     const { hash: _claimedHash, ...authoredInputs } = authored ?? {};
     const inputs = {
-      pathname, html, authored: authored ? authoredInputs : undefined, rendering: raw.rendering ?? 'prerendered',
-      routePattern: raw.routePattern, site, pages: {
-        include: config.pages.include, exclude: config.pages.exclude,
-        respectNoindex: config.pages.respectNoindex, stripTitleSuffix: config.pages.stripTitleSuffix,
+      pathname,
+      html,
+      authored: authored ? authoredInputs : undefined,
+      rendering: raw.rendering ?? 'prerendered',
+      routePattern: raw.routePattern,
+      site,
+      pages: {
+        include: config.pages.include,
+        exclude: config.pages.exclude,
+        respectNoindex: config.pages.respectNoindex,
+        stripTitleSuffix: config.pages.stripTitleSuffix,
       },
       extraction: config.markdown.extraction,
-      defaultLocale: config.site.defaultLocale, renderers: rendererIdentities,
+      defaultLocale: config.site.defaultLocale,
+      renderers: rendererIdentities,
     };
     const cacheable = Boolean(
-      cache && !hasFunction(inputs) &&
-      (ctx.renderers ?? []).every((renderer) =>
-        !renderer.inline && renderer.cache?.pure === true && typeof renderer.cache.version === 'string'),
+      cache &&
+        !hasFunction(inputs) &&
+        (ctx.renderers ?? []).every(
+          (renderer) =>
+            !renderer.inline &&
+            renderer.cache?.pure === true &&
+            typeof renderer.cache.version === 'string',
+        ),
     );
-    const cacheKey = cacheable
-      ? cache?.key('normalization-v4', inputs)
-      : undefined;
+    const cacheKey = cacheable ? cache?.key('normalization-v4', inputs) : undefined;
     const cached = cacheKey ? cache?.get(cacheKey) : undefined;
     const reusable = validCachedPageResult(cached);
     ctx.observe?.(pathname, 'normalization', reusable ? 'hit' : cacheKey ? 'miss' : 'bypass');
@@ -105,32 +116,35 @@ export async function collectPages(rawPages, config, ctx) {
     let result;
     /** @type {string[] | undefined} */
     let dependencies;
-    try { result = reusable
-      ? 'skip' in cached
-        ? { skip: cached.skip }
-        : {
-            page: {
-              ...cached.page,
-              representations: {
-                ...cached.page.representations,
-                html: stripMarkersFromHtml(html),
+    try {
+      result = reusable
+        ? 'skip' in cached
+          ? { skip: cached.skip }
+          : {
+              page: {
+                ...cached.page,
+                representations: {
+                  ...cached.page.representations,
+                  html: stripMarkersFromHtml(html),
+                },
               },
-            },
-          }
-      : await buildPage({
-          pathname,
-          html,
-          config,
-          site,
-          getTurndown,
-          strip,
-          authored,
-          renderers: ctx.renderers,
-          rendering: raw.rendering ?? 'prerendered',
-          routePattern: raw.routePattern,
-          extractionCache: hasFunction(config.markdown.extraction) ? undefined : cache,
-        }); }
-    finally { dependencies = finishCapture?.(); }
+            }
+        : await buildPage({
+            pathname,
+            html,
+            config,
+            site,
+            getTurndown,
+            strip,
+            authored,
+            renderers: ctx.renderers,
+            rendering: raw.rendering ?? 'prerendered',
+            routePattern: raw.routePattern,
+            extractionCache: hasFunction(config.markdown.extraction) ? undefined : cache,
+          });
+    } finally {
+      dependencies = finishCapture?.();
+    }
     if ('skip' in result) {
       ctx.observe?.(pathname, 'skip', String(result.skip));
       // Put whenever the entry was not reusable, so an invalid cached value is
@@ -147,12 +161,16 @@ export async function collectPages(rawPages, config, ctx) {
       // `origin` is descriptor passthrough, not an extraction result. Keep it out
       // of the payload, like htmlPath/mdPath, so it is not part of the cache key.
       const { htmlPath: _htmlPath, mdPath: _mdPath, origin: _origin, ...cachedPage } = result.page;
-      ctx.cache?.put(cacheKey, {
-        page: {
-          ...cachedPage,
-          representations: cachedRepresentations,
+      ctx.cache?.put(
+        cacheKey,
+        {
+          page: {
+            ...cachedPage,
+            representations: cachedRepresentations,
+          },
         },
-      }, dependencies);
+        dependencies,
+      );
     }
 
     const lastModified =
@@ -194,11 +212,11 @@ function validCachedPageResult(value) {
   }
   return Boolean(
     candidate.page &&
-    typeof candidate.page === 'object' &&
-    typeof candidate.page.id === 'string' &&
-    typeof candidate.page.pathname === 'string' &&
-    candidate.page.representations &&
-    typeof candidate.page.representations.markdown === 'string',
+      typeof candidate.page === 'object' &&
+      typeof candidate.page.id === 'string' &&
+      typeof candidate.page.pathname === 'string' &&
+      candidate.page.representations &&
+      typeof candidate.page.representations.markdown === 'string',
   );
 }
 
@@ -248,7 +266,9 @@ function authoredSource(descriptor, pathname, ctx) {
     descriptor.description !== undefined ||
     descriptor.image !== undefined ||
     descriptor.language !== undefined ||
-    descriptor.version !== undefined || descriptor.versionGroup !== undefined || descriptor.alternates !== undefined ||
+    descriptor.version !== undefined ||
+    descriptor.versionGroup !== undefined ||
+    descriptor.alternates !== undefined ||
     descriptor.dates !== undefined ||
     descriptor.authors !== undefined ||
     descriptor.entities !== undefined ||
@@ -262,7 +282,7 @@ function authoredSource(descriptor, pathname, ctx) {
   if (!hasCatalogFacts && routeBody === undefined) return undefined;
 
   const selectedKind = catalogSelected
-    ? descriptor.source?.kind ?? (catalogMarkdown !== undefined ? 'markdown' : undefined)
+    ? (descriptor.source?.kind ?? (catalogMarkdown !== undefined ? 'markdown' : undefined))
     : routeBody !== undefined
       ? routeKind
       : descriptor.source?.kind;
@@ -298,11 +318,7 @@ function authoredSource(descriptor, pathname, ctx) {
       : {}),
     ...(typeof descriptor.source?.hash === 'string' ? { hash: descriptor.source.hash } : {}),
     ...(descriptor.extraction ? { extraction: descriptor.extraction } : {}),
-    strategy: catalogSelected
-      ? 'catalog'
-      : routeBody !== undefined
-        ? 'markdown-route'
-        : 'catalog',
+    strategy: catalogSelected ? 'catalog' : routeBody !== undefined ? 'markdown-route' : 'catalog',
   };
 }
 
@@ -323,7 +339,11 @@ function descriptorDocument(descriptor) {
 
 /** @param {string} value @returns {string} */
 function escapeHtml(value) {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 /**
@@ -336,9 +356,7 @@ function gitLastModified(pathname, config, ctx) {
   if (!config.markdown.includeLastModified) return undefined;
   const entry = ctx.routeEntrypoints.get(pathname);
   if (!entry) return undefined;
-  return toIsoTimestamp(
-    getGitLastModified(join(ctx.projectRoot, entry), { cwd: ctx.projectRoot }),
-  );
+  return toIsoTimestamp(getGitLastModified(join(ctx.projectRoot, entry), { cwd: ctx.projectRoot }));
 }
 
 export { absoluteUrl, mdHrefFor, urlPath } from '../page-model.js';

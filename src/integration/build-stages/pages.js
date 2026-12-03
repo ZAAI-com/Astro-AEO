@@ -2,7 +2,11 @@
 import { normalizeVersionPages } from '../../corpus/versions/version-pages.js';
 import { collectPages } from '../../page/build/collect.js';
 import { mergeCatalogPages } from '../../page/build/catalogs.js';
-import { createLocaleSnapshot, normalizePageAlternates, resolvePageLocale } from '../../shared/locale.js';
+import {
+  createLocaleSnapshot,
+  normalizePageAlternates,
+  resolvePageLocale,
+} from '../../shared/locale.js';
 import { routePatternFor } from '../../page/route-facts.js';
 import {
   isExtractionEnvelope,
@@ -23,10 +27,18 @@ import {
  */
 export async function discoverPageDescriptors(ctx, rawPages, catalogPages) {
   const { env } = ctx;
-  let pageDescriptors = mergeCatalogPages(rawPages.map((page) => ({ ...page,
-    routePattern: routePatternFor(page.pathname, env.routePatterns) ??
-      routePatternFor(`${env.base.replace(/\/$/, '')}/${page.pathname.replace(/^\//, '')}`, env.routePatterns),
-  })), catalogPages);
+  let pageDescriptors = mergeCatalogPages(
+    rawPages.map((page) => ({
+      ...page,
+      routePattern:
+        routePatternFor(page.pathname, env.routePatterns) ??
+        routePatternFor(
+          `${env.base.replace(/\/$/, '')}/${page.pathname.replace(/^\//, '')}`,
+          env.routePatterns,
+        ),
+    })),
+    catalogPages,
+  );
   // Marker removal covers every concrete page Astro reported, including a page
   // a discovered hook later isolates before collection. The marker payload is
   // private transport and must never depend on lifecycle eligibility.
@@ -71,12 +83,21 @@ export async function collectAndRunPageStages(ctx, pageDescriptors) {
   });
 
   if (config.corpus.versions) {
-    const initialVersions = normalizeVersionPages(pages.map((page) => {
-      const localized = resolvePageLocale(page, env.i18n ?? createLocaleSnapshot(undefined, env.siteUrl), {
-        unresolvedLanguage: config.i18n.unresolvedLanguage, siteDefaultLocale: config.site.defaultLocale,
-      }).page;
-      return localized;
-    }), config.corpus.versions, { base: env.base, i18n: env.i18n });
+    const initialVersions = normalizeVersionPages(
+      pages.map((page) => {
+        const localized = resolvePageLocale(
+          page,
+          env.i18n ?? createLocaleSnapshot(undefined, env.siteUrl),
+          {
+            unresolvedLanguage: config.i18n.unresolvedLanguage,
+            siteDefaultLocale: config.site.defaultLocale,
+          },
+        ).page;
+        return localized;
+      }),
+      config.corpus.versions,
+      { base: env.base, i18n: env.i18n },
+    );
     ctx.diagnostics.push(...initialVersions.diagnostics);
     pages = initialVersions.pages;
   }
@@ -84,29 +105,43 @@ export async function collectAndRunPageStages(ctx, pageDescriptors) {
   if (env.pluginDispatcher) {
     const processed = [];
     for (const original of pages) {
-      const extracted = await ctx.runStage('page:extract', {
-        representations: original.representations,
-        extraction: original.extraction ?? null,
-        source: original.source,
-      }, {
-        pathname: original.pathname,
-        mode: 'build',
-        validate: isExtractionEnvelope,
-      });
+      const extracted = await ctx.runStage(
+        'page:extract',
+        {
+          representations: original.representations,
+          extraction: original.extraction ?? null,
+          source: original.source,
+        },
+        {
+          pathname: original.pathname,
+          mode: 'build',
+          validate: isExtractionEnvelope,
+        },
+      );
       ctx.diagnostics.push(...extracted.diagnostics);
       if (extracted.isolated) continue;
       let page = {
         ...original,
-        ...('representations' in extracted.value ? { representations: extracted.value.representations } : {}),
-        ...('extraction' in extracted.value ? { extraction: extracted.value.extraction ?? undefined } : {}),
+        ...('representations' in extracted.value
+          ? { representations: extracted.value.representations }
+          : {}),
+        ...('extraction' in extracted.value
+          ? { extraction: extracted.value.extraction ?? undefined }
+          : {}),
         ...('source' in extracted.value ? { source: extracted.value.source ?? undefined } : {}),
       };
       page.markdown = page.representations.markdown ?? '';
-      const { htmlPath: _htmlPath, mdPath: _mdPath, _generatedVersionAlternates: _generated, ...publicPage } = /** @type {typeof page & { _generatedVersionAlternates?: unknown }} */ (page);
+      const {
+        htmlPath: _htmlPath,
+        mdPath: _mdPath,
+        _generatedVersionAlternates: _generated,
+        ...publicPage
+      } = /** @type {typeof page & { _generatedVersionAlternates?: unknown }} */ (page);
       const transformed = await ctx.runStage('page:transform', publicPage, {
         pathname: page.pathname,
         mode: 'build',
-        validate: (value) => isPageRecord(value) && value.id === page.id && value.pathname === page.pathname,
+        validate: (value) =>
+          isPageRecord(value) && value.id === page.id && value.pathname === page.pathname,
       });
       ctx.diagnostics.push(...transformed.diagnostics);
       if (transformed.isolated) continue;
@@ -122,7 +157,12 @@ export async function collectAndRunPageStages(ctx, pageDescriptors) {
       });
       ctx.diagnostics.push(...metadata.diagnostics);
       if (metadata.isolated) continue;
-      processed.push({ ...page, metadata: metadata.value, title: metadata.value.title, description: metadata.value.description ?? '' });
+      processed.push({
+        ...page,
+        metadata: metadata.value,
+        title: metadata.value.title,
+        description: metadata.value.description ?? '',
+      });
     }
     pages = processed;
   }
@@ -138,16 +178,20 @@ export async function collectAndRunPageStages(ctx, pageDescriptors) {
 export function localizeAndVersionPages(ctx, pages) {
   const { config, env } = ctx;
   let localizedPages = pages.map((page) => {
-    const result = resolvePageLocale(page, env.i18n ?? {
-      locales: [],
-      origins: env.siteUrl ? [env.siteUrl] : [],
-      ...(env.siteUrl ? { primaryOrigin: env.siteUrl } : {}),
-      prefixDefaultLocale: false,
-      manual: false,
-    }, {
-      unresolvedLanguage: config.i18n?.unresolvedLanguage ?? 'default',
-      siteDefaultLocale: config.site.defaultLocale,
-    });
+    const result = resolvePageLocale(
+      page,
+      env.i18n ?? {
+        locales: [],
+        origins: env.siteUrl ? [env.siteUrl] : [],
+        ...(env.siteUrl ? { primaryOrigin: env.siteUrl } : {}),
+        prefixDefaultLocale: false,
+        manual: false,
+      },
+      {
+        unresolvedLanguage: config.i18n?.unresolvedLanguage ?? 'default',
+        siteDefaultLocale: config.site.defaultLocale,
+      },
+    );
     ctx.diagnostics.push(...result.diagnostics);
     return result.excluded ? { ...result.page, corpusExcluded: true } : result.page;
   });
@@ -155,18 +199,27 @@ export function localizeAndVersionPages(ctx, pages) {
   // is present and catalog pages carry no language declaration. The sole
   // observed language is the deterministic project default for this build.
   if ((env.i18n?.locales.length ?? 0) === 0) {
-    const concrete = [...new Set(localizedPages.flatMap((page) =>
-      !page.corpusExcluded && page.language && page.locale ? [page.language] : [],
-    ))];
+    const concrete = [
+      ...new Set(
+        localizedPages.flatMap((page) =>
+          !page.corpusExcluded && page.language && page.locale ? [page.language] : [],
+        ),
+      ),
+    ];
     if (concrete.length === 1) {
-      localizedPages = localizedPages.map((page) => page.corpusExcluded || page.locale != null
-        ? page
-        : { ...page, locale: concrete[0], language: concrete[0] });
+      localizedPages = localizedPages.map((page) =>
+        page.corpusExcluded || page.locale != null
+          ? page
+          : { ...page, locale: concrete[0], language: concrete[0] },
+      );
     }
   }
   const alternates = normalizePageAlternates(localizedPages);
   ctx.diagnostics.push(...alternates.diagnostics);
-  const versioned = normalizeVersionPages(alternates.pages, config.corpus.versions, { base: env.base, i18n: env.i18n });
+  const versioned = normalizeVersionPages(alternates.pages, config.corpus.versions, {
+    base: env.base,
+    i18n: env.i18n,
+  });
   ctx.diagnostics.push(...versioned.diagnostics);
   pages = versioned.pages;
   if (
@@ -179,7 +232,7 @@ export function localizeAndVersionPages(ctx, pages) {
       severity: 'error',
       message: `i18n.indexes "${config.i18n.indexes}" requires every corpus page to resolve to a concrete locale.`,
     });
-    pages = pages.map((page) => page.locale == null ? { ...page, corpusExcluded: true } : page);
+    pages = pages.map((page) => (page.locale == null ? { ...page, corpusExcluded: true } : page));
   }
   return pages;
 }

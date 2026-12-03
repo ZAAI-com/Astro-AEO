@@ -7,7 +7,11 @@ import {
   isUtf8HtmlResponse,
   responseBodyForbidden,
 } from '../shared/http/respond.js';
-import { INTERNAL_PURPOSE_HEADER, mergeCommaHeader, stripInternalHeaders } from './internal-state.js';
+import {
+  INTERNAL_PURPOSE_HEADER,
+  mergeCommaHeader,
+  stripInternalHeaders,
+} from './internal-state.js';
 
 /**
  * Marker-bearing corpus source responses are internal implementation details.
@@ -75,11 +79,13 @@ export async function bufferedInternalBody(response, request) {
 
 /** @param {Response} response @param {Request} request @returns {boolean} */
 export function isTransformableInternalResponse(response, request) {
-  return !responseBodyForbidden(request, response.status) &&
+  return (
+    !responseBodyForbidden(request, response.status) &&
     isUtf8HtmlResponse(response) &&
     isIdentityEncoded(response) &&
     response.status !== 206 &&
-    !(response.status >= 300 && response.status < 400);
+    !(response.status >= 300 && response.status < 400)
+  );
 }
 
 /** @param {Response} response @returns {Response} */
@@ -123,14 +129,19 @@ export function restoreAfterBody(response, restore) {
         }
       } catch (error) {
         settled = true;
-        try { controller.error(error); } catch {}
+        try {
+          controller.error(error);
+        } catch {}
       } finally {
         if (settled) finish();
       }
     },
     cancel(reason) {
-      try { void reader.cancel(reason).catch(() => {}); }
-      finally { finish(); }
+      try {
+        void reader.cancel(reason).catch(() => {});
+      } finally {
+        finish();
+      }
     },
   });
   try {

@@ -120,10 +120,13 @@ export async function resolveSectionSlugs(rawTitles) {
       continue;
     }
 
-    const hashes = new Map(await Promise.all(titles.map(async (title) => /** @type {[string, string]} */ ([
-      title,
-      await sha256Hex(title),
-    ]))));
+    const hashes = new Map(
+      await Promise.all(
+        titles.map(
+          async (title) => /** @type {[string, string]} */ ([title, await sha256Hex(title)]),
+        ),
+      ),
+    );
     let length = 8;
     while (length < 64) {
       const prefixes = titles.map((title) => hashes.get(title)?.slice(0, length));
@@ -139,7 +142,9 @@ export async function resolveSectionSlugs(rawTitles) {
     ) {
       throw new Error(`SHA-256 could not disambiguate section slug "${base}".`);
     }
-    titles.forEach((title, index) => resolved.set(title, /** @type {string} */ (finalSlugs[index])));
+    titles.forEach((title, index) =>
+      resolved.set(title, /** @type {string} */ (finalSlugs[index])),
+    );
     for (const slug of finalSlugs) reserved.add(slug);
   }
 
@@ -148,7 +153,8 @@ export async function resolveSectionSlugs(rawTitles) {
 
 /** @param {number} part */
 export function formatChunkPart(part) {
-  if (!Number.isSafeInteger(part) || part < 1) throw new RangeError('Chunk part must be a positive safe integer.');
+  if (!Number.isSafeInteger(part) || part < 1)
+    throw new RangeError('Chunk part must be a positive safe integer.');
   return String(part).padStart(4, '0');
 }
 
@@ -156,9 +162,7 @@ export function formatChunkPart(part) {
  * @param {{ locale?: string | null; sectionSlug: string; part: number }} input
  */
 export function chunkPathname(input) {
-  const prefix = input.locale
-    ? `/${encodeURIComponent(input.locale)}/llms`
-    : '/llms';
+  const prefix = input.locale ? `/${encodeURIComponent(input.locale)}/llms` : '/llms';
   return `${prefix}/${input.sectionSlug}-${formatChunkPart(input.part)}.txt`;
 }
 

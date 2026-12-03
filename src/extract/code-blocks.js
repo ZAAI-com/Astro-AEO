@@ -4,11 +4,31 @@ import { KEEP_ATTRIBUTE, matchingElements } from './dom.js';
 
 /** File extensions a code window's caption may name, mapped to fence languages. */
 const CAPTION_LANGUAGES = new Map([
-  ['html', 'html'], ['htm', 'html'], ['css', 'css'], ['js', 'js'], ['mjs', 'js'], ['cjs', 'js'],
-  ['ts', 'ts'], ['tsx', 'tsx'], ['jsx', 'jsx'], ['json', 'json'], ['md', 'md'], ['mdx', 'mdx'],
-  ['yml', 'yaml'], ['yaml', 'yaml'], ['toml', 'toml'], ['sh', 'sh'], ['bash', 'bash'], ['zsh', 'zsh'],
-  ['rb', 'ruby'], ['py', 'python'], ['astro', 'astro'], ['svelte', 'svelte'], ['vue', 'vue'],
-  ['xml', 'xml'], ['liquid', 'liquid'],
+  ['html', 'html'],
+  ['htm', 'html'],
+  ['css', 'css'],
+  ['js', 'js'],
+  ['mjs', 'js'],
+  ['cjs', 'js'],
+  ['ts', 'ts'],
+  ['tsx', 'tsx'],
+  ['jsx', 'jsx'],
+  ['json', 'json'],
+  ['md', 'md'],
+  ['mdx', 'mdx'],
+  ['yml', 'yaml'],
+  ['yaml', 'yaml'],
+  ['toml', 'toml'],
+  ['sh', 'sh'],
+  ['bash', 'bash'],
+  ['zsh', 'zsh'],
+  ['rb', 'ruby'],
+  ['py', 'python'],
+  ['astro', 'astro'],
+  ['svelte', 'svelte'],
+  ['vue', 'vue'],
+  ['xml', 'xml'],
+  ['liquid', 'liquid'],
 ]);
 
 /**
@@ -46,19 +66,35 @@ export function normalizeCodeBlocks(root) {
     const code = pre.firstElementChild;
     if (code?.localName !== 'code' || pre.closest(`[${KEEP_ATTRIBUTE}]`)) continue;
     // Browsers ignore the newline after <pre>; without the text node the block fences.
-    while (pre.firstChild !== code && pre.firstChild?.nodeType === 3 && !(pre.firstChild.textContent ?? '').trim()) {
+    while (
+      pre.firstChild !== code &&
+      pre.firstChild?.nodeType === 3 &&
+      !(pre.firstChild.textContent ?? '').trim()
+    ) {
       pre.firstChild.remove();
     }
     // Expressive Code renders each line as a block with no newline between them.
     const lines = [...code.children].filter((line) => line.classList?.contains('ec-line'));
-    for (const line of lines.slice(1)) code.insertBefore(code.ownerDocument.createTextNode('\n'), line);
+    for (const line of lines.slice(1))
+      code.insertBefore(code.ownerDocument.createTextNode('\n'), line);
     if (classLanguage(code, 'language-')) continue;
-    let language = classLanguage(code, 'lang-') || classLanguage(pre, 'language-') || classLanguage(pre, 'lang-') ||
-      code.getAttribute('data-language') || pre.getAttribute('data-language') || '';
+    let language =
+      classLanguage(code, 'lang-') ||
+      classLanguage(pre, 'language-') ||
+      classLanguage(pre, 'lang-') ||
+      code.getAttribute('data-language') ||
+      pre.getAttribute('data-language') ||
+      '';
     if (!language) {
       const figure = pre.closest('figure');
-      const caption = figure && [...figure.querySelectorAll('figcaption')].find((el) => el.closest('figure') === figure);
-      if (caption && [...figure.querySelectorAll('pre')].filter((el) => el.closest('figure') === figure).length === 1) {
+      const caption =
+        figure &&
+        [...figure.querySelectorAll('figcaption')].find((el) => el.closest('figure') === figure);
+      if (
+        caption &&
+        [...figure.querySelectorAll('pre')].filter((el) => el.closest('figure') === figure)
+          .length === 1
+      ) {
         const match = CAPTION_FILENAME.exec((caption.textContent ?? '').trim());
         language = (match && CAPTION_LANGUAGES.get(match[1].toLowerCase())) || '';
       }

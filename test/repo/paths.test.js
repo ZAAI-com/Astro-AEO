@@ -37,7 +37,9 @@ function trackedTopLevel(base) {
   let entries = topLevelCache.get(base);
   if (!entries) {
     entries = new Map();
-    const files = execFileSync('git', ['ls-files', '-z'], { cwd: base, encoding: 'utf8' }).split('\0');
+    const files = execFileSync('git', ['ls-files', '-z'], { cwd: base, encoding: 'utf8' }).split(
+      '\0',
+    );
     for (const file of files.filter(Boolean)) {
       const [first, ...rest] = file.split('/');
       entries.set(first, rest.length ? 'directory' : 'file');
@@ -172,13 +174,15 @@ export function workflowCandidates(source, document) {
     : Object.entries(document.jobs ?? {});
   for (const [jobId, job] of jobs) {
     local(job.uses, `job ${jobId}`);
-    const jobDirectory = job.defaults?.run?.['working-directory'] ?? document.defaults?.run?.['working-directory'];
+    const jobDirectory =
+      job.defaults?.run?.['working-directory'] ?? document.defaults?.run?.['working-directory'];
     (job.steps ?? []).forEach((/** @type {any} */ step, /** @type {number} */ index) => {
       const where = `job ${jobId}, step ${JSON.stringify(step.name ?? step.id ?? step.uses ?? `#${index + 1}`)}`;
       local(step.uses, where);
       // `with:` paths and action references resolve from the workspace, not the step directory.
       for (const value of Object.values(step.with ?? {})) {
-        if (typeof value === 'string') candidates.push(...textCandidates(value, REPO_ROOT, { source, where }));
+        if (typeof value === 'string')
+          candidates.push(...textCandidates(value, REPO_ROOT, { source, where }));
       }
       if (typeof step.run !== 'string') return;
       // A directory known only at run time (a composite action's input, for example)
@@ -201,7 +205,9 @@ export function packageCandidates(pkg) {
   /** @type {Candidate[]} */
   const candidates = [];
   for (const [name, command] of Object.entries(pkg.scripts ?? {})) {
-    candidates.push(...textCandidates(String(command), PACKAGE_ROOT, { source, where: `script ${name}` }));
+    candidates.push(
+      ...textCandidates(String(command), PACKAGE_ROOT, { source, where: `script ${name}` }),
+    );
   }
   /**
    * `bin` and `exports` hold only paths, so they skip the top-level filter.
@@ -211,7 +217,8 @@ export function packageCandidates(pkg) {
    */
   const targets = (value, where) => {
     if (typeof value === 'string') {
-      for (const path of pathTokens(value)) candidates.push({ path, base: PACKAGE_ROOT, source, where });
+      for (const path of pathTokens(value))
+        candidates.push({ path, base: PACKAGE_ROOT, source, where });
     } else if (value && typeof value === 'object') {
       for (const [key, nested] of Object.entries(value)) targets(nested, `${where} ${key}`);
     }
@@ -230,10 +237,13 @@ export function packageCandidates(pkg) {
  * @returns {Candidate[]}
  */
 export function plainTextCandidates(source, text) {
-  return text.split('\n').flatMap((line, index) =>
-    line.trimStart().startsWith('#')
-      ? []
-      : textCandidates(line, REPO_ROOT, { source, where: `line ${index + 1}` }));
+  return text
+    .split('\n')
+    .flatMap((line, index) =>
+      line.trimStart().startsWith('#')
+        ? []
+        : textCandidates(line, REPO_ROOT, { source, where: `line ${index + 1}` }),
+    );
 }
 
 /** @param {string} directory Repository-relative. */
@@ -246,10 +256,14 @@ function listFiles(directory, /** @type {RegExp} */ pattern) {
 
 const sources = {
   workflows: [...listFiles('.github/workflows', /\.ya?ml$/), 'action.yml'].flatMap((file) =>
-    workflowCandidates(file, parse(readFileSync(join(REPO_ROOT, file), 'utf8')))),
-  'package.json': packageCandidates(JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'))),
-  conductor: ['.conductor/settings.toml', ...listFiles('.conductor/scripts', /\.sh$/)].flatMap((file) =>
-    plainTextCandidates(file, readFileSync(join(REPO_ROOT, file), 'utf8'))),
+    workflowCandidates(file, parse(readFileSync(join(REPO_ROOT, file), 'utf8'))),
+  ),
+  'package.json': packageCandidates(
+    JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8')),
+  ),
+  conductor: ['.conductor/settings.toml', ...listFiles('.conductor/scripts', /\.sh$/)].flatMap(
+    (file) => plainTextCandidates(file, readFileSync(join(REPO_ROOT, file), 'utf8')),
+  ),
 };
 
 // Floors sit a little below today's counts (workflows 31, package.json 76 of which
@@ -258,10 +272,13 @@ const sources = {
 const FLOORS = { workflows: 18, 'package.json': 66, conductor: 7 };
 
 describe('repository paths named by tooling', () => {
-  test.each(Object.keys(FLOORS))('%s names enough paths for the check to mean something', (group) => {
-    const key = /** @type {keyof typeof FLOORS} */ (group);
-    expect(sources[key].length).toBeGreaterThanOrEqual(FLOORS[key]);
-  });
+  test.each(Object.keys(FLOORS))(
+    '%s names enough paths for the check to mean something',
+    (group) => {
+      const key = /** @type {keyof typeof FLOORS} */ (group);
+      expect(sources[key].length).toBeGreaterThanOrEqual(FLOORS[key]);
+    },
+  );
 
   test.each(Object.keys(sources))('every path %s names exists', (group) => {
     expect(missingPaths(sources[/** @type {keyof typeof sources} */ (group)])).toEqual([]);
@@ -290,9 +307,13 @@ describe('path extractor', () => {
 
   test('requires only the part of a generated output path that precedes the output', () => {
     expect(requiredPart('test/fixtures/sites/demo/dist')).toBe('test/fixtures/sites/demo');
-    expect(requiredPart('test/fixtures/sites/demo/.astro/types.d.ts')).toBe('test/fixtures/sites/demo');
+    expect(requiredPart('test/fixtures/sites/demo/.astro/types.d.ts')).toBe(
+      'test/fixtures/sites/demo',
+    );
     // A tracked directory whose name merely starts with `dist` is checked in full.
-    expect(requiredPart('test/fixtures/prebuilt/dist-valid')).toBe('test/fixtures/prebuilt/dist-valid');
+    expect(requiredPart('test/fixtures/prebuilt/dist-valid')).toBe(
+      'test/fixtures/prebuilt/dist-valid',
+    );
   });
 
   test('reports a missing path with the file, job and step that name it', () => {
@@ -300,7 +321,10 @@ describe('path extractor', () => {
       jobs: {
         smoke: {
           steps: [
-            { name: 'CLI runs', run: 'node bin/astro-aeo.js validate test/fixtures/prebuilt/dist-renamed' },
+            {
+              name: 'CLI runs',
+              run: 'node bin/astro-aeo.js validate test/fixtures/prebuilt/dist-renamed',
+            },
             { name: 'Audit', uses: './', with: { target: 'test/fixtures/prebuilt/dist-valid/' } },
           ],
         },
@@ -315,7 +339,10 @@ describe('path extractor', () => {
 
   test('reports a missing package script, bin or export target', () => {
     const pkg = {
-      scripts: { 'schema:check': 'node kit/scripts/schema/check-schema-gone.mjs', ok: 'node kit/scripts/schema/check-schema.mjs' },
+      scripts: {
+        'schema:check': 'node kit/scripts/schema/check-schema-gone.mjs',
+        ok: 'node kit/scripts/schema/check-schema.mjs',
+      },
       bin: { 'astro-aeo': './bin/missing.js' },
       exports: { './gone': { types: './src/gone.d.ts', default: './src/index.js' } },
     };
@@ -327,7 +354,8 @@ describe('path extractor', () => {
   });
 
   test('reports a missing path in a Conductor script, ignoring comments', () => {
-    const script = '# lands on test/fixtures/sites/demo/test/fixtures/sites/demo, on purpose\nexec astro dev --root "$repo_root/test/fixtures/sites/demoo"\n';
+    const script =
+      '# lands on test/fixtures/sites/demo/test/fixtures/sites/demo, on purpose\nexec astro dev --root "$repo_root/test/fixtures/sites/demoo"\n';
     expect(missingPaths(plainTextCandidates('.conductor/scripts/fake.sh', script))).toEqual([
       'test/fixtures/sites/demoo (named by .conductor/scripts/fake.sh, line 2)',
     ]);

@@ -5,13 +5,13 @@ function isArtifactEnvelope(value, expected) {
   const candidate = /** @type {any} */ (value);
   return Boolean(
     candidate &&
-    typeof candidate === 'object' &&
-    candidate.claim?.id === expected.id &&
-    candidate.claim?.pathname === expected.pathname &&
-    candidate.claim?.replace === expected.replace &&
-    candidate.representation &&
-    typeof candidate.representation.body === 'string' &&
-    typeof candidate.representation.contentType === 'string'
+      typeof candidate === 'object' &&
+      candidate.claim?.id === expected.id &&
+      candidate.claim?.pathname === expected.pathname &&
+      candidate.claim?.replace === expected.replace &&
+      candidate.representation &&
+      typeof candidate.representation.body === 'string' &&
+      typeof candidate.representation.contentType === 'string',
   );
 }
 
@@ -25,19 +25,31 @@ function isArtifactEnvelope(value, expected) {
 export async function emitPluginArtifacts(dispatcher, pages, writer, diagnostics, runtimeOutput) {
   const safePages = pages.map((page) => ({ id: page.id, pathname: page.pathname }));
   for (const claim of dispatcher.claims) {
-    const generated = await dispatcher.run('artifact:generate', {
-      claim: { id: claim.id, pathname: claim.pathname, ...(claim.replace ? { replace: true } : {}) },
-      pages: safePages,
-      representation: null,
-    }, {
-      mode: 'build',
-      pathname: claim.pathname,
-      validate: (value) => isArtifactEnvelope(value, claim),
-    });
+    const generated = await dispatcher.run(
+      'artifact:generate',
+      {
+        claim: {
+          id: claim.id,
+          pathname: claim.pathname,
+          ...(claim.replace ? { replace: true } : {}),
+        },
+        pages: safePages,
+        representation: null,
+      },
+      {
+        mode: 'build',
+        pathname: claim.pathname,
+        validate: (value) => isArtifactEnvelope(value, claim),
+      },
+    );
     diagnostics.push(...generated.diagnostics);
     if (generated.isolated) continue;
     const representation = /** @type {any} */ (generated.value).representation;
-    if (!representation || typeof representation.body !== 'string' || typeof representation.contentType !== 'string') {
+    if (
+      !representation ||
+      typeof representation.body !== 'string' ||
+      typeof representation.contentType !== 'string'
+    ) {
       diagnostics.push({
         version: 1,
         code: 'plugin-artifact-missing',
@@ -47,26 +59,34 @@ export async function emitPluginArtifacts(dispatcher, pages, writer, diagnostics
       });
       continue;
     }
-    const validated = await dispatcher.run('artifact:validate', {
-      claim: {
-        id: claim.id,
-        pathname: claim.pathname,
-        ...(claim.replace ? { replace: true } : {}),
+    const validated = await dispatcher.run(
+      'artifact:validate',
+      {
+        claim: {
+          id: claim.id,
+          pathname: claim.pathname,
+          ...(claim.replace ? { replace: true } : {}),
+        },
+        representation,
       },
-      representation,
-    }, {
-      mode: 'build',
-      pathname: claim.pathname,
-      validate: (value) => isArtifactEnvelope(value, claim),
-    });
+      {
+        mode: 'build',
+        pathname: claim.pathname,
+        validate: (value) => isArtifactEnvelope(value, claim),
+      },
+    );
     diagnostics.push(...validated.diagnostics);
     if (validated.isolated) continue;
     const validatedRepresentation = /** @type {any} */ (validated.value).representation;
-    const runtimeClaim = runtimeOutput && dispatcher.runtimeManifest.plugins.some((plugin) =>
-      plugin.name === claim.plugin && plugin.claims.some((candidate) =>
-        candidate.id === claim.id && candidate.pathname === claim.pathname,
-      ),
-    );
+    const runtimeClaim =
+      runtimeOutput &&
+      dispatcher.runtimeManifest.plugins.some(
+        (plugin) =>
+          plugin.name === claim.plugin &&
+          plugin.claims.some(
+            (candidate) => candidate.id === claim.id && candidate.pathname === claim.pathname,
+          ),
+      );
     writer.write({
       route: claim.pathname,
       owner: { kind: 'plugin', name: claim.plugin, claimId: claim.id },
@@ -86,15 +106,19 @@ export async function emitPluginArtifacts(dispatcher, pages, writer, diagnostics
  * @param {import('../../index.js').Diagnostic[]} diagnostics
  */
 export async function runBuildComplete(dispatcher, pages, diagnostics) {
-  const summary = await dispatcher.run('build:complete', {
-    pages: pages.length,
-    artifactPaths: dispatcher.claims.map((claim) => claim.pathname).sort(),
-    diagnostics: {
-      error: diagnostics.filter((item) => item.severity === 'error').length,
-      warning: diagnostics.filter((item) => item.severity === 'warning').length,
-      info: diagnostics.filter((item) => item.severity === 'info').length,
+  const summary = await dispatcher.run(
+    'build:complete',
+    {
+      pages: pages.length,
+      artifactPaths: dispatcher.claims.map((claim) => claim.pathname).sort(),
+      diagnostics: {
+        error: diagnostics.filter((item) => item.severity === 'error').length,
+        warning: diagnostics.filter((item) => item.severity === 'warning').length,
+        info: diagnostics.filter((item) => item.severity === 'info').length,
+      },
     },
-  }, { mode: 'build' });
+    { mode: 'build' },
+  );
   diagnostics.push(...summary.diagnostics);
   if (summary.isolated) {
     diagnostics.push({

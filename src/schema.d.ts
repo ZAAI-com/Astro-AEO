@@ -233,10 +233,7 @@ export declare function mergeGraph(
   options?: GraphMergeOptions,
 ): AeoGraph;
 
-export declare function deduplicateGraph(
-  input: GraphInput,
-  options?: GraphMergeOptions,
-): AeoGraph;
+export declare function deduplicateGraph(input: GraphInput, options?: GraphMergeOptions): AeoGraph;
 
 export declare function validateGraph(
   input: GraphInput,
@@ -244,10 +241,7 @@ export declare function validateGraph(
 ): GraphValidationResult;
 
 /** Serialize a valid graph as deterministic, inline-script-safe JSON-LD. */
-export declare function serializeGraph(
-  input: GraphInput,
-  options?: GraphValidationOptions,
-): string;
+export declare function serializeGraph(input: GraphInput, options?: GraphValidationOptions): string;
 
 type WebSiteEntity = ExactSchemaType<WebSite, 'WebSite'>;
 type WebPageEntity = ExactSchemaType<WebPage, 'WebPage'>;
@@ -268,13 +262,21 @@ type HowToEntity = ExactSchemaType<HowTo, 'HowTo'>;
 type EventEntity = ExactSchemaType<Event, 'Event'>;
 type LocalBusinessEntity = ExactSchemaType<LocalBusiness, 'LocalBusiness'>;
 
-export declare function createWebSite(input: SchemaBuilderInput<WebSiteEntity>): SchemaEntity<WebSiteEntity>;
-export declare function createWebPage(input: SchemaBuilderInput<WebPageEntity>): SchemaEntity<WebPageEntity>;
-export declare function createPerson(input: SchemaBuilderInput<PersonEntity>): SchemaEntity<PersonEntity>;
+export declare function createWebSite(
+  input: SchemaBuilderInput<WebSiteEntity>,
+): SchemaEntity<WebSiteEntity>;
+export declare function createWebPage(
+  input: SchemaBuilderInput<WebPageEntity>,
+): SchemaEntity<WebPageEntity>;
+export declare function createPerson(
+  input: SchemaBuilderInput<PersonEntity>,
+): SchemaEntity<PersonEntity>;
 export declare function createOrganization(
   input: SchemaBuilderInput<OrganizationEntity>,
 ): SchemaEntity<OrganizationEntity>;
-export declare function createArticle(input: SchemaBuilderInput<ArticleEntity>): SchemaEntity<ArticleEntity>;
+export declare function createArticle(
+  input: SchemaBuilderInput<ArticleEntity>,
+): SchemaEntity<ArticleEntity>;
 export declare function createBlogPosting(
   input: SchemaBuilderInput<BlogPostingEntity>,
 ): SchemaEntity<BlogPostingEntity>;
@@ -290,15 +292,27 @@ export declare function createImageObject(
 export declare function createVideoObject(
   input: SchemaBuilderInput<VideoObjectEntity>,
 ): SchemaEntity<VideoObjectEntity>;
-export declare function createProduct(input: SchemaBuilderInput<ProductEntity>): SchemaEntity<ProductEntity>;
+export declare function createProduct(
+  input: SchemaBuilderInput<ProductEntity>,
+): SchemaEntity<ProductEntity>;
 export declare function createSoftwareApplication(
   input: SchemaBuilderInput<SoftwareApplicationEntity>,
 ): SchemaEntity<SoftwareApplicationEntity>;
-export declare function createService(input: SchemaBuilderInput<ServiceEntity>): SchemaEntity<ServiceEntity>;
-export declare function createOffer(input: SchemaBuilderInput<OfferEntity>): SchemaEntity<OfferEntity>;
-export declare function createFAQPage(input: SchemaBuilderInput<FAQPageEntity>): SchemaEntity<FAQPageEntity>;
-export declare function createHowTo(input: SchemaBuilderInput<HowToEntity>): SchemaEntity<HowToEntity>;
-export declare function createEvent(input: SchemaBuilderInput<EventEntity>): SchemaEntity<EventEntity>;
+export declare function createService(
+  input: SchemaBuilderInput<ServiceEntity>,
+): SchemaEntity<ServiceEntity>;
+export declare function createOffer(
+  input: SchemaBuilderInput<OfferEntity>,
+): SchemaEntity<OfferEntity>;
+export declare function createFAQPage(
+  input: SchemaBuilderInput<FAQPageEntity>,
+): SchemaEntity<FAQPageEntity>;
+export declare function createHowTo(
+  input: SchemaBuilderInput<HowToEntity>,
+): SchemaEntity<HowToEntity>;
+export declare function createEvent(
+  input: SchemaBuilderInput<EventEntity>,
+): SchemaEntity<EventEntity>;
 export declare function createLocalBusiness(
   input: SchemaBuilderInput<LocalBusinessEntity>,
 ): SchemaEntity<LocalBusinessEntity>;

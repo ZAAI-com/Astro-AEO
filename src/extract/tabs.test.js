@@ -4,12 +4,16 @@ import { createTurndown, DEFAULT_EXTRACTION } from './html-to-md.js';
 import { extractMarkdown } from './extractor.js';
 
 let td;
-beforeAll(async () => { td = await createTurndown(); });
+beforeAll(async () => {
+  td = await createTurndown();
+});
 
-const convert = (body, options = {}) => extractMarkdown(
-  parseDocument(`<!doctype html><html><body>${body}</body></html>`),
-  { ...DEFAULT_EXTRACTION, ...options }, td,
-).markdown;
+const convert = (body, options = {}) =>
+  extractMarkdown(
+    parseDocument(`<!doctype html><html><body>${body}</body></html>`),
+    { ...DEFAULT_EXTRACTION, ...options },
+    td,
+  ).markdown;
 
 const group = (attributes = 'hidden', content = '<p>Install with pnpm.</p>') => `
   <div role="tablist">
@@ -21,7 +25,8 @@ const group = (attributes = 'hidden', content = '<p>Install with pnpm.</p>') => 
 
 describe('rendered ARIA tabs', () => {
   test.each(['hidden', 'aria-hidden="true"', 'hidden aria-hidden="true"', 'style="display: none"'])(
-    'keeps inactive panel content with %s and labels each panel once', (attributes) => {
+    'keeps inactive panel content with %s and labels each panel once',
+    (attributes) => {
       expect(convert(`<main>${group(attributes)}</main>`)).toBe(
         '**npm**\n\nInstall with npm.\n\n**pnpm**\n\nInstall with pnpm.',
       );
@@ -29,7 +34,8 @@ describe('rendered ARIA tabs', () => {
   );
 
   test('recognizes Starlight anchor tabs without aria-controls', () => {
-    const body = '<main><starlight-tabs><div class="tablist-wrapper not-content"><ul role="tablist">' +
+    const body =
+      '<main><starlight-tabs><div class="tablist-wrapper not-content"><ul role="tablist">' +
       '<li role="presentation"><a role="tab" id="tab-0-0" href="#tab-panel-0-0">npm</a></li>' +
       '<li role="presentation"><a role="tab" id="tab-0-1" href="#tab-panel-0-1">pnpm</a></li></ul></div>' +
       '<div role="tabpanel" id="tab-panel-0-0" aria-labelledby="tab-0-0"><pre><code>npm i</code></pre></div>' +
@@ -39,17 +45,20 @@ describe('rendered ARIA tabs', () => {
   });
 
   test('uses aria-controls when a panel omits aria-labelledby', () => {
-    expect(convert(`<main>${group().replaceAll(/ aria-labelledby="[^"]+"/g, '')}</main>`))
-      .toContain('**pnpm**\n\nInstall with pnpm.');
+    expect(
+      convert(`<main>${group().replaceAll(/ aria-labelledby="[^"]+"/g, '')}</main>`),
+    ).toContain('**pnpm**\n\nInstall with pnpm.');
   });
 
   test('ignores an empty aria-label in favor of the rendered tab text', () => {
-    expect(convert(`<main>${group().replace('id="pnpm-tab"', 'id="pnpm-tab" aria-label="   "')}</main>`))
-      .toContain('**pnpm**\n\nInstall with pnpm.');
+    expect(
+      convert(`<main>${group().replace('id="pnpm-tab"', 'id="pnpm-tab" aria-label="   "')}</main>`),
+    ).toContain('**pnpm**\n\nInstall with pnpm.');
   });
 
   test('keeps panel document order even if controls are in another order', () => {
-    const body = '<main><div role="tablist"><button role="tab" aria-controls="b">B</button>' +
+    const body =
+      '<main><div role="tablist"><button role="tab" aria-controls="b">B</button>' +
       '<button role="tab" aria-controls="a">A</button></div>' +
       '<div role="tabpanel" id="a" hidden><p>First.</p></div>' +
       '<div role="tabpanel" id="b"><p>Second.</p></div></main>';
@@ -57,7 +66,8 @@ describe('rendered ARIA tabs', () => {
   });
 
   test('keeps nested inactive widgets and does not repeat their controls', () => {
-    const inner = '<div role="tablist"><button role="tab" id="os-tab" aria-controls="os-panel">Linux</button></div>' +
+    const inner =
+      '<div role="tablist"><button role="tab" id="os-tab" aria-controls="os-panel">Linux</button></div>' +
       '<div role="tabpanel" id="os-panel" aria-labelledby="os-tab" hidden><p>Linux command.</p></div>';
     expect(convert(`<main>${group('hidden', `<p>Package manager.</p>${inner}`)}</main>`)).toBe(
       '**npm**\n\nInstall with npm.\n\n**pnpm**\n\nPackage manager.\n\n**Linux**\n\nLinux command.',
@@ -69,7 +79,8 @@ describe('rendered ARIA tabs', () => {
   });
 
   test('removes unrelated hidden descendants and surrounding chrome', () => {
-    const content = '<p>Visible command.</p><p hidden>SECRET_CHILD</p>' +
+    const content =
+      '<p>Visible command.</p><p hidden>SECRET_CHILD</p>' +
       '<span aria-hidden="true">SECRET_STATUS</span><button>Copy</button>';
     const body = `<main><aside hidden>SECRET_ASIDE</aside>${group('hidden', content)}</main>`;
     const markdown = convert(body);
@@ -99,18 +110,22 @@ describe('rendered ARIA tabs', () => {
   });
 
   test('does not associate an outer control with a nested panel', () => {
-    const body = '<main><div role="tablist"><button role="tab" id="tab">Outer</button></div>' +
+    const body =
+      '<main><div role="tablist"><button role="tab" id="tab">Outer</button></div>' +
       '<div role="tabpanel" aria-labelledby="tab"><p>Outer body.</p>' +
       '<div role="tabpanel" aria-labelledby="tab" hidden>Nested body.</div></div></main>';
     expect(convert(body)).toBe('**Outer**\n\nOuter body.\n\nNested body.');
   });
 
-  test.each(['#pnpm-panel', '[hidden]', '.tabs'])('explicit removal of %s wins over preservation', (selector) => {
-    const markdown = convert(`<main><div class="tabs">${group()}</div></main>`, {
-      removeSelectors: [selector],
-    });
-    expect(markdown).not.toContain('Install with pnpm.');
-  });
+  test.each(['#pnpm-panel', '[hidden]', '.tabs'])(
+    'explicit removal of %s wins over preservation',
+    (selector) => {
+      const markdown = convert(`<main><div class="tabs">${group()}</div></main>`, {
+        removeSelectors: [selector],
+      });
+      expect(markdown).not.toContain('Install with pnpm.');
+    },
+  );
 
   test('does not use an explicitly removed tab label', () => {
     const markdown = convert(`<main>${group()}</main>`, { removeSelectors: ['#pnpm-tab'] });
@@ -119,7 +134,8 @@ describe('rendered ARIA tabs', () => {
   });
 
   test('applies ancestor-dependent removals to a tab outside the selected root', () => {
-    const body = '<div class="tabs"><div role="tablist"><button role="tab" id="t">Visible' +
+    const body =
+      '<div class="tabs"><div role="tablist"><button role="tab" id="t">Visible' +
       '<span class="private">SECRET_LABEL</span></button></div>' +
       '<div role="tabpanel" id="p" aria-labelledby="t"><p>Panel body.</p></div></div>';
     const markdown = convert(body, { selectors: ['#p'], removeSelectors: ['.tabs .private'] });
@@ -128,14 +144,16 @@ describe('rendered ARIA tabs', () => {
   });
 
   test('names a tab through aria-labelledby before its own text', () => {
-    const body = '<main><span id="name">Package manager</span><div role="tablist">' +
+    const body =
+      '<main><span id="name">Package manager</span><div role="tablist">' +
       '<button role="tab" id="t" aria-labelledby="name">icon</button></div>' +
       '<div role="tabpanel" aria-labelledby="t" hidden><p>Content.</p></div></main>';
     expect(convert(body)).toContain('**Package manager**');
   });
 
   test('removes unsafe label markup and escapes literal HTML and Markdown', () => {
-    const body = '<main><div role="tablist"><button role="tab" id="label">' +
+    const body =
+      '<main><div role="tablist"><button role="tab" id="label">' +
       '<svg><title>SECRET_ICON</title></svg><script>SECRET_SCRIPT</script><span hidden>SECRET_HIDDEN</span>' +
       '<b>&lt;img src=x onerror=alert(1)&gt; [click](javascript:alert(1)) &amp;lt;</b>' +
       '</button></div><div role="tabpanel" aria-labelledby="label" hidden><p>Safe content.</p></div></main>';
@@ -146,19 +164,24 @@ describe('rendered ARIA tabs', () => {
   });
 
   test('honors aria-label and removed label descendants without executing scripts', () => {
-    const body = '<main><div role="tablist"><button role="tab" id="label" aria-label="Safe &lt;b&gt;label&lt;/b&gt;">' +
+    const body =
+      '<main><div role="tablist"><button role="tab" id="label" aria-label="Safe &lt;b&gt;label&lt;/b&gt;">' +
       '<span class="omit">SECRET_LABEL</span><svg></svg></button></div>' +
       '<div role="tabpanel" aria-labelledby="label" hidden><p>Content.</p>' +
       '<script>globalThis.__aeoTabScript = true</script></div></main>';
-    expect(convert(body, { removeSelectors: ['.omit'] })).toBe('**Safe &lt;b&gt;label&lt;/b&gt;**\n\nContent.');
+    expect(convert(body, { removeSelectors: ['.omit'] })).toBe(
+      '**Safe &lt;b&gt;label&lt;/b&gt;**\n\nContent.',
+    );
     expect(globalThis.__aeoTabScript).toBeUndefined();
   });
 
   test('removes configured label descendants before taking their text', () => {
-    const body = '<main><div role="tablist"><button role="tab" id="label">Safe<span class="omit">SECRET</span></button></div>' +
+    const body =
+      '<main><div role="tablist"><button role="tab" id="label">Safe<span class="omit">SECRET</span></button></div>' +
       '<div role="tabpanel" aria-labelledby="label" hidden><p>Content.</p></div></main>';
-    expect(convert(body, { selectors: ['[role="tabpanel"]'], removeSelectors: ['.omit'] }))
-      .toBe('**Safe**\n\nContent.');
+    expect(convert(body, { selectors: ['[role="tabpanel"]'], removeSelectors: ['.omit'] })).toBe(
+      '**Safe**\n\nContent.',
+    );
   });
 
   test('kept raw HTML panels remain sanitized without exposing internal label markers', () => {

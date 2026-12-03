@@ -9,24 +9,27 @@ describe('strict JSON values', () => {
     expect(clone).toEqual({ nested: [{ answer: 42 }] });
   });
 
-  test.each([
-    undefined,
-    () => {},
-    Number.NaN,
-    Infinity,
-    new Date(),
-    new Map(),
-    [, 'sparse'],
-  ])('rejects non-JSON input %#', (value) => {
-    expect(() => cloneJsonValue(value)).toThrow(TypeError);
-  });
+  test.each([undefined, () => {}, Number.NaN, Infinity, new Date(), new Map(), [, 'sparse']])(
+    'rejects non-JSON input %#',
+    (value) => {
+      expect(() => cloneJsonValue(value)).toThrow(TypeError);
+    },
+  );
 
   test('rejects cycles, accessors, and prototype-sensitive keys', () => {
     const cyclic = {};
     cyclic.self = cyclic;
     expect(() => cloneJsonValue(cyclic)).toThrow(/cycles/);
-    expect(() => cloneJsonValue(Object.defineProperty({}, 'secret', { get() { return 1; }, enumerable: true })))
-      .toThrow(/accessor/);
+    expect(() =>
+      cloneJsonValue(
+        Object.defineProperty({}, 'secret', {
+          get() {
+            return 1;
+          },
+          enumerable: true,
+        }),
+      ),
+    ).toThrow(/accessor/);
     expect(() => cloneJsonValue(JSON.parse('{"__proto__":true}'))).toThrow(/forbidden/);
   });
 

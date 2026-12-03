@@ -1,12 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { request as httpRequest } from 'node:http';
-import {
-  existsSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-} from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { spawnProcessTree, stopProcessTree } from '../../kit/scripts/lib/process-tree.mjs';
 import { ASTRO_BIN, PACKAGE_ROOT, fixture as sharedFixture } from '../setup/paths.js';
@@ -137,27 +131,32 @@ export function startProcess(command, args, options = {}) {
 export function fetchWithHost(urlString, host) {
   const url = new URL(urlString);
   return new Promise((resolve, reject) => {
-    const req = httpRequest({
-      hostname: url.hostname,
-      port: url.port,
-      path: `${url.pathname}${url.search}`,
-      headers: { host },
-    }, (res) => {
-      /** @type {Buffer[]} */
-      const chunks = [];
-      // A reset after the headers arrive surfaces on the request on current Node, but
-      // handle it on the response too: an unhandled 'error' there would throw out of the
-      // stream rather than settle this promise.
-      res.on('error', reject);
-      res.on('aborted', () => reject(new Error('fetchWithHost response aborted')));
-      res.on('data', (chunk) => chunks.push(chunk));
-      res.on('end', () => {
-        resolve(new Response(Buffer.concat(chunks), {
-          status: res.statusCode ?? 500,
-          headers: /** @type {HeadersInit} */ (res.headers),
-        }));
-      });
-    });
+    const req = httpRequest(
+      {
+        hostname: url.hostname,
+        port: url.port,
+        path: `${url.pathname}${url.search}`,
+        headers: { host },
+      },
+      (res) => {
+        /** @type {Buffer[]} */
+        const chunks = [];
+        // A reset after the headers arrive surfaces on the request on current Node, but
+        // handle it on the response too: an unhandled 'error' there would throw out of the
+        // stream rather than settle this promise.
+        res.on('error', reject);
+        res.on('aborted', () => reject(new Error('fetchWithHost response aborted')));
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => {
+          resolve(
+            new Response(Buffer.concat(chunks), {
+              status: res.statusCode ?? 500,
+              headers: /** @type {HeadersInit} */ (res.headers),
+            }),
+          );
+        });
+      },
+    );
     req.on('error', reject);
     req.setTimeout(10_000, () => {
       req.destroy(new Error('fetchWithHost timed out'));

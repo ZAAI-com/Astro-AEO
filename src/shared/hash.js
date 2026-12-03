@@ -64,7 +64,8 @@ function canonicalValue(value, path, seen) {
     const output = Object.create(null);
     for (const key of Object.keys(value).sort(compareCodeUnits)) {
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
-      if (!descriptor || !('value' in descriptor)) throw new TypeError(`${path}.${key} is an accessor.`);
+      if (!descriptor || !('value' in descriptor))
+        throw new TypeError(`${path}.${key} is an accessor.`);
       output[key] = canonicalValue(descriptor.value, `${path}.${key}`, seen);
     }
     return output;

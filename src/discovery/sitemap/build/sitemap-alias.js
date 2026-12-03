@@ -32,7 +32,9 @@ export function emitSitemapAlias(distDir, config, logger, writer = undefined) {
   // copy a file from outside dist into the published site, or clobber a file
   // outside dist. Reject them (without throwing, unlike url-map's resolveWithinRoot).
   if (!isPlainFilename(sourceFilename) || !isPlainFilename(outputFilename)) {
-    logger?.warn('astro-aeo: sitemapAlias.sourceFilename/outputFilename must be bare filenames at the build output root');
+    logger?.warn(
+      'astro-aeo: sitemapAlias.sourceFilename/outputFilename must be bare filenames at the build output root',
+    );
     return false;
   }
 
@@ -45,7 +47,9 @@ export function emitSitemapAlias(distDir, config, logger, writer = undefined) {
     return false;
   }
   if (!existsSync(srcPath)) {
-    logger?.warn(`astro-aeo: sitemapAlias could not find "${sourceFilename}" in the build output, so /${outputFilename} was not written. Ensure a sitemap is generated (needs Astro \`site\` and at least one indexable page); with a custom @astrojs/sitemap \`filenameBase\`, repeat it as \`sitemap.options.filenameBase\` or set \`sitemapAlias.sourceFilename\` explicitly.`);
+    logger?.warn(
+      `astro-aeo: sitemapAlias could not find "${sourceFilename}" in the build output, so /${outputFilename} was not written. Ensure a sitemap is generated (needs Astro \`site\` and at least one indexable page); with a custom @astrojs/sitemap \`filenameBase\`, repeat it as \`sitemap.options.filenameBase\` or set \`sitemapAlias.sourceFilename\` explicitly.`,
+    );
     return false;
   }
 
@@ -67,7 +71,9 @@ export function emitSitemapAlias(distDir, config, logger, writer = undefined) {
     });
   } catch (err) {
     // Documented never to throw: a sitemap problem must not fail the whole build.
-    logger?.warn(`astro-aeo: sitemapAlias copy failed: ${err instanceof Error ? err.message : String(err)}`);
+    logger?.warn(
+      `astro-aeo: sitemapAlias copy failed: ${err instanceof Error ? err.message : String(err)}`,
+    );
     return false;
   }
 }
@@ -78,5 +84,11 @@ export function emitSitemapAlias(distDir, config, logger, writer = undefined) {
  * @returns {boolean}
  */
 function isPlainFilename(name) {
-  return typeof name === 'string' && name.length > 0 && name !== '.' && name !== '..' && !/[\\/]/.test(name);
+  return (
+    typeof name === 'string' &&
+    name.length > 0 &&
+    name !== '.' &&
+    name !== '..' &&
+    !/[\\/]/.test(name)
+  );
 }

@@ -65,9 +65,10 @@ export function artifactContent(artifact) {
     artifact.contents instanceof Uint8Array
   ) {
     return {
-      contents: artifact.contents instanceof Uint8Array
-        ? Buffer.from(artifact.contents)
-        : artifact.contents ?? '',
+      contents:
+        artifact.contents instanceof Uint8Array
+          ? Buffer.from(artifact.contents)
+          : (artifact.contents ?? ''),
       contentType: contentTypeFor(artifact),
     };
   }

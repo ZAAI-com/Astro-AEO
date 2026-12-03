@@ -22,16 +22,25 @@ export function renderMarkdown(report) {
       '| Category | Score | Findings |',
       '|---|---:|---:|',
     );
-    for (const entry of report.scores.categories) lines.push(`| ${entry.category} | ${entry.score} | ${entry.findings} |`);
+    for (const entry of report.scores.categories)
+      lines.push(`| ${entry.category} | ${entry.score} | ${entry.findings} |`);
     lines.push('');
-    if (report.scores.applicability) for (const entry of report.scores.applicability.filter((item) => item.status !== 'applicable')) lines.push('- ' + entry.category + ': ' + entry.status + ' (' + cell(entry.reason) + ')');
+    if (report.scores.applicability)
+      for (const entry of report.scores.applicability.filter(
+        (item) => item.status !== 'applicable',
+      ))
+        lines.push('- ' + entry.category + ': ' + entry.status + ' (' + cell(entry.reason) + ')');
     lines.push('');
   }
   if (report.findings.length > 0) {
     lines.push('| Severity | Rule | Where | Message |', '|---|---|---|---|');
     for (const finding of report.findings) {
-      const rule = finding.helpUrl ? `[${cell(finding.ruleId)}](${finding.helpUrl})` : cell(finding.ruleId);
-      lines.push(`| ${finding.severity} | ${rule} | ${cell(place(finding))} | ${cell(finding.message)} |`);
+      const rule = finding.helpUrl
+        ? `[${cell(finding.ruleId)}](${finding.helpUrl})`
+        : cell(finding.ruleId);
+      lines.push(
+        `| ${finding.severity} | ${rule} | ${cell(place(finding))} | ${cell(finding.message)} |`,
+      );
     }
     lines.push('');
   }

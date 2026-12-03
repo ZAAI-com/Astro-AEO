@@ -28,7 +28,10 @@ export default function emdashAeo(options = {}) {
   validateOptions(options);
   const bridgeOptions = {
     collections: Object.fromEntries(
-      Object.entries(options.collections ?? {}).map(([slug, setting]) => [slug, setting === false ? false : {}]),
+      Object.entries(options.collections ?? {}).map(([slug, setting]) => [
+        slug,
+        setting === false ? false : {},
+      ]),
     ),
     taxonomies: { ...options.taxonomies },
     maxEntries: options.maxEntries ?? DEFAULT_MAX_ENTRIES,
@@ -41,7 +44,7 @@ export default function emdashAeo(options = {}) {
         if (integrations.some((integration) => integration?.name === 'astro-aeo')) {
           throw new Error(
             'astro-aeo: emdashAeo() registers the Astro-AEO integration itself. ' +
-            'Remove aeo() from `integrations` and pass its options as emdashAeo({ aeo: { ... } }).',
+              'Remove aeo() from `integrations` and pass its options as emdashAeo({ aeo: { ... } }).',
           );
         }
         if (!integrations.some((integration) => integration?.name === 'emdash')) {
@@ -51,7 +54,9 @@ export default function emdashAeo(options = {}) {
         }
         const patterns = seedUrlPatterns(config.root, (message) => logger.warn(message));
         updateConfig({
-          integrations: [aeo(emdashDefaults(options, { patterns, warn: (message) => logger.warn(message) }))],
+          integrations: [
+            aeo(emdashDefaults(options, { patterns, warn: (message) => logger.warn(message) })),
+          ],
           vite: { plugins: [bridgePlugin(bridgeOptions)] },
         });
       },
@@ -77,7 +82,7 @@ export function emdashDefaults(options = {}, facts = {}) {
   if (input.discovery?.indexNow?.enabled === true) {
     throw new Error(
       'astro-aeo: emdashAeo() cannot enable IndexNow. An EmDash site lists its pages at request time, ' +
-      'so the build has no page inventory to compare and would report every page as removed.',
+        'so the build has no page inventory to compare and would report every page as removed.',
     );
   }
   const revalidate = options.revalidate === undefined ? DEFAULT_REVALIDATE : options.revalidate;
@@ -130,7 +135,7 @@ function collectionSections(collections, patterns, warn) {
     if (!glob) {
       warn?.(
         `astro-aeo: emdashAeo() could not derive the URLs of the "${slug}" collection from its seed urlPattern, ` +
-        `so its section was skipped. Pass collections.${slug}.section as { title, match }.`,
+          `so its section was skipped. Pass collections.${slug}.section as { title, match }.`,
       );
       continue;
     }
@@ -204,7 +209,9 @@ function validateOptions(options) {
     revalidate !== false &&
     !(typeof revalidate === 'number' && Number.isFinite(revalidate) && revalidate >= 0)
   ) {
-    throw new TypeError('astro-aeo: emdashAeo() revalidate must be a non-negative number of seconds or false.');
+    throw new TypeError(
+      'astro-aeo: emdashAeo() revalidate must be a non-negative number of seconds or false.',
+    );
   }
   if (maxEntries !== undefined && !(Number.isInteger(maxEntries) && maxEntries > 0)) {
     throw new TypeError('astro-aeo: emdashAeo() maxEntries must be a positive integer.');
@@ -220,7 +227,9 @@ function validateOptions(options) {
         (section !== null &&
           typeof section === 'object' &&
           typeof section.title === 'string' &&
-          (typeof section.match === 'string' || (Array.isArray(section.match) && section.match.every((glob) => typeof glob === 'string')))));
+          (typeof section.match === 'string' ||
+            (Array.isArray(section.match) &&
+              section.match.every((glob) => typeof glob === 'string')))));
     if (!valid) {
       throw new TypeError(
         `astro-aeo: emdashAeo() collections.${slug} must be false or { section?: string | { title, match } }.`,

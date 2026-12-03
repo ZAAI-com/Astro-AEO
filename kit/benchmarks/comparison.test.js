@@ -48,7 +48,10 @@ describe('benchmark regression comparison', () => {
 
     const comparison = compareBenchmarkReports(current, baseline);
     expect(comparison.portable.regressions).toEqual([
-      expect.objectContaining({ metric: 'Cloudflare integration delta raw bytes', changePercent: 11 }),
+      expect.objectContaining({
+        metric: 'Cloudflare integration delta raw bytes',
+        changePercent: 11,
+      }),
     ]);
   });
 
@@ -94,10 +97,7 @@ describe('benchmark regression explanations', () => {
       ].join('\n'),
     });
 
-    expect(explanations).toEqual([
-      '.changeset/fast-bears.md',
-      'CHANGELOG.md#1.1.0',
-    ]);
+    expect(explanations).toEqual(['.changeset/fast-bears.md', 'CHANGELOG.md#1.1.0']);
   });
 
   it('rejects generic benchmark mentions and short marker text', () => {

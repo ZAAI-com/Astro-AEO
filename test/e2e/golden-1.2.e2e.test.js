@@ -28,9 +28,9 @@ describe('the 1.2 semantic golden output', () => {
 
   test('keeps all six legacy component payloads byte-identical', () => {
     const html = readFileSync(HTML_PATH, 'utf8');
-    const authored = [...html.matchAll(
-      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
-    )].map((match) => match[1]);
+    const authored = [
+      ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+    ].map((match) => match[1]);
     expect(authored).toEqual(EXPECTED.authoredScripts);
   });
 });

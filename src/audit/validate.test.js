@@ -71,7 +71,9 @@ describe('validateDist', () => {
     });
 
     test('a proper rel="alternate" markdown link satisfies the check', () => {
-      const r = validateDist(buildDist('<link rel="alternate" type="text/markdown" href="/index.md">'));
+      const r = validateDist(
+        buildDist('<link rel="alternate" type="text/markdown" href="/index.md">'),
+      );
       expect(r.warnings.map((w) => w.code)).not.toContain('no-alternate-link');
     });
   });
@@ -101,7 +103,9 @@ describe('validateDist', () => {
     });
 
     test('a wildcard group silences the warning', () => {
-      const r = validateDist(buildDist('User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n'));
+      const r = validateDist(
+        buildDist('User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n'),
+      );
       expect(r.warnings.map((w) => w.code)).not.toContain('robots-no-wildcard');
     });
 
@@ -111,16 +115,39 @@ describe('validateDist', () => {
     });
 
     test('an inline comment after "User-agent: *" is not mistaken for a named agent', () => {
-      const r = validateDist(buildDist('User-agent: * # default crawlers\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n'));
+      const r = validateDist(
+        buildDist(
+          'User-agent: * # default crawlers\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n',
+        ),
+      );
       expect(r.warnings.map((w) => w.code)).not.toContain('robots-no-wildcard');
     });
 
     test.each([
-      ['a custom group', { policy: 'open', contentSignals: { search: true, aiInput: false, aiTrain: false } }],
-      ['every preset group', { policy: 'search-open-training-closed', contentSignals: { search: true, aiInput: true, aiTrain: false } }],
-      ['a synthesized wildcard group', { universalAllow: false, contentSignals: { search: false, aiInput: false, aiTrain: false } }],
+      [
+        'a custom group',
+        { policy: 'open', contentSignals: { search: true, aiInput: false, aiTrain: false } },
+      ],
+      [
+        'every preset group',
+        {
+          policy: 'search-open-training-closed',
+          contentSignals: { search: true, aiInput: true, aiTrain: false },
+        },
+      ],
+      [
+        'a synthesized wildcard group',
+        {
+          universalAllow: false,
+          contentSignals: { search: false, aiInput: false, aiTrain: false },
+        },
+      ],
     ])('accepts the Content-Signal lines Astro-AEO renders in %s', (_name, robots) => {
-      const config = resolveConfig({ discovery: { robots: { enabled: true, includeSitemap: false, includeLlmsTxt: false, ...robots } } });
+      const config = resolveConfig({
+        discovery: {
+          robots: { enabled: true, includeSitemap: false, includeLlmsTxt: false, ...robots },
+        },
+      });
       const rendered = buildRobotsTxt(config, 'https://x.com');
       expect(rendered).toContain('Content-Signal:');
       const r = validateDist(buildDist(rendered));
@@ -128,7 +155,11 @@ describe('validateDist', () => {
     });
 
     test('accepts a hand-written Content Signals subset in any case', () => {
-      const r = validateDist(buildDist('User-agent: *\nContent-Signal: ai-train=no # training\ncontent-signal : Search=Yes, AI-Input=no\nAllow: /\n'));
+      const r = validateDist(
+        buildDist(
+          'User-agent: *\nContent-Signal: ai-train=no # training\ncontent-signal : Search=Yes, AI-Input=no\nAllow: /\n',
+        ),
+      );
       expect(r.warnings.filter((w) => w.code === 'robots-unknown-line')).toEqual([]);
     });
 
@@ -141,12 +172,14 @@ describe('validateDist', () => {
       'Content-Signal: search',
     ])('still flags a malformed %s line with the unchanged warning', (line) => {
       const r = validateDist(buildDist(`User-agent: *\nAllow: /\n${line}\n`));
-      expect(r.warnings.filter((w) => w.code === 'robots-unknown-line')).toEqual([{
-        level: 'warn',
-        code: 'robots-unknown-line',
-        message: `unrecognized robots.txt line: ${line}`,
-        file: 'robots.txt',
-      }]);
+      expect(r.warnings.filter((w) => w.code === 'robots-unknown-line')).toEqual([
+        {
+          level: 'warn',
+          code: 'robots-unknown-line',
+          message: `unrecognized robots.txt line: ${line}`,
+          file: 'robots.txt',
+        },
+      ]);
     });
   });
 
@@ -157,7 +190,8 @@ describe('validateDist', () => {
     const tmps = [];
 
     afterEach(() => {
-      while (tmps.length) rmSync(/** @type {string} */ (tmps.pop()), { recursive: true, force: true });
+      while (tmps.length)
+        rmSync(/** @type {string} */ (tmps.pop()), { recursive: true, force: true });
     });
 
     /**
@@ -167,7 +201,10 @@ describe('validateDist', () => {
     const buildDist = (head, body = '<main><p>Fixture page.</p></main>') => {
       const tmp = mkdtempSync(join(tmpdir(), 'aeo-validate-'));
       tmps.push(tmp);
-      writeFileSync(join(tmp, 'index.html'), `<html><head>${head}</head><body>${body}</body></html>`);
+      writeFileSync(
+        join(tmp, 'index.html'),
+        `<html><head>${head}</head><body>${body}</body></html>`,
+      );
       return tmp;
     };
 
@@ -185,7 +222,9 @@ describe('validateDist', () => {
     const codes = (result) => [...result.errors, ...result.warnings].map((f) => f.code);
 
     test('a complete page has none of the new audit findings', () => {
-      const r = validateDist(buildDist(cleanHead, '<main><img src="/hero.png" alt="Hero image"></main>'));
+      const r = validateDist(
+        buildDist(cleanHead, '<main><img src="/hero.png" alt="Hero image"></main>'),
+      );
       expect(codes(r)).not.toContain('title-length');
       expect(codes(r)).not.toContain('img-missing-alt');
       expect(codes(r)).not.toContain('og-title-length');
@@ -197,18 +236,26 @@ describe('validateDist', () => {
     });
 
     test('short and missing titles warn', () => {
-      const shortTitle = validateDist(buildDist(cleanHead.replace('Valid Test Page With Metadata Set', 'Short')));
+      const shortTitle = validateDist(
+        buildDist(cleanHead.replace('Valid Test Page With Metadata Set', 'Short')),
+      );
       expect(codes(shortTitle)).toContain('title-length');
 
-      const missingTitle = validateDist(buildDist(cleanHead.replace('<title>Valid Test Page With Metadata Set</title>', '')));
+      const missingTitle = validateDist(
+        buildDist(cleanHead.replace('<title>Valid Test Page With Metadata Set</title>', '')),
+      );
       expect(codes(missingTitle)).toContain('title-length');
     });
 
     test('images without alt attributes error, but decorative empty alt is valid', () => {
-      const missingAlt = validateDist(buildDist(cleanHead, '<main><img src="/hero.png"><img src="/logo.png" alt=""></main>'));
+      const missingAlt = validateDist(
+        buildDist(cleanHead, '<main><img src="/hero.png"><img src="/logo.png" alt=""></main>'),
+      );
       expect(missingAlt.errors.map((e) => e.code)).toContain('img-missing-alt');
 
-      const emptyAlt = validateDist(buildDist(cleanHead, '<main><img src="/decor.png" alt=""></main>'));
+      const emptyAlt = validateDist(
+        buildDist(cleanHead, '<main><img src="/decor.png" alt=""></main>'),
+      );
       expect(emptyAlt.errors.map((e) => e.code)).not.toContain('img-missing-alt');
     });
 
@@ -225,32 +272,50 @@ describe('validateDist', () => {
     });
 
     test('social image and card quality warnings fire when Open Graph is present', () => {
-      const wrongCard = validateDist(buildDist(cleanHead.replace('summary_large_image', 'summary')));
+      const wrongCard = validateDist(
+        buildDist(cleanHead.replace('summary_large_image', 'summary')),
+      );
       expect(codes(wrongCard)).toContain('twitter-card-type');
 
-      const missingImage = validateDist(buildDist(cleanHead.replace('<meta property="og:image" content="https://example.com/og-image.png">', '')));
+      const missingImage = validateDist(
+        buildDist(
+          cleanHead.replace(
+            '<meta property="og:image" content="https://example.com/og-image.png">',
+            '',
+          ),
+        ),
+      );
       expect(codes(missingImage)).toContain('og-image-missing');
 
-      const relativeImage = validateDist(buildDist(cleanHead.replace('https://example.com/og-image.png', '/og-image.png')));
+      const relativeImage = validateDist(
+        buildDist(cleanHead.replace('https://example.com/og-image.png', '/og-image.png')),
+      );
       expect(codes(relativeImage)).toContain('og-image-relative');
     });
 
     test('robots meta is an advisory page warning', () => {
-      const r = validateDist(buildDist(cleanHead.replace('<meta name="robots" content="index,follow">', '')));
+      const r = validateDist(
+        buildDist(cleanHead.replace('<meta name="robots" content="index,follow">', '')),
+      );
       expect(codes(r)).toContain('robots-meta-missing');
       expect(r.ok).toBe(true);
     });
 
     test('a robots "none" directive opts the page out of auditing like noindex', () => {
       const r = validateDist(
-        buildDist(cleanHead.replace('content="index,follow"', 'content="none"'), '<main><img src="/hero.png"></main>'),
+        buildDist(
+          cleanHead.replace('content="index,follow"', 'content="none"'),
+          '<main><img src="/hero.png"></main>',
+        ),
       );
       expect(r.pagesChecked).toBe(0);
       expect(r.errors.map((e) => e.code)).not.toContain('img-missing-alt');
     });
 
     test('a ">" inside an image attribute value does not cause a false missing-alt error', () => {
-      const r = validateDist(buildDist(cleanHead, '<main><img title="1 > 2" alt="Chart" src="/hero.png"></main>'));
+      const r = validateDist(
+        buildDist(cleanHead, '<main><img title="1 > 2" alt="Chart" src="/hero.png"></main>'),
+      );
       expect(r.errors.map((e) => e.code)).not.toContain('img-missing-alt');
     });
   });
@@ -260,7 +325,8 @@ describe('validateDist', () => {
     const tmps = [];
 
     afterEach(() => {
-      while (tmps.length) rmSync(/** @type {string} */ (tmps.pop()), { recursive: true, force: true });
+      while (tmps.length)
+        rmSync(/** @type {string} */ (tmps.pop()), { recursive: true, force: true });
     });
 
     const hash = (value) => `sha256:${createHash('sha256').update(value).digest('hex')}`;
@@ -280,12 +346,15 @@ describe('validateDist', () => {
       const markdown = '# Home\r\n\r\nHome page.\r\n';
       const index = '# Valid Site\n\n## Pages\n\n- [Home](/index.md): Home page.\n';
       const chunk = '# Home\n\nURL: https://valid.example.com/\n\nHome page.\n\n---\n';
-      writeFileSync(join(root, 'index.html'), [
-        '<html><head><title>A Valid Manifest Validation Page</title>',
-        '<meta name="robots" content="index,follow">',
-        '<link rel="alternate" type="text/markdown" href="/index.md">',
-        '</head><body><p>Home</p></body></html>',
-      ].join(''));
+      writeFileSync(
+        join(root, 'index.html'),
+        [
+          '<html><head><title>A Valid Manifest Validation Page</title>',
+          '<meta name="robots" content="index,follow">',
+          '<link rel="alternate" type="text/markdown" href="/index.md">',
+          '</head><body><p>Home</p></body></html>',
+        ].join(''),
+      );
       writeFileSync(join(root, 'index.md'), markdown);
       writeFileSync(join(root, 'llms.txt'), index);
       writeFileSync(join(root, 'llms-en.txt'), index);
@@ -296,36 +365,77 @@ describe('validateDist', () => {
         origin: 'https://valid.example.com',
         base: '/',
         tokenizer: { name: 'astro-aeo-approx', version: '1', approximate: true },
-        locales: [{
-          origin: 'https://valid.example.com', locale: null, language: null, canonicalArtifact: '/llms.txt',
-        }],
-        pages: [{
-          origin: 'https://valid.example.com', id: '/', canonicalUrl: 'https://valid.example.com/',
-          markdownUrl: '/index.md', locale: null, language: null, section: 'Pages',
-          tokenCount: countApproximateTokens(markdown),
-          hash: hash(Buffer.from(normalizePublishedText(markdown))), sourceStrategy: 'rendered',
-          chunks: ['/llms/pages-0001.txt'],
-        }],
+        locales: [
+          {
+            origin: 'https://valid.example.com',
+            locale: null,
+            language: null,
+            canonicalArtifact: '/llms.txt',
+          },
+        ],
+        pages: [
+          {
+            origin: 'https://valid.example.com',
+            id: '/',
+            canonicalUrl: 'https://valid.example.com/',
+            markdownUrl: '/index.md',
+            locale: null,
+            language: null,
+            section: 'Pages',
+            tokenCount: countApproximateTokens(markdown),
+            hash: hash(Buffer.from(normalizePublishedText(markdown))),
+            sourceStrategy: 'rendered',
+            chunks: ['/llms/pages-0001.txt'],
+          },
+        ],
         artifacts: [
           {
-            origin: 'https://valid.example.com', pathname: '/llms.txt', kind: 'index', locale: null,
-            section: null, part: null, tokenCount: countApproximateTokens(index), hash: hash(index),
-            encoding: 'identity', sourcePathname: null,
+            origin: 'https://valid.example.com',
+            pathname: '/llms.txt',
+            kind: 'index',
+            locale: null,
+            section: null,
+            part: null,
+            tokenCount: countApproximateTokens(index),
+            hash: hash(index),
+            encoding: 'identity',
+            sourcePathname: null,
           },
           {
-            origin: 'https://valid.example.com', pathname: '/llms-en.txt', kind: 'alias', locale: null,
-            section: null, part: null, tokenCount: countApproximateTokens(index), hash: hash(index),
-            encoding: 'identity', sourcePathname: '/llms.txt',
+            origin: 'https://valid.example.com',
+            pathname: '/llms-en.txt',
+            kind: 'alias',
+            locale: null,
+            section: null,
+            part: null,
+            tokenCount: countApproximateTokens(index),
+            hash: hash(index),
+            encoding: 'identity',
+            sourcePathname: '/llms.txt',
           },
           {
-            origin: 'https://valid.example.com', pathname: '/llms.txt.gz', kind: 'index', locale: null,
-            section: null, part: null, tokenCount: countApproximateTokens(index),
-            hash: hash(readBuffer(join(root, 'llms.txt.gz'))), encoding: 'gzip', sourcePathname: '/llms.txt',
+            origin: 'https://valid.example.com',
+            pathname: '/llms.txt.gz',
+            kind: 'index',
+            locale: null,
+            section: null,
+            part: null,
+            tokenCount: countApproximateTokens(index),
+            hash: hash(readBuffer(join(root, 'llms.txt.gz'))),
+            encoding: 'gzip',
+            sourcePathname: '/llms.txt',
           },
           {
-            origin: 'https://valid.example.com', pathname: '/llms/pages-0001.txt', kind: 'chunk', locale: null,
-            section: 'Pages', part: 1, tokenCount: countApproximateTokens(chunk), hash: hash(chunk),
-            encoding: 'identity', sourcePathname: null,
+            origin: 'https://valid.example.com',
+            pathname: '/llms/pages-0001.txt',
+            kind: 'chunk',
+            locale: null,
+            section: 'Pages',
+            part: 1,
+            tokenCount: countApproximateTokens(chunk),
+            hash: hash(chunk),
+            encoding: 'identity',
+            sourcePathname: null,
           },
         ],
       });
@@ -357,7 +467,10 @@ describe('validateDist', () => {
       const root = mkdtempSync(join(tmpdir(), 'aeo-locale-validation-'));
       tmps.push(root);
       mkdirSync(join(root, 'en'), { recursive: true });
-      writeFileSync(join(root, 'index.html'), '<link rel="alternate" type="text/markdown" href="/en/page.md">');
+      writeFileSync(
+        join(root, 'index.html'),
+        '<link rel="alternate" type="text/markdown" href="/en/page.md">',
+      );
       writeFileSync(join(root, 'en', 'page.md'), '# Page\n');
       const corpus = '# Site\n\n## Pages\n\n- [Page](/en/page.md)\n';
       writeFileSync(join(root, 'en', 'llms.txt'), corpus);
@@ -419,7 +532,10 @@ describe('validateDist', () => {
     test('matches encoded robots corpus references against non-ASCII artifact paths', () => {
       const root = manifestDist();
       mkdirSync(join(root, 'français'), { recursive: true });
-      writeFileSync(join(root, 'français', 'llms.txt'), '# Site\n\n## Pages\n\n- [Home](/index.md): Home page.\n');
+      writeFileSync(
+        join(root, 'français', 'llms.txt'),
+        '# Site\n\n## Pages\n\n- [Home](/index.md): Home page.\n',
+      );
       writeFileSync(
         join(root, 'robots.txt'),
         'User-agent: *\nAllow: /\n\n# llms.txt: https://valid.example.com/fran%C3%A7ais/llms.txt\n',

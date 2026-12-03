@@ -10,7 +10,8 @@ const authoredGraph = createGraph([authoredEntity]);
 const managedGraph = createGraph([managedEntity]);
 const normalizedGraph = createGraph([authoredEntity, managedEntity]);
 const authoredScript = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [authoredEntity] })}</script>`;
-const managedScript = '<script type="application/ld+json" data-astro-aeo-graph>{"old":true}</script>';
+const managedScript =
+  '<script type="application/ld+json" data-astro-aeo-graph>{"old":true}</script>';
 const html = `<!doctype html><html><head>${authoredScript}${managedScript}</head><body></body></html>`;
 const page = {
   id: canonicalUrl,
@@ -38,7 +39,12 @@ describe('semantic graph envelope reconciliation', () => {
     const replacement = createGraph([{ ...managedEntity, name: 'Replacement' }]);
     const result = reconcileSemanticEnvelope({
       baseline,
-      value: { html: html.replace('</head>', '<meta name="plugin" content="yes"></head>'), page, graph: replacement, normalizedGraph },
+      value: {
+        html: html.replace('</head>', '<meta name="plugin" content="yes"></head>'),
+        page,
+        graph: replacement,
+        normalizedGraph,
+      },
       siteUrl,
       strictReferences: true,
       pathname: '/page',
@@ -81,7 +87,10 @@ describe('semantic graph envelope reconciliation', () => {
         html,
         page,
         graph: createGraph([{ ...managedEntity, name: 'Managed change' }]),
-        normalizedGraph: createGraph([authoredEntity, { ...managedEntity, name: 'Different change' }]),
+        normalizedGraph: createGraph([
+          authoredEntity,
+          { ...managedEntity, name: 'Different change' },
+        ]),
       },
       siteUrl,
       strictReferences: true,
@@ -90,11 +99,13 @@ describe('semantic graph envelope reconciliation', () => {
 
     expect(result).toEqual({
       valid: false,
-      diagnostics: [expect.objectContaining({
-        code: 'plugin-graph-inconsistent',
-        severity: 'error',
-        pathname: '/page',
-      })],
+      diagnostics: [
+        expect.objectContaining({
+          code: 'plugin-graph-inconsistent',
+          severity: 'error',
+          pathname: '/page',
+        }),
+      ],
     });
   });
 
@@ -135,14 +146,16 @@ describe('semantic graph envelope reconciliation', () => {
       authoredGraph: authoredOnly,
       canonicalUrl,
     };
-    const replacement = createGraph([{
-      ...authored,
-      sameAs: ['https://social.example/one', 'https://social.example/two'],
-      contactPoint: {
-        ...authored.contactPoint,
-        telephone: '+1-555-0100',
+    const replacement = createGraph([
+      {
+        ...authored,
+        sameAs: ['https://social.example/one', 'https://social.example/two'],
+        contactPoint: {
+          ...authored.contactPoint,
+          telephone: '+1-555-0100',
+        },
       },
-    }]);
+    ]);
     const result = reconcileSemanticEnvelope({
       baseline: localBaseline,
       value: { html, page, graph: null, normalizedGraph: replacement },
@@ -165,10 +178,12 @@ describe('semantic graph envelope reconciliation', () => {
   });
 
   test('derives only additive root types from a normalized-only replacement', () => {
-    const replacement = createGraph([{
-      ...authoredEntity,
-      '@type': ['Person', 'Author'],
-    }]);
+    const replacement = createGraph([
+      {
+        ...authoredEntity,
+        '@type': ['Person', 'Author'],
+      },
+    ]);
     const result = reconcileSemanticEnvelope({
       baseline: {
         html,
@@ -201,13 +216,15 @@ describe('semantic graph envelope reconciliation', () => {
       },
     };
     const authoredOnly = createGraph([authored]);
-    const replacement = createGraph([{
-      ...authored,
-      contactPoint: {
-        ...authored.contactPoint,
-        '@type': ['ContactPoint', 'PostalAddress'],
+    const replacement = createGraph([
+      {
+        ...authored,
+        contactPoint: {
+          ...authored.contactPoint,
+          '@type': ['ContactPoint', 'PostalAddress'],
+        },
       },
-    }]);
+    ]);
     const result = reconcileSemanticEnvelope({
       baseline: {
         html,
@@ -296,10 +313,12 @@ describe('semantic graph envelope reconciliation', () => {
       value: {
         html,
         page,
-        graph: createGraph([{
-          ...managedEntity,
-          TOP_SECRET_RELATION: { '@id': '#missing' },
-        }]),
+        graph: createGraph([
+          {
+            ...managedEntity,
+            TOP_SECRET_RELATION: { '@id': '#missing' },
+          },
+        ]),
         normalizedGraph,
       },
       siteUrl,

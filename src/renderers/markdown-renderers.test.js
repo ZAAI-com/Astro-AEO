@@ -17,34 +17,39 @@ const input = (overrides = {}) => ({
 describe('Markdown renderer dispatch', () => {
   test('runs serially, preserves diagnostics, and accepts empty Markdown', async () => {
     const calls = [];
-    const result = await resolveMarkdownWithRenderers([
-      {
-        name: 'declines',
-        render(value) {
-          calls.push(['declines', value]);
-          return { status: 'decline' };
+    const result = await resolveMarkdownWithRenderers(
+      [
+        {
+          name: 'declines',
+          render(value) {
+            calls.push(['declines', value]);
+            return { status: 'decline' };
+          },
         },
-      },
-      {
-        name: 'continues',
-        render(value) {
-          calls.push(['continues', value]);
-          return {
-            status: 'continue',
-            diagnostics: [{ code: 'not-mine', severity: 'info', message: 'Try the next renderer.' }],
-          };
+        {
+          name: 'continues',
+          render(value) {
+            calls.push(['continues', value]);
+            return {
+              status: 'continue',
+              diagnostics: [
+                { code: 'not-mine', severity: 'info', message: 'Try the next renderer.' },
+              ],
+            };
+          },
         },
-      },
-      {
-        name: 'empty',
-        options: rendererOptions({ nested: { enabled: true } }, 'test options'),
-        render(value) {
-          calls.push(['empty', value]);
-          return { status: 'rendered', markdown: '' };
+        {
+          name: 'empty',
+          options: rendererOptions({ nested: { enabled: true } }, 'test options'),
+          render(value) {
+            calls.push(['empty', value]);
+            return { status: 'rendered', markdown: '' };
+          },
         },
-      },
-      { name: 'unreachable', render: vi.fn(() => ({ status: 'rendered', markdown: 'no' })) },
-    ], input());
+        { name: 'unreachable', render: vi.fn(() => ({ status: 'rendered', markdown: 'no' })) },
+      ],
+      input(),
+    );
 
     expect(calls.map(([name]) => name)).toEqual(['declines', 'continues', 'empty']);
     expect(result).toMatchObject({
@@ -62,11 +67,20 @@ describe('Markdown renderer dispatch', () => {
   });
 
   test('diagnoses throws and invalid results before continuing', async () => {
-    const result = await resolveMarkdownWithRenderers([
-      { name: 'throws', module: './throws.js', render: () => { throw new Error('SECRET boom'); } },
-      { name: 'invalid', render: () => ({ status: 'rendered', markdown: 42 }) },
-      { name: 'valid', render: () => ({ status: 'rendered', markdown: '# Recovered' }) },
-    ], input());
+    const result = await resolveMarkdownWithRenderers(
+      [
+        {
+          name: 'throws',
+          module: './throws.js',
+          render: () => {
+            throw new Error('SECRET boom');
+          },
+        },
+        { name: 'invalid', render: () => ({ status: 'rendered', markdown: 42 }) },
+        { name: 'valid', render: () => ({ status: 'rendered', markdown: '# Recovered' }) },
+      ],
+      input(),
+    );
 
     expect(result.markdown).toBe('# Recovered');
     expect(result.diagnostics.map(({ code }) => code)).toEqual([
@@ -79,16 +93,19 @@ describe('Markdown renderer dispatch', () => {
 
   test('honors an immediate rendered-HTML fallback request', async () => {
     const later = vi.fn();
-    const result = await resolveMarkdownWithRenderers([
-      {
-        name: 'semantic-jsx',
-        render: () => ({
-          status: 'fallback-to-html',
-          diagnostics: [{ code: 'unsupported-jsx', message: 'Use rendered HTML.' }],
-        }),
-      },
-      { name: 'later', render: later },
-    ], input());
+    const result = await resolveMarkdownWithRenderers(
+      [
+        {
+          name: 'semantic-jsx',
+          render: () => ({
+            status: 'fallback-to-html',
+            diagnostics: [{ code: 'unsupported-jsx', message: 'Use rendered HTML.' }],
+          }),
+        },
+        { name: 'later', render: later },
+      ],
+      input(),
+    );
 
     expect(result.status).toBe('fallback');
     expect(result.diagnostics).toEqual([
@@ -101,52 +118,78 @@ describe('Markdown renderer dispatch', () => {
 describe('Markdown renderer validation', () => {
   test('requires the versioned default-export contract', () => {
     const render = () => ({ status: 'decline' });
-    expect(validateMarkdownRendererModule({ name: 'custom', apiVersion: 1, render }, './x.js'))
-      .toEqual({ name: 'custom', render });
-    expect(() => validateMarkdownRendererModule({ name: 'custom', apiVersion: 2, render }, './x.js'))
-      .toThrow(/apiVersion: 1/);
-    expect(() => validateMarkdownRendererModule({ name: '', apiVersion: 1, render }, './x.js'))
-      .toThrow(/non-empty name/);
+    expect(
+      validateMarkdownRendererModule({ name: 'custom', apiVersion: 1, render }, './x.js'),
+    ).toEqual({ name: 'custom', render });
+    expect(() =>
+      validateMarkdownRendererModule({ name: 'custom', apiVersion: 2, render }, './x.js'),
+    ).toThrow(/apiVersion: 1/);
+    expect(() =>
+      validateMarkdownRendererModule({ name: '', apiVersion: 1, render }, './x.js'),
+    ).toThrow(/non-empty name/);
   });
 
   test('accepts a valid cache declaration and rejects invalid ones', () => {
     const render = () => ({ status: 'decline' });
-    const accepted = validateMarkdownRendererModule({
-      name: 'cached',
-      apiVersion: 1,
-      render,
-      cache: { pure: true, version: ' 1.0.0 ' },
-    }, './cached.js');
+    const accepted = validateMarkdownRendererModule(
+      {
+        name: 'cached',
+        apiVersion: 1,
+        render,
+        cache: { pure: true, version: ' 1.0.0 ' },
+      },
+      './cached.js',
+    );
     expect(accepted.cache).toEqual({ pure: true, version: '1.0.0' });
     expect(Object.isFrozen(accepted.cache)).toBe(true);
 
-    expect(() => validateMarkdownRendererModule({
-      name: 'impure',
-      apiVersion: 1,
-      render,
-      cache: { pure: false, version: '1' },
-    }, './impure.js')).toThrow(/invalid cache declaration/);
+    expect(() =>
+      validateMarkdownRendererModule(
+        {
+          name: 'impure',
+          apiVersion: 1,
+          render,
+          cache: { pure: false, version: '1' },
+        },
+        './impure.js',
+      ),
+    ).toThrow(/invalid cache declaration/);
 
-    expect(() => validateMarkdownRendererModule({
-      name: 'blank',
-      apiVersion: 1,
-      render,
-      cache: { pure: true, version: '   ' },
-    }, './blank.js')).toThrow(/invalid cache declaration/);
+    expect(() =>
+      validateMarkdownRendererModule(
+        {
+          name: 'blank',
+          apiVersion: 1,
+          render,
+          cache: { pure: true, version: '   ' },
+        },
+        './blank.js',
+      ),
+    ).toThrow(/invalid cache declaration/);
 
-    expect(() => validateMarkdownRendererModule({
-      name: 'array-cache',
-      apiVersion: 1,
-      render,
-      cache: ['pure'],
-    }, './array-cache.js')).toThrow(/invalid cache declaration/);
+    expect(() =>
+      validateMarkdownRendererModule(
+        {
+          name: 'array-cache',
+          apiVersion: 1,
+          render,
+          cache: ['pure'],
+        },
+        './array-cache.js',
+      ),
+    ).toThrow(/invalid cache declaration/);
 
-    expect(() => validateMarkdownRendererModule({
-      name: 'missing-version',
-      apiVersion: 1,
-      render,
-      cache: { pure: true },
-    }, './missing-version.js')).toThrow(/invalid cache declaration/);
+    expect(() =>
+      validateMarkdownRendererModule(
+        {
+          name: 'missing-version',
+          apiVersion: 1,
+          render,
+          cache: { pure: true },
+        },
+        './missing-version.js',
+      ),
+    ).toThrow(/invalid cache declaration/);
   });
 
   test('rejects non-JSON, cyclic, unsafe, and accessor options', () => {
@@ -158,6 +201,8 @@ describe('Markdown renderer validation', () => {
     expect(() => rendererOptions(cyclic, 'options')).toThrow(/cycles/);
     expect(() => rendererOptions({ value: Number.NaN }, 'options')).toThrow(/finite JSON/);
     expect(() => rendererOptions(accessor, 'options')).toThrow(/accessor/);
-    expect(() => rendererOptions(JSON.parse('{"__proto__":true}'), 'options')).toThrow(/forbidden key/);
+    expect(() => rendererOptions(JSON.parse('{"__proto__":true}'), 'options')).toThrow(
+      /forbidden key/,
+    );
   });
 });

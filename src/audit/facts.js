@@ -57,7 +57,8 @@ export function extractPageFacts(html, identity) {
     if (!href) continue;
     const language = link.getAttribute('hreflang')?.trim();
     if (language) alternates.push({ language, href });
-    else if (link.getAttribute('type')?.trim().toLowerCase() === 'text/markdown') markdownAlternates.push(href);
+    else if (link.getAttribute('type')?.trim().toLowerCase() === 'text/markdown')
+      markdownAlternates.push(href);
   }
   /** @type {string[]} */
   const links = [];
@@ -84,9 +85,11 @@ export function extractPageFacts(html, identity) {
     regions: htmlRegions(html),
     ...visibleContentFacts(document),
     ...(identity.file ? { file: identity.file } : {}),
-    ...(identity.markdownFile ? {markdownFile:identity.markdownFile} : {}),
+    ...(identity.markdownFile ? { markdownFile: identity.markdownFile } : {}),
     ...(title ? { title } : {}),
-    ...(text('meta[name="description" i]', 'content') ? { description: text('meta[name="description" i]', 'content') } : {}),
+    ...(text('meta[name="description" i]', 'content')
+      ? { description: text('meta[name="description" i]', 'content') }
+      : {}),
     ...(canonical ? { canonical } : {}),
     ...(documentUrl ? { documentUrl } : {}),
     ...(language ? { language } : {}),
@@ -96,16 +99,23 @@ export function extractPageFacts(html, identity) {
     links,
     anchors,
     jsonLd,
-    ...(identity.heuristics ? { editorial: extractEditorialFacts(html, document, documentUrl) } : {}),
+    ...(identity.heuristics
+      ? { editorial: extractEditorialFacts(html, document, documentUrl) }
+      : {}),
     ...(identity.markdown === undefined ? {} : { markdown: identity.markdown }),
   };
 }
 
 /** @param {string} pageUrl @param {string} [canonical] @param {string} [siteUrl] */
 export function documentUrlFor(pageUrl, canonical, siteUrl) {
-  const http = (/** @type {URL | undefined} */ url) => url && /^https?:$/.test(url.protocol) ? url.href : undefined;
+  const http = (/** @type {URL | undefined} */ url) =>
+    url && /^https?:$/.test(url.protocol) ? url.href : undefined;
   const parse = (/** @type {string} */ value, /** @type {string | URL | undefined} */ base) => {
-    try { return new URL(value, base); } catch { return undefined; }
+    try {
+      return new URL(value, base);
+    } catch {
+      return undefined;
+    }
   };
   const page = parse(pageUrl, siteUrl);
   // A non-HTTP or malformed canonical must not discard a valid page URL.
@@ -123,7 +133,9 @@ export function documentUrlFor(pageUrl, canonical, siteUrl) {
 export function factsFromPageRecord(page) {
   return {
     url: page.pathname,
-    ...(page.representations?.html ? visibleContentFacts(parseDocument(page.representations.html)) : {}),
+    ...(page.representations?.html
+      ? visibleContentFacts(parseDocument(page.representations.html))
+      : {}),
     renderedHtml: false,
     ...(page.title ? { title: page.title } : {}),
     ...(page.description ? { description: page.description } : {}),
@@ -132,13 +144,23 @@ export function factsFromPageRecord(page) {
     ...(page.version ? { version: page.version } : {}),
     ...(page.locale ? { locale: page.locale } : {}),
     ...(page.alternates?.some((alternate) => alternate.kind === 'version')
-      ? { versionAlternates: /** @type {import('../index.js').VersionPageAlternate[]} */ (page.alternates.filter((alternate) => alternate.kind === 'version')) } : {}),
+      ? {
+          versionAlternates: /** @type {import('../index.js').VersionPageAlternate[]} */ (
+            page.alternates.filter((alternate) => alternate.kind === 'version')
+          ),
+        }
+      : {}),
     noindex: page.directives?.index === false,
-    alternates: (page.alternates ?? []).filter((alternate) => alternate.kind !== 'version').map((alternate) => ({ language: /** @type {import('../index.js').LanguagePageAlternate} */ (alternate).language, href: alternate.url })),
+    alternates: (page.alternates ?? [])
+      .filter((alternate) => alternate.kind !== 'version')
+      .map((alternate) => ({
+        language: /** @type {import('../index.js').LanguagePageAlternate} */ (alternate).language,
+        href: alternate.url,
+      })),
     markdownAlternates: [],
     links: [],
     anchors: new Set(),
-    jsonLd: page.entities?.length ? [JSON.stringify({'@graph':page.entities})] : [],
+    jsonLd: page.entities?.length ? [JSON.stringify({ '@graph': page.entities })] : [],
     ...(page.directives?.generateMarkdown === false ? {} : { markdown: page.markdown ?? '' }),
   };
 }
@@ -149,14 +171,23 @@ function visibleContentFacts(document) {
   const root = document.querySelector('main') ?? document.querySelector('article') ?? document.body;
   if (!root) return {};
   for (let node = /** @type {Element|null} */ (root); node; node = node.parentElement) {
-    if (node.hasAttribute('hidden') || node.getAttribute('aria-hidden')?.toLowerCase() === 'true') return {};
+    if (node.hasAttribute('hidden') || node.getAttribute('aria-hidden')?.toLowerCase() === 'true')
+      return {};
   }
   const copy = /** @type {Element} */ (root.cloneNode(true));
-  for (const element of copy.querySelectorAll('nav,header,footer,aside,script,style,template,noscript,[hidden],[aria-hidden="true" i]')) element.remove();
-  for (const element of copy.querySelectorAll('div,section,article,h1,h2,h3,h4,h5,h6,p,li,table,tr,td,th,dd,dt,blockquote,pre,br')) {
-    element.prepend(document.createTextNode(' ')); element.append(document.createTextNode(' '));
+  for (const element of copy.querySelectorAll(
+    'nav,header,footer,aside,script,style,template,noscript,[hidden],[aria-hidden="true" i]',
+  ))
+    element.remove();
+  for (const element of copy.querySelectorAll(
+    'div,section,article,h1,h2,h3,h4,h5,h6,p,li,table,tr,td,th,dd,dt,blockquote,pre,br',
+  )) {
+    element.prepend(document.createTextNode(' '));
+    element.append(document.createTextNode(' '));
   }
-  const text = (copy.textContent ?? '').normalize('NFC').replace(/\s+/g,' ').trim();
-  return {contentHash:'sha256:' + createHash('sha256').update(text).digest('hex'),
-    contentWords:text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length};
+  const text = (copy.textContent ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  return {
+    contentHash: 'sha256:' + createHash('sha256').update(text).digest('hex'),
+    contentWords: text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length,
+  };
 }

@@ -19,13 +19,20 @@ export function artifactFor(pathname, config) {
     return 'domain-profile';
   }
   if (pathname === '/llms.txt' && isPotentialCorpusArtifactPath(pathname, config)) return 'llms';
-  if (pathname === '/llms-full.txt' && isPotentialCorpusArtifactPath(pathname, config)) return 'llms-full';
+  if (pathname === '/llms-full.txt' && isPotentialCorpusArtifactPath(pathname, config))
+    return 'llms-full';
   if (pathname.endsWith('.gz')) return null;
   if (isPotentialCorpusArtifactPath(pathname, config)) return 'corpus';
-  if (config.schema.corpus.enabled && matchesExactPathname(pathname, config.schema.corpus.graphPath)) {
+  if (
+    config.schema.corpus.enabled &&
+    matchesExactPathname(pathname, config.schema.corpus.graphPath)
+  ) {
     return 'schema-graph';
   }
-  if (config.schema.corpus.enabled && matchesExactPathname(pathname, config.schema.corpus.mapPath)) {
+  if (
+    config.schema.corpus.enabled &&
+    matchesExactPathname(pathname, config.schema.corpus.mapPath)
+  ) {
     return 'schema-map';
   }
   return null;
@@ -44,13 +51,7 @@ export function renderStandaloneArtifact(kind, runtime, opts = {}) {
     const policy = config.discovery.robots.sitemapPolicy;
     const available = opts.sitemapAvailable ?? policy === 'always';
     return {
-      body: buildRobotsTxt(
-        config,
-        siteUrl,
-        site.base,
-        available,
-        rootLlmsAvailable(config),
-      ),
+      body: buildRobotsTxt(config, siteUrl, site.base, available, rootLlmsAvailable(config)),
       contentType: 'text/plain; charset=utf-8',
     };
   }

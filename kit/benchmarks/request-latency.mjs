@@ -24,9 +24,10 @@ export async function measurePairedRequestLatency(request, options = {}) {
     negotiatedMarkdown: [],
   };
   for (let index = 0; index < pairs; index++) {
-    const kinds = index % 2 === 0
-      ? ['directMarkdown', 'negotiatedMarkdown']
-      : ['negotiatedMarkdown', 'directMarkdown'];
+    const kinds =
+      index % 2 === 0
+        ? ['directMarkdown', 'negotiatedMarkdown']
+        : ['negotiatedMarkdown', 'directMarkdown'];
     for (const kind of kinds) {
       measurements[kind].push(await measurePair(request, kind, index % 2 === 1));
     }
@@ -57,11 +58,13 @@ export function summarizePairedRequestLatency(measurements) {
       directMarkdown: summarizeLatency(direct.overheadMs),
       negotiatedMarkdown: summarizeLatency(negotiated.overheadMs),
     },
-    p95OverheadMs: round(Math.max(
-      0,
-      percentileSorted(direct.overheadMs, 0.95),
-      percentileSorted(negotiated.overheadMs, 0.95),
-    )),
+    p95OverheadMs: round(
+      Math.max(
+        0,
+        percentileSorted(direct.overheadMs, 0.95),
+        percentileSorted(negotiated.overheadMs, 0.95),
+      ),
+    ),
     rawSamplesMs: {
       html: htmlSamples.map(round),
       directMarkdown: directSamples.map(round),

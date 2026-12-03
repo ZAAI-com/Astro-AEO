@@ -59,7 +59,15 @@ export function buildRobotsTxt(
  * @param {boolean} llmsAvailable
  */
 function buildCustomRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvailable) {
-  const { universalAllow, allow, disallow, includeSitemap, sitemapPath, includeLlmsTxt, extraLines } = config.discovery.robots;
+  const {
+    universalAllow,
+    allow,
+    disallow,
+    includeSitemap,
+    sitemapPath,
+    includeLlmsTxt,
+    extraLines,
+  } = config.discovery.robots;
   const b = base && base !== '/' ? base.replace(/\/$/, '') : '';
   const lines = [];
 
@@ -75,7 +83,8 @@ function buildCustomRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvail
   for (const bot of allow) lines.push(`User-agent: ${bot}`, 'Allow: /', '');
   for (const bot of disallow) lines.push(`User-agent: ${bot}`, 'Disallow: /', '');
 
-  if (includeSitemap && sitemapAvailable && siteUrl) lines.push(`Sitemap: ${siteUrl}${b}${sitemapPath}`);
+  if (includeSitemap && sitemapAvailable && siteUrl)
+    lines.push(`Sitemap: ${siteUrl}${b}${sitemapPath}`);
   if (includeLlmsTxt && llmsAvailable && siteUrl) {
     // Not a standard robots directive; emitted as a comment as a hint for
     // humans and crawlers. Primary discovery is the per-page alternate link.
@@ -113,9 +122,9 @@ function buildPresetRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvail
   const wildcardOverride = allow.has('*') ? 'allow' : disallow.has('*') ? 'disallow' : undefined;
   allow.delete('*');
   disallow.delete('*');
-  const wildcardAction = wildcardOverride ?? (policy === 'open' || policy === 'search-open-training-closed'
-    ? 'allow'
-    : 'disallow');
+  const wildcardAction =
+    wildcardOverride ??
+    (policy === 'open' || policy === 'search-open-training-closed' ? 'allow' : 'disallow');
   const lines = ['User-agent: *', wildcardAction === 'allow' ? 'Allow: /' : 'Disallow: /', ''];
 
   const knownKeys = new Set(CRAWLER_REGISTRY.map((value) => value.token.toLowerCase()));
@@ -132,7 +141,11 @@ function buildPresetRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvail
     .map(([key, token]) => ({ key, token, action: allow.has(key) ? 'allow' : 'disallow' }))
     .sort((a, b) => compareCodeUnits(a.token, b.token));
   for (const item of unknown) {
-    lines.push(`User-agent: ${item.token}`, item.action === 'allow' ? 'Allow: /' : 'Disallow: /', '');
+    lines.push(
+      `User-agent: ${item.token}`,
+      item.action === 'allow' ? 'Allow: /' : 'Disallow: /',
+      '',
+    );
   }
 
   const b = base && base !== '/' ? base.replace(/\/$/, '') : '';

@@ -243,7 +243,8 @@ export function createLocalBusiness(input) {
 function buildEntity(type, input) {
   if (!isPlainObject(input)) throw new TypeError(`${type} builder input must be a plain object`);
   if (Object.hasOwn(input, '@type')) throw new TypeError(`${type} builder owns @type`);
-  if (Object.hasOwn(input, '@context')) throw new TypeError(`${type} builder input must not contain @context`);
+  if (Object.hasOwn(input, '@context'))
+    throw new TypeError(`${type} builder input must not contain @context`);
   return createEntity({ '@type': type, ...input });
 }
 

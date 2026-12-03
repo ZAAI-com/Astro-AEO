@@ -16,7 +16,6 @@ const PORT = 4462;
 const BASE = `http://127.0.0.1:${PORT}`;
 const SITE_HOST = 'ssr.example.com';
 
-
 let server;
 
 async function waitForReady() {
@@ -40,7 +39,9 @@ function rawRequest(path, headers, method = 'GET') {
         let body = '';
         response.setEncoding('utf8');
         response.on('data', (chunk) => (body += chunk));
-        response.on('end', () => resolve({ status: response.statusCode, headers: response.headers, body }));
+        response.on('end', () =>
+          resolve({ status: response.statusCode, headers: response.headers, body }),
+        );
       },
     );
     request.on('error', reject);
@@ -54,7 +55,10 @@ function siteRequest(path, headers = {}, method = 'GET') {
 }
 
 beforeAll(async () => {
-  execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: PACKAGE_ROOT, stdio: 'ignore' });
+  execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], {
+    cwd: PACKAGE_ROOT,
+    stdio: 'ignore',
+  });
   expect(existsSync(join(FIXTURE, 'dist/client/llms.txt'))).toBe(false);
   expect(existsSync(join(FIXTURE, 'dist/client/llms-full.txt'))).toBe(false);
   const env = {
@@ -67,7 +71,11 @@ beforeAll(async () => {
     if (/^(VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
   }
   delete env.NODE_OPTIONS;
-  server = spawn('node', [join(FIXTURE, 'dist/server/entry.mjs')], { cwd: PACKAGE_ROOT, env, stdio: 'ignore' });
+  server = spawn('node', [join(FIXTURE, 'dist/server/entry.mjs')], {
+    cwd: PACKAGE_ROOT,
+    env,
+    stdio: 'ignore',
+  });
   await waitForReady();
 });
 
@@ -194,7 +202,9 @@ describe('the source marker', () => {
   });
 
   test('nor a negotiated response', async () => {
-    const body = await (await fetch(`${BASE}/sourced/`, { headers: { accept: 'text/markdown' } })).text();
+    const body = await (
+      await fetch(`${BASE}/sourced/`, { headers: { accept: 'text/markdown' } })
+    ).text();
     expect(body).not.toContain('astro-aeo-marker');
     expect(body).toContain('This came from `defineAeoPage`, not from the HTML.');
     expect(body).not.toContain('RENDERED-APPROXIMATION');
@@ -235,7 +245,9 @@ describe('content negotiation', () => {
   });
 
   test('an authored marker is stripped before a negotiated HTML error is returned', async () => {
-    const response = await fetch(`${BASE}/sourced-error?fail=1`, { headers: { accept: 'text/markdown' } });
+    const response = await fetch(`${BASE}/sourced-error?fail=1`, {
+      headers: { accept: 'text/markdown' },
+    });
     const body = await response.text();
     expect(response.status).toBe(500);
     expect(response.headers.get('content-type')).toContain('text/html');
@@ -539,6 +551,8 @@ test('a transient eligible corpus page failure returns 503, not a partial succes
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.body).not.toContain('SECRET_TRANSIENT_SOURCE');
     expect(response.body).not.toContain('Catalog Secondary');
-  } finally { await fetch(`${BASE}/__aeo-runtime-probe?fail-corpus=0`); }
+  } finally {
+    await fetch(`${BASE}/__aeo-runtime-probe?fail-corpus=0`);
+  }
   expect((await siteRequest('/llms-full.txt')).status).toBe(200);
 });

@@ -23,7 +23,13 @@ export type {
 export type { CatalogContext, PageCatalog, PageDescriptor, PageSource } from './page.js';
 export type { ExtractedDocument } from './extract.js';
 
-export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
+export type JsonValue =
+  | null
+  | boolean
+  | number
+  | string
+  | JsonValue[]
+  | { [key: string]: JsonValue };
 
 export type PageAlternate = LanguagePageAlternate | VersionPageAlternate;
 
@@ -103,48 +109,100 @@ export interface AeoProcessingTraceV1 {
 }
 
 export interface AnalyticsReportV1 {
-  version: 1; type: 'traffic'; warnings: string[]; observed: number; estimated?: number;
+  version: 1;
+  type: 'traffic';
+  warnings: string[];
+  observed: number;
+  estimated?: number;
   filters: { from: string | null; to: string | null };
   disclosure: {
-    coverage: 'observable-only'; classification: 'claimed'; sampleRates: number[];
-    scopes: ('agents' | 'all')[]; surfaces: string[]; registryVersions: string[];
-    weighted: boolean; estimateBasis: 'inverse-probability-not-verified-traffic';
+    coverage: 'observable-only';
+    classification: 'claimed';
+    sampleRates: number[];
+    scopes: ('agents' | 'all')[];
+    surfaces: string[];
+    registryVersions: string[];
+    weighted: boolean;
+    estimateBasis: 'inverse-probability-not-verified-traffic';
   };
-  buckets: TrafficBucketV1[]; paths: TrafficBucketV1[]; crawlers: TrafficBucketV1[];
-  representations: TrafficBucketV1[]; statuses: TrafficBucketV1[];
+  buckets: TrafficBucketV1[];
+  paths: TrafficBucketV1[];
+  crawlers: TrafficBucketV1[];
+  representations: TrafficBucketV1[];
+  statuses: TrafficBucketV1[];
 }
-export interface TrafficBucketV1 { key: string; observed: number; estimated?: number }
+export interface TrafficBucketV1 {
+  key: string;
+  observed: number;
+  estimated?: number;
+}
 export interface AeoChangeV1 {
-  pathname: string; locale: string | null; contentVersion: string | null;
+  pathname: string;
+  locale: string | null;
+  contentVersion: string | null;
   status: 'added' | 'changed' | 'removed' | 'unconfirmed-addition' | 'unconfirmed-removal';
-  components: ('source' | 'html' | 'markdown' | 'metadata' | 'graph' | 'directives' |
-    'status' | 'owner' | 'etag' | 'byteLength')[];
+  components: (
+    | 'source'
+    | 'html'
+    | 'markdown'
+    | 'metadata'
+    | 'graph'
+    | 'directives'
+    | 'status'
+    | 'owner'
+    | 'etag'
+    | 'byteLength'
+  )[];
 }
 export interface ChangesReportV1 {
-  version: 1; type: 'changes'; warnings: string[];
-  baselineDigest: string; currentDigest: string; baselineComplete: boolean; currentComplete: boolean;
-  pages: AeoChangeV1[]; artifacts: AeoChangeV1[]; ragChanged: boolean;
+  version: 1;
+  type: 'changes';
+  warnings: string[];
+  baselineDigest: string;
+  currentDigest: string;
+  baselineComplete: boolean;
+  currentComplete: boolean;
+  pages: AeoChangeV1[];
+  artifacts: AeoChangeV1[];
+  ragChanged: boolean;
 }
 export interface InspectReportV1 {
-  version: 1; type: 'inspect'; warnings: string[]; buildDigest: string; inventoryComplete: boolean;
+  version: 1;
+  type: 'inspect';
+  warnings: string[];
+  buildDigest: string;
+  inventoryComplete: boolean;
   pages: {
-    snapshot: AeoPageSnapshotV1['pages'][number]; trace: AeoProcessingTraceV1['pages'][number] | null;
+    snapshot: AeoPageSnapshotV1['pages'][number];
+    trace: AeoProcessingTraceV1['pages'][number] | null;
     stages: AeoProcessingTraceV1['stages'];
     companions: { pathname: string; hash: string | null; tokenCount: number | null }[];
   }[];
   artifacts: AeoPageSnapshotV1['artifacts'];
 }
 export interface GraphReportV1 {
-  version: 1; type: 'graph'; warnings: string[];
+  version: 1;
+  type: 'graph';
+  warnings: string[];
   nodes: { id: string; label: string; types: string[] }[];
   edges: { from: string; to: string; property: string }[];
 }
 export interface RagReportV1 {
-  version: 1; type: 'rag'; warnings: string[]; source: 'private' | 'companions';
-  buildDigest: string | null; inventoryComplete: boolean; buildTimeIncomplete: boolean;
+  version: 1;
+  type: 'rag';
+  warnings: string[];
+  source: 'private' | 'companions';
+  buildDigest: string | null;
+  inventoryComplete: boolean;
+  buildTimeIncomplete: boolean;
   records: RagRecordV1[];
 }
-export type AeoDataReportV1 = AnalyticsReportV1 | ChangesReportV1 | InspectReportV1 | GraphReportV1 | RagReportV1;
+export type AeoDataReportV1 =
+  | AnalyticsReportV1
+  | ChangesReportV1
+  | InspectReportV1
+  | GraphReportV1
+  | RagReportV1;
 
 export interface CorpusTokenizerModule {
   apiVersion: 1;
@@ -439,7 +497,11 @@ export type GeneratedArtifactOwner =
   | { readonly kind: 'plugin'; readonly name: string; readonly claimId?: string };
 
 export type ExternalArtifactOwner =
-  | { readonly kind: 'project-route'; readonly rendering: 'prerendered' | 'on-demand'; readonly routePattern?: string }
+  | {
+      readonly kind: 'project-route';
+      readonly rendering: 'prerendered' | 'on-demand';
+      readonly routePattern?: string;
+    }
   | { readonly kind: 'integration-route'; readonly name?: string }
   | { readonly kind: 'public-file' }
   | { readonly kind: 'existing-output' };
@@ -617,9 +679,7 @@ export interface ContentSignalsOptions {
   aiTrain: boolean;
 }
 
-export type IndexNowKeySource =
-  | { source: 'env'; name?: string }
-  | { source: 'file'; path: string };
+export type IndexNowKeySource = { source: 'env'; name?: string } | { source: 'file'; path: string };
 
 export interface IndexNowOriginOptions {
   origin: string;
@@ -760,7 +820,13 @@ export interface RagIndexV1 {
   buildDigest: string;
   inventoryComplete: boolean;
   buildTimeIncomplete: boolean;
-  files: Array<{ file: string; locale: string | null; contentVersion: string | null; records: number; hash: string }>;
+  files: Array<{
+    file: string;
+    locale: string | null;
+    contentVersion: string | null;
+    records: number;
+    hash: string;
+  }>;
 }
 
 export interface CorpusOptions {
@@ -1014,8 +1080,10 @@ export interface ProfileOptions {
   origins?: Record<string, DomainProfileOverride>;
 }
 
-export type DomainProfileOverride = Pick<ProfileOptions,
-  'name' | 'description' | 'website' | 'email' | 'logo' | 'sameAs' | 'entityType'>;
+export type DomainProfileOverride = Pick<
+  ProfileOptions,
+  'name' | 'description' | 'website' | 'email' | 'logo' | 'sameAs' | 'entityType'
+>;
 
 export interface SiteOptions {
   /** Site name for llms.txt headers. Falls back to the profile name, then <title>, then hostname. */
@@ -1100,14 +1168,13 @@ export type AstroAeoPluginHookResult<T> =
   | { action: 'isolate'; diagnostics?: readonly PluginDiagnostic[] };
 
 /** Recursive readonly view used for values crossing a plugin hook boundary. */
-export type ImmutablePluginValue<T> =
-  T extends (...args: any[]) => unknown
-    ? T
-    : T extends readonly (infer Item)[]
-      ? readonly ImmutablePluginValue<Item>[]
-      : T extends object
-        ? { readonly [Key in keyof T]: ImmutablePluginValue<T[Key]> }
-        : T;
+export type ImmutablePluginValue<T> = T extends (...args: any[]) => unknown
+  ? T
+  : T extends readonly (infer Item)[]
+    ? readonly ImmutablePluginValue<Item>[]
+    : T extends object
+      ? { readonly [Key in keyof T]: ImmutablePluginValue<T[Key]> }
+      : T;
 
 /** Sanitized page data available through a runtime plugin's lazy page handle. */
 export interface RuntimePluginPageRecord {
@@ -1171,12 +1238,26 @@ export interface AstroAeoPluginApi {
   /** Present only in an importable runtime module, after strict JSON validation. */
   readonly options?: JsonValue;
   /** RAG replacements may enrich flat metadata; protected fields must stay unchanged. */
-  on(stage: 'rag:record', hook: AstroAeoPluginHook<RagRecordV1>, options?: { cache?: CacheDeclaration; recoverable?: boolean }): void;
+  on(
+    stage: 'rag:record',
+    hook: AstroAeoPluginHook<RagRecordV1>,
+    options?: { cache?: CacheDeclaration; recoverable?: boolean },
+  ): void;
   on<T>(stage: AstroAeoPluginStage, hook: AstroAeoPluginHook<T>): void;
-  on<T>(stage: AstroAeoPluginStage, hook: AstroAeoPluginHook<T>, options: { recoverable?: boolean }): void;
+  on<T>(
+    stage: AstroAeoPluginStage,
+    hook: AstroAeoPluginHook<T>,
+    options: { recoverable?: boolean },
+  ): void;
   on<T>(
     // Edit together with CACHEABLE_STAGES in src/plugins/build/dispatcher.js.
-    stage: 'page:discovered' | 'page:extract' | 'page:transform' | 'page:metadata' | 'graph:build' | 'rag:record',
+    stage:
+      | 'page:discovered'
+      | 'page:extract'
+      | 'page:transform'
+      | 'page:metadata'
+      | 'graph:build'
+      | 'rag:record',
     hook: AstroAeoPluginHook<T>,
     options: { cache?: CacheDeclaration; recoverable?: boolean },
   ): void;
@@ -1235,7 +1316,10 @@ export interface ResolvedAstroAeoConfig {
     profile: Required<ProfileOptions>;
   };
   pages: Required<PagesOptions>;
-  markdown: Omit<Required<MarkdownOptions>, 'extraction' | 'cacheControl'> & { extraction: Required<ExtractionOptions>; cacheControl: string | undefined };
+  markdown: Omit<Required<MarkdownOptions>, 'extraction' | 'cacheControl'> & {
+    extraction: Required<ExtractionOptions>;
+    cacheControl: string | undefined;
+  };
   artifacts: { replace: string[] };
   metadata: { fillMissing: boolean; defaults: MetadataDefaults };
   schema: {

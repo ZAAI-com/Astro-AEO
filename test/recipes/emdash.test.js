@@ -83,7 +83,14 @@ const CASES = [
   },
   {
     name: 'emdash-starter',
-    listed: ['(/index.md)', '(/posts.md)', '(/posts/welcome.md)', '(/about.md)', '(/category/general.md)', '(/tag/starter.md)'],
+    listed: [
+      '(/index.md)',
+      '(/posts.md)',
+      '(/posts/welcome.md)',
+      '(/about.md)',
+      '(/category/general.md)',
+      '(/tag/starter.md)',
+    ],
     absent: ['_emdash', '/404'],
     companion: { path: '/about.md', heading: '# About' },
     negotiate: '/posts/welcome',
@@ -161,7 +168,9 @@ function resetDatabase(root) {
  */
 function localD1File(root) {
   const directory = join(root, '.wrangler/state/v3/d1/miniflare-D1DatabaseObject');
-  const [file] = readdirSync(directory).filter((name) => name.endsWith('.sqlite') && name !== 'metadata.sqlite');
+  const [file] = readdirSync(directory).filter(
+    (name) => name.endsWith('.sqlite') && name !== 'metadata.sqlite',
+  );
   expect(file, 'local D1 database').toBeTruthy();
   return join(directory, file);
 }
@@ -186,7 +195,14 @@ function lateSeed(root, collection) {
   delete entry.bylines;
   const directory = mkdtempSync(join(tmpdir(), 'astro-aeo-emdash-late-'));
   const file = join(directory, 'late.json');
-  writeFileSync(file, JSON.stringify({ version: seed.version, collections: seed.collections, content: { [collection]: [entry] } }));
+  writeFileSync(
+    file,
+    JSON.stringify({
+      version: seed.version,
+      collections: seed.collections,
+      content: { [collection]: [entry] },
+    }),
+  );
   return { file, directory };
 }
 
@@ -227,7 +243,10 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
     // A Cloudflare build runs in real workerd through `astro preview`, with the
     // D1 and R2 bindings simulated locally by Miniflare.
     const [args, env] = cloudflare
-      ? [[ASTRO_BIN, 'preview', '--ignore-lock', '--host', '127.0.0.1', '--port', String(port)], { ASTRO_PREVIEW_BACKGROUND: '1' }]
+      ? [
+          [ASTRO_BIN, 'preview', '--ignore-lock', '--host', '127.0.0.1', '--port', String(port)],
+          { ASTRO_PREVIEW_BACKGROUND: '1' },
+        ]
       : [['dist/server/entry.mjs'], { HOST: '127.0.0.1', PORT: String(port) }];
     server = spawnProcessTree(process.execPath, args, {
       cwd: root,
@@ -254,8 +273,14 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
 
   test('audits with no errors beyond the absent build HTML', () => {
     const { findings } = auditDist(join(root, 'dist/client'), { projectRoot: root });
-    const errors = findings.filter((finding) => finding.severity === 'error' && finding.ruleId !== 'no-html');
-    expect(errors.map((finding) => `${finding.ruleId} ${finding.url ?? finding.file ?? ''}: ${finding.message}`)).toEqual([]);
+    const errors = findings.filter(
+      (finding) => finding.severity === 'error' && finding.ruleId !== 'no-html',
+    );
+    expect(
+      errors.map(
+        (finding) => `${finding.ruleId} ${finding.url ?? finding.file ?? ''}: ${finding.message}`,
+      ),
+    ).toEqual([]);
   });
 
   test('llms.txt lists every published page with a public URL and nothing else', async () => {
@@ -282,7 +307,9 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
     expect(companion.headers.get('content-type')).toContain('text/markdown');
     expect(await companion.text()).toContain(recipe.companion.heading);
 
-    const negotiated = await fetch(`${base}${recipe.negotiate}`, { headers: { accept: MARKDOWN_ACCEPT } });
+    const negotiated = await fetch(`${base}${recipe.negotiate}`, {
+      headers: { accept: MARKDOWN_ACCEPT },
+    });
     expect(negotiated.status).toBe(200);
     expect(negotiated.headers.get('content-type')).toContain('text/markdown');
   });
@@ -322,24 +349,28 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
     expect(existsSync(join(REPO_ROOT, 'data.db'))).toBe(false);
   });
 
-  test.skipIf(!recipe.late)('lists a newly published entry without a restart', async () => {
-    const late = /** @type {NonNullable<RecipeCase['late']>} */ (recipe.late);
-    const before = await (await fetchWithHost(`${base}/llms.txt`, HOST)).text();
-    expect(before).not.toMatch(late.match);
-    const { file, directory } = lateSeed(root, late.collection);
-    try {
-      run(root, [EMDASH_BIN, 'seed', file, '--on-conflict', 'skip', ...databaseArgs]);
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
-    }
-    // emdashAeo() re-lists the catalog once its 10 second revalidate window passes.
-    let body = before;
-    for (let attempt = 0; attempt < 40 && !late.match.test(body); attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      body = await (await fetchWithHost(`${base}/llms.txt`, HOST)).text();
-    }
-    expect(body).toMatch(late.match);
-    const path = /** @type {RegExpMatchArray} */ (body.match(late.match))[0].slice(1, -4);
-    expect((await fetch(`${base}${path}`)).status).toBe(200);
-  }, 60_000);
+  test.skipIf(!recipe.late)(
+    'lists a newly published entry without a restart',
+    async () => {
+      const late = /** @type {NonNullable<RecipeCase['late']>} */ (recipe.late);
+      const before = await (await fetchWithHost(`${base}/llms.txt`, HOST)).text();
+      expect(before).not.toMatch(late.match);
+      const { file, directory } = lateSeed(root, late.collection);
+      try {
+        run(root, [EMDASH_BIN, 'seed', file, '--on-conflict', 'skip', ...databaseArgs]);
+      } finally {
+        rmSync(directory, { recursive: true, force: true });
+      }
+      // emdashAeo() re-lists the catalog once its 10 second revalidate window passes.
+      let body = before;
+      for (let attempt = 0; attempt < 40 && !late.match.test(body); attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        body = await (await fetchWithHost(`${base}/llms.txt`, HOST)).text();
+      }
+      expect(body).toMatch(late.match);
+      const path = /** @type {RegExpMatchArray} */ (body.match(late.match))[0].slice(1, -4);
+      expect((await fetch(`${base}${path}`)).status).toBe(200);
+    },
+    60_000,
+  );
 });

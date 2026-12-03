@@ -31,7 +31,12 @@ export async function stageSemanticGraphs(ctx, pages, catalogPages, writer) {
   if (env.pluginDispatcher) {
     for (let index = 0; index < pages.length; index++) {
       const page = pages[index];
-      const { htmlPath: _htmlPath, mdPath: _mdPath, _generatedVersionAlternates: _generated, ...publicPage } = /** @type {typeof page & { _generatedVersionAlternates?: unknown }} */ (page);
+      const {
+        htmlPath: _htmlPath,
+        mdPath: _mdPath,
+        _generatedVersionAlternates: _generated,
+        ...publicPage
+      } = /** @type {typeof page & { _generatedVersionAlternates?: unknown }} */ (page);
       // Astro exposes prerendered status pages as ordinary build pages. They
       // remain eligible for an explicit AeoHead decision, but must never gain
       // the default graph merely because they contain successful HTML bytes.
@@ -42,11 +47,7 @@ export async function stageSemanticGraphs(ctx, pages, catalogPages, writer) {
         trailingSlash: env.trailingSlash,
         ...(env.i18n ? { i18n: env.i18n } : {}),
       };
-      const breadcrumbTrail = catalogBreadcrumbTrail(
-        page.pathname,
-        catalogPages,
-        semanticSite,
-      );
+      const breadcrumbTrail = catalogBreadcrumbTrail(page.pathname, catalogPages, semanticSite);
       const initial = {
         html: page.representations.html ?? '',
         page: publicPage,
@@ -64,15 +65,21 @@ export async function stageSemanticGraphs(ctx, pages, catalogPages, writer) {
         allowGlobal,
         breadcrumbTrail,
       };
-      const { internalBaseline, authoredBaseline } = await cachedStage(processingCache,
-        'graph-baseline-v1', { ...initial, schema: config.schema, configSite: config.site, metadata: config.metadata },
+      const { internalBaseline, authoredBaseline } = await cachedStage(
+        processingCache,
+        'graph-baseline-v1',
+        { ...initial, schema: config.schema, configSite: config.site, metadata: config.metadata },
         () => ({
           internalBaseline: enrichHtmlHead(baselineInput),
           authoredBaseline: enrichHtmlHead({ ...baselineInput, inspectAuthored: true }),
         }),
-        (value) => Boolean(value && typeof value === 'object' &&
-          /** @type {any} */ (value).internalBaseline?.page?.id === page.id &&
-          Array.isArray(/** @type {any} */ (value).authoredBaseline?.diagnostics)),
+        (value) =>
+          Boolean(
+            value &&
+              typeof value === 'object' &&
+              /** @type {any} */ (value).internalBaseline?.page?.id === page.id &&
+              Array.isArray(/** @type {any} */ (value).authoredBaseline?.diagnostics),
+          ),
         (outcome) => ctx.observe(page.pathname, 'graph-baseline', outcome),
       );
       const baseline = {
@@ -82,11 +89,12 @@ export async function stageSemanticGraphs(ctx, pages, catalogPages, writer) {
       const semantic = await ctx.runStage('graph:build', initial, {
         pathname: page.pathname,
         mode: 'build',
-        validate: (value) => isGraphEnvelope(value, {
-          id: page.id,
-          pathname: page.pathname,
-          site: semanticSite,
-        }),
+        validate: (value) =>
+          isGraphEnvelope(value, {
+            id: page.id,
+            pathname: page.pathname,
+            site: semanticSite,
+          }),
       });
       const semanticDiagnostics = uniqueDiagnostics([
         ...semantic.diagnostics,
@@ -95,7 +103,8 @@ export async function stageSemanticGraphs(ctx, pages, catalogPages, writer) {
       ctx.diagnostics.push(...semanticDiagnostics);
       if (semantic.isolated) {
         pages[index] = { ...page, diagnostics: [...page.diagnostics, ...semanticDiagnostics] };
-        if (page.htmlPath) writer.stageTransform(page.htmlPath, 'head-marker-redaction', stripAeoHeadMarkers);
+        if (page.htmlPath)
+          writer.stageTransform(page.htmlPath, 'head-marker-redaction', stripAeoHeadMarkers);
         continue;
       }
       const reconciled = reconcileSemanticEnvelope({
@@ -111,21 +120,19 @@ export async function stageSemanticGraphs(ctx, pages, catalogPages, writer) {
           ...page,
           diagnostics: [...page.diagnostics, ...semanticDiagnostics, ...reconciled.diagnostics],
         };
-        if (page.htmlPath) writer.stageTransform(page.htmlPath, 'head-marker-redaction', stripAeoHeadMarkers);
+        if (page.htmlPath)
+          writer.stageTransform(page.htmlPath, 'head-marker-redaction', stripAeoHeadMarkers);
         continue;
       }
       const value = reconciled.value;
       ctx.diagnostics.push(...reconciled.diagnostics);
       const candidate = isPageRecord(value.page) ? value.page : page;
-      const enrichedHtml = typeof value.html === 'string' ? value.html : stripAeoHeadMarkers(initial.html);
+      const enrichedHtml =
+        typeof value.html === 'string' ? value.html : stripAeoHeadMarkers(initial.html);
       const enrichedPage = {
         ...candidate,
         representations: { ...candidate.representations, html: enrichedHtml },
-        diagnostics: [
-          ...candidate.diagnostics,
-          ...semanticDiagnostics,
-          ...reconciled.diagnostics,
-        ],
+        diagnostics: [...candidate.diagnostics, ...semanticDiagnostics, ...reconciled.diagnostics],
       };
       const corpusGraph = value.normalizedGraph?.entries ? value.normalizedGraph : value.graph;
       if (corpusGraph?.entries) {
@@ -134,18 +141,22 @@ export async function stageSemanticGraphs(ctx, pages, catalogPages, writer) {
       }
       pages[index] = /** @type {typeof page} */ ({ ...page, ...enrichedPage });
       if (page.htmlPath) {
-        writer.stageTransform(page.htmlPath, 'semantic-head', createSemanticHeadTransform(ctx, {
-          page,
-          publicPage,
-          semanticSite,
-          allowGlobal,
-          breadcrumbTrail,
-          baseline,
-          enrichedHtml,
-          reconciled,
-          value,
-          corpusGraph,
-        }));
+        writer.stageTransform(
+          page.htmlPath,
+          'semantic-head',
+          createSemanticHeadTransform(ctx, {
+            page,
+            publicPage,
+            semanticSite,
+            allowGlobal,
+            breadcrumbTrail,
+            baseline,
+            enrichedHtml,
+            reconciled,
+            value,
+            corpusGraph,
+          }),
+        );
       }
     }
   }
@@ -193,15 +204,21 @@ function createSemanticHeadTransform(ctx, captured) {
         refreshedGraph?.entries ? refreshedGraph : null,
         corpusGraph?.entries ? corpusGraph : null,
       )
-    ) return;
-    if (!ctx.diagnostics.some((diagnostic) =>
-      diagnostic.code === 'schema-corpus-late-semantic-change' &&
-      diagnostic.pathname === page.pathname)) {
+    )
+      return;
+    if (
+      !ctx.diagnostics.some(
+        (diagnostic) =>
+          diagnostic.code === 'schema-corpus-late-semantic-change' &&
+          diagnostic.pathname === page.pathname,
+      )
+    ) {
       ctx.diagnostics.push({
         version: 1,
         code: 'schema-corpus-late-semantic-change',
         severity: 'error',
-        message: 'A page semantic graph changed after the static schema corpus was collected; the artifact transaction was aborted.',
+        message:
+          'A page semantic graph changed after the static schema corpus was collected; the artifact transaction was aborted.',
         pathname: page.pathname,
       });
     }
@@ -249,14 +266,19 @@ function createSemanticHeadTransform(ctx, captured) {
         reconciled.changes.managedPatch,
       );
       if (!replayed.valid) {
-        if (!ctx.diagnostics.some((diagnostic) =>
-          diagnostic.code === 'plugin-graph-inconsistent' &&
-          diagnostic.pathname === page.pathname)) {
+        if (
+          !ctx.diagnostics.some(
+            (diagnostic) =>
+              diagnostic.code === 'plugin-graph-inconsistent' &&
+              diagnostic.pathname === page.pathname,
+          )
+        ) {
           ctx.diagnostics.push({
             version: 1,
             code: 'plugin-graph-inconsistent',
             severity: 'error',
-            message: 'A graph plugin change conflicted with semantic facts added later in the build.',
+            message:
+              'A graph plugin change conflicted with semantic facts added later in the build.',
             pathname: page.pathname,
           });
         }
@@ -276,8 +298,12 @@ function createSemanticHeadTransform(ctx, captured) {
       });
       if (!finalized.valid) {
         for (const diagnostic of finalized.diagnostics) {
-          if (!ctx.diagnostics.some((current) =>
-            current.code === diagnostic.code && current.pathname === diagnostic.pathname)) {
+          if (
+            !ctx.diagnostics.some(
+              (current) =>
+                current.code === diagnostic.code && current.pathname === diagnostic.pathname,
+            )
+          ) {
             ctx.diagnostics.push(diagnostic);
           }
         }
@@ -289,16 +315,20 @@ function createSemanticHeadTransform(ctx, captured) {
       assertStaticCorpusStable(refreshedCorpusGraph);
       return finalized.value.html;
     } catch (error) {
-      if (error instanceof HtmlDeltaConflictError && !ctx.diagnostics.some(
-        (diagnostic) =>
-          diagnostic.code === 'plugin-html-delta-conflict' &&
-          diagnostic.pathname === page.pathname,
-      )) {
+      if (
+        error instanceof HtmlDeltaConflictError &&
+        !ctx.diagnostics.some(
+          (diagnostic) =>
+            diagnostic.code === 'plugin-html-delta-conflict' &&
+            diagnostic.pathname === page.pathname,
+        )
+      ) {
         ctx.diagnostics.push({
           version: 1,
           code: 'plugin-html-delta-conflict',
           severity: 'error',
-          message: 'A plugin HTML replacement could not be reapplied safely after the page changed; the artifact transaction was aborted.',
+          message:
+            'A plugin HTML replacement could not be reapplied safely after the page changed; the artifact transaction was aborted.',
           pathname: page.pathname,
         });
       }
@@ -326,7 +356,8 @@ export function applyHtmlDelta(current, before, after) {
   while (
     suffix < suffixLimit &&
     before.charCodeAt(before.length - suffix - 1) === after.charCodeAt(after.length - suffix - 1)
-  ) suffix++;
+  )
+    suffix++;
 
   const removed = before.slice(prefix, before.length - suffix);
   const inserted = after.slice(prefix, after.length - suffix);
@@ -348,14 +379,18 @@ export function applyHtmlDelta(current, before, after) {
 
 export class HtmlDeltaConflictError extends Error {
   constructor() {
-    super('astro-aeo: a plugin HTML replacement could not be reapplied safely after the page changed.');
+    super(
+      'astro-aeo: a plugin HTML replacement could not be reapplied safely after the page changed.',
+    );
     this.name = 'HtmlDeltaConflictError';
   }
 }
 
 export class SemanticTransformConflictError extends Error {
   constructor() {
-    super('astro-aeo: a plugin semantic replacement could not be reconciled safely after the page changed.');
+    super(
+      'astro-aeo: a plugin semantic replacement could not be reconciled safely after the page changed.',
+    );
     this.name = 'SemanticTransformConflictError';
   }
 }

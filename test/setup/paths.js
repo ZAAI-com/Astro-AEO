@@ -20,8 +20,11 @@ export function fixture(...segments) {
   return join(FIXTURES, ...segments);
 }
 
-const astroPackage = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'));
-const astroBinName = typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro;
+const astroPackage = JSON.parse(
+  readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'),
+);
+const astroBinName =
+  typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro;
 
 /** Absolute path of the Astro CLI entry, for spawning `astro` with `process.execPath`. */
 export const ASTRO_BIN = join(PACKAGE_ROOT, 'node_modules/astro', astroBinName);

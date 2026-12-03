@@ -15,9 +15,19 @@ describe('exact artifact pathnames', () => {
   });
 
   test.each([
-    '/', '//feed.txt', '/a//b', '/a/', '/a/../b', '/a/%2e%2e/b',
-    '/a%2fb', '/feed?x', '/feed#x', '/feed*.txt', '/café.json',
-    '/caf%c3%a9.json', '/literal%2520escape.txt',
+    '/',
+    '//feed.txt',
+    '/a//b',
+    '/a/',
+    '/a/../b',
+    '/a/%2e%2e/b',
+    '/a%2fb',
+    '/feed?x',
+    '/feed#x',
+    '/feed*.txt',
+    '/café.json',
+    '/caf%c3%a9.json',
+    '/literal%2520escape.txt',
   ])('rejects ambiguous or unsafe pathname %s', (pathname) => {
     expect(() => assertExactPathname(pathname)).toThrow(TypeError);
   });

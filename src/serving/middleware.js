@@ -24,8 +24,12 @@ import { serveCompanion, negotiateHtml } from './page-handlers.js';
  * @param {import('astro').APIContext} context
  */
 export function isInternalAeoRequest(context) {
-  return INTERNAL_REWRITES.has(context.locals) || /** @type {Record<string, unknown>} */ (context.locals)[COLLECT_FLAG] === true ||
-    (RUNTIME.command === 'dev' && LOOPBACK_COLLECT_PATHS.has(decodePathname(context.url.pathname) ?? ''));
+  return (
+    INTERNAL_REWRITES.has(context.locals) ||
+    /** @type {Record<string, unknown>} */ (context.locals)[COLLECT_FLAG] === true ||
+    (RUNTIME.command === 'dev' &&
+      LOOPBACK_COLLECT_PATHS.has(decodePathname(context.url.pathname) ?? ''))
+  );
 }
 
 /**
@@ -53,7 +57,9 @@ export const onRequest = async (context, next) => {
 function keepCatalogRefreshAlive(context) {
   const pending = pendingRuntimeCatalogRefresh(RUNTIME);
   if (!pending) return;
-  const cfContext = /** @type {{ cfContext?: { waitUntil?: unknown } } | undefined} */ (context.locals)?.cfContext;
+  const cfContext = /** @type {{ cfContext?: { waitUntil?: unknown } } | undefined} */ (
+    context.locals
+  )?.cfContext;
   const waitUntil = cfContext?.waitUntil;
   if (typeof waitUntil !== 'function') return;
   try {
@@ -100,11 +106,7 @@ async function handleRequest(context, next) {
   if (decoded === null) return new Response(null, { status: 400 });
   const configuredBasePath = basePrefix(RUNTIME.site.base);
   const configuredBase = inspectRootPathname(configuredBasePath)?.decoded ?? configuredBasePath;
-  if (
-    configuredBase &&
-    decoded !== configuredBase &&
-    !decoded.startsWith(`${configuredBase}/`)
-  ) {
+  if (configuredBase && decoded !== configuredBase && !decoded.startsWith(`${configuredBase}/`)) {
     return redactAeoHeadMarkers(await next(), context.request, requestHeadersAvailable);
   }
   if (RUNTIME.command === 'dev' && LOOPBACK_COLLECT_PATHS.has(decoded)) {
@@ -114,8 +116,10 @@ async function handleRequest(context, next) {
     return withCollectionFlag(context, true, () => next());
   }
   const req = createRequestFacts(context, decoded);
-  return (await servePluginTarget(req, context, next)) ??
+  return (
+    (await servePluginTarget(req, context, next)) ??
     (await serveOwnedArtifact(req, context, next)) ??
     (await serveCompanion(req, context, next)) ??
-    negotiateHtml(req, context, next);
+    negotiateHtml(req, context, next)
+  );
 }

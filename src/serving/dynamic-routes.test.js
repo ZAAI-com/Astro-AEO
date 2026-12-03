@@ -43,24 +43,20 @@ function source(loaders, mode = 'startup') {
 
 describe('discoverRuntimeDynamicPaths', () => {
   test('enumerates top-level and multi-parameter routes in deterministic order', async () => {
-    const paths = await discoverRuntimeDynamicPaths(runtime(), source([
-      loader({
-        getStaticPaths: () => [
-          { params: { slug: 'first' } },
-          { params: { slug: 'second' } },
-        ],
-      }),
-      loader({
-        pattern: '/archive/[year]/[slug]',
-        params: ['year', 'slug'],
-        segments: [
-          [staticPart('archive')],
-          [paramPart('year')],
-          [paramPart('slug')],
-        ],
-        getStaticPaths: () => [{ params: { year: '2026', slug: 'launch' } }],
-      }),
-    ]));
+    const paths = await discoverRuntimeDynamicPaths(
+      runtime(),
+      source([
+        loader({
+          getStaticPaths: () => [{ params: { slug: 'first' } }, { params: { slug: 'second' } }],
+        }),
+        loader({
+          pattern: '/archive/[year]/[slug]',
+          params: ['year', 'slug'],
+          segments: [[staticPart('archive')], [paramPart('year')], [paramPart('slug')]],
+          getStaticPaths: () => [{ params: { year: '2026', slug: 'launch' } }],
+        }),
+      ]),
+    );
     expect(paths).toEqual(['/products/first', '/products/second', '/archive/2026/launch']);
   });
 
@@ -69,9 +65,8 @@ describe('discoverRuntimeDynamicPaths', () => {
       runtime('dev', { siteUrl: 'https://example.com' }),
       source([
         loader({
-          getStaticPaths: (context) => context.site?.href === 'https://example.com/'
-            ? [{ params: { slug: 'sited' } }]
-            : [],
+          getStaticPaths: (context) =>
+            context.site?.href === 'https://example.com/' ? [{ params: { slug: 'sited' } }] : [],
         }),
       ]),
     );
@@ -97,17 +92,20 @@ describe('discoverRuntimeDynamicPaths', () => {
 
   test('normalizes Unicode, trims surrounding slashes, and escapes reserved characters', async () => {
     const decomposed = 'cafe\u0301';
-    const paths = await discoverRuntimeDynamicPaths(runtime(), source([
-      loader({
-        getStaticPaths: () => [
-          { params: { slug: decomposed } },
-          { params: { slug: 'launch🚀' } },
-          { params: { slug: '/trimmed/' } },
-          { params: { slug: '///multi///' } },
-          { params: { slug: 'why?now#yes' } },
-        ],
-      }),
-    ]));
+    const paths = await discoverRuntimeDynamicPaths(
+      runtime(),
+      source([
+        loader({
+          getStaticPaths: () => [
+            { params: { slug: decomposed } },
+            { params: { slug: 'launch🚀' } },
+            { params: { slug: '/trimmed/' } },
+            { params: { slug: '///multi///' } },
+            { params: { slug: 'why?now#yes' } },
+          ],
+        }),
+      ]),
+    );
     expect(paths).toEqual([
       '/products/café',
       '/products/launch🚀',
@@ -118,31 +116,39 @@ describe('discoverRuntimeDynamicPaths', () => {
   });
 
   test('rejects non-spread parameters that invent path segments', async () => {
-    await expect(discoverRuntimeDynamicPaths(runtime(), source([
-      loader({ getStaticPaths: () => [{ params: { slug: 'a/b' } }] }),
-    ]))).rejects.toMatchObject({
+    await expect(
+      discoverRuntimeDynamicPaths(
+        runtime(),
+        source([loader({ getStaticPaths: () => [{ params: { slug: 'a/b' } }] })]),
+      ),
+    ).rejects.toMatchObject({
       name: 'RuntimeDynamicRouteDiscoveryError',
       message: expect.stringContaining('path separator'),
     });
   });
 
   test('rejects empty interior segments after slash trimming', async () => {
-    await expect(discoverRuntimeDynamicPaths(runtime(), source([
-      loader({
-        pattern: '/docs/[...path]',
-        params: ['...path'],
-        segments: [[staticPart('docs')], [paramPart('path', true)]],
-        getStaticPaths: () => [{ params: { path: 'a//b' } }],
-      }),
-    ]))).rejects.toMatchObject({
+    await expect(
+      discoverRuntimeDynamicPaths(
+        runtime(),
+        source([
+          loader({
+            pattern: '/docs/[...path]',
+            params: ['...path'],
+            segments: [[staticPart('docs')], [paramPart('path', true)]],
+            getStaticPaths: () => [{ params: { path: 'a//b' } }],
+          }),
+        ]),
+      ),
+    ).rejects.toMatchObject({
       name: 'RuntimeDynamicRouteDiscoveryError',
     });
   });
 
   test('accepts an empty getStaticPaths result', async () => {
-    expect(await discoverRuntimeDynamicPaths(runtime(), source([
-      loader({ getStaticPaths: () => [] }),
-    ]))).toEqual([]);
+    expect(
+      await discoverRuntimeDynamicPaths(runtime(), source([loader({ getStaticPaths: () => [] })])),
+    ).toEqual([]);
   });
 
   test('implements numbered pagination with the Astro page shape', async () => {
@@ -177,11 +183,7 @@ describe('discoverRuntimeDynamicPaths', () => {
     const paged = loader({
       pattern: '/archive/[year]/[...page]',
       params: ['year', '...page'],
-      segments: [
-        [staticPart('archive')],
-        [paramPart('year')],
-        [paramPart('page', true)],
-      ],
+      segments: [[staticPart('archive')], [paramPart('year')], [paramPart('page', true)]],
       getStaticPaths({ paginate }) {
         pages = paginate(['a', 'b', 'c'], {
           pageSize: 2,
@@ -192,10 +194,12 @@ describe('discoverRuntimeDynamicPaths', () => {
         return pages;
       },
     });
-    expect(await discoverRuntimeDynamicPaths(
-      runtime('dev', { base: '/docs', trailingSlash: 'always' }),
-      source([paged]),
-    )).toEqual(['/archive/2026/', '/archive/2026/2/']);
+    expect(
+      await discoverRuntimeDynamicPaths(
+        runtime('dev', { base: '/docs', trailingSlash: 'always' }),
+        source([paged]),
+      ),
+    ).toEqual(['/archive/2026/', '/archive/2026/2/']);
     expect(pages[0]).toMatchObject({
       params: { year: '2026', page: undefined },
       props: {
@@ -243,14 +247,20 @@ describe('discoverRuntimeDynamicPaths', () => {
       load: async () => {
         request++;
         return {
-          list: () => [loader({
-            getStaticPaths: () => [{ params: { slug: `request-${request}` } }],
-          })],
+          list: () => [
+            loader({
+              getStaticPaths: () => [{ params: { slug: `request-${request}` } }],
+            }),
+          ],
         };
       },
     };
-    expect(await discoverRuntimeDynamicPaths(runtime(), dynamicSource)).toEqual(['/products/request-1']);
-    expect(await discoverRuntimeDynamicPaths(runtime(), dynamicSource)).toEqual(['/products/request-2']);
+    expect(await discoverRuntimeDynamicPaths(runtime(), dynamicSource)).toEqual([
+      '/products/request-1',
+    ]);
+    expect(await discoverRuntimeDynamicPaths(runtime(), dynamicSource)).toEqual([
+      '/products/request-2',
+    ]);
   });
 
   test.each([
@@ -265,9 +275,12 @@ describe('discoverRuntimeDynamicPaths', () => {
     ['unpaired high surrogate', '\uD800'],
     ['unpaired low surrogate', '\uDC00'],
   ])('rejects unsafe path input: %s', async (_name, slug) => {
-    await expect(discoverRuntimeDynamicPaths(runtime(), source([
-      loader({ getStaticPaths: () => [{ params: { slug } }] }),
-    ]))).rejects.toMatchObject({
+    await expect(
+      discoverRuntimeDynamicPaths(
+        runtime(),
+        source([loader({ getStaticPaths: () => [{ params: { slug } }] })]),
+      ),
+    ).rejects.toMatchObject({
       name: 'RuntimeDynamicRouteDiscoveryError',
     });
   });
@@ -283,19 +296,43 @@ describe('discoverRuntimeDynamicPaths', () => {
     ['missing required param', () => [{ params: { other: 'x' } }]],
     ['undefined required param', () => [{ params: { slug: undefined } }]],
   ])('rejects invalid getStaticPaths output: %s', async (_name, getStaticPaths) => {
-    await expect(discoverRuntimeDynamicPaths(runtime(), source([
-      loader({ getStaticPaths }),
-    ]))).rejects.toBeInstanceOf(RuntimeDynamicRouteDiscoveryError);
+    await expect(
+      discoverRuntimeDynamicPaths(runtime(), source([loader({ getStaticPaths })])),
+    ).rejects.toBeInstanceOf(RuntimeDynamicRouteDiscoveryError);
   });
 
   test('sanitizes source, loader, export, and getStaticPaths failures', async () => {
     const secret = 'SECRET_DYNAMIC_ROUTE_VALUE';
     const cases = [
-      { mode: 'startup', load: async () => { throw new Error(secret); } },
-      { mode: 'hot', load: async () => ({ list: () => { throw new Error(secret); } }) },
-      source([loader({ load: async () => { throw new Error(secret); } })]),
+      {
+        mode: 'startup',
+        load: async () => {
+          throw new Error(secret);
+        },
+      },
+      {
+        mode: 'hot',
+        load: async () => ({
+          list: () => {
+            throw new Error(secret);
+          },
+        }),
+      },
+      source([
+        loader({
+          load: async () => {
+            throw new Error(secret);
+          },
+        }),
+      ]),
       source([loader({ load: async () => ({}) })]),
-      source([loader({ getStaticPaths: () => { throw new Error(secret); } })]),
+      source([
+        loader({
+          getStaticPaths: () => {
+            throw new Error(secret);
+          },
+        }),
+      ]),
     ];
     for (const dynamicSource of cases) {
       let error;
@@ -312,12 +349,13 @@ describe('discoverRuntimeDynamicPaths', () => {
 
   test('sanitizes proxy failures while snapshotting inventory and route results', async () => {
     const secret = 'SECRET_PROXY_ITERATOR_VALUE';
-    const throwingArray = () => new Proxy([], {
-      get(target, property, receiver) {
-        if (property === Symbol.iterator) throw new Error(secret);
-        return Reflect.get(target, property, receiver);
-      },
-    });
+    const throwingArray = () =>
+      new Proxy([], {
+        get(target, property, receiver) {
+          if (property === Symbol.iterator) throw new Error(secret);
+          return Reflect.get(target, property, receiver);
+        },
+      });
     const cases = [
       { mode: 'startup', load: async () => ({ list: () => throwingArray() }) },
       source([loader({ getStaticPaths: () => throwingArray() })]),
@@ -336,9 +374,13 @@ describe('discoverRuntimeDynamicPaths', () => {
   });
 
   test('recommends startup when the experimental hot inventory fails', async () => {
-    await expect(discoverRuntimeDynamicPaths(runtime(), {
-      mode: 'hot',
-      load: async () => { throw new Error('private shape changed'); },
-    })).rejects.toThrow(/devDynamicDiscovery: "startup"/);
+    await expect(
+      discoverRuntimeDynamicPaths(runtime(), {
+        mode: 'hot',
+        load: async () => {
+          throw new Error('private shape changed');
+        },
+      }),
+    ).rejects.toThrow(/devDynamicDiscovery: "startup"/);
   });
 });

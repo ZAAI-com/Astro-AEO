@@ -27,14 +27,19 @@ export function renderJunit(report, { failOn = 'error' } = {}) {
   ];
   for (const [category, findings] of suites) {
     const failures = findings.filter(fails).length;
-    lines.push(`  <testsuite name="${escapeXml(category)}" tests="${findings.length}" failures="${failures}">`);
+    lines.push(
+      `  <testsuite name="${escapeXml(category)}" tests="${findings.length}" failures="${failures}">`,
+    );
     for (const finding of findings) {
       const name = `${finding.ruleId} ${place(finding)}`.trim();
       const open = `    <testcase classname="astro-aeo.${escapeXml(category)}" name="${escapeXml(name)}"`;
       if (fails(finding)) {
-        lines.push(`${open}><failure type="${finding.severity}" message="${escapeXml(finding.message)}"/></testcase>`);
+        lines.push(
+          `${open}><failure type="${finding.severity}" message="${escapeXml(finding.message)}"/></testcase>`,
+        );
       } else {
-        const note = finding.severity === 'info' ? finding.message : `${finding.severity}: ${finding.message}`;
+        const note =
+          finding.severity === 'info' ? finding.message : `${finding.severity}: ${finding.message}`;
         lines.push(`${open}><system-out>${escapeXml(note)}</system-out></testcase>`);
       }
     }

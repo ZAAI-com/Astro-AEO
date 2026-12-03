@@ -19,7 +19,14 @@ const SITE = { name: 'Site', description: 'A site.' };
 
 const pages = [
   page({}),
-  page({ pathname: '/blog/a', url: 'https://x.com/blog/a/', mdHref: '/blog/a.md', title: 'Post A', description: 'First.', lastModified: '2026-02-15T00:00:00.000Z' }),
+  page({
+    pathname: '/blog/a',
+    url: 'https://x.com/blog/a/',
+    mdHref: '/blog/a.md',
+    title: 'Post A',
+    description: 'First.',
+    lastModified: '2026-02-15T00:00:00.000Z',
+  }),
   page({ pathname: '/about', url: 'https://x.com/about/', mdHref: '/about.md', title: 'About' }),
 ];
 
@@ -59,7 +66,15 @@ describe('renderLlmsTxt', () => {
   });
 
   test('a no-dotmd page is omitted by default and linked to HTML when included', () => {
-    const noMd = [page({ pathname: '/x', url: 'https://x.com/x/', mdHref: '/x.md', title: 'X', aeoTokens: ['no-dotmd'] })];
+    const noMd = [
+      page({
+        pathname: '/x',
+        url: 'https://x.com/x/',
+        mdHref: '/x.md',
+        title: 'X',
+        aeoTokens: ['no-dotmd'],
+      }),
+    ];
     expect(renderLlmsTxt(noMd, resolveConfig(), SITE)).not.toContain('X');
     const included = resolveConfig({ corpus: { index: { includeHtmlOnly: true } } });
     expect(renderLlmsTxt(noMd, included, SITE)).toContain('- [X](https://x.com/x/)');
@@ -87,7 +102,9 @@ describe('renderLlmsTxt', () => {
 
   test('the dev banner is inserted only when passed', () => {
     expect(renderLlmsTxt(pages, SECTIONED, SITE)).not.toContain('dev preview');
-    expect(renderLlmsTxt(pages, SECTIONED, SITE, { note: '<!-- dev preview -->' })).toContain('dev preview');
+    expect(renderLlmsTxt(pages, SECTIONED, SITE, { note: '<!-- dev preview -->' })).toContain(
+      'dev preview',
+    );
   });
 
   test('an empty site description omits the blockquote entirely', () => {
@@ -125,10 +142,12 @@ describe('selectFullTxtPages', () => {
   });
 
   test('normalized corpus directives exclude full-corpus pages', () => {
-    const opted = [page({
-      pathname: '/a',
-      directives: { includeInLlms: true, includeInLlmsFull: false, generateMarkdown: true },
-    })];
+    const opted = [
+      page({
+        pathname: '/a',
+        directives: { includeInLlms: true, includeInLlmsFull: false, generateMarkdown: true },
+      }),
+    ];
     expect(selectFullTxtPages(opted, resolveConfig())).toEqual([]);
   });
 
@@ -170,9 +189,14 @@ describe('locale-relative rules and homepage selection', () => {
     expect(renderLlmsTxt([unprefixed], SECTIONED, SITE)).toContain('## Pages');
   });
 
-  test("function section rules keep receiving the page itself", () => {
+  test('function section rules keep receiving the page itself', () => {
     const fn = resolveConfig({
-      corpus: { index: { sections: [{ title: 'Fn', match: (p) => p.locale === 'fr' }], defaultSection: 'Pages' } },
+      corpus: {
+        index: {
+          sections: [{ title: 'Fn', match: (p) => p.locale === 'fr' }],
+          defaultSection: 'Pages',
+        },
+      },
     });
     expect(renderLlmsTxt([page({ pathname: '/fr/x', locale: 'fr' })], fn, SITE)).toContain('## Fn');
   });

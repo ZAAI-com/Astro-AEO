@@ -30,7 +30,18 @@ import { rootLlmsAvailable } from '../../render-robots-txt.js';
 export function finalizeSitemapOutputs(
   distDir,
   config,
-  { siteUrl, base, sitemapExpected, logger, routePaths, routeMatchers, publicDir, runtimeUrls, onDiagnostic, writer },
+  {
+    siteUrl,
+    base,
+    sitemapExpected,
+    logger,
+    routePaths,
+    routeMatchers,
+    publicDir,
+    runtimeUrls,
+    onDiagnostic,
+    writer,
+  },
 ) {
   // Direct generator tests and third-party callers may not have a main build
   // phase, but the integration retains and supplies its writer so claims made
@@ -76,17 +87,19 @@ export function finalizeSitemapOutputs(
     !activeWriter.isPlannedStaleDeletion?.(config.discovery.robots.sitemapPath);
   const advertisedAliasClaimed =
     aliasEmitted &&
-    config.discovery.robots.sitemapPath ===
-      `/${config.discovery.sitemap.alias.outputFilename}`;
+    config.discovery.robots.sitemapPath === `/${config.discovery.sitemap.alias.outputFilename}`;
   const advertisedPathValid = advertisedPathExists
     ? validate(config.discovery.robots.sitemapPath)
     : false;
   // `always` can advertise a runtime sitemap for which no static file exists.
   // A local file is stronger evidence, however, and malformed local XML must
   // never be hidden behind the runtime override.
-  const sitemapAvailable = sitemapPolicy === 'always'
-    ? advertisedPathExists ? advertisedPathValid : true
-    : sitemapPolicy === 'auto' && (advertisedPathValid || advertisedAliasClaimed);
+  const sitemapAvailable =
+    sitemapPolicy === 'always'
+      ? advertisedPathExists
+        ? advertisedPathValid
+        : true
+      : sitemapPolicy === 'auto' && (advertisedPathValid || advertisedAliasClaimed);
 
   const llmsAvailable = acceptedRootLlms(activeWriter, base, rootLlmsAvailable(config));
   emitRobotsTxt(
@@ -168,11 +181,15 @@ function customPageUrls(value, siteUrl) {
  * @param {boolean} fallback
  */
 function acceptedRootLlms(writer, base, fallback) {
-  if (!writer.isDeferred || typeof /** @type {any} */ (writer).preview !== 'function') return fallback;
+  if (!writer.isDeferred || typeof (/** @type {any} */ (writer).preview) !== 'function')
+    return fallback;
   const b = base && base !== '/' ? `/${base.replace(/^\/+|\/+$/g, '')}` : '';
   const pathname = `${b}/llms.txt`;
   const preview = /** @type {any} */ (writer).preview();
-  return Boolean(preview.manifestEntries?.some((/** @type {any} */ entry) =>
-    entry.pathname === pathname && (entry.status === 'emitted' || entry.status === 'runtime')
-  ));
+  return Boolean(
+    preview.manifestEntries?.some(
+      (/** @type {any} */ entry) =>
+        entry.pathname === pathname && (entry.status === 'emitted' || entry.status === 'runtime'),
+    ),
+  );
 }

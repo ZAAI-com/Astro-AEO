@@ -41,8 +41,6 @@ describe('marker path and dynamic collision build', () => {
 
   test('preserves a generated dynamic endpoint on an artifact collision', () => {
     expect(output).toContain('/about.md is owned by a project route');
-    expect(readFileSync(join(DIST, 'about.md'), 'utf8')).toBe(
-      'project-owned dynamic endpoint\n',
-    );
+    expect(readFileSync(join(DIST, 'about.md'), 'utf8')).toBe('project-owned dynamic endpoint\n');
   });
 });

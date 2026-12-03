@@ -5,7 +5,12 @@ import { isPlainObject } from '../shared/object-path.js';
 import { AeoConfigError } from '../shared/errors.js';
 import { assertExactPathname } from '../output/artifact-path.js';
 import { isPublicIp } from '../shared/node/public-ip.js';
-import { assertOnlyKeys, assertOptionObject, resolveBoolean, validateStringArray } from './primitives.js';
+import {
+  assertOnlyKeys,
+  assertOptionObject,
+  resolveBoolean,
+  validateStringArray,
+} from './primitives.js';
 
 /**
  * @param {import('../index.js').I18nOptions | undefined} input
@@ -16,14 +21,19 @@ export function validateI18nOptions(input = {}) {
   const indexes = input.indexes ?? 'auto';
   const unresolvedLanguage = input.unresolvedLanguage ?? 'default';
   if (!['auto', 'global', 'locale', 'both'].includes(indexes)) {
-    throw new AeoConfigError('astro-aeo: i18n.indexes must be "auto", "global", "locale", or "both".');
+    throw new AeoConfigError(
+      'astro-aeo: i18n.indexes must be "auto", "global", "locale", or "both".',
+    );
   }
   if (!['default', 'error', 'exclude'].includes(unresolvedLanguage)) {
     throw new AeoConfigError(
       'astro-aeo: i18n.unresolvedLanguage must be "default", "error", or "exclude".',
     );
   }
-  return /** @type {Required<import('../index.js').I18nOptions>} */ ({ indexes, unresolvedLanguage });
+  return /** @type {Required<import('../index.js').I18nOptions>} */ ({
+    indexes,
+    unresolvedLanguage,
+  });
 }
 
 /**
@@ -42,7 +52,9 @@ export function validateCacheOptions(input = {}) {
 export function validateRobotsOptions(input = {}) {
   assertOptionObject(input, 'discovery.robots');
   const policy = input.policy ?? 'custom';
-  if (!['custom', 'open', 'search-open-training-closed', 'retrieval-only', 'closed'].includes(policy)) {
+  if (
+    !['custom', 'open', 'search-open-training-closed', 'retrieval-only', 'closed'].includes(policy)
+  ) {
     throw new AeoConfigError(
       'astro-aeo: discovery.robots.policy must be "custom", "open", "search-open-training-closed", "retrieval-only", or "closed".',
     );
@@ -89,7 +101,9 @@ export function validateRobotsOptions(input = {}) {
     });
   }
   if (input.includeSitemap !== undefined && typeof input.includeSitemap !== 'boolean') {
-    throw new AeoConfigError('astro-aeo: discovery.robots.includeSitemap must be a boolean when supplied.');
+    throw new AeoConfigError(
+      'astro-aeo: discovery.robots.includeSitemap must be a boolean when supplied.',
+    );
   }
   if (input.sitemapPath !== undefined && typeof input.sitemapPath !== 'string') {
     throw new AeoConfigError('astro-aeo: discovery.robots.sitemapPath must be a string.');
@@ -97,11 +111,7 @@ export function validateRobotsOptions(input = {}) {
   return /** @type {any} */ ({
     enabled: resolveBoolean(input.enabled, 'discovery.robots.enabled', false),
     policy,
-    universalAllow: resolveBoolean(
-      input.universalAllow,
-      'discovery.robots.universalAllow',
-      true,
-    ),
+    universalAllow: resolveBoolean(input.universalAllow, 'discovery.robots.universalAllow', true),
     allow,
     disallow,
     includeSitemap: input.includeSitemap,
@@ -156,12 +166,13 @@ export function validateIndexNowOptions(input = {}, logger) {
       );
       const origin = validateIndexNowOrigin(entry.origin, `${label}.origin`);
       if (seen.has(origin)) {
-        throw new AeoConfigError(`astro-aeo: discovery.indexNow.origins contains duplicate origin "${origin}".`);
+        throw new AeoConfigError(
+          `astro-aeo: discovery.indexNow.origins contains duplicate origin "${origin}".`,
+        );
       }
       seen.add(origin);
-      const originKey = entry.key === undefined
-        ? undefined
-        : validateIndexNowKey(entry.key, `${label}.key`, false);
+      const originKey =
+        entry.key === undefined ? undefined : validateIndexNowKey(entry.key, `${label}.key`, false);
       const originKeyLocation = validateKeyLocation(entry.keyLocation, `${label}.keyLocation`);
       return {
         origin,
@@ -201,7 +212,9 @@ function validateIndexNowKey(input, label, useDefault) {
     }
     const name = input.name ?? 'ASTRO_AEO_INDEXNOW_KEY';
     if (typeof name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) {
-      throw new AeoConfigError(`astro-aeo: ${label}.name must be a valid environment variable name.`);
+      throw new AeoConfigError(
+        `astro-aeo: ${label}.name must be a valid environment variable name.`,
+      );
     }
     return { source: 'env', name };
   }
@@ -220,7 +233,9 @@ function validateKeyLocation(value, label) {
   try {
     return assertExactPathname(value, label);
   } catch (error) {
-    throw new AeoConfigError(`astro-aeo: ${error instanceof Error ? error.message : String(error)}`);
+    throw new AeoConfigError(
+      `astro-aeo: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 }
 
@@ -249,9 +264,10 @@ function validateIndexNowOrigin(value, label) {
   // IndexNow only serves public origins. Localhost names and any literal
   // loopback, link-local, or private address are rejected up front; DNS names
   // are re-checked against their resolved addresses by the submit transport.
-  const bracketed = parsed.hostname.startsWith('[') && parsed.hostname.endsWith(']')
-    ? parsed.hostname.slice(1, -1)
-    : parsed.hostname;
+  const bracketed =
+    parsed.hostname.startsWith('[') && parsed.hostname.endsWith(']')
+      ? parsed.hostname.slice(1, -1)
+      : parsed.hostname;
   // A single trailing dot is the fully qualified spelling of the same name, so
   // `localhost.` must be rejected exactly like `localhost`.
   const host = bracketed.endsWith('.') ? bracketed.slice(0, -1) : bracketed;

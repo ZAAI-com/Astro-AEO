@@ -23,17 +23,21 @@ export async function buildCorpusManifest(scope, planned, tokenizerFallback, dia
   let manifest;
   if (input.config.corpus.manifest.enabled) {
     if (!origin) {
-      diagnostics.push(finding(
-        'corpus-manifest-origin-missing',
-        'error',
-        'A corpus manifest requires a stable site origin.',
-      ));
+      diagnostics.push(
+        finding(
+          'corpus-manifest-origin-missing',
+          'error',
+          'A corpus manifest requires a stable site origin.',
+        ),
+      );
     } else if (planned.result.artifacts.length === 0) {
-      diagnostics.push(finding(
-        'corpus-manifest-canonical-missing',
-        'error',
-        'The enabled corpus families produced no canonical artifact.',
-      ));
+      diagnostics.push(
+        finding(
+          'corpus-manifest-canonical-missing',
+          'error',
+          'The enabled corpus families produced no canonical artifact.',
+        ),
+      );
     } else {
       const localeRecords = locales.flatMap((locale) => {
         // The shared global artifact is selected against every active locale,
@@ -46,20 +50,24 @@ export async function buildCorpusManifest(scope, planned, tokenizerFallback, dia
           topologyLocaleCount,
         );
         return canonical
-          ? [{
-              origin,
-              locale: locale.locale,
-              language: locale.language,
-              canonicalArtifact: withBase(canonical.pathname, input.base),
-            }]
+          ? [
+              {
+                origin,
+                locale: locale.locale,
+                language: locale.language,
+                canonicalArtifact: withBase(canonical.pathname, input.base),
+              },
+            ]
           : [];
       });
       if (localeRecords.length !== locales.length || localeRecords.length === 0) {
-        diagnostics.push(finding(
-          'corpus-manifest-canonical-missing',
-          'error',
-          'No canonical corpus artifact exists for every active locale.',
-        ));
+        diagnostics.push(
+          finding(
+            'corpus-manifest-canonical-missing',
+            'error',
+            'No canonical corpus artifact exists for every active locale.',
+          ),
+        );
       } else {
         /** @type {Map<string, string[]>} */
         const chunksByPage = new Map();
@@ -102,8 +110,15 @@ export async function buildCorpusManifest(scope, planned, tokenizerFallback, dia
                 ...(page.lastModified ? { modified: page.lastModified } : {}),
                 ...(page.version ? { version: page.version } : {}),
                 ...(page.versionGroup ? { versionGroup: page.versionGroup } : {}),
-                ...(page.alternates?.some((/** @type {any} */ alternate) => alternate.kind === 'version')
-                  ? { versionAlternates: page.alternates.filter((/** @type {any} */ alternate) => alternate.kind === 'version') } : {}),
+                ...(page.alternates?.some(
+                  (/** @type {any} */ alternate) => alternate.kind === 'version',
+                )
+                  ? {
+                      versionAlternates: page.alternates.filter(
+                        (/** @type {any} */ alternate) => alternate.kind === 'version',
+                      ),
+                    }
+                  : {}),
                 chunks: chunksByPage.get(chunkIdentity) ?? [],
                 markdown: published,
               });

@@ -32,11 +32,13 @@ export function warnMissingAllowedDomains(state) {
   );
   if (missing.length === 0) return;
   state.allowedDomainsWarned = true;
-  state.allowedDomainsCheck.logger.warn(allowedDomainsWarning(
-    missing,
-    Array.isArray(state.allowedDomainsCheck.security?.allowedDomains) &&
-      state.allowedDomainsCheck.security.allowedDomains.length > 0,
-  ));
+  state.allowedDomainsCheck.logger.warn(
+    allowedDomainsWarning(
+      missing,
+      Array.isArray(state.allowedDomainsCheck.security?.allowedDomains) &&
+        state.allowedDomainsCheck.security.allowedDomains.length > 0,
+    ),
+  );
 }
 
 /**
@@ -44,14 +46,18 @@ export function warnMissingAllowedDomains(state) {
  * @param {IntegrationState} state
  * @param {import('astro').HookParameters<'astro:config:done'>} args
  */
-export async function onConfigDone(state, { config: astroConfig, logger, injectTypes, buildOutput }) {
+export async function onConfigDone(
+  state,
+  { config: astroConfig, logger, injectTypes, buildOutput },
+) {
   state.config = state.config ?? resolveConfig(state.userConfig, logger);
   state.siteUrl = astroConfig.site ? astroConfig.site.toString().replace(/\/$/, '') : '';
   state.base = astroConfig.base && astroConfig.base !== '/' ? astroConfig.base : '';
   state.trailingSlash = astroConfig.trailingSlash ?? 'ignore';
   state.buildFormat = astroConfig.build?.format === 'file' ? 'file' : 'directory';
   state.localeSnapshot = createLocaleSnapshot(astroConfig.i18n, state.siteUrl);
-  state.serverOutput = buildOutput === 'server' || astroConfig.output === 'server' || state.adapterFallbacks;
+  state.serverOutput =
+    buildOutput === 'server' || astroConfig.output === 'server' || state.adapterFallbacks;
   state.projectRoot = fileURLToPath(astroConfig.root);
   state.pagesDir = astroConfig.srcDir
     ? fileURLToPath(new URL('pages/', astroConfig.srcDir))
@@ -112,7 +118,8 @@ export async function onConfigDone(state, { config: astroConfig, logger, injectT
   // so a runtime-owned corpus would see localhost and answer 404 in production.
   // Route facts may arrive before or after this hook, so both hooks run the check.
   state.allowedDomainsCheck = {
-    enabled: state.command === 'build' && state.adapterName === '@astrojs/node' && Boolean(state.siteUrl),
+    enabled:
+      state.command === 'build' && state.adapterName === '@astrojs/node' && Boolean(state.siteUrl),
     security: astroConfig.security,
     logger,
   };

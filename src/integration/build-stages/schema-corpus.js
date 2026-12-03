@@ -16,10 +16,12 @@ export function stageSchemaCorpus(ctx, semanticPages, writer) {
   if (!config.schema.corpus.enabled && semanticPages.length > 0) {
     const stableSite = stableCanonical(env.siteUrl);
     if (stableSite) {
-      ctx.diagnostics.push(...validateCollectedSchemaGraphs(semanticPages, {
-        siteUrl: siteScopeUrl(stableSite, env.base) ?? stableSite,
-        strictReferences: config.schema.strictReferences,
-      }));
+      ctx.diagnostics.push(
+        ...validateCollectedSchemaGraphs(semanticPages, {
+          siteUrl: siteScopeUrl(stableSite, env.base) ?? stableSite,
+          strictReferences: config.schema.strictReferences,
+        }),
+      );
     }
   }
 
@@ -57,16 +59,20 @@ export function stageSchemaCorpus(ctx, semanticPages, writer) {
       } catch (error) {
         const findings = /** @type {any} */ (error)?.result?.findings;
         if (Array.isArray(findings) && findings.length > 0) {
-          ctx.diagnostics.push(...findings.map((finding) => ({
-            version: /** @type {const} */ (1),
-            code: typeof finding.code === 'string' ? finding.code : 'schema-corpus-invalid',
-            severity: finding.severity === 'warning' || finding.severity === 'info'
-              ? finding.severity
-              : /** @type {const} */ ('error'),
-            message: typeof finding.message === 'string'
-              ? finding.message
-              : 'The semantic corpus pair failed cross-page validation and was omitted.',
-          })));
+          ctx.diagnostics.push(
+            ...findings.map((finding) => ({
+              version: /** @type {const} */ (1),
+              code: typeof finding.code === 'string' ? finding.code : 'schema-corpus-invalid',
+              severity:
+                finding.severity === 'warning' || finding.severity === 'info'
+                  ? finding.severity
+                  : /** @type {const} */ ('error'),
+              message:
+                typeof finding.message === 'string'
+                  ? finding.message
+                  : 'The semantic corpus pair failed cross-page validation and was omitted.',
+            })),
+          );
         } else {
           ctx.diagnostics.push({
             version: 1,

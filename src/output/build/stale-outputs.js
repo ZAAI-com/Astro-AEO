@@ -31,15 +31,15 @@ export function ledgerWithKept(env, resolved, kept) {
   const current = new Set(resolved.manifestEntries.map((entry) => entry.pathname));
   const carried = kept.map(({ entry }) => entry).filter((entry) => !current.has(entry.pathname));
   const currentGroups = new Set(resolved.manifestGroups.map((group) => group.id));
-  const carriedGroupIds = new Set(carried.flatMap((entry) => entry.group ? [entry.group] : []));
+  const carriedGroupIds = new Set(carried.flatMap((entry) => (entry.group ? [entry.group] : [])));
   const carriedGroups = (previousUsable?.groups ?? []).filter(
     (/** @type {any} */ group) => carriedGroupIds.has(group.id) && !currentGroups.has(group.id),
   );
   return {
-    artifacts: [...resolved.manifestEntries, ...carried]
-      .sort((a, b) => compareCodeUnits(a.pathname, b.pathname)),
-    groups: [...resolved.manifestGroups, ...carriedGroups]
-      .sort((a, b) => a.id.localeCompare(b.id)),
+    artifacts: [...resolved.manifestEntries, ...carried].sort((a, b) =>
+      compareCodeUnits(a.pathname, b.pathname),
+    ),
+    groups: [...resolved.manifestGroups, ...carriedGroups].sort((a, b) => a.id.localeCompare(b.id)),
   };
 }
 
@@ -60,11 +60,9 @@ export function staleOutputs(env, currentClaims) {
       }),
     ),
   );
-  const candidates = previousUsable.artifacts.filter(
-    (/** @type {any} */ entry) => {
-      return entry?.status === 'emitted' && !currentOutputPaths.has(entry.outputPath);
-    },
-  );
+  const candidates = previousUsable.artifacts.filter((/** @type {any} */ entry) => {
+    return entry?.status === 'emitted' && !currentOutputPaths.has(entry.outputPath);
+  });
   /** @type {Map<string, any[]>} */
   const priorGroups = new Map();
   const ungrouped = [];
@@ -96,7 +94,9 @@ export function staleOutputs(env, currentClaims) {
   for (const entries of priorGroups.values()) {
     const paths = entries.map(safe);
     if (paths.every(Boolean)) {
-      entries.forEach((entry, index) => stale.push({ entry, path: /** @type {string} */ (paths[index]) }));
+      entries.forEach((entry, index) =>
+        stale.push({ entry, path: /** @type {string} */ (paths[index]) }),
+      );
     }
   }
   return stale;

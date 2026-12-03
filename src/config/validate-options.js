@@ -27,7 +27,11 @@ export function validateCatalogs(catalogs) {
     throw new AeoConfigError('astro-aeo: pages.catalogs must be an array of module descriptors.');
   }
   for (let index = 0; index < catalogs.length; index++) {
-    if (!isPlainObject(catalogs[index]) || typeof catalogs[index].module !== 'string' || !catalogs[index].module.trim()) {
+    if (
+      !isPlainObject(catalogs[index]) ||
+      typeof catalogs[index].module !== 'string' ||
+      !catalogs[index].module.trim()
+    ) {
       throw new AeoConfigError(
         `astro-aeo: pages.catalogs[${index}].module must be a non-empty module specifier.`,
       );
@@ -48,11 +52,7 @@ export function validateCatalogs(catalogs) {
 /** @param {import('../index.js').ExtractionOptions | undefined} extraction */
 export function validateExtractionSelectors(extraction) {
   if (!extraction) return;
-  assertValidExtractionOptions(
-    parseDocument('<html></html>'),
-    'markdown.extraction',
-    extraction,
-  );
+  assertValidExtractionOptions(parseDocument('<html></html>'), 'markdown.extraction', extraction);
 }
 
 /**
@@ -80,7 +80,9 @@ export function validateRenderers(renderers) {
     }
     const moduleName = module instanceof URL ? module.href : module.trim();
     if (moduleName === 'astro-aeo/mdx' && ++mdx > 1) {
-      throw new AeoConfigError('astro-aeo: markdown.renderers may register astro-aeo/mdx only once.');
+      throw new AeoConfigError(
+        'astro-aeo: markdown.renderers may register astro-aeo/mdx only once.',
+      );
     }
     return {
       module,
@@ -104,7 +106,9 @@ export function validateReplacementPaths(paths) {
     try {
       return assertExactPathname(path, `artifacts.replace[${index}]`);
     } catch (error) {
-      throw new AeoConfigError(`astro-aeo: ${error instanceof Error ? error.message : String(error)}`);
+      throw new AeoConfigError(
+        `astro-aeo: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   });
   if (new Set(normalized).size !== normalized.length) {
@@ -120,11 +124,20 @@ export function validateMetadataDefaults(defaults) {
     throw new AeoConfigError('astro-aeo: metadata.defaults must be an object.');
   }
   const supported = new Set([
-    'title', 'description', 'robots', 'openGraph', 'twitter', 'locale', 'themeColor', 'author',
+    'title',
+    'description',
+    'robots',
+    'openGraph',
+    'twitter',
+    'locale',
+    'themeColor',
+    'author',
   ]);
   const unknown = Object.keys(defaults).find((key) => !supported.has(key));
   if (unknown) {
-    throw new AeoConfigError(`astro-aeo: metadata.defaults.${unknown} is not a supported 1.2 default.`);
+    throw new AeoConfigError(
+      `astro-aeo: metadata.defaults.${unknown} is not a supported 1.2 default.`,
+    );
   }
   return /** @type {import('../index.js').MetadataDefaults} */ (
     cloneConfigJson(defaults, 'metadata.defaults')
@@ -137,7 +150,10 @@ export function validateMetadataDefaults(defaults) {
  */
 export function validateSchemaOptions(input = {}) {
   const infer = input.infer ?? ['website', 'webpage', 'breadcrumbs'];
-  if (!Array.isArray(infer) || infer.some((value) => !['website', 'webpage', 'breadcrumbs'].includes(value))) {
+  if (
+    !Array.isArray(infer) ||
+    infer.some((value) => !['website', 'webpage', 'breadcrumbs'].includes(value))
+  ) {
     throw new AeoConfigError(
       'astro-aeo: schema.infer must contain only "website", "webpage", and "breadcrumbs".',
     );
@@ -151,7 +167,9 @@ export function validateSchemaOptions(input = {}) {
     assertExactPathname(graphPath, 'schema.corpus.graphPath');
     assertExactPathname(mapPath, 'schema.corpus.mapPath');
   } catch (error) {
-    throw new AeoConfigError(`astro-aeo: ${error instanceof Error ? error.message : String(error)}`);
+    throw new AeoConfigError(
+      `astro-aeo: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
   if (graphPath === mapPath) {
     throw new AeoConfigError('astro-aeo: schema corpus graphPath and mapPath must be different.');
@@ -172,7 +190,9 @@ export function validateValidationOptions(input = {}) {
   const onBuild = input.onBuild ?? 'artifacts';
   const failOn = input.failOn ?? 'error';
   if (!['artifacts', 'recommended', 'off'].includes(onBuild)) {
-    throw new AeoConfigError('astro-aeo: validation.onBuild must be "artifacts", "recommended", or "off".');
+    throw new AeoConfigError(
+      'astro-aeo: validation.onBuild must be "artifacts", "recommended", or "off".',
+    );
   }
   if (!['error', 'warning'].includes(failOn)) {
     throw new AeoConfigError('astro-aeo: validation.failOn must be "error" or "warning".');
@@ -219,7 +239,9 @@ export function validatePlugins(plugins) {
         ...plugin.runtime,
         ...(plugin.runtime.options === undefined
           ? {}
-          : { options: cloneConfigJson(plugin.runtime.options, `plugins[${index}].runtime.options`) }),
+          : {
+              options: cloneConfigJson(plugin.runtime.options, `plugins[${index}].runtime.options`),
+            }),
       };
     }
     resolved.push({

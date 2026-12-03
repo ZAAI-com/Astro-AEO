@@ -23,48 +23,201 @@ export const LEGACY_MOVES = [
 
   { from: 'dotmd.enabled', to: 'markdown.enabled', section: 'markdown', group: 'dotmd' },
   { from: 'dotmd.linkTag', to: 'markdown.alternateLink', section: 'markdown', group: 'dotmd' },
-  { from: 'dotmd.includeLastModified', to: 'markdown.includeLastModified', section: 'markdown', group: 'dotmd' },
+  {
+    from: 'dotmd.includeLastModified',
+    to: 'markdown.includeLastModified',
+    section: 'markdown',
+    group: 'dotmd',
+  },
   { from: 'dotmd.frontmatter', to: 'markdown.frontmatter', section: 'markdown', group: 'dotmd' },
-  { from: 'dotmd.dotmdMetadata', to: 'markdown.frontmatter', section: 'markdown', group: 'dotmd', supersededBy: 'dotmd.frontmatter' },
+  {
+    from: 'dotmd.dotmdMetadata',
+    to: 'markdown.frontmatter',
+    section: 'markdown',
+    group: 'dotmd',
+    supersededBy: 'dotmd.frontmatter',
+  },
 
   { from: 'llmsTxt.enabled', to: 'corpus.index.enabled', section: 'corpus', group: 'llmsTxt' },
   { from: 'llmsTxt.sections', to: 'corpus.index.sections', section: 'corpus', group: 'llmsTxt' },
-  { from: 'llmsTxt.defaultSection', to: 'corpus.index.defaultSection', section: 'corpus', group: 'llmsTxt' },
-  { from: 'llmsTxt.includeDescriptions', to: 'corpus.index.includeDescriptions', section: 'corpus', group: 'llmsTxt' },
-  { from: 'llmsTxt.showLastmod', to: 'corpus.index.showLastModified', section: 'corpus', group: 'llmsTxt' },
-  { from: 'llmsTxt.includeNoDotmd', to: 'corpus.index.includeHtmlOnly', section: 'corpus', group: 'llmsTxt' },
+  {
+    from: 'llmsTxt.defaultSection',
+    to: 'corpus.index.defaultSection',
+    section: 'corpus',
+    group: 'llmsTxt',
+  },
+  {
+    from: 'llmsTxt.includeDescriptions',
+    to: 'corpus.index.includeDescriptions',
+    section: 'corpus',
+    group: 'llmsTxt',
+  },
+  {
+    from: 'llmsTxt.showLastmod',
+    to: 'corpus.index.showLastModified',
+    section: 'corpus',
+    group: 'llmsTxt',
+  },
+  {
+    from: 'llmsTxt.includeNoDotmd',
+    to: 'corpus.index.includeHtmlOnly',
+    section: 'corpus',
+    group: 'llmsTxt',
+  },
 
-  { from: 'llmsFullTxt.enabled', to: 'corpus.full.enabled', section: 'corpus', group: 'llmsFullTxt' },
+  {
+    from: 'llmsFullTxt.enabled',
+    to: 'corpus.full.enabled',
+    section: 'corpus',
+    group: 'llmsFullTxt',
+  },
   { from: 'llmsFullTxt.mode', to: 'corpus.full.mode', section: 'corpus', group: 'llmsFullTxt' },
 
   { from: 'urlMap.enabled', to: 'corpus.urlMap.enabled', section: 'corpus', group: 'urlMap' },
-  { from: 'urlMap.outputFilepath', to: 'corpus.urlMap.outputFilepath', section: 'corpus', group: 'urlMap' },
+  {
+    from: 'urlMap.outputFilepath',
+    to: 'corpus.urlMap.outputFilepath',
+    section: 'corpus',
+    group: 'urlMap',
+  },
 
-  { from: 'sitemap.enabled', to: 'discovery.sitemap.mode', section: 'discovery', group: 'sitemap', map: (v) => (v ? 'auto' : 'external') },
-  { from: 'sitemap.options', to: 'discovery.sitemap.options', section: 'discovery', group: 'sitemap' },
+  {
+    from: 'sitemap.enabled',
+    to: 'discovery.sitemap.mode',
+    section: 'discovery',
+    group: 'sitemap',
+    map: (v) => (v ? 'auto' : 'external'),
+  },
+  {
+    from: 'sitemap.options',
+    to: 'discovery.sitemap.options',
+    section: 'discovery',
+    group: 'sitemap',
+  },
 
-  { from: 'sitemapAlias.enabled', to: 'discovery.sitemap.alias.enabled', section: 'discovery', group: 'sitemapAlias' },
-  { from: 'sitemapAlias.sourceFilename', to: 'discovery.sitemap.alias.sourceFilename', section: 'discovery', group: 'sitemapAlias' },
-  { from: 'sitemapAlias.outputFilename', to: 'discovery.sitemap.alias.outputFilename', section: 'discovery', group: 'sitemapAlias' },
+  {
+    from: 'sitemapAlias.enabled',
+    to: 'discovery.sitemap.alias.enabled',
+    section: 'discovery',
+    group: 'sitemapAlias',
+  },
+  {
+    from: 'sitemapAlias.sourceFilename',
+    to: 'discovery.sitemap.alias.sourceFilename',
+    section: 'discovery',
+    group: 'sitemapAlias',
+  },
+  {
+    from: 'sitemapAlias.outputFilename',
+    to: 'discovery.sitemap.alias.outputFilename',
+    section: 'discovery',
+    group: 'sitemapAlias',
+  },
 
-  { from: 'robotsTxt.enabled', to: 'discovery.robots.enabled', section: 'discovery', group: 'robotsTxt' },
-  { from: 'robotsTxt.universalAllow', to: 'discovery.robots.universalAllow', section: 'discovery', group: 'robotsTxt' },
-  { from: 'robotsTxt.allow', to: 'discovery.robots.allow', section: 'discovery', group: 'robotsTxt' },
-  { from: 'robotsTxt.disallow', to: 'discovery.robots.disallow', section: 'discovery', group: 'robotsTxt' },
-  { from: 'robotsTxt.includeSitemap', to: 'discovery.robots.includeSitemap', section: 'discovery', group: 'robotsTxt' },
-  { from: 'robotsTxt.sitemapPath', to: 'discovery.robots.sitemapPath', section: 'discovery', group: 'robotsTxt' },
-  { from: 'robotsTxt.includeLlmsTxt', to: 'discovery.robots.includeLlmsTxt', section: 'discovery', group: 'robotsTxt' },
-  { from: 'robotsTxt.extraLines', to: 'discovery.robots.extraLines', section: 'discovery', group: 'robotsTxt' },
+  {
+    from: 'robotsTxt.enabled',
+    to: 'discovery.robots.enabled',
+    section: 'discovery',
+    group: 'robotsTxt',
+  },
+  {
+    from: 'robotsTxt.universalAllow',
+    to: 'discovery.robots.universalAllow',
+    section: 'discovery',
+    group: 'robotsTxt',
+  },
+  {
+    from: 'robotsTxt.allow',
+    to: 'discovery.robots.allow',
+    section: 'discovery',
+    group: 'robotsTxt',
+  },
+  {
+    from: 'robotsTxt.disallow',
+    to: 'discovery.robots.disallow',
+    section: 'discovery',
+    group: 'robotsTxt',
+  },
+  {
+    from: 'robotsTxt.includeSitemap',
+    to: 'discovery.robots.includeSitemap',
+    section: 'discovery',
+    group: 'robotsTxt',
+  },
+  {
+    from: 'robotsTxt.sitemapPath',
+    to: 'discovery.robots.sitemapPath',
+    section: 'discovery',
+    group: 'robotsTxt',
+  },
+  {
+    from: 'robotsTxt.includeLlmsTxt',
+    to: 'discovery.robots.includeLlmsTxt',
+    section: 'discovery',
+    group: 'robotsTxt',
+  },
+  {
+    from: 'robotsTxt.extraLines',
+    to: 'discovery.robots.extraLines',
+    section: 'discovery',
+    group: 'robotsTxt',
+  },
 
-  { from: 'domainProfile.enabled', to: 'site.profile.enabled', section: 'site.profile', group: 'domainProfile' },
-  { from: 'domainProfile.name', to: 'site.profile.name', section: 'site.profile', group: 'domainProfile' },
-  { from: 'domainProfile.description', to: 'site.profile.description', section: 'site.profile', group: 'domainProfile' },
-  { from: 'domainProfile.website', to: 'site.profile.website', section: 'site.profile', group: 'domainProfile' },
-  { from: 'domainProfile.email', to: 'site.profile.email', section: 'site.profile', group: 'domainProfile' },
-  { from: 'domainProfile.contact', to: 'site.profile.email', section: 'site.profile', group: 'domainProfile', supersededBy: 'domainProfile.email' },
-  { from: 'domainProfile.logo', to: 'site.profile.logo', section: 'site.profile', group: 'domainProfile' },
-  { from: 'domainProfile.sameAs', to: 'site.profile.sameAs', section: 'site.profile', group: 'domainProfile' },
-  { from: 'domainProfile.entityType', to: 'site.profile.entityType', section: 'site.profile', group: 'domainProfile' },
+  {
+    from: 'domainProfile.enabled',
+    to: 'site.profile.enabled',
+    section: 'site.profile',
+    group: 'domainProfile',
+  },
+  {
+    from: 'domainProfile.name',
+    to: 'site.profile.name',
+    section: 'site.profile',
+    group: 'domainProfile',
+  },
+  {
+    from: 'domainProfile.description',
+    to: 'site.profile.description',
+    section: 'site.profile',
+    group: 'domainProfile',
+  },
+  {
+    from: 'domainProfile.website',
+    to: 'site.profile.website',
+    section: 'site.profile',
+    group: 'domainProfile',
+  },
+  {
+    from: 'domainProfile.email',
+    to: 'site.profile.email',
+    section: 'site.profile',
+    group: 'domainProfile',
+  },
+  {
+    from: 'domainProfile.contact',
+    to: 'site.profile.email',
+    section: 'site.profile',
+    group: 'domainProfile',
+    supersededBy: 'domainProfile.email',
+  },
+  {
+    from: 'domainProfile.logo',
+    to: 'site.profile.logo',
+    section: 'site.profile',
+    group: 'domainProfile',
+  },
+  {
+    from: 'domainProfile.sameAs',
+    to: 'site.profile.sameAs',
+    section: 'site.profile',
+    group: 'domainProfile',
+  },
+  {
+    from: 'domainProfile.entityType',
+    to: 'site.profile.entityType',
+    section: 'site.profile',
+    group: 'domainProfile',
+  },
 ];
 
 /**
@@ -140,11 +293,14 @@ export function assertNoRemovedKeys(userConfig) {
     if (block === undefined) continue;
     // An unreadable block still names its own top-level move (`exclude` ->
     // `pages.exclude`); a grouped block has none and falls back to its destination.
-    const moves = block === UNREADABLE
-      ? LEGACY_MOVES.filter((move) => move.from === name)
-      : LEGACY_MOVES.filter(
-        (move) => (move.from === name || move.from.startsWith(`${name}.`)) && read(move.from) !== undefined,
-      );
+    const moves =
+      block === UNREADABLE
+        ? LEGACY_MOVES.filter((move) => move.from === name)
+        : LEGACY_MOVES.filter(
+            (move) =>
+              (move.from === name || move.from.startsWith(`${name}.`)) &&
+              read(move.from) !== undefined,
+          );
     if (moves.length === 0) {
       lines.push(`  ${name} -> ${BLOCK_DESTINATIONS.get(name) ?? name}`);
       continue;
@@ -208,7 +364,9 @@ function describeMapped(move, value) {
  */
 export function printMigration(userConfig) {
   const replacement = renderReplacement(userConfig);
-  return replacement ? `astro-aeo: canonical replacement for your 1.0 keys:\n\n${replacement}` : null;
+  return replacement
+    ? `astro-aeo: canonical replacement for your 1.0 keys:\n\n${replacement}`
+    : null;
 }
 
 /**
@@ -236,12 +394,8 @@ function renderReplacement(userConfig) {
   return [
     body,
     '',
-    state.hasFunction
-      ? 'Functions are printed as placeholders, copy those by hand.'
-      : null,
-    state.hasCircular
-      ? 'Circular values are printed as placeholders, copy those by hand.'
-      : null,
+    state.hasFunction ? 'Functions are printed as placeholders, copy those by hand.' : null,
+    state.hasCircular ? 'Circular values are printed as placeholders, copy those by hand.' : null,
     ...mergeNotes(userConfig, lifted, movesBySection),
   ]
     .filter((line) => line !== null)
@@ -332,7 +486,12 @@ function renderMigrationValue(value, depth, state) {
       ? 'new Date(Number.NaN)'
       : `new Date(${JSON.stringify(value.toISOString())})`;
   }
-  if (value instanceof Set || value instanceof Map || Array.isArray(value) || isPlainObject(value)) {
+  if (
+    value instanceof Set ||
+    value instanceof Map ||
+    Array.isArray(value) ||
+    isPlainObject(value)
+  ) {
     // Only containers on the current path count, so a value shared by two keys
     // still prints twice; one that contains itself would recurse forever.
     if (state.seen.has(value)) {

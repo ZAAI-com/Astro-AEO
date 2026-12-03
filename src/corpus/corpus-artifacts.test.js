@@ -35,26 +35,52 @@ function page(pathname, language, locale = language, origin = 'https://example.t
 
 describe('logical corpus artifact planner', () => {
   test('discloses sanitized preflight and count fallback identically for build and runtime plans', async () => {
-    const config = resolveConfig({ corpus: { manifest: { enabled: true },
-      tokenizer: { module: './private-tokenizer.js', options: { secret: 'never publish' } } } });
-    const input = { config, pages: [page('/guide', 'en')], siteMeta,
-      origin: 'https://example.test', base: '' };
+    const config = resolveConfig({
+      corpus: {
+        manifest: { enabled: true },
+        tokenizer: { module: './private-tokenizer.js', options: { secret: 'never publish' } },
+      },
+    });
+    const input = {
+      config,
+      pages: [page('/guide', 'en')],
+      siteMeta,
+      origin: 'https://example.test',
+      base: '',
+    };
     const build = await planCorpusArtifacts(input);
-    const runtime = await planCorpusArtifacts({ ...input, requestTime: true,
-      tokenizer: BUILTIN_CORPUS_TOKENIZER, tokenizerFallback: 'preflight', tokenizerProbed: true });
+    const runtime = await planCorpusArtifacts({
+      ...input,
+      requestTime: true,
+      tokenizer: BUILTIN_CORPUS_TOKENIZER,
+      tokenizerFallback: 'preflight',
+      tokenizerProbed: true,
+    });
     expect(build.manifest.tokenizerFallback).toEqual({ reason: 'preflight' });
     expect(runtime.manifest.tokenizerFallback).toEqual(build.manifest.tokenizerFallback);
     expect(runtime.manifest).toEqual(build.manifest);
     expect(runtime.artifacts).toEqual(build.artifacts);
-    const failed = await planCorpusArtifacts({ ...input, tokenizerProbed: true,
-      tokenizer: { apiVersion: 1, name: 'custom', version: '1', approximate: false,
-        count() { throw new Error('private diagnostic'); } } });
+    const failed = await planCorpusArtifacts({
+      ...input,
+      tokenizerProbed: true,
+      tokenizer: {
+        apiVersion: 1,
+        name: 'custom',
+        version: '1',
+        approximate: false,
+        count() {
+          throw new Error('private diagnostic');
+        },
+      },
+    });
     expect(failed.manifest.tokenizerFallback).toEqual({ reason: 'count' });
     expect(failed.manifest.tokenizer).toEqual(build.manifest.tokenizer);
     expect(failed.manifestText).toBe(build.manifestText.replace('"preflight"', '"count"'));
     expect(failed.manifestText).not.toMatch(/private|secret|never publish/);
-    const normal = await planCorpusArtifacts({ ...input,
-      config: resolveConfig({ corpus: { manifest: { enabled: true } } }) });
+    const normal = await planCorpusArtifacts({
+      ...input,
+      config: resolveConfig({ corpus: { manifest: { enabled: true } } }),
+    });
     expect(normal.manifest).not.toHaveProperty('tokenizerFallback');
   });
 
@@ -63,10 +89,22 @@ describe('logical corpus artifact planner', () => {
     ['versioned', { versions: { current: 'v2' } }],
   ])('skips %s RAG with one diagnostic when no site origin exists', async (_name, corpus) => {
     const config = resolveConfig({ corpus: { ...corpus, rag: { enabled: true, publish: true } } });
-    const { canonicalUrl: _canonical, markdownUrl: _markdown, origin: _origin, ...rest } = page('/guide', 'en');
-    const plan = await planCorpusArtifacts({ config, pages: [{ ...rest, url: '/guide/' }], siteMeta, origin: '', base: '' });
-    expect(plan.diagnostics.filter((diagnostic) => diagnostic.code === 'corpus-rag-origin-missing'))
-      .toEqual([expect.objectContaining({ severity: 'error' })]);
+    const {
+      canonicalUrl: _canonical,
+      markdownUrl: _markdown,
+      origin: _origin,
+      ...rest
+    } = page('/guide', 'en');
+    const plan = await planCorpusArtifacts({
+      config,
+      pages: [{ ...rest, url: '/guide/' }],
+      siteMeta,
+      origin: '',
+      base: '',
+    });
+    expect(
+      plan.diagnostics.filter((diagnostic) => diagnostic.code === 'corpus-rag-origin-missing'),
+    ).toEqual([expect.objectContaining({ severity: 'error' })]);
     expect(plan.ragRecords).toBeUndefined();
     expect(plan.artifacts.some((artifact) => artifact.kind === 'rag')).toBe(false);
     expect(plan.artifacts.map((artifact) => artifact.pathname)).toContain('/llms.txt');
@@ -83,10 +121,12 @@ describe('logical corpus artifact planner', () => {
       base: '',
     });
 
-    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms.txt')?.contents)
-      .toBe(renderLlmsTxt(pages, config, siteMeta));
-    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms-full.txt')?.contents)
-      .toBe(renderLlmsFullTxt(pages, config, siteMeta));
+    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms.txt')?.contents).toBe(
+      renderLlmsTxt(pages, config, siteMeta),
+    );
+    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms-full.txt')?.contents).toBe(
+      renderLlmsFullTxt(pages, config, siteMeta),
+    );
   });
 
   test('rejects an unresolved locale group beside concrete locales in auto mode', async () => {
@@ -112,10 +152,7 @@ describe('logical corpus artifact planner', () => {
       // This host contributes one unresolved group, so a host-local check sees a
       // single locale and permits the legacy root layout. Topology selection uses
       // the complete set, takes the locale-family path, and would publish /null/.
-      pages: [
-        page('/guide', undefined, null),
-        page('/guide', 'en', 'en', 'https://other.test'),
-      ],
+      pages: [page('/guide', undefined, null), page('/guide', 'en', 'en', 'https://other.test')],
       config,
       siteMeta,
       origin: 'https://example.test',
@@ -138,11 +175,14 @@ describe('logical corpus artifact planner', () => {
       },
       i18n: { indexes: 'auto' },
     });
-    const i18n = createLocaleSnapshot({
-      locales: ['en', { path: 'fr', codes: ['fr-FR', 'fr'] }],
-      defaultLocale: 'en',
-      routing: { prefixDefaultLocale: true },
-    }, 'https://example.test');
+    const i18n = createLocaleSnapshot(
+      {
+        locales: ['en', { path: 'fr', codes: ['fr-FR', 'fr'] }],
+        defaultLocale: 'en',
+        routing: { prefixDefaultLocale: true },
+      },
+      'https://example.test',
+    );
     const plan = await planCorpusArtifacts({
       pages: [page('/en/guide', 'en', 'en'), page('/fr/guide', 'fr-FR', 'fr')],
       config,
@@ -158,8 +198,9 @@ describe('logical corpus artifact planner', () => {
     expect(paths).toContain('/fr/llms-full.txt');
     expect(paths).toContain('/en/llms-small.txt');
     expect(paths.some((pathname) => pathname.startsWith('/fr/llms/pages-'))).toBe(true);
-    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms.txt')?.contents)
-      .toContain('## Languages');
+    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms.txt')?.contents).toContain(
+      '## Languages',
+    );
     expect(plan.manifest).toMatchObject({
       version: 1,
       origin: 'https://example.test',
@@ -263,11 +304,14 @@ describe('logical corpus artifact planner', () => {
     });
 
     // Cutting a page's later blocks is how a budgeted corpus works; losing its first block is not.
-    expect(plan.diagnostics.map(({ code, severity, pathname }) => ({ code, severity, pathname })))
-      .toEqual(expect.arrayContaining([
+    expect(
+      plan.diagnostics.map(({ code, severity, pathname }) => ({ code, severity, pathname })),
+    ).toEqual(
+      expect.arrayContaining([
         { code: 'small-corpus-truncated', severity: 'info', pathname: '/guide' },
         { code: 'small-corpus-first-block-omitted', severity: 'warning', pathname: '/huge' },
-      ]));
+      ]),
+    );
   });
 
   test('emits byte-copy aliases only in both mode', async () => {
@@ -313,11 +357,14 @@ describe('logical corpus artifact planner', () => {
       origin: 'https://example.test',
       base: '',
       note,
-      i18n: createLocaleSnapshot({
-        locales: ['en', 'fr'],
-        defaultLocale: 'en',
-        routing: { prefixDefaultLocale: true },
-      }, 'https://example.test'),
+      i18n: createLocaleSnapshot(
+        {
+          locales: ['en', 'fr'],
+          defaultLocale: 'en',
+          routing: { prefixDefaultLocale: true },
+        },
+        'https://example.test',
+      ),
     });
 
     expect(plan.artifacts.length).toBeGreaterThan(0);
@@ -337,11 +384,14 @@ describe('logical corpus artifact planner', () => {
 
   test('keeps domain plans host-local while linking every active language', async () => {
     const config = resolveConfig({ corpus: { manifest: { enabled: true } } });
-    const i18n = createLocaleSnapshot({
-      locales: ['en', 'fr'],
-      defaultLocale: 'en',
-      domains: { fr: 'https://fr.example.test' },
-    }, 'https://example.test');
+    const i18n = createLocaleSnapshot(
+      {
+        locales: ['en', 'fr'],
+        defaultLocale: 'en',
+        domains: { fr: 'https://fr.example.test' },
+      },
+      'https://example.test',
+    );
     const english = page('/en/guide', 'en', 'en');
     const french = {
       ...page('/fr/guide', 'fr', 'fr'),
@@ -364,8 +414,9 @@ describe('logical corpus artifact planner', () => {
       '/fr/llms-full.txt',
       '/llms.txt',
     ]);
-    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms.txt')?.contents)
-      .toContain('https://example.test/en/llms.txt');
+    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms.txt')?.contents).toContain(
+      'https://example.test/en/llms.txt',
+    );
     expect(plan.manifest.pages).toHaveLength(1);
     expect(plan.manifest.pages[0].origin).toBe('https://fr.example.test');
   });
@@ -375,11 +426,14 @@ describe('logical corpus artifact planner', () => {
       corpus: { manifest: { enabled: true } },
       i18n: { indexes: 'global' },
     });
-    const i18n = createLocaleSnapshot({
-      locales: ['en', 'fr'],
-      defaultLocale: 'en',
-      domains: { fr: 'https://fr.example.test' },
-    }, 'https://example.test');
+    const i18n = createLocaleSnapshot(
+      {
+        locales: ['en', 'fr'],
+        defaultLocale: 'en',
+        domains: { fr: 'https://fr.example.test' },
+      },
+      'https://example.test',
+    );
     const english = page('/en/guide', 'en', 'en');
     const french = {
       ...page('/fr/guide', 'fr', 'fr'),
@@ -420,7 +474,9 @@ describe('logical corpus artifact planner', () => {
       base: '',
     });
 
-    const counts = Object.fromEntries(plan.manifest.pages.map((entry) => [entry.locale, entry.tokenCount]));
+    const counts = Object.fromEntries(
+      plan.manifest.pages.map((entry) => [entry.locale, entry.tokenCount]),
+    );
     expect(counts.en).toBe(countApproximateTokens(renderMarkdownDocument(english, config)));
     expect(counts.fr).toBe(countApproximateTokens(renderMarkdownDocument(french, config)));
     expect(counts.en).not.toBe(counts.fr);
@@ -429,7 +485,9 @@ describe('logical corpus artifact planner', () => {
   test('hashes published companion Markdown and nulls companion-less pages', async () => {
     const { renderMarkdownDocument } = await import('../markdown/markdown-doc.js');
     const { sha256Digest } = await import('../shared/hash.js');
-    const { normalizePublishedText, countApproximateTokens } = await import('./corpus-tokenizer.js');
+    const { normalizePublishedText, countApproximateTokens } = await import(
+      './corpus-tokenizer.js'
+    );
     const config = resolveConfig({
       corpus: { manifest: { enabled: true }, index: { includeHtmlOnly: true } },
       markdown: { includeLastModified: true },
@@ -469,14 +527,15 @@ describe('logical corpus artifact planner', () => {
   test('lists on-demand companions only in a request-time plan', async () => {
     const config = resolveConfig({ corpus: { manifest: { enabled: true } } });
     const live = { ...page('/live', 'en', 'en'), rendering: 'on-demand' };
-    const plan = (requestTime) => planCorpusArtifacts({
-      pages: [live],
-      config,
-      siteMeta,
-      origin: 'https://example.test',
-      base: '',
-      ...(requestTime ? { requestTime } : {}),
-    });
+    const plan = (requestTime) =>
+      planCorpusArtifacts({
+        pages: [live],
+        config,
+        siteMeta,
+        origin: 'https://example.test',
+        base: '',
+        ...(requestTime ? { requestTime } : {}),
+      });
     const record = async (requestTime) => (await plan(requestTime)).manifest.pages[0];
 
     // The build writes no `.md` for an on-demand page, so its manifest keeps null.

@@ -34,7 +34,8 @@ export function renderMarkdownDocument(page, config) {
     body += `title: ${JSON.stringify(page.title)}\n`;
     body += `url: ${page.url}\n`;
     if (page.description) body += `description: ${JSON.stringify(page.description)}\n`;
-    if (showLastModified) body += `lastModified: ${isoDate(/** @type {string} */ (page.lastModified))}\n`;
+    if (showLastModified)
+      body += `lastModified: ${isoDate(/** @type {string} */ (page.lastModified))}\n`;
     body += '---\n\n';
   }
 

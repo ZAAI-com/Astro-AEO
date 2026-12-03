@@ -37,38 +37,37 @@ export async function allocateSmallCorpus(input) {
     language: locale.language,
     sections: locale.sections.map((section) => ({
       title: section.title,
-      pages: [...section.pages]
-        .sort(comparePages)
-        .map((page) => ({
-          page,
-          blocks: planMarkdownUnits(page.markdown).map((block) => block.text),
-          included: 0,
-          admitted: false,
-          stopped: false,
-        })),
+      pages: [...section.pages].sort(comparePages).map((page) => ({
+        page,
+        blocks: planMarkdownUnits(page.markdown).map((block) => block.text),
+        included: 0,
+        admitted: false,
+        stopped: false,
+      })),
     })),
   }));
 
   /** @type {Array<{ code: string; pageId?: string; locale?: string | null; section?: string; block?: number; message: string }>} */
   const diagnostics = [];
-  const render = () => renderSectionedCorpus({
-    siteMeta: input.siteMeta,
-    groupLanguages: input.groupLanguages,
-    note: input.note,
-    locales: locales.map((locale) => ({
-      language: locale.language,
-      sections: locale.sections.map((section) => ({
-        title: section.title,
-        selections: section.pages
-          .filter((state) => state.admitted)
-          .map((state) => ({
-            page: state.page,
-            blocks: state.blocks.slice(0, state.included),
-            includeDescription: true,
-          })),
+  const render = () =>
+    renderSectionedCorpus({
+      siteMeta: input.siteMeta,
+      groupLanguages: input.groupLanguages,
+      note: input.note,
+      locales: locales.map((locale) => ({
+        language: locale.language,
+        sections: locale.sections.map((section) => ({
+          title: section.title,
+          selections: section.pages
+            .filter((state) => state.admitted)
+            .map((state) => ({
+              page: state.page,
+              blocks: state.blocks.slice(0, state.included),
+              includeDescription: true,
+            })),
+        })),
       })),
-    })),
-  });
+    });
 
   const emptyText = render();
   const emptyCount = await input.count(emptyText);
@@ -77,10 +76,12 @@ export async function allocateSmallCorpus(input) {
       text: '',
       tokenCount: 0,
       pages: [],
-      diagnostics: [{
-        code: 'small-corpus-preamble-over-budget',
-        message: `The small-corpus preamble requires ${emptyCount} tokens and exceeds the ${input.maxTokens}-token budget.`,
-      }],
+      diagnostics: [
+        {
+          code: 'small-corpus-preamble-over-budget',
+          message: `The small-corpus preamble requires ${emptyCount} tokens and exceeds the ${input.maxTokens}-token budget.`,
+        },
+      ],
     };
   }
 
@@ -128,16 +129,16 @@ export async function allocateSmallCorpus(input) {
           state.included--;
           state.stopped = true;
           diagnostics.push({
-            code: state.included === 0
-              ? 'small-corpus-first-block-omitted'
-              : 'small-corpus-truncated',
+            code:
+              state.included === 0 ? 'small-corpus-first-block-omitted' : 'small-corpus-truncated',
             pageId: state.page.id,
             locale: locale.locale,
             section: section.title,
             block: blockIndex,
-            message: state.included === 0
-              ? `The first indivisible block for "${state.page.id}" does not fit; its wrapper was retained.`
-              : `The remaining blocks for "${state.page.id}" do not fit and were omitted.`,
+            message:
+              state.included === 0
+                ? `The first indivisible block for "${state.page.id}" does not fit; its wrapper was retained.`
+                : `The remaining blocks for "${state.page.id}" do not fit and were omitted.`,
           });
         }
       }
@@ -149,15 +150,19 @@ export async function allocateSmallCorpus(input) {
   return {
     text,
     tokenCount,
-    pages: locales.flatMap((locale) => locale.sections.flatMap((section) => section.pages
-      .filter((state) => state.admitted)
-      .map((state) => ({
-        id: state.page.id,
-        locale: locale.locale,
-        section: section.title,
-        includedBlocks: state.included,
-        totalBlocks: state.blocks.length,
-      })))),
+    pages: locales.flatMap((locale) =>
+      locale.sections.flatMap((section) =>
+        section.pages
+          .filter((state) => state.admitted)
+          .map((state) => ({
+            id: state.page.id,
+            locale: locale.locale,
+            section: section.title,
+            includedBlocks: state.included,
+            totalBlocks: state.blocks.length,
+          })),
+      ),
+    ),
     diagnostics,
   };
 }
@@ -206,14 +211,23 @@ export async function planSectionChunks(input) {
         let end = blockIndex + 1;
         while (end < plannedUnits.length && !plannedUnits[end].sectionStart) end++;
         const alreadyInChunk = fragments.some((fragment) => fragment.page.id === page.id);
-        const section = { page, blocks: blocks.slice(blockIndex, end),
-          includeDescription: !emittedForPage && !alreadyInChunk };
-        const combined = fragments.map((fragment) => ({ ...fragment, blocks: [...fragment.blocks] }));
-        if (combined.at(-1)?.page.id === page.id) combined[combined.length - 1].blocks.push(...section.blocks);
+        const section = {
+          page,
+          blocks: blocks.slice(blockIndex, end),
+          includeDescription: !emittedForPage && !alreadyInChunk,
+        };
+        const combined = fragments.map((fragment) => ({
+          ...fragment,
+          blocks: [...fragment.blocks],
+        }));
+        if (combined.at(-1)?.page.id === page.id)
+          combined[combined.length - 1].blocks.push(...section.blocks);
         else combined.push(section);
         const freshCount = await input.count(renderChunkFragments([section]));
-        if (freshCount <= input.maxTokens &&
-            await input.count(renderChunkFragments(combined)) > input.maxTokens) {
+        if (
+          freshCount <= input.maxTokens &&
+          (await input.count(renderChunkFragments(combined))) > input.maxTokens
+        ) {
           if (alreadyInChunk) emittedForPage = true;
           await finalize();
         }
@@ -244,11 +258,13 @@ export async function planSectionChunks(input) {
         if (currentContainsPage) emittedForPage = true;
       }
 
-      fragments = [{
-        page,
-        blocks: unit === null ? [] : [unit],
-        includeDescription: !emittedForPage,
-      }];
+      fragments = [
+        {
+          page,
+          blocks: unit === null ? [] : [unit],
+          includeDescription: !emittedForPage,
+        },
+      ];
       const indivisibleText = renderChunkFragments(fragments);
       const indivisibleCount = await input.count(indivisibleText);
       if (indivisibleCount > input.maxTokens) {
@@ -272,7 +288,9 @@ export async function planSectionChunks(input) {
 
 /** @param {PlanPage} left @param {PlanPage} right */
 function comparePages(left, right) {
-  return compareCodeUnits(left.canonicalUrl, right.canonicalUrl) || compareCodeUnits(left.id, right.id);
+  return (
+    compareCodeUnits(left.canonicalUrl, right.canonicalUrl) || compareCodeUnits(left.id, right.id)
+  );
 }
 
 /** @param {number} value */

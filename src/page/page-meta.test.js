@@ -87,7 +87,9 @@ describe('extractMetaContent', () => {
   });
 
   test('returns undefined for absent tags', () => {
-    expect(extractMetaContent('<meta name="viewport" content="width=device-width">', { name: 'robots' })).toBeUndefined();
+    expect(
+      extractMetaContent('<meta name="viewport" content="width=device-width">', { name: 'robots' }),
+    ).toBeUndefined();
   });
 
   test('returns undefined for a matched tag with no content attribute', () => {
@@ -95,7 +97,9 @@ describe('extractMetaContent', () => {
   });
 
   test('reads unquoted attribute values', () => {
-    expect(extractMetaContent('<meta name=robots content=noindex>', { name: 'robots' })).toBe('noindex');
+    expect(extractMetaContent('<meta name=robots content=noindex>', { name: 'robots' })).toBe(
+      'noindex',
+    );
   });
 
   test('does not truncate on a ">" inside a quoted attribute value', () => {
@@ -104,7 +108,8 @@ describe('extractMetaContent', () => {
   });
 
   test('ignores tag-like text and attribute names inside quoted script data', () => {
-    const h = '<script>const example = `<meta name="robots" content="noindex">`;</script>' +
+    const h =
+      '<script>const example = `<meta name="robots" content="noindex">`;</script>' +
       '<meta data-example=" name=robots content=noindex" name="description" content="Safe">';
     expect(extractNoindex(h)).toBe(false);
     expect(extractDescription(h)).toBe('Safe');
@@ -133,12 +138,16 @@ describe('meta readers share the quote-aware tag scanner', () => {
   test('modified time accepts the name= spelling and reversed order', () => {
     const byName = extractModifiedTime('<meta name="article:modified_time" content="2026-02-15">');
     expect(byName?.toISOString().slice(0, 10)).toBe('2026-02-15');
-    const reversed = extractModifiedTime('<meta content="2026-03-01" property="article:modified_time">');
+    const reversed = extractModifiedTime(
+      '<meta content="2026-03-01" property="article:modified_time">',
+    );
     expect(reversed?.toISOString().slice(0, 10)).toBe('2026-03-01');
   });
 
   test('modified time ignores an unparseable value', () => {
-    expect(extractModifiedTime('<meta property="article:modified_time" content="soon">')).toBeUndefined();
+    expect(
+      extractModifiedTime('<meta property="article:modified_time" content="soon">'),
+    ).toBeUndefined();
   });
 
   test('redirect stub detection accepts an unquoted http-equiv', () => {
@@ -174,7 +183,9 @@ describe('aeo tokens / noindex / modified time / redirect', () => {
   });
 
   test('article:modified_time parses', () => {
-    const d = extractModifiedTime('<meta property="article:modified_time" content="2026-02-15T00:00:00Z">');
+    const d = extractModifiedTime(
+      '<meta property="article:modified_time" content="2026-02-15T00:00:00Z">',
+    );
     expect(d?.toISOString().slice(0, 10)).toBe('2026-02-15');
   });
 

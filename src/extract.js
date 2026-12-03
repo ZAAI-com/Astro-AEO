@@ -15,22 +15,13 @@ export { DEFAULT_EXTRACTION } from './extract/html-to-md.js';
  * @returns {Promise<import('./extract.js').ExtractedDocument>}
  */
 export async function extractHtml(html, options = {}, context = {}) {
-  assertValidExtractionOptions(
-    parseDocument('<html></html>'),
-    'markdown.extraction',
-    options,
-  );
+  assertValidExtractionOptions(parseDocument('<html></html>'), 'markdown.extraction', options);
   const extraction = {
     selectors: options.selectors ?? DEFAULT_EXTRACTION.selectors,
     removeSelectors: options.removeSelectors ?? DEFAULT_EXTRACTION.removeSelectors,
     keepSelectors: options.keepSelectors ?? DEFAULT_EXTRACTION.keepSelectors,
   };
-  const result = extractMarkdown(
-    parseDocument(html),
-    extraction,
-    await createTurndown(),
-    context,
-  );
+  const result = extractMarkdown(parseDocument(html), extraction, await createTurndown(), context);
   return { markdown: result.markdown, diagnostics: result.diagnostics };
 }
 

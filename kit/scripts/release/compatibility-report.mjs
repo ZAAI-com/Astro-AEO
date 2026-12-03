@@ -17,7 +17,15 @@
 // each tree is read through its own `package.json`. Moving a file therefore shows up
 // only as a retargeted `exports` or `bin` entry.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix, relative, sep } from 'node:path';
 import { isEntryPoint } from '../lib/entry.mjs';
@@ -57,9 +65,7 @@ export const EXPECTED_REMOVALS = {};
  * @type {Record<string, string[]>}
  */
 export const EXPECTED_CHANGES = {
-  bin: [
-    'astro-aeo: ./bin/astro-aeo.js -> ./src/cli/astro-aeo.js',
-  ],
+  bin: ['astro-aeo: ./bin/astro-aeo.js -> ./src/cli/astro-aeo.js'],
   exports: [
     './components [default]: ./components/index.js -> ./src/components.js',
     './components [types]: ./components/index.d.ts -> ./src/components.d.ts',
@@ -93,7 +99,7 @@ export function collectSurfaces(read, files) {
   const pkg = JSON.parse(read('package.json') ?? '{}');
   const roots = publishedRoots(pkg, (dir) => files.some((file) => file.startsWith(`${dir}/`)));
   const published = files.filter((file) => roots.some((root) => file.startsWith(`${root}/`)));
-  const bins = typeof pkg.bin === 'string' ? { [pkg.name]: pkg.bin } : pkg.bin ?? {};
+  const bins = typeof pkg.bin === 'string' ? { [pkg.name]: pkg.bin } : (pkg.bin ?? {});
   const cliPath = packagePath(bins[CLI_BIN] ?? bins[pkg.name] ?? '');
   const schemaText = readFirst(read, SCHEMA_CANDIDATES);
   return {
@@ -108,7 +114,9 @@ export function collectSurfaces(read, files) {
     auditRules: listSurface(auditRuleIds(readFirst(read, AUDIT_RULES_CANDIDATES) ?? '')),
     artifactOwners: listSurface(
       published
-        .filter((file) => file.startsWith('src/') && file.endsWith('.js') && !file.endsWith('.test.js'))
+        .filter(
+          (file) => file.startsWith('src/') && file.endsWith('.js') && !file.endsWith('.test.js'),
+        )
         .flatMap((file) => artifactOwnerNames(read(file) ?? '')),
     ),
   };
@@ -152,16 +160,22 @@ export function readFirst(read, candidates) {
  * @returns {string[]}
  */
 export function publishedRoots(pkg, isDirectory) {
-  const entries = Array.isArray(pkg.files) ? pkg.files.filter((entry) => typeof entry === 'string') : null;
+  const entries = Array.isArray(pkg.files)
+    ? pkg.files.filter((entry) => typeof entry === 'string')
+    : null;
   const candidates = entries
     ? entries
-      .filter((entry) => !entry.startsWith('!'))
-      .map((entry) => {
-        const segments = posix.normalize(entry).replace(/^\.\//, '').replace(/\/+$/, '').split('/');
-        const stop = segments.findIndex((segment) => /[*?[\]{}]/.test(segment));
-        return segments.slice(0, stop < 0 ? segments.length : stop).join('/');
-      })
-      .filter((entry) => entry && entry !== '.' && !entry.startsWith('..'))
+        .filter((entry) => !entry.startsWith('!'))
+        .map((entry) => {
+          const segments = posix
+            .normalize(entry)
+            .replace(/^\.\//, '')
+            .replace(/\/+$/, '')
+            .split('/');
+          const stop = segments.findIndex((segment) => /[*?[\]{}]/.test(segment));
+          return segments.slice(0, stop < 0 ? segments.length : stop).join('/');
+        })
+        .filter((entry) => entry && entry !== '.' && !entry.startsWith('..'))
     : FALLBACK_ROOTS;
   return [...new Set(candidates)].filter((dir) => isDirectory(dir)).sort();
 }
@@ -188,9 +202,12 @@ const DECLARATION_FILE = /\.d\.[cm]?ts$/;
  */
 export function declarationSurface(read, pkg) {
   /** @type {Record<string, unknown>} */
-  const field = pkg.exports === undefined
-    ? (pkg.types ?? pkg.typings ? { '.': { types: pkg.types ?? pkg.typings } } : {})
-    : exportsBySubpath(pkg.exports);
+  const field =
+    pkg.exports === undefined
+      ? (pkg.types ?? pkg.typings)
+        ? { '.': { types: pkg.types ?? pkg.typings } }
+        : {}
+      : exportsBySubpath(pkg.exports);
   const keys = [];
   for (const [subpath, target] of Object.entries(field)) {
     if (subpath.includes('*')) continue;
@@ -209,7 +226,8 @@ export function declarationSurface(read, pkg) {
  */
 function exportsBySubpath(exportsField) {
   const keys = exportsField && typeof exportsField === 'object' ? Object.keys(exportsField) : [];
-  return typeof exportsField === 'string' || Array.isArray(exportsField) ||
+  return typeof exportsField === 'string' ||
+    Array.isArray(exportsField) ||
     (keys.length > 0 && !keys.some((key) => key.startsWith('.')))
     ? { '.': exportsField }
     : /** @type {Record<string, unknown>} */ (exportsField ?? {});
@@ -223,7 +241,9 @@ function exportsBySubpath(exportsField) {
 function typesTargets(target, underTypes) {
   if (Array.isArray(target)) return target.flatMap((item) => typesTargets(item, underTypes));
   if (target && typeof target === 'object') {
-    return Object.entries(target).flatMap(([condition, next]) => typesTargets(next, underTypes || condition === 'types'));
+    return Object.entries(target).flatMap(([condition, next]) =>
+      typesTargets(next, underTypes || condition === 'types'),
+    );
   }
   const path = packagePath(target);
   return path && (underTypes || DECLARATION_FILE.test(path)) ? [path] : [];
@@ -284,14 +304,21 @@ export function exportSurface(exportsField) {
   /** @param {string} subpath @param {unknown} target @param {string[]} conditions @param {string[]} order */
   const flatten = (subpath, target, conditions, order) => {
     if (target && typeof target === 'object' && !Array.isArray(target)) {
-      for (const [condition, next] of Object.entries(target)) flatten(subpath, next, [...conditions, condition], order);
+      for (const [condition, next] of Object.entries(target))
+        flatten(subpath, next, [...conditions, condition], order);
       return;
     }
     // A condition name with a dot or other punctuation is quoted, so `a.b` cannot
     // collide with `a` nested over `b`.
-    const label = `[${conditions.length
-      ? conditions.map((condition) => (/^[\w-]+$/u.test(condition) ? condition : JSON.stringify(condition))).join('.')
-      : 'default'}]`;
+    const label = `[${
+      conditions.length
+        ? conditions
+            .map((condition) =>
+              /^[\w-]+$/u.test(condition) ? condition : JSON.stringify(condition),
+            )
+            .join('.')
+        : 'default'
+    }]`;
     const entry = `${subpath} ${label}`;
     list.push(entry);
     order.push(label);
@@ -319,10 +346,12 @@ const ORDER_SUFFIX = '(order)';
  * @param {string} entry @param {string | undefined} before @param {string | undefined} after
  */
 function sameConditionOrder(entry, before, after) {
-  if (!entry.endsWith(` ${ORDER_SUFFIX}`) || before === undefined || after === undefined) return false;
+  if (!entry.endsWith(` ${ORDER_SUFFIX}`) || before === undefined || after === undefined)
+    return false;
   const a = before.split(' > ');
   const b = after.split(' > ');
-  const common = (/** @type {string[]} */ list, /** @type {string[]} */ other) => list.filter((item) => other.includes(item)).join(' > ');
+  const common = (/** @type {string[]} */ list, /** @type {string[]} */ other) =>
+    list.filter((item) => other.includes(item)).join(' > ');
   return common(a, b) === common(b, a);
 }
 
@@ -345,16 +374,26 @@ export function declarationNames(text) {
   const names = [];
   for (const match of text.matchAll(
     /^export\s+(?:declare\s+)?(?:abstract\s+)?(?:interface|type|function|const|let|var|class|enum|namespace)\s+([A-Za-z_$][\w$]*)/gm,
-  )) names.push(match[1]);
+  ))
+    names.push(match[1]);
   if (/^export\s+default\b/m.test(text)) names.push('default');
   for (const match of text.matchAll(/^export\s+(?:type\s+)?\{([^}]*)\}/gm)) {
     for (const part of match[1].split(',')) {
-      const name = part.trim().replace(/^type\s+/, '').split(/\s+as\s+/).pop()?.trim();
+      const name = part
+        .trim()
+        .replace(/^type\s+/, '')
+        .split(/\s+as\s+/)
+        .pop()
+        ?.trim();
       if (name) names.push(name);
     }
   }
-  for (const match of text.matchAll(/^export\s+(?:type\s+)?\*\s+as\s+([A-Za-z_$][\w$]*)\s+from\b/gm)) names.push(match[1]);
-  for (const match of text.matchAll(/^export\s+(?:type\s+)?\*\s+from\s+['"]([^'"]+)['"]/gm)) names.push(`* from ${match[1]}`);
+  for (const match of text.matchAll(
+    /^export\s+(?:type\s+)?\*\s+as\s+([A-Za-z_$][\w$]*)\s+from\b/gm,
+  ))
+    names.push(match[1]);
+  for (const match of text.matchAll(/^export\s+(?:type\s+)?\*\s+from\s+['"]([^'"]+)['"]/gm))
+    names.push(`* from ${match[1]}`);
   return names;
 }
 
@@ -385,7 +424,9 @@ export function cliCommands(text) {
       if (/^[a-z][a-z-]*$/.test(word)) {
         prefixes = prefixes.map((prefix) => [...prefix, word]);
       } else if (/^[a-z][a-z-]*(\|[a-z][a-z-]*)+$/.test(word)) {
-        prefixes = prefixes.flatMap((prefix) => word.split('|').map((choice) => [...prefix, choice]));
+        prefixes = prefixes.flatMap((prefix) =>
+          word.split('|').map((choice) => [...prefix, choice]),
+        );
       } else {
         break;
       }
@@ -398,7 +439,9 @@ export function cliCommands(text) {
 /** @param {string} text @returns {string[]} */
 export function auditRuleIds(text) {
   const ids = [];
-  for (const match of text.matchAll(/rules\(\s*'[^']+'\s*,\s*'[^']+'\s*,\s*\[[^\]]*\]\s*,\s*\[([\s\S]*?)\]\s*\)/g)) {
+  for (const match of text.matchAll(
+    /rules\(\s*'[^']+'\s*,\s*'[^']+'\s*,\s*\[[^\]]*\]\s*,\s*\[([\s\S]*?)\]\s*\)/g,
+  )) {
     for (const id of match[1].matchAll(/'([^']+)'/g)) ids.push(id[1]);
   }
   return ids;
@@ -408,7 +451,11 @@ export function auditRuleIds(text) {
  * @param {Surfaces} base @param {Surfaces} current
  * @param {{ removals?: Record<string, string[]>; changes?: Record<string, string[]> }} [expected]
  */
-export function compareSurfaces(base, current, expected = { removals: EXPECTED_REMOVALS, changes: EXPECTED_CHANGES }) {
+export function compareSurfaces(
+  base,
+  current,
+  expected = { removals: EXPECTED_REMOVALS, changes: EXPECTED_CHANGES },
+) {
   const surfaces = [...new Set([...Object.keys(base), ...Object.keys(current)])].sort();
   /** @type {Record<string, { removed: string[]; added: string[]; changed: string[]; unexpected: string[] }>} */
   const result = {};
@@ -420,13 +467,19 @@ export function compareSurfaces(base, current, expected = { removals: EXPECTED_R
     const removed = before.list.filter((entry) => !afterSet.has(entry));
     const added = after.list.filter((entry) => !beforeSet.has(entry));
     const changed = before.list
-      .filter((entry) => afterSet.has(entry) && before.values[entry] !== after.values[entry] &&
-        !sameConditionOrder(entry, before.values[entry], after.values[entry]))
+      .filter(
+        (entry) =>
+          afterSet.has(entry) &&
+          before.values[entry] !== after.values[entry] &&
+          !sameConditionOrder(entry, before.values[entry], after.values[entry]),
+      )
       .map((entry) => `${entry}: ${before.values[entry]} -> ${after.values[entry]}`);
     const allowedRemovals = expected.removals?.[name] ?? [];
     const allowedChanges = new Set(expected.changes?.[name] ?? []);
     const unexpected = [
-      ...removed.filter((entry) => !allowedRemovals.some((pattern) => matches(pattern, entry))).map((entry) => `removed ${entry}`),
+      ...removed
+        .filter((entry) => !allowedRemovals.some((pattern) => matches(pattern, entry)))
+        .map((entry) => `removed ${entry}`),
       ...changed.filter((entry) => !allowedChanges.has(entry)).map((entry) => `changed ${entry}`),
     ];
     result[name] = { removed, added, changed, unexpected };
@@ -442,7 +495,8 @@ export function compareSurfaces(base, current, expected = { removals: EXPECTED_R
  * @returns {string}
  */
 export function formatExpected(diff, base) {
-  const quote = (/** @type {string} */ value) => `'${value.replaceAll('\\', '\\\\').replaceAll('\'', '\\\'')}'`;
+  const quote = (/** @type {string} */ value) =>
+    `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
   /** @param {string} name @param {'removed' | 'changed'} kind */
   const block = (name, kind) => {
     const surfaces = Object.entries(diff).filter(([, entry]) => entry[kind].length);
@@ -457,7 +511,13 @@ export function formatExpected(diff, base) {
       '};',
     ].join('\n');
   };
-  return [`// Removals and changes from ${base}.`, block('EXPECTED_REMOVALS', 'removed'), '', block('EXPECTED_CHANGES', 'changed'), ''].join('\n');
+  return [
+    `// Removals and changes from ${base}.`,
+    block('EXPECTED_REMOVALS', 'removed'),
+    '',
+    block('EXPECTED_CHANGES', 'changed'),
+    '',
+  ].join('\n');
 }
 
 /** @param {string} pattern @param {string} entry */
@@ -469,12 +529,18 @@ function matches(pattern, entry) {
 function gitTree(ref) {
   const listed = git(['ls-tree', '-r', '--name-only', ref]);
   return {
-    files: listed.split('\n').filter(Boolean)
+    files: listed
+      .split('\n')
+      .filter(Boolean)
       .map((file) => relative(PACKAGE_ROOT, join(REPO_ROOT, file)).split(sep).join('/'))
       .filter((file) => !file.startsWith('../')),
     read: (path) => {
       const repoPath = relative(REPO_ROOT, join(PACKAGE_ROOT, path)).split(sep).join('/');
-      const result = spawnSync('git', ['show', `${ref}:${repoPath}`], { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      const result = spawnSync('git', ['show', `${ref}:${repoPath}`], {
+        cwd: REPO_ROOT,
+        encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024,
+      });
       return result.status === 0 ? result.stdout : null;
     },
   };
@@ -487,10 +553,13 @@ function gitTree(ref) {
  */
 function workingTree() {
   /** @param {string} dir @returns {string[]} */
-  const walk = (dir) => readdirSync(dir).flatMap((entry) => {
-    const full = join(dir, entry);
-    return statSync(full).isDirectory() ? walk(full) : [relative(PACKAGE_ROOT, full).split(sep).join('/')];
-  });
+  const walk = (dir) =>
+    readdirSync(dir).flatMap((entry) => {
+      const full = join(dir, entry);
+      return statSync(full).isDirectory()
+        ? walk(full)
+        : [relative(PACKAGE_ROOT, full).split(sep).join('/')];
+    });
   /** @type {ReadText} */
   const read = (path) => {
     try {
@@ -507,19 +576,30 @@ function workingTree() {
       return false;
     }
   };
-  return { files: publishedRoots(pkg, isDirectory).flatMap((dir) => walk(join(PACKAGE_ROOT, dir))), read };
+  return {
+    files: publishedRoots(pkg, isDirectory).flatMap((dir) => walk(join(PACKAGE_ROOT, dir))),
+    read,
+  };
 }
 
 /** @param {string[]} args */
 function git(args) {
-  const result = spawnSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const result = spawnSync('git', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
   if (result.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${result.stderr.trim()}`);
   return result.stdout;
 }
 
 /** @param {string} command @param {string[]} args */
 function capture(command, args) {
-  const result = spawnSync(command, args, { cwd: PACKAGE_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const result = spawnSync(command, args, {
+    cwd: PACKAGE_ROOT,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
   return { ok: result.status === 0, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
 }
 
@@ -537,13 +617,17 @@ export function parityTestCandidates(name) {
  * @returns {{ name: string; path: string | null }[]}
  */
 export function resolveParityTests(exists = (path) => existsSync(join(PACKAGE_ROOT, path))) {
-  return PARITY_TEST_NAMES.map((name) => ({ name, path: parityTestCandidates(name).find((path) => exists(path)) ?? null }));
+  return PARITY_TEST_NAMES.map((name) => ({
+    name,
+    path: parityTestCandidates(name).find((path) => exists(path)) ?? null,
+  }));
 }
 
 const DEFAULT_SUITE_STEP = 'Unit, CLI, and static build tests';
 
 function installedAstro() {
-  return JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8')).version;
+  return JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'))
+    .version;
 }
 
 /**
@@ -553,20 +637,29 @@ function installedAstro() {
 function runParity() {
   const resolved = resolveParityTests();
   const found = resolved.flatMap((entry) => (entry.path ? [entry.path] : []));
-  const missing = resolved.filter((entry) => !entry.path).map((entry) => ({
-    test: entry.name,
-    status: /** @type {const} */ ('not run'),
-    astro: installedAstro(),
-    reason: `not found at ${parityTestCandidates(entry.name).join(' or ')}`,
-  }));
+  const missing = resolved
+    .filter((entry) => !entry.path)
+    .map((entry) => ({
+      test: entry.name,
+      status: /** @type {const} */ ('not run'),
+      astro: installedAstro(),
+      reason: `not found at ${parityTestCandidates(entry.name).join(' or ')}`,
+    }));
   // Vitest given no file would run the whole project, so skip it instead.
   if (!found.length) return missing;
   const directory = mkdtempSync(join(tmpdir(), 'aeo-parity-'));
   const output = join(directory, 'vitest.json');
   try {
     const run = capture(process.execPath, [
-      'node_modules/vitest/vitest.mjs', 'run', '--config', 'kit/config/vitest.config.js', '--project', 'unit',
-      ...found, '--reporter=json', `--outputFile=${output}`,
+      'node_modules/vitest/vitest.mjs',
+      'run',
+      '--config',
+      'kit/config/vitest.config.js',
+      '--project',
+      'unit',
+      ...found,
+      '--reporter=json',
+      `--outputFile=${output}`,
     ]);
     let text = null;
     try {
@@ -587,7 +680,13 @@ function runParity() {
  * @param {string[]} [tests]    Package-relative paths of the tests that were run.
  * @returns {{ test: string; status: 'passed' | 'partial' | 'failed' | 'not run'; astro: string; reason?: string }[]}
  */
-export function parityFromVitestJson(text, reason, astro, exitOk = true, tests = parityTestPaths()) {
+export function parityFromVitestJson(
+  text,
+  reason,
+  astro,
+  exitOk = true,
+  tests = parityTestPaths(),
+) {
   /** @type {{ name?: unknown; status?: unknown; assertionResults?: { status?: unknown }[] }[] | null} */
   let results = null;
   try {
@@ -597,8 +696,10 @@ export function parityFromVitestJson(text, reason, astro, exitOk = true, tests =
   if (!results) return tests.map((test) => ({ test, status: 'failed', astro, reason }));
   const found = results;
   return tests.map((test) => {
-    const result = found.find((entry) =>
-      typeof entry?.name === 'string' && entry.name.split(sep).join('/').endsWith(`/${test}`));
+    const result = found.find(
+      (entry) =>
+        typeof entry?.name === 'string' && entry.name.split(sep).join('/').endsWith(`/${test}`),
+    );
     if (result?.status === 'failed') return { test, status: 'failed', astro };
     if (result?.status !== 'passed') return { test, status: 'not run', astro };
     // Vitest can exit non-zero after every test passed, for example on an unhandled rejection.
@@ -608,7 +709,12 @@ export function parityFromVitestJson(text, reason, astro, exitOk = true, tests =
     const assertions = Array.isArray(result.assertionResults) ? result.assertionResults : [];
     const skipped = assertions.filter((assertion) => assertion?.status !== 'passed').length;
     return skipped
-      ? { test, status: 'partial', astro, reason: `${skipped} of ${assertions.length} tests did not run` }
+      ? {
+          test,
+          status: 'partial',
+          astro,
+          reason: `${skipped} of ${assertions.length} tests did not run`,
+        }
       : { test, status: 'passed', astro };
   });
 }
@@ -618,7 +724,11 @@ export function parityFromVitestJson(text, reason, astro, exitOk = true, tests =
 function parityFromGates(gates) {
   const step = gates?.find((entry) => entry.name === DEFAULT_SUITE_STEP);
   if (!step) return null;
-  return parityTestPaths().map((test) => ({ test, status: `${step.status} (release:check default suite)`, astro: installedAstro() }));
+  return parityTestPaths().map((test) => ({
+    test,
+    status: `${step.status} (release:check default suite)`,
+    astro: installedAstro(),
+  }));
 }
 
 /** Each parity test's resolved path, or its bare name when no location has it. */
@@ -633,7 +743,9 @@ function measureSizes(base) {
   /** @param {string} text */
   const parse = (text) => {
     try {
-      return JSON.parse(text.slice(Math.min(...['[', '{'].map((c) => text.indexOf(c)).filter((i) => i >= 0))));
+      return JSON.parse(
+        text.slice(Math.min(...['[', '{'].map((c) => text.indexOf(c)).filter((i) => i >= 0))),
+      );
     } catch {
       return null;
     }
@@ -641,7 +753,9 @@ function measureSizes(base) {
   const packed = current.ok ? parse(current.stdout)?.[0] : null;
   const dist = released.ok ? parse(released.stdout) : null;
   return {
-    current: packed ? { packed: packed.size, unpacked: packed.unpackedSize, files: packed.entryCount } : null,
+    current: packed
+      ? { packed: packed.size, unpacked: packed.unpackedSize, files: packed.entryCount }
+      : null,
     base: dist?.unpackedSize ? { unpacked: dist.unpackedSize, files: dist.fileCount } : null,
   };
 }
@@ -659,7 +773,9 @@ function releaseSteps(raw) {
 function toolchain() {
   const version = (/** @type {string} */ pkg) => {
     try {
-      return JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules', pkg, 'package.json'), 'utf8')).version;
+      return JSON.parse(
+        readFileSync(join(PACKAGE_ROOT, 'node_modules', pkg, 'package.json'), 'utf8'),
+      ).version;
     } catch {
       return 'not installed';
     }
@@ -687,15 +803,27 @@ export function renderMarkdown(report) {
     '| --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const [name, diff] of Object.entries(report.surfaces)) {
-    lines.push(`| ${name} | ${diff.before} | ${diff.after} | ${diff.removed.length} | ${diff.added.length} | ${diff.changed.length} | ${diff.unexpected.length} |`);
+    lines.push(
+      `| ${name} | ${diff.before} | ${diff.after} | ${diff.removed.length} | ${diff.added.length} | ${diff.changed.length} | ${diff.unexpected.length} |`,
+    );
   }
   lines.push('');
   for (const [name, diff] of Object.entries(report.surfaces)) {
     if (!diff.removed.length && !diff.added.length && !diff.changed.length) continue;
     lines.push(`### ${name}`, '');
-    for (const [label, entries] of [['Removed', diff.removed], ['Added', diff.added], ['Changed', diff.changed], ['Unexpected', diff.unexpected]]) {
+    for (const [label, entries] of [
+      ['Removed', diff.removed],
+      ['Added', diff.added],
+      ['Changed', diff.changed],
+      ['Unexpected', diff.unexpected],
+    ]) {
       if (!entries.length) continue;
-      lines.push(`${label}:`, '', ...entries.map((/** @type {string} */ entry) => `- \`${entry}\``), '');
+      lines.push(
+        `${label}:`,
+        '',
+        ...entries.map((/** @type {string} */ entry) => `- \`${entry}\``),
+        '',
+      );
     }
   }
   const notes = /** @type {string[]} */ (report.memberLevelNotes ?? []);
@@ -721,7 +849,10 @@ export function renderMarkdown(report) {
   if (report.gates) {
     lines.push('| Step | Status |', '| --- | --- |');
     for (const step of report.gates) lines.push(`| ${step.name} | ${step.status} |`);
-    lines.push('', 'Steps after this report in the same run are not listed; a failure there stops the run.');
+    lines.push(
+      '',
+      'Steps after this report in the same run are not listed; a failure there stops the run.',
+    );
   } else {
     lines.push('Not run. `release:check` passes its step results to this report when it runs it.');
   }
@@ -729,12 +860,22 @@ export function renderMarkdown(report) {
   if (report.sizes) {
     const { current, base } = report.sizes;
     lines.push('| Release | Packed bytes | Unpacked bytes | Files |', '| --- | --- | --- | --- |');
-    lines.push(`| \`${report.base}\` (npm) | ${base ? 'not reported by npm' : 'not measured'} | ${base?.unpacked ?? 'not measured'} | ${base?.files ?? 'not measured'} |`);
-    lines.push(`| \`${report.version}\` (working tree) | ${current?.packed ?? 'not measured'} | ${current?.unpacked ?? 'not measured'} | ${current?.files ?? 'not measured'} |`);
+    lines.push(
+      `| \`${report.base}\` (npm) | ${base ? 'not reported by npm' : 'not measured'} | ${base?.unpacked ?? 'not measured'} | ${base?.files ?? 'not measured'} |`,
+    );
+    lines.push(
+      `| \`${report.version}\` (working tree) | ${current?.packed ?? 'not measured'} | ${current?.unpacked ?? 'not measured'} | ${current?.files ?? 'not measured'} |`,
+    );
   } else {
     lines.push('Not measured. Pass `--sizes`.');
   }
-  lines.push('', '## Toolchain', '', ...Object.entries(report.toolchain).map(([name, value]) => `- ${name}: ${value}`), '');
+  lines.push(
+    '',
+    '## Toolchain',
+    '',
+    ...Object.entries(report.toolchain).map(([name, value]) => `- ${name}: ${value}`),
+    '',
+  );
   return lines.join('\n');
 }
 
@@ -755,7 +896,9 @@ async function main() {
     return;
   }
   const diff = compareSurfaces(baseSurfaces, currentSurfaces);
-  const unexpected = Object.entries(diff).flatMap(([name, entry]) => entry.unexpected.map((line) => `${name}: ${line}`));
+  const unexpected = Object.entries(diff).flatMap(([name, entry]) =>
+    entry.unexpected.map((line) => `${name}: ${line}`),
+  );
 
   if (check) {
     if (unexpected.length) {
@@ -772,14 +915,23 @@ async function main() {
   const report = {
     version: pkg.version,
     base,
-    head: git(['rev-parse', '--short', 'HEAD']).trim() + (git(['status', '--porcelain']).trim() ? ' (with uncommitted changes)' : ''),
-    surfaces: Object.fromEntries(Object.entries(diff).map(([name, entry]) => [name, {
-      before: baseSurfaces[name]?.list.length ?? 0,
-      after: currentSurfaces[name]?.list.length ?? 0,
-      ...entry,
-    }])),
+    head:
+      git(['rev-parse', '--short', 'HEAD']).trim() +
+      (git(['status', '--porcelain']).trim() ? ' (with uncommitted changes)' : ''),
+    surfaces: Object.fromEntries(
+      Object.entries(diff).map(([name, entry]) => [
+        name,
+        {
+          before: baseSurfaces[name]?.list.length ?? 0,
+          after: currentSurfaces[name]?.list.length ?? 0,
+          ...entry,
+        },
+      ]),
+    ),
     memberLevelNotes: MEMBER_LEVEL_NOTES,
-    parity: args.includes('--run-parity') ? runParity() : parityFromGates(releaseSteps(process.env.ASTRO_AEO_RELEASE_STEPS)),
+    parity: args.includes('--run-parity')
+      ? runParity()
+      : parityFromGates(releaseSteps(process.env.ASTRO_AEO_RELEASE_STEPS)),
     gates: releaseSteps(process.env.ASTRO_AEO_RELEASE_STEPS),
     sizes: args.includes('--sizes') ? measureSizes(base) : null,
     toolchain: toolchain(),
@@ -793,9 +945,13 @@ async function main() {
     for (const line of unexpected) console.error(`  ${line}`);
     process.exitCode = 1;
   }
-  const failedParity = (report.parity ?? []).filter((entry) => entry.status === 'failed' || entry.status === 'not run');
+  const failedParity = (report.parity ?? []).filter(
+    (entry) => entry.status === 'failed' || entry.status === 'not run',
+  );
   if (failedParity.length) {
-    console.error(`Byte-parity tests failed or did not run: ${failedParity.map((entry) => `${entry.test} (${entry.status})`).join(', ')}`);
+    console.error(
+      `Byte-parity tests failed or did not run: ${failedParity.map((entry) => `${entry.test} (${entry.status})`).join(', ')}`,
+    );
     process.exitCode = 1;
   }
 }

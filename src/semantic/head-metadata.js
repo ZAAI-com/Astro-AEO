@@ -35,7 +35,11 @@ export function applyExplicitMetadata(html, head, canonical, site, diagnostics, 
     tags.push(`<title>${escapeText(head.title)}</title>`);
   }
   if (typeof head.description === 'string') {
-    output = removeVoidTags(output, 'meta', (tag) => attr(tag, 'name')?.toLowerCase() === 'description');
+    output = removeVoidTags(
+      output,
+      'meta',
+      (tag) => attr(tag, 'name')?.toLowerCase() === 'description',
+    );
     tags.push(meta('name', 'description', head.description));
   }
   if (head.canonical !== undefined && canonical) {
@@ -48,25 +52,42 @@ export function applyExplicitMetadata(html, head, canonical, site, diagnostics, 
     if (typeof value === 'string') tags.push(meta('name', 'robots', value));
   }
   if (head.openGraph && typeof head.openGraph === 'object') {
-    output = removeVoidTags(output, 'meta', (tag) => Boolean(attr(tag, 'property')?.toLowerCase().startsWith('og:')));
+    output = removeVoidTags(output, 'meta', (tag) =>
+      Boolean(attr(tag, 'property')?.toLowerCase().startsWith('og:')),
+    );
     tags.push(...openGraphTags(head, canonical, site));
   }
   if (head.twitter && typeof head.twitter === 'object') {
-    output = removeVoidTags(output, 'meta', (tag) => Boolean(attr(tag, 'name')?.toLowerCase().startsWith('twitter:')));
+    output = removeVoidTags(output, 'meta', (tag) =>
+      Boolean(attr(tag, 'name')?.toLowerCase().startsWith('twitter:')),
+    );
     tags.push(...twitterTags(head, canonical, site));
   }
   if (Array.isArray(head.hreflang)) {
-    output = removeVoidTags(output, 'link', (tag) => Boolean(hasRel(tag, 'alternate') && attr(tag, 'hreflang') !== undefined));
+    output = removeVoidTags(output, 'link', (tag) =>
+      Boolean(hasRel(tag, 'alternate') && attr(tag, 'hreflang') !== undefined),
+    );
     for (const item of head.hreflang) {
       const href = resolveUrl(item?.href, canonical, site.siteUrl);
-      if (href && typeof item?.lang === 'string' && item.lang) tags.push(link({ rel: 'alternate', hreflang: item.lang, href }));
+      if (href && typeof item?.lang === 'string' && item.lang)
+        tags.push(link({ rel: 'alternate', hreflang: item.lang, href }));
     }
   }
   if (Array.isArray(head.feeds)) {
-    output = removeVoidTags(output, 'link', (tag) => Boolean(hasRel(tag, 'alternate') && /(?:rss|atom|feed\+json)/i.test(attr(tag, 'type') ?? '')));
+    output = removeVoidTags(output, 'link', (tag) =>
+      Boolean(hasRel(tag, 'alternate') && /(?:rss|atom|feed\+json)/i.test(attr(tag, 'type') ?? '')),
+    );
     for (const feed of head.feeds) {
       const href = resolveUrl(feed?.href, canonical, site.siteUrl);
-      if (href && typeof feed?.type === 'string') tags.push(link({ rel: 'alternate', type: feed.type, href, ...(feed.title ? { title: feed.title } : {}) }));
+      if (href && typeof feed?.type === 'string')
+        tags.push(
+          link({
+            rel: 'alternate',
+            type: feed.type,
+            href,
+            ...(feed.title ? { title: feed.title } : {}),
+          }),
+        );
     }
   }
   if (head.pagination && typeof head.pagination === 'object') {
@@ -77,20 +98,39 @@ export function applyExplicitMetadata(html, head, canonical, site, diagnostics, 
     if (next) tags.push(link({ rel: 'next', href: next }));
   }
   if (head.markdownAlternate !== undefined && head.markdownAlternate !== null) {
-    output = removeVoidTags(output, 'link', (tag) => hasRel(tag, 'alternate') && attr(tag, 'type')?.toLowerCase() === 'text/markdown');
-    const source = typeof head.markdownAlternate === 'object' &&
-      !(head.markdownAlternate instanceof URL)
-      ? head.markdownAlternate
-      : { href: head.markdownAlternate };
+    output = removeVoidTags(
+      output,
+      'link',
+      (tag) => hasRel(tag, 'alternate') && attr(tag, 'type')?.toLowerCase() === 'text/markdown',
+    );
+    const source =
+      typeof head.markdownAlternate === 'object' && !(head.markdownAlternate instanceof URL)
+        ? head.markdownAlternate
+        : { href: head.markdownAlternate };
     const href = resolveUrl(source.href, canonical, site.siteUrl);
-    if (href) tags.push(link({ rel: 'alternate', type: 'text/markdown', href, ...(source.title ? { title: source.title } : {}) }));
+    if (href)
+      tags.push(
+        link({
+          rel: 'alternate',
+          type: 'text/markdown',
+          href,
+          ...(source.title ? { title: source.title } : {}),
+        }),
+      );
   }
   if (head.themeColor !== undefined) {
-    output = removeVoidTags(output, 'meta', (tag) => attr(tag, 'name')?.toLowerCase() === 'theme-color');
+    output = removeVoidTags(
+      output,
+      'meta',
+      (tag) => attr(tag, 'name')?.toLowerCase() === 'theme-color',
+    );
     const colors = Array.isArray(head.themeColor) ? head.themeColor : [head.themeColor];
     for (const color of colors) {
       const entry = typeof color === 'string' ? { color } : color;
-      if (entry && typeof entry.color === 'string') tags.push(`<meta name="theme-color" content="${escapeAttribute(entry.color)}"${entry.media ? ` media="${escapeAttribute(entry.media)}"` : ''}>`);
+      if (entry && typeof entry.color === 'string')
+        tags.push(
+          `<meta name="theme-color" content="${escapeAttribute(entry.color)}"${entry.media ? ` media="${escapeAttribute(entry.media)}"` : ''}>`,
+        );
     }
   }
   const authoredPeople = head.authors;
@@ -108,9 +148,20 @@ export function applyExplicitMetadata(html, head, canonical, site, diagnostics, 
   }
   if (head.locale !== undefined) {
     if (typeof head.locale !== 'string') {
-      diagnostics.push(diagnostic('aeo-head-locale-invalid', 'warning', 'AeoHead locale must be a string.', pathname));
+      diagnostics.push(
+        diagnostic(
+          'aeo-head-locale-invalid',
+          'warning',
+          'AeoHead locale must be a string.',
+          pathname,
+        ),
+      );
     } else if (!head.openGraph) {
-      output = removeVoidTags(output, 'meta', (tag) => attr(tag, 'property')?.toLowerCase() === 'og:locale');
+      output = removeVoidTags(
+        output,
+        'meta',
+        (tag) => attr(tag, 'property')?.toLowerCase() === 'og:locale',
+      );
       tags.push(meta('property', 'og:locale', head.locale));
     }
   }
@@ -141,7 +192,11 @@ export function fillMissingMetadata(html, head, page, canonical, defaults, site)
   const configuredOpenGraph = isRecord(defaults.openGraph) ? defaults.openGraph : {};
   const og = {
     title: head?.title ?? configuredOpenGraph.title ?? page.metadata.title ?? defaults.title,
-    description: head?.description ?? configuredOpenGraph.description ?? page.metadata.description ?? defaults.description,
+    description:
+      head?.description ??
+      configuredOpenGraph.description ??
+      page.metadata.description ??
+      defaults.description,
     url: resolveUrl(configuredOpenGraph.url, canonical, site.siteUrl) ?? canonical,
   };
   for (const [name, value] of Object.entries(og)) {
@@ -149,27 +204,41 @@ export function fillMissingMetadata(html, head, page, canonical, defaults, site)
     tags.push(meta('property', `og:${name}`, String(value)));
   }
   if (defaults.robots && !hasMeta(output, 'name', 'robots')) {
-    tags.push(meta('name', 'robots', Array.isArray(defaults.robots) ? defaults.robots.join(', ') : defaults.robots));
+    tags.push(
+      meta(
+        'name',
+        'robots',
+        Array.isArray(defaults.robots) ? defaults.robots.join(', ') : defaults.robots,
+      ),
+    );
   }
   if (isRecord(defaults.openGraph)) {
-    const generated = openGraphTags({
-      openGraph: defaults.openGraph,
-      title: defaults.title,
-      description: defaults.description,
-      locale: defaults.locale,
-    }, canonical, site);
+    const generated = openGraphTags(
+      {
+        openGraph: defaults.openGraph,
+        title: defaults.title,
+        description: defaults.description,
+        locale: defaults.locale,
+      },
+      canonical,
+      site,
+    );
     for (const tag of generated) {
       const name = attr(tag, 'property');
       if (name && !hasMetaOrPending(output, tags, 'property', name)) tags.push(tag);
     }
   }
   if (isRecord(defaults.twitter)) {
-    const generated = twitterTags({
-      twitter: defaults.twitter,
-      openGraph: defaults.openGraph,
-      title: defaults.title,
-      description: defaults.description,
-    }, canonical, site);
+    const generated = twitterTags(
+      {
+        twitter: defaults.twitter,
+        openGraph: defaults.openGraph,
+        title: defaults.title,
+        description: defaults.description,
+      },
+      canonical,
+      site,
+    );
     for (const tag of generated) {
       const name = attr(tag, 'name');
       if (name && !hasMetaOrPending(output, tags, 'name', name)) tags.push(tag);
@@ -184,7 +253,9 @@ export function fillMissingMetadata(html, head, page, canonical, defaults, site)
       /** @type {unknown} */
       const value = typeof color === 'string' ? { color } : color;
       if (isRecord(value) && typeof value.color === 'string') {
-        tags.push(`<meta name="theme-color" content="${escapeAttribute(value.color)}"${typeof value.media === 'string' ? ` media="${escapeAttribute(value.media)}"` : ''}>`);
+        tags.push(
+          `<meta name="theme-color" content="${escapeAttribute(value.color)}"${typeof value.media === 'string' ? ` media="${escapeAttribute(value.media)}"` : ''}>`,
+        );
       }
     }
   }
@@ -215,16 +286,26 @@ function openGraphTags(head, canonical, site) {
     ['og:site_name', graph.siteName],
     ['og:locale', head.locale],
   ];
-  const tags = values.filter(([, value]) => typeof value === 'string').map(([name, value]) => meta('property', name, value));
-  const images = graph.images === undefined ? [] : Array.isArray(graph.images) ? graph.images : [graph.images];
+  const tags = values
+    .filter(([, value]) => typeof value === 'string')
+    .map(([name, value]) => meta('property', name, value));
+  const images =
+    graph.images === undefined ? [] : Array.isArray(graph.images) ? graph.images : [graph.images];
   for (const image of images) {
     const entry = typeof image === 'string' || image instanceof URL ? { url: image } : image;
     const url = resolveUrl(entry?.url, canonical, site.siteUrl);
     if (!url) continue;
     tags.push(meta('property', 'og:image', url));
-    for (const [suffix, value] of [['secure_url', entry.secureUrl], ['type', entry.type], ['width', entry.width], ['height', entry.height], ['alt', entry.alt]]) {
+    for (const [suffix, value] of [
+      ['secure_url', entry.secureUrl],
+      ['type', entry.type],
+      ['width', entry.width],
+      ['height', entry.height],
+      ['alt', entry.alt],
+    ]) {
       const resolved = suffix === 'secure_url' ? resolveUrl(value, canonical, site.siteUrl) : value;
-      if (resolved !== undefined) tags.push(meta('property', `og:image:${suffix}`, String(resolved)));
+      if (resolved !== undefined)
+        tags.push(meta('property', `og:image:${suffix}`, String(resolved)));
     }
   }
   for (const locale of Array.isArray(graph.localeAlternates) ? graph.localeAlternates : []) {
@@ -236,8 +317,11 @@ function openGraphTags(head, canonical, site) {
 /** @param {Record<string, any>} head @param {string | undefined} canonical @param {{ siteUrl: string }} site */
 function twitterTags(head, canonical, site) {
   const twitter = head.twitter;
-  const firstImage = Array.isArray(head.openGraph?.images) ? head.openGraph.images[0] : head.openGraph?.images;
-  const inheritedImage = typeof firstImage === 'object' && !(firstImage instanceof URL) ? firstImage?.url : firstImage;
+  const firstImage = Array.isArray(head.openGraph?.images)
+    ? head.openGraph.images[0]
+    : head.openGraph?.images;
+  const inheritedImage =
+    typeof firstImage === 'object' && !(firstImage instanceof URL) ? firstImage?.url : firstImage;
   const values = {
     card: twitter.card,
     site: twitter.site,
@@ -256,14 +340,18 @@ function twitterTags(head, canonical, site) {
     const playerUrl = resolveUrl(twitter.player.url, canonical, site.siteUrl);
     const streamUrl = resolveUrl(twitter.player.stream, canonical, site.siteUrl);
     if (playerUrl) tags.push(meta('name', 'twitter:player', playerUrl));
-    if (Number.isFinite(twitter.player.width)) tags.push(meta('name', 'twitter:player:width', String(twitter.player.width)));
-    if (Number.isFinite(twitter.player.height)) tags.push(meta('name', 'twitter:player:height', String(twitter.player.height)));
+    if (Number.isFinite(twitter.player.width))
+      tags.push(meta('name', 'twitter:player:width', String(twitter.player.width)));
+    if (Number.isFinite(twitter.player.height))
+      tags.push(meta('name', 'twitter:player:height', String(twitter.player.height)));
     if (streamUrl) tags.push(meta('name', 'twitter:player:stream', streamUrl));
   }
   for (const app of Array.isArray(twitter.apps) ? twitter.apps : []) {
     if (!app || !['iphone', 'ipad', 'googleplay'].includes(app.platform)) continue;
-    if (typeof app.name === 'string') tags.push(meta('name', `twitter:app:name:${app.platform}`, app.name));
-    if (typeof app.id === 'string') tags.push(meta('name', `twitter:app:id:${app.platform}`, app.id));
+    if (typeof app.name === 'string')
+      tags.push(meta('name', `twitter:app:name:${app.platform}`, app.name));
+    if (typeof app.id === 'string')
+      tags.push(meta('name', `twitter:app:id:${app.platform}`, app.id));
     const url = resolveUrl(app.url, canonical, site.siteUrl);
     if (url) tags.push(meta('name', `twitter:app:url:${app.platform}`, url));
   }
@@ -296,8 +384,11 @@ export function metadataDiagnostics(html, pathname) {
     const key = property ? `property:${property}` : name ? `name:${name}` : undefined;
     // `generator` is legitimately repeated: Astro and a framework on top of it (Starlight) each add one.
     if (
-      !key || key === 'name:author' || key === 'name:generator' ||
-      key.startsWith('property:og:image') || key === 'property:og:locale:alternate'
+      !key ||
+      key === 'name:author' ||
+      key === 'name:generator' ||
+      key.startsWith('property:og:image') ||
+      key === 'property:og:locale:alternate'
     ) {
       continue;
     }
@@ -306,13 +397,15 @@ export function metadataDiagnostics(html, pathname) {
   return [...groups.entries()].flatMap(([key, values]) => {
     if (values.length < 2) return [];
     const conflict = new Set(values).size > 1;
-    return [diagnostic(
-      conflict ? 'metadata-conflict' : 'metadata-duplicate',
-      'warning',
-      conflict
-        ? `Conflicting ${key} metadata was found; keep one authored value or let AeoHead own it.`
-        : `Duplicate ${key} metadata was found; keep only one authored value.`,
-      pathname,
-    )];
+    return [
+      diagnostic(
+        conflict ? 'metadata-conflict' : 'metadata-duplicate',
+        'warning',
+        conflict
+          ? `Conflicting ${key} metadata was found; keep one authored value or let AeoHead own it.`
+          : `Duplicate ${key} metadata was found; keep only one authored value.`,
+        pathname,
+      ),
+    ];
   });
 }

@@ -1,20 +1,22 @@
 import { describe, expect, test } from 'vitest';
 import renderer from '../mdx.js';
 
-const render = (body, options) => renderer.render({
-  pathname: '/guide',
-  html: '<html><body><main><h1>Rendered fallback</h1></main></body></html>',
-  canonicalUrl: 'https://example.test/guide',
-  rendering: 'prerendered',
-  extraction: { selectors: ['main'], removeSelectors: [], keepSelectors: [] },
-  source: { kind: 'mdx', body },
-  ...(options === undefined ? {} : { options }),
-});
+const render = (body, options) =>
+  renderer.render({
+    pathname: '/guide',
+    html: '<html><body><main><h1>Rendered fallback</h1></main></body></html>',
+    canonicalUrl: 'https://example.test/guide',
+    rendering: 'prerendered',
+    extraction: { selectors: ['main'], removeSelectors: [], keepSelectors: [] },
+    source: { kind: 'mdx', body },
+    ...(options === undefined ? {} : { options }),
+  });
 
 describe('astro-aeo/mdx', () => {
   test('declines non-MDX sources and accepts empty authored MDX', () => {
-    expect(renderer.render({ source: { kind: 'markdown', body: '# Markdown' } }))
-      .toEqual({ status: 'decline' });
+    expect(renderer.render({ source: { kind: 'markdown', body: '# Markdown' } })).toEqual({
+      status: 'decline',
+    });
     expect(render('')).toEqual({ status: 'rendered', markdown: '' });
   });
 
@@ -67,9 +69,11 @@ describe('astro-aeo/mdx', () => {
   });
 
   test('rejects unsafe or non-JSON component mappings', () => {
-    expect(render('<Callout />', {
-      components: { Callout: { action: 'element', name: 'script' } },
-    })).toMatchObject({
+    expect(
+      render('<Callout />', {
+        components: { Callout: { action: 'element', name: 'script' } },
+      }),
+    ).toMatchObject({
       status: 'continue',
       diagnostics: [{ code: 'mdx-invalid-component-mapping' }],
     });

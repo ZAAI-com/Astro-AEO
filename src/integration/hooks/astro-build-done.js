@@ -25,7 +25,10 @@ export async function onAstroBuildDone(state, options) {
   // static file cannot be correct for every host it answers on. Astro rejects
   // prerendered routes under i18n.domains, so this only reaches a domains
   // project whose pages all come from catalogs.
-  const corpusOwnedByRuntime = runtimeOwnsCorpus(state.hasOnDemandProjectPage, state.localeSnapshot);
+  const corpusOwnedByRuntime = runtimeOwnsCorpus(
+    state.hasOnDemandProjectPage,
+    state.localeSnapshot,
+  );
   /** @type {import('../../index.js').Diagnostic[]} */
   const routeDiagnostics = [];
   if (
@@ -67,7 +70,9 @@ export async function onAstroBuildDone(state, options) {
   if (state.siteUrl) {
     for (const pathname of state.runtimePagePaths) {
       try {
-        state.runtimeCanonicalUrls.add(absoluteUrl(state.siteUrl, state.base, pathname, state.trailingSlash));
+        state.runtimeCanonicalUrls.add(
+          absoluteUrl(state.siteUrl, state.base, pathname, state.trailingSlash),
+        );
       } catch {
         // Skip paths that cannot form a canonical absolute URL.
       }
@@ -76,7 +81,9 @@ export async function onAstroBuildDone(state, options) {
       const pathname = typeof page?.pathname === 'string' ? page.pathname : null;
       if (!pathname) continue;
       try {
-        state.runtimeCanonicalUrls.add(absoluteUrl(state.siteUrl, state.base, pathname, state.trailingSlash));
+        state.runtimeCanonicalUrls.add(
+          absoluteUrl(state.siteUrl, state.base, pathname, state.trailingSlash),
+        );
       } catch {
         // Skip paths that cannot form a canonical absolute URL.
       }

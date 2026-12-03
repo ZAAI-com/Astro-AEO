@@ -53,8 +53,12 @@ describe('custom corpus tokenizers', () => {
       version: '2',
       approximate: false,
     });
-    expect(() => validateCorpusTokenizerModule(module({ version: '' }), 'bad')).toThrow(/non-empty version/);
-    expect(() => validateCorpusTokenizerModule(module({ apiVersion: 2 }), 'bad')).toThrow(/apiVersion: 1/);
+    expect(() => validateCorpusTokenizerModule(module({ version: '' }), 'bad')).toThrow(
+      /non-empty version/,
+    );
+    expect(() => validateCorpusTokenizerModule(module({ apiVersion: 2 }), 'bad')).toThrow(
+      /apiVersion: 1/,
+    );
   });
 
   test('passes normalized text and immutable options to count()', async () => {
@@ -65,15 +69,21 @@ describe('custom corpus tokenizers', () => {
         return 4;
       },
     });
-    const result = await runCorpusPlanWithTokenizer(tokenizer, { model: 'x' }, async ({ count }) => count('a\r\nb'));
+    const result = await runCorpusPlanWithTokenizer(tokenizer, { model: 'x' }, async ({ count }) =>
+      count('a\r\nb'),
+    );
     expect(result.result).toBe(4);
     expect(received).toEqual({ text: 'a\nb', options: { model: 'x' }, frozen: true });
   });
 
   test('rejects invalid and nondeterministic counts', async () => {
-    await expect(countCorpusTokens(module({ count: () => -1 }), 'x')).rejects.toBeInstanceOf(CorpusTokenizerError);
+    await expect(countCorpusTokens(module({ count: () => -1 }), 'x')).rejects.toBeInstanceOf(
+      CorpusTokenizerError,
+    );
     let value = 0;
-    await expect(probeCorpusTokenizer(module({ count: () => value++ }))).rejects.toThrow(/not deterministic/);
+    await expect(probeCorpusTokenizer(module({ count: () => value++ }))).rejects.toThrow(
+      /not deterministic/,
+    );
   });
 
   test('discards a partial plan and reruns wholly with the built-in tokenizer', async () => {
@@ -97,8 +107,10 @@ describe('custom corpus tokenizers', () => {
   });
 
   test('does not disguise a planner failure as a tokenizer failure', async () => {
-    await expect(runCorpusPlanWithTokenizer(module(), undefined, async () => {
-      throw new Error('planner bug');
-    })).rejects.toThrow('planner bug');
+    await expect(
+      runCorpusPlanWithTokenizer(module(), undefined, async () => {
+        throw new Error('planner bug');
+      }),
+    ).rejects.toThrow('planner bug');
   });
 });

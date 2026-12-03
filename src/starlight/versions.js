@@ -15,11 +15,16 @@ export function starlightVersion(route, versions) {
   const segments = inspected.decoded.split('/').filter(Boolean);
   const locale = typeof route.locale === 'string' ? route.locale : undefined;
   let localeRemoved = false;
-  if (locale && segments[0] === locale) { segments.shift(); localeRemoved = true; }
+  if (locale && segments[0] === locale) {
+    segments.shift();
+    localeRemoved = true;
+  }
   const archive = versions.archived.find((entry) => entry.prefix === segments[0]);
   if (archive) segments.shift();
   if (!localeRemoved && locale && segments[0] === locale) segments.shift();
   const group = `/${segments.join('/')}`;
-  return { version: archive?.version ?? versions.current,
-    ...(isVersionGroup(group) ? { versionGroup: group } : {}) };
+  return {
+    version: archive?.version ?? versions.current,
+    ...(isVersionGroup(group) ? { versionGroup: group } : {}),
+  };
 }

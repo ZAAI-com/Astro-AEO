@@ -75,12 +75,12 @@ export async function onBuildDone(config, options, env) {
   });
   const indexNowPrivate = config.discovery.indexNow.enabled
     ? readIndexNowPrivateState(env.projectRoot, {
-      onLockReleaseError: (error) => {
-        const diagnostic = indexNowLockReleaseDiagnostic(error);
-        buildDiagnostics.push(diagnostic);
-        logger.warn(`astro-aeo: ${diagnostic.message}`);
-      },
-    })
+        onLockReleaseError: (error) => {
+          const diagnostic = indexNowLockReleaseDiagnostic(error);
+          buildDiagnostics.push(diagnostic);
+          logger.warn(`astro-aeo: ${diagnostic.message}`);
+        },
+      })
     : undefined;
   if (indexNowPrivate) buildDiagnostics.push(...indexNowPrivate.diagnostics);
 
@@ -173,7 +173,11 @@ async function onBuildDoneLocked(config, options, env, session) {
 
   const { loadedCatalogs, catalogPages } = await loadBuildCatalogPages(ctx);
 
-  const { pageDescriptors, markerDescriptors } = await discoverPageDescriptors(ctx, rawPages, catalogPages);
+  const { pageDescriptors, markerDescriptors } = await discoverPageDescriptors(
+    ctx,
+    rawPages,
+    catalogPages,
+  );
   let pages = await collectAndRunPageStages(ctx, pageDescriptors);
 
   const home = pages.find((p) => p.pathname === '/');
@@ -227,7 +231,15 @@ async function onBuildDoneLocked(config, options, env, session) {
       representation: { body: '', contentType: 'application/json; charset=utf-8' },
       onConflict: 'overwrite',
       // The body lists only companions that survived ownership arbitration.
-      produce: (emitted) => serializeEdgeManifest({ pages, provider, mode, base: env.base, emitted, cacheControl: config.markdown.cacheControl }),
+      produce: (emitted) =>
+        serializeEdgeManifest({
+          pages,
+          provider,
+          mode,
+          base: env.base,
+          emitted,
+          cacheControl: config.markdown.cacheControl,
+        }),
     });
   }
 
@@ -237,16 +249,37 @@ async function onBuildDoneLocked(config, options, env, session) {
     siteMeta: { name: siteName, description: siteDescription },
     writer,
     runtime: Boolean(env.runtimeCorpora),
-    ragHook: env.pluginDispatcher ? (record) => {
-      const context = { pathname: record.metadata.pathname, validate: (/** @type {unknown} */ value) => validateRagReplacement(value, record) };
-      return runCachedPluginStage(/** @type {NonNullable<typeof env.pluginDispatcher>} */ (env.pluginDispatcher), processingCache, 'rag:record', record, context,
-        undefined, (outcome) => ctx.trace.push({ pathname: record.metadata.pathname, stage: 'rag:record', outcome })).then((result) => {
-          ctx.trace.push({ pathname: record.metadata.pathname, stage: 'rag:record',
-            outcome: result.isolated ? 'isolated' : result.dropped ? 'dropped' :
-              JSON.stringify(record.metadata) === JSON.stringify(result.value.metadata) ? 'kept' : 'replaced' });
-          return result;
-        });
-    } : undefined,
+    ragHook: env.pluginDispatcher
+      ? (record) => {
+          const context = {
+            pathname: record.metadata.pathname,
+            validate: (/** @type {unknown} */ value) => validateRagReplacement(value, record),
+          };
+          return runCachedPluginStage(
+            /** @type {NonNullable<typeof env.pluginDispatcher>} */ (env.pluginDispatcher),
+            processingCache,
+            'rag:record',
+            record,
+            context,
+            undefined,
+            (outcome) =>
+              ctx.trace.push({ pathname: record.metadata.pathname, stage: 'rag:record', outcome }),
+          ).then((result) => {
+            ctx.trace.push({
+              pathname: record.metadata.pathname,
+              stage: 'rag:record',
+              outcome: result.isolated
+                ? 'isolated'
+                : result.dropped
+                  ? 'dropped'
+                  : JSON.stringify(record.metadata) === JSON.stringify(result.value.metadata)
+                    ? 'kept'
+                    : 'replaced',
+            });
+            return result;
+          });
+        }
+      : undefined,
     tokenizer: env.corpusTokenizer,
     i18n: env.i18n,
     diagnostics: ctx.diagnostics,
@@ -261,7 +294,8 @@ async function onBuildDoneLocked(config, options, env, session) {
   }
 
   emitDomainProfile(dir, config, env.siteUrl, writer);
-  if (config.site.profile.enabled) logger.info('astro-aeo: emitted /.well-known/domain-profile.json');
+  if (config.site.profile.enabled)
+    logger.info('astro-aeo: emitted /.well-known/domain-profile.json');
 
   // Unconditional, and last, so it also covers pages every generator skipped.
   const stripped = stripSourceMarkers(
@@ -298,7 +332,8 @@ async function onBuildDoneLocked(config, options, env, session) {
     // is excluded, as are the page-model skip reasons, which are user intent.
     ...PLUGIN_PAGE_LOSS_CODES,
   ]);
-  const inventoryComplete = loadedCatalogs.inventoryComplete &&
+  const inventoryComplete =
+    loadedCatalogs.inventoryComplete &&
     !ctx.diagnostics.some((diagnostic) => incompleteInventoryCodes.has(diagnostic.code));
   if (!inventoryComplete) /** @type {any} */ (writer).withholdStaleDeletion?.();
 
@@ -323,24 +358,35 @@ async function onBuildDoneLocked(config, options, env, session) {
   // Evidence only: pages rendered on demand are outside the build's reach, so a
   // snapshot must not claim their absence. Stale deletion keeps its own flag.
   const evidence = stageBuildEvidence({
-    projectRoot: env.projectRoot, pages, semanticPages, writer,
-    inventoryComplete: inventoryComplete && !env.onDemandPages, trace: ctx.trace, diagnostics: ctx.diagnostics, ragRecords: corpus.ragRecords,
+    projectRoot: env.projectRoot,
+    pages,
+    semanticPages,
+    writer,
+    inventoryComplete: inventoryComplete && !env.onDemandPages,
+    trace: ctx.trace,
+    diagnostics: ctx.diagnostics,
+    ragRecords: corpus.ragRecords,
     cacheReasons: processingCache.stats.invalidations,
   });
 
   // An incomplete inventory did not see every page, so keep the entries it
   // could not touch instead of sweeping them and extracting them again later.
-  if (config.corpus.rag.enabled && corpus.ragRecords) stagePrivateRag({
-    projectRoot: env.projectRoot, writer, records: corpus.ragRecords,
-    buildDigest: () => evidence().buildDigest, inventoryComplete,
-    buildTimeIncomplete: Boolean(env.runtimeCorpora),
-  });
+  if (config.corpus.rag.enabled && corpus.ragRecords)
+    stagePrivateRag({
+      projectRoot: env.projectRoot,
+      writer,
+      records: corpus.ragRecords,
+      buildDigest: () => evidence().buildDigest,
+      inventoryComplete,
+      buildTimeIncomplete: Boolean(env.runtimeCorpora),
+    });
   processingCache.stage(/** @type {any} */ (writer), { sweep: inventoryComplete });
   // Keep diagnostics observable for integrations and test harnesses that call
   // only the primary build hook. The late finalizer writes the same sanitized
   // payload again inside the artifact transaction for normal Astro builds.
   writeManifest(pages);
-  if (processingCache.stats.reset) logger.info(describeProcessingCacheReset(processingCache.stats.reset));
+  if (processingCache.stats.reset)
+    logger.info(describeProcessingCacheReset(processingCache.stats.reset));
   logger.info(
     `astro-aeo: processing cache ${processingCache.stats.hits} hit(s), ` +
       `${processingCache.stats.misses} miss(es), ${Date.now() - buildStarted}ms collection time`,

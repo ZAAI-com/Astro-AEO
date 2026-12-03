@@ -32,12 +32,18 @@ async function load(loader) {
       implementation.name !== loader.name ||
       implementation.version !== loader.version ||
       implementation.approximate !== loader.approximate
-    ) throw new TypeError('Corpus tokenizer identity changed after preflight.');
+    )
+      throw new TypeError('Corpus tokenizer identity changed after preflight.');
     const options = corpusTokenizerOptions(loader.options);
     await probeCorpusTokenizer(implementation, options);
     return { implementation, ...(options === undefined ? {} : { options }) };
   } catch {
-    console.warn(`astro-aeo: corpus tokenizer "${loader.module}" failed at runtime; astro-aeo-approx@1 was used.`);
-    return { implementation: BUILTIN_CORPUS_TOKENIZER, fallback: /** @type {const} */ ('preflight') };
+    console.warn(
+      `astro-aeo: corpus tokenizer "${loader.module}" failed at runtime; astro-aeo-approx@1 was used.`,
+    );
+    return {
+      implementation: BUILTIN_CORPUS_TOKENIZER,
+      fallback: /** @type {const} */ ('preflight'),
+    };
   }
 }

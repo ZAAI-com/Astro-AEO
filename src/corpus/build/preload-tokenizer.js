@@ -24,7 +24,13 @@ const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (
  * @param {(specifier: string) => Promise<any>} [load]
  * @returns {Promise<LoadedCorpusTokenizer | undefined>}
  */
-export async function preloadCorpusTokenizer(configured, projectRoot, logger, diagnostics = [], load = nativeImport) {
+export async function preloadCorpusTokenizer(
+  configured,
+  projectRoot,
+  logger,
+  diagnostics = [],
+  load = nativeImport,
+) {
   if (!configured) return undefined;
   const module = configured.module instanceof URL ? configured.module.href : configured.module;
   try {
@@ -65,7 +71,8 @@ export function resolveCorpusTokenizerSpecifier(module, projectRoot) {
     const { pathname, suffix } = splitSpecifierSuffix(value);
     return `${pathToFileURL(resolve(projectRoot, pathname)).href}${suffix}`;
   }
-  if (URL_SCHEME.test(value)) throw new TypeError('Remote corpus tokenizer modules are not supported.');
+  if (URL_SCHEME.test(value))
+    throw new TypeError('Remote corpus tokenizer modules are not supported.');
   return value;
 }
 

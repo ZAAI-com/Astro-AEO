@@ -29,9 +29,9 @@ describe('astro-aeo/extract', () => {
     await expect(extractHtml('<main>Body</main>', { selectors: ['main['] })).rejects.toBeInstanceOf(
       AeoConfigError,
     );
-    await expect(extractHtml('<main>Body</main>', { removeSelectors: [42] })).rejects.toBeInstanceOf(
-      AeoConfigError,
-    );
+    await expect(
+      extractHtml('<main>Body</main>', { removeSelectors: [42] }),
+    ).rejects.toBeInstanceOf(AeoConfigError);
   });
 
   test('accepts empty selector arrays', async () => {

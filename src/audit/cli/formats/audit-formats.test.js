@@ -12,16 +12,46 @@ const report = createAuditReport({
   target: { kind: 'dist', value: 'dist' },
   pagesChecked: 2,
   findings: [
-    createFinding({ ruleId: 'orphan-md', severity: 'warning', message: HOSTILE, file: '/a,b:c.md', location: { line: 3, column: 2 }, evidence: '<b>' }),
-    createFinding({ ruleId: 'schema.invalid-id', severity: 'error', message: 'bad id', url: '/page/' }),
-    createFinding({ ruleId: 'live-external-skipped', severity: 'info', message: 'skipped', url: 'https://x.example' }),
+    createFinding({
+      ruleId: 'orphan-md',
+      severity: 'warning',
+      message: HOSTILE,
+      file: '/a,b:c.md',
+      location: { line: 3, column: 2 },
+      evidence: '<b>',
+    }),
+    createFinding({
+      ruleId: 'schema.invalid-id',
+      severity: 'error',
+      message: 'bad id',
+      url: '/page/',
+    }),
+    createFinding({
+      ruleId: 'live-external-skipped',
+      severity: 'info',
+      message: 'skipped',
+      url: 'https://x.example',
+    }),
   ],
 });
-const clean = createAuditReport({ toolVersion: '1.4.0', target: { kind: 'dist', value: 'dist' }, findings: [], score: false });
+const clean = createAuditReport({
+  toolVersion: '1.4.0',
+  target: { kind: 'dist', value: 'dist' },
+  findings: [],
+  score: false,
+});
 
 describe('audit report formats', () => {
   it('knows exactly the seven formats', () => {
-    expect(Object.keys(AUDIT_FORMATS)).toEqual(['terminal', 'json', 'sarif', 'html', 'markdown', 'github', 'junit']);
+    expect(Object.keys(AUDIT_FORMATS)).toEqual([
+      'terminal',
+      'json',
+      'sarif',
+      'html',
+      'markdown',
+      'github',
+      'junit',
+    ]);
     expect(isAuditFormat('sarif')).toBe(true);
     expect(isAuditFormat('toString')).toBe(false);
   });
@@ -32,13 +62,18 @@ describe('audit report formats', () => {
     expect(output).not.toContain('astro-aeo-readiness-v1');
   });
 
-  it.each(['terminal', 'markdown', 'github', 'junit', 'html'])('%s never emits a raw control character', (format) => {
-    const output = renderAuditReport(report, /** @type {keyof typeof AUDIT_FORMATS} */ (format));
-    expect(output).not.toContain(ESCAPE);
-  });
+  it.each(['terminal', 'markdown', 'github', 'junit', 'html'])(
+    '%s never emits a raw control character',
+    (format) => {
+      const output = renderAuditReport(report, /** @type {keyof typeof AUDIT_FORMATS} */ (format));
+      expect(output).not.toContain(ESCAPE);
+    },
+  );
 
   it('terminal keeps one finding on one line', () => {
-    const lines = renderAuditReport(report, 'terminal').split('\n').filter((line) => line.includes('[orphan-md]'));
+    const lines = renderAuditReport(report, 'terminal')
+      .split('\n')
+      .filter((line) => line.includes('[orphan-md]'));
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain('second::error::forged line (/a,b:c.md:3:2)');
   });
@@ -51,29 +86,47 @@ describe('audit report formats', () => {
     const sarif = JSON.parse(renderAuditReport(report, 'sarif'));
     const run = sarif.runs[0];
     expect(sarif.version).toBe('2.1.0');
-    expect(run.tool.driver.rules.map((/** @type {any} */ rule) => rule.id)).toEqual(report.findings.map((finding) => finding.ruleId));
-    expect(run.results.map((/** @type {any} */ result) => result.level).sort()).toEqual(['error', 'note', 'warning']);
-    for (const result of run.results) expect(run.tool.driver.rules[result.ruleIndex].id).toBe(result.ruleId);
+    expect(run.tool.driver.rules.map((/** @type {any} */ rule) => rule.id)).toEqual(
+      report.findings.map((finding) => finding.ruleId),
+    );
+    expect(run.results.map((/** @type {any} */ result) => result.level).sort()).toEqual([
+      'error',
+      'note',
+      'warning',
+    ]);
+    for (const result of run.results)
+      expect(run.tool.driver.rules[result.ruleIndex].id).toBe(result.ruleId);
     const located = run.results.find((/** @type {any} */ result) => result.ruleId === 'orphan-md');
     expect(located.locations[0].physicalLocation).toEqual({
       artifactLocation: { uri: 'a,b:c.md', uriBaseId: 'AUDITROOT' },
       region: { startLine: 3, startColumn: 2 },
     });
     expect(located.message.text).toBe(HOSTILE);
-    expect(run.results.find((/** @type {any} */ result) => result.ruleId === 'schema.invalid-id').locations).toBeUndefined();
+    expect(
+      run.results.find((/** @type {any} */ result) => result.ruleId === 'schema.invalid-id')
+        .locations,
+    ).toBeUndefined();
   });
 
   it('html escapes audited text and links only registry help URLs', () => {
     const output = renderAuditReport(report, 'html');
     expect(output).not.toContain('<script>');
-    expect(output).toContain('&lt;script&gt;alert(1)&lt;/script&gt; &quot;q&quot; &#39;a&#39; &amp;');
+    expect(output).toContain(
+      '&lt;script&gt;alert(1)&lt;/script&gt; &quot;q&quot; &#39;a&#39; &amp;',
+    );
     expect(output).toContain('<code>&lt;b&gt;</code>');
-    const hostile = { ...report, findings: [{ ...report.findings[0], helpUrl: 'javascript:alert(1)' }] };
+    const hostile = {
+      ...report,
+      findings: [{ ...report.findings[0], helpUrl: 'javascript:alert(1)' }],
+    };
     expect(renderAuditReport(hostile, 'html')).not.toContain('href="javascript:');
   });
 
   it('markdown escapes table and inline syntax', () => {
-    const row = renderAuditReport(report, 'markdown').split('\n').find((line) => line.includes('orphan-md')) ?? '';
+    const row =
+      renderAuditReport(report, 'markdown')
+        .split('\n')
+        .find((line) => line.includes('orphan-md')) ?? '';
     expect(row).toContain('\\<script\\>');
     expect(row).toContain('\\|');
     expect(row).toContain('\\`x\\`');
@@ -86,9 +139,14 @@ describe('audit report formats', () => {
     expect(lines).toHaveLength(4);
     expect(lines.filter((line) => line.startsWith('::'))).toHaveLength(3);
     const warning = lines.find((line) => line.startsWith('::warning')) ?? '';
-    expect(warning.startsWith('::warning file=a%2Cb%3Ac.md,title=orphan-md,line=3,col=2::')).toBe(true);
+    expect(warning.startsWith('::warning file=a%2Cb%3Ac.md,title=orphan-md,line=3,col=2::')).toBe(
+      true,
+    );
     expect(lines.find((line) => line.startsWith('::notice'))).toBeDefined();
-    const percent = { ...report, findings: [{ ...report.findings[0], message: '100%0A::error::x' }] };
+    const percent = {
+      ...report,
+      findings: [{ ...report.findings[0], message: '100%0A::error::x' }],
+    };
     expect(renderAuditReport(percent, 'github')).toContain('100%250A::error::x');
   });
 
@@ -106,26 +164,41 @@ describe('audit report formats', () => {
     expect(attributes.every((attribute) => !/[<>]/.test(attribute))).toBe(true);
   });
 
-  it.each(/** @type {const} */ ([['warning', 2], ['error', 1], ['none', 0]]))(
-    'junit under --fail-on %s fails %i of the findings',
-    (failOn, failing) => {
-      const output = renderAuditReport(report, 'junit', { failOn });
-      expect(output).toContain(`<testsuites name="astro-aeo audit" tests="3" failures="${failing}">`);
-      expect(output.match(/<failure /g) ?? []).toHaveLength(failing);
-      const suiteFailures = [...output.matchAll(/<testsuite [^>]*failures="(\d+)"/g)]
-        .reduce((sum, match) => sum + Number(match[1]), 0);
-      expect(suiteFailures).toBe(failing);
-    },
-  );
+  it.each(
+    /** @type {const} */ ([
+      ['warning', 2],
+      ['error', 1],
+      ['none', 0],
+    ]),
+  )('junit under --fail-on %s fails %i of the findings', (failOn, failing) => {
+    const output = renderAuditReport(report, 'junit', { failOn });
+    expect(output).toContain(`<testsuites name="astro-aeo audit" tests="3" failures="${failing}">`);
+    expect(output.match(/<failure /g) ?? []).toHaveLength(failing);
+    const suiteFailures = [...output.matchAll(/<testsuite [^>]*failures="(\d+)"/g)].reduce(
+      (sum, match) => sum + Number(match[1]),
+      0,
+    );
+    expect(suiteFailures).toBe(failing);
+  });
 
   it('junit passes a warning-only report under the default gate', () => {
     const warningOnly = createAuditReport({
       toolVersion: '1.4.0',
       target: { kind: 'dist', value: 'dist' },
       pagesChecked: 1,
-      findings: [createFinding({ ruleId: 'orphan-md', severity: 'warning', message: 'orphan', file: '/a.md' })],
+      findings: [
+        createFinding({
+          ruleId: 'orphan-md',
+          severity: 'warning',
+          message: 'orphan',
+          file: '/a.md',
+        }),
+      ],
     });
-    for (const output of [renderAuditReport(warningOnly, 'junit'), renderAuditReport(warningOnly, 'junit', { failOn: 'error' })]) {
+    for (const output of [
+      renderAuditReport(warningOnly, 'junit'),
+      renderAuditReport(warningOnly, 'junit', { failOn: 'error' }),
+    ]) {
       expect(output).not.toContain('<failure');
       expect(output).toContain('failures="0"');
       expect(output).toContain('<system-out>warning: orphan</system-out>');
@@ -133,35 +206,82 @@ describe('audit report formats', () => {
   });
 });
 
-describe('trustworthy audit locations',() => {
-  it('renders complete SARIF regions and URL annotations without fictitious files',() => {
-    const report = createAuditReport({toolVersion:'1.6.0',target:{kind:'url',value:'https://example.test/'},findings:[
-      createFinding({ruleId:'link-internal-broken',severity:'error',message:'Broken target\n::error::forge',url:'https://example.test/page',location:{line:2,column:3,endLine:2,endColumn:8},locationSource:'rendered-html'}),
-      createFinding({ruleId:'markdown-html-residue',severity:'warning',message:'Residue',file:'/page.md',location:{line:4,column:2,endLine:5,endColumn:7},locationSource:'markdown'}),
-    ]});
-    const github = renderAuditReport(report,'github');
+describe('trustworthy audit locations', () => {
+  it('renders complete SARIF regions and URL annotations without fictitious files', () => {
+    const report = createAuditReport({
+      toolVersion: '1.6.0',
+      target: { kind: 'url', value: 'https://example.test/' },
+      findings: [
+        createFinding({
+          ruleId: 'link-internal-broken',
+          severity: 'error',
+          message: 'Broken target\n::error::forge',
+          url: 'https://example.test/page',
+          location: { line: 2, column: 3, endLine: 2, endColumn: 8 },
+          locationSource: 'rendered-html',
+        }),
+        createFinding({
+          ruleId: 'markdown-html-residue',
+          severity: 'warning',
+          message: 'Residue',
+          file: '/page.md',
+          location: { line: 4, column: 2, endLine: 5, endColumn: 7 },
+          locationSource: 'markdown',
+        }),
+      ],
+    });
+    const github = renderAuditReport(report, 'github');
     expect(github).toContain('(https://example.test/page)');
-    expect(github).toContain('file=page.md,title=markdown-html-residue,line=4,col=2,endLine=5,endColumn=7');
-    const sarif = JSON.parse(renderAuditReport(report,'sarif'));
+    expect(github).toContain(
+      'file=page.md,title=markdown-html-residue,line=4,col=2,endLine=5,endColumn=7',
+    );
+    const sarif = JSON.parse(renderAuditReport(report, 'sarif'));
     expect(sarif.runs[0].columnKind).toBe('utf16CodeUnits');
     const results = sarif.runs[0].results;
     const file = results.find((item) => item.ruleId === 'markdown-html-residue');
-    expect(file.locations[0].physicalLocation.region).toEqual({startLine:4,startColumn:2,endLine:5,endColumn:7});
+    expect(file.locations[0].physicalLocation.region).toEqual({
+      startLine: 4,
+      startColumn: 2,
+      endLine: 5,
+      endColumn: 7,
+    });
     const url = results.find((item) => item.ruleId === 'link-internal-broken');
-    expect(url.locations).toBeUndefined();expect(url.properties.auditedRegion).toMatchObject({line:2,column:3});
+    expect(url.locations).toBeUndefined();
+    expect(url.properties.auditedRegion).toMatchObject({ line: 2, column: 3 });
   });
-  it('does not pass inverted or non-integer regions into external consumers',() => {
-    const bad = {...report,findings:[{...report.findings[0],file:'/page.md',location:{line:2,column:9,endLine:2,endColumn:1}}]};
-    expect(renderAuditReport(bad,'github')).not.toContain('line=');
-    expect(JSON.parse(renderAuditReport(bad,'sarif')).runs[0].results[0].locations[0].physicalLocation.region).toBeUndefined();
+  it('does not pass inverted or non-integer regions into external consumers', () => {
+    const bad = {
+      ...report,
+      findings: [
+        {
+          ...report.findings[0],
+          file: '/page.md',
+          location: { line: 2, column: 9, endLine: 2, endColumn: 1 },
+        },
+      ],
+    };
+    expect(renderAuditReport(bad, 'github')).not.toContain('line=');
+    expect(
+      JSON.parse(renderAuditReport(bad, 'sarif')).runs[0].results[0].locations[0].physicalLocation
+        .region,
+    ).toBeUndefined();
   });
 });
 
-it('discloses excluded readiness coverage in every human score presentation',() => {
- const report=createAuditReport({toolVersion:'1.6.0',target:{kind:'dist',value:'dist'},findings:[],applicability:[{category:'metadata',status:'applicable',reason:'Observed'},{category:'links',status:'unknown',reason:'<script>not observed</script>'}]});
- for (const format of /** @type {const} */ (['terminal','markdown','html'])) {
-   const output=renderAuditReport(report,format);
-   expect(output).toContain('links');expect(output).toContain('unknown');
-   if (format==='html') expect(output).not.toContain('<script>not observed</script>');
- }
+it('discloses excluded readiness coverage in every human score presentation', () => {
+  const report = createAuditReport({
+    toolVersion: '1.6.0',
+    target: { kind: 'dist', value: 'dist' },
+    findings: [],
+    applicability: [
+      { category: 'metadata', status: 'applicable', reason: 'Observed' },
+      { category: 'links', status: 'unknown', reason: '<script>not observed</script>' },
+    ],
+  });
+  for (const format of /** @type {const} */ (['terminal', 'markdown', 'html'])) {
+    const output = renderAuditReport(report, format);
+    expect(output).toContain('links');
+    expect(output).toContain('unknown');
+    if (format === 'html') expect(output).not.toContain('<script>not observed</script>');
+  }
 });

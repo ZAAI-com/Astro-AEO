@@ -61,8 +61,10 @@ export function isNoMatchingStaticPathError(error) {
   const candidate = /** @type {{ title?: unknown; name?: unknown; message?: unknown }} */ (error);
   if (candidate.title === 'No static path found for requested path.') return true;
   if (candidate.name === 'NoMatchingStaticPathFound') return true;
-  return typeof candidate.message === 'string' &&
-    candidate.message.includes('no matching static path was found');
+  return (
+    typeof candidate.message === 'string' &&
+    candidate.message.includes('no matching static path was found')
+  );
 }
 
 /**
@@ -86,15 +88,19 @@ export function isForbiddenPrerenderedRewriteError(error) {
   if (candidate.name === 'ForbiddenRewrite') return true;
   if (candidate.title === 'Forbidden rewrite to a static route.') return true;
   if (typeof candidate.message !== 'string') return false;
-  return candidate.message.includes('is marked as prerendered') &&
+  return (
+    candidate.message.includes('is marked as prerendered') &&
     candidate.message.includes('tried to rewrite the on-demand route') &&
-    candidate.message.includes('with the static route');
+    candidate.message.includes('with the static route')
+  );
 }
 
 /** @param {unknown} error @returns {string} */
 function errorSummary(error) {
   if (error instanceof Error && error.message) return error.message;
-  return typeof error === 'string' && error ? error : 'the rewrite failed without an error message.';
+  return typeof error === 'string' && error
+    ? error
+    : 'the rewrite failed without an error message.';
 }
 
 /**
@@ -119,8 +125,10 @@ export function corpusRewriteWarning(sink) {
   const first = sink.first;
   const pathname = first ? first.pathname : 'an unknown path';
   const others = sink.count > 1 ? ` and ${sink.count - 1} other page(s)` : '';
-  return `astro-aeo: ${pathname}${others} could not be rendered for the development corpus. ` +
-    rewriteFailureCause(first?.error);
+  return (
+    `astro-aeo: ${pathname}${others} could not be rendered for the development corpus. ` +
+    rewriteFailureCause(first?.error)
+  );
 }
 
 /**
@@ -129,8 +137,10 @@ export function corpusRewriteWarning(sink) {
  * @returns {string}
  */
 export function companionRewriteWarning(pathname, sink) {
-  return `astro-aeo: the Markdown companion for ${pathname} could not be rendered. ` +
-    rewriteFailureCause(sink.first?.error);
+  return (
+    `astro-aeo: the Markdown companion for ${pathname} could not be rendered. ` +
+    rewriteFailureCause(sink.first?.error)
+  );
 }
 
 /** @param {string} key @returns {boolean} true when this process has not warned yet */

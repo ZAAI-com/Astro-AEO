@@ -63,7 +63,8 @@ beforeEach(async () => {
   ({ onRequest, RUNTIME, pendingRuntimeCatalogRefresh } = await load());
 });
 
-const page = '<!doctype html><html><head><title>Page</title></head><body><main><h1>Page</h1></main></body></html>';
+const page =
+  '<!doctype html><html><head><title>Page</title></head><body><main><h1>Page</h1></main></body></html>';
 
 /** @param {Record<string, unknown>} locals */
 const requestPage = (locals) => {
@@ -98,7 +99,9 @@ test('hands a background catalog refresh to cfContext.waitUntil and nothing else
   catalog.revision = 1;
   /** @type {() => void} */
   let release = () => {};
-  catalog.gate = new Promise((resolve) => { release = resolve; });
+  catalog.gate = new Promise((resolve) => {
+    release = resolve;
+  });
   vi.setSystemTime(10_000);
   // Like a database read on a Worker, the refresh is still running when the response is ready.
   expect((await requestPage(locals)).status).toBe(200);
@@ -126,7 +129,9 @@ test('answers normally while a refresh runs, without cfContext or when waitUntil
   catalog.revision = 1;
   /** @type {() => void} */
   let release = () => {};
-  catalog.gate = new Promise((resolve) => { release = resolve; });
+  catalog.gate = new Promise((resolve) => {
+    release = resolve;
+  });
   vi.setSystemTime(10_000);
   // No cfContext: the refresh starts and stays pending, and the page still answers.
   expect((await requestPage({})).status).toBe(200);
@@ -135,7 +140,9 @@ test('answers normally while a refresh runs, without cfContext or when waitUntil
   expect(pending).toBeInstanceOf(Promise);
 
   // A runtime that refuses waitUntil is offered the same pending refresh and still answers.
-  const waitUntil = vi.fn(() => { throw new Error('refused'); });
+  const waitUntil = vi.fn(() => {
+    throw new Error('refused');
+  });
   expect((await requestPage({ cfContext: { waitUntil } })).status).toBe(200);
   expect(waitUntil).toHaveBeenCalledOnce();
   expect(waitUntil).toHaveBeenCalledWith(pending);

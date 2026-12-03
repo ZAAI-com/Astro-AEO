@@ -25,11 +25,13 @@ export default {
     } catch {
       return {
         status: 'continue',
-        diagnostics: [{
-          code: 'defuddle-invalid-options',
-          severity: 'warning',
-          message: 'The Defuddle renderer options are invalid.',
-        }],
+        diagnostics: [
+          {
+            code: 'defuddle-invalid-options',
+            severity: 'warning',
+            message: 'The Defuddle renderer options are invalid.',
+          },
+        ],
       };
     }
 
@@ -48,17 +50,20 @@ export default {
         fetch: noNetworkFetch,
       });
       const result = parser.parse();
-      if (result && typeof /** @type {any} */ (result).then === 'function') {
+      if (result && typeof (/** @type {any} */ (result).then) === 'function') {
         throw new TypeError('Defuddle unexpectedly returned an asynchronous result');
       }
       if (!result || typeof result.content !== 'string' || result.content === '') {
         return {
           status: 'continue',
-          diagnostics: [{
-            code: 'defuddle-no-content',
-            severity: 'warning',
-            message: 'Defuddle found no local content; configured rendered HTML extraction was retained.',
-          }],
+          diagnostics: [
+            {
+              code: 'defuddle-no-content',
+              severity: 'warning',
+              message:
+                'Defuddle found no local content; configured rendered HTML extraction was retained.',
+            },
+          ],
         };
       }
       const cleanedHtml = input.canonicalUrl
@@ -77,13 +82,15 @@ export default {
     } catch {
       return {
         status: 'continue',
-        diagnostics: [{
-          code: 'defuddle-failed',
-          severity: 'warning',
-          message:
-            `Defuddle could not clean the already-rendered local HTML; ` +
-            'configured extraction was retained.',
-        }],
+        diagnostics: [
+          {
+            code: 'defuddle-failed',
+            severity: 'warning',
+            message:
+              `Defuddle could not clean the already-rendered local HTML; ` +
+              'configured extraction was retained.',
+          },
+        ],
       };
     }
   },
@@ -100,7 +107,6 @@ function defuddleOptions(value) {
   }
   return value;
 }
-
 
 /** @param {string} pathname */
 function syntheticUrl(pathname) {

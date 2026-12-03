@@ -65,10 +65,18 @@ export function validateCorpusTokenizer(input) {
   }
   const module = input.module;
   if (module instanceof URL && module.protocol !== 'file:') {
-    throw new AeoConfigError('astro-aeo: corpus.tokenizer.module must be local; remote URL modules are not supported.');
+    throw new AeoConfigError(
+      'astro-aeo: corpus.tokenizer.module must be local; remote URL modules are not supported.',
+    );
   }
-  if (typeof module === 'string' && /^[a-z][a-z\d+.-]*:/i.test(module.trim()) && !/^file:/i.test(module.trim())) {
-    throw new AeoConfigError('astro-aeo: corpus.tokenizer.module must be local; remote URL modules are not supported.');
+  if (
+    typeof module === 'string' &&
+    /^[a-z][a-z\d+.-]*:/i.test(module.trim()) &&
+    !/^file:/i.test(module.trim())
+  ) {
+    throw new AeoConfigError(
+      'astro-aeo: corpus.tokenizer.module must be local; remote URL modules are not supported.',
+    );
   }
   return {
     module: typeof module === 'string' ? module.trim() : module,

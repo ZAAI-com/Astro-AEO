@@ -28,14 +28,17 @@ export function renderSchemaCorpus(records, options) {
 
   const mapEntries = [];
   for (const { page, graph: pageGraph } of orderedPages) {
-    for (const { entity } of pageGraph.entries.slice().sort((a, b) => compareEntity(a.entity, b.entity))) {
+    for (const { entity } of pageGraph.entries
+      .slice()
+      .sort((a, b) => compareEntity(a.entity, b.entity))) {
       const id = entity['@id'];
       if (typeof id !== 'string' || !id) {
         diagnostics.push({
           version: /** @type {const} */ (1),
           code: 'schema-map-anonymous-entity',
           severity: /** @type {const} */ ('warning'),
-          message: 'An anonymous entity remains in graph.jsonld but cannot appear in schema-map.xml.',
+          message:
+            'An anonymous entity remains in graph.jsonld but cannot appear in schema-map.xml.',
           pathname: page.pathname,
         });
         continue;
@@ -46,7 +49,10 @@ export function renderSchemaCorpus(records, options) {
       }
     }
   }
-  mapEntries.sort((a, b) => a.page.localeCompare(b.page) || a.id.localeCompare(b.id) || a.type.localeCompare(b.type));
+  mapEntries.sort(
+    (a, b) =>
+      a.page.localeCompare(b.page) || a.id.localeCompare(b.id) || a.type.localeCompare(b.type),
+  );
 
   return {
     graph: {
@@ -97,20 +103,28 @@ export function validateCollectedSchemaGraphs(records, options) {
  * @param {{ page: import('../index.js').AeoPageRecord; graph: import('../schema.js').AeoGraph }[]} records
  */
 function collectSiteGraph(records) {
-  const orderedPages = records.flatMap((record) =>
-    typeof record.page.canonicalUrl === 'string'
-      ? [{ ...record, canonicalUrl: record.page.canonicalUrl }]
-      : [],
-  ).sort((left, right) => left.canonicalUrl.localeCompare(right.canonicalUrl));
-  const corpusInputs = orderedPages.flatMap(({ graph }) => graph.entries.map((entry) => ({
-    entity: entry.entity,
-    provenance: entry.provenance,
-  }))).sort((left, right) => compareEntity(left.entity, right.entity));
+  const orderedPages = records
+    .flatMap((record) =>
+      typeof record.page.canonicalUrl === 'string'
+        ? [{ ...record, canonicalUrl: record.page.canonicalUrl }]
+        : [],
+    )
+    .sort((left, right) => left.canonicalUrl.localeCompare(right.canonicalUrl));
+  const corpusInputs = orderedPages
+    .flatMap(({ graph }) =>
+      graph.entries.map((entry) => ({
+        entity: entry.entity,
+        provenance: entry.provenance,
+      })),
+    )
+    .sort((left, right) => compareEntity(left.entity, right.entity));
   const graph = createGraph(
     /** @type {import('../schema.js').GraphInput} */ (/** @type {unknown} */ (corpusInputs)),
   );
   const entities = graph.entries.map((entry) => entry.entity);
-  const knownEntityIds = entities.flatMap((entity) => typeof entity['@id'] === 'string' ? [entity['@id']] : []);
+  const knownEntityIds = entities.flatMap((entity) =>
+    typeof entity['@id'] === 'string' ? [entity['@id']] : [],
+  );
   return { orderedPages, graph, entities, knownEntityIds };
 }
 
@@ -124,10 +138,17 @@ function canonicalUrlFor(page) {
 function compareEntity(left, right) {
   const leftId = typeof left['@id'] === 'string' ? left['@id'] : '\uffff';
   const rightId = typeof right['@id'] === 'string' ? right['@id'] : '\uffff';
-  const leftType = Array.isArray(left['@type']) ? left['@type'].join(',') : String(left['@type'] ?? '');
-  const rightType = Array.isArray(right['@type']) ? right['@type'].join(',') : String(right['@type'] ?? '');
-  return leftId.localeCompare(rightId) || leftType.localeCompare(rightType) ||
-    JSON.stringify(left).localeCompare(JSON.stringify(right));
+  const leftType = Array.isArray(left['@type'])
+    ? left['@type'].join(',')
+    : String(left['@type'] ?? '');
+  const rightType = Array.isArray(right['@type'])
+    ? right['@type'].join(',')
+    : String(right['@type'] ?? '');
+  return (
+    leftId.localeCompare(rightId) ||
+    leftType.localeCompare(rightType) ||
+    JSON.stringify(left).localeCompare(JSON.stringify(right))
+  );
 }
 
 /** @param {string} graphUrl @param {{page: string; id: string; type: string}[]} entries */
@@ -135,8 +156,9 @@ function renderSchemaMap(graphUrl, entries) {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<schema-map xmlns="${SCHEMA_MAP_NAMESPACE}">`,
-    ...entries.map((entry) =>
-      `  <entry graph="${escapeXml(graphUrl)}" page="${escapeXml(entry.page)}" id="${escapeXml(entry.id)}" type="${escapeXml(entry.type)}"/>`,
+    ...entries.map(
+      (entry) =>
+        `  <entry graph="${escapeXml(graphUrl)}" page="${escapeXml(entry.page)}" id="${escapeXml(entry.id)}" type="${escapeXml(entry.type)}"/>`,
     ),
     '</schema-map>',
   ];

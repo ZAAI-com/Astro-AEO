@@ -6,7 +6,13 @@ import { assertNoRemovedKeys } from './config-removed.js';
 import { AeoConfigError } from '../shared/errors.js';
 import { resolveSitemapPolicy } from '../discovery/sitemap/build/sitemap-plan.js';
 import { assertExactPathname } from '../output/artifact-path.js';
-import { resolveAnalytics, resolveCacheControl, resolveCorpusRag, resolveCorpusVersions, validateScalarOptions } from './config-features.js';
+import {
+  resolveAnalytics,
+  resolveCacheControl,
+  resolveCorpusRag,
+  resolveCorpusVersions,
+  validateScalarOptions,
+} from './config-features.js';
 import { resolveProfileOrigins } from './config-profile.js';
 import { cloneConfigJson, resolveBoolean } from './primitives.js';
 import {
@@ -64,13 +70,16 @@ export function resolveConfig(rawConfig = {}, logger) {
   const i18n = validateI18nOptions(userConfig.i18n);
   const cache = validateCacheOptions(userConfig.cache);
   if (userConfig.site?.organization !== undefined && !isPlainObject(userConfig.site.organization)) {
-    throw new AeoConfigError('astro-aeo: site.organization must be a Schema.org entity or ID reference object.');
+    throw new AeoConfigError(
+      'astro-aeo: site.organization must be a Schema.org entity or ID reference object.',
+    );
   }
-  const organization = userConfig.site?.organization === undefined
-    ? undefined
-    : /** @type {import('../schema.js').SchemaEntity | import('../schema.js').EntityReference} */ (
-        cloneConfigJson(userConfig.site.organization, 'site.organization')
-      );
+  const organization =
+    userConfig.site?.organization === undefined
+      ? undefined
+      : /** @type {import('../schema.js').SchemaEntity | import('../schema.js').EntityReference} */ (
+          cloneConfigJson(userConfig.site.organization, 'site.organization')
+        );
 
   const markdown = userConfig.markdown ?? {};
   const extraction = markdown.extraction ?? {};
@@ -94,9 +103,8 @@ export function resolveConfig(rawConfig = {}, logger) {
 
   const sitemapFilenameBase = sitemap.options?.filenameBase ?? 'sitemap';
   const sitemapMode = sitemap.mode ?? 'auto';
-  const sitemapPolicy = sitemapMode === 'disabled'
-    ? 'never'
-    : resolveSitemapPolicy(robots.includeSitemap);
+  const sitemapPolicy =
+    sitemapMode === 'disabled' ? 'never' : resolveSitemapPolicy(robots.includeSitemap);
   const indexEnabled = resolveBoolean(corpusIndex.enabled, 'corpus.index.enabled', true);
   const fullEnabled = resolveBoolean(corpusFull.enabled, 'corpus.full.enabled', true);
   if (
@@ -248,7 +256,14 @@ const CONFIG_SHAPE = {
   corpus: {
     versions: { current: null, order: null },
     rag: { enabled: null, maxTokens: null, publish: null },
-    index: { enabled: null, sections: null, defaultSection: null, includeDescriptions: null, showLastModified: null, includeHtmlOnly: null },
+    index: {
+      enabled: null,
+      sections: null,
+      defaultSection: null,
+      includeDescriptions: null,
+      showLastModified: null,
+      includeHtmlOnly: null,
+    },
     full: { enabled: null, mode: null },
     small: { enabled: null, maxTokens: null },
     chunks: { enabled: null, maxTokensPerFile: null, by: null },
@@ -261,8 +276,19 @@ const CONFIG_SHAPE = {
   i18n: { indexes: null, unresolvedLanguage: null },
   cache: { enabled: null },
   analytics: {
-    enabled: null, scope: null, sampleRate: null, strict: null,
-    adapter: { type: null, path: null, url: null, endpoint: null, headers: PASSTHROUGH, module: null, options: PASSTHROUGH },
+    enabled: null,
+    scope: null,
+    sampleRate: null,
+    strict: null,
+    adapter: {
+      type: null,
+      path: null,
+      url: null,
+      endpoint: null,
+      headers: PASSTHROUGH,
+      module: null,
+      options: PASSTHROUGH,
+    },
     privacy: { ip: null, query: null, referrer: null },
   },
   site: {
@@ -270,7 +296,17 @@ const CONFIG_SHAPE = {
     description: null,
     defaultLocale: null,
     organization: PASSTHROUGH,
-    profile: { enabled: null, name: null, description: null, website: null, email: null, logo: null, sameAs: null, entityType: null, origins: PASSTHROUGH },
+    profile: {
+      enabled: null,
+      name: null,
+      description: null,
+      website: null,
+      email: null,
+      logo: null,
+      sameAs: null,
+      entityType: null,
+      origins: PASSTHROUGH,
+    },
   },
   artifacts: { replace: null },
   metadata: { fillMissing: null, defaults: PASSTHROUGH },

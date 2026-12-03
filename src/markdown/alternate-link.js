@@ -43,9 +43,7 @@ export function withMarkdownAlternateLink(html, href, mode) {
     .replace(/>/g, '&gt;');
   const tag = `<link rel="alternate" type="text/markdown" href="${safeHref}">`;
   if (hasMarkdownAlternateLink(html)) {
-    return mode === 'always'
-      ? replaceHeadTag(html, 'link', isMarkdownAlternate, tag)
-      : html;
+    return mode === 'always' ? replaceHeadTag(html, 'link', isMarkdownAlternate, tag) : html;
   }
   return insertIntoHead(html, tag);
 }
@@ -53,7 +51,9 @@ export function withMarkdownAlternateLink(html, href, mode) {
 /** @param {string} tag */
 function isMarkdownAlternate(tag) {
   const relations = (attribute(tag, 'rel') ?? '').split(/\s+/).map((value) => value.toLowerCase());
-  return relations.includes('alternate') && attribute(tag, 'type')?.toLowerCase() === 'text/markdown';
+  return (
+    relations.includes('alternate') && attribute(tag, 'type')?.toLowerCase() === 'text/markdown'
+  );
 }
 
 /** @param {string} tag @param {string} name */

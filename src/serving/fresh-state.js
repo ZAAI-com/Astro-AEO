@@ -25,7 +25,13 @@ export const UNRECOGNIZED_CORPUS_STATE =
  * @param {string} [sourcePathname]
  * @returns {Promise<Awaited<ReturnType<import('./serve.js').HtmlFetcher>>>}
  */
-export async function renderFreshCorpusState(outerState, request, collect, failures, sourcePathname) {
+export async function renderFreshCorpusState(
+  outerState,
+  request,
+  collect,
+  failures,
+  sourcePathname,
+) {
   const pathname = sourcePathname ?? new URL(request.url).pathname;
   const pipeline = outerState.pipeline;
   const manifest = outerState.manifest;
@@ -132,9 +138,10 @@ export async function provideFreshCache(outerState, freshState) {
     } else {
       const providerModule = await outerState.manifest?.cacheProvider?.();
       const createProvider = providerModule?.default;
-      provider = typeof createProvider === 'function'
-        ? await createProvider(outerState.manifest.cacheConfig?.options)
-        : undefined;
+      provider =
+        typeof createProvider === 'function'
+          ? await createProvider(outerState.manifest.cacheConfig?.options)
+          : undefined;
     }
   } else {
     provider = outerState.pipeline?.logger ?? outerState.logger;
@@ -166,14 +173,16 @@ export async function provideFreshSession(outerState, freshState) {
     throw new Error('Astro session isolation is unavailable');
   }
   freshState.provide('session', {
-    create: () => new Session({
-      cookies: freshState.cookies,
-      config,
-      runtimeMode: pipeline?.runtimeMode ?? (RUNTIME.command === 'dev' ? 'development' : 'production'),
-      driverFactory,
-      mockStorage: null,
-      logger: freshState.logger ?? outerState.logger ?? pipeline?.logger,
-    }),
+    create: () =>
+      new Session({
+        cookies: freshState.cookies,
+        config,
+        runtimeMode:
+          pipeline?.runtimeMode ?? (RUNTIME.command === 'dev' ? 'development' : 'production'),
+        driverFactory,
+        mockStorage: null,
+        logger: freshState.logger ?? outerState.logger ?? pipeline?.logger,
+      }),
   });
 }
 
@@ -199,11 +208,15 @@ export function restoreLocals(locals, snapshot) {
     if (snapshot.has(key)) continue;
     const descriptor = Object.getOwnPropertyDescriptor(locals, key);
     if (descriptor?.configurable !== false) {
-      try { delete /** @type {any} */ (locals)[key]; } catch {}
+      try {
+        delete (/** @type {any} */ (locals)[key]);
+      } catch {}
     }
   }
   for (const [key, descriptor] of snapshot) {
-    try { Object.defineProperty(locals, key, descriptor); } catch {}
+    try {
+      Object.defineProperty(locals, key, descriptor);
+    } catch {}
   }
 }
 
@@ -216,11 +229,7 @@ export function restoreLocals(locals, snapshot) {
  * @param {boolean} legacyNext
  * @returns {Promise<() => void>}
  */
-export async function prepareRewriteState(
-  context,
-  outerLocals,
-  legacyNext,
-) {
+export async function prepareRewriteState(context, outerLocals, legacyNext) {
   const state = /** @type {any} */ (context)[ASTRO_FETCH_STATE];
   const stateSnapshot = state ? snapshotLocals(state) : null;
   const contextSnapshot = legacyNext ? snapshotLocals(context) : null;

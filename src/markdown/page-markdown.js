@@ -10,9 +10,20 @@ export function pageMarkdown(page) {
     if (alternate?.kind !== 'version' || !isPageVersion(alternate.version)) return [];
     try {
       const url = new URL(alternate.url);
-      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) return [];
+      if (
+        !['https:', 'http:'].includes(url.protocol) ||
+        url.username ||
+        url.password ||
+        url.search ||
+        url.hash
+      )
+        return [];
       return [`- Version ${alternate.version}: <${url.href}>`];
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   });
-  return links.length ? `${page.markdown.trimEnd()}\n\n---\n\n${[...new Set(links)].join('\n')}\n` : page.markdown;
+  return links.length
+    ? `${page.markdown.trimEnd()}\n\n---\n\n${[...new Set(links)].join('\n')}\n`
+    : page.markdown;
 }

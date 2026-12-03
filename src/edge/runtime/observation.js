@@ -5,6 +5,10 @@
  * @param {import('../../analytics.js').AnalyticsObservation} details
  */
 export function observeEdge(observer, request, response, details) {
-  try { observer?.observe(request, response, details); } catch { /* Injected failures never change HTTP. */ }
+  try {
+    observer?.observe(request, response, details);
+  } catch {
+    /* Injected failures never change HTTP. */
+  }
   return response;
 }

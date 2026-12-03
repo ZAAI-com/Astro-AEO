@@ -28,10 +28,12 @@ describe('astro-aeo/defuddle', () => {
   });
 
   test('never leaks its internal base when no stable canonical exists', async () => {
-    const result = await renderer.render(input({
-      canonicalUrl: undefined,
-      html: '<html><body><article><a href="/relative">Relative</a></article></body></html>',
-    }));
+    const result = await renderer.render(
+      input({
+        canonicalUrl: undefined,
+        html: '<html><body><article><a href="/relative">Relative</a></article></body></html>',
+      }),
+    );
     expect(result.status).toBe('rendered');
     expect(result.markdown).toContain('](/relative)');
     expect(result.markdown).not.toContain('astro-aeo.invalid');

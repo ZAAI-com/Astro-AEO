@@ -46,8 +46,9 @@ describe('runtime plugin artifacts', () => {
     expect(runtimePluginArtifactFor('/feed.txt', [ordinary], { projectOwned: true })).toBeNull();
 
     const replacing = loader({ claims: [{ id: 'feed', pathname: '/feed.txt', replace: true }] });
-    expect(runtimePluginArtifactFor('/feed.txt', [replacing], { projectOwned: true }))
-      .toMatchObject({ plugin: 'feed', claim: { replace: true }, conflict: false });
+    expect(
+      runtimePluginArtifactFor('/feed.txt', [replacing], { projectOwned: true }),
+    ).toMatchObject({ plugin: 'feed', claim: { replace: true }, conflict: false });
   });
 
   test('preserves replacement authorization through both artifact hooks', async () => {
@@ -95,12 +96,13 @@ describe('runtime plugin artifacts', () => {
       claims: [{ id: 'feed', pathname: '/caf%C3%A9%25.txt', replace: true }],
     });
 
-    expect(runtimePluginArtifactFor('/café%.txt', [encoded], { projectOwned: true }))
-      .toMatchObject({
+    expect(runtimePluginArtifactFor('/café%.txt', [encoded], { projectOwned: true })).toMatchObject(
+      {
         pathname: '/caf%C3%A9%25.txt',
         plugin: 'feed',
         claim: { pathname: '/caf%C3%A9%25.txt' },
-      });
+      },
+    );
   });
 
   test('fails duplicate generated claims closed regardless of owner or replacement', async () => {
@@ -114,8 +116,9 @@ describe('runtime plugin artifacts', () => {
     expect(response.status).toBe(500);
     expect(await response.text()).toBe('Internal Server Error\n');
 
-    expect(runtimePluginArtifactFor('/feed.txt', [loader()], { coreOwned: true }))
-      .toMatchObject({ conflict: true });
+    expect(runtimePluginArtifactFor('/feed.txt', [loader()], { coreOwned: true })).toMatchObject({
+      conflict: true,
+    });
   });
 
   test('provides frozen lazy page access and core GET, HEAD, ETag, and 304 behavior', async () => {
@@ -196,21 +199,24 @@ describe('runtime plugin artifacts', () => {
   });
 
   test('includes catalog descriptor identity on fixed runtime handles', () => {
-    const pages = createRuntimePluginPageHandles([
-      {
-        pathname: '/guide',
-        origin: 'https://fr.example.com',
-        locale: 'fr',
-        alternates: [{ language: 'en', url: 'https://example.com/guide/' }],
-      },
-      {
-        pathname: '/plain',
-        descriptor: {
-          origin: 'https://ignored.example',
-          locale: 'de',
+    const pages = createRuntimePluginPageHandles(
+      [
+        {
+          pathname: '/guide',
+          origin: 'https://fr.example.com',
+          locale: 'fr',
+          alternates: [{ language: 'en', url: 'https://example.com/guide/' }],
         },
-      },
-    ], async () => null);
+        {
+          pathname: '/plain',
+          descriptor: {
+            origin: 'https://ignored.example',
+            locale: 'de',
+          },
+        },
+      ],
+      async () => null,
+    );
 
     expect(pages[0]).toMatchObject({
       pathname: '/guide',
@@ -223,14 +229,17 @@ describe('runtime plugin artifacts', () => {
   });
 
   test('freezes exposed alternates metadata against hook tampering', () => {
-    const pages = createRuntimePluginPageHandles([
-      { pathname: '/guide', alternates: [{ language: 'en', url: 'https://example.com/guide/' }] },
-    ], async () => null);
+    const pages = createRuntimePluginPageHandles(
+      [{ pathname: '/guide', alternates: [{ language: 'en', url: 'https://example.com/guide/' }] }],
+      async () => null,
+    );
 
     expect(Object.isFrozen(pages[0].alternates)).toBe(true);
     expect(Object.isFrozen(pages[0].alternates[0])).toBe(true);
     expect(() => pages[0].alternates.push({ language: 'x', url: 'https://x.example/' })).toThrow();
-    expect(() => { pages[0].alternates[0].language = 'x'; }).toThrow();
+    expect(() => {
+      pages[0].alternates[0].language = 'x';
+    }).toThrow();
   });
 
   test('includes the root page in fixed runtime handles', async () => {
@@ -240,28 +249,23 @@ describe('runtime plugin artifacts', () => {
       metadata: { title: 'Home' },
       representations: { markdown: '# Home' },
     }));
-    const pages = createRuntimePluginPageHandles([
-      { pathname: '/' },
-      { pathname: '/guide' },
-    ], read);
+    const pages = createRuntimePluginPageHandles([{ pathname: '/' }, { pathname: '/guide' }], read);
 
     expect(pages.map((page) => page.pathname)).toEqual(['/', '/guide']);
     expect(await pages[0].read()).toMatchObject({ pathname: '/', metadata: { title: 'Home' } });
   });
 
-  test.each([
-    '/%2e%2e/secret',
-    '/safe%2Fsecret',
-    '/%252e%252e/secret',
-    '/safe%252Fsecret',
-  ])('rejects unsafe encoded runtime page handle %s', (pathname) => {
-    const pages = createRuntimePluginPageHandles(
-      [{ pathname: '/' }, { pathname }, { pathname: '/guide' }],
-      async () => null,
-    );
+  test.each(['/%2e%2e/secret', '/safe%2Fsecret', '/%252e%252e/secret', '/safe%252Fsecret'])(
+    'rejects unsafe encoded runtime page handle %s',
+    (pathname) => {
+      const pages = createRuntimePluginPageHandles(
+        [{ pathname: '/' }, { pathname }, { pathname: '/guide' }],
+        async () => null,
+      );
 
-    expect(pages.map((page) => page.pathname)).toEqual(['/', '/guide']);
-  });
+      expect(pages.map((page) => page.pathname)).toEqual(['/', '/guide']);
+    },
+  );
 
   test('compares runtime module names using configured trimming', async () => {
     let seenOptions;
@@ -273,7 +277,9 @@ describe('runtime plugin artifacts', () => {
       load: async () => ({
         name: 'feed',
         apiVersion: 1,
-        setup(api) { seenOptions = api.options; },
+        setup(api) {
+          seenOptions = api.options;
+        },
       }),
     });
 
@@ -318,9 +324,12 @@ describe('runtime plugin artifacts', () => {
 
     const broken = loader({
       load: async () => ({
-        name: 'feed', apiVersion: 1,
+        name: 'feed',
+        apiVersion: 1,
         setup(api) {
-          api.on('artifact:generate', () => { throw new Error('SECRET'); });
+          api.on('artifact:generate', () => {
+            throw new Error('SECRET');
+          });
           api.on('artifact:validate', () => undefined);
         },
       }),
@@ -337,7 +346,8 @@ describe('runtime plugin artifacts', () => {
   test('requires runtime stage and claim registrations to match the build manifest', async () => {
     const mismatched = loader({
       load: async () => ({
-        name: 'feed', apiVersion: 1,
+        name: 'feed',
+        apiVersion: 1,
         setup(api) {
           api.claimArtifact({ id: 'other', pathname: '/other.txt' });
           api.on('artifact:generate', () => undefined);
@@ -355,7 +365,8 @@ describe('runtime plugin artifacts', () => {
 
     const omitted = loader({
       load: async () => ({
-        name: 'feed', apiVersion: 1,
+        name: 'feed',
+        apiVersion: 1,
         setup(api) {
           api.on('artifact:generate', () => undefined);
           api.on('artifact:validate', () => undefined);
@@ -373,7 +384,8 @@ describe('runtime plugin artifacts', () => {
   test('isolates invalid hook results without exposing plugin payloads', async () => {
     const malformed = loader({
       load: async () => ({
-        name: 'feed', apiVersion: 1,
+        name: 'feed',
+        apiVersion: 1,
         setup(api) {
           api.on('artifact:generate', () => ({
             action: 'keep',
@@ -396,23 +408,30 @@ describe('runtime plugin artifacts', () => {
     const configured = loader({
       stages: ['artifact:generate'],
       load: async () => ({
-        name: 'feed', apiVersion: 1,
+        name: 'feed',
+        apiVersion: 1,
         setup(api) {
           api.claimArtifact({ id: 'feed', pathname: '/feed.txt' });
           api.on('artifact:generate', () => ({
             action: 'keep',
-            diagnostics: [{
-              code: 'runtime-source-warning',
-              message: 'Cookie: session=SECRET <script data-astro-aeo-head>PRIVATE</script>',
-            }],
+            diagnostics: [
+              {
+                code: 'runtime-source-warning',
+                message: 'Cookie: session=SECRET <script data-astro-aeo-head>PRIVATE</script>',
+              },
+            ],
           }));
         },
       }),
     });
     const runtime = await loadRuntimePlugins([configured]);
-    const result = await runtime.run('artifact:generate', { value: true }, {
-      pathname: '/feed.txt',
-    });
+    const result = await runtime.run(
+      'artifact:generate',
+      { value: true },
+      {
+        pathname: '/feed.txt',
+      },
+    );
 
     expect(result.diagnostics).toEqual([
       expect.objectContaining({
@@ -496,13 +515,23 @@ describe('runtime plugin diagnostic sanitizing', () => {
   const reported = [
     { code: 'Bad Code!', severity: 'info', message: 'SECRET' },
     { code: 'x'.repeat(90), message: 'payload' },
-    { code: '***', severity: 'error', message: 'payload', pathname: '/ignored', sourcePath: '/ignored', details: { leak: 1 } },
+    {
+      code: '***',
+      severity: 'error',
+      message: 'payload',
+      pathname: '/ignored',
+      sourcePath: '/ignored',
+      details: { leak: 1 },
+    },
   ];
 
   /** @param {string} name @param {(api: any) => void} setup */
   function stageLoader(name, setup) {
     return {
-      name, module: './stage.js', stages: ['page:metadata'], claims: [],
+      name,
+      module: './stage.js',
+      stages: ['page:metadata'],
+      claims: [],
       load: async () => ({ name, apiVersion: 1, setup }),
     };
   }
@@ -511,31 +540,65 @@ describe('runtime plugin diagnostic sanitizing', () => {
     ['weird name<>', 'weird-name--'],
     ['p'.repeat(120), 'p'.repeat(100)],
   ])('sanitizes diagnostics from %j', async (name, shown) => {
-    const runtime = await loadRuntimePlugins([stageLoader(name, (api) => {
-      api.on('page:metadata', () => ({ action: 'keep', diagnostics: reported }));
-    })]);
+    const runtime = await loadRuntimePlugins([
+      stageLoader(name, (api) => {
+        api.on('page:metadata', () => ({ action: 'keep', diagnostics: reported }));
+      }),
+    ]);
     const result = await runtime.run('page:metadata', { title: 'x' }, { pathname: '/one' });
     const details = { plugin: name, stage: 'page:metadata' };
     const long = 'x'.repeat(80);
-    expect(JSON.stringify(result.diagnostics)).toBe(JSON.stringify([
-      { version: 1, code: 'bad-code-', severity: 'info', message: `Plugin "${shown}" reported bad-code- during page:metadata.`, pathname: '/one', details },
-      { version: 1, code: long, severity: 'warning', message: `Plugin "${shown}" reported ${long} during page:metadata.`, pathname: '/one', details },
-      { version: 1, code: '---', severity: 'error', message: `Plugin "${shown}" reported --- during page:metadata.`, pathname: '/one', details },
-    ]));
+    expect(JSON.stringify(result.diagnostics)).toBe(
+      JSON.stringify([
+        {
+          version: 1,
+          code: 'bad-code-',
+          severity: 'info',
+          message: `Plugin "${shown}" reported bad-code- during page:metadata.`,
+          pathname: '/one',
+          details,
+        },
+        {
+          version: 1,
+          code: long,
+          severity: 'warning',
+          message: `Plugin "${shown}" reported ${long} during page:metadata.`,
+          pathname: '/one',
+          details,
+        },
+        {
+          version: 1,
+          code: '---',
+          severity: 'error',
+          message: `Plugin "${shown}" reported --- during page:metadata.`,
+          pathname: '/one',
+          details,
+        },
+      ]),
+    );
   });
 
   test('drops undefined members and freezes the input, and rejects what JSON cannot carry', async () => {
     /** @type {unknown[]} */
     const seen = [];
-    const runtime = await loadRuntimePlugins([stageLoader('reader', (api) => {
-      api.on('page:metadata', ({ value }) => { seen.push(value, Object.isFrozen(value)); });
-    })]);
-    await runtime.run('page:metadata', { a: 1, b: undefined, c: [1, undefined] }, { pathname: '/' });
+    const runtime = await loadRuntimePlugins([
+      stageLoader('reader', (api) => {
+        api.on('page:metadata', ({ value }) => {
+          seen.push(value, Object.isFrozen(value));
+        });
+      }),
+    ]);
+    await runtime.run(
+      'page:metadata',
+      { a: 1, b: undefined, c: [1, undefined] },
+      { pathname: '/' },
+    );
     expect(seen).toEqual([{ a: 1, c: [1, null] }, true]);
     expect(Object.keys(/** @type {object} */ (seen[0]))).toEqual(['a', 'c']);
     for (const input of [{ n: 1n }, undefined, () => 1]) {
-      await expect(runtime.run('page:metadata', input, { pathname: '/' }))
-        .rejects.toThrow(new TypeError('page:metadata runtime input must be serializable.'));
+      await expect(runtime.run('page:metadata', input, { pathname: '/' })).rejects.toThrow(
+        new TypeError('page:metadata runtime input must be serializable.'),
+      );
     }
   });
 });

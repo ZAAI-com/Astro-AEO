@@ -7,7 +7,8 @@ import { matchingElements } from './dom.js';
  * stay, since their label is often an FAQ question), icons, decorative
  * elements hidden from assistive technology, and inert templates.
  */
-const CHROME_SELECTOR = 'button:not([aria-expanded]):not([aria-controls]), svg, template, [hidden], [aria-hidden="true"]';
+const CHROME_SELECTOR =
+  'button:not([aria-expanded]):not([aria-controls]), svg, template, [hidden], [aria-hidden="true"]';
 
 /**
  * Inline elements whose `aria-hidden="true"` text may be a meaningful glyph
@@ -15,7 +16,21 @@ const CHROME_SELECTOR = 'button:not([aria-expanded]):not([aria-controls]), svg, 
  * prefix) rather than decoration.
  */
 const GLYPH_ELEMENTS = new Set([
-  'span', 'i', 'b', 'em', 'strong', 'small', 'abbr', 'kbd', 'sup', 'sub', 'mark', 'time', 's', 'u', 'q',
+  'span',
+  'i',
+  'b',
+  'em',
+  'strong',
+  'small',
+  'abbr',
+  'kbd',
+  'sup',
+  'sub',
+  'mark',
+  'time',
+  's',
+  'u',
+  'q',
   'cite',
 ]);
 
@@ -40,10 +55,50 @@ const GLYPH_PADDING = /^[ \t\n\r\f\u00a0]+|[ \t\n\r\f\u00a0]+$/g;
 
 /** Elements that end an inline run of text, alongside `<br>`. */
 const RUN_BOUNDARIES = new Set([
-  'address', 'article', 'aside', 'blockquote', 'br', 'caption', 'dd', 'details', 'dialog', 'div', 'dl', 'dt',
-  'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header',
-  'hgroup', 'hr', 'li', 'main', 'menu', 'nav', 'ol', 'p', 'pre', 'search', 'section', 'summary', 'table',
-  'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'ul',
+  'address',
+  'article',
+  'aside',
+  'blockquote',
+  'br',
+  'caption',
+  'dd',
+  'details',
+  'dialog',
+  'div',
+  'dl',
+  'dt',
+  'fieldset',
+  'figcaption',
+  'figure',
+  'footer',
+  'form',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'header',
+  'hgroup',
+  'hr',
+  'li',
+  'main',
+  'menu',
+  'nav',
+  'ol',
+  'p',
+  'pre',
+  'search',
+  'section',
+  'summary',
+  'table',
+  'tbody',
+  'td',
+  'tfoot',
+  'th',
+  'thead',
+  'tr',
+  'ul',
 ]);
 
 /**
@@ -97,8 +152,10 @@ function isGlyphCandidate(el) {
   if (el.closest(GLYPH_EXCLUDED_ANCESTORS)) return false;
   const text = trimGlyph(el.textContent ?? '');
   const length = [...text].length;
-  return (SEPARATOR_GLYPH.test(text) && length <= MAX_SEPARATOR_LENGTH)
-    || (BOX_DRAWING_GLYPH.test(text) && text.length > 0 && length <= MAX_BOX_DRAWING_LENGTH);
+  return (
+    (SEPARATOR_GLYPH.test(text) && length <= MAX_SEPARATOR_LENGTH) ||
+    (BOX_DRAWING_GLYPH.test(text) && text.length > 0 && length <= MAX_BOX_DRAWING_LENGTH)
+  );
 }
 
 /**
@@ -120,7 +177,8 @@ function keptGlyphText(el, root, glyphs) {
   if (!after) return undefined;
   // Turndown collapses ordinary spaces, which would flatten nested tree rows;
   // no-break spaces keep each prefix at its depth.
-  if (BOX_DRAWING_GLYPH.test(text)) return `${raw.replace(/[ \u00a0]+$/u, '').replace(/ /g, '\u00a0')} `;
+  if (BOX_DRAWING_GLYPH.test(text))
+    return `${raw.replace(/[ \u00a0]+$/u, '').replace(/ /g, '\u00a0')} `;
   const before = runNeighbourText(el, root, glyphs, false);
   if (!before) return undefined;
   if (ARROW_GLYPH.test(text) && before.parentElement?.closest('a')) return undefined;
@@ -147,8 +205,11 @@ function trimGlyph(text) {
  */
 function runNeighbourText(el, root, glyphs, forward) {
   for (let node = /** @type {Element} */ (el); node !== root; ) {
-    for (let sibling = forward ? node.nextSibling : node.previousSibling; sibling;
-      sibling = forward ? sibling.nextSibling : sibling.previousSibling) {
+    for (
+      let sibling = forward ? node.nextSibling : node.previousSibling;
+      sibling;
+      sibling = forward ? sibling.nextSibling : sibling.previousSibling
+    ) {
       const found = runText(sibling, glyphs, forward);
       if (found === null) return undefined;
       if (found) return found;
@@ -171,7 +232,8 @@ function runNeighbourText(el, root, glyphs, forward) {
  */
 function runText(node, glyphs, forward) {
   if (glyphs.has(node)) return undefined;
-  if (node.nodeType === 3) return trimGlyph(node.nodeValue ?? '') ? /** @type {Text} */ (node) : undefined;
+  if (node.nodeType === 3)
+    return trimGlyph(node.nodeValue ?? '') ? /** @type {Text} */ (node) : undefined;
   if (node.nodeType !== 1) return undefined;
   if (RUN_BOUNDARIES.has(/** @type {Element} */ (node).localName)) return null;
   const children = [...node.childNodes];

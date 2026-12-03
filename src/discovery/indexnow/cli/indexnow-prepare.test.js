@@ -22,13 +22,17 @@ afterEach(() => {
 /** Make the IndexNow lock release fail once, after really releasing it. */
 function failIndexNowRelease() {
   const acquire = privateLock.acquirePrivateLock;
-  vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation((path, messages, onReleaseError) => {
-    const release = acquire(path, messages, onReleaseError);
-    return () => {
-      release();
-      onReleaseError?.(Object.assign(new Error('private filesystem details'), { code: 'EACCES' }));
-    };
-  });
+  vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation(
+    (path, messages, onReleaseError) => {
+      const release = acquire(path, messages, onReleaseError);
+      return () => {
+        release();
+        onReleaseError?.(
+          Object.assign(new Error('private filesystem details'), { code: 'EACCES' }),
+        );
+      };
+    },
+  );
 }
 
 const fp = (name) => ({ url: `https://example.com/${name}`, fingerprint: sha256(name) });
@@ -39,42 +43,88 @@ describe('indexnow prepare', () => {
     roots.push(root);
     const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
     const origins = ['https://example.com', 'https://example.de'];
-    const current = origins.map((origin) => ({ url: `${origin}/new`, fingerprint: sha256(origin) }));
-    writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput({
-      version: 1, projectRoot: root, mode: 'private', submit: 'changed', strict: false, base: '',
-      statePathname: '/.well-known/astro-aeo-indexnow-v1.json', inventoryComplete: false,
-      key: { source: 'env', name: 'PRIMARY_KEY' }, origins: [
-        { origin: origins[0] }, { origin: origins[1], key: { source: 'env', name: 'GERMAN_KEY' }, keyLocation: '/de-key.txt' },
-      ], current,
+    const current = origins.map((origin) => ({
+      url: `${origin}/new`,
+      fingerprint: sha256(origin),
     }));
-    writePrivateFile(join(cache, 'ack-v1.json'), JSON.stringify({ version: 1,
-      origins: origins.map((origin) => ({ origin, acknowledged: [{ url: `${origin}/old`, fingerprint: sha256('old') }] })),
-    }));
+    writePrivateFile(
+      join(cache, 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode: 'private',
+        submit: 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        inventoryComplete: false,
+        key: { source: 'env', name: 'PRIMARY_KEY' },
+        origins: [
+          { origin: origins[0] },
+          {
+            origin: origins[1],
+            key: { source: 'env', name: 'GERMAN_KEY' },
+            keyLocation: '/de-key.txt',
+          },
+        ],
+        current,
+      }),
+    );
+    writePrivateFile(
+      join(cache, 'ack-v1.json'),
+      JSON.stringify({
+        version: 1,
+        origins: origins.map((origin) => ({
+          origin,
+          acknowledged: [{ url: `${origin}/old`, fingerprint: sha256('old') }],
+        })),
+      }),
+    );
     const result = await prepareIndexNow(join(root, 'dist'), { projectRoot: root });
     const queue = parseIndexNowQueue(JSON.parse(readFileSync(result.queuePath, 'utf8')));
-    expect(queue.origins.map((entry) => entry.operations)).toEqual(current.map((entry) => [{ ...entry, operation: 'upsert' }]));
+    expect(queue.origins.map((entry) => entry.operations)).toEqual(
+      current.map((entry) => [{ ...entry, operation: 'upsert' }]),
+    );
     expect(queue.origins.map((entry) => entry.key.name)).toEqual(['PRIMARY_KEY', 'GERMAN_KEY']);
     expect(queue.origins[1].keyLocation).toBe('/de-key.txt');
-    expect(queue.origins.every((entry) => entry.operations.every((operation) => new URL(operation.url).origin === entry.origin))).toBe(true);
+    expect(
+      queue.origins.every((entry) =>
+        entry.operations.every((operation) => new URL(operation.url).origin === entry.origin),
+      ),
+    ).toBe(true);
   });
 
   test('warns when the lock cannot be released, without changing the queue', async () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-'));
     roots.push(root);
     const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
-    writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput({
-      version: 1, projectRoot: root, mode: 'private', submit: 'changed', strict: false, base: '',
-      statePathname: '/.well-known/astro-aeo-indexnow-v1.json', key: { source: 'env', name: 'INDEXNOW_TEST_KEY' },
-      origins: [{ origin: 'https://example.com' }], current: [fp('added')],
-    }));
+    writePrivateFile(
+      join(cache, 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode: 'private',
+        submit: 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env', name: 'INDEXNOW_TEST_KEY' },
+        origins: [{ origin: 'https://example.com' }],
+        current: [fp('added')],
+      }),
+    );
     failIndexNowRelease();
     const result = await prepareIndexNow(join(root, 'dist'), { projectRoot: root });
     expect(result.operations).toBe(1);
     const queue = parseIndexNowQueue(JSON.parse(readFileSync(result.queuePath, 'utf8')));
-    expect(queue.origins.map((entry) => entry.operations)).toEqual([[{ ...fp('added'), operation: 'upsert' }]]);
-    expect(result.warnings).toEqual([expect.stringMatching(
-      /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
-    )]);
+    expect(queue.origins.map((entry) => entry.operations)).toEqual([
+      [{ ...fp('added'), operation: 'upsert' }],
+    ]);
+    expect(result.warnings).toEqual([
+      expect.stringMatching(
+        /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
+      ),
+    ]);
     expect(JSON.stringify(result)).not.toContain('private filesystem details');
   });
 
@@ -83,12 +133,16 @@ describe('indexnow prepare', () => {
     roots.push(root);
     failIndexNowRelease();
     const error = await prepareIndexNow(join(root, 'dist'), { projectRoot: root }).then(
-      () => { throw new Error('expected the preparation to fail'); },
+      () => {
+        throw new Error('expected the preparation to fail');
+      },
       (failure) => failure,
     );
-    expect(error.warnings).toEqual([expect.stringMatching(
-      /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
-    )]);
+    expect(error.warnings).toEqual([
+      expect.stringMatching(
+        /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
+      ),
+    ]);
     expect(JSON.stringify(error.warnings)).not.toContain('private filesystem details');
   });
 
@@ -113,10 +167,17 @@ describe('indexnow prepare', () => {
         current: [fp('same'), fp('added')],
       };
       writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput(input));
-      writePrivateFile(join(cache, 'ack-v1.json'), `${JSON.stringify({
-        version: 1,
-        origins: [{ origin: 'https://example.com', acknowledged: [fp('same'), fp('removed')] }],
-      }, null, 2)}\n`);
+      writePrivateFile(
+        join(cache, 'ack-v1.json'),
+        `${JSON.stringify(
+          {
+            version: 1,
+            origins: [{ origin: 'https://example.com', acknowledged: [fp('same'), fp('removed')] }],
+          },
+          null,
+          2,
+        )}\n`,
+      );
 
       const result = await prepareIndexNow(join(root, 'dist'), { projectRoot: root });
       expect(result.operations).toBe(2);
@@ -138,30 +199,40 @@ describe('indexnow prepare', () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-'));
     roots.push(root);
     const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
-    writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput({
-      version: 1,
-      projectRoot: root,
-      mode: 'public',
-      submit: 'changed',
-      strict: false,
-      base: '',
-      statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
-      key: { source: 'env' },
-      origins: [{ origin: 'https://example.com' }],
-      current: [fp('same'), fp('new')],
-    }));
-    const deployed = createIndexNowStateManifest('https://example.com', [fp('old-current')], [fp('same')]);
-    const fetch = async () => new Response(JSON.stringify(deployed), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    });
+    writePrivateFile(
+      join(cache, 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode: 'public',
+        submit: 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env' },
+        origins: [{ origin: 'https://example.com' }],
+        current: [fp('same'), fp('new')],
+      }),
+    );
+    const deployed = createIndexNowStateManifest(
+      'https://example.com',
+      [fp('old-current')],
+      [fp('same')],
+    );
+    const fetch = async () =>
+      new Response(JSON.stringify(deployed), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
 
     const result = await prepareIndexNow(join(root, 'dist'), { projectRoot: root, fetch });
     const queue = parseIndexNowQueue(JSON.parse(readFileSync(result.queuePath, 'utf8')));
     expect(queue.origins[0].operations).toEqual([
       { url: 'https://example.com/new', operation: 'upsert', fingerprint: sha256('new') },
     ]);
-    const ack = parseIndexNowAcknowledgment(JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8')));
+    const ack = parseIndexNowAcknowledgment(
+      JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8')),
+    );
     expect(ack.origins[0].acknowledged).toEqual([fp('same')]);
   });
 
@@ -171,16 +242,28 @@ describe('indexnow prepare', () => {
     const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
     const dist = join(root, 'dist');
     const statePath = join(dist, '.well-known', 'astro-aeo-indexnow-v1.json');
-    writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput({
-      version: 1,
-      projectRoot: root,
-      mode: 'public', submit: 'changed', strict: false, base: '',
-      statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
-      key: { source: 'env' }, origins: [{ origin: 'https://example.com' }], current: [fp('a')],
-    }));
+    writePrivateFile(
+      join(cache, 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode: 'public',
+        submit: 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env' },
+        origins: [{ origin: 'https://example.com' }],
+        current: [fp('a')],
+      }),
+    );
     const built = createIndexNowStateManifest('https://example.com', [fp('a')], [fp('newer-ack')]);
     writePrivateFile(statePath, `${JSON.stringify(built, null, 2)}\n`);
-    const deployed = createIndexNowStateManifest('https://example.com', [fp('old')], [fp('older-ack')]);
+    const deployed = createIndexNowStateManifest(
+      'https://example.com',
+      [fp('old')],
+      [fp('older-ack')],
+    );
 
     const result = await prepareIndexNow(dist, {
       projectRoot: root,
@@ -200,18 +283,21 @@ describe('indexnow prepare', () => {
     const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
     const dist = join(root, 'dist');
     const statePath = join(dist, '.well-known', 'astro-aeo-indexnow-v1.json');
-    writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput({
-      version: 1,
-      projectRoot: root,
-      mode: 'public',
-      submit: 'changed',
-      strict: false,
-      base: '/docs',
-      statePathname: '/docs/.well-known/astro-aeo-indexnow-v1.json',
-      key: { source: 'env' },
-      origins: [{ origin: 'https://example.com' }],
-      current: [fp('a')],
-    }));
+    writePrivateFile(
+      join(cache, 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode: 'public',
+        submit: 'changed',
+        strict: false,
+        base: '/docs',
+        statePathname: '/docs/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env' },
+        origins: [{ origin: 'https://example.com' }],
+        current: [fp('a')],
+      }),
+    );
     const built = createIndexNowStateManifest('https://example.com', [fp('a')], []);
     writePrivateFile(statePath, `${JSON.stringify(built, null, 2)}\n`);
 
@@ -227,18 +313,32 @@ describe('indexnow prepare', () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-'));
     roots.push(root);
     const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
-    writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput({
-      version: 1,
-      projectRoot: root,
-      mode: 'public', submit: 'changed', strict: false, base: '',
-      statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
-      key: { source: 'env' }, origins: [{ origin: 'https://example.com' }],
-      current: [fp('same'), fp('added')],
-    }));
-    writePrivateFile(join(cache, 'ack-v1.json'), `${JSON.stringify({
-      version: 1,
-      origins: [{ origin: 'https://example.com', acknowledged: [] }],
-    }, null, 2)}\n`);
+    writePrivateFile(
+      join(cache, 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode: 'public',
+        submit: 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env' },
+        origins: [{ origin: 'https://example.com' }],
+        current: [fp('same'), fp('added')],
+      }),
+    );
+    writePrivateFile(
+      join(cache, 'ack-v1.json'),
+      `${JSON.stringify(
+        {
+          version: 1,
+          origins: [{ origin: 'https://example.com', acknowledged: [] }],
+        },
+        null,
+        2,
+      )}\n`,
+    );
     const deployed = createIndexNowStateManifest('https://example.com', [fp('same')], [fp('same')]);
 
     const result = await prepareIndexNow(join(root, 'dist'), {
@@ -249,33 +349,53 @@ describe('indexnow prepare', () => {
     expect(queue.origins[0].operations).toEqual([
       { url: 'https://example.com/added', operation: 'upsert', fingerprint: sha256('added') },
     ]);
-    const ack = parseIndexNowAcknowledgment(JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8')));
+    const ack = parseIndexNowAcknowledgment(
+      JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8')),
+    );
     expect(ack.origins).toHaveLength(1);
     // The public acknowledgment is adopted: only the deployed entry, the queued
     // upsert is acknowledged later after a successful submit.
-    expect(ack.origins[0].acknowledged.map((item) => item.url)).toEqual(['https://example.com/same']);
+    expect(ack.origins[0].acknowledged.map((item) => item.url)).toEqual([
+      'https://example.com/same',
+    ]);
   });
 
   test('keeps an unresolved empty acknowledgment unresolved when the fetch fails', async () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-'));
     roots.push(root);
     const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
-    writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput({
-      version: 1,
-      projectRoot: root,
-      mode: 'public', submit: 'changed', strict: false, base: '',
-      statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
-      key: { source: 'env' }, origins: [{ origin: 'https://example.com' }],
-      current: [fp('same'), fp('added')],
-    }));
-    writePrivateFile(join(cache, 'ack-v1.json'), `${JSON.stringify({
-      version: 1,
-      origins: [{ origin: 'https://example.com', acknowledged: [] }],
-    }, null, 2)}\n`);
+    writePrivateFile(
+      join(cache, 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode: 'public',
+        submit: 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env' },
+        origins: [{ origin: 'https://example.com' }],
+        current: [fp('same'), fp('added')],
+      }),
+    );
+    writePrivateFile(
+      join(cache, 'ack-v1.json'),
+      `${JSON.stringify(
+        {
+          version: 1,
+          origins: [{ origin: 'https://example.com', acknowledged: [] }],
+        },
+        null,
+        2,
+      )}\n`,
+    );
 
     const result = await prepareIndexNow(join(root, 'dist'), {
       projectRoot: root,
-      fetch: async () => { throw new Error('offline'); },
+      fetch: async () => {
+        throw new Error('offline');
+      },
     });
     expect(result.warnings[0]).toMatch(/could not use deployed state/u);
     const queue = parseIndexNowQueue(JSON.parse(readFileSync(result.queuePath, 'utf8')));
@@ -284,7 +404,9 @@ describe('indexnow prepare', () => {
       { url: 'https://example.com/same', operation: 'upsert', fingerprint: sha256('same') },
     ]);
     // The origin stays unresolved rather than being persisted as an empty acknowledgment.
-    const ack = parseIndexNowAcknowledgment(JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8')));
+    const ack = parseIndexNowAcknowledgment(
+      JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8')),
+    );
     expect(ack.origins).toEqual([]);
   });
 
@@ -292,16 +414,26 @@ describe('indexnow prepare', () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-'));
     roots.push(root);
     const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
-    writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput({
-      version: 1,
-      projectRoot: root,
-      mode: 'public', submit: 'changed', strict: false, base: '',
-      statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
-      key: { source: 'env' }, origins: [{ origin: 'https://example.com' }], current: [fp('a')],
-    }));
+    writePrivateFile(
+      join(cache, 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode: 'public',
+        submit: 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env' },
+        origins: [{ origin: 'https://example.com' }],
+        current: [fp('a')],
+      }),
+    );
     const result = await prepareIndexNow(join(root, 'dist'), {
       projectRoot: root,
-      fetch: async () => { throw new Error('offline'); },
+      fetch: async () => {
+        throw new Error('offline');
+      },
     });
     expect(result.warnings[0]).toMatch(/could not use deployed state/u);
     expect(result.operations).toBe(1);
@@ -311,56 +443,81 @@ describe('indexnow prepare', () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-'));
     roots.push(root);
     const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
-    writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput({
-      version: 1,
-      projectRoot: root,
-      mode: 'private',
-      submit: 'changed',
-      strict: false,
-      base: '',
-      statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
-      key: { source: 'env' },
-      origins: [{ origin: 'https://example.com' }],
-      current: [fp('a')],
-    }));
+    writePrivateFile(
+      join(cache, 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode: 'private',
+        submit: 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env' },
+        origins: [{ origin: 'https://example.com' }],
+        current: [fp('a')],
+      }),
+    );
     writePrivateFile(join(cache, 'ack-v1.json'), '{}');
-    await expect(prepareIndexNow(join(root, 'dist'), { projectRoot: root }))
-      .rejects.toThrow(/invalid IndexNow acknowledgment ledger/u);
+    await expect(prepareIndexNow(join(root, 'dist'), { projectRoot: root })).rejects.toThrow(
+      /invalid IndexNow acknowledgment ledger/u,
+    );
   });
 
   test('drops stale cache origins that are no longer configured', async () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-'));
     roots.push(root);
     const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
-    writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput({
-      version: 1,
-      projectRoot: root,
-      mode: 'private',
-      submit: 'changed',
-      strict: false,
-      base: '',
-      statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
-      key: { source: 'env' },
-      origins: [{ origin: 'https://example.com' }],
-      current: [fp('a')],
-    }));
-    writePrivateFile(join(cache, 'pending-v1.json'), `${JSON.stringify({
-      version: 1,
-      origins: [{
-        origin: 'https://retired.example.com',
+    writePrivateFile(
+      join(cache, 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
         mode: 'private',
+        submit: 'changed',
         strict: false,
-        targetDigest: sha256('stale'),
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
         key: { source: 'env' },
-        operations: [{ url: 'https://retired.example.com/stale', operation: 'upsert', fingerprint: sha256('stale') }],
-      }],
-    }, null, 2)}\n`);
+        origins: [{ origin: 'https://example.com' }],
+        current: [fp('a')],
+      }),
+    );
+    writePrivateFile(
+      join(cache, 'pending-v1.json'),
+      `${JSON.stringify(
+        {
+          version: 1,
+          origins: [
+            {
+              origin: 'https://retired.example.com',
+              mode: 'private',
+              strict: false,
+              targetDigest: sha256('stale'),
+              key: { source: 'env' },
+              operations: [
+                {
+                  url: 'https://retired.example.com/stale',
+                  operation: 'upsert',
+                  fingerprint: sha256('stale'),
+                },
+              ],
+            },
+          ],
+        },
+        null,
+        2,
+      )}\n`,
+    );
 
     const result = await prepareIndexNow(join(root, 'dist'), { projectRoot: root });
     const queue = parseIndexNowQueue(JSON.parse(readFileSync(result.queuePath, 'utf8')));
     expect(queue.origins.map((item) => item.origin)).toEqual(['https://example.com']);
-    expect(queue.origins.some((item) => item.key.source === 'env' && item.origin !== 'https://example.com'))
-      .toBe(false);
+    expect(
+      queue.origins.some(
+        (item) => item.key.source === 'env' && item.origin !== 'https://example.com',
+      ),
+    ).toBe(false);
     expect(result.warnings.join('\n')).toMatch(/no longer configured/u);
   });
 
@@ -368,35 +525,41 @@ describe('indexnow prepare', () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-'));
     roots.push(root);
     const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
-    writePrivateFile(join(cache, 'prepare-input-v1.json'), serializeIndexNowPrepareInput({
-      version: 1,
-      projectRoot: root,
-      mode: 'private',
-      submit: 'changed',
-      strict: false,
-      base: '',
-      statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
-      key: { source: 'env' },
-      // Only the primary origin has an override. The German domain is an Astro
-      // i18n origin: eligible for notification, but absent from `origins`.
-      origins: [{ origin: 'https://example.com' }],
-      eligibleOrigins: ['https://example.com', 'https://example.de'],
-      current: [
-        { url: 'https://example.com/a', fingerprint: sha256('a') },
-        { url: 'https://example.de/a', fingerprint: sha256('de-a') },
-      ],
-    }));
+    writePrivateFile(
+      join(cache, 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode: 'private',
+        submit: 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env' },
+        // Only the primary origin has an override. The German domain is an Astro
+        // i18n origin: eligible for notification, but absent from `origins`.
+        origins: [{ origin: 'https://example.com' }],
+        eligibleOrigins: ['https://example.com', 'https://example.de'],
+        current: [
+          { url: 'https://example.com/a', fingerprint: sha256('a') },
+          { url: 'https://example.de/a', fingerprint: sha256('de-a') },
+        ],
+      }),
+    );
 
     const result = await prepareIndexNow(join(root, 'dist'), { projectRoot: root });
     const queue = parseIndexNowQueue(JSON.parse(readFileSync(result.queuePath, 'utf8')));
-    expect(queue.origins.map((item) => item.origin).sort())
-      .toEqual(['https://example.com', 'https://example.de']);
+    expect(queue.origins.map((item) => item.origin).sort()).toEqual([
+      'https://example.com',
+      'https://example.de',
+    ]);
     expect(result.warnings.join('\n')).not.toMatch(/no longer configured/u);
   });
 
   test('rejects --input with config source before importing config', async () => {
-    await expect(prepareIndexNow('dist', { source: 'config', input: 'x' }))
-      .rejects.toThrow(/only with --source cache/u);
+    await expect(prepareIndexNow('dist', { source: 'config', input: 'x' })).rejects.toThrow(
+      /only with --source cache/u,
+    );
   });
 
   test('supports an explicit config provider and executes it only in config mode', async () => {
@@ -409,9 +572,16 @@ describe('indexnow prepare', () => {
       async loadConfig() {
         loaded += 1;
         return {
-          version: 1, projectRoot: root, mode: 'private', submit: 'changed', strict: false,
-          base: '', statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
-          key: { source: 'env' }, origins: [{ origin: 'https://example.com' }], current: [fp('a')],
+          version: 1,
+          projectRoot: root,
+          mode: 'private',
+          submit: 'changed',
+          strict: false,
+          base: '',
+          statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+          key: { source: 'env' },
+          origins: [{ origin: 'https://example.com' }],
+          current: [fp('a')],
         };
       },
     });

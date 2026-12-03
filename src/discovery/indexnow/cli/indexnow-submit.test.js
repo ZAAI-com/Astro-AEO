@@ -1,6 +1,11 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer as createHttpServer, request as httpRequest } from 'node:http';
-import { createServer as createTcpServer, getDefaultAutoSelectFamily, setDefaultAutoSelectFamily, connect as tcpConnect } from 'node:net';
+import {
+  createServer as createTcpServer,
+  getDefaultAutoSelectFamily,
+  setDefaultAutoSelectFamily,
+  connect as tcpConnect,
+} from 'node:net';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -30,13 +35,17 @@ afterEach(() => {
 /** Make the IndexNow lock release fail once, after really releasing it. */
 function failIndexNowRelease() {
   const acquire = privateLock.acquirePrivateLock;
-  vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation((path, messages, onReleaseError) => {
-    const release = acquire(path, messages, onReleaseError);
-    return () => {
-      release();
-      onReleaseError?.(Object.assign(new Error('private filesystem details'), { code: 'EACCES' }));
-    };
-  });
+  vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation(
+    (path, messages, onReleaseError) => {
+      const release = acquire(path, messages, onReleaseError);
+      return () => {
+        release();
+        onReleaseError?.(
+          Object.assign(new Error('private filesystem details'), { code: 'EACCES' }),
+        );
+      };
+    },
+  );
 }
 
 const KEY = 'valid-Key-123';
@@ -86,9 +95,13 @@ describe('indexnow submit', () => {
       keyLocation: `https://example.com/${KEY}.txt`,
       urlList: ['https://example.com/a'],
     });
-    const ack = parseIndexNowAcknowledgment(JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8')));
+    const ack = parseIndexNowAcknowledgment(
+      JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8')),
+    );
     expect(ack.origins[0].acknowledged).toEqual([fp('a')]);
-    expect(parseIndexNowQueue(JSON.parse(readFileSync(queuePath, 'utf8'))).origins[0].operations).toEqual([]);
+    expect(
+      parseIndexNowQueue(JSON.parse(readFileSync(queuePath, 'utf8'))).origins[0].operations,
+    ).toEqual([]);
     expect(readFileSync(queuePath, 'utf8')).not.toContain(KEY);
     expect(readFileSync(result.acknowledgmentPath, 'utf8')).not.toContain(KEY);
   });
@@ -104,11 +117,17 @@ describe('indexnow submit', () => {
       },
     };
     failIndexNowRelease();
-    const result = await submitIndexNow(queuePath, { projectRoot: root, env: { INDEXNOW_TEST_KEY: KEY }, transport });
+    const result = await submitIndexNow(queuePath, {
+      projectRoot: root,
+      env: { INDEXNOW_TEST_KEY: KEY },
+      transport,
+    });
     expect(result).toMatchObject({ submitted: 1, pending: 0, strictFailure: false });
-    expect(result.warnings).toEqual([expect.stringMatching(
-      /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
-    )]);
+    expect(result.warnings).toEqual([
+      expect.stringMatching(
+        /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
+      ),
+    ]);
     expect(JSON.stringify(result)).not.toContain('private filesystem details');
   });
 
@@ -116,13 +135,19 @@ describe('indexnow submit', () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-submit-'));
     roots.push(root);
     failIndexNowRelease();
-    const error = await submitIndexNow(join(root, 'missing-queue.json'), { projectRoot: root }).then(
-      () => { throw new Error('expected the submission to fail'); },
+    const error = await submitIndexNow(join(root, 'missing-queue.json'), {
+      projectRoot: root,
+    }).then(
+      () => {
+        throw new Error('expected the submission to fail');
+      },
       (failure) => failure,
     );
-    expect(error.warnings).toEqual([expect.stringMatching(
-      /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
-    )]);
+    expect(error.warnings).toEqual([
+      expect.stringMatching(
+        /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
+      ),
+    ]);
     expect(JSON.stringify(error.warnings)).not.toContain('private filesystem details');
   });
 
@@ -139,12 +164,15 @@ describe('indexnow submit', () => {
     const result = await submitIndexNow(queuePath, {
       projectRoot: root,
       env: { INDEXNOW_TEST_KEY: KEY },
-      transport: { async request(url) {
-        calls.push(url);
-        if (url.includes('.well-known')) return { status: 200, headers: {}, body: JSON.stringify(state), url };
-        if (url === INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: '', url };
-        return { status: 200, headers: {}, body: KEY, url };
-      } },
+      transport: {
+        async request(url) {
+          calls.push(url);
+          if (url.includes('.well-known'))
+            return { status: 200, headers: {}, body: JSON.stringify(state), url };
+          if (url === INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: '', url };
+          return { status: 200, headers: {}, body: KEY, url };
+        },
+      },
     });
     expect(result.submitted).toBe(1);
     expect(calls[0]).toContain('.well-known');
@@ -156,16 +184,19 @@ describe('indexnow submit', () => {
     roots.push(root);
     const state = createIndexNowStateManifest('https://example.com', [fp('a')], []);
     const queuePath = fixtureQueue(root, {
-      mode: 'public', strict: true,
+      mode: 'public',
+      strict: true,
       stateUrl: 'https://example.com/.well-known/astro-aeo-indexnow-v1.json',
       targetDigest: sha256('different'),
     });
     const result = await submitIndexNow(queuePath, {
       projectRoot: root,
       env: { INDEXNOW_TEST_KEY: KEY },
-      transport: { async request(url) {
-        return { status: 200, headers: {}, body: JSON.stringify(state), url };
-      } },
+      transport: {
+        async request(url) {
+          return { status: 200, headers: {}, body: JSON.stringify(state), url };
+        },
+      },
     });
     expect(result).toMatchObject({ submitted: 0, pending: 1, strictFailure: true });
     expect(result.warnings.join('\n')).not.toContain(KEY);
@@ -180,15 +211,19 @@ describe('indexnow submit', () => {
     const result = await submitIndexNow(queuePath, {
       projectRoot: root,
       env: { INDEXNOW_TEST_KEY: KEY },
-      sleep: async (delay) => { delays.push(delay); },
+      sleep: async (delay) => {
+        delays.push(delay);
+      },
       now: () => 0,
-      transport: { async request(url) {
-        if (url !== INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: KEY, url };
-        posts += 1;
-        if (posts === 1) return { status: 429, headers: { 'retry-after': '99' }, body: '', url };
-        if (posts === 2) return { status: 503, headers: {}, body: '', url };
-        return { status: 200, headers: {}, body: '', url };
-      } },
+      transport: {
+        async request(url) {
+          if (url !== INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: KEY, url };
+          posts += 1;
+          if (posts === 1) return { status: 429, headers: { 'retry-after': '99' }, body: '', url };
+          if (posts === 2) return { status: 503, headers: {}, body: '', url };
+          return { status: 200, headers: {}, body: '', url };
+        },
+      },
     });
     expect(result.submitted).toBe(1);
     expect(posts).toBe(3);
@@ -205,14 +240,18 @@ describe('indexnow submit', () => {
     const result = await submitIndexNow(queuePath, {
       projectRoot: root,
       env: { INDEXNOW_TEST_KEY: KEY },
-      sleep: async (delay) => { delays.push(delay); },
+      sleep: async (delay) => {
+        delays.push(delay);
+      },
       now: () => 0,
-      transport: { async request(url) {
-        if (url !== INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: KEY, url };
-        posts += 1;
-        if (posts === 1) throw new Error('network down');
-        return { status: 200, headers: {}, body: '', url };
-      } },
+      transport: {
+        async request(url) {
+          if (url !== INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: KEY, url };
+          posts += 1;
+          if (posts === 1) throw new Error('network down');
+          return { status: 200, headers: {}, body: '', url };
+        },
+      },
     });
     expect(posts).toBe(2);
     expect(delays).toEqual([1_000]);
@@ -228,13 +267,17 @@ describe('indexnow submit', () => {
     const result = await submitIndexNow(queuePath, {
       projectRoot: root,
       env: { INDEXNOW_TEST_KEY: KEY },
-      sleep: async (delay) => { delays.push(delay); },
+      sleep: async (delay) => {
+        delays.push(delay);
+      },
       now: () => 0,
-      transport: { async request(url) {
-        if (url !== INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: KEY, url };
-        posts += 1;
-        throw new Error('network down');
-      } },
+      transport: {
+        async request(url) {
+          if (url !== INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: KEY, url };
+          posts += 1;
+          throw new Error('network down');
+        },
+      },
     });
     expect(posts).toBe(3);
     expect(delays).toEqual([1_000, 2_000]);
@@ -251,11 +294,13 @@ describe('indexnow submit', () => {
     const result = await submitIndexNow(queuePath, {
       projectRoot: root,
       env: { INDEXNOW_TEST_KEY: KEY },
-      transport: { async request(url) {
-        if (url !== INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: KEY, url };
-        posts += 1;
-        return { status: 422, headers: {}, body: '', url };
-      } },
+      transport: {
+        async request(url) {
+          if (url !== INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: KEY, url };
+          posts += 1;
+          return { status: 422, headers: {}, body: '', url };
+        },
+      },
     });
     expect(posts).toBe(1);
     expect(result).toMatchObject({ submitted: 0, pending: 1, strictFailure: false });
@@ -275,19 +320,25 @@ describe('indexnow submit', () => {
       projectRoot: root,
       env: { INDEXNOW_TEST_KEY: KEY },
       sleep: async () => {},
-      transport: { async request(url, options) {
-        if (url !== INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: KEY, url };
-        batchSizes.push(JSON.parse(options.body).urlList.length);
-        return batchSizes.length === 1
-          ? { status: 200, headers: {}, body: '', url }
-          : { status: 400, headers: {}, body: '', url };
-      } },
+      transport: {
+        async request(url, options) {
+          if (url !== INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: KEY, url };
+          batchSizes.push(JSON.parse(options.body).urlList.length);
+          return batchSizes.length === 1
+            ? { status: 200, headers: {}, body: '', url }
+            : { status: 400, headers: {}, body: '', url };
+        },
+      },
     });
     expect(batchSizes).toEqual([10_000, 1]);
     expect(result).toMatchObject({ submitted: 10_000, pending: 1 });
-    expect(parseIndexNowQueue(JSON.parse(readFileSync(queuePath, 'utf8'))).origins[0].operations).toHaveLength(1);
-    expect(parseIndexNowAcknowledgment(JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8'))).origins[0].acknowledged)
-      .toHaveLength(10_000);
+    expect(
+      parseIndexNowQueue(JSON.parse(readFileSync(queuePath, 'utf8'))).origins[0].operations,
+    ).toHaveLength(1);
+    expect(
+      parseIndexNowAcknowledgment(JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8')))
+        .origins[0].acknowledged,
+    ).toHaveLength(10_000);
   });
 
   test('rejects malformed credentials before any network request', async () => {
@@ -295,11 +346,18 @@ describe('indexnow submit', () => {
     roots.push(root);
     const queuePath = fixtureQueue(root);
     let calls = 0;
-    await expect(submitIndexNow(queuePath, {
-      projectRoot: root,
-      env: { INDEXNOW_TEST_KEY: 'too short' },
-      transport: { async request() { calls += 1; throw new Error(KEY); } },
-    })).rejects.toBeInstanceOf(IndexNowInvocationError);
+    await expect(
+      submitIndexNow(queuePath, {
+        projectRoot: root,
+        env: { INDEXNOW_TEST_KEY: 'too short' },
+        transport: {
+          async request() {
+            calls += 1;
+            throw new Error(KEY);
+          },
+        },
+      }),
+    ).rejects.toBeInstanceOf(IndexNowInvocationError);
     expect(calls).toBe(0);
   });
 
@@ -308,26 +366,45 @@ describe('indexnow submit', () => {
     roots.push(root);
     const queuePath = fixtureQueue(root, {
       keyLocation: '/keys/site.txt',
-      operations: [{
-        url: 'https://example.com/keys/a%2F..%2F..%2Fsecret',
-        operation: 'upsert',
-        fingerprint: sha256('secret'),
-      }],
+      operations: [
+        {
+          url: 'https://example.com/keys/a%2F..%2F..%2Fsecret',
+          operation: 'upsert',
+          fingerprint: sha256('secret'),
+        },
+      ],
     });
     let calls = 0;
-    await expect(submitIndexNow(queuePath, {
-      projectRoot: root,
-      env: { INDEXNOW_TEST_KEY: KEY },
-      transport: { async request() { calls += 1; return { status: 200, headers: {}, body: KEY }; } },
-    })).rejects.toThrow(/encoded path separator/u);
+    await expect(
+      submitIndexNow(queuePath, {
+        projectRoot: root,
+        env: { INDEXNOW_TEST_KEY: KEY },
+        transport: {
+          async request() {
+            calls += 1;
+            return { status: 200, headers: {}, body: KEY };
+          },
+        },
+      }),
+    ).rejects.toThrow(/encoded path separator/u);
     expect(calls).toBe(0);
   });
 
   test('classifies private and reserved addresses as unsafe', () => {
     for (const value of [
-      '127.0.0.1', '10.0.0.1', '169.254.1.1', '192.168.1.1',
-      '198.51.100.1', '203.0.113.1', '::1', 'fc00::1', 'fe80::1',
-      '2001:db8::1', '64:ff9b:1::1', '5f00::1', '::ffff:127.0.0.1',
+      '127.0.0.1',
+      '10.0.0.1',
+      '169.254.1.1',
+      '192.168.1.1',
+      '198.51.100.1',
+      '203.0.113.1',
+      '::1',
+      'fc00::1',
+      'fe80::1',
+      '2001:db8::1',
+      '64:ff9b:1::1',
+      '5f00::1',
+      '::ffff:127.0.0.1',
     ]) {
       expect(isPublicIp(value), value).toBe(false);
     }
@@ -335,7 +412,6 @@ describe('indexnow submit', () => {
     expect(isPublicIp('2606:4700:4700::1111')).toBe(true);
   });
 });
-
 
 /**
  * A public address so the transport's own `isPublicIp` vetting runs unmodified. Nothing ever
@@ -347,7 +423,9 @@ const PINNED = '93.184.216.34';
 /** Start the transport and resolve with the request options it handed to the HTTPS request. */
 function capturePinnedRequestOptions() {
   let capture;
-  const captured = new Promise((resolve) => { capture = resolve; });
+  const captured = new Promise((resolve) => {
+    capture = resolve;
+  });
   const transport = createSafeHttpsTransport({
     lookup: async () => [{ address: PINNED, family: 4 }],
     request: (_url, options) => {
@@ -379,21 +457,25 @@ function closeServer(server) {
 async function requestThroughLocalServer(port, shapes) {
   const transport = createSafeHttpsTransport({
     lookup: async () => [{ address: PINNED, family: 4 }],
-    request: (url, options, onResponse) => httpRequest({
-      protocol: 'http:',
-      hostname: url.hostname,
-      path: `${url.pathname}${url.search}`,
-      port,
-      method: options.method,
-      headers: options.headers,
-      lookup: (hostname, lookupOptions, callback) => {
-        options.lookup(hostname, lookupOptions, (error, address, family) => {
-          shapes.push({ all: lookupOptions?.all === true, address });
-          if (Array.isArray(address)) callback(error, [{ address: '127.0.0.1', family: 4 }]);
-          else callback(error, '127.0.0.1', 4);
-        });
-      },
-    }, onResponse),
+    request: (url, options, onResponse) =>
+      httpRequest(
+        {
+          protocol: 'http:',
+          hostname: url.hostname,
+          path: `${url.pathname}${url.search}`,
+          port,
+          method: options.method,
+          headers: options.headers,
+          lookup: (hostname, lookupOptions, callback) => {
+            options.lookup(hostname, lookupOptions, (error, address, family) => {
+              shapes.push({ all: lookupOptions?.all === true, address });
+              if (Array.isArray(address)) callback(error, [{ address: '127.0.0.1', family: 4 }]);
+              else callback(error, '127.0.0.1', 4);
+            });
+          },
+        },
+        onResponse,
+      ),
   });
   return transport.request('https://pinned.example/key.txt', { method: 'GET' });
 }
@@ -441,20 +523,28 @@ describe('indexnow safe https transport', () => {
       await new Promise((resolve) => https.listen(0, '127.0.0.1', resolve));
 
       // Pin Node's own contract, so a future default flip cannot silently re-hide the bug.
-      const attempt = (lookup) => new Promise((resolve) => {
-        const socket = tcpConnect({
-          host: 'pinned.example',
-          port: tcp.address().port,
-          autoSelectFamily: true,
-          lookup,
+      const attempt = (lookup) =>
+        new Promise((resolve) => {
+          const socket = tcpConnect({
+            host: 'pinned.example',
+            port: tcp.address().port,
+            autoSelectFamily: true,
+            lookup,
+          });
+          socket.on('connect', () => {
+            socket.destroy();
+            resolve('connected');
+          });
+          socket.on('error', (error) => resolve(error.code));
         });
-        socket.on('connect', () => { socket.destroy(); resolve('connected'); });
-        socket.on('error', (error) => resolve(error.code));
-      });
-      expect(await attempt((_host, _options, callback) => callback(null, '127.0.0.1', 4)))
-        .toBe('ERR_INVALID_IP_ADDRESS');
-      expect(await attempt((_host, _options, callback) => callback(null, [{ address: '127.0.0.1', family: 4 }])))
-        .toBe('connected');
+      expect(await attempt((_host, _options, callback) => callback(null, '127.0.0.1', 4))).toBe(
+        'ERR_INVALID_IP_ADDRESS',
+      );
+      expect(
+        await attempt((_host, _options, callback) =>
+          callback(null, [{ address: '127.0.0.1', family: 4 }]),
+        ),
+      ).toBe('connected');
 
       const result = await requestThroughLocalServer(https.address().port, []);
       expect(result.status).toBe(200);

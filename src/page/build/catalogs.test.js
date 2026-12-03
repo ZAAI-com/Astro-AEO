@@ -1,7 +1,12 @@
 import { describe, expect, test, vi } from 'vitest';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadCatalogPages, mergeCatalogPages, preloadCatalogModules, resolveCatalogSpecifier } from './catalogs.js';
+import {
+  loadCatalogPages,
+  mergeCatalogPages,
+  preloadCatalogModules,
+  resolveCatalogSpecifier,
+} from './catalogs.js';
 
 describe('catalog module preflight', () => {
   test('keeps successful modules and reports import failures once', async () => {
@@ -72,9 +77,7 @@ describe('catalog module preflight', () => {
 
       expect(modules).toEqual([]);
       expect(load).not.toHaveBeenCalled();
-      expect(warnings).toEqual([
-        expect.stringContaining('must be compiled to .js, .mjs, or .cjs'),
-      ]);
+      expect(warnings).toEqual([expect.stringContaining('must be compiled to .js, .mjs, or .cjs')]);
       expect(diagnostics).toEqual([
         expect.objectContaining({
           code: 'catalog-unsupported-module-format',
@@ -285,20 +288,22 @@ describe('catalog pathname validation', () => {
       },
     );
 
-    expect(pages).toEqual([{
-      ...descriptor,
-      dates: {
-        published: '2026-01-02T00:00:00.000Z',
-        modified: '2026-02-03T04:05:06.000Z',
+    expect(pages).toEqual([
+      {
+        ...descriptor,
+        dates: {
+          published: '2026-01-02T00:00:00.000Z',
+          modified: '2026-02-03T04:05:06.000Z',
+        },
+        directives: {
+          index: false,
+          includeInLlms: true,
+          includeInLlmsFull: false,
+          generateMarkdown: true,
+        },
+        lastModified: '2026-03-04T00:00:00.000Z',
       },
-      directives: {
-        index: false,
-        includeInLlms: true,
-        includeInLlmsFull: false,
-        generateMarkdown: true,
-      },
-      lastModified: '2026-03-04T00:00:00.000Z',
-    }]);
+    ]);
   });
 
   test('dedupes cross-origin catalog pages by origin and pathname', async () => {
@@ -334,10 +339,12 @@ describe('catalog pathname validation', () => {
       [{ module: './catalog.js' }],
       async () => ({
         default: {
-          listPages: () => [{
-            pathname: '/dated',
-            dates: { published: 'not-a-date', modified: 'also-invalid' },
-          }],
+          listPages: () => [
+            {
+              pathname: '/dated',
+              dates: { published: 'not-a-date', modified: 'also-invalid' },
+            },
+          ],
         },
       }),
       { warn() {} },

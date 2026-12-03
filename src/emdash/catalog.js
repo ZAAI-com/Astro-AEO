@@ -56,7 +56,8 @@ export async function listEmDashCatalogPages(importBridge) {
           limit,
           ...(cursor ? { cursor } : {}),
         }),
-      getTerms: (taxonomy) => bridge.getTaxonomyTerms(taxonomy, i18n ? { locale: i18n.defaultLocale } : {}),
+      getTerms: (taxonomy) =>
+        bridge.getTaxonomyTerms(taxonomy, i18n ? { locale: i18n.defaultLocale } : {}),
       i18n,
       warn: (message) => console.warn(message),
     },

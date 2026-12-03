@@ -6,7 +6,12 @@ export default defineConfig({
   integrations: [
     aeo({
       site: {
-        profile: { enabled: true, name: 'Harbor Street Bakery', description: 'A neighborhood bakery.', email: 'hello@recipe.example.com' },
+        profile: {
+          enabled: true,
+          name: 'Harbor Street Bakery',
+          description: 'A neighborhood bakery.',
+          email: 'hello@recipe.example.com',
+        },
       },
       discovery: {
         sitemap: { mode: 'disabled' },

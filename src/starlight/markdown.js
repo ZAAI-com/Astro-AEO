@@ -8,7 +8,12 @@
  * to extracting the rendered page. Nothing is evaluated.
  */
 
-const ASIDE_LABELS = Object.freeze({ note: 'Note', tip: 'Tip', caution: 'Caution', danger: 'Danger' });
+const ASIDE_LABELS = Object.freeze({
+  note: 'Note',
+  tip: 'Tip',
+  caution: 'Caution',
+  danger: 'Danger',
+});
 const FENCE = /^(\s*)(`{3,}|~{3,})/;
 
 /**
@@ -30,7 +35,8 @@ export function starlightMarkdown(source, options = {}) {
     const raw = lines[index];
     const fenceMatch = FENCE.exec(raw);
     if (fence !== null) {
-      if (fenceMatch && fenceMatch[2].startsWith(fence) && raw.trim() === fenceMatch[2]) fence = null;
+      if (fenceMatch && fenceMatch[2].startsWith(fence) && raw.trim() === fenceMatch[2])
+        fence = null;
       output.push(quote(raw, asides.length));
       continue;
     }
@@ -56,7 +62,10 @@ export function starlightMarkdown(source, options = {}) {
     const open = /^\s*:::(note|tip|caution|danger)(?:\[(.*)\])?\s*$/.exec(line);
     if (open) {
       const label = ASIDE_LABELS[/** @type {keyof typeof ASIDE_LABELS} */ (open[1])];
-      output.push(quote(`**${open[2] ? `${label}: ${open[2]}` : label}**`, asides.length + 1), quote('', asides.length + 1));
+      output.push(
+        quote(`**${open[2] ? `${label}: ${open[2]}` : label}**`, asides.length + 1),
+        quote('', asides.length + 1),
+      );
       asides.push({ quote: true });
       continue;
     }
@@ -76,7 +85,10 @@ export function starlightMarkdown(source, options = {}) {
           if (index >= lines.length || FENCE.test(lines[index])) return { fallback: 'dynamic-mdx' };
           parts.push(lines[index].trim());
         }
-        line = parts.filter(Boolean).join(' ').replace(/\s+(\/?>)$/, ' $1');
+        line = parts
+          .filter(Boolean)
+          .join(' ')
+          .replace(/\s+(\/?>)$/, ' $1');
       }
       const converted = convertComponents(line);
       if (converted === null) return { fallback: 'dynamic-mdx' };
@@ -95,7 +107,12 @@ export function starlightMarkdown(source, options = {}) {
     output.push(quote(line, asides.length));
   }
   if (fence !== null || asides.length > 0) return { fallback: 'dynamic-mdx' };
-  return { markdown: `${output.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n` };
+  return {
+    markdown: `${output
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim()}\n`,
+  };
 }
 
 /**
@@ -161,7 +178,7 @@ function tagClosed(text) {
 /** A quoted string attribute only: an expression value means the content is dynamic. @param {string} attributes @param {string} name */
 function attribute(attributes, name) {
   const match = new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)')`).exec(attributes);
-  return match ? match[1] ?? match[2] : undefined;
+  return match ? (match[1] ?? match[2]) : undefined;
 }
 
 /** @param {string} line @param {number} depth */

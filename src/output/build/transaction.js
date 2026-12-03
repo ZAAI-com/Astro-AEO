@@ -40,7 +40,8 @@ export function commitFileTransaction(operations, options = {}) {
   const firstDescendant = new Map();
   /** @type {Map<string, string>} */
   const firstDestination = new Map();
-  const comparisonKey = (/** @type {string} */ path) => process.platform === 'win32' ? path.toLowerCase() : path;
+  const comparisonKey = (/** @type {string} */ path) =>
+    process.platform === 'win32' ? path.toLowerCase() : path;
   for (let index = 0; index < normalizedOperations.length; index++) {
     const operation = normalizedOperations[index];
     if (seen.has(operation.path)) {
@@ -125,10 +126,15 @@ export function commitFileTransaction(operations, options = {}) {
       if (operation.kind === 'delete') continue;
       const contents = operation.copyFrom
         ? readFileSync(operation.copyFrom)
-        : operation.contents ?? '';
-      if (operation.skipIdentical && entry.existed &&
-          (operation.mode === undefined || operation.mode === entry.mode) &&
-          readFileSync(operation.path).equals(Buffer.isBuffer(contents) ? contents : Buffer.from(contents))) {
+        : (operation.contents ?? '');
+      if (
+        operation.skipIdentical &&
+        entry.existed &&
+        (operation.mode === undefined || operation.mode === entry.mode) &&
+        readFileSync(operation.path).equals(
+          Buffer.isBuffer(contents) ? contents : Buffer.from(contents),
+        )
+      ) {
         entry.unchanged = true;
         continue;
       }
@@ -145,12 +151,19 @@ export function commitFileTransaction(operations, options = {}) {
       if (entry.unchanged) {
         // Recheck after caller hooks: skipped writes must not hide a raced edit.
         const current = entryStat(entry.operation.path);
-        if (!current?.isFile() || (entry.operation.kind === 'write' && entry.operation.mode !== undefined &&
+        if (
+          !current?.isFile() ||
+          (entry.operation.kind === 'write' &&
+            entry.operation.mode !== undefined &&
             (current.mode & 0o777) !== entry.operation.mode) ||
-            !readFileSync(entry.operation.path).equals(
-              entry.operation.kind === 'write' && entry.operation.copyFrom
-                ? readFileSync(entry.operation.copyFrom)
-                : Buffer.from(entry.operation.kind === 'write' ? entry.operation.contents ?? '' : ''))) {
+          !readFileSync(entry.operation.path).equals(
+            entry.operation.kind === 'write' && entry.operation.copyFrom
+              ? readFileSync(entry.operation.copyFrom)
+              : Buffer.from(
+                  entry.operation.kind === 'write' ? (entry.operation.contents ?? '') : '',
+                ),
+          )
+        ) {
           throw new Error('astro-aeo: unchanged transaction destination changed during commit');
         }
         continue;

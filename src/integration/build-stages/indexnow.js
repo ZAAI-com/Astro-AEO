@@ -33,10 +33,12 @@ import {
  * }} options
  */
 export function stageIndexNowBuild(options) {
-  const { config, env, writer, privateState, processingReadOnly, inventoryComplete, diagnostics } = options;
+  const { config, env, writer, privateState, processingReadOnly, inventoryComplete, diagnostics } =
+    options;
   let primaryOrigin;
-  try { primaryOrigin = normalizeIndexNowOrigin(env.siteUrl); }
-  catch {
+  try {
+    primaryOrigin = normalizeIndexNowOrigin(env.siteUrl);
+  } catch {
     diagnostics.push({
       version: 1,
       code: 'indexnow-site-required',
@@ -62,16 +64,22 @@ export function stageIndexNowBuild(options) {
     overrides: config.discovery.indexNow.origins,
     mode: stateMode,
   });
-  const eligiblePages = stateMode === 'public'
-    ? options.pages.filter((page) => {
-        try { return new URL(page.canonicalUrl ?? page.url).origin === primaryOrigin; }
-        catch { return true; }
-      })
-    : options.pages;
-  const semanticGraphs = new Map(options.semanticPages.map((entry) => [
-    `${entry.page.origin ?? primaryOrigin}\u0000${entry.page.id}`,
-    entry.graph,
-  ]));
+  const eligiblePages =
+    stateMode === 'public'
+      ? options.pages.filter((page) => {
+          try {
+            return new URL(page.canonicalUrl ?? page.url).origin === primaryOrigin;
+          } catch {
+            return true;
+          }
+        })
+      : options.pages;
+  const semanticGraphs = new Map(
+    options.semanticPages.map((entry) => [
+      `${entry.page.origin ?? primaryOrigin}\u0000${entry.page.id}`,
+      entry.graph,
+    ]),
+  );
   const acknowledged = priorAck.origins
     .filter((item) => configuredOrigins.has(item.origin))
     .flatMap((item) => item.acknowledged);
@@ -120,19 +128,21 @@ export function stageIndexNowBuild(options) {
       origins: priorQueue.origins.filter((item) => configuredOrigins.has(item.origin)),
     },
   });
-  for (const warning of prepared.warnings) diagnostics.push({
-    version: 1,
-    code: 'indexnow-state-mode-adjusted',
-    severity: 'warning',
-    message: warning,
-  });
+  for (const warning of prepared.warnings)
+    diagnostics.push({
+      version: 1,
+      code: 'indexnow-state-mode-adjusted',
+      severity: 'warning',
+      message: warning,
+    });
 
   if (!inventoryComplete) {
     diagnostics.push({
       version: 1,
       code: 'indexnow-inventory-incomplete',
       severity: 'warning',
-      message: 'This build could not see every page, so IndexNow withheld removals. New and changed pages were queued normally.',
+      message:
+        'This build could not see every page, so IndexNow withheld removals. New and changed pages were queued normally.',
     });
   }
 
@@ -171,15 +181,18 @@ export function stageIndexNowBuild(options) {
     });
     const deployedPath = indexNowStatePathname(env.base);
     const preview = /** @type {any} */ (writer).preview?.();
-    publicAccepted = Boolean(preview?.manifestEntries?.some((/** @type {any} */ entry) =>
-      entry.pathname === deployedPath && entry.status === 'emitted'
-    ));
+    publicAccepted = Boolean(
+      preview?.manifestEntries?.some(
+        (/** @type {any} */ entry) => entry.pathname === deployedPath && entry.status === 'emitted',
+      ),
+    );
     if (!publicAccepted) {
       diagnostics.push({
         version: 1,
         code: 'indexnow-state-unavailable',
         severity: 'error',
-        message: 'The public IndexNow state path is owned by the project or another artifact; notification state was not advanced.',
+        message:
+          'The public IndexNow state path is owned by the project or another artifact; notification state was not advanced.',
         pathname: deployedPath,
       });
     }
@@ -187,8 +200,9 @@ export function stageIndexNowBuild(options) {
 
   if (!publicAccepted) return;
 
-  try { ensureIndexNowPrivateDirectory(env.projectRoot); }
-  catch {
+  try {
+    ensureIndexNowPrivateDirectory(env.projectRoot);
+  } catch {
     diagnostics.push({
       version: 1,
       code: 'indexnow-state-unavailable',
@@ -211,11 +225,10 @@ export function stageIndexNowBuild(options) {
     serializeIndexNowPrepareInput(stagedInput),
     { mode: 0o600, confineTo: env.projectRoot },
   );
-  deferred.stagePrivateWrite(
-    privateState.paths.pending,
-    serializeIndexNowQueue(prepared.queue),
-    { mode: 0o600, confineTo: env.projectRoot },
-  );
+  deferred.stagePrivateWrite(privateState.paths.pending, serializeIndexNowQueue(prepared.queue), {
+    mode: 0o600,
+    confineTo: env.projectRoot,
+  });
   deferred.stagePrivateWrite(
     privateState.paths.acknowledgment,
     serializeIndexNowAcknowledgment(prepared.acknowledgment),

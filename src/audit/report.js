@@ -18,18 +18,20 @@ const SEVERITY_RANK = Object.freeze({ error: 0, warning: 1, info: 2 });
  * @param {Finding} right
  */
 export function compareFindings(left, right) {
-  return AUDIT_CATEGORIES.indexOf(left.category) - AUDIT_CATEGORIES.indexOf(right.category)
-    || SEVERITY_RANK[left.severity] - SEVERITY_RANK[right.severity]
-    || compareCodeUnits(left.ruleId, right.ruleId)
-    || compareCodeUnits(left.url ?? '', right.url ?? '')
-    || compareCodeUnits(left.file ?? '', right.file ?? '')
-    || (left.location?.line ?? 0) - (right.location?.line ?? 0)
-    || (left.location?.column ?? 0) - (right.location?.column ?? 0)
-    || (left.location?.endLine ?? 0) - (right.location?.endLine ?? 0)
-    || (left.location?.endColumn ?? 0) - (right.location?.endColumn ?? 0)
-    || compareCodeUnits(left.locationSource ?? '',right.locationSource ?? '')
-    || compareCodeUnits(left.message, right.message)
-    || compareCodeUnits(left.evidence ?? '', right.evidence ?? '');
+  return (
+    AUDIT_CATEGORIES.indexOf(left.category) - AUDIT_CATEGORIES.indexOf(right.category) ||
+    SEVERITY_RANK[left.severity] - SEVERITY_RANK[right.severity] ||
+    compareCodeUnits(left.ruleId, right.ruleId) ||
+    compareCodeUnits(left.url ?? '', right.url ?? '') ||
+    compareCodeUnits(left.file ?? '', right.file ?? '') ||
+    (left.location?.line ?? 0) - (right.location?.line ?? 0) ||
+    (left.location?.column ?? 0) - (right.location?.column ?? 0) ||
+    (left.location?.endLine ?? 0) - (right.location?.endLine ?? 0) ||
+    (left.location?.endColumn ?? 0) - (right.location?.endColumn ?? 0) ||
+    compareCodeUnits(left.locationSource ?? '', right.locationSource ?? '') ||
+    compareCodeUnits(left.message, right.message) ||
+    compareCodeUnits(left.evidence ?? '', right.evidence ?? '')
+  );
 }
 
 /**
@@ -50,12 +52,21 @@ export function compareFindings(left, right) {
  * @returns {AuditReportV1}
  */
 export function createAuditReport(input) {
-  const sorted = input.findings.map((finding) => ({...finding,message:redactCredentialUrls(finding.message),
-    ...(finding.url ? {url:redactCredentialUrls(finding.url)} : {}),
-    ...(finding.evidence ? {evidence:redactCredentialUrls(finding.evidence)} : {})})).sort(compareFindings);
-  const scored = input.score === false
-    ? null
-    : scoreFindings(sorted, { languageCount: input.languageCount, applicability:input.applicability });
+  const sorted = input.findings
+    .map((finding) => ({
+      ...finding,
+      message: redactCredentialUrls(finding.message),
+      ...(finding.url ? { url: redactCredentialUrls(finding.url) } : {}),
+      ...(finding.evidence ? { evidence: redactCredentialUrls(finding.evidence) } : {}),
+    }))
+    .sort(compareFindings);
+  const scored =
+    input.score === false
+      ? null
+      : scoreFindings(sorted, {
+          languageCount: input.languageCount,
+          applicability: input.applicability,
+        });
   const findings = scored
     ? scored.findings
     : sorted.map(({ deduction: _deduction, ...finding }) => finding);
@@ -87,7 +98,11 @@ export function serializeAuditReport(/** @type {AuditReportV1} */ report) {
  * @param {string} text */
 function embedsCredentials(text) {
   let decoded = text;
-  try { decoded = decodeURIComponent(text); } catch { /* Keep the raw spelling. */ }
+  try {
+    decoded = decodeURIComponent(text);
+  } catch {
+    /* Keep the raw spelling. */
+  }
   return [text, decoded].some((value) => /[a-z][a-z\d+.-]*:\/\/[^/?#\s@]*@/i.test(value));
 }
 
@@ -95,12 +110,18 @@ function embedsCredentials(text) {
  * audit exports omit its credentials and query without changing validator bytes.
  * @param {string} text */
 function redactCredentialUrls(text) {
-  return text.replace(/https?:\/\/[^\s"'<>]+/gi,(candidate) => {
+  return text.replace(/https?:\/\/[^\s"'<>]+/gi, (candidate) => {
     try {
       const url = new URL(candidate);
-      if (!url.username && !url.password && !embedsCredentials(url.search + url.hash)) return candidate;
-      url.username = ''; url.password = ''; url.search = ''; url.hash = '';
+      if (!url.username && !url.password && !embedsCredentials(url.search + url.hash))
+        return candidate;
+      url.username = '';
+      url.password = '';
+      url.search = '';
+      url.hash = '';
       return url.href;
-    } catch {return 'https://[invalid URL omitted]';}
+    } catch {
+      return 'https://[invalid URL omitted]';
+    }
   });
 }

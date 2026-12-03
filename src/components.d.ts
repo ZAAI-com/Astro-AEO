@@ -1,20 +1,49 @@
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import type { GraphInput, SchemaBuilderInput, ExactSchemaType, EntityReference } from './schema.js';
-import type { Product, SoftwareApplication, Review, ItemList, Dataset, ProfilePage, Service, LocalBusiness, Organization, ImageObject } from 'schema-dts';
+import type {
+  Product,
+  SoftwareApplication,
+  Review,
+  ItemList,
+  Dataset,
+  ProfilePage,
+  Service,
+  LocalBusiness,
+  Organization,
+  ImageObject,
+} from 'schema-dts';
 
 type AstroComponentWithProps<Props> = AstroComponentFactory & ((props: Props) => any);
 
 /** Selects checks only, not a guarantee of Google eligibility. Default: schema. */
 export type SchemaEligibility = 'schema' | 'google';
-export interface SchemaEligibilityProps { eligibility?: SchemaEligibility }
-export interface ProductJsonLdProps extends SchemaEligibilityProps { entity: SchemaBuilderInput<ExactSchemaType<Product, 'Product'>> }
-export interface SoftwareApplicationJsonLdProps extends SchemaEligibilityProps { entity: SchemaBuilderInput<ExactSchemaType<SoftwareApplication, 'SoftwareApplication'>> }
-export interface ReviewJsonLdProps extends SchemaEligibilityProps { entity: SchemaBuilderInput<ExactSchemaType<Review, 'Review'>> }
-export interface ItemListJsonLdProps extends SchemaEligibilityProps { entity: SchemaBuilderInput<ExactSchemaType<ItemList, 'ItemList'>> }
-export interface DatasetJsonLdProps extends SchemaEligibilityProps { entity: SchemaBuilderInput<ExactSchemaType<Dataset, 'Dataset'>> }
-export interface ProfilePageJsonLdProps extends SchemaEligibilityProps { entity: SchemaBuilderInput<ExactSchemaType<ProfilePage, 'ProfilePage'>> }
-export interface ServiceJsonLdProps extends SchemaEligibilityProps { entity: SchemaBuilderInput<ExactSchemaType<Service, 'Service'>> }
-export interface LocalBusinessJsonLdProps extends SchemaEligibilityProps { entity: SchemaBuilderInput<ExactSchemaType<LocalBusiness, 'LocalBusiness'>> }
+export interface SchemaEligibilityProps {
+  eligibility?: SchemaEligibility;
+}
+export interface ProductJsonLdProps extends SchemaEligibilityProps {
+  entity: SchemaBuilderInput<ExactSchemaType<Product, 'Product'>>;
+}
+export interface SoftwareApplicationJsonLdProps extends SchemaEligibilityProps {
+  entity: SchemaBuilderInput<ExactSchemaType<SoftwareApplication, 'SoftwareApplication'>>;
+}
+export interface ReviewJsonLdProps extends SchemaEligibilityProps {
+  entity: SchemaBuilderInput<ExactSchemaType<Review, 'Review'>>;
+}
+export interface ItemListJsonLdProps extends SchemaEligibilityProps {
+  entity: SchemaBuilderInput<ExactSchemaType<ItemList, 'ItemList'>>;
+}
+export interface DatasetJsonLdProps extends SchemaEligibilityProps {
+  entity: SchemaBuilderInput<ExactSchemaType<Dataset, 'Dataset'>>;
+}
+export interface ProfilePageJsonLdProps extends SchemaEligibilityProps {
+  entity: SchemaBuilderInput<ExactSchemaType<ProfilePage, 'ProfilePage'>>;
+}
+export interface ServiceJsonLdProps extends SchemaEligibilityProps {
+  entity: SchemaBuilderInput<ExactSchemaType<Service, 'Service'>>;
+}
+export interface LocalBusinessJsonLdProps extends SchemaEligibilityProps {
+  entity: SchemaBuilderInput<ExactSchemaType<LocalBusiness, 'LocalBusiness'>>;
+}
 export declare const ProductJsonLd: AstroComponentWithProps<ProductJsonLdProps>;
 export declare const SoftwareApplicationJsonLd: AstroComponentWithProps<SoftwareApplicationJsonLdProps>;
 export declare const ReviewJsonLd: AstroComponentWithProps<ReviewJsonLdProps>;
@@ -56,7 +85,12 @@ export interface AeoTwitterMetadata {
   image?: AeoHeadUrl;
   imageAlt?: string;
   player?: { url: AeoHeadUrl; width: number; height: number; stream?: AeoHeadUrl };
-  apps?: readonly { platform: 'iphone' | 'ipad' | 'googleplay'; name: string; id: string; url?: AeoHeadUrl }[];
+  apps?: readonly {
+    platform: 'iphone' | 'ipad' | 'googleplay';
+    name: string;
+    id: string;
+    url?: AeoHeadUrl;
+  }[];
 }
 
 export interface AeoHeadProps {
@@ -71,9 +105,15 @@ export interface AeoHeadProps {
   feeds?: readonly { href: AeoHeadUrl; type: string; title?: string }[];
   pagination?: { previous?: AeoHeadUrl; next?: AeoHeadUrl };
   markdownAlternate?: AeoHeadUrl | { href: AeoHeadUrl; title?: string };
-  themeColor?: string | { color: string; media?: string } | readonly { color: string; media?: string }[];
+  themeColor?:
+    | string
+    | { color: string; media?: string }
+    | readonly { color: string; media?: string }[];
   /** Preferred plural spelling. */
-  authors?: string | { name: string; url?: AeoHeadUrl } | readonly (string | { name: string; url?: AeoHeadUrl })[];
+  authors?:
+    | string
+    | { name: string; url?: AeoHeadUrl }
+    | readonly (string | { name: string; url?: AeoHeadUrl })[];
   graph?: GraphInput;
   /** Undefined inherits schema.infer; false disables inference for this page. */
   infer?: false | readonly ('website' | 'webpage' | 'breadcrumbs')[];
@@ -167,7 +207,11 @@ export interface ArticleJsonLdProps extends SchemaEligibilityProps {
    */
   dateModified?: string;
   /** A string is a Person name. */
-  author?: string | ArticleAuthor | EntityReference | readonly (string | ArticleAuthor | EntityReference)[];
+  author?:
+    | string
+    | ArticleAuthor
+    | EntityReference
+    | readonly (string | ArticleAuthor | EntityReference)[];
   publisher?: Organization | EntityReference;
   image?: string | readonly (string | ImageObject)[];
   keywords?: string | readonly string[];

@@ -4,17 +4,31 @@ import { AeoConfigError } from '../shared/errors.js';
 
 describe('resolveConfig', () => {
   test('normalizes strict per-origin domain-profile overrides', () => {
-    const origins = { 'https://FR.example.test/': { name: 'Français', sameAs: ['https://example.test/about'] } };
+    const origins = {
+      'https://FR.example.test/': { name: 'Français', sameAs: ['https://example.test/about'] },
+    };
     const c = resolveConfig({ site: { profile: { origins } } });
-    expect(c.site.profile.origins).toEqual({ 'https://fr.example.test': origins['https://FR.example.test/'] });
-    expect(c.site.profile.origins['https://fr.example.test'].sameAs).not.toBe(origins['https://FR.example.test/'].sameAs);
+    expect(c.site.profile.origins).toEqual({
+      'https://fr.example.test': origins['https://FR.example.test/'],
+    });
+    expect(c.site.profile.origins['https://fr.example.test'].sameAs).not.toBe(
+      origins['https://FR.example.test/'].sameAs,
+    );
     for (const invalid of [
-      [], { 'https://example.test/path': {} }, { 'https://user:secret@example.test': {} },
-      { 'https://example.test?q=secret': {} }, { 'https://example.test': { enabled: true } },
-      { 'https://example.test': { sameAs: [1] } }, { 'https://example.test': { sameAs: new Array(1) } }, { 'https://example.test': { name: 42 } },
+      [],
+      { 'https://example.test/path': {} },
+      { 'https://user:secret@example.test': {} },
+      { 'https://example.test?q=secret': {} },
+      { 'https://example.test': { enabled: true } },
+      { 'https://example.test': { sameAs: [1] } },
+      { 'https://example.test': { sameAs: new Array(1) } },
+      { 'https://example.test': { name: 42 } },
       { 'https://example.test': { entityType: 'Spaceship' } },
       { 'https://example.test': {}, 'https://EXAMPLE.test/': {} },
-    ]) expect(() => resolveConfig({ site: { profile: { origins: invalid } } })).toThrow(/site.profile.origins/);
+    ])
+      expect(() => resolveConfig({ site: { profile: { origins: invalid } } })).toThrow(
+        /site.profile.origins/,
+      );
   });
 
   test('zero-config produces sensible defaults', () => {
@@ -79,7 +93,10 @@ describe('resolveConfig', () => {
     const plugin = { name: 'example', apiVersion: 1, setup() {} };
     const c = resolveConfig({
       site: { defaultLocale: 'en', organization },
-      markdown: { strategy: 'auto', renderers: [{ module: './renderer.js', options: { safe: true } }] },
+      markdown: {
+        strategy: 'auto',
+        renderers: [{ module: './renderer.js', options: { safe: true } }],
+      },
       artifacts: { replace: ['/answer.md'] },
       metadata: { fillMissing: true, defaults: { title: 'Default' } },
       schema: {
@@ -103,48 +120,87 @@ describe('resolveConfig', () => {
   });
 
   test('renderer descriptors use strict JSON and reserve one MDX slot', () => {
-    expect(resolveConfig({ markdown: { renderers: [() => ({ status: 'decline' })] } }).markdown.renderers)
-      .toHaveLength(1);
+    expect(
+      resolveConfig({ markdown: { renderers: [() => ({ status: 'decline' })] } }).markdown
+        .renderers,
+    ).toHaveLength(1);
     expect(() => resolveConfig({ markdown: { renderers: [{ module: '' }] } })).toThrow(/module/);
-    expect(() => resolveConfig({ markdown: { renderers: [
-      { module: 'astro-aeo/mdx' }, { module: 'astro-aeo/mdx' },
-    ] } })).toThrow(/only once/);
-    expect(() => resolveConfig({ markdown: { renderers: [{ module: './x.js', options: { run() {} } }] } }))
-      .toThrow(/strict JSON/);
+    expect(() =>
+      resolveConfig({
+        markdown: { renderers: [{ module: 'astro-aeo/mdx' }, { module: 'astro-aeo/mdx' }] },
+      }),
+    ).toThrow(/only once/);
+    expect(() =>
+      resolveConfig({ markdown: { renderers: [{ module: './x.js', options: { run() {} } }] } }),
+    ).toThrow(/strict JSON/);
   });
 
   test('artifact replacement and schema corpus paths must be exact and distinct', () => {
     for (const path of [
-      'relative.md', '/../secret', '/x/*', '/x/', '/x?query=1', '/x%2fsecret',
-      '/%61.txt', '/café.json', '/caf%c3%a9.json', '/literal%2520escape.txt',
+      'relative.md',
+      '/../secret',
+      '/x/*',
+      '/x/',
+      '/x?query=1',
+      '/x%2fsecret',
+      '/%61.txt',
+      '/café.json',
+      '/caf%c3%a9.json',
+      '/literal%2520escape.txt',
     ]) {
       expect(() => resolveConfig({ artifacts: { replace: [path] } })).toThrow(/artifacts\.replace/);
     }
     expect(() => resolveConfig({ artifacts: { replace: ['/x', '/x'] } })).toThrow(/duplicate/);
-    expect(resolveConfig({ artifacts: { replace: ['/sale-100%25.txt'] } }).artifacts.replace)
-      .toEqual(['/sale-100%25.txt']);
-    expect(() => resolveConfig({ schema: { corpus: { graphPath: '/same', mapPath: '/same' } } }))
-      .toThrow(/must be different/);
+    expect(
+      resolveConfig({ artifacts: { replace: ['/sale-100%25.txt'] } }).artifacts.replace,
+    ).toEqual(['/sale-100%25.txt']);
+    expect(() =>
+      resolveConfig({ schema: { corpus: { graphPath: '/same', mapPath: '/same' } } }),
+    ).toThrow(/must be different/);
   });
 
   test('plugin definitions fail configuration before setup', () => {
     const setup = () => {};
-    expect(() => resolveConfig({ plugins: [
-      { name: 'same', apiVersion: 1, setup },
-      { name: 'same', apiVersion: 1, setup },
-    ] })).toThrow(/duplicate/);
-    expect(() => resolveConfig({ plugins: [{ name: 'astro-aeo:user', apiVersion: 1, setup }] }))
-      .toThrow(/reserved/);
-    expect(() => resolveConfig({ plugins: [{ name: ' astro-aeo:user ', apiVersion: 1, setup }] }))
-      .toThrow(/reserved/);
-    expect(() => resolveConfig({ plugins: [
-      { name: 'same', apiVersion: 1, setup },
-      { name: ' same ', apiVersion: 1, setup },
-    ] })).toThrow(/duplicate/);
-    expect(() => resolveConfig({ plugins: [{ name: 'wrong', apiVersion: 2, setup }] })).toThrow(/apiVersion/);
-    expect(() => resolveConfig({ plugins: [{ name: 'runtime', apiVersion: 1, setup, runtime: {
-      entrypoint: './runtime.js', options: { invalid: new Date() },
-    } }] })).toThrow(/plain JSON/);
+    expect(() =>
+      resolveConfig({
+        plugins: [
+          { name: 'same', apiVersion: 1, setup },
+          { name: 'same', apiVersion: 1, setup },
+        ],
+      }),
+    ).toThrow(/duplicate/);
+    expect(() =>
+      resolveConfig({ plugins: [{ name: 'astro-aeo:user', apiVersion: 1, setup }] }),
+    ).toThrow(/reserved/);
+    expect(() =>
+      resolveConfig({ plugins: [{ name: ' astro-aeo:user ', apiVersion: 1, setup }] }),
+    ).toThrow(/reserved/);
+    expect(() =>
+      resolveConfig({
+        plugins: [
+          { name: 'same', apiVersion: 1, setup },
+          { name: ' same ', apiVersion: 1, setup },
+        ],
+      }),
+    ).toThrow(/duplicate/);
+    expect(() => resolveConfig({ plugins: [{ name: 'wrong', apiVersion: 2, setup }] })).toThrow(
+      /apiVersion/,
+    );
+    expect(() =>
+      resolveConfig({
+        plugins: [
+          {
+            name: 'runtime',
+            apiVersion: 1,
+            setup,
+            runtime: {
+              entrypoint: './runtime.js',
+              options: { invalid: new Date() },
+            },
+          },
+        ],
+      }),
+    ).toThrow(/plain JSON/);
   });
 
   test('plugin descriptors normalize names and detach strict runtime options', () => {
@@ -169,8 +225,12 @@ describe('resolveConfig', () => {
   });
 
   test('runtime corpus limits are bounded by default and explicitly overridable', () => {
-    expect(resolveConfig({ corpus: { runtime: { maxPages: 12 } } }).corpus.runtime.maxPages).toBe(12);
-    expect(resolveConfig({ corpus: { runtime: { maxPages: 'unlimited' } } }).corpus.runtime.maxPages).toBe('unlimited');
+    expect(resolveConfig({ corpus: { runtime: { maxPages: 12 } } }).corpus.runtime.maxPages).toBe(
+      12,
+    );
+    expect(
+      resolveConfig({ corpus: { runtime: { maxPages: 'unlimited' } } }).corpus.runtime.maxPages,
+    ).toBe('unlimited');
     expect(() => resolveConfig({ corpus: { runtime: { maxPages: 0 } } })).toThrow(AeoConfigError);
     expect(() => resolveConfig({ corpus: { runtime: { maxPages: 1.5 } } })).toThrow(AeoConfigError);
   });
@@ -205,40 +265,56 @@ describe('resolveConfig', () => {
 
   test('rejects invalid corpus planning and locale options', () => {
     for (const value of [0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
-      expect(() => resolveConfig({ corpus: { small: { maxTokens: value } } }))
-        .toThrow(/positive safe integer/);
-      expect(() => resolveConfig({ corpus: { chunks: { maxTokensPerFile: value } } }))
-        .toThrow(/positive safe integer/);
+      expect(() => resolveConfig({ corpus: { small: { maxTokens: value } } })).toThrow(
+        /positive safe integer/,
+      );
+      expect(() => resolveConfig({ corpus: { chunks: { maxTokensPerFile: value } } })).toThrow(
+        /positive safe integer/,
+      );
     }
-    expect(() => resolveConfig({ corpus: { chunks: { by: /** @type {any} */ ('page') } } }))
-      .toThrow(/corpus\.chunks\.by/);
-    expect(() => resolveConfig({ corpus: { small: /** @type {any} */ (true) } }))
-      .toThrow(/corpus\.small must be an object/);
-    expect(() => resolveConfig({ corpus: { tokenizer: { module: 'https://example.com/tokenizer.js' } } }))
-      .toThrow(/must be local/);
-    expect(() => resolveConfig({ corpus: { tokenizer: { module: './tokenizer.js', options: { run() {} } } } }))
-      .toThrow(/strict JSON/);
-    expect(() => resolveConfig({ i18n: { indexes: /** @type {any} */ ('everywhere') } }))
-      .toThrow(/i18n\.indexes/);
-    expect(() => resolveConfig({ i18n: { unresolvedLanguage: /** @type {any} */ ('guess') } }))
-      .toThrow(/i18n\.unresolvedLanguage/);
-    expect(() => resolveConfig({ corpus: {
-      index: { enabled: false },
-      full: { enabled: false },
-      small: { enabled: false },
-      chunks: { enabled: false },
-      manifest: { enabled: true },
-    } })).toThrow(/manifest\.enabled requires/);
+    expect(() =>
+      resolveConfig({ corpus: { chunks: { by: /** @type {any} */ ('page') } } }),
+    ).toThrow(/corpus\.chunks\.by/);
+    expect(() => resolveConfig({ corpus: { small: /** @type {any} */ (true) } })).toThrow(
+      /corpus\.small must be an object/,
+    );
+    expect(() =>
+      resolveConfig({ corpus: { tokenizer: { module: 'https://example.com/tokenizer.js' } } }),
+    ).toThrow(/must be local/);
+    expect(() =>
+      resolveConfig({ corpus: { tokenizer: { module: './tokenizer.js', options: { run() {} } } } }),
+    ).toThrow(/strict JSON/);
+    expect(() => resolveConfig({ i18n: { indexes: /** @type {any} */ ('everywhere') } })).toThrow(
+      /i18n\.indexes/,
+    );
+    expect(() =>
+      resolveConfig({ i18n: { unresolvedLanguage: /** @type {any} */ ('guess') } }),
+    ).toThrow(/i18n\.unresolvedLanguage/);
+    expect(() =>
+      resolveConfig({
+        corpus: {
+          index: { enabled: false },
+          full: { enabled: false },
+          small: { enabled: false },
+          chunks: { enabled: false },
+          manifest: { enabled: true },
+        },
+      }),
+    ).toThrow(/manifest\.enabled requires/);
   });
 
   test('resolves crawler policy and explicit Content Signals', () => {
-    const c = resolveConfig({ discovery: { robots: {
-      enabled: true,
-      policy: 'retrieval-only',
-      allow: ['Claude-User'],
-      disallow: ['GPTBot'],
-      contentSignals: { search: true, aiInput: true, aiTrain: false },
-    } } });
+    const c = resolveConfig({
+      discovery: {
+        robots: {
+          enabled: true,
+          policy: 'retrieval-only',
+          allow: ['Claude-User'],
+          disallow: ['GPTBot'],
+          contentSignals: { search: true, aiInput: true, aiTrain: false },
+        },
+      },
+    });
     expect(c.discovery.robots).toMatchObject({
       policy: 'retrieval-only',
       universalAllow: true,
@@ -246,33 +322,65 @@ describe('resolveConfig', () => {
       disallow: ['GPTBot'],
       contentSignals: { search: true, aiInput: true, aiTrain: false },
     });
-    expect(() => resolveConfig({ discovery: { robots: {
-      policy: 'open', universalAllow: true,
-    } } })).toThrow(/universalAllow/);
-    expect(() => resolveConfig({ discovery: { robots: {
-      policy: 'closed', allow: ['GPTBot'], disallow: ['gptbot'],
-    } } })).toThrow(/overlap/);
-    expect(() => resolveConfig({ discovery: { robots: {
-      policy: 'open', allow: ['bad\ntoken'],
-    } } })).toThrow(/user-agent tokens/);
-    expect(() => resolveConfig({ discovery: { robots: {
-      contentSignals: /** @type {any} */ ({ search: true, aiInput: false }),
-    } } })).toThrow(/aiTrain/);
+    expect(() =>
+      resolveConfig({
+        discovery: {
+          robots: {
+            policy: 'open',
+            universalAllow: true,
+          },
+        },
+      }),
+    ).toThrow(/universalAllow/);
+    expect(() =>
+      resolveConfig({
+        discovery: {
+          robots: {
+            policy: 'closed',
+            allow: ['GPTBot'],
+            disallow: ['gptbot'],
+          },
+        },
+      }),
+    ).toThrow(/overlap/);
+    expect(() =>
+      resolveConfig({
+        discovery: {
+          robots: {
+            policy: 'open',
+            allow: ['bad\ntoken'],
+          },
+        },
+      }),
+    ).toThrow(/user-agent tokens/);
+    expect(() =>
+      resolveConfig({
+        discovery: {
+          robots: {
+            contentSignals: /** @type {any} */ ({ search: true, aiInput: false }),
+          },
+        },
+      }),
+    ).toThrow(/aiTrain/);
   });
 
   test('normalizes safe IndexNow descriptors without resolving secrets', () => {
-    const c = resolveConfig({ discovery: { indexNow: {
-      enabled: true,
-      submit: 'all',
-      state: 'private',
-      strict: true,
-      key: { source: 'file', path: '/run/secrets/indexnow' },
-      keyLocation: '/keys/indexnow.txt',
-      origins: [
-        { origin: 'https://EXAMPLE.com/', key: { source: 'env', name: 'EXAMPLE_INDEXNOW' } },
-        { origin: 'https://docs.example.com', keyLocation: '/indexnow.txt' },
-      ],
-    } } });
+    const c = resolveConfig({
+      discovery: {
+        indexNow: {
+          enabled: true,
+          submit: 'all',
+          state: 'private',
+          strict: true,
+          key: { source: 'file', path: '/run/secrets/indexnow' },
+          keyLocation: '/keys/indexnow.txt',
+          origins: [
+            { origin: 'https://EXAMPLE.com/', key: { source: 'env', name: 'EXAMPLE_INDEXNOW' } },
+            { origin: 'https://docs.example.com', keyLocation: '/indexnow.txt' },
+          ],
+        },
+      },
+    });
 
     expect(c.discovery.indexNow).toEqual({
       enabled: true,
@@ -297,50 +405,120 @@ describe('resolveConfig', () => {
     expect(c.discovery.indexNow.submit).toBe('all');
     expect(warnings.join('\n')).toContain('stateless');
 
-    expect(() => resolveConfig({ discovery: { indexNow: {
-      key: /** @type {any} */ ({ source: 'env', name: 'NOT VALID' }),
-    } } })).toThrow(/environment variable/);
-    expect(() => resolveConfig({ discovery: { indexNow: {
-      key: /** @type {any} */ ({ source: 'env', name: 'INDEXNOW_KEY', value: 'literal-secret' }),
-    } } })).toThrow(/value is not supported/);
-    expect(() => resolveConfig({ discovery: { indexNow: {
-      key: /** @type {any} */ ({ source: 'file' }),
-    } } })).toThrow(/non-empty local file/);
-    expect(() => resolveConfig({ discovery: { indexNow: { keyLocation: '/key.txt?secret=yes' } } }))
-      .toThrow(/keyLocation/);
-    expect(() => resolveConfig({ discovery: { indexNow: {
-      origins: [{ origin: 'http://example.com' }],
-    } } })).toThrow(/HTTPS/);
-    expect(() => resolveConfig({ discovery: { indexNow: {
-      origins: [{ origin: 'https://example.com' }, { origin: 'https://EXAMPLE.com/' }],
-    } } })).toThrow(/duplicate origin/);
+    expect(() =>
+      resolveConfig({
+        discovery: {
+          indexNow: {
+            key: /** @type {any} */ ({ source: 'env', name: 'NOT VALID' }),
+          },
+        },
+      }),
+    ).toThrow(/environment variable/);
+    expect(() =>
+      resolveConfig({
+        discovery: {
+          indexNow: {
+            key: /** @type {any} */ ({
+              source: 'env',
+              name: 'INDEXNOW_KEY',
+              value: 'literal-secret',
+            }),
+          },
+        },
+      }),
+    ).toThrow(/value is not supported/);
+    expect(() =>
+      resolveConfig({
+        discovery: {
+          indexNow: {
+            key: /** @type {any} */ ({ source: 'file' }),
+          },
+        },
+      }),
+    ).toThrow(/non-empty local file/);
+    expect(() =>
+      resolveConfig({ discovery: { indexNow: { keyLocation: '/key.txt?secret=yes' } } }),
+    ).toThrow(/keyLocation/);
+    expect(() =>
+      resolveConfig({
+        discovery: {
+          indexNow: {
+            origins: [{ origin: 'http://example.com' }],
+          },
+        },
+      }),
+    ).toThrow(/HTTPS/);
+    expect(() =>
+      resolveConfig({
+        discovery: {
+          indexNow: {
+            origins: [{ origin: 'https://example.com' }, { origin: 'https://EXAMPLE.com/' }],
+          },
+        },
+      }),
+    ).toThrow(/duplicate origin/);
     // A single trailing dot is the fully qualified spelling of the same name.
     for (const localOrigin of [
-      'https://localhost', 'https://app.localhost', 'https://127.0.0.1', 'https://[::1]',
-      'https://192.168.0.10', 'https://localhost.', 'https://app.localhost.',
+      'https://localhost',
+      'https://app.localhost',
+      'https://127.0.0.1',
+      'https://[::1]',
+      'https://192.168.0.10',
+      'https://localhost.',
+      'https://app.localhost.',
     ]) {
-      expect(() => resolveConfig({ discovery: { indexNow: {
-        origins: [{ origin: localOrigin }],
-      } } }), localOrigin).toThrow(/public/);
+      expect(
+        () =>
+          resolveConfig({
+            discovery: {
+              indexNow: {
+                origins: [{ origin: localOrigin }],
+              },
+            },
+          }),
+        localOrigin,
+      ).toThrow(/public/);
     }
-    expect(resolveConfig({ discovery: { indexNow: {
-      origins: [{ origin: 'https://example.com.' }],
-    } } }).discovery.indexNow.origins[0].origin).toBe('https://example.com.');
+    expect(
+      resolveConfig({
+        discovery: {
+          indexNow: {
+            origins: [{ origin: 'https://example.com.' }],
+          },
+        },
+      }).discovery.indexNow.origins[0].origin,
+    ).toBe('https://example.com.');
   });
 
   test('page catalog descriptors require a non-empty module', () => {
-    expect(resolveConfig({ pages: { catalogs: [{ module: './catalog.js' }] } }).pages.catalogs)
-      .toEqual([{ module: './catalog.js' }]);
-    expect(() => resolveConfig({ pages: { catalogs: [{}] } })).toThrow(/pages\.catalogs\[0\]\.module/);
-    expect(() => resolveConfig({ pages: { catalogs: [{ module: '  ' }] } })).toThrow(AeoConfigError);
-    expect(() => resolveConfig({ pages: { catalogs: /** @type {any} */ ({}) } })).toThrow(AeoConfigError);
-    expect(resolveConfig({ pages: { catalogs: [{ module: './cms.js', revalidate: 10 }] } }).pages.catalogs)
-      .toEqual([{ module: './cms.js', revalidate: 10 }]);
-    expect(resolveConfig({ pages: { catalogs: [{ module: './cms.js', revalidate: false }] } }).pages.catalogs[0].revalidate)
-      .toBe(false);
+    expect(
+      resolveConfig({ pages: { catalogs: [{ module: './catalog.js' }] } }).pages.catalogs,
+    ).toEqual([{ module: './catalog.js' }]);
+    expect(() => resolveConfig({ pages: { catalogs: [{}] } })).toThrow(
+      /pages\.catalogs\[0\]\.module/,
+    );
+    expect(() => resolveConfig({ pages: { catalogs: [{ module: '  ' }] } })).toThrow(
+      AeoConfigError,
+    );
+    expect(() => resolveConfig({ pages: { catalogs: /** @type {any} */ ({}) } })).toThrow(
+      AeoConfigError,
+    );
+    expect(
+      resolveConfig({ pages: { catalogs: [{ module: './cms.js', revalidate: 10 }] } }).pages
+        .catalogs,
+    ).toEqual([{ module: './cms.js', revalidate: 10 }]);
+    expect(
+      resolveConfig({ pages: { catalogs: [{ module: './cms.js', revalidate: false }] } }).pages
+        .catalogs[0].revalidate,
+    ).toBe(false);
     for (const revalidate of [-1, Number.NaN, Infinity, '10', true]) {
-      expect(() => resolveConfig({ pages: { catalogs: [{ module: './cms.js', revalidate: /** @type {any} */ (revalidate) }] } }))
-        .toThrow(/pages\.catalogs\[0\]\.revalidate/);
+      expect(() =>
+        resolveConfig({
+          pages: {
+            catalogs: [{ module: './cms.js', revalidate: /** @type {any} */ (revalidate) }],
+          },
+        }),
+      ).toThrow(/pages\.catalogs\[0\]\.revalidate/);
     }
   });
 
@@ -348,15 +526,19 @@ describe('resolveConfig', () => {
     /** @type {string[]} */
     const warnings = [];
     for (const mode of /** @type {const} */ (['startup', 'hot', false])) {
-      expect(resolveConfig(
-        { pages: { devDynamicDiscovery: mode } },
-        { warn: (message) => warnings.push(message) },
-      ).pages.devDynamicDiscovery).toBe(mode);
+      expect(
+        resolveConfig(
+          { pages: { devDynamicDiscovery: mode } },
+          { warn: (message) => warnings.push(message) },
+        ).pages.devDynamicDiscovery,
+      ).toBe(mode);
     }
     expect(warnings).toEqual([]);
-    expect(() => resolveConfig({
-      pages: { devDynamicDiscovery: /** @type {any} */ ('reload') },
-    })).toThrow(/pages\.devDynamicDiscovery/);
+    expect(() =>
+      resolveConfig({
+        pages: { devDynamicDiscovery: /** @type {any} */ ('reload') },
+      }),
+    ).toThrow(/pages\.devDynamicDiscovery/);
   });
 
   test('extraction selector properties must be arrays when supplied', () => {
@@ -365,8 +547,13 @@ describe('resolveConfig', () => {
         new RegExp(`markdown\\.extraction\\.${key} must be an array`),
       );
     }
-    expect(resolveConfig({ markdown: { extraction: { selectors: [], removeSelectors: [], keepSelectors: [] } } }))
-      .toMatchObject({ markdown: { extraction: { selectors: [], removeSelectors: [], keepSelectors: [] } } });
+    expect(
+      resolveConfig({
+        markdown: { extraction: { selectors: [], removeSelectors: [], keepSelectors: [] } },
+      }),
+    ).toMatchObject({
+      markdown: { extraction: { selectors: [], removeSelectors: [], keepSelectors: [] } },
+    });
   });
 
   test('1.0 keys are a build-stopping error that names the canonical path', () => {
@@ -376,9 +563,15 @@ describe('resolveConfig', () => {
       [{ dotmd: { dotmdMetadata: true } }, 'dotmd.dotmdMetadata -> markdown.frontmatter'],
       [{ domainProfile: { contact: 'hi@x.com' } }, 'domainProfile.contact -> site.profile.email'],
       [{ llmsTxt: { showLastmod: true } }, 'llmsTxt.showLastmod -> corpus.index.showLastModified'],
-      [{ robotsTxt: { universalAllow: false } }, 'robotsTxt.universalAllow -> discovery.robots.universalAllow'],
+      [
+        { robotsTxt: { universalAllow: false } },
+        'robotsTxt.universalAllow -> discovery.robots.universalAllow',
+      ],
       [{ stripTitleSuffix: /x$/ }, 'stripTitleSuffix -> pages.stripTitleSuffix'],
-      [{ sitemapAlias: { outputFilename: 'map.xml' } }, 'sitemapAlias.outputFilename -> discovery.sitemap.alias.outputFilename'],
+      [
+        { sitemapAlias: { outputFilename: 'map.xml' } },
+        'sitemapAlias.outputFilename -> discovery.sitemap.alias.outputFilename',
+      ],
     ]) {
       expect(() => resolveConfig(legacy), path).toThrow(AeoConfigError);
       expect(() => resolveConfig(legacy)).toThrow(path);
@@ -392,12 +585,18 @@ describe('resolveConfig', () => {
   });
 
   test('a 1.0 block with only typos inside is still rejected, not ignored', () => {
-    expect(() => resolveConfig({ robotsTxt: { sitemaPath: '/x' } })).toThrow('robotsTxt -> discovery.robots');
-    expect(() => resolveConfig({ sitemap: { enable: true } })).toThrow('sitemap -> discovery.sitemap');
+    expect(() => resolveConfig({ robotsTxt: { sitemaPath: '/x' } })).toThrow(
+      'robotsTxt -> discovery.robots',
+    );
+    expect(() => resolveConfig({ sitemap: { enable: true } })).toThrow(
+      'sitemap -> discovery.sitemap',
+    );
   });
 
   test('removed keys throw even with no logger', () => {
-    expect(() => resolveConfig({ domainProfile: { entityType: 'Person' } })).toThrow(AeoConfigError);
+    expect(() => resolveConfig({ domainProfile: { entityType: 'Person' } })).toThrow(
+      AeoConfigError,
+    );
   });
 
   test('unknown keys warn', () => {
@@ -408,16 +607,24 @@ describe('resolveConfig', () => {
 
   test('discovery.robots.universalAllow defaults to true and is overridable', () => {
     expect(resolveConfig().discovery.robots.universalAllow).toBe(true);
-    expect(resolveConfig({ discovery: { robots: { universalAllow: false } } }).discovery.robots.universalAllow).toBe(false);
+    expect(
+      resolveConfig({ discovery: { robots: { universalAllow: false } } }).discovery.robots
+        .universalAllow,
+    ).toBe(false);
   });
 
   test('site.profile.email resolves', () => {
-    expect(resolveConfig({ site: { profile: { email: 'hi@x.com' } } }).site.profile.email).toBe('hi@x.com');
+    expect(resolveConfig({ site: { profile: { email: 'hi@x.com' } } }).site.profile.email).toBe(
+      'hi@x.com',
+    );
   });
 
   test('nested typos warn with a dotted path', () => {
     const warnings = [];
-    resolveConfig({ discovery: { robots: { sitemaPath: '/x' } } }, { warn: (m) => warnings.push(m) });
+    resolveConfig(
+      { discovery: { robots: { sitemaPath: '/x' } } },
+      { warn: (m) => warnings.push(m) },
+    );
     expect(warnings.some((w) => w.includes('discovery.robots.sitemaPath'))).toBe(true);
   });
 
@@ -428,25 +635,41 @@ describe('resolveConfig', () => {
   });
 
   test('discovery.sitemap.alias.sourceFilename derives from the sitemap filenameBase', () => {
-    expect(resolveConfig({ discovery: { sitemap: { options: { filenameBase: 'sm' } } } }).discovery.sitemap.alias.sourceFilename).toBe('sm-index.xml');
+    expect(
+      resolveConfig({ discovery: { sitemap: { options: { filenameBase: 'sm' } } } }).discovery
+        .sitemap.alias.sourceFilename,
+    ).toBe('sm-index.xml');
     // an explicit sourceFilename wins over the derived default
-    expect(resolveConfig({ discovery: { sitemap: { alias: { sourceFilename: 'custom.xml' } } } }).discovery.sitemap.alias.sourceFilename).toBe('custom.xml');
+    expect(
+      resolveConfig({ discovery: { sitemap: { alias: { sourceFilename: 'custom.xml' } } } })
+        .discovery.sitemap.alias.sourceFilename,
+    ).toBe('custom.xml');
   });
 
   test('discovery.robots.sitemapPath tracks the sitemap filenameBase so robots.txt points at a real file', () => {
     // A custom filenameBase makes @astrojs/sitemap write `${base}-index.xml`, so the
     // robots.txt Sitemap line must follow suit instead of the hard-coded default.
-    expect(resolveConfig({ discovery: { sitemap: { options: { filenameBase: 'sm' } } } }).discovery.robots.sitemapPath).toBe('/sm-index.xml');
+    expect(
+      resolveConfig({ discovery: { sitemap: { options: { filenameBase: 'sm' } } } }).discovery
+        .robots.sitemapPath,
+    ).toBe('/sm-index.xml');
     // an explicit sitemapPath wins over the derived default
     expect(
-      resolveConfig({ discovery: { sitemap: { options: { filenameBase: 'sm' } }, robots: { sitemapPath: '/x.xml' } } })
-        .discovery.robots.sitemapPath,
+      resolveConfig({
+        discovery: {
+          sitemap: { options: { filenameBase: 'sm' } },
+          robots: { sitemapPath: '/x.xml' },
+        },
+      }).discovery.robots.sitemapPath,
     ).toBe('/x.xml');
   });
 
   test('sitemap alias nested typos warn with a dotted path', () => {
     const warnings = [];
-    resolveConfig({ discovery: { sitemap: { alias: { enabld: true } } } }, { warn: (m) => warnings.push(m) });
+    resolveConfig(
+      { discovery: { sitemap: { alias: { enabld: true } } } },
+      { warn: (m) => warnings.push(m) },
+    );
     expect(warnings.some((w) => w.includes('discovery.sitemap.alias.enabld'))).toBe(true);
   });
 
@@ -454,7 +677,13 @@ describe('resolveConfig', () => {
     const warnings = [];
     // These are @astrojs/sitemap's options, not ours: flagging them would be wrong.
     resolveConfig(
-      { discovery: { sitemap: { options: { filenameBase: 'sm', customPages: ['https://x/y'], serialize: () => null } } } },
+      {
+        discovery: {
+          sitemap: {
+            options: { filenameBase: 'sm', customPages: ['https://x/y'], serialize: () => null },
+          },
+        },
+      },
       { warn: (m) => warnings.push(m) },
     );
     expect(warnings).toEqual([]);
@@ -465,7 +694,10 @@ describe('resolveConfig', () => {
     // typeof /re/ is "object" and it is not an array, so a naive plain-object check
     // descends into it and flags `source`, `flags`, `lastIndex` as unknown keys.
     // Now that this option lives at depth 2 the recursive walker actually reaches it.
-    const c = resolveConfig({ pages: { stripTitleSuffix: /\s*\|\s*Demo$/ } }, { warn: (m) => warnings.push(m) });
+    const c = resolveConfig(
+      { pages: { stripTitleSuffix: /\s*\|\s*Demo$/ } },
+      { warn: (m) => warnings.push(m) },
+    );
     expect(warnings).toEqual([]);
     expect(c.pages.stripTitleSuffix).toBeInstanceOf(RegExp);
   });
@@ -476,7 +708,9 @@ describe('resolveConfig', () => {
   });
 
   test('an explicit undefined resolves exactly like an omitted key', () => {
-    expect(resolveConfig({ pages: { include: undefined }, markdown: undefined })).toEqual(resolveConfig());
+    expect(resolveConfig({ pages: { include: undefined }, markdown: undefined })).toEqual(
+      resolveConfig(),
+    );
   });
 
   test('a key set to undefined is never reported as unknown, at any depth', () => {
@@ -484,7 +718,9 @@ describe('resolveConfig', () => {
     const logger = { warn: (/** @type {string} */ m) => warnings.push(m) };
     expect(() => resolveConfig(/** @type {any} */ ({ dotmd: undefined }), logger)).not.toThrow();
     expect(() => resolveConfig(/** @type {any} */ ({ exclude: undefined }), logger)).not.toThrow();
-    expect(() => resolveConfig(/** @type {any} */ ({ markdown: { typo: undefined } }), logger)).not.toThrow();
+    expect(() =>
+      resolveConfig(/** @type {any} */ ({ markdown: { typo: undefined } }), logger),
+    ).not.toThrow();
     expect(warnings).toEqual([]);
     resolveConfig(/** @type {any} */ ({ markdown: { typo: 1 } }), logger);
     expect(warnings).toEqual(['astro-aeo: unknown config key "markdown.typo" (ignored)']);
@@ -551,8 +787,14 @@ describe('robots sitemap tri-state', () => {
 
   test('includeSitemap stays equivalent to the old `?? true` boolean', () => {
     expect(resolveConfig({}).discovery.robots.includeSitemap).toBe(true);
-    expect(resolveConfig({ discovery: { robots: { includeSitemap: true } } }).discovery.robots.includeSitemap).toBe(true);
-    expect(resolveConfig({ discovery: { robots: { includeSitemap: false } } }).discovery.robots.includeSitemap).toBe(false);
+    expect(
+      resolveConfig({ discovery: { robots: { includeSitemap: true } } }).discovery.robots
+        .includeSitemap,
+    ).toBe(true);
+    expect(
+      resolveConfig({ discovery: { robots: { includeSitemap: false } } }).discovery.robots
+        .includeSitemap,
+    ).toBe(false);
   });
 });
 
@@ -586,7 +828,10 @@ describe('resolveSiteMeta fallback chain', () => {
   });
 
   test('falls back to the profile then title then hostname', () => {
-    expect(resolveSiteMeta(resolveConfig({ site: { profile: { name: 'B' } } }), 'https://x.com', 'T').name).toBe('B');
+    expect(
+      resolveSiteMeta(resolveConfig({ site: { profile: { name: 'B' } } }), 'https://x.com', 'T')
+        .name,
+    ).toBe('B');
     expect(resolveSiteMeta(resolveConfig(), 'https://x.com', 'T').name).toBe('T');
     expect(resolveSiteMeta(resolveConfig(), 'https://x.com', '').name).toBe('x.com');
   });

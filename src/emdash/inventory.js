@@ -129,8 +129,15 @@ function entryPage(collection, entry, localePrefix) {
     date: entry.publishedAt,
   });
   if (!path) return null;
-  const title = firstText(entry.seo?.title, collection.titleField ? entry.data[collection.titleField] : undefined, entry.data.title);
-  const description = firstText(entry.seo?.description, ...DESCRIPTION_FIELDS.map((field) => entry.data[field]));
+  const title = firstText(
+    entry.seo?.title,
+    collection.titleField ? entry.data[collection.titleField] : undefined,
+    entry.data.title,
+  );
+  const description = firstText(
+    entry.seo?.description,
+    ...DESCRIPTION_FIELDS.map((field) => entry.data[field]),
+  );
   const published = entry.publishedAt ?? undefined;
   const modified = entry.updatedAt ?? undefined;
   return {

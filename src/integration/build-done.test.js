@@ -31,40 +31,85 @@ vi.mock('../semantic/schema-corpus.js', { spy: true });
 vi.mock('../cache/evidence.js', { spy: true });
 
 // The module is spied on above, so a wrapper needs the real lock from the unmocked module.
-const { acquirePrivateLock: realAcquirePrivateLock } = await vi.importActual('../cache/private-lock.js');
+const { acquirePrivateLock: realAcquirePrivateLock } = await vi.importActual(
+  '../cache/private-lock.js',
+);
 const roots = [];
 
 test('exposes reciprocal version data to hooks and writes scoped archives through the shared writer', async () => {
   const files = fixture('<html><head><title>Home</title></head><body></body></html>');
   for (const pathname of ['/guide', '/old/guide']) {
     mkdirSync(join(files.dist, pathname), { recursive: true });
-    writeFileSync(join(files.dist, pathname, 'index.html'), '<html lang="en"><head><title>Guide</title></head><body><main>Guide</main></body></html>');
+    writeFileSync(
+      join(files.dist, pathname, 'index.html'),
+      '<html lang="en"><head><title>Guide</title></head><body><main>Guide</main></body></html>',
+    );
   }
-  const resolved = resolveConfig({ site: { defaultLocale: 'en' }, corpus: {
-    versions: { current: 'v2', order: ['v1'] }, manifest: { enabled: true },
-    chunks: { enabled: true }, compression: { gzip: true },
-  } });
+  const resolved = resolveConfig({
+    site: { defaultLocale: 'en' },
+    corpus: {
+      versions: { current: 'v2', order: ['v1'] },
+      manifest: { enabled: true },
+      chunks: { enabled: true },
+      compression: { gzip: true },
+    },
+  });
   const observed = [];
-  const dispatcher = await createPluginDispatcher({ command: 'build', internalPlugins: [createSemanticPlugin(resolved)],
-    plugins: [{ name: 'versions-review', apiVersion: 1, setup(api) {
-      api.on('page:transform', ({ value }) => { observed.push(value); });
-    } }],
+  const dispatcher = await createPluginDispatcher({
+    command: 'build',
+    internalPlugins: [createSemanticPlugin(resolved)],
+    plugins: [
+      {
+        name: 'versions-review',
+        apiVersion: 1,
+        setup(api) {
+          api.on('page:transform', ({ value }) => {
+            observed.push(value);
+          });
+        },
+      },
+    ],
   });
   const env = environment(files.root, dispatcher);
-  env.catalogModules = [{ module: './versions.js', namespace: { default: { listPages() { return [
-    { pathname: '/guide', versionGroup: 'guide', markdown: '# Current' },
-    { pathname: '/old/guide', version: 'v1', versionGroup: 'guide', markdown: '# Archive' },
-  ]; } } } }];
+  env.catalogModules = [
+    {
+      module: './versions.js',
+      namespace: {
+        default: {
+          listPages() {
+            return [
+              { pathname: '/guide', versionGroup: 'guide', markdown: '# Current' },
+              {
+                pathname: '/old/guide',
+                version: 'v1',
+                versionGroup: 'guide',
+                markdown: '# Archive',
+              },
+            ];
+          },
+        },
+      },
+    },
+  ];
   env.resolvedRoutePaths = new Set(['/guide', '/old/guide']);
-  const writer = await onBuildDone(resolved, { dir: files.dir,
-    pages: [{ pathname: '/guide' }, { pathname: '/old/guide' }], logger }, env);
+  const writer = await onBuildDone(
+    resolved,
+    { dir: files.dir, pages: [{ pathname: '/guide' }, { pathname: '/old/guide' }], logger },
+    env,
+  );
   writer.commit();
   expect(observed.map((page) => page.version)).toEqual(['v2', 'v1']);
-  expect(observed.every((page) => page.alternates.some((alternate) => alternate.kind === 'version'))).toBe(true);
+  expect(
+    observed.every((page) => page.alternates.some((alternate) => alternate.kind === 'version')),
+  ).toBe(true);
   expect(observed.every((page) => !('_generatedVersionAlternates' in page))).toBe(true);
   const manifest = JSON.parse(readFileSync(join(files.dist, 'llms/manifest.json'), 'utf8'));
   expect(manifest.pages.map((page) => page.version)).toEqual(['v2', 'v1']);
-  expect(manifest.artifacts.some((artifact) => artifact.version === 'v1' && artifact.encoding === 'gzip')).toBe(true);
+  expect(
+    manifest.artifacts.some(
+      (artifact) => artifact.version === 'v1' && artifact.encoding === 'gzip',
+    ),
+  ).toBe(true);
   const archive = JSON.parse(readFileSync(join(files.dist, 'v1/llms/manifest.json'), 'utf8'));
   expect(archive.pages.every((page) => page.version === 'v1')).toBe(true);
   expect(archive.artifacts.every((artifact) => artifact.version === 'v1')).toBe(true);
@@ -117,7 +162,9 @@ const logger = { info() {}, warn() {} };
 
 describe('staged build plugin pipeline', () => {
   test('prepares IndexNow state atomically without resolving or submitting a key', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const resolved = config({
       discovery: {
         sitemap: { mode: 'disabled' },
@@ -151,11 +198,13 @@ describe('staged build plugin pipeline', () => {
       targetDigest: state.digest,
       key: { source: 'env', name: 'INDEXNOW_BUILD_KEY' },
     });
-    expect(queue.origins[0].operations).toEqual([{
-      url: 'https://example.test/',
-      operation: 'upsert',
-      fingerprint: state.current.urls[0].fingerprint,
-    }]);
+    expect(queue.origins[0].operations).toEqual([
+      {
+        url: 'https://example.test/',
+        operation: 'upsert',
+        fingerprint: state.current.urls[0].fingerprint,
+      },
+    ]);
     expect(prepare.current).toEqual(state.current.urls);
     expect(readFileSync(publicPath, 'utf8')).not.toContain('INDEXNOW_BUILD_KEY');
     expect(statSync(privateRoot).mode & 0o777).toBe(0o700);
@@ -165,7 +214,9 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('keeps IndexNow state advancement when the processing cache is disabled', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const resolved = config({
       cache: { enabled: false },
       discovery: { sitemap: { mode: 'disabled' }, indexNow: { enabled: true, state: 'public' } },
@@ -181,11 +232,15 @@ describe('staged build plugin pipeline', () => {
     const privateRoot = join(files.root, '.astro', 'aeo-cache', 'indexnow');
     expect(existsSync(publicPath)).toBe(true);
     expect(existsSync(join(privateRoot, 'pending-v1.json'))).toBe(true);
-    expect(diagnostics.some((diagnostic) => diagnostic.code === 'indexnow-state-read-only')).toBe(false);
+    expect(diagnostics.some((diagnostic) => diagnostic.code === 'indexnow-state-read-only')).toBe(
+      false,
+    );
   });
 
   test('advances IndexNow state and logs once when a legacy processing cache resets', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const cacheRoot = join(files.root, '.astro', 'aeo-cache', 'processing-v1');
     const legacyBlob = createHash('sha256').update('{"markdown":"# Legacy"}').digest('hex');
     mkdirSync(join(cacheRoot, 'blobs'), { recursive: true });
@@ -202,7 +257,11 @@ describe('staged build plugin pipeline', () => {
     const diagnostics = [];
     const writer = await onBuildDone(
       resolved,
-      { dir: files.dir, pages: [{ pathname: '/' }], logger: { info: (message) => infos.push(message), warn() {} } },
+      {
+        dir: files.dir,
+        pages: [{ pathname: '/' }],
+        logger: { info: (message) => infos.push(message), warn() {} },
+      },
       environment(files.root, undefined, diagnostics),
     );
     writer.commit();
@@ -212,22 +271,34 @@ describe('staged build plugin pipeline', () => {
       `astro-aeo: processing cache reset after an extractor change (an earlier astro-aeo -> astro-aeo ${version}); ` +
         '1 cached page(s) will be extracted again',
     ]);
-    expect(diagnostics.map((diagnostic) => diagnostic.code)).not.toContain('indexnow-state-read-only');
-    expect(diagnostics.map((diagnostic) => diagnostic.code)).not.toContain('processing-cache-invalid');
-    const queue = JSON.parse(readFileSync(join(files.root, '.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'), 'utf8'));
+    expect(diagnostics.map((diagnostic) => diagnostic.code)).not.toContain(
+      'indexnow-state-read-only',
+    );
+    expect(diagnostics.map((diagnostic) => diagnostic.code)).not.toContain(
+      'processing-cache-invalid',
+    );
+    const queue = JSON.parse(
+      readFileSync(join(files.root, '.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'), 'utf8'),
+    );
     expect(queue.origins[0].operations).toEqual([
       expect.objectContaining({ url: 'https://example.test/', operation: 'upsert' }),
     ]);
     expect(existsSync(join(cacheRoot, 'blobs', legacyBlob))).toBe(false);
     const state = JSON.parse(readFileSync(join(cacheRoot, 'state.json'), 'utf8'));
     expect(state.producer).toMatchObject({ name: 'astro-aeo', version });
-    expect(Object.keys(state.entries).filter((key) => key.startsWith('normalization-v4:'))).toHaveLength(1);
+    expect(
+      Object.keys(state.entries).filter((key) => key.startsWith('normalization-v4:')),
+    ).toHaveLength(1);
 
     // The next build on the same producer is warm and logs no reset.
     infos.length = 0;
     const warm = await onBuildDone(
       resolved,
-      { dir: files.dir, pages: [{ pathname: '/' }], logger: { info: (message) => infos.push(message), warn() {} } },
+      {
+        dir: files.dir,
+        pages: [{ pathname: '/' }],
+        logger: { info: (message) => infos.push(message), warn() {} },
+      },
       environment(files.root, undefined, []),
     );
     warm.commit();
@@ -236,12 +307,18 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('keeps stale outputs while another process holds the processing cache', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const build = async (index) => {
       const warnings = [];
       const writer = await onBuildDone(
         config({ corpus: { index: { enabled: index }, full: { enabled: false } } }),
-        { dir: files.dir, pages: [{ pathname: '/' }], logger: { info() {}, warn: (message) => warnings.push(message) } },
+        {
+          dir: files.dir,
+          pages: [{ pathname: '/' }],
+          logger: { info() {}, warn: (message) => warnings.push(message) },
+        },
         environment(files.root, undefined, []),
       );
       writer.commit();
@@ -252,7 +329,10 @@ describe('staged build plugin pipeline', () => {
     await build(true);
     expect(existsSync(llms)).toBe(true);
     const lock = join(files.root, '.astro', 'aeo-cache', 'processing-v1', 'lock');
-    writeFileSync(lock, `${JSON.stringify({ version: 1, hostname: hostname(), pid: process.pid, nonce: 'held' })}\n`);
+    writeFileSync(
+      lock,
+      `${JSON.stringify({ version: 1, hostname: hostname(), pid: process.pid, nonce: 'held' })}\n`,
+    );
     const warnings = await build(false);
     expect(existsSync(llms)).toBe(true);
     expect(warnings.some((message) => message.includes('stale output'))).toBe(true);
@@ -266,15 +346,19 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('keeps cache entries of unseen pages until the inventory is complete', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     mkdirSync(join(files.dist, 'other'), { recursive: true });
     writeFileSync(
       join(files.dist, 'other', 'index.html'),
       '<!doctype html><html><head><title>Other</title></head><body><main>Other</main></body></html>',
     );
     const statePath = join(files.root, '.astro', 'aeo-cache', 'processing-v1', 'state.json');
-    const entries = () => Object.keys(JSON.parse(readFileSync(statePath, 'utf8')).entries)
-      .filter((key) => key.startsWith('normalization-v4:')).length;
+    const entries = () =>
+      Object.keys(JSON.parse(readFileSync(statePath, 'utf8')).entries).filter((key) =>
+        key.startsWith('normalization-v4:'),
+      ).length;
     const build = async (pages) => {
       const writer = await onBuildDone(
         config(),
@@ -295,7 +379,9 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('uses acknowledged fingerprints to queue removals without resubmitting unchanged pages', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const resolved = config({
       discovery: { sitemap: { mode: 'disabled' }, indexNow: { enabled: true, state: 'private' } },
     });
@@ -308,16 +394,25 @@ describe('staged build plugin pipeline', () => {
     const privateRoot = join(files.root, '.astro', 'aeo-cache', 'indexnow');
     const firstQueue = JSON.parse(readFileSync(join(privateRoot, 'pending-v1.json'), 'utf8'));
     const current = firstQueue.origins[0].operations[0];
-    writeFileSync(join(privateRoot, 'ack-v1.json'), `${JSON.stringify({
-      version: 1,
-      origins: [{
-        origin: 'https://example.test',
-        acknowledged: [
-          { url: current.url, fingerprint: current.fingerprint },
-          { url: 'https://example.test/removed', fingerprint: 'sha256:' + 'a'.repeat(64) },
-        ],
-      }],
-    }, null, 2)}\n`);
+    writeFileSync(
+      join(privateRoot, 'ack-v1.json'),
+      `${JSON.stringify(
+        {
+          version: 1,
+          origins: [
+            {
+              origin: 'https://example.test',
+              acknowledged: [
+                { url: current.url, fingerprint: current.fingerprint },
+                { url: 'https://example.test/removed', fingerprint: 'sha256:' + 'a'.repeat(64) },
+              ],
+            },
+          ],
+        },
+        null,
+        2,
+      )}\n`,
+    );
 
     writer = await onBuildDone(
       resolved,
@@ -335,7 +430,9 @@ describe('staged build plugin pipeline', () => {
   // The false-removal defect. A page dropped after the inventory check left the build
   // reporting a complete inventory, so a still-live URL was queued for removal.
   test('withholds removals but still queues additions when a page was silently dropped', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const resolved = config({
       discovery: { sitemap: { mode: 'disabled' }, indexNow: { enabled: true, state: 'private' } },
     });
@@ -348,16 +445,25 @@ describe('staged build plugin pipeline', () => {
     const privateRoot = join(files.root, '.astro', 'aeo-cache', 'indexnow');
     const firstQueue = JSON.parse(readFileSync(join(privateRoot, 'pending-v1.json'), 'utf8'));
     const current = firstQueue.origins[0].operations[0];
-    writeFileSync(join(privateRoot, 'ack-v1.json'), `${JSON.stringify({
-      version: 1,
-      origins: [{
-        origin: 'https://example.test',
-        acknowledged: [
-          { url: current.url, fingerprint: current.fingerprint },
-          { url: 'https://example.test/removed', fingerprint: 'sha256:' + 'a'.repeat(64) },
-        ],
-      }],
-    }, null, 2)}\n`);
+    writeFileSync(
+      join(privateRoot, 'ack-v1.json'),
+      `${JSON.stringify(
+        {
+          version: 1,
+          origins: [
+            {
+              origin: 'https://example.test',
+              acknowledged: [
+                { url: current.url, fingerprint: current.fingerprint },
+                { url: 'https://example.test/removed', fingerprint: 'sha256:' + 'a'.repeat(64) },
+              ],
+            },
+          ],
+        },
+        null,
+        2,
+      )}\n`,
+    );
 
     // /about is genuinely new. /gone has no built HTML, so this build cannot see it.
     mkdirSync(join(files.dist, 'about'), { recursive: true });
@@ -368,7 +474,11 @@ describe('staged build plugin pipeline', () => {
     const diagnostics = [];
     writer = await onBuildDone(
       resolved,
-      { dir: files.dir, pages: [{ pathname: '/' }, { pathname: '/about' }, { pathname: '/gone' }], logger },
+      {
+        dir: files.dir,
+        pages: [{ pathname: '/' }, { pathname: '/about' }, { pathname: '/gone' }],
+        logger,
+      },
       environment(files.root, undefined, diagnostics),
     );
     writer.commit();
@@ -384,7 +494,9 @@ describe('staged build plugin pipeline', () => {
 
   // Same defect class as above, reached through the fourth plugin failure code.
   test('withholds removals when malformed plugin diagnostics silently drop a page', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const resolved = config({
       discovery: { sitemap: { mode: 'disabled' }, indexNow: { enabled: true, state: 'private' } },
     });
@@ -392,15 +504,18 @@ describe('staged build plugin pipeline', () => {
       return createPluginDispatcher({
         command: 'build',
         internalPlugins: [createSemanticPlugin(resolved)],
-        plugins: [{
-          name: 'bad-diagnostics', apiVersion: 1,
-          setup(api) {
-            api.on('page:metadata', ({ pathname }) => {
-              if (pathname !== '/gone') return;
-              return { action: 'keep', diagnostics: [{ code: '', message: 'private' }] };
-            });
+        plugins: [
+          {
+            name: 'bad-diagnostics',
+            apiVersion: 1,
+            setup(api) {
+              api.on('page:metadata', ({ pathname }) => {
+                if (pathname !== '/gone') return;
+                return { action: 'keep', diagnostics: [{ code: '', message: 'private' }] };
+              });
+            },
           },
-        }],
+        ],
       });
     }
     let writer = await onBuildDone(
@@ -412,16 +527,25 @@ describe('staged build plugin pipeline', () => {
     const privateRoot = join(files.root, '.astro', 'aeo-cache', 'indexnow');
     const firstQueue = JSON.parse(readFileSync(join(privateRoot, 'pending-v1.json'), 'utf8'));
     const current = firstQueue.origins[0].operations[0];
-    writeFileSync(join(privateRoot, 'ack-v1.json'), `${JSON.stringify({
-      version: 1,
-      origins: [{
-        origin: 'https://example.test',
-        acknowledged: [
-          { url: current.url, fingerprint: current.fingerprint },
-          { url: 'https://example.test/gone', fingerprint: 'sha256:' + 'a'.repeat(64) },
-        ],
-      }],
-    }, null, 2)}\n`);
+    writeFileSync(
+      join(privateRoot, 'ack-v1.json'),
+      `${JSON.stringify(
+        {
+          version: 1,
+          origins: [
+            {
+              origin: 'https://example.test',
+              acknowledged: [
+                { url: current.url, fingerprint: current.fingerprint },
+                { url: 'https://example.test/gone', fingerprint: 'sha256:' + 'a'.repeat(64) },
+              ],
+            },
+          ],
+        },
+        null,
+        2,
+      )}\n`,
+    );
 
     // /about is genuinely new. /gone is isolated by a plugin failure, so this
     // build cannot see it even though it is still live.
@@ -438,7 +562,11 @@ describe('staged build plugin pipeline', () => {
     const diagnostics = [];
     writer = await onBuildDone(
       resolved,
-      { dir: files.dir, pages: [{ pathname: '/' }, { pathname: '/about' }, { pathname: '/gone' }], logger },
+      {
+        dir: files.dir,
+        pages: [{ pathname: '/' }, { pathname: '/about' }, { pathname: '/gone' }],
+        logger,
+      },
       environment(files.root, await dispatcher(), diagnostics),
     );
     writer.commit();
@@ -453,7 +581,9 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('does not advance private IndexNow state when its public path is externally owned', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const stateRoute = '/.well-known/astro-aeo-indexnow-v1.json';
     const diagnostics = [];
     const resolved = config({
@@ -467,30 +597,40 @@ describe('staged build plugin pipeline', () => {
       env,
     );
     expect(() => writer.commit()).toThrow(/artifact validation failed/u);
-    expect(diagnostics).toContainEqual(expect.objectContaining({
-      code: 'indexnow-state-unavailable',
-      severity: 'error',
-      pathname: stateRoute,
-    }));
-    expect(existsSync(join(files.root, '.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'))).toBe(false);
+    expect(diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'indexnow-state-unavailable',
+        severity: 'error',
+        pathname: stateRoute,
+      }),
+    );
+    expect(existsSync(join(files.root, '.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'))).toBe(
+      false,
+    );
   });
 
   test('recommended validation includes page-local diagnostics at commit time', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const diagnostics = [];
     const env = environment(files.root, undefined, diagnostics);
-    env.markdownRenderers = [{
-      name: 'diagnostic-renderer',
-      module: './diagnostic-renderer.js',
-      render: () => ({
-        status: 'continue',
-        diagnostics: [{
-          code: 'renderer-page-error',
-          severity: 'error',
-          message: 'The renderer could not produce the preferred representation.',
-        }],
-      }),
-    }];
+    env.markdownRenderers = [
+      {
+        name: 'diagnostic-renderer',
+        module: './diagnostic-renderer.js',
+        render: () => ({
+          status: 'continue',
+          diagnostics: [
+            {
+              code: 'renderer-page-error',
+              severity: 'error',
+              message: 'The renderer could not produce the preferred representation.',
+            },
+          ],
+        }),
+      },
+    ];
     const writer = await onBuildDone(
       config({ validation: { onBuild: 'recommended', failOn: 'error' } }),
       { dir: files.dir, pages: [{ pathname: '/' }], logger },
@@ -511,7 +651,8 @@ describe('staged build plugin pipeline', () => {
 
   test('recommended validation gates on the offline audit rules, and the other modes never run them', async () => {
     // A page whose main content is an image alone converts to an empty companion.
-    const html = '<!doctype html><html><head><title>Home</title></head><body><main><img src="/a.png" alt=""></main></body></html>';
+    const html =
+      '<!doctype html><html><head><title>Home</title></head><body><main><img src="/a.png" alt=""></main></body></html>';
     const commit = async (/** @type {Record<string, string>} */ validation) => {
       const files = fixture(html);
       const writer = await onBuildDone(
@@ -530,48 +671,63 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('a small corpus that truncates pages passes a build gated on warnings', async () => {
-    const paragraphs = Array.from({ length: 40 }, () => '<p>One more detail about the product, in plain words.</p>').join('');
-    const files = fixture(`<!doctype html><html lang="en"><head><title>Home page title</title><meta name="description" content="A home page long enough to describe the site in one line."></head><body><main><h1>Home</h1>${paragraphs}</main></body></html>`);
+    const paragraphs = Array.from(
+      { length: 40 },
+      () => '<p>One more detail about the product, in plain words.</p>',
+    ).join('');
+    const files = fixture(
+      `<!doctype html><html lang="en"><head><title>Home page title</title><meta name="description" content="A home page long enough to describe the site in one line."></head><body><main><h1>Home</h1>${paragraphs}</main></body></html>`,
+    );
     /** @type {import('../index.js').Diagnostic[]} */
     const diagnostics = [];
     const writer = await onBuildDone(
       config({
         markdown: { enabled: true, alternateLink: 'never' },
-        corpus: { index: { enabled: false }, full: { enabled: false }, small: { enabled: true, maxTokens: 300 } },
+        corpus: {
+          index: { enabled: false },
+          full: { enabled: false },
+          small: { enabled: true, maxTokens: 300 },
+        },
         validation: { onBuild: 'recommended', failOn: 'warning' },
       }),
       { dir: files.dir, pages: [{ pathname: '/' }], logger },
       environment(files.root, undefined, diagnostics),
     );
 
-    expect(diagnostics).toContainEqual(expect.objectContaining({ code: 'small-corpus-truncated', severity: 'info' }));
+    expect(diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'small-corpus-truncated', severity: 'info' }),
+    );
     expect(() => writer.commit()).not.toThrow();
   });
 
   test('accepts page replacements when Astro has no configured site', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const resolved = config();
     let transformed = false;
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'site-less-transform',
-        apiVersion: 1,
-        setup(api) {
-          api.on('page:transform', ({ value }) => {
-            transformed = true;
-            return {
-              action: 'replace',
-              value: {
-                ...value,
-                title: 'Site-less replacement',
-                metadata: { ...value.metadata, title: 'Site-less replacement' },
-              },
-            };
-          });
+      plugins: [
+        {
+          name: 'site-less-transform',
+          apiVersion: 1,
+          setup(api) {
+            api.on('page:transform', ({ value }) => {
+              transformed = true;
+              return {
+                action: 'replace',
+                value: {
+                  ...value,
+                  title: 'Site-less replacement',
+                  metadata: { ...value.metadata, title: 'Site-less replacement' },
+                },
+              };
+            });
+          },
         },
-      }],
+      ],
     });
     const env = environment(files.root, dispatcher);
     env.siteUrl = '';
@@ -584,13 +740,17 @@ describe('staged build plugin pipeline', () => {
     writer.commit();
 
     expect(transformed).toBe(true);
-    expect(env.diagnostics).not.toContainEqual(expect.objectContaining({
-      code: 'plugin-invalid-replacement',
-    }));
+    expect(env.diagnostics).not.toContainEqual(
+      expect.objectContaining({
+        code: 'plugin-invalid-replacement',
+      }),
+    );
   });
 
   test('reserves runtime corpora and removes an exactly replaced public copy', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const publicRoot = join(files.root, 'public');
     mkdirSync(publicRoot);
     writeFileSync(join(publicRoot, 'llms.txt'), 'public corpus');
@@ -619,11 +779,13 @@ describe('staged build plugin pipeline', () => {
     const manifest = JSON.parse(
       readFileSync(join(files.root, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
     );
-    expect(manifest.artifacts).toContainEqual(expect.objectContaining({
-      pathname: '/llms.txt',
-      status: 'runtime',
-      replacedOwners: [{ kind: 'public-file' }],
-    }));
+    expect(manifest.artifacts).toContainEqual(
+      expect.objectContaining({
+        pathname: '/llms.txt',
+        status: 'runtime',
+        replacedOwners: [{ kind: 'public-file' }],
+      }),
+    );
   });
 
   test('infers build breadcrumbs from complete authored catalog ancestry', async () => {
@@ -640,17 +802,19 @@ describe('staged build plugin pipeline', () => {
     });
     const env = environment(files.root, dispatcher);
     env.resolvedRoutePaths = new Set(['/', '/guides', '/guides/install']);
-    env.catalogModules = [{
-      module: './catalog.js',
-      specifier: 'file:///catalog.js',
-      namespace: {
-        listPages: () => [
-          { pathname: '/', title: 'Catalog home' },
-          { pathname: '/guides', title: 'Catalog guides' },
-          { pathname: '/guides/install', title: 'Catalog install' },
-        ],
+    env.catalogModules = [
+      {
+        module: './catalog.js',
+        specifier: 'file:///catalog.js',
+        namespace: {
+          listPages: () => [
+            { pathname: '/', title: 'Catalog home' },
+            { pathname: '/guides', title: 'Catalog guides' },
+            { pathname: '/guides/install', title: 'Catalog install' },
+          ],
+        },
       },
-    }];
+    ];
 
     const writer = await onBuildDone(
       resolved,
@@ -671,8 +835,11 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('runs all stages in order and commits validated replacements atomically', async () => {
-    const marker = '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"description":"Explicit description"}</script>';
-    const files = fixture(`<!doctype html><html><head><title>Original</title>${marker}</head><body><main>Body</main></body></html>`);
+    const marker =
+      '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"description":"Explicit description"}</script>';
+    const files = fixture(
+      `<!doctype html><html><head><title>Original</title>${marker}</head><body><main>Body</main></body></html>`,
+    );
     const stages = [];
     const frozen = [];
     const pluginPath = join(files.dist, 'plugin.txt');
@@ -730,7 +897,10 @@ describe('staged build plugin pipeline', () => {
             action: 'replace',
             value: {
               ...value,
-              representation: { ...value.representation, body: `${value.representation.body}:validated` },
+              representation: {
+                ...value.representation,
+                body: `${value.representation.body}:validated`,
+              },
             },
           };
         });
@@ -764,8 +934,10 @@ describe('staged build plugin pipeline', () => {
     expect(frozen.every(Boolean)).toBe(true);
     expect(existsSync(pluginPath)).toBe(false);
 
-    const lateHtml = readFileSync(join(files.dist, 'index.html'), 'utf8')
-      .replace('</head>', '<meta name="later-integration" content="preserved"></head>');
+    const lateHtml = readFileSync(join(files.dist, 'index.html'), 'utf8').replace(
+      '</head>',
+      '<meta name="later-integration" content="preserved"></head>',
+    );
     writeFileSync(join(files.dist, 'index.html'), lateHtml);
     writer.commit();
     expect(readFileSync(pluginPath, 'utf8')).toBe('generated:validated');
@@ -777,29 +949,36 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('reconciles managed-only graph replacements without rewriting authored JSON-LD', async () => {
-    const authoredScript = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","@id":"#author","name":"Authored"}</script>';
-    const files = fixture(`<!doctype html><html><head><title>Home</title>${authoredScript}</head><body><main>Home</main></body></html>`);
+    const authoredScript =
+      '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","@id":"#author","name":"Authored"}</script>';
+    const files = fixture(
+      `<!doctype html><html><head><title>Home</title>${authoredScript}</head><body><main>Home</main></body></html>`,
+    );
     const resolved = config();
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'managed-replacement',
-        apiVersion: 1,
-        setup(api) {
-          api.on('graph:build', ({ value }) => ({
-            action: 'replace',
-            value: {
-              ...value,
-              graph: createGraph([{
-                '@id': 'https://example.test/#replacement',
-                '@type': 'Thing',
-                name: 'Managed replacement',
-              }]),
-            },
-          }));
+      plugins: [
+        {
+          name: 'managed-replacement',
+          apiVersion: 1,
+          setup(api) {
+            api.on('graph:build', ({ value }) => ({
+              action: 'replace',
+              value: {
+                ...value,
+                graph: createGraph([
+                  {
+                    '@id': 'https://example.test/#replacement',
+                    '@type': 'Thing',
+                    name: 'Managed replacement',
+                  },
+                ]),
+              },
+            }));
+          },
         },
-      }],
+      ],
     });
 
     const writer = await onBuildDone(
@@ -817,29 +996,36 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('retains authored normalization for graph hooks when automatic injection is disabled', async () => {
-    const authoredScript = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","@id":"#author","name":"Authored"}</script>';
-    const files = fixture(`<!doctype html><html><head><title>Home</title>${authoredScript}</head><body><main>Home</main></body></html>`);
+    const authoredScript =
+      '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","@id":"#author","name":"Authored"}</script>';
+    const files = fixture(
+      `<!doctype html><html><head><title>Home</title>${authoredScript}</head><body><main>Home</main></body></html>`,
+    );
     const resolved = config({ schema: { autoInject: false } });
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'managed-without-auto-injection',
-        apiVersion: 1,
-        setup(api) {
-          api.on('graph:build', ({ value }) => ({
-            action: 'replace',
-            value: {
-              ...value,
-              graph: createGraph([{
-                '@id': 'https://example.test/#managed',
-                '@type': 'Thing',
-                name: 'Managed opt-in',
-              }]),
-            },
-          }));
+      plugins: [
+        {
+          name: 'managed-without-auto-injection',
+          apiVersion: 1,
+          setup(api) {
+            api.on('graph:build', ({ value }) => ({
+              action: 'replace',
+              value: {
+                ...value,
+                graph: createGraph([
+                  {
+                    '@id': 'https://example.test/#managed',
+                    '@type': 'Thing',
+                    name: 'Managed opt-in',
+                  },
+                ]),
+              },
+            }));
+          },
         },
-      }],
+      ],
     });
 
     const writer = await onBuildDone(
@@ -856,29 +1042,38 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('reconciles managed intent against authored JSON-LD added before commit', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const resolved = config();
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'managed-before-late-authored',
-        apiVersion: 1,
-        setup(api) {
-          api.on('graph:build', ({ value }) => ({
-            action: 'replace',
-            value: {
-              ...value,
-              html: value.html.replace('</body>', '<p data-plugin>Preserved plugin edit</p></body>'),
-              graph: createGraph([{
-                '@id': 'https://example.test/#managed-late',
-                '@type': 'Thing',
-                name: 'Managed late',
-              }]),
-            },
-          }));
+      plugins: [
+        {
+          name: 'managed-before-late-authored',
+          apiVersion: 1,
+          setup(api) {
+            api.on('graph:build', ({ value }) => ({
+              action: 'replace',
+              value: {
+                ...value,
+                html: value.html.replace(
+                  '</body>',
+                  '<p data-plugin>Preserved plugin edit</p></body>',
+                ),
+                graph: createGraph([
+                  {
+                    '@id': 'https://example.test/#managed-late',
+                    '@type': 'Thing',
+                    name: 'Managed late',
+                  },
+                ]),
+              },
+            }));
+          },
         },
-      }],
+      ],
     });
     const writer = await onBuildDone(
       resolved,
@@ -886,10 +1081,14 @@ describe('staged build plugin pipeline', () => {
       environment(files.root, dispatcher),
     );
     const htmlPath = join(files.dist, 'index.html');
-    const authoredScript = '<script type="application/ld+json">{"@context":"https://schema.org","@id":"#late-author","@type":"Person","name":"Late authored"}</script>';
+    const authoredScript =
+      '<script type="application/ld+json">{"@context":"https://schema.org","@id":"#late-author","@type":"Person","name":"Late authored"}</script>';
     writeFileSync(
       htmlPath,
-      readFileSync(htmlPath, 'utf8').replace('</head>', `${authoredScript}<meta name="later" content="preserved"></head>`),
+      readFileSync(htmlPath, 'utf8').replace(
+        '</head>',
+        `${authoredScript}<meta name="later" content="preserved"></head>`,
+      ),
     );
 
     writer.commit();
@@ -903,24 +1102,28 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('does not turn an HTML-only hook into a graph replacement after late authored JSON-LD', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const resolved = config();
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'html-only',
-        apiVersion: 1,
-        setup(api) {
-          api.on('graph:build', ({ value }) => ({
-            action: 'replace',
-            value: {
-              ...value,
-              html: value.html.replace('</body>', '<p data-plugin>Preserved HTML</p></body>'),
-            },
-          }));
+      plugins: [
+        {
+          name: 'html-only',
+          apiVersion: 1,
+          setup(api) {
+            api.on('graph:build', ({ value }) => ({
+              action: 'replace',
+              value: {
+                ...value,
+                html: value.html.replace('</body>', '<p data-plugin>Preserved HTML</p></body>'),
+              },
+            }));
+          },
         },
-      }],
+      ],
     });
     const writer = await onBuildDone(
       resolved,
@@ -928,7 +1131,8 @@ describe('staged build plugin pipeline', () => {
       environment(files.root, dispatcher),
     );
     const htmlPath = join(files.dist, 'index.html');
-    const authoredScript = '<script type="application/ld+json">{"@context":"https://schema.org","@id":"https://example.test/#webpage","@type":"WebPage","url":"https://example.test/","name":"Home"}</script>';
+    const authoredScript =
+      '<script type="application/ld+json">{"@context":"https://schema.org","@id":"https://example.test/#webpage","@type":"WebPage","url":"https://example.test/","name":"Home"}</script>';
     writeFileSync(
       htmlPath,
       readFileSync(htmlPath, 'utf8').replace('</head>', `${authoredScript}</head>`),
@@ -943,19 +1147,23 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('retains inspect-only authored diagnostics for build graph hooks', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title><script type="application/ld+json">{"@type":"Thing",}</script></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title><script type="application/ld+json">{"@type":"Thing",}</script></head><body><main>Home</main></body></html>',
+    );
     const diagnostics = [];
     const resolved = config({ schema: { autoInject: false, corpus: { enabled: false } } });
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'inspect-authored',
-        apiVersion: 1,
-        setup(api) {
-          api.on('graph:build', () => ({ action: 'keep' }));
+      plugins: [
+        {
+          name: 'inspect-authored',
+          apiVersion: 1,
+          setup(api) {
+            api.on('graph:build', () => ({ action: 'keep' }));
+          },
         },
-      }],
+      ],
     });
 
     const writer = await onBuildDone(
@@ -965,19 +1173,21 @@ describe('staged build plugin pipeline', () => {
     );
     writer.commit();
 
-    expect(diagnostics.filter(({ code }) => code === 'authored-jsonld-malformed'))
-      .toHaveLength(1);
+    expect(diagnostics.filter(({ code }) => code === 'authored-jsonld-malformed')).toHaveLength(1);
     const manifest = JSON.parse(
       readFileSync(join(files.root, '.astro', 'aeo-cache', 'diagnostics-v1.json'), 'utf8'),
     );
-    expect(manifest.pages[0].diagnostics.filter(({ code }) =>
-      code === 'authored-jsonld-malformed')).toHaveLength(1);
+    expect(
+      manifest.pages[0].diagnostics.filter(({ code }) => code === 'authored-jsonld-malformed'),
+    ).toHaveLength(1);
   });
 
   // Pins the semantic diagnostics dedupe: two plugins whose names sanitize to the same
   // message differ only in `details`, which the build does not key on, so the first wins.
   test('dedupes graph hook diagnostics without keying on details', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const diagnostics = [];
     const resolved = config({ schema: { autoInject: false, corpus: { enabled: false } } });
     /** @param {string} name */
@@ -1009,15 +1219,29 @@ describe('staged build plugin pipeline', () => {
     writer.commit();
 
     expect(diagnostics.filter(({ code }) => code === 'twin')).toEqual([
-      { version: 1, code: 'twin', severity: 'info', message: 'Plugin "twin-one" reported twin during graph:build.',
-        pathname: '/', details: { plugin: 'twin one', stage: 'graph:build' } },
-      { version: 1, code: 'twin', severity: 'warning', message: 'Plugin "twin-one" reported twin during graph:build.',
-        pathname: '/', details: { plugin: 'twin one', stage: 'graph:build' } },
+      {
+        version: 1,
+        code: 'twin',
+        severity: 'info',
+        message: 'Plugin "twin-one" reported twin during graph:build.',
+        pathname: '/',
+        details: { plugin: 'twin one', stage: 'graph:build' },
+      },
+      {
+        version: 1,
+        code: 'twin',
+        severity: 'warning',
+        message: 'Plugin "twin-one" reported twin during graph:build.',
+        pathname: '/',
+        details: { plugin: 'twin one', stage: 'graph:build' },
+      },
     ]);
   });
 
   test('fails closed when late semantic facts would stale a static schema corpus', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const diagnostics = [];
     const resolved = config({ schema: { corpus: { enabled: true } } });
     const dispatcher = await createPluginDispatcher({
@@ -1031,7 +1255,8 @@ describe('staged build plugin pipeline', () => {
       environment(files.root, dispatcher, diagnostics),
     );
     const htmlPath = join(files.dist, 'index.html');
-    const latePerson = '<script type="application/ld+json">{"@context":"https://schema.org","@id":"#late-person","@type":"Person","name":"Late Person"}</script>';
+    const latePerson =
+      '<script type="application/ld+json">{"@context":"https://schema.org","@id":"#late-person","@type":"Person","name":"Late Person"}</script>';
     writeFileSync(
       htmlPath,
       readFileSync(htmlPath, 'utf8').replace('</head>', `${latePerson}</head>`),
@@ -1039,51 +1264,59 @@ describe('staged build plugin pipeline', () => {
 
     expect(() => writer.commit()).toThrow(/semantic replacement could not be reconciled safely/);
 
-    expect(diagnostics).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        code: 'schema-corpus-late-semantic-change',
-        severity: 'error',
-        pathname: '/',
-      }),
-      expect.objectContaining({ code: 'artifact-commit-failed', severity: 'error' }),
-    ]));
+    expect(diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: 'schema-corpus-late-semantic-change',
+          severity: 'error',
+          pathname: '/',
+        }),
+        expect.objectContaining({ code: 'artifact-commit-failed', severity: 'error' }),
+      ]),
+    );
     expect(existsSync(join(files.dist, 'schema', 'graph.jsonld'))).toBe(false);
     expect(existsSync(join(files.dist, 'schema', 'schema-map.xml'))).toBe(false);
     const manifest = JSON.parse(
       readFileSync(join(files.root, '.astro', 'aeo-cache', 'diagnostics-v1.json'), 'utf8'),
     );
-    expect(manifest.diagnostics).toEqual(expect.arrayContaining([
-      expect.objectContaining({ code: 'schema-corpus-late-semantic-change' }),
-      expect.objectContaining({ code: 'artifact-commit-failed' }),
-    ]));
+    expect(manifest.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'schema-corpus-late-semantic-change' }),
+        expect.objectContaining({ code: 'artifact-commit-failed' }),
+      ]),
+    );
   });
 
   test('derives managed output from a normalized-only graph replacement', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const resolved = config();
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'normalized-replacement',
-        apiVersion: 1,
-        setup(api) {
-          api.on('graph:build', ({ value }) => ({
-            action: 'replace',
-            value: {
-              ...value,
-              normalizedGraph: createGraph([
-                ...value.normalizedGraph.entries,
-                {
-                  '@id': 'https://example.test/#faq',
-                  '@type': 'FAQPage',
-                  name: 'Managed from normalized',
-                },
-              ]),
-            },
-          }));
+      plugins: [
+        {
+          name: 'normalized-replacement',
+          apiVersion: 1,
+          setup(api) {
+            api.on('graph:build', ({ value }) => ({
+              action: 'replace',
+              value: {
+                ...value,
+                normalizedGraph: createGraph([
+                  ...value.normalizedGraph.entries,
+                  {
+                    '@id': 'https://example.test/#faq',
+                    '@type': 'FAQPage',
+                    name: 'Managed from normalized',
+                  },
+                ]),
+              },
+            }));
+          },
         },
-      }],
+      ],
     });
 
     const writer = await onBuildDone(
@@ -1099,31 +1332,35 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('rebases a normalized-only delta onto authored facts added before commit', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const resolved = config();
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'normalized-delta',
-        apiVersion: 1,
-        setup(api) {
-          api.on('graph:build', ({ value }) => ({
-            action: 'replace',
-            value: {
-              ...value,
-              normalizedGraph: createGraph([
-                ...value.normalizedGraph.entries,
-                {
-                  '@id': 'https://example.test/#faq-late',
-                  '@type': 'FAQPage',
-                  name: 'Rebased FAQ',
-                },
-              ]),
-            },
-          }));
+      plugins: [
+        {
+          name: 'normalized-delta',
+          apiVersion: 1,
+          setup(api) {
+            api.on('graph:build', ({ value }) => ({
+              action: 'replace',
+              value: {
+                ...value,
+                normalizedGraph: createGraph([
+                  ...value.normalizedGraph.entries,
+                  {
+                    '@id': 'https://example.test/#faq-late',
+                    '@type': 'FAQPage',
+                    name: 'Rebased FAQ',
+                  },
+                ]),
+              },
+            }));
+          },
         },
-      }],
+      ],
     });
     const writer = await onBuildDone(
       resolved,
@@ -1131,7 +1368,8 @@ describe('staged build plugin pipeline', () => {
       environment(files.root, dispatcher),
     );
     const htmlPath = join(files.dist, 'index.html');
-    const authoredScript = '<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://example.test/#webpage","@type":"WebPage","url":"https://example.test/","name":"Home"},{"@id":"https://example.test/#late-person","@type":"Person","name":"Late Person"}]}</script>';
+    const authoredScript =
+      '<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://example.test/#webpage","@type":"WebPage","url":"https://example.test/","name":"Home"},{"@id":"https://example.test/#late-person","@type":"Person","name":"Late Person"}]}</script>';
     writeFileSync(
       htmlPath,
       readFileSync(htmlPath, 'utf8').replace('</head>', `${authoredScript}</head>`),
@@ -1147,34 +1385,42 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('isolates inconsistent dual graph replacements with a sanitized diagnostic', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     const diagnostics = [];
     const resolved = config();
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'inconsistent-graphs',
-        apiVersion: 1,
-        setup(api) {
-          api.on('graph:build', ({ value }) => ({
-            action: 'replace',
-            value: {
-              ...value,
-              graph: createGraph([{
-                '@id': 'https://example.test/#secret-managed',
-                '@type': 'Thing',
-                name: 'SECRET MANAGED VALUE',
-              }]),
-              normalizedGraph: createGraph([{
-                '@id': 'https://example.test/#different',
-                '@type': 'Thing',
-                name: 'SECRET NORMALIZED VALUE',
-              }]),
-            },
-          }));
+      plugins: [
+        {
+          name: 'inconsistent-graphs',
+          apiVersion: 1,
+          setup(api) {
+            api.on('graph:build', ({ value }) => ({
+              action: 'replace',
+              value: {
+                ...value,
+                graph: createGraph([
+                  {
+                    '@id': 'https://example.test/#secret-managed',
+                    '@type': 'Thing',
+                    name: 'SECRET MANAGED VALUE',
+                  },
+                ]),
+                normalizedGraph: createGraph([
+                  {
+                    '@id': 'https://example.test/#different',
+                    '@type': 'Thing',
+                    name: 'SECRET NORMALIZED VALUE',
+                  },
+                ]),
+              },
+            }));
+          },
         },
-      }],
+      ],
     });
 
     const writer = await onBuildDone(
@@ -1184,11 +1430,13 @@ describe('staged build plugin pipeline', () => {
     );
     expect(() => writer.commit()).toThrow(/artifact validation failed/);
 
-    expect(diagnostics).toContainEqual(expect.objectContaining({
-      code: 'plugin-graph-inconsistent',
-      severity: 'error',
-      pathname: '/',
-    }));
+    expect(diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'plugin-graph-inconsistent',
+        severity: 'error',
+        pathname: '/',
+      }),
+    );
     expect(JSON.stringify(diagnostics)).not.toContain('SECRET');
     const output = readFileSync(join(files.dist, 'index.html'), 'utf8');
     expect(output).not.toContain('data-astro-aeo-graph');
@@ -1206,22 +1454,24 @@ describe('staged build plugin pipeline', () => {
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'insert-at-second-anchor',
-        apiVersion: 1,
-        setup(api) {
-          api.on('graph:build', ({ value }) => {
-            const at = value.html.lastIndexOf(anchor);
-            return {
-              action: 'replace',
-              value: {
-                ...value,
-                html: `${value.html.slice(0, at)}${inserted}${value.html.slice(at)}`,
-              },
-            };
-          });
+      plugins: [
+        {
+          name: 'insert-at-second-anchor',
+          apiVersion: 1,
+          setup(api) {
+            api.on('graph:build', ({ value }) => {
+              const at = value.html.lastIndexOf(anchor);
+              return {
+                action: 'replace',
+                value: {
+                  ...value,
+                  html: `${value.html.slice(0, at)}${inserted}${value.html.slice(at)}`,
+                },
+              };
+            });
+          },
         },
-      }],
+      ],
     });
 
     const writer = await onBuildDone(
@@ -1230,8 +1480,10 @@ describe('staged build plugin pipeline', () => {
       environment(files.root, dispatcher, diagnostics),
     );
     const htmlPath = join(files.dist, 'index.html');
-    const laterHtml = readFileSync(htmlPath, 'utf8')
-      .replace('</head>', '<meta name="later-integration" content="preserved"></head>');
+    const laterHtml = readFileSync(htmlPath, 'utf8').replace(
+      '</head>',
+      '<meta name="later-integration" content="preserved"></head>',
+    );
     writeFileSync(htmlPath, laterHtml);
 
     expect(() => writer.commit()).toThrow(/could not be reapplied safely/);
@@ -1240,19 +1492,22 @@ describe('staged build plugin pipeline', () => {
     expect(html).toBe(laterHtml);
     expect(html).not.toContain(inserted);
     expect(html).toContain('name="later-integration" content="preserved"');
-    expect(diagnostics).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        code: 'plugin-html-delta-conflict',
-        severity: 'error',
-        pathname: '/',
-      }),
-      expect.objectContaining({ code: 'artifact-commit-failed', severity: 'error' }),
-    ]));
+    expect(diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: 'plugin-html-delta-conflict',
+          severity: 'error',
+          pathname: '/',
+        }),
+        expect.objectContaining({ code: 'artifact-commit-failed', severity: 'error' }),
+      ]),
+    );
     expect(JSON.stringify(diagnostics)).not.toContain('SECRET PLUGIN HTML');
   });
 
   test('a build-complete isolation aborts enrichment even when validation is off', async () => {
-    const marker = '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{}</script>';
+    const marker =
+      '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{}</script>';
     const original = `<!doctype html><html><head><title>Original</title>${marker}</head><body><main>Body</main></body></html>`;
     const files = fixture(original);
     const diagnostics = [];
@@ -1260,13 +1515,15 @@ describe('staged build plugin pipeline', () => {
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'stop-commit',
-        apiVersion: 1,
-        setup(api) {
-          api.on('build:complete', () => ({ action: 'isolate' }));
+      plugins: [
+        {
+          name: 'stop-commit',
+          apiVersion: 1,
+          setup(api) {
+            api.on('build:complete', () => ({ action: 'isolate' }));
+          },
         },
-      }],
+      ],
     });
     const writer = await onBuildDone(
       resolved,
@@ -1279,24 +1536,35 @@ describe('staged build plugin pipeline', () => {
     expect(html).not.toContain('data-astro-aeo-head');
     expect(html).not.toContain('data-astro-aeo-graph');
     expect(html).toContain('<title>Original</title>');
-    expect(diagnostics).toEqual(expect.arrayContaining([
-      expect.objectContaining({ code: 'plugin-build-complete-isolated', severity: 'error' }),
-    ]));
+    expect(diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'plugin-build-complete-isolated', severity: 'error' }),
+      ]),
+    );
   });
 
   test('redacts both private markers when page discovery isolates the descriptor', async () => {
-    const sourceMarker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>{"markdown":"private"}</script>';
-    const headMarker = '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"title":"private"}</script>';
-    const files = fixture(`<!doctype html><html><head><title>Original</title>${headMarker}</head><body>${sourceMarker}<main>Body</main></body></html>`);
+    const sourceMarker =
+      '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>{"markdown":"private"}</script>';
+    const headMarker =
+      '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"title":"private"}</script>';
+    const files = fixture(
+      `<!doctype html><html><head><title>Original</title>${headMarker}</head><body>${sourceMarker}<main>Body</main></body></html>`,
+    );
     const diagnostics = [];
     const resolved = config({ validation: { onBuild: 'off' } });
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'isolate-discovery', apiVersion: 1,
-        setup(api) { api.on('page:discovered', () => ({ action: 'isolate' })); },
-      }],
+      plugins: [
+        {
+          name: 'isolate-discovery',
+          apiVersion: 1,
+          setup(api) {
+            api.on('page:discovered', () => ({ action: 'isolate' }));
+          },
+        },
+      ],
     });
 
     const writer = await onBuildDone(
@@ -1314,19 +1582,28 @@ describe('staged build plugin pipeline', () => {
   });
 
   test('malformed plugin diagnostics isolate a page when build validation is off', async () => {
-    const marker = '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{}</script>';
-    const files = fixture(`<!doctype html><html><head><title>Original</title>${marker}</head><body><main>Body</main></body></html>`);
+    const marker =
+      '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{}</script>';
+    const files = fixture(
+      `<!doctype html><html><head><title>Original</title>${marker}</head><body><main>Body</main></body></html>`,
+    );
     const diagnostics = [];
     const resolved = config({ validation: { onBuild: 'off' } });
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'bad-diagnostics', apiVersion: 1,
-        setup(api) {
-          api.on('page:metadata', () => ({ action: 'keep', diagnostics: [{ code: '', message: 'private' }] }));
+      plugins: [
+        {
+          name: 'bad-diagnostics',
+          apiVersion: 1,
+          setup(api) {
+            api.on('page:metadata', () => ({
+              action: 'keep',
+              diagnostics: [{ code: '', message: 'private' }],
+            }));
+          },
         },
-      }],
+      ],
     });
 
     const writer = await onBuildDone(
@@ -1340,10 +1617,12 @@ describe('staged build plugin pipeline', () => {
     expect(html).not.toContain('data-astro-aeo-head');
     expect(html).not.toContain('data-astro-aeo-graph');
     expect(html).toContain('<title>Original</title>');
-    expect(diagnostics).toContainEqual(expect.objectContaining({
-      code: 'plugin-invalid-diagnostics',
-      pathname: '/',
-    }));
+    expect(diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'plugin-invalid-diagnostics',
+        pathname: '/',
+      }),
+    );
     expect(JSON.stringify(diagnostics)).not.toContain('private');
   });
 });
@@ -1352,17 +1631,21 @@ describe('catalog origins', () => {
   function catalogEnvironment(root, diagnostics, pages, i18n) {
     return {
       ...environment(root, undefined, diagnostics),
-      catalogModules: [{
-        module: 'origins',
-        specifier: 'origins',
-        namespace: { default: { listPages: () => pages } },
-      }],
+      catalogModules: [
+        {
+          module: 'origins',
+          specifier: 'origins',
+          namespace: { default: { listPages: () => pages } },
+        },
+      ],
       ...(i18n ? { i18n } : {}),
     };
   }
 
   test('keeps a descriptor on another configured domain and drops an unconfigured one', async () => {
-    const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     mkdirSync(join(files.dist, 'fr', 'guide'), { recursive: true });
     writeFileSync(
       join(files.dist, 'fr', 'guide', 'index.html'),
@@ -1380,7 +1663,11 @@ describe('catalog origins', () => {
           { pathname: '/elsewhere', origin: 'https://not-configured.example' },
         ],
         createLocaleSnapshot(
-          { locales: ['en', 'fr'], defaultLocale: 'en', domains: { fr: 'https://fr.example.test' } },
+          {
+            locales: ['en', 'fr'],
+            defaultLocale: 'en',
+            domains: { fr: 'https://fr.example.test' },
+          },
           'https://example.test',
         ),
       ),
@@ -1389,32 +1676,48 @@ describe('catalog origins', () => {
     writer.commit();
 
     expect(diagnostics.map(({ code }) => code)).toContain('catalog-unconfigured-origin');
-    expect(diagnostics.find(({ code }) => code === 'catalog-unconfigured-origin')?.pathname)
-      .toBe('/elsewhere');
-    expect(diagnostics.some(({ code, pathname }) =>
-      code === 'catalog-unconfigured-origin' && pathname === '/fr/guide')).toBe(false);
+    expect(diagnostics.find(({ code }) => code === 'catalog-unconfigured-origin')?.pathname).toBe(
+      '/elsewhere',
+    );
+    expect(
+      diagnostics.some(
+        ({ code, pathname }) => code === 'catalog-unconfigured-origin' && pathname === '/fr/guide',
+      ),
+    ).toBe(false);
   });
 });
 
 describe('lock release after the artifact transaction', () => {
-  const html = '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>';
+  const html =
+    '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>';
 
   test('records a lock-release failure in the diagnostics manifest', async () => {
     const files = fixture(html);
-    vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementationOnce((_path, _messages, onReleaseError) =>
-      () => onReleaseError?.(Object.assign(new Error('private filesystem details'), { code: 'EACCES' })));
+    vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementationOnce(
+      (_path, _messages, onReleaseError) => () =>
+        onReleaseError?.(
+          Object.assign(new Error('private filesystem details'), { code: 'EACCES' }),
+        ),
+    );
     const writes = vi.spyOn(diagnosticsManifest, 'writeDiagnosticsManifest');
-    const writer = await onBuildDone(config(), { dir: files.dir, pages: [{ pathname: '/' }], logger },
-      environment(files.root, undefined, []));
+    const writer = await onBuildDone(
+      config(),
+      { dir: files.dir, pages: [{ pathname: '/' }], logger },
+      environment(files.root, undefined, []),
+    );
     const before = writes.mock.calls.length;
     writer.commit();
     // Once inside the transaction, once more after the release failure joined the list.
     expect(writes.mock.calls.length - before).toBe(2);
-    const manifest = JSON.parse(readFileSync(join(files.root, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'));
-    expect(manifest.diagnostics).toContainEqual(expect.objectContaining({
-      code: 'processing-cache-lock-unavailable',
-      message: expect.stringContaining('Cause: filesystem:EACCES.'),
-    }));
+    const manifest = JSON.parse(
+      readFileSync(join(files.root, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'),
+    );
+    expect(manifest.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'processing-cache-lock-unavailable',
+        message: expect.stringContaining('Cause: filesystem:EACCES.'),
+      }),
+    );
     expect(manifest.pages.map((page) => page.pathname)).toEqual(['/']);
     expect(JSON.stringify(manifest)).not.toContain('private filesystem details');
   });
@@ -1422,36 +1725,56 @@ describe('lock release after the artifact transaction', () => {
   test('records an IndexNow lock-release failure in the diagnostics manifest and the log', async () => {
     const files = fixture(html);
     const acquire = realAcquirePrivateLock;
-    vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation((path, messages, onReleaseError) => {
-      if (!path.endsWith(join('indexnow', 'lock'))) return acquire(path, messages, onReleaseError);
-      const release = acquire(path, messages, onReleaseError);
-      return () => {
-        release();
-        onReleaseError?.(Object.assign(new Error('private filesystem details'), { code: 'EACCES' }));
-      };
-    });
+    vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation(
+      (path, messages, onReleaseError) => {
+        if (!path.endsWith(join('indexnow', 'lock')))
+          return acquire(path, messages, onReleaseError);
+        const release = acquire(path, messages, onReleaseError);
+        return () => {
+          release();
+          onReleaseError?.(
+            Object.assign(new Error('private filesystem details'), { code: 'EACCES' }),
+          );
+        };
+      },
+    );
     const warnings = [];
     const writer = await onBuildDone(
-      config({ discovery: { sitemap: { mode: 'disabled' }, indexNow: { enabled: true, state: 'private' } } }),
-      { dir: files.dir, pages: [{ pathname: '/' }], logger: { info() {}, warn: (message) => warnings.push(message) } },
+      config({
+        discovery: { sitemap: { mode: 'disabled' }, indexNow: { enabled: true, state: 'private' } },
+      }),
+      {
+        dir: files.dir,
+        pages: [{ pathname: '/' }],
+        logger: { info() {}, warn: (message) => warnings.push(message) },
+      },
       environment(files.root, undefined, []),
     );
     writer.commit();
-    const manifest = JSON.parse(readFileSync(join(files.root, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'));
-    expect(manifest.diagnostics).toContainEqual(expect.objectContaining({
-      code: 'indexnow-lock-unavailable',
-      severity: 'warning',
-      message: expect.stringContaining('Cause: filesystem:EACCES.'),
-    }));
-    expect(warnings).toContainEqual(expect.stringContaining('IndexNow notification lock could not be released'));
+    const manifest = JSON.parse(
+      readFileSync(join(files.root, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'),
+    );
+    expect(manifest.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'indexnow-lock-unavailable',
+        severity: 'warning',
+        message: expect.stringContaining('Cause: filesystem:EACCES.'),
+      }),
+    );
+    expect(warnings).toContainEqual(
+      expect.stringContaining('IndexNow notification lock could not be released'),
+    );
     expect(JSON.stringify(manifest)).not.toContain('private filesystem details');
   });
 
   test('a normal build writes the manifest once in the transaction and not again at release', async () => {
     const files = fixture(html);
     const writes = vi.spyOn(diagnosticsManifest, 'writeDiagnosticsManifest');
-    const writer = await onBuildDone(config(), { dir: files.dir, pages: [{ pathname: '/' }], logger },
-      environment(files.root, undefined, []));
+    const writer = await onBuildDone(
+      config(),
+      { dir: files.dir, pages: [{ pathname: '/' }], logger },
+      environment(files.root, undefined, []),
+    );
     const before = writes.mock.calls.length;
     writer.commit();
     expect(writes.mock.calls.length - before).toBe(1);
@@ -1464,11 +1787,16 @@ describe('lock release after the artifact transaction', () => {
 // the private state of the all-stages fixture, and the diagnostics and log lines no
 // other test names.
 describe('build stage order', () => {
-  const html = '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>';
+  const html =
+    '<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>';
   const unconfiguredOrigin = {
     module: 'origins',
     specifier: 'origins',
-    namespace: { default: { listPages: () => [{ pathname: '/elsewhere', origin: 'https://not-configured.example' }] } },
+    namespace: {
+      default: {
+        listPages: () => [{ pathname: '/elsewhere', origin: 'https://not-configured.example' }],
+      },
+    },
   };
 
   test('only diagnostics added after the artifact writer exists block an artifacts build', async () => {
@@ -1479,27 +1807,43 @@ describe('build stage order', () => {
       const dispatcher = await createPluginDispatcher({
         command: 'build',
         internalPlugins: [createSemanticPlugin(resolved)],
-        plugins: lateWarning ? [{
-          name: 'late-warning',
-          apiVersion: 1,
-          setup(api) {
-            api.on('graph:build', () => ({
-              action: 'keep',
-              diagnostics: [{ code: 'late-warning', severity: 'warning', message: 'payload' }],
-            }));
-          },
-        }] : [],
+        plugins: lateWarning
+          ? [
+              {
+                name: 'late-warning',
+                apiVersion: 1,
+                setup(api) {
+                  api.on('graph:build', () => ({
+                    action: 'keep',
+                    diagnostics: [
+                      { code: 'late-warning', severity: 'warning', message: 'payload' },
+                    ],
+                  }));
+                },
+              },
+            ]
+          : [],
       });
-      const env = { ...environment(files.root, dispatcher, diagnostics), catalogModules: [unconfiguredOrigin] };
-      const writer = await onBuildDone(resolved, { dir: files.dir, pages: [{ pathname: '/' }], logger }, env);
+      const env = {
+        ...environment(files.root, dispatcher, diagnostics),
+        catalogModules: [unconfiguredOrigin],
+      };
+      const writer = await onBuildDone(
+        resolved,
+        { dir: files.dir, pages: [{ pathname: '/' }], logger },
+        env,
+      );
       return { diagnostics, commit: () => writer.commit() };
     };
 
     // The catalog warning is pushed before the writer exists, so it never blocks.
     const early = await build(false);
-    expect(early.diagnostics).toContainEqual(expect.objectContaining({
-      code: 'catalog-unconfigured-origin', severity: 'warning',
-    }));
+    expect(early.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'catalog-unconfigured-origin',
+        severity: 'warning',
+      }),
+    );
     expect(early.commit).not.toThrow();
 
     // A semantic-stage warning is pushed after it, so it is the one blocking finding.
@@ -1507,44 +1851,63 @@ describe('build stage order', () => {
     expect(late.diagnostics.map(({ code }) => code)).toEqual(
       expect.arrayContaining(['catalog-unconfigured-origin', 'late-warning']),
     );
-    expect(late.commit).toThrow('astro-aeo: artifact validation failed with 1 blocking diagnostic(s).');
+    expect(late.commit).toThrow(
+      'astro-aeo: artifact validation failed with 1 blocking diagnostic(s).',
+    );
   });
 
   test('records the private state of the all-stages fixture in order', async () => {
-    const marker = '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"description":"Explicit description"}</script>';
-    const files = fixture(`<!doctype html><html><head><title>Original</title>${marker}</head><body><main>Body</main></body></html>`);
+    const marker =
+      '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"description":"Explicit description"}</script>';
+    const files = fixture(
+      `<!doctype html><html><head><title>Original</title>${marker}</head><body><main>Body</main></body></html>`,
+    );
     const resolved = config();
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'pipeline-test',
-        apiVersion: 1,
-        setup(api) {
-          api.claimArtifact({ id: 'plugin-output', pathname: '/plugin.txt', replace: true });
-          api.on('page:discovered', () => {});
-          api.on('page:extract', ({ value }) => ({
-            action: 'replace',
-            value: {
-              ...value,
-              representations: { ...value.representations, markdown: '# Hooked' },
-              source: { kind: 'custom', path: '/virtual/source' },
-            },
-          }));
-          api.on('page:transform', () => {});
-          api.on('page:metadata', ({ value }) => ({ action: 'replace', value: { ...value, title: 'Hooked title' } }));
-          api.on('graph:build', () => {});
-          api.on('artifact:generate', ({ value }) => ({
-            action: 'replace',
-            value: { ...value, representation: { body: 'generated', contentType: 'text/plain; charset=utf-8' } },
-          }));
-          api.on('artifact:validate', ({ value }) => ({
-            action: 'replace',
-            value: { ...value, representation: { ...value.representation, body: `${value.representation.body}:validated` } },
-          }));
-          api.on('build:complete', () => {});
+      plugins: [
+        {
+          name: 'pipeline-test',
+          apiVersion: 1,
+          setup(api) {
+            api.claimArtifact({ id: 'plugin-output', pathname: '/plugin.txt', replace: true });
+            api.on('page:discovered', () => {});
+            api.on('page:extract', ({ value }) => ({
+              action: 'replace',
+              value: {
+                ...value,
+                representations: { ...value.representations, markdown: '# Hooked' },
+                source: { kind: 'custom', path: '/virtual/source' },
+              },
+            }));
+            api.on('page:transform', () => {});
+            api.on('page:metadata', ({ value }) => ({
+              action: 'replace',
+              value: { ...value, title: 'Hooked title' },
+            }));
+            api.on('graph:build', () => {});
+            api.on('artifact:generate', ({ value }) => ({
+              action: 'replace',
+              value: {
+                ...value,
+                representation: { body: 'generated', contentType: 'text/plain; charset=utf-8' },
+              },
+            }));
+            api.on('artifact:validate', ({ value }) => ({
+              action: 'replace',
+              value: {
+                ...value,
+                representation: {
+                  ...value.representation,
+                  body: `${value.representation.body}:validated`,
+                },
+              },
+            }));
+            api.on('build:complete', () => {});
+          },
         },
-      }],
+      ],
     });
     const diagnostics = [];
     const writer = await onBuildDone(
@@ -1554,9 +1917,10 @@ describe('build stage order', () => {
     );
     writer.commit();
 
-    const read = (name) => readFileSync(join(files.root, '.astro', 'aeo-cache', name), 'utf8')
-      .replaceAll(files.root, '<root>')
-      .replace(/"generatedAt": "[^"]+"/gu, '"generatedAt": "<time>"');
+    const read = (name) =>
+      readFileSync(join(files.root, '.astro', 'aeo-cache', name), 'utf8')
+        .replaceAll(files.root, '<root>')
+        .replace(/"generatedAt": "[^"]+"/gu, '"generatedAt": "<time>"');
     expect({
       diagnostics: JSON.parse(read('diagnostics-v1.json')),
       trace: JSON.parse(read('trace-v1.json')),
@@ -1693,7 +2057,9 @@ describe('build stage order', () => {
     // trace-v1.json sorts its stages; the trace handed to the evidence stage keeps
     // the order the build observed them in.
     const traced = evidence.stageBuildEvidence.mock.calls.at(-1)[0].trace;
-    expect(traced.map(({ pathname, stage, outcome }) => `${pathname} ${stage} ${outcome}`)).toMatchInlineSnapshot(`
+    expect(
+      traced.map(({ pathname, stage, outcome }) => `${pathname} ${stage} ${outcome}`),
+    ).toMatchInlineSnapshot(`
       [
         "/ page:discovered bypass",
         "/ page:discovered:action kept",
@@ -1723,41 +2089,59 @@ describe('build stage order', () => {
     /** @param {string} stage */
     const report = (stage) => () => ({
       action: 'keep',
-      diagnostics: [{ code: `at-${stage.replace(':', '-')}`, severity: 'info', message: 'payload' }],
+      diagnostics: [
+        { code: `at-${stage.replace(':', '-')}`, severity: 'info', message: 'payload' },
+      ],
     });
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'every-stage',
-        apiVersion: 1,
-        setup(api) {
-          api.claimArtifact({ id: 'silent', pathname: '/silent.txt' });
-          for (const stage of ['page:discovered', 'page:extract', 'page:transform', 'page:metadata',
-            'graph:build', 'artifact:generate', 'build:complete']) {
-            api.on(stage, report(stage));
-          }
+      plugins: [
+        {
+          name: 'every-stage',
+          apiVersion: 1,
+          setup(api) {
+            api.claimArtifact({ id: 'silent', pathname: '/silent.txt' });
+            for (const stage of [
+              'page:discovered',
+              'page:extract',
+              'page:transform',
+              'page:metadata',
+              'graph:build',
+              'artifact:generate',
+              'build:complete',
+            ]) {
+              api.on(stage, report(stage));
+            }
+          },
         },
-      }],
+      ],
     });
     const env = environment(files.root, dispatcher, diagnostics);
-    env.catalogModules = [{
-      module: 'catalog',
-      specifier: 'catalog',
-      namespace: {
-        default: {
-          listPages: () => [
-            { pathname: '/.well-known/domain-profile.json' },
-            { pathname: '/elsewhere', origin: 'https://not-configured.example' },
-          ],
+    env.catalogModules = [
+      {
+        module: 'catalog',
+        specifier: 'catalog',
+        namespace: {
+          default: {
+            listPages: () => [
+              { pathname: '/.well-known/domain-profile.json' },
+              { pathname: '/elsewhere', origin: 'https://not-configured.example' },
+            ],
+          },
         },
       },
-    }];
-    const writer = await onBuildDone(resolved, { dir: files.dir, pages: [{ pathname: '/' }], logger }, env);
+    ];
+    const writer = await onBuildDone(
+      resolved,
+      { dir: files.dir, pages: [{ pathname: '/' }], logger },
+      env,
+    );
     writer.commit();
 
-    expect(diagnostics.map(({ severity, code, pathname }) => `${severity} ${code} ${pathname ?? '-'}`))
-      .toMatchInlineSnapshot(`
+    expect(
+      diagnostics.map(({ severity, code, pathname }) => `${severity} ${code} ${pathname ?? '-'}`),
+    ).toMatchInlineSnapshot(`
         [
           "warning catalog-owned-artifact-excluded /.well-known/domain-profile.json",
           "warning catalog-unconfigured-origin /elsewhere",
@@ -1772,19 +2156,27 @@ describe('build stage order', () => {
           "info at-build-complete -",
         ]
       `);
-    const manifest = JSON.parse(readFileSync(join(files.root, '.astro', 'aeo-cache', 'diagnostics-v1.json'), 'utf8'));
-    expect(manifest.diagnostics.map(({ code }) => code)).toEqual(diagnostics.map(({ code }) => code));
+    const manifest = JSON.parse(
+      readFileSync(join(files.root, '.astro', 'aeo-cache', 'diagnostics-v1.json'), 'utf8'),
+    );
+    expect(manifest.diagnostics.map(({ code }) => code)).toEqual(
+      diagnostics.map(({ code }) => code),
+    );
   });
 
   test('excludes a catalog page that names an artifact path Astro-AEO owns', async () => {
     const files = fixture(html);
     const diagnostics = [];
     const env = environment(files.root, undefined, diagnostics);
-    env.catalogModules = [{
-      module: 'owned',
-      specifier: 'owned',
-      namespace: { default: { listPages: () => [{ pathname: '/.well-known/domain-profile.json' }] } },
-    }];
+    env.catalogModules = [
+      {
+        module: 'owned',
+        specifier: 'owned',
+        namespace: {
+          default: { listPages: () => [{ pathname: '/.well-known/domain-profile.json' }] },
+        },
+      },
+    ];
     const writer = await onBuildDone(
       config({ site: { profile: { enabled: true } } }),
       { dir: files.dir, pages: [{ pathname: '/' }], logger },
@@ -1792,13 +2184,16 @@ describe('build stage order', () => {
     );
     writer.commit();
 
-    expect(diagnostics.filter(({ code }) => code === 'catalog-owned-artifact-excluded')).toEqual([{
-      version: 1,
-      code: 'catalog-owned-artifact-excluded',
-      severity: 'warning',
-      message: 'Catalog page /.well-known/domain-profile.json was excluded because Astro-AEO owns that artifact path.',
-      pathname: '/.well-known/domain-profile.json',
-    }]);
+    expect(diagnostics.filter(({ code }) => code === 'catalog-owned-artifact-excluded')).toEqual([
+      {
+        version: 1,
+        code: 'catalog-owned-artifact-excluded',
+        severity: 'warning',
+        message:
+          'Catalog page /.well-known/domain-profile.json was excluded because Astro-AEO owns that artifact path.',
+        pathname: '/.well-known/domain-profile.json',
+      },
+    ]);
   });
 
   test('requires a stable site URL for the static schema corpus', async () => {
@@ -1812,12 +2207,14 @@ describe('build stage order', () => {
       env,
     );
 
-    expect(diagnostics.filter(({ code }) => code === 'schema-corpus-canonical-missing')).toEqual([{
-      version: 1,
-      code: 'schema-corpus-canonical-missing',
-      severity: 'error',
-      message: 'The schema corpus requires a configured stable Astro site URL.',
-    }]);
+    expect(diagnostics.filter(({ code }) => code === 'schema-corpus-canonical-missing')).toEqual([
+      {
+        version: 1,
+        code: 'schema-corpus-canonical-missing',
+        severity: 'error',
+        message: 'The schema corpus requires a configured stable Astro site URL.',
+      },
+    ]);
     expect(() => writer.commit()).toThrow(/artifact validation failed/u);
     expect(existsSync(join(files.dist, 'schema', 'graph.jsonld'))).toBe(false);
   });
@@ -1834,7 +2231,9 @@ describe('build stage order', () => {
         command: 'build',
         internalPlugins: [createSemanticPlugin(resolved)],
       });
-      vi.spyOn(schemaCorpus, 'renderSchemaCorpus').mockImplementationOnce(() => { throw error; });
+      vi.spyOn(schemaCorpus, 'renderSchemaCorpus').mockImplementationOnce(() => {
+        throw error;
+      });
       const writer = await onBuildDone(
         resolved,
         { dir: files.dir, pages: [{ pathname: '/' }], logger },
@@ -1842,17 +2241,23 @@ describe('build stage order', () => {
       );
       expect(() => writer.commit()).toThrow(/artifact validation failed/u);
       expect(existsSync(join(files.dist, 'schema', 'graph.jsonld'))).toBe(false);
-      return diagnostics.filter(({ code }) => code.startsWith('schema-corpus') || code === 'finding-code');
+      return diagnostics.filter(
+        ({ code }) => code.startsWith('schema-corpus') || code === 'finding-code',
+      );
     };
 
-    expect(await build(Object.assign(new Error('private'), {
-      result: {
-        findings: [
-          { severity: 'fatal', message: 42 },
-          { code: 'finding-code', severity: 'warning', message: 'Finding message.' },
-        ],
-      },
-    }))).toEqual([
+    expect(
+      await build(
+        Object.assign(new Error('private'), {
+          result: {
+            findings: [
+              { severity: 'fatal', message: 42 },
+              { code: 'finding-code', severity: 'warning', message: 'Finding message.' },
+            ],
+          },
+        }),
+      ),
+    ).toEqual([
       {
         version: 1,
         code: 'schema-corpus-invalid',
@@ -1861,12 +2266,14 @@ describe('build stage order', () => {
       },
       { version: 1, code: 'finding-code', severity: 'warning', message: 'Finding message.' },
     ]);
-    expect(await build(new TypeError('private'))).toEqual([{
-      version: 1,
-      code: 'schema-corpus-invalid',
-      severity: 'error',
-      message: 'The semantic corpus pair failed cross-page validation and was omitted.',
-    }]);
+    expect(await build(new TypeError('private'))).toEqual([
+      {
+        version: 1,
+        code: 'schema-corpus-invalid',
+        severity: 'error',
+        message: 'The semantic corpus pair failed cross-page validation and was omitted.',
+      },
+    ]);
   });
 
   test('reports a plugin artifact claim that produced no representation', async () => {
@@ -1876,11 +2283,15 @@ describe('build stage order', () => {
     const dispatcher = await createPluginDispatcher({
       command: 'build',
       internalPlugins: [createSemanticPlugin(resolved)],
-      plugins: [{
-        name: 'silent-claim',
-        apiVersion: 1,
-        setup(api) { api.claimArtifact({ id: 'silent', pathname: '/silent.txt' }); },
-      }],
+      plugins: [
+        {
+          name: 'silent-claim',
+          apiVersion: 1,
+          setup(api) {
+            api.claimArtifact({ id: 'silent', pathname: '/silent.txt' });
+          },
+        },
+      ],
     });
     const writer = await onBuildDone(
       resolved,
@@ -1888,13 +2299,16 @@ describe('build stage order', () => {
       environment(files.root, dispatcher, diagnostics),
     );
 
-    expect(diagnostics.filter(({ code }) => code === 'plugin-artifact-missing')).toEqual([{
-      version: 1,
-      code: 'plugin-artifact-missing',
-      severity: 'error',
-      message: 'Plugin "silent-claim" did not produce a valid representation for its declared artifact.',
-      pathname: '/silent.txt',
-    }]);
+    expect(diagnostics.filter(({ code }) => code === 'plugin-artifact-missing')).toEqual([
+      {
+        version: 1,
+        code: 'plugin-artifact-missing',
+        severity: 'error',
+        message:
+          'Plugin "silent-claim" did not produce a valid representation for its declared artifact.',
+        pathname: '/silent.txt',
+      },
+    ]);
     expect(() => writer.commit()).toThrow(/artifact validation failed/u);
     expect(existsSync(join(files.dist, 'silent.txt'))).toBe(false);
   });
@@ -1905,58 +2319,77 @@ describe('build stage order', () => {
     const env = environment(files.root, undefined, diagnostics);
     env.siteUrl = 'http://example.test';
     const writer = await onBuildDone(
-      config({ discovery: { sitemap: { mode: 'disabled' }, indexNow: { enabled: true, state: 'private' } } }),
+      config({
+        discovery: { sitemap: { mode: 'disabled' }, indexNow: { enabled: true, state: 'private' } },
+      }),
       { dir: files.dir, pages: [{ pathname: '/' }], logger },
       env,
     );
 
-    expect(diagnostics.filter(({ code }) => code.startsWith('indexnow-'))).toEqual([{
-      version: 1,
-      code: 'indexnow-site-required',
-      severity: 'error',
-      message: 'IndexNow requires Astro site to be a public HTTPS origin.',
-    }]);
+    expect(diagnostics.filter(({ code }) => code.startsWith('indexnow-'))).toEqual([
+      {
+        version: 1,
+        code: 'indexnow-site-required',
+        severity: 'error',
+        message: 'IndexNow requires Astro site to be a public HTTPS origin.',
+      },
+    ]);
     // A mandatory code: it blocks even though validation was left at its default.
     expect(() => writer.commit()).toThrow(/artifact validation failed/u);
-    expect(existsSync(join(files.root, '.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'))).toBe(false);
+    expect(existsSync(join(files.root, '.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'))).toBe(
+      false,
+    );
   });
 
   test('excludes pages without a concrete locale when locale indexes are required', async () => {
     const files = fixture(html);
     const diagnostics = [];
     const writer = await onBuildDone(
-      config({ i18n: { indexes: 'locale' }, corpus: { index: { enabled: true }, full: { enabled: false } } }),
+      config({
+        i18n: { indexes: 'locale' },
+        corpus: { index: { enabled: true }, full: { enabled: false } },
+      }),
       { dir: files.dir, pages: [{ pathname: '/' }], logger },
       environment(files.root, undefined, diagnostics),
     );
 
     // Only the build-done finding: the excluded page never reaches the corpus
     // planner, which words its own `corpus-locale-required` differently.
-    expect(diagnostics.filter(({ code }) => code === 'corpus-locale-required')).toEqual([{
-      version: 1,
-      code: 'corpus-locale-required',
-      severity: 'error',
-      message: 'i18n.indexes "locale" requires every corpus page to resolve to a concrete locale.',
-    }]);
+    expect(diagnostics.filter(({ code }) => code === 'corpus-locale-required')).toEqual([
+      {
+        version: 1,
+        code: 'corpus-locale-required',
+        severity: 'error',
+        message:
+          'i18n.indexes "locale" requires every corpus page to resolve to a concrete locale.',
+      },
+    ]);
     expect(() => writer.commit()).toThrow(/artifact validation failed/u);
   });
 
   test('uses the single observed language as the default for pages without one', async () => {
-    const files = fixture('<!doctype html><html lang="en"><head><title>Home</title></head><body><main>Home</main></body></html>');
+    const files = fixture(
+      '<!doctype html><html lang="en"><head><title>Home</title></head><body><main>Home</main></body></html>',
+    );
     mkdirSync(join(files.dist, 'other'), { recursive: true });
     writeFileSync(join(files.dist, 'other', 'index.html'), html);
     const diagnostics = [];
     const env = environment(files.root, undefined, diagnostics);
     env.resolvedRoutePaths = new Set(['/', '/other']);
     const writer = await onBuildDone(
-      config({ i18n: { indexes: 'locale' }, corpus: { index: { enabled: true }, full: { enabled: false } } }),
+      config({
+        i18n: { indexes: 'locale' },
+        corpus: { index: { enabled: true }, full: { enabled: false } },
+      }),
       { dir: files.dir, pages: [{ pathname: '/' }, { pathname: '/other' }], logger },
       env,
     );
     writer.commit();
 
     expect(diagnostics.filter(({ code }) => code === 'corpus-locale-required')).toEqual([]);
-    const pages = JSON.parse(readFileSync(join(files.root, '.astro', 'aeo-cache', 'pages-v1.json'), 'utf8')).pages;
+    const pages = JSON.parse(
+      readFileSync(join(files.root, '.astro', 'aeo-cache', 'pages-v1.json'), 'utf8'),
+    ).pages;
     expect(pages.map(({ pathname, locale }) => ({ pathname, locale }))).toEqual([
       { pathname: '/', locale: 'en' },
       { pathname: '/other', locale: 'en' },
@@ -1964,28 +2397,41 @@ describe('build stage order', () => {
   });
 
   test('logs catalog pages, the domain profile and marker removal in order', async () => {
-    const sourceMarker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>{"markdown":"# Private"}</script>';
-    const files = fixture(`<!doctype html><html><head><title>Home</title></head><body>${sourceMarker}<main>Home</main></body></html>`);
+    const sourceMarker =
+      '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>{"markdown":"# Private"}</script>';
+    const files = fixture(
+      `<!doctype html><html><head><title>Home</title></head><body>${sourceMarker}<main>Home</main></body></html>`,
+    );
     const infos = [];
     const env = environment(files.root, undefined, []);
-    env.catalogModules = [{
-      module: 'catalog',
-      specifier: 'catalog',
-      namespace: { default: { listPages: () => [{ pathname: '/', title: 'Catalog home' }] } },
-    }];
+    env.catalogModules = [
+      {
+        module: 'catalog',
+        specifier: 'catalog',
+        namespace: { default: { listPages: () => [{ pathname: '/', title: 'Catalog home' }] } },
+      },
+    ];
     const writer = await onBuildDone(
       config({ site: { profile: { enabled: true, name: 'Example' } } }),
-      { dir: files.dir, pages: [{ pathname: '/' }], logger: { info: (message) => infos.push(message), warn() {} } },
+      {
+        dir: files.dir,
+        pages: [{ pathname: '/' }],
+        logger: { info: (message) => infos.push(message), warn() {} },
+      },
       env,
     );
     writer.commit();
 
-    expect(infos.map((message) => message.replace(/\d+ms collection time$/u, '<n>ms collection time'))).toEqual([
+    expect(
+      infos.map((message) => message.replace(/\d+ms collection time$/u, '<n>ms collection time')),
+    ).toEqual([
       'astro-aeo: 1 page(s) contributed by catalogs',
       'astro-aeo: emitted /.well-known/domain-profile.json',
       'astro-aeo: removed the source marker from 1 page(s)',
       'astro-aeo: processing cache 0 hit(s), 1 miss(es), <n>ms collection time',
     ]);
-    expect(readFileSync(join(files.dist, 'index.html'), 'utf8')).not.toContain('data-astro-aeo-marker');
+    expect(readFileSync(join(files.dist, 'index.html'), 'utf8')).not.toContain(
+      'data-astro-aeo-marker',
+    );
   });
 });

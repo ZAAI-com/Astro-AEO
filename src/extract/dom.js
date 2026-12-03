@@ -2,7 +2,16 @@
 // Shared pieces of the extraction passes: the attribute names the passes mark elements
 // with, and the small DOM helpers several passes use.
 
-export const NEVER_CONTENT = ['script', 'style', 'noscript', 'iframe', 'head', 'meta', 'base', 'link'];
+export const NEVER_CONTENT = [
+  'script',
+  'style',
+  'noscript',
+  'iframe',
+  'head',
+  'meta',
+  'base',
+  'link',
+];
 
 export const KEEP_ATTRIBUTE = 'data-astro-aeo-keep';
 export const TAB_LABEL_ATTRIBUTE = 'data-astro-aeo-tab-label';
@@ -17,10 +26,7 @@ export const TAB_LABEL_ATTRIBUTE = 'data-astro-aeo-tab-label';
  * @returns {Element[]}
  */
 export function matchingElements(root, selector) {
-  return [
-    ...(root.matches(selector) ? [root] : []),
-    ...root.querySelectorAll(selector),
-  ];
+  return [...(root.matches(selector) ? [root] : []), ...root.querySelectorAll(selector)];
 }
 
 /** Marks an image whose Markdown needs a trailing space before inline content. */
@@ -30,7 +36,21 @@ export const GAP_ATTRIBUTE = 'data-astro-aeo-gap';
 export const CLOSING_PUNCTUATION = /^[.,:;!?)\]}]/;
 
 /** Inline tags that often split one word, such as a drop cap in `<b>S</b>tatus`. */
-const IN_WORD_TAGS = new Set(['a', 'abbr', 'b', 'code', 'em', 'i', 'mark', 's', 'small', 'strong', 'sub', 'sup', 'u']);
+const IN_WORD_TAGS = new Set([
+  'a',
+  'abbr',
+  'b',
+  'code',
+  'em',
+  'i',
+  'mark',
+  's',
+  'small',
+  'strong',
+  'sub',
+  'sup',
+  'u',
+]);
 
 /**
  * Insert one space between a node and its next sibling when their texts touch
@@ -43,14 +63,18 @@ const IN_WORD_TAGS = new Set(['a', 'abbr', 'b', 'code', 'em', 'i', 'mark', 's', 
 export function spaceAdjacentParts(node, requireBoth) {
   const next = node.nextSibling;
   const parent = node.parentNode;
-  if (!next || !parent || !(node.textContent ?? '').trim() || !(next.textContent ?? '').trim()) return;
+  if (!next || !parent || !(node.textContent ?? '').trim() || !(next.textContent ?? '').trim())
+    return;
   if (/\s$/.test(node.textContent ?? '') || /^\s/.test(next.textContent ?? '')) return;
   if (CLOSING_PUNCTUATION.test(next.textContent ?? '')) return;
   /** @param {ChildNode} part */
   const separates = (part) =>
     part.nodeType === 1 && !IN_WORD_TAGS.has(/** @type {Element} */ (part).localName);
-  const separate = requireBoth ? separates(node) && separates(next) : separates(node) || separates(next);
-  if (separate) parent.insertBefore(/** @type {Document} */ (node.ownerDocument).createTextNode(' '), next);
+  const separate = requireBoth
+    ? separates(node) && separates(next)
+    : separates(node) || separates(next);
+  if (separate)
+    parent.insertBefore(/** @type {Document} */ (node.ownerDocument).createTextNode(' '), next);
 }
 
 /**

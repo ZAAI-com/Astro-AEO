@@ -35,19 +35,19 @@ describe('literal project route ownership', () => {
   test.each(['/feed.md', '/legacy.md', '/llms.txt', '/project/example.md', '/robots.txt'])(
     '%s reaches the application unchanged',
     async (pathname) => {
-    const url = new URL(pathname, 'https://example.test');
-    const expected = new Response('project route', { headers: { 'x-owner': 'project' } });
-    const next = vi.fn(async () => expected);
-    const rewrite = vi.fn();
+      const url = new URL(pathname, 'https://example.test');
+      const expected = new Response('project route', { headers: { 'x-owner': 'project' } });
+      const next = vi.fn(async () => expected);
+      const rewrite = vi.fn();
 
-    const response = await onRequest(
-      { request: new Request(url), url, locals: {}, isPrerendered: false, rewrite },
-      next,
-    );
+      const response = await onRequest(
+        { request: new Request(url), url, locals: {}, isPrerendered: false, rewrite },
+        next,
+      );
 
-    expect(response).toBe(expected);
-    expect(next).toHaveBeenCalledOnce();
-    expect(rewrite).not.toHaveBeenCalled();
+      expect(response).toBe(expected);
+      expect(next).toHaveBeenCalledOnce();
+      expect(rewrite).not.toHaveBeenCalled();
     },
   );
 
@@ -109,10 +109,13 @@ describe('literal project route ownership', () => {
       url,
       locals: {},
       isPrerendered: false,
-      rewrite: vi.fn(async () => new Response(
-        '<html><head><title>Replacement</title></head><body><main><h1>Replacement</h1></main></body></html>',
-        { headers: { 'content-type': 'text/html' } },
-      )),
+      rewrite: vi.fn(
+        async () =>
+          new Response(
+            '<html><head><title>Replacement</title></head><body><main><h1>Replacement</h1></main></body></html>',
+            { headers: { 'content-type': 'text/html' } },
+          ),
+      ),
     };
     const next = vi.fn(async () => new Response('project literal'));
     const response = await onRequest(context, next);
@@ -133,10 +136,13 @@ describe('literal project route ownership', () => {
       url,
       locals: {},
       isPrerendered: false,
-      rewrite: vi.fn(async () => new Response(
-        '<html><head><title>Percent sale</title></head><body><main><h1>Percent sale</h1></main></body></html>',
-        { headers: { 'content-type': 'text/html' } },
-      )),
+      rewrite: vi.fn(
+        async () =>
+          new Response(
+            '<html><head><title>Percent sale</title></head><body><main><h1>Percent sale</h1></main></body></html>',
+            { headers: { 'content-type': 'text/html' } },
+          ),
+      ),
     };
     const next = vi.fn(async () => new Response('project literal'));
 

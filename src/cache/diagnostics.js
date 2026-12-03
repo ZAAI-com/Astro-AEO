@@ -75,28 +75,30 @@ export function sanitizeDiagnostics(diagnostics) {
     ) {
       return [];
     }
-    return [{
-      version: 1,
-      code: diagnostic.code,
-      severity: diagnostic.severity,
-      message: diagnostic.message,
-      ...(typeof diagnostic.pathname === 'string' ? { pathname: diagnostic.pathname } : {}),
-      ...(typeof diagnostic.sourcePath === 'string' ? { sourcePath: diagnostic.sourcePath } : {}),
-    }];
+    return [
+      {
+        version: 1,
+        code: diagnostic.code,
+        severity: diagnostic.severity,
+        message: diagnostic.message,
+        ...(typeof diagnostic.pathname === 'string' ? { pathname: diagnostic.pathname } : {}),
+        ...(typeof diagnostic.sourcePath === 'string' ? { sourcePath: diagnostic.sourcePath } : {}),
+      },
+    ];
   });
 }
 
 /** @param {unknown} source @returns {string} */
 function sourceStrategy(source) {
   if (typeof source === 'string') return source;
-  return typeof /** @type {any} */ (source)?.strategy === 'string'
+  return typeof (/** @type {any} */ (source)?.strategy) === 'string'
     ? /** @type {any} */ (source).strategy
     : 'rendered';
 }
 
 /** @param {unknown} source @returns {string | undefined} */
 function sourcePath(source) {
-  return typeof /** @type {any} */ (source)?.path === 'string'
+  return typeof (/** @type {any} */ (source)?.path) === 'string'
     ? /** @type {any} */ (source).path
     : undefined;
 }

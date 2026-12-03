@@ -47,7 +47,8 @@ describe('removal', () => {
   });
 
   test('tag-like marker text inside a script is untouched', () => {
-    const html = '<html><body><script>const example = "<script data-astro-aeo-marker>";</script><p>Safe</p></body></html>';
+    const html =
+      '<html><body><script>const example = "<script data-astro-aeo-marker>";</script><p>Safe</p></body></html>';
     expect(stripMarkersFromHtml(html)).toBe(html);
   });
 
@@ -77,7 +78,11 @@ describe('defineAeoPage', () => {
     const marker = defineAeoPage({
       source: {
         body: '# From the entry',
-        data: { title: 'Entry', description: 'Desc', updatedDate: new Date('2026-02-15T00:00:00Z') },
+        data: {
+          title: 'Entry',
+          description: 'Desc',
+          updatedDate: new Date('2026-02-15T00:00:00Z'),
+        },
         filePath: 'src/content/blog/a.md',
       },
     });
@@ -89,18 +94,26 @@ describe('defineAeoPage', () => {
 
   test('keeps an MDX entry body out of the marker Markdown', () => {
     const body = "import Card from './Card.astro';\n\n# Guide\n\n<Card />\n";
-    const marker = defineAeoPage({ source: { body, data: { title: 'Guide' }, filePath: 'src/content/docs/guide.mdx' } });
+    const marker = defineAeoPage({
+      source: { body, data: { title: 'Guide' }, filePath: 'src/content/docs/guide.mdx' },
+    });
     expect(marker).not.toHaveProperty('markdown');
     expect(marker.sourceBody).toBe(body);
     expect(marker.sourceKind).toBe('mdx');
     // Explicit Markdown is still the page's own choice, even for an MDX entry.
-    expect(defineAeoPage({ source: { body, filePath: 'guide.mdx' }, markdown: '# Mine' })).toMatchObject({
+    expect(
+      defineAeoPage({ source: { body, filePath: 'guide.mdx' }, markdown: '# Mine' }),
+    ).toMatchObject({
       markdown: '# Mine',
       sourceKind: 'mdx',
     });
-    expect(defineAeoPage({ source: { body, filePath: 'guide.mdx' }, markdown: '# Mine' })).not.toHaveProperty('sourceBody');
+    expect(
+      defineAeoPage({ source: { body, filePath: 'guide.mdx' }, markdown: '# Mine' }),
+    ).not.toHaveProperty('sourceBody');
     // An explicit kind overrides the path.
-    expect(defineAeoPage({ source: { body, filePath: 'guide.md' }, sourceKind: 'mdx' })).not.toHaveProperty('markdown');
+    expect(
+      defineAeoPage({ source: { body, filePath: 'guide.md' }, sourceKind: 'mdx' }),
+    ).not.toHaveProperty('markdown');
   });
 
   test('preserves an explicit source kind without requiring a source path', () => {
@@ -113,10 +126,12 @@ describe('defineAeoPage', () => {
 
   test('validates source kinds while retaining path-based inference', () => {
     expect(defineAeoPage({ sourceKind: /** @type {any} */ ('invalid') })).toEqual({});
-    expect(defineAeoPage({
-      sourcePath: 'src/content/entry.mdx',
-      sourceKind: /** @type {any} */ ('invalid'),
-    })).toEqual({
+    expect(
+      defineAeoPage({
+        sourcePath: 'src/content/entry.mdx',
+        sourceKind: /** @type {any} */ ('invalid'),
+      }),
+    ).toEqual({
       sourcePath: 'src/content/entry.mdx',
       sourceKind: 'mdx',
     });
@@ -189,7 +204,11 @@ describe('loadCatalogPages', () => {
 
   test('a module with no listPages warns by name', async () => {
     const log = logger();
-    const { inventoryComplete } = await loadCatalogPages([{ module: 'empty' }], async () => ({ default: {} }), log);
+    const { inventoryComplete } = await loadCatalogPages(
+      [{ module: 'empty' }],
+      async () => ({ default: {} }),
+      log,
+    );
     expect(inventoryComplete).toBe(false);
     expect(log.warnings[0]).toContain('no listPages()');
   });

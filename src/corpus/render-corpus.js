@@ -73,16 +73,18 @@ export function renderGroupedLlmsFullTxt(locales, config, siteMeta, opts = {}) {
     if (selected.length === 0) continue;
     lines.push(`## ${locale.language}`, '', '---', '');
     for (const page of selected) {
-      lines.push(...pageRecordLines({
-        page: {
-          id: /** @type {any} */ (page).id ?? page.pathname,
-          title: page.title,
-          canonicalUrl: /** @type {any} */ (page).canonicalUrl ?? page.url,
-          description: page.description,
-        },
-        blocks: [pageMarkdown(page)],
-        includeDescription: true,
-      }));
+      lines.push(
+        ...pageRecordLines({
+          page: {
+            id: /** @type {any} */ (page).id ?? page.pathname,
+            title: page.title,
+            canonicalUrl: /** @type {any} */ (page).canonicalUrl ?? page.url,
+            description: page.description,
+          },
+          blocks: [pageMarkdown(page)],
+          includeDescription: true,
+        }),
+      );
     }
   }
   return lines.join('\n');
@@ -112,11 +114,13 @@ export function renderSectionedCorpus(input) {
     for (const section of sections) {
       lines.push(`${input.groupLanguages ? '###' : '##'} ${section.title}`, '', '---', '');
       for (const selection of section.selections) {
-        lines.push(...pageRecordLines({
-          page: selection.page,
-          blocks: selection.blocks,
-          includeDescription: selection.includeDescription !== false,
-        }));
+        lines.push(
+          ...pageRecordLines({
+            page: selection.page,
+            blocks: selection.blocks,
+            includeDescription: selection.includeDescription !== false,
+          }),
+        );
       }
     }
   }

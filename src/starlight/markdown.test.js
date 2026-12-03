@@ -7,12 +7,17 @@ const convert = (source, mdx = false) => starlightMarkdown(source, { mdx });
 
 describe('Starlight Markdown conversion', () => {
   it('leaves ordinary Markdown alone and normalizes line endings', () => {
-    expect(convert('Intro\r\n\r\n## Heading\r\n\r\n- item\r\n')).toEqual({ markdown: 'Intro\n\n## Heading\n\n- item\n' });
+    expect(convert('Intro\r\n\r\n## Heading\r\n\r\n- item\r\n')).toEqual({
+      markdown: 'Intro\n\n## Heading\n\n- item\n',
+    });
   });
 
   it('turns every aside type into a labeled blockquote, with and without a title', () => {
-    expect(convert(':::note\nplain\n:::\n\n:::danger[Data loss]\nbold **text**\n\nsecond\n:::')).toEqual({
-      markdown: '> **Note**\n>\n> plain\n\n> **Danger: Data loss**\n>\n> bold **text**\n>\n> second\n',
+    expect(
+      convert(':::note\nplain\n:::\n\n:::danger[Data loss]\nbold **text**\n\nsecond\n:::'),
+    ).toEqual({
+      markdown:
+        '> **Note**\n>\n> plain\n\n> **Danger: Data loss**\n>\n> bold **text**\n>\n> second\n',
     });
   });
 
@@ -28,7 +33,9 @@ describe('Starlight Markdown conversion', () => {
   });
 
   it('keeps a fence inside an aside quoted', () => {
-    expect(convert(':::note\n```sh\nls\n```\n:::')).toEqual({ markdown: '> **Note**\n>\n> ```sh\n> ls\n> ```\n' });
+    expect(convert(':::note\n```sh\nls\n```\n:::')).toEqual({
+      markdown: '> **Note**\n>\n> ```sh\n> ls\n> ```\n',
+    });
   });
 
   it('labels tabs, cards and the Aside component, and drops MDX imports', () => {
@@ -52,7 +59,8 @@ describe('Starlight Markdown conversion', () => {
       '<LinkCard title="Guide" href="/guide/" />',
     ].join('\n');
     expect(convert(source, true)).toEqual({
-      markdown: '**npm**\nnpm i\n\n**pnpm**\npnpm add\n\n> **Caution: Careful**\n>\n> Back up.\n\n**Next steps**\nRead on.\n\n**[Guide](/guide/)**\n',
+      markdown:
+        '**npm**\nnpm i\n\n**pnpm**\npnpm add\n\n> **Caution: Careful**\n>\n> Back up.\n\n**Next steps**\nRead on.\n\n**[Guide](/guide/)**\n',
     });
   });
 
@@ -76,7 +84,8 @@ describe('Starlight Markdown conversion', () => {
       '</Aside>',
     ].join('\n');
     expect(convert(source, true)).toEqual({
-      markdown: '**[Get started](/en/get-started/)**\n**[Set up](/en/set-up/)**\n\n> **Tip: Before you start**\n>\n> Back up.\n',
+      markdown:
+        '**[Get started](/en/get-started/)**\n**[Set up](/en/set-up/)**\n\n> **Tip: Before you start**\n>\n> Back up.\n',
     });
   });
 
@@ -98,11 +107,15 @@ describe('Starlight Markdown conversion', () => {
   });
 
   it('allows braces and tags in inline code, and escaped braces', () => {
-    expect(convert('Use `<Tabs>` and `{x}` and \\{literal}.', true)).toEqual({ markdown: 'Use `<Tabs>` and `{x}` and \\{literal}.\n' });
+    expect(convert('Use `<Tabs>` and `{x}` and \\{literal}.', true)).toEqual({
+      markdown: 'Use `<Tabs>` and `{x}` and \\{literal}.\n',
+    });
   });
 
   it('treats braces and capitalized tags as text in plain Markdown', () => {
-    expect(convert('A {brace} and <Thing> stay.')).toEqual({ markdown: 'A {brace} and <Thing> stay.\n' });
+    expect(convert('A {brace} and <Thing> stay.')).toEqual({
+      markdown: 'A {brace} and <Thing> stay.\n',
+    });
   });
 
   it('falls back when a fence or an aside never closes', () => {

@@ -60,7 +60,11 @@ export function runtimePluginArtifactFor(pathname, loaders, options = {}) {
   if (matches.length === 0) return null;
   const canonicalPathname = matches[0].claim.pathname;
   if (matches.length > 1 || options.coreOwned) {
-    return Object.freeze({ pathname: canonicalPathname, conflict: true, matches: Object.freeze(matches) });
+    return Object.freeze({
+      pathname: canonicalPathname,
+      conflict: true,
+      matches: Object.freeze(matches),
+    });
   }
   const [match] = matches;
   if (options.projectOwned && !match.claim.replace) return null;
@@ -95,10 +99,8 @@ export function createRuntimePluginPageHandles(pages, readPage) {
       // hook must not rewrite or append entries later hooks then observe.
       ...(Array.isArray(page.alternates)
         ? {
-          alternates: Object.freeze(
-            page.alternates.map((item) => Object.freeze({ ...item })),
-          ),
-        }
+            alternates: Object.freeze(page.alternates.map((item) => Object.freeze({ ...item }))),
+          }
         : {}),
       read() {
         pending ??= Promise.resolve(readPage(page)).then(sanitizeRuntimePage);
@@ -124,7 +126,14 @@ export function createRuntimePluginPageHandles(pages, readPage) {
  * @param {boolean} [requestHeadersAvailable]  False on prerendered routes, whose blanked headers must never be read.
  * @returns {Promise<Response | null>}
  */
-export async function serveRuntimePluginArtifact(target, request, loaders, pages = [], command = 'build', requestHeadersAvailable = true) {
+export async function serveRuntimePluginArtifact(
+  target,
+  request,
+  loaders,
+  pages = [],
+  command = 'build',
+  requestHeadersAvailable = true,
+) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
   if (target.conflict) return failureResponse(request, requestHeadersAvailable);
 
@@ -133,10 +142,14 @@ export async function serveRuntimePluginArtifact(target, request, loaders, pages
     if (runtime.failed.has(target.plugin)) return failureResponse(request, requestHeadersAvailable);
 
     const claim = immutableJsonValue(target.claim, 'runtime plugin artifact claim');
-    const generated = await runtime.run('artifact:generate', {
-      claim,
-      representation: null,
-    }, { pathname: target.pathname, pages });
+    const generated = await runtime.run(
+      'artifact:generate',
+      {
+        claim,
+        representation: null,
+      },
+      { pathname: target.pathname, pages },
+    );
     if (generated.isolated || !isArtifactEnvelope(generated.value, target.claim, true)) {
       return failureResponse(request, requestHeadersAvailable);
     }
@@ -199,12 +212,16 @@ async function loadAll(loaders, command) {
     try {
       const implementation = await loader.load();
       validateRuntimeModule(implementation, loader);
-      const runtimePlugin = /** @type {{ name: string; apiVersion: 1; setup: (api: any) => unknown | Promise<unknown> }} */ (implementation);
+      const runtimePlugin =
+        /** @type {{ name: string; apiVersion: 1; setup: (api: any) => unknown | Promise<unknown> }} */ (
+          implementation
+        );
       const api = Object.freeze({
         command,
-        options: loader.options === undefined
-          ? undefined
-          : immutableJsonValue(loader.options, `${loader.name} runtime options`),
+        options:
+          loader.options === undefined
+            ? undefined
+            : immutableJsonValue(loader.options, `${loader.name} runtime options`),
         /** @param {string} stage @param {Function} hook @param {{ cache?: import('../../index.js').CacheDeclaration; recoverable?: boolean }} [options] */
         on(stage, hook, options = {}) {
           if (!active || !STAGE_SET.has(stage) || typeof hook !== 'function') {
@@ -214,14 +231,23 @@ async function loadAll(loaders, command) {
             throw new TypeError('runtime hook is absent from the build manifest');
           }
           const ordinal = registeredHookCounts.get(stage) ?? 0;
-          const expected = loader.hookManifest?.find((entry) => entry.stage === stage && entry.ordinal === ordinal);
-          if ((options.recoverable !== undefined && typeof options.recoverable !== 'boolean') ||
+          const expected = loader.hookManifest?.find(
+            (entry) => entry.stage === stage && entry.ordinal === ordinal,
+          );
+          if (
+            (options.recoverable !== undefined && typeof options.recoverable !== 'boolean') ||
             (expected?.recoverable !== undefined && typeof expected.recoverable !== 'boolean') ||
             (options.recoverable === true && !expected) ||
-            (expected && (expected.recoverable === true) !== (options.recoverable === true))) {
-            throw new TypeError('runtime hook recovery declaration differs from the build manifest');
+            (expected && (expected.recoverable === true) !== (options.recoverable === true))
+          ) {
+            throw new TypeError(
+              'runtime hook recovery declaration differs from the build manifest',
+            );
           }
-          if (loader.hookManifest && (!expected || !sameCacheDeclaration(expected.cache, options.cache))) {
+          if (
+            loader.hookManifest &&
+            (!expected || !sameCacheDeclaration(expected.cache, options.cache))
+          ) {
             throw new TypeError('runtime hook cache declaration differs from the build manifest');
           }
           registeredHookCounts.set(stage, ordinal + 1);
@@ -230,7 +256,8 @@ async function loadAll(loaders, command) {
         },
         /** @param {{ id: string; pathname: string; replace?: boolean }} claim */
         claimArtifact(claim) {
-          if (!active || !isExactClaim(claim)) throw new TypeError('invalid runtime artifact claim');
+          if (!active || !isExactClaim(claim))
+            throw new TypeError('invalid runtime artifact claim');
           if (!loader.claims.some((expected) => sameClaim(expected, claim))) {
             throw new TypeError('runtime artifact claim differs from the build manifest');
           }
@@ -245,13 +272,17 @@ async function loadAll(loaders, command) {
       if (
         registeredStages.size !== loader.stages.length ||
         loader.stages.some((stage) => !registeredStages.has(stage)) ||
-        (loader.hookManifest && loader.hookManifest.length !== [...registeredHookCounts.values()].reduce((sum, count) => sum + count, 0))
+        (loader.hookManifest &&
+          loader.hookManifest.length !==
+            [...registeredHookCounts.values()].reduce((sum, count) => sum + count, 0))
       ) {
         throw new TypeError('runtime hook stages differ from the build manifest');
       }
       if (
         registeredClaims.length !== loader.claims.length ||
-        loader.claims.some((claim) => !registeredClaims.some((current) => sameClaim(current, claim)))
+        loader.claims.some(
+          (claim) => !registeredClaims.some((current) => sameClaim(current, claim)),
+        )
       ) {
         throw new TypeError('runtime artifact claims differ from the build manifest');
       }
@@ -281,29 +312,37 @@ async function loadAll(loaders, command) {
       const diagnostics = [];
       const unavailable = failedByStage.get(stage)?.[0];
       if (unavailable) {
-        diagnostics.push(failure(unavailable, stage, context.pathname, 'plugin-runtime-module-failed'));
+        diagnostics.push(
+          failure(unavailable, stage, context.pathname, 'plugin-runtime-module-failed'),
+        );
         return { value, diagnostics, isolated: true };
       }
       for (const registration of hooks.get(stage) ?? []) {
         let result;
         try {
-          result = await registration.hook(Object.freeze({
-            value,
-            pathname: context.pathname,
-            mode: 'runtime',
-            pages: context.pages ?? Object.freeze([]),
-          }));
+          result = await registration.hook(
+            Object.freeze({
+              value,
+              pathname: context.pathname,
+              mode: 'runtime',
+              pages: context.pages ?? Object.freeze([]),
+            }),
+          );
         } catch {
           if (registration.recoverable) {
             diagnostics.push(recoveredHookDiagnostic(registration.plugin, stage, context.pathname));
             continue;
           }
-          diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-hook-failed'));
+          diagnostics.push(
+            failure(registration.plugin, stage, context.pathname, 'plugin-hook-failed'),
+          );
           return { value, diagnostics, isolated: true };
         }
         if (result === undefined) continue;
         if (!result || typeof result !== 'object') {
-          diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-invalid-result'));
+          diagnostics.push(
+            failure(registration.plugin, stage, context.pathname, 'plugin-invalid-result'),
+          );
           return { value, diagnostics, isolated: true };
         }
         const hookResult = /** @type {any} */ (result);
@@ -314,30 +353,47 @@ async function loadAll(loaders, command) {
           context.pathname,
         );
         if (sanitized === null) {
-          diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-invalid-diagnostics'));
+          diagnostics.push(
+            failure(registration.plugin, stage, context.pathname, 'plugin-invalid-diagnostics'),
+          );
           return { value, diagnostics, isolated: true };
         }
         diagnostics.push(...sanitized);
-        if (stage === 'rag:record' && hookResult.action === 'drop') return { value, diagnostics, isolated: false, dropped: true };
+        if (stage === 'rag:record' && hookResult.action === 'drop')
+          return { value, diagnostics, isolated: false, dropped: true };
         if (hookResult.action === 'keep') continue;
         if (hookResult.action === 'isolate') {
           if (sanitized.length === 0) {
-            diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-scope-isolated'));
+            diagnostics.push(
+              failure(registration.plugin, stage, context.pathname, 'plugin-scope-isolated'),
+            );
           }
           return { value, diagnostics, isolated: true };
         }
-        if (hookResult.action !== 'replace' || !Object.prototype.hasOwnProperty.call(result, 'value')) {
-          diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-invalid-result'));
+        if (
+          hookResult.action !== 'replace' ||
+          !Object.prototype.hasOwnProperty.call(result, 'value')
+        ) {
+          diagnostics.push(
+            failure(registration.plugin, stage, context.pathname, 'plugin-invalid-result'),
+          );
           return { value, diagnostics, isolated: true };
         }
         if (context.validate && !context.validate(hookResult.value)) {
-          diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-invalid-replacement'));
+          diagnostics.push(
+            failure(registration.plugin, stage, context.pathname, 'plugin-invalid-replacement'),
+          );
           return { value, diagnostics, isolated: true };
         }
         try {
-          value = immutableJsonValue(hookResult.value, `${registration.plugin} ${stage} runtime replacement`);
+          value = immutableJsonValue(
+            hookResult.value,
+            `${registration.plugin} ${stage} runtime replacement`,
+          );
         } catch {
-          diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-invalid-replacement'));
+          diagnostics.push(
+            failure(registration.plugin, stage, context.pathname, 'plugin-invalid-replacement'),
+          );
           return { value, diagnostics, isolated: true };
         }
       }
@@ -355,8 +411,10 @@ function sameCacheDeclaration(left, right) {
   if (declared.pure !== true || registered.pure !== true) return false;
   // The build manifest stores the trimmed version; the runtime declaration
   // may still carry its surrounding whitespace.
-  const declaredVersion = typeof declared.version === 'string' ? declared.version.trim() : declared.version;
-  const registeredVersion = typeof registered.version === 'string' ? registered.version.trim() : registered.version;
+  const declaredVersion =
+    typeof declared.version === 'string' ? declared.version.trim() : declared.version;
+  const registeredVersion =
+    typeof registered.version === 'string' ? registered.version.trim() : registered.version;
   return declaredVersion === registeredVersion;
 }
 
@@ -392,8 +450,13 @@ function isArtifactEnvelope(value, expected, requireRepresentation) {
   if (!value || typeof value !== 'object') return false;
   const envelope = /** @type {any} */ (value);
   const claim = envelope.claim;
-  if (!claim || claim.id !== expected.id || claim.pathname !== expected.pathname ||
-    claim.replace !== expected.replace) return false;
+  if (
+    !claim ||
+    claim.id !== expected.id ||
+    claim.pathname !== expected.pathname ||
+    claim.replace !== expected.replace
+  )
+    return false;
   return requireRepresentation ? isRepresentation(envelope.representation) : true;
 }
 
@@ -402,13 +465,13 @@ function isRepresentation(value) {
   const representation = /** @type {any} */ (value);
   return Boolean(
     value &&
-    typeof value === 'object' &&
-    typeof representation.body === 'string' &&
-    typeof representation.contentType === 'string' &&
-    representation.contentType.length > 0 &&
-    representation.contentType.length <= 200 &&
-    representation.contentType.includes('/') &&
-    !/[\r\n\u0000-\u001f\u007f]/.test(representation.contentType),
+      typeof value === 'object' &&
+      typeof representation.body === 'string' &&
+      typeof representation.contentType === 'string' &&
+      representation.contentType.length > 0 &&
+      representation.contentType.length <= 200 &&
+      representation.contentType.includes('/') &&
+      !/[\r\n\u0000-\u001f\u007f]/.test(representation.contentType),
   );
 }
 
@@ -432,10 +495,16 @@ function sanitizeRuntimePage(value) {
     ...(typeof page.version === 'string' ? { version: page.version } : {}),
     ...(typeof page.versionGroup === 'string' ? { versionGroup: page.versionGroup } : {}),
     ...(page.versionLinks === true ? { versionLinks: true } : {}),
-    ...(typeof page.localeFallback?.requested === 'string' ? { localeFallback: {
-      requested: page.localeFallback.requested,
-      ...(typeof page.localeFallback.source === 'string' ? { source: page.localeFallback.source } : {}),
-    } } : {}),
+    ...(typeof page.localeFallback?.requested === 'string'
+      ? {
+          localeFallback: {
+            requested: page.localeFallback.requested,
+            ...(typeof page.localeFallback.source === 'string'
+              ? { source: page.localeFallback.source }
+              : {}),
+          },
+        }
+      : {}),
     ...(Array.isArray(page.alternates) ? { alternates: page.alternates } : {}),
     ...(page.metadata && typeof page.metadata === 'object' ? { metadata: page.metadata } : {}),
     representations: {
@@ -449,8 +518,12 @@ function sanitizeRuntimePage(value) {
     ...(page.dates && typeof page.dates === 'object' ? { dates: page.dates } : {}),
     ...(Array.isArray(page.authors) ? { authors: page.authors } : {}),
     ...(Array.isArray(page.entities) ? { entities: page.entities } : {}),
-    ...(page.directives && typeof page.directives === 'object' ? { directives: page.directives } : {}),
-    ...(page.extraction && typeof page.extraction === 'object' ? { extraction: page.extraction } : {}),
+    ...(page.directives && typeof page.directives === 'object'
+      ? { directives: page.directives }
+      : {}),
+    ...(page.extraction && typeof page.extraction === 'object'
+      ? { extraction: page.extraction }
+      : {}),
   };
   try {
     return immutableJsonValue(safe, 'runtime plugin page');
@@ -462,13 +535,16 @@ function sanitizeRuntimePage(value) {
 /** @param {unknown} claim */
 function isExactClaim(claim) {
   const candidate = /** @type {any} */ (claim);
-  if (!(
-    claim &&
-    typeof claim === 'object' &&
-    typeof candidate.id === 'string' &&
-    candidate.id.length > 0 &&
-    (candidate.replace === undefined || typeof candidate.replace === 'boolean')
-  )) return false;
+  if (
+    !(
+      claim &&
+      typeof claim === 'object' &&
+      typeof candidate.id === 'string' &&
+      candidate.id.length > 0 &&
+      (candidate.replace === undefined || typeof candidate.replace === 'boolean')
+    )
+  )
+    return false;
   try {
     assertExactPathname(candidate.pathname, 'runtime artifact pathname');
     return true;
@@ -481,14 +557,19 @@ function isExactClaim(claim) {
 function isSafePagePathname(pathname) {
   if (typeof pathname !== 'string' || inspectRootPathname(pathname) === null) return false;
   if (pathname === '/') return true;
-  if (pathname.startsWith('//') || pathname.endsWith('/') || /[\\?#*{}\[\]]/.test(pathname)) return false;
+  if (pathname.startsWith('//') || pathname.endsWith('/') || /[\\?#*{}\[\]]/.test(pathname))
+    return false;
   if (pathname.includes('//')) return false;
   return true;
 }
 
 /** @param {{ id: string; pathname: string; replace?: boolean }} left @param {{ id: string; pathname: string; replace?: boolean }} right */
 function sameClaim(left, right) {
-  return left.id === right.id && left.pathname === right.pathname && Boolean(left.replace) === Boolean(right.replace);
+  return (
+    left.id === right.id &&
+    left.pathname === right.pathname &&
+    Boolean(left.replace) === Boolean(right.replace)
+  );
 }
 
 /** @param {Request} request @param {boolean} [requestHeadersAvailable] */

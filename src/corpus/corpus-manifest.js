@@ -9,45 +9,59 @@ import { compareCodeUnits } from '../shared/compare.js';
  * @param {any} manifest
  */
 export function normalizeCorpusManifest(manifest) {
-  const locales = manifest.locales.map((/** @type {any} */ entry) => ({
-    origin: entry.origin,
-    locale: entry.locale ?? null,
-    language: entry.language ?? null,
-    canonicalArtifact: entry.canonicalArtifact,
-    ...(entry.version === undefined ? {} : { version: entry.version }),
-  })).sort(compareLocaleRecords);
+  const locales = manifest.locales
+    .map((/** @type {any} */ entry) => ({
+      origin: entry.origin,
+      locale: entry.locale ?? null,
+      language: entry.language ?? null,
+      canonicalArtifact: entry.canonicalArtifact,
+      ...(entry.version === undefined ? {} : { version: entry.version }),
+    }))
+    .sort(compareLocaleRecords);
 
-  const pages = manifest.pages.map((/** @type {any} */ entry) => ({
-    origin: entry.origin,
-    id: entry.id,
-    canonicalUrl: entry.canonicalUrl,
-    markdownUrl: entry.markdownUrl ?? null,
-    locale: entry.locale ?? null,
-    language: entry.language ?? null,
-    section: entry.section,
-    tokenCount: entry.tokenCount ?? null,
-    hash: entry.hash ?? null,
-    sourceStrategy: entry.sourceStrategy,
-    ...(entry.modified === undefined ? {} : { modified: entry.modified }),
-    ...(entry.version === undefined ? {} : { version: entry.version }),
-    ...(entry.versionGroup === undefined ? {} : { versionGroup: entry.versionGroup }),
-    ...(entry.versionAlternates === undefined ? {} : { versionAlternates: entry.versionAlternates.map((/** @type {any} */ alternate) => ({ kind: 'version', version: alternate.version, url: alternate.url })) }),
-    chunks: [...entry.chunks].sort(compareChunkReferences),
-  })).sort(comparePageRecords);
+  const pages = manifest.pages
+    .map((/** @type {any} */ entry) => ({
+      origin: entry.origin,
+      id: entry.id,
+      canonicalUrl: entry.canonicalUrl,
+      markdownUrl: entry.markdownUrl ?? null,
+      locale: entry.locale ?? null,
+      language: entry.language ?? null,
+      section: entry.section,
+      tokenCount: entry.tokenCount ?? null,
+      hash: entry.hash ?? null,
+      sourceStrategy: entry.sourceStrategy,
+      ...(entry.modified === undefined ? {} : { modified: entry.modified }),
+      ...(entry.version === undefined ? {} : { version: entry.version }),
+      ...(entry.versionGroup === undefined ? {} : { versionGroup: entry.versionGroup }),
+      ...(entry.versionAlternates === undefined
+        ? {}
+        : {
+            versionAlternates: entry.versionAlternates.map((/** @type {any} */ alternate) => ({
+              kind: 'version',
+              version: alternate.version,
+              url: alternate.url,
+            })),
+          }),
+      chunks: [...entry.chunks].sort(compareChunkReferences),
+    }))
+    .sort(comparePageRecords);
 
-  const artifacts = manifest.artifacts.map((/** @type {any} */ entry) => ({
-    origin: entry.origin,
-    pathname: entry.pathname,
-    kind: entry.kind,
-    locale: entry.locale ?? null,
-    section: entry.section ?? null,
-    part: entry.part ?? null,
-    tokenCount: entry.tokenCount,
-    hash: entry.hash,
-    encoding: entry.encoding,
-    sourcePathname: entry.sourcePathname ?? null,
-    ...(entry.version === undefined ? {} : { version: entry.version }),
-  })).sort(compareArtifactRecords);
+  const artifacts = manifest.artifacts
+    .map((/** @type {any} */ entry) => ({
+      origin: entry.origin,
+      pathname: entry.pathname,
+      kind: entry.kind,
+      locale: entry.locale ?? null,
+      section: entry.section ?? null,
+      part: entry.part ?? null,
+      tokenCount: entry.tokenCount,
+      hash: entry.hash,
+      encoding: entry.encoding,
+      sourcePathname: entry.sourcePathname ?? null,
+      ...(entry.version === undefined ? {} : { version: entry.version }),
+    }))
+    .sort(compareArtifactRecords);
 
   return {
     version: /** @type {1} */ (1),
@@ -58,8 +72,12 @@ export function normalizeCorpusManifest(manifest) {
       version: manifest.tokenizer.version,
       approximate: manifest.tokenizer.approximate,
     },
-    ...(manifest.tokenizerFallback ? { tokenizerFallback: { reason: manifest.tokenizerFallback.reason } } : {}),
-    ...(manifest.versions ? { versions: { current: manifest.versions.current, order: [...manifest.versions.order] } } : {}),
+    ...(manifest.tokenizerFallback
+      ? { tokenizerFallback: { reason: manifest.tokenizerFallback.reason } }
+      : {}),
+    ...(manifest.versions
+      ? { versions: { current: manifest.versions.current, order: [...manifest.versions.order] } }
+      : {}),
     locales,
     pages,
     artifacts,
@@ -88,14 +106,18 @@ export function serializeCorpusManifest(manifest) {
  * }} input
  */
 export async function createCorpusManifest(input) {
-  const pages = await Promise.all(input.pages.map(async ({ markdown, ...entry }) => ({
-    ...entry,
-    hash: markdown == null ? null : await sha256Digest(normalizePublishedText(markdown)),
-  })));
-  const artifacts = await Promise.all(input.artifacts.map(async ({ contents, ...entry }) => ({
-    ...entry,
-    hash: await sha256Digest(contents),
-  })));
+  const pages = await Promise.all(
+    input.pages.map(async ({ markdown, ...entry }) => ({
+      ...entry,
+      hash: markdown == null ? null : await sha256Digest(normalizePublishedText(markdown)),
+    })),
+  );
+  const artifacts = await Promise.all(
+    input.artifacts.map(async ({ contents, ...entry }) => ({
+      ...entry,
+      hash: await sha256Digest(contents),
+    })),
+  );
   return normalizeCorpusManifest({
     version: 1,
     origin: input.origin,
@@ -111,8 +133,20 @@ export async function createCorpusManifest(input) {
 /** @param {any} left @param {any} right */
 function compareLocaleRecords(left, right) {
   return compareTuple(
-    [left.origin, left.locale ?? '', left.language ?? '', left.version ?? '', left.canonicalArtifact],
-    [right.origin, right.locale ?? '', right.language ?? '', right.version ?? '', right.canonicalArtifact],
+    [
+      left.origin,
+      left.locale ?? '',
+      left.language ?? '',
+      left.version ?? '',
+      left.canonicalArtifact,
+    ],
+    [
+      right.origin,
+      right.locale ?? '',
+      right.language ?? '',
+      right.version ?? '',
+      right.canonicalArtifact,
+    ],
   );
 }
 
@@ -127,8 +161,24 @@ function comparePageRecords(left, right) {
 /** @param {any} left @param {any} right */
 function compareArtifactRecords(left, right) {
   return compareTuple(
-    [left.origin, left.pathname, left.encoding, left.kind, left.locale ?? '', left.section ?? '', String(left.part ?? '')],
-    [right.origin, right.pathname, right.encoding, right.kind, right.locale ?? '', right.section ?? '', String(right.part ?? '')],
+    [
+      left.origin,
+      left.pathname,
+      left.encoding,
+      left.kind,
+      left.locale ?? '',
+      left.section ?? '',
+      String(left.part ?? ''),
+    ],
+    [
+      right.origin,
+      right.pathname,
+      right.encoding,
+      right.kind,
+      right.locale ?? '',
+      right.section ?? '',
+      String(right.part ?? ''),
+    ],
   );
 }
 

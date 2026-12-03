@@ -50,7 +50,9 @@ export function hasHtmlHead(html) {
  */
 export function headTagSources(html, name) {
   const wanted = name.toLowerCase();
-  return scanHead(html).filter((tag) => !tag.closing && tag.name === wanted).map((tag) => tag.source);
+  return scanHead(html)
+    .filter((tag) => !tag.closing && tag.name === wanted)
+    .map((tag) => tag.source);
 }
 
 /**
@@ -94,8 +96,8 @@ export function insertIntoHead(html, addition) {
  */
 export function replaceHeadTag(html, name, predicate, replacement) {
   const wanted = name.toLowerCase();
-  const tag = scanHead(html).find((candidate) =>
-    !candidate.closing && candidate.name === wanted && predicate(candidate.source),
+  const tag = scanHead(html).find(
+    (candidate) => !candidate.closing && candidate.name === wanted && predicate(candidate.source),
   );
   if (!tag) return html;
   return `${html.slice(0, tag.start)}${replacement}${html.slice(tag.end)}`;
@@ -292,7 +294,11 @@ function skipRawElement(html, tag, limit = html.length) {
  * @param {number} [limit]
  */
 function rawElementBounds(html, tag, limit = html.length) {
-  if (tag.closing || !RAW_TEXT_NAMES.has(tag.name) || /\/\s*>$/.test(html.slice(tag.start, tag.end))) {
+  if (
+    tag.closing ||
+    !RAW_TEXT_NAMES.has(tag.name) ||
+    /\/\s*>$/.test(html.slice(tag.start, tag.end))
+  ) {
     return null;
   }
   const close = new RegExp(`<\\/\\s*${escapeRegExp(tag.name)}\\s*>`, 'ig');

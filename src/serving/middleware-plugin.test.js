@@ -26,79 +26,89 @@ vi.mock('./runtime-config.js', async () => {
       projectPatterns: [],
       standaloneSources: {},
     },
-    RUNTIME_CATALOG_LOADERS: [{
-      module: './catalog.js',
-      load: async () => ({
-        listPages: async () => [{
-          pathname: '/catalog-page',
-          origin: 'https://example.test',
-          locale: 'en',
-          alternates: [{ language: 'fr', url: 'https://example.test/fr/catalog-page/' }],
-          title: 'Catalog title',
-          description: 'Catalog description',
-          markdown: '# Private catalog source',
-          source: { kind: 'cms', body: 'private catalog payload' },
-          directives: { generateMarkdown: false },
-        }],
-      }),
-    }],
+    RUNTIME_CATALOG_LOADERS: [
+      {
+        module: './catalog.js',
+        load: async () => ({
+          listPages: async () => [
+            {
+              pathname: '/catalog-page',
+              origin: 'https://example.test',
+              locale: 'en',
+              alternates: [{ language: 'fr', url: 'https://example.test/fr/catalog-page/' }],
+              title: 'Catalog title',
+              description: 'Catalog description',
+              markdown: '# Private catalog source',
+              source: { kind: 'cms', body: 'private catalog payload' },
+              directives: { generateMarkdown: false },
+            },
+          ],
+        }),
+      },
+    ],
     RUNTIME_DYNAMIC_ROUTE_SOURCE: null,
     RUNTIME_MARKDOWN_RENDERER_LOADERS: [],
-    RUNTIME_PLUGIN_LOADERS: [{
-      name: 'feed',
-      module: './feed-runtime.js',
-      stages: ['page:metadata', 'graph:build', 'artifact:generate', 'artifact:validate'],
-      claims,
-      load: async () => ({
+    RUNTIME_PLUGIN_LOADERS: [
+      {
         name: 'feed',
-        apiVersion: 1,
-        setup(api) {
-          for (const claim of claims) api.claimArtifact(claim);
-          api.on('page:metadata', ({ value, pathname }) => {
-            if (pathname === '/isolated') throw new Error('private lifecycle failure');
-            return {
-              action: 'replace',
-              value: { ...value, title: 'Runtime plugin title' },
-            };
-          });
-          api.on('graph:build', ({ value }) => {
-            if (!value.graph?.entries?.length) throw new Error('internal semantic plugin did not run first');
-            return {
-              action: 'replace',
-              value: {
-                ...value,
-                html: value.html.replace('</head>', '<meta name="runtime-plugin" content="preview"></head>'),
-              },
-            };
-          });
-          api.on('artifact:generate', async ({ value, pages }) => {
-            let body = `plugin:${value.claim.id}\n`;
-            if (value.claim.id === 'catalog-feed') {
-              const handle = pages.find((page) => page.pathname === '/catalog-page');
-              const page = await handle?.read();
-              body = `${JSON.stringify({
-                handleKeys: handle ? Object.keys(handle).sort() : [],
-                readArity: handle?.read.length,
-                title: page?.metadata?.title,
-                representations: page?.representations,
-                hasSource: page ? Object.prototype.hasOwnProperty.call(page, 'source') : true,
-              })}\n`;
-            }
-            return {
-              action: 'replace',
-              value: {
-                claim: value.claim,
-                representation: {
-                  body,
-                  contentType: 'text/plain; charset=utf-8',
+        module: './feed-runtime.js',
+        stages: ['page:metadata', 'graph:build', 'artifact:generate', 'artifact:validate'],
+        claims,
+        load: async () => ({
+          name: 'feed',
+          apiVersion: 1,
+          setup(api) {
+            for (const claim of claims) api.claimArtifact(claim);
+            api.on('page:metadata', ({ value, pathname }) => {
+              if (pathname === '/isolated') throw new Error('private lifecycle failure');
+              return {
+                action: 'replace',
+                value: { ...value, title: 'Runtime plugin title' },
+              };
+            });
+            api.on('graph:build', ({ value }) => {
+              if (!value.graph?.entries?.length)
+                throw new Error('internal semantic plugin did not run first');
+              return {
+                action: 'replace',
+                value: {
+                  ...value,
+                  html: value.html.replace(
+                    '</head>',
+                    '<meta name="runtime-plugin" content="preview"></head>',
+                  ),
                 },
-              },
-            };
-          });
-          api.on('artifact:validate', () => ({ action: 'keep' }));
-        },
-      }),
-    }],
+              };
+            });
+            api.on('artifact:generate', async ({ value, pages }) => {
+              let body = `plugin:${value.claim.id}\n`;
+              if (value.claim.id === 'catalog-feed') {
+                const handle = pages.find((page) => page.pathname === '/catalog-page');
+                const page = await handle?.read();
+                body = `${JSON.stringify({
+                  handleKeys: handle ? Object.keys(handle).sort() : [],
+                  readArity: handle?.read.length,
+                  title: page?.metadata?.title,
+                  representations: page?.representations,
+                  hasSource: page ? Object.prototype.hasOwnProperty.call(page, 'source') : true,
+                })}\n`;
+              }
+              return {
+                action: 'replace',
+                value: {
+                  claim: value.claim,
+                  representation: {
+                    body,
+                    contentType: 'text/plain; charset=utf-8',
+                  },
+                },
+              };
+            });
+            api.on('artifact:validate', () => ({ action: 'keep' }));
+          },
+        }),
+      },
+    ],
   };
 });
 
@@ -132,14 +142,17 @@ function disposableContext(pathname, init, render) {
     }
     async rewrite(target) {
       rewrites.push(target);
-      return onRequest({
-        request: target,
-        url: new URL(target.url),
-        locals: this.locals,
-        isPrerendered: false,
-        rewrite: this.rewrite.bind(this),
-        [FETCH_STATE]: this,
-      }, vi.fn(() => this.pipeline.render(target, this)));
+      return onRequest(
+        {
+          request: target,
+          url: new URL(target.url),
+          locals: this.locals,
+          isPrerendered: false,
+          rewrite: this.rewrite.bind(this),
+          [FETCH_STATE]: this,
+        },
+        vi.fn(() => this.pipeline.render(target, this)),
+      );
     }
   }
   const pipeline = { manifest: {}, render };
@@ -169,9 +182,12 @@ describe('runtime plugin middleware integration', () => {
   });
 
   test('does not let a core replacement authorization replace a plugin claim', async () => {
-    const next = vi.fn(async () => new Response('project', {
-      headers: { 'content-type': 'text/plain' },
-    }));
+    const next = vi.fn(
+      async () =>
+        new Response('project', {
+          headers: { 'content-type': 'text/plain' },
+        }),
+    );
     const response = await onRequest(context('/project.txt'), next);
 
     expect(await response.text()).toBe('project');
@@ -201,10 +217,15 @@ describe('runtime plugin middleware integration', () => {
   });
 
   test('fails a plugin claim closed when an eligible Markdown companion owns the path', async () => {
-    const harness = disposableContext('/page.md', {}, async () => new Response(
-      '<!doctype html><html><head><title>Page</title></head><body><main>Page</main></body></html>',
-      { headers: { 'content-type': 'text/html; charset=utf-8' } },
-    ));
+    const harness = disposableContext(
+      '/page.md',
+      {},
+      async () =>
+        new Response(
+          '<!doctype html><html><head><title>Page</title></head><body><main>Page</main></body></html>',
+          { headers: { 'content-type': 'text/html; charset=utf-8' } },
+        ),
+    );
 
     const response = await onRequest(harness.context, vi.fn());
 
@@ -215,10 +236,15 @@ describe('runtime plugin middleware integration', () => {
   });
 
   test('fails a plugin claim closed when companion lifecycle enrichment is isolated', async () => {
-    const harness = disposableContext('/isolated.md', {}, async () => new Response(
-      '<!doctype html><html><head><title>Isolated</title></head><body><main>Isolated</main></body></html>',
-      { headers: { 'content-type': 'text/html; charset=utf-8' } },
-    ));
+    const harness = disposableContext(
+      '/isolated.md',
+      {},
+      async () =>
+        new Response(
+          '<!doctype html><html><head><title>Isolated</title></head><body><main>Isolated</main></body></html>',
+          { headers: { 'content-type': 'text/html; charset=utf-8' } },
+        ),
+    );
 
     const response = await onRequest(harness.context, vi.fn());
 
@@ -233,18 +259,20 @@ describe('runtime plugin middleware integration', () => {
     [
       'HTML 404',
       '/missing.md',
-      () => new Response(
-        '<!doctype html><html><head><title>Missing</title></head><body><main>Missing</main></body></html>',
-        { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } },
-      ),
+      () =>
+        new Response(
+          '<!doctype html><html><head><title>Missing</title></head><body><main>Missing</main></body></html>',
+          { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } },
+        ),
     ],
     [
       'opted-out',
       '/disabled.md',
-      () => new Response(
-        '<!doctype html><html><head><title>Disabled</title><meta name="aeo" content="no-dotmd"></head><body><main>Disabled</main></body></html>',
-        { headers: { 'content-type': 'text/html; charset=utf-8' } },
-      ),
+      () =>
+        new Response(
+          '<!doctype html><html><head><title>Disabled</title><meta name="aeo" content="no-dotmd"></head><body><main>Disabled</main></body></html>',
+          { headers: { 'content-type': 'text/html; charset=utf-8' } },
+        ),
     ],
   ])('allows a plugin claim when its source page is %s', async (_case, pathname, render) => {
     const harness = disposableContext(pathname, {}, render);
@@ -257,24 +285,28 @@ describe('runtime plugin middleware integration', () => {
   });
 
   test('gives runtime plugins anonymous lazy handles for catalog-known pages', async () => {
-    const harness = disposableContext('/catalog-feed.txt?private=query', {
-      headers: {
-        authorization: 'Bearer caller-secret',
-        cookie: 'session=caller-secret',
+    const harness = disposableContext(
+      '/catalog-feed.txt?private=query',
+      {
+        headers: {
+          authorization: 'Bearer caller-secret',
+          cookie: 'session=caller-secret',
+        },
       },
-    }, async (target) => {
-      expect(new URL(target.url).pathname).toBe('/catalog-page/');
-      expect(new URL(target.url).search).toBe('');
-      expect(target.method).toBe('GET');
-      expect(target.headers.get('authorization')).toBeNull();
-      expect(target.headers.get('cookie')).toBeNull();
-      expect(target.headers.get('cache-control')).toBe('no-store');
-      expect(target.headers.get('x-astro-aeo-internal-purpose')).toBe('corpus');
-      return new Response(
-        '<!doctype html><html><head><title>Rendered title</title></head><body><main>Rendered body</main></body></html>',
-        { headers: { 'content-type': 'text/html; charset=utf-8' } },
-      );
-    });
+      async (target) => {
+        expect(new URL(target.url).pathname).toBe('/catalog-page/');
+        expect(new URL(target.url).search).toBe('');
+        expect(target.method).toBe('GET');
+        expect(target.headers.get('authorization')).toBeNull();
+        expect(target.headers.get('cookie')).toBeNull();
+        expect(target.headers.get('cache-control')).toBe('no-store');
+        expect(target.headers.get('x-astro-aeo-internal-purpose')).toBe('corpus');
+        return new Response(
+          '<!doctype html><html><head><title>Rendered title</title></head><body><main>Rendered body</main></body></html>',
+          { headers: { 'content-type': 'text/html; charset=utf-8' } },
+        );
+      },
+    );
 
     const response = await onRequest(harness.context, vi.fn());
     expect(response.status).toBe(200);
@@ -292,10 +324,14 @@ describe('runtime plugin middleware integration', () => {
   });
 
   test('runs runtime page hooks after internal semantic graph enrichment', async () => {
-    const source = '<!doctype html><html><head><title>Original</title></head><body><main><h1>Page</h1></main></body></html>';
-    const next = vi.fn(async () => new Response(source, {
-      headers: { 'content-type': 'text/html; charset=utf-8' },
-    }));
+    const source =
+      '<!doctype html><html><head><title>Original</title></head><body><main><h1>Page</h1></main></body></html>';
+    const next = vi.fn(
+      async () =>
+        new Response(source, {
+          headers: { 'content-type': 'text/html; charset=utf-8' },
+        }),
+    );
     const response = await onRequest(context('/page'), next);
     const body = await response.text();
 
@@ -307,10 +343,14 @@ describe('runtime plugin middleware integration', () => {
   });
 
   test('uses the matching catalog descriptor for ordinary runtime HTML enrichment', async () => {
-    const source = '<!doctype html><html><head><title>Rendered title</title></head><body><main>Rendered body</main></body></html>';
-    const next = vi.fn(async () => new Response(source, {
-      headers: { 'content-type': 'text/html; charset=utf-8' },
-    }));
+    const source =
+      '<!doctype html><html><head><title>Rendered title</title></head><body><main>Rendered body</main></body></html>';
+    const next = vi.fn(
+      async () =>
+        new Response(source, {
+          headers: { 'content-type': 'text/html; charset=utf-8' },
+        }),
+    );
 
     const response = await onRequest(context('/catalog-page'), next);
     const body = await response.text();

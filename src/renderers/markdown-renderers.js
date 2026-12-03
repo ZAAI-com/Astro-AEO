@@ -33,12 +33,7 @@ import { isPlainObject } from '../shared/object.js';
  * @property {import('../index.js').Diagnostic[]} diagnostics
  */
 
-const RESULT_STATUSES = new Set([
-  'rendered',
-  'decline',
-  'continue',
-  'fallback-to-html',
-]);
+const RESULT_STATUSES = new Set(['rendered', 'decline', 'continue', 'fallback-to-html']);
 
 /**
  * Run renderers serially. A failure in extension code is deliberately a
@@ -67,56 +62,66 @@ export async function resolveMarkdownWithRenderers(renderers, input) {
     try {
       result = await renderer.render(frozenInput);
     } catch {
-      diagnostics.push(rendererFailure(
-        renderer,
-        input.pathname,
-        'markdown-renderer-threw',
-        `Markdown renderer "${renderer.name}" failed and rendered HTML extraction was retained.`,
-      ));
+      diagnostics.push(
+        rendererFailure(
+          renderer,
+          input.pathname,
+          'markdown-renderer-threw',
+          `Markdown renderer "${renderer.name}" failed and rendered HTML extraction was retained.`,
+        ),
+      );
       continue;
     }
 
     if (!isPlainObject(result) || !RESULT_STATUSES.has(result.status)) {
-      diagnostics.push(rendererFailure(
-        renderer,
-        input.pathname,
-        'markdown-renderer-invalid-result',
-        `Markdown renderer "${renderer.name}" returned an invalid result and rendered HTML extraction was retained.`,
-      ));
+      diagnostics.push(
+        rendererFailure(
+          renderer,
+          input.pathname,
+          'markdown-renderer-invalid-result',
+          `Markdown renderer "${renderer.name}" returned an invalid result and rendered HTML extraction was retained.`,
+        ),
+      );
       continue;
     }
 
     const resultDiagnostics = normalizeDiagnostics(result.diagnostics, renderer, input.pathname);
     diagnostics.push(...resultDiagnostics.diagnostics);
     if (resultDiagnostics.invalid) {
-      diagnostics.push(rendererFailure(
-        renderer,
-        input.pathname,
-        'markdown-renderer-invalid-diagnostics',
-        `Markdown renderer "${renderer.name}" returned invalid diagnostics; those diagnostics were ignored.`,
-      ));
+      diagnostics.push(
+        rendererFailure(
+          renderer,
+          input.pathname,
+          'markdown-renderer-invalid-diagnostics',
+          `Markdown renderer "${renderer.name}" returned invalid diagnostics; those diagnostics were ignored.`,
+        ),
+      );
     }
 
     if (result.status === 'decline') {
       if (result.diagnostics !== undefined || Object.keys(result).some((key) => key !== 'status')) {
-        diagnostics.push(rendererFailure(
-          renderer,
-          input.pathname,
-          'markdown-renderer-invalid-result',
-          `Markdown renderer "${renderer.name}" returned an invalid decline result and rendered HTML extraction was retained.`,
-        ));
+        diagnostics.push(
+          rendererFailure(
+            renderer,
+            input.pathname,
+            'markdown-renderer-invalid-result',
+            `Markdown renderer "${renderer.name}" returned an invalid decline result and rendered HTML extraction was retained.`,
+          ),
+        );
       }
       continue;
     }
 
     if (result.status === 'continue') {
       if (resultDiagnostics.diagnostics.length === 0) {
-        diagnostics.push(rendererFailure(
-          renderer,
-          input.pathname,
-          'markdown-renderer-invalid-result',
-          `Markdown renderer "${renderer.name}" continued without a diagnostic; rendered HTML extraction was retained.`,
-        ));
+        diagnostics.push(
+          rendererFailure(
+            renderer,
+            input.pathname,
+            'markdown-renderer-invalid-result',
+            `Markdown renderer "${renderer.name}" continued without a diagnostic; rendered HTML extraction was retained.`,
+          ),
+        );
       }
       continue;
     }
@@ -126,12 +131,14 @@ export async function resolveMarkdownWithRenderers(renderers, input) {
     }
 
     if (typeof result.markdown !== 'string') {
-      diagnostics.push(rendererFailure(
-        renderer,
-        input.pathname,
-        'markdown-renderer-invalid-result',
-        `Markdown renderer "${renderer.name}" returned a non-string Markdown value and rendered HTML extraction was retained.`,
-      ));
+      diagnostics.push(
+        rendererFailure(
+          renderer,
+          input.pathname,
+          'markdown-renderer-invalid-result',
+          `Markdown renderer "${renderer.name}" returned a non-string Markdown value and rendered HTML extraction was retained.`,
+        ),
+      );
       continue;
     }
 
@@ -168,13 +175,19 @@ export class MarkdownRendererShapeError extends TypeError {
  */
 export function validateMarkdownRendererModule(value, source) {
   if (!isPlainObject(value)) {
-    throw new MarkdownRendererShapeError(`Markdown renderer "${source}" must default-export an object.`);
+    throw new MarkdownRendererShapeError(
+      `Markdown renderer "${source}" must default-export an object.`,
+    );
   }
   if (typeof value.name !== 'string' || value.name.trim() === '') {
-    throw new MarkdownRendererShapeError(`Markdown renderer "${source}" must have a non-empty name.`);
+    throw new MarkdownRendererShapeError(
+      `Markdown renderer "${source}" must have a non-empty name.`,
+    );
   }
   if (value.apiVersion !== 1) {
-    throw new MarkdownRendererShapeError(`Markdown renderer "${source}" must declare apiVersion: 1.`);
+    throw new MarkdownRendererShapeError(
+      `Markdown renderer "${source}" must declare apiVersion: 1.`,
+    );
   }
   if (typeof value.render !== 'function') {
     throw new MarkdownRendererShapeError(`Markdown renderer "${source}" must provide render().`);
@@ -182,12 +195,19 @@ export function validateMarkdownRendererModule(value, source) {
   let cache;
   if (value.cache !== undefined) {
     if (
-      !isPlainObject(value.cache) || value.cache.pure !== true ||
-      typeof value.cache.version !== 'string' || !value.cache.version.trim()
+      !isPlainObject(value.cache) ||
+      value.cache.pure !== true ||
+      typeof value.cache.version !== 'string' ||
+      !value.cache.version.trim()
     ) {
-      throw new MarkdownRendererShapeError(`Markdown renderer "${source}" has an invalid cache declaration.`);
+      throw new MarkdownRendererShapeError(
+        `Markdown renderer "${source}" has an invalid cache declaration.`,
+      );
     }
-    cache = Object.freeze({ pure: /** @type {const} */ (true), version: value.cache.version.trim() });
+    cache = Object.freeze({
+      pure: /** @type {const} */ (true),
+      version: value.cache.version.trim(),
+    });
   }
   return { name: value.name.trim(), render: value.render, ...(cache ? { cache } : {}) };
 }
@@ -227,9 +247,10 @@ function normalizeDiagnostics(diagnostics, renderer, pathname) {
     }
     let details;
     try {
-      details = value.details === undefined
-        ? undefined
-        : rendererOptions(value.details, `${renderer.name} diagnostic details`);
+      details =
+        value.details === undefined
+          ? undefined
+          : rendererOptions(value.details, `${renderer.name} diagnostic details`);
     } catch {
       invalid = true;
       continue;

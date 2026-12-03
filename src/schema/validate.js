@@ -46,7 +46,11 @@ export function validateGraph(input, options = {}) {
 
   /** @type {GraphFinding[]} */
   const findings = [];
-  const documentCanonical = normalizeOptionalAbsoluteUrl(options.documentCanonical, 'Document canonical', findings);
+  const documentCanonical = normalizeOptionalAbsoluteUrl(
+    options.documentCanonical,
+    'Document canonical',
+    findings,
+  );
   const siteUrl = normalizeOptionalAbsoluteUrl(options.siteUrl, 'Site URL', findings);
   const knownIds = normalizeKnownIds(options.knownEntityIds, documentCanonical, findings);
   const normalizedEntries = graph.entries.map((entry) => ({
@@ -62,10 +66,15 @@ export function validateGraph(input, options = {}) {
   for (const conflict of graph.conflicts) {
     if (conflict.resolution === 'unresolved') {
       findings.push(
-        finding('schema.scalar-conflict', 'error', 'Conflicting scalar graph values must be reconciled by their producer', {
-          entityId: conflict.entityId,
-          pointer: conflict.pointer,
-        }),
+        finding(
+          'schema.scalar-conflict',
+          'error',
+          'Conflicting scalar graph values must be reconciled by their producer',
+          {
+            entityId: conflict.entityId,
+            pointer: conflict.pointer,
+          },
+        ),
       );
     } else {
       findings.push(
@@ -130,7 +139,11 @@ function validateSingletonRoles(entries, findings) {
     const claimants = entries.filter((entry) => entry.roles.includes(role));
     if (claimants.length < 2) continue;
     findings.push(
-      finding('schema.duplicate-role', 'error', `Multiple graph entities claim the singleton ${role} role`),
+      finding(
+        'schema.duplicate-role',
+        'error',
+        `Multiple graph entities claim the singleton ${role} role`,
+      ),
     );
   }
 }
@@ -157,7 +170,9 @@ function normalizeEntityUrls(entity, base, findings) {
  */
 function normalizeNestedUrls(value, pointer, base, findings) {
   if (Array.isArray(value)) {
-    return value.map((item, index) => normalizeNestedUrls(item, `${pointer}/${index}`, base, findings));
+    return value.map((item, index) =>
+      normalizeNestedUrls(item, `${pointer}/${index}`, base, findings),
+    );
   }
   if (!isPlainObject(value)) return value;
   const typedUrl = normalizeTypes(value['@type']).includes('URL');
@@ -189,7 +204,8 @@ function normalizeNestedUrls(value, pointer, base, findings) {
 function normalizeUrlValue(value, pointer, base, findings, urlLikeOnly) {
   if (Array.isArray(value)) {
     return value.map((item, index) =>
-      normalizeUrlValue(item, `${pointer}/${index}`, base, findings, urlLikeOnly));
+      normalizeUrlValue(item, `${pointer}/${index}`, base, findings, urlLikeOnly),
+    );
   }
   if (typeof value !== 'string') return normalizeNestedUrls(value, pointer, base, findings);
   if (urlLikeOnly && !looksLikeUrl(value)) return value;
@@ -199,14 +215,16 @@ function normalizeUrlValue(value, pointer, base, findings, urlLikeOnly) {
     return parsed.href;
   } catch {
     const missingBase = base === undefined && isSafeRelativeUrl(value);
-    findings.push(finding(
-      missingBase ? 'schema.relative-url-base-missing' : 'schema.unsafe-url',
-      'error',
-      missingBase
-        ? 'Relative Schema URL requires documentCanonical'
-        : 'Schema URL is invalid or unsafe',
-      { pointer },
-    ));
+    findings.push(
+      finding(
+        missingBase ? 'schema.relative-url-base-missing' : 'schema.unsafe-url',
+        'error',
+        missingBase
+          ? 'Relative Schema URL requires documentCanonical'
+          : 'Schema URL is invalid or unsafe',
+        { pointer },
+      ),
+    );
     return value;
   }
 }
@@ -249,13 +267,17 @@ function validateReferences(entries, documentCanonical, siteUrl, knownIds, stric
   for (const [entryIndex, entry] of entries.entries()) {
     collectReferences(entry.entity, `/entries/${entryIndex}/entity`, true, definitions, references);
   }
-  const documentKey = documentCanonical === undefined ? undefined : documentIdentity(documentCanonical);
+  const documentKey =
+    documentCanonical === undefined ? undefined : documentIdentity(documentCanonical);
   const site = siteUrl === undefined ? undefined : new URL(siteUrl);
   for (const reference of references) {
     if (definitions.has(reference.id)) continue;
     let parsed;
     try {
-      parsed = documentCanonical === undefined ? new URL(reference.id) : new URL(reference.id, documentCanonical);
+      parsed =
+        documentCanonical === undefined
+          ? new URL(reference.id)
+          : new URL(reference.id, documentCanonical);
       assertSafeUrl(parsed, 'Schema reference');
     } catch {
       findings.push(
@@ -293,12 +315,15 @@ function validateReferences(entries, documentCanonical, siteUrl, knownIds, stric
  */
 function collectReferences(value, pointer, topLevel, definitions, references) {
   if (Array.isArray(value)) {
-    value.forEach((item, index) => collectReferences(item, `${pointer}/${index}`, false, definitions, references));
+    value.forEach((item, index) =>
+      collectReferences(item, `${pointer}/${index}`, false, definitions, references),
+    );
     return;
   }
   if (!isPlainObject(value)) return;
   const id = typeof value['@id'] === 'string' ? value['@id'] : undefined;
-  const definition = topLevel || Object.hasOwn(value, '@type') || Object.keys(value).some((key) => key !== '@id');
+  const definition =
+    topLevel || Object.hasOwn(value, '@type') || Object.keys(value).some((key) => key !== '@id');
   if (id !== undefined) {
     if (definition) definitions.add(id);
     else references.push({ id, pointer: childPointer(pointer, '@id') });
@@ -316,15 +341,19 @@ function collectReferences(value, pointer, topLevel, definitions, references) {
  * @returns {Record<string, any>}
  */
 function normalizeEntityIds(entity, base, findings) {
-  return /** @type {Record<string, any>} */ (mapJson(entity, '', (value, pointer, key) => {
-    if (key !== '@id' || typeof value !== 'string') return value;
-    try {
-      return createId(value, base);
-    } catch {
-      findings.push(finding('schema.invalid-id', 'error', 'Schema ID is invalid or unsafe', { pointer }));
-      return value;
-    }
-  }));
+  return /** @type {Record<string, any>} */ (
+    mapJson(entity, '', (value, pointer, key) => {
+      if (key !== '@id' || typeof value !== 'string') return value;
+      try {
+        return createId(value, base);
+      } catch {
+        findings.push(
+          finding('schema.invalid-id', 'error', 'Schema ID is invalid or unsafe', { pointer }),
+        );
+        return value;
+      }
+    })
+  );
 }
 
 /**
@@ -336,7 +365,9 @@ function normalizeEntityIds(entity, base, findings) {
 function normalizeKnownIds(ids, base, findings) {
   if (ids === undefined) return undefined;
   if (!Array.isArray(ids)) {
-    findings.push(finding('schema.invalid-known-ids', 'error', 'Known entity IDs must be an array'));
+    findings.push(
+      finding('schema.invalid-known-ids', 'error', 'Known entity IDs must be an array'),
+    );
     return new Set();
   }
   const result = new Set();
@@ -344,7 +375,9 @@ function normalizeKnownIds(ids, base, findings) {
     try {
       result.add(createId(id, base));
     } catch {
-      findings.push(finding('schema.invalid-known-id', 'error', 'Known entity ID is invalid or unsafe'));
+      findings.push(
+        finding('schema.invalid-known-id', 'error', 'Known entity ID is invalid or unsafe'),
+      );
     }
   }
   return result;
@@ -361,7 +394,9 @@ function normalizeOptionalAbsoluteUrl(value, label, findings) {
   try {
     return createId(value);
   } catch {
-    findings.push(finding('schema.invalid-validation-url', 'error', `${label} is invalid or unsafe`));
+    findings.push(
+      finding('schema.invalid-validation-url', 'error', `${label} is invalid or unsafe`),
+    );
     return undefined;
   }
 }

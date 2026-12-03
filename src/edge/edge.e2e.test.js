@@ -23,11 +23,15 @@ beforeAll(() => {
 describe('static edge negotiation build', () => {
   test('audits the generated directory-page companion at its real output path', () => {
     const findings = auditDist(DIST).findings;
-    expect(findings).toContainEqual(expect.objectContaining({ ruleId: 'markdown-thin', url: '/guide/' }));
+    expect(findings).toContainEqual(
+      expect.objectContaining({ ruleId: 'markdown-thin', url: '/guide/' }),
+    );
   });
 
   test('emits a manifest of exactly the companions the build wrote', () => {
-    const manifest = JSON.parse(readFileSync(join(DIST, '.well-known', 'astro-aeo-edge-v1.json'), 'utf8'));
+    const manifest = JSON.parse(
+      readFileSync(join(DIST, '.well-known', 'astro-aeo-edge-v1.json'), 'utf8'),
+    );
     expect(manifest).toEqual({
       version: 1,
       provider: 'cloudflare',
@@ -44,7 +48,9 @@ describe('static edge negotiation build', () => {
 
   test('never advertises a companion a public file displaced', () => {
     expect(readFileSync(join(DIST, 'displaced.md'), 'utf8')).toBe('project-owned file\n');
-    expect(readFileSync(join(DIST, '.well-known', 'astro-aeo-edge-v1.json'), 'utf8')).not.toContain('displaced');
+    expect(readFileSync(join(DIST, '.well-known', 'astro-aeo-edge-v1.json'), 'utf8')).not.toContain(
+      'displaced',
+    );
   });
 
   test('does not warn that a project without an adapter cannot negotiate', () => {
@@ -52,10 +58,19 @@ describe('static edge negotiation build', () => {
   });
 
   test('records the manifest in the ownership ledger with the bytes on disk', () => {
-    const ownership = JSON.parse(readFileSync(join(FIXTURE, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'));
-    const entry = ownership.artifacts.find((item) => item.pathname === '/.well-known/astro-aeo-edge-v1.json');
-    expect(entry).toMatchObject({ status: 'emitted', owner: { kind: 'core', name: 'edgeManifest' } });
-    expect(entry.representation.byteLength).toBe(statSync(join(DIST, '.well-known', 'astro-aeo-edge-v1.json')).size);
+    const ownership = JSON.parse(
+      readFileSync(join(FIXTURE, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
+    );
+    const entry = ownership.artifacts.find(
+      (item) => item.pathname === '/.well-known/astro-aeo-edge-v1.json',
+    );
+    expect(entry).toMatchObject({
+      status: 'emitted',
+      owner: { kind: 'core', name: 'edgeManifest' },
+    });
+    expect(entry.representation.byteLength).toBe(
+      statSync(join(DIST, '.well-known', 'astro-aeo-edge-v1.json')).size,
+    );
   });
 
   test('writes private deployment facts with no path and no secret', () => {

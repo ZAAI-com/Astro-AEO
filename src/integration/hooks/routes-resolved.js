@@ -60,16 +60,25 @@ export function onRoutesResolved(state, { routes }) {
     const routePattern = /** @type {string | undefined} */ (
       typeof route.pattern === 'string' ? route.pattern : route.route
     );
-    const relativePattern = routePattern && state.base && routePattern.startsWith(`${state.base}/`)
-      ? routePattern.slice(state.base.length) : routePattern;
-    const contentRoute = projectRoute || (origin === 'external' && state.declaredContentRoutes.has(/** @type {string} */ (relativePattern)));
-    if (contentRoute && type === 'page' && pattern instanceof RegExp && typeof routePattern === 'string') {
+    const relativePattern =
+      routePattern && state.base && routePattern.startsWith(`${state.base}/`)
+        ? routePattern.slice(state.base.length)
+        : routePattern;
+    const contentRoute =
+      projectRoute ||
+      (origin === 'external' &&
+        state.declaredContentRoutes.has(/** @type {string} */ (relativePattern)));
+    if (
+      contentRoute &&
+      type === 'page' &&
+      pattern instanceof RegExp &&
+      typeof routePattern === 'string'
+    ) {
       state.pageRoutePatterns.push({ pattern, routePattern });
     }
-    const prerendered = /** @type {boolean | undefined} */ (
-      route.isPrerendered ?? route.prerender
-    );
-    if (ownedRoute && (type === 'page' || type === 'endpoint') && prerendered === false) state.hasObservableRuntimeRoute = true;
+    const prerendered = /** @type {boolean | undefined} */ (route.isPrerendered ?? route.prerender);
+    if (ownedRoute && (type === 'page' || type === 'endpoint') && prerendered === false)
+      state.hasObservableRuntimeRoute = true;
     const ownsExtensionPath =
       ownedRoute &&
       !normalizedPathname &&
@@ -77,7 +86,9 @@ export function onRoutesResolved(state, { routes }) {
       // The dots of a rest parameter are not a file extension: `/[...slug]` is a
       // generic page like `/[slug]`, while `/[...slug].json` does claim one.
       (type !== 'page' ||
-        Boolean(routePattern && /\.[^/]+$/.test(routePattern.replace(/\[\.\.\.[^\]]*\]/g, '[rest]'))));
+        Boolean(
+          routePattern && /\.[^/]+$/.test(routePattern.replace(/\[\.\.\.[^\]]*\]/g, '[rest]')),
+        ));
     // A generic dynamic page such as /[slug] is not a literal artifact
     // claim. Treating it as one would suppress every one-segment .md or
     // text artifact even though Astro's static asset layer owns those
@@ -101,7 +112,7 @@ export function onRoutesResolved(state, { routes }) {
       if (state.edgeProvider) {
         throw new Error(
           `astro-aeo: the ${state.edgeProvider} static edge plugin requires every page to be prerendered, ` +
-          `but ${routePattern ?? pathname ?? 'a page route'} renders on demand.`,
+            `but ${routePattern ?? pathname ?? 'a page route'} renders on demand.`,
         );
       }
     }
@@ -120,13 +131,15 @@ export function onRoutesResolved(state, { routes }) {
           entrypoint,
           pattern: routePattern,
           params: route.params.filter((value) => typeof value === 'string'),
-          segments: route.segments.map((segment) => Array.isArray(segment)
-            ? segment.map((part) => ({
-              content: typeof part?.content === 'string' ? part.content : '',
-              dynamic: part?.dynamic === true,
-              spread: part?.spread === true,
-            }))
-            : []),
+          segments: route.segments.map((segment) =>
+            Array.isArray(segment)
+              ? segment.map((part) => ({
+                  content: typeof part?.content === 'string' ? part.content : '',
+                  dynamic: part?.dynamic === true,
+                  spread: part?.spread === true,
+                }))
+              : [],
+          ),
         });
       }
     }
@@ -135,8 +148,15 @@ export function onRoutesResolved(state, { routes }) {
     }
   }
   warnMissingAllowedDomains(state);
-  if (state.config.analytics.enabled && state.command !== 'dev' && !state.hasObservableRuntimeRoute && !state.edgeProvider) {
-    throw new AeoConfigError('astro-aeo: enabled analytics requires an observable on-demand route middleware or an explicitly declared static edge surface. Integration configuration does not install deployment handlers.');
+  if (
+    state.config.analytics.enabled &&
+    state.command !== 'dev' &&
+    !state.hasObservableRuntimeRoute &&
+    !state.edgeProvider
+  ) {
+    throw new AeoConfigError(
+      'astro-aeo: enabled analytics requires an observable on-demand route middleware or an explicitly declared static edge surface. Integration configuration does not install deployment handlers.',
+    );
   }
   assertInlineMarkdownRenderersSupported(state.config.markdown.renderers ?? [], {
     command: state.command,

@@ -36,13 +36,23 @@ export function validateDist(distDir, opts = {}) {
   const errors = [];
   /** @type {LegacyFinding[]} */
   const warnings = [];
-  const requestedBase = opts.base && opts.base !== '/'
-    ? `/${opts.base.replace(/^\/+|\/+$/g, '')}`
-    : '';
+  const requestedBase =
+    opts.base && opts.base !== '/' ? `/${opts.base.replace(/^\/+|\/+$/g, '')}` : '';
 
   if (!existsSync(distDir) || !statSync(distDir).isDirectory()) {
-    errors.push({ level: 'error', code: 'no-dist', message: `dist directory not found: ${distDir}` });
-    return { ok: false, errors, warnings, pagesChecked: 0, artifactsChecked: 0, sitemapsChecked: 0 };
+    errors.push({
+      level: 'error',
+      code: 'no-dist',
+      message: `dist directory not found: ${distDir}`,
+    });
+    return {
+      ok: false,
+      errors,
+      warnings,
+      pagesChecked: 0,
+      artifactsChecked: 0,
+      sitemapsChecked: 0,
+    };
   }
 
   const corpus = validateCorpusArtifacts(distDir, requestedBase, { errors, warnings });
@@ -64,7 +74,12 @@ export function validateDist(distDir, opts = {}) {
       referenced.add(href);
       const rel = base && href.startsWith(base) ? href.slice(base.length) : href;
       if (!mdFiles.has(rel)) {
-        errors.push({ level: 'error', code: 'missing-md', message: `llms.txt references a missing file: ${href}`, file: 'llms.txt' });
+        errors.push({
+          level: 'error',
+          code: 'missing-md',
+          message: `llms.txt references a missing file: ${href}`,
+          file: 'llms.txt',
+        });
       }
     }
   } else if (!corpus.hasCorpus) {
@@ -74,13 +89,21 @@ export function validateDist(distDir, opts = {}) {
   // --- llms-full.txt ---
   const fullPath = join(distDir, 'llms-full.txt');
   if (existsSync(llmsPath) && !existsSync(fullPath)) {
-    warnings.push({ level: 'warn', code: 'no-llms-full', message: 'llms.txt exists but llms-full.txt is missing' });
+    warnings.push({
+      level: 'warn',
+      code: 'no-llms-full',
+      message: 'llms.txt exists but llms-full.txt is missing',
+    });
   } else if (existsSync(fullPath)) {
     const full = readFileSync(fullPath, 'utf8');
     if (full.trim().length === 0) {
       warnings.push({ level: 'warn', code: 'empty-llms-full', message: 'llms-full.txt is empty' });
     } else if (!full.includes('\n---')) {
-      warnings.push({ level: 'warn', code: 'llms-full-separators', message: 'llms-full.txt has no "---" page separators' });
+      warnings.push({
+        level: 'warn',
+        code: 'llms-full-separators',
+        message: 'llms-full.txt has no "---" page separators',
+      });
     }
   }
 
@@ -103,7 +126,10 @@ export function validateDist(distDir, opts = {}) {
     // injector in src/markdown/build/dotmd.js and a bare MIME-typed link is not
     // counted as a valid alternate.
     const links = matchMarkdownAlternateLinks(html);
-    const rel = toHref(distDir, htmlFile).replace(/\.html$/, '').replace(/\/index$/, '') || '/';
+    const rel =
+      toHref(distDir, htmlFile)
+        .replace(/\.html$/, '')
+        .replace(/\/index$/, '') || '/';
     validateTitleLength(html, rel, { warnings });
     validateImageAlt(html, rel, { errors });
     validateSocialMeta(html, rel, { warnings });
@@ -112,9 +138,19 @@ export function validateDist(distDir, opts = {}) {
       optedOut.add(rel === '/' ? '/index.md' : `${rel}.md`);
     }
     if (links.length === 0) {
-      warnings.push({ level: 'warn', code: 'no-alternate-link', message: `no markdown alternate link: ${rel}`, file: rel });
+      warnings.push({
+        level: 'warn',
+        code: 'no-alternate-link',
+        message: `no markdown alternate link: ${rel}`,
+        file: rel,
+      });
     } else if (links.length > 1) {
-      warnings.push({ level: 'warn', code: 'duplicate-alternate-link', message: `multiple markdown alternate links: ${rel}`, file: rel });
+      warnings.push({
+        level: 'warn',
+        code: 'duplicate-alternate-link',
+        message: `multiple markdown alternate links: ${rel}`,
+        file: rel,
+      });
     }
   }
 
@@ -125,7 +161,12 @@ export function validateDist(distDir, opts = {}) {
     for (const md of mdFiles) {
       const withBase = `${base}${md}`;
       if (!referenced.has(md) && !referenced.has(withBase) && !optedOut.has(md)) {
-        warnings.push({ level: 'warn', code: 'orphan-md', message: `.md file not referenced by llms.txt: ${md}`, file: md });
+        warnings.push({
+          level: 'warn',
+          code: 'orphan-md',
+          message: `.md file not referenced by llms.txt: ${md}`,
+          file: md,
+        });
       }
     }
   }
@@ -184,7 +225,12 @@ function validateRobotsReferences(robots, distDir, base, corpusPaths, localOrigi
       try {
         url = new URL(sitemap[1].trim());
       } catch {
-        out.errors.push({ level: 'error', code: 'robots-sitemap-url-invalid', message: `robots.txt has an invalid Sitemap URL: ${sitemap[1].trim()}`, file: 'robots.txt' });
+        out.errors.push({
+          level: 'error',
+          code: 'robots-sitemap-url-invalid',
+          message: `robots.txt has an invalid Sitemap URL: ${sitemap[1].trim()}`,
+          file: 'robots.txt',
+        });
         continue;
       }
       if (!localOrigin || url.origin !== localOrigin) {
@@ -197,13 +243,23 @@ function validateRobotsReferences(robots, distDir, base, corpusPaths, localOrigi
         continue;
       }
       if (seen.has(url.href)) {
-        out.warnings.push({ level: 'warn', code: 'robots-sitemap-duplicate', message: `robots.txt repeats Sitemap URL: ${url.href}`, file: 'robots.txt' });
+        out.warnings.push({
+          level: 'warn',
+          code: 'robots-sitemap-duplicate',
+          message: `robots.txt repeats Sitemap URL: ${url.href}`,
+          file: 'robots.txt',
+        });
         continue;
       }
       seen.add(url.href);
       const appPath = withoutBase(url.pathname, base);
       if (!appPath) {
-        out.errors.push({ level: 'error', code: 'robots-sitemap-outside-base', message: `robots.txt Sitemap URL is outside the configured base: ${url.href}`, file: 'robots.txt' });
+        out.errors.push({
+          level: 'error',
+          code: 'robots-sitemap-outside-base',
+          message: `robots.txt Sitemap URL is outside the configured base: ${url.href}`,
+          file: 'robots.txt',
+        });
         continue;
       }
       const result = validateLocalSitemap({
@@ -231,16 +287,31 @@ function validateRobotsReferences(robots, distDir, base, corpusPaths, localOrigi
     try {
       corpusUrl = new URL(corpus[1]);
     } catch {
-      out.errors.push({ level: 'error', code: 'robots-corpus-url-invalid', message: `robots.txt has an invalid corpus URL: ${corpus[1]}`, file: 'robots.txt' });
+      out.errors.push({
+        level: 'error',
+        code: 'robots-corpus-url-invalid',
+        message: `robots.txt has an invalid corpus URL: ${corpus[1]}`,
+        file: 'robots.txt',
+      });
       continue;
     }
     if (!localOrigin || corpusUrl.origin !== localOrigin) {
-      out.warnings.push({ level: 'warn', code: 'robots-corpus-external', message: `external corpus reference was not fetched: ${corpusUrl.origin}${corpusUrl.pathname}`, file: 'robots.txt' });
+      out.warnings.push({
+        level: 'warn',
+        code: 'robots-corpus-external',
+        message: `external corpus reference was not fetched: ${corpusUrl.origin}${corpusUrl.pathname}`,
+        file: 'robots.txt',
+      });
       continue;
     }
     const pathname = corpusUrl.pathname;
     if (!corpusPaths.has(pathname)) {
-      out.errors.push({ level: 'error', code: 'robots-corpus-missing', message: `robots.txt references a missing corpus: ${pathname}`, file: 'robots.txt' });
+      out.errors.push({
+        level: 'error',
+        code: 'robots-corpus-missing',
+        message: `robots.txt references a missing corpus: ${pathname}`,
+        file: 'robots.txt',
+      });
     }
   }
   return checked;
@@ -269,16 +340,31 @@ function validateLlmsTxt(llms, out) {
   const lines = llms.split('\n');
   const firstContent = lines.find((l) => l.trim().length > 0) ?? '';
   if (!firstContent.startsWith('# ')) {
-    out.errors.push({ level: 'error', code: 'llms-no-h1', message: 'llms.txt must start with a single "# " heading', file: 'llms.txt' });
+    out.errors.push({
+      level: 'error',
+      code: 'llms-no-h1',
+      message: 'llms.txt must start with a single "# " heading',
+      file: 'llms.txt',
+    });
   }
   const h1Count = lines.filter((l) => /^# /.test(l)).length;
   if (h1Count > 1) {
-    out.warnings.push({ level: 'warn', code: 'llms-multiple-h1', message: `llms.txt has ${h1Count} H1 headings (expected 1)`, file: 'llms.txt' });
+    out.warnings.push({
+      level: 'warn',
+      code: 'llms-multiple-h1',
+      message: `llms.txt has ${h1Count} H1 headings (expected 1)`,
+      file: 'llms.txt',
+    });
   }
   const hasSection = lines.some((l) => /^## /.test(l));
   const hasEntry = lines.some((l) => /^-\s+\[.+\]\(.+\)/.test(l));
   if (!hasSection && !hasEntry) {
-    out.warnings.push({ level: 'warn', code: 'llms-empty', message: 'llms.txt has no sections or entries', file: 'llms.txt' });
+    out.warnings.push({
+      level: 'warn',
+      code: 'llms-empty',
+      message: 'llms.txt has no sections or entries',
+      file: 'llms.txt',
+    });
   }
 }
 
@@ -290,7 +376,12 @@ function validateLlmsTxt(llms, out) {
 function validateTitleLength(html, rel, out) {
   const title = extractTitle(html);
   if (!title) {
-    out.warnings.push({ level: 'warn', code: 'title-length', message: `title is missing or empty: ${rel}`, file: rel });
+    out.warnings.push({
+      level: 'warn',
+      code: 'title-length',
+      message: `title is missing or empty: ${rel}`,
+      file: rel,
+    });
     return;
   }
   if (title.length < 30 || title.length > 60) {
@@ -364,9 +455,19 @@ function validateSocialMeta(html, rel, out) {
 
   const ogImage = extractMetaContent(html, { property: 'og:image' });
   if (ogImage === undefined) {
-    out.warnings.push({ level: 'warn', code: 'og-image-missing', message: `og:image is missing: ${rel}`, file: rel });
+    out.warnings.push({
+      level: 'warn',
+      code: 'og-image-missing',
+      message: `og:image is missing: ${rel}`,
+      file: rel,
+    });
   } else if (!/^https?:\/\//i.test(ogImage.trim())) {
-    out.warnings.push({ level: 'warn', code: 'og-image-relative', message: `og:image should be an absolute URL: ${rel}`, file: rel });
+    out.warnings.push({
+      level: 'warn',
+      code: 'og-image-relative',
+      message: `og:image should be an absolute URL: ${rel}`,
+      file: rel,
+    });
   }
 }
 
@@ -377,7 +478,12 @@ function validateSocialMeta(html, rel, out) {
  */
 function validateRobotsMeta(html, rel, out) {
   if (extractMetaContent(html, { name: 'robots' }) === undefined) {
-    out.warnings.push({ level: 'warn', code: 'robots-meta-missing', message: `robots meta tag is missing: ${rel}`, file: rel });
+    out.warnings.push({
+      level: 'warn',
+      code: 'robots-meta-missing',
+      message: `robots meta tag is missing: ${rel}`,
+      file: rel,
+    });
   }
 }
 
@@ -434,20 +540,31 @@ function validateRobots(robots, out) {
       ? isContentSignalValue(signal[1])
       : /^(User-agent|Allow|Disallow|Sitemap|Crawl-delay|Host)\s*:/i.test(line);
     if (!known) {
-      out.warnings.push({ level: 'warn', code: 'robots-unknown-line', message: `unrecognized robots.txt line: ${line}`, file: 'robots.txt' });
+      out.warnings.push({
+        level: 'warn',
+        code: 'robots-unknown-line',
+        message: `unrecognized robots.txt line: ${line}`,
+        file: 'robots.txt',
+      });
     }
     const ua = line.match(/^User-agent\s*:\s*(.+)$/i);
     if (ua) userAgents.push(ua[1].trim());
     const m = line.match(/^Sitemap\s*:\s*(.+)$/i);
     if (m && !/^https?:\/\//i.test(m[1].trim())) {
-      out.warnings.push({ level: 'warn', code: 'robots-relative-sitemap', message: `Sitemap URL should be absolute: ${m[1].trim()}`, file: 'robots.txt' });
+      out.warnings.push({
+        level: 'warn',
+        code: 'robots-relative-sitemap',
+        message: `Sitemap URL should be absolute: ${m[1].trim()}`,
+        file: 'robots.txt',
+      });
     }
   }
   if (userAgents.length > 0 && !userAgents.includes('*')) {
     out.warnings.push({
       level: 'warn',
       code: 'robots-no-wildcard',
-      message: 'robots.txt names specific user-agents but has no User-agent: * group; unlisted crawlers rely on the implicit-allow default. Add a User-agent: * group to state the policy explicitly.',
+      message:
+        'robots.txt names specific user-agents but has no User-agent: * group; unlisted crawlers rely on the implicit-allow default. Add a User-agent: * group to state the policy explicitly.',
       file: 'robots.txt',
     });
   }
@@ -462,17 +579,32 @@ function validateDomainProfile(raw, out) {
   try {
     json = JSON.parse(raw);
   } catch {
-    out.errors.push({ level: 'error', code: 'dp-invalid-json', message: 'domain-profile.json is not valid JSON', file: '.well-known/domain-profile.json' });
+    out.errors.push({
+      level: 'error',
+      code: 'dp-invalid-json',
+      message: 'domain-profile.json is not valid JSON',
+      file: '.well-known/domain-profile.json',
+    });
     return;
   }
   for (const key of ['@context', '@type', 'name']) {
     if (!json[key]) {
-      out.errors.push({ level: 'error', code: 'dp-missing-field', message: `domain-profile.json is missing "${key}"`, file: '.well-known/domain-profile.json' });
+      out.errors.push({
+        level: 'error',
+        code: 'dp-missing-field',
+        message: `domain-profile.json is missing "${key}"`,
+        file: '.well-known/domain-profile.json',
+      });
     }
   }
   for (const key of ['url', 'logo']) {
     if (json[key] && !/^https?:\/\//i.test(String(json[key]))) {
-      out.warnings.push({ level: 'warn', code: 'dp-relative-url', message: `domain-profile.json "${key}" should be an absolute URL`, file: '.well-known/domain-profile.json' });
+      out.warnings.push({
+        level: 'warn',
+        code: 'dp-relative-url',
+        message: `domain-profile.json "${key}" should be an absolute URL`,
+        file: '.well-known/domain-profile.json',
+      });
     }
   }
 }
@@ -533,7 +665,12 @@ function withoutBase(pathname, base) {
 function uniqueFindings(findings) {
   const seen = new Set();
   return findings.filter((finding) => {
-    const key = JSON.stringify([finding.level, finding.code, finding.message, finding.file ?? null]);
+    const key = JSON.stringify([
+      finding.level,
+      finding.code,
+      finding.message,
+      finding.file ?? null,
+    ]);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

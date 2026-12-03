@@ -22,7 +22,10 @@ const analyticsDestination = resolve(PACKAGE_ROOT, 'schema/analytics-event-v1.sc
 await writeFile(analyticsDestination, serializeAnalyticsEventSchema(), 'utf8');
 console.log(`Wrote ${analyticsDestination}`);
 
-for (const [file, serialize] of [['rag-record-v1.schema.json',serializeRagRecordSchema],['rag-index-v1.schema.json',serializeRagIndexSchema]]) {
+for (const [file, serialize] of [
+  ['rag-record-v1.schema.json', serializeRagRecordSchema],
+  ['rag-index-v1.schema.json', serializeRagIndexSchema],
+]) {
   await writeFile(resolve(PACKAGE_ROOT, 'schema', file), serialize(), 'utf8');
   console.log(`Wrote schema/${file}`);
 }

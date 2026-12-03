@@ -17,6 +17,11 @@ export function createNetlifyHandler(options = {}) {
     fetchAsset: (pathname, request, /** @type {NetlifyContext} */ context) =>
       context.next(new Request(new URL(pathname, request.url), { method: 'GET' })),
   });
-  return async (request, context) => observeEdge(options.analytics, request, await negotiate(request, () => context.next(), context),
-    { surface: 'netlify', waitUntil: context.waitUntil?.bind(context) });
+  return async (request, context) =>
+    observeEdge(
+      options.analytics,
+      request,
+      await negotiate(request, () => context.next(), context),
+      { surface: 'netlify', waitUntil: context.waitUntil?.bind(context) },
+    );
 }

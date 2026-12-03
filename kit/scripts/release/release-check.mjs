@@ -35,7 +35,13 @@ const steps = [
   ['Configuration schema freshness', 'node', ['kit/scripts/schema/check-schema.mjs']],
   ['Migration documentation freshness', 'node', ['kit/scripts/checks/check-migration-docs.mjs']],
   ...(!requireTag
-    ? [['Changeset coverage', 'node', ['kit/scripts/release/check-changesets.mjs', '--since', 'origin/main']]]
+    ? [
+        [
+          'Changeset coverage',
+          'node',
+          ['kit/scripts/release/check-changesets.mjs', '--since', 'origin/main'],
+        ],
+      ]
     : []),
   ['Release metadata', 'node', metadataArgs],
   ['Current TypeScript declarations', 'pnpm', ['run', 'typecheck']],
@@ -56,7 +62,9 @@ if (!quick) {
     'benchmark:audit',
   ]) {
     if (!pkg.scripts?.[script]) {
-      throw new Error(`package.json must define ${JSON.stringify(script)} before release:check can pass`);
+      throw new Error(
+        `package.json must define ${JSON.stringify(script)} before release:check can pass`,
+      );
     }
   }
   steps.push(
@@ -70,7 +78,11 @@ if (!quick) {
     ['Offline audit of 10,000 pages', 'pnpm', ['run', 'benchmark:audit']],
     ['Adapter bundle baselines', 'node', ['kit/scripts/release/build-benchmark-baselines.mjs']],
     ['Packed tarball install and Astro build', 'node', ['kit/scripts/release/package-smoke.mjs']],
-    ['Git dependency install and Astro build', 'node', ['kit/scripts/release/package-smoke.mjs', '--git']],
+    [
+      'Git dependency install and Astro build',
+      'node',
+      ['kit/scripts/release/package-smoke.mjs', '--git'],
+    ],
     ['IndexNow live transport smoke', 'node', ['kit/scripts/checks/indexnow-network-smoke.mjs']],
   );
   if (!skipPerformance) {
@@ -82,12 +94,19 @@ if (!quick) {
     ]);
   }
 } else {
-  steps.push(['Packed tarball contents', 'node', ['kit/scripts/release/package-smoke.mjs', '--inspect-only']]);
+  steps.push([
+    'Packed tarball contents',
+    'node',
+    ['kit/scripts/release/package-smoke.mjs', '--inspect-only'],
+  ]);
 }
 steps.push([
   'Compatibility report against the previous release',
   'node',
-  ['kit/scripts/release/compatibility-report.mjs', ...(writeCompatReport ? ['--sizes'] : ['--check'])],
+  [
+    'kit/scripts/release/compatibility-report.mjs',
+    ...(writeCompatReport ? ['--sizes'] : ['--check']),
+  ],
 ]);
 
 const started = Date.now();

@@ -5,7 +5,9 @@ import { lstatSync } from 'node:fs';
 import { exactPathnameIdentity } from '../output/artifact-path.js';
 import { corpusRoutePatterns } from '../corpus/corpus-topology.js';
 
-export const FALLBACK_ENTRYPOINT = fileURLToPath(new URL('../serving/fallback.js', import.meta.url));
+export const FALLBACK_ENTRYPOINT = fileURLToPath(
+  new URL('../serving/fallback.js', import.meta.url),
+);
 
 /**
  * The path segments Astro routes as locale prefixes. A locale is either a code or
@@ -25,9 +27,8 @@ function localePathSegments(i18n) {
       paths.add(locale);
       continue;
     }
-    const path = locale && typeof locale === 'object'
-      ? /** @type {{ path?: unknown }} */ (locale).path
-      : null;
+    const path =
+      locale && typeof locale === 'object' ? /** @type {{ path?: unknown }} */ (locale).path : null;
     if (typeof path === 'string' && path) paths.add(path);
   }
   return paths;
@@ -144,8 +145,17 @@ export function injectRuntimeFallbackRoutes(
  * @type {readonly string[]}
  */
 export const PROJECT_ROUTE_EXTENSIONS = [
-  '.js', '.mjs', '.cjs', '.ts', '.mts', '.cts',
-  '.astro', '.md', '.mdx', '.markdown', '.html',
+  '.js',
+  '.mjs',
+  '.cjs',
+  '.ts',
+  '.mts',
+  '.cts',
+  '.astro',
+  '.md',
+  '.mdx',
+  '.markdown',
+  '.html',
 ];
 
 /**
@@ -178,7 +188,8 @@ export function projectRoutesExactPathname(pagesDir, pathname) {
       } catch {
         return false;
       }
-    }));
+    }),
+  );
 }
 
 /** @param {string} entrypoint @param {string} projectRoot */

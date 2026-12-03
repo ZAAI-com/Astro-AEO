@@ -34,9 +34,16 @@ export function acquirePrivateLock(path, messages, onReleaseError) {
   const temporary = `${path}.${process.pid}.${nonce}.tmp`;
   const mutex = `${path}.reclaim`;
   const writeTemporary = () => {
-    const fd = openSync(temporary, constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY, 0o600);
-    try { writeFileSync(fd, `${JSON.stringify(record)}\n`); }
-    finally { closeSync(fd); }
+    const fd = openSync(
+      temporary,
+      constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY,
+      0o600,
+    );
+    try {
+      writeFileSync(fd, `${JSON.stringify(record)}\n`);
+    } finally {
+      closeSync(fd);
+    }
   };
   const claim = () => {
     try {
@@ -65,13 +72,19 @@ export function acquirePrivateLock(path, messages, onReleaseError) {
       const current = readLockForRelease(path);
       // A hostname can change during a long build. The captured nonce and PID
       // prove ownership; consulting the current hostname would strand our lock.
-      if (current.kind === 'record' && current.record.nonce === nonce && current.record.pid === record.pid) {
+      if (
+        current.kind === 'record' &&
+        current.record.nonce === nonce &&
+        current.record.pid === record.pid
+      ) {
         const stat = lstatSync(path);
         if (stat.isFile() && !stat.isSymbolicLink()) rmSync(path, { force: true });
       }
     } catch (error) {
       // A retained lock fails closed next time, but the owner can diagnose it.
-      try { onReleaseError?.(error); } catch {}
+      try {
+        onReleaseError?.(error);
+      } catch {}
     }
   };
 }
@@ -114,7 +127,9 @@ function reclaimStaleLock(path, mutex, claim, messages) {
     rmSync(path, { force: true });
     if (!claim()) throw new Error(messages.busy);
   } finally {
-    try { closeSync(fd); } catch {}
+    try {
+      closeSync(fd);
+    } catch {}
     rmSync(mutex, { force: true });
   }
 }
@@ -135,7 +150,11 @@ export function readPrivateLock(path) {
   } catch {
     return null;
   } finally {
-    if (fd !== undefined) { try { closeSync(fd); } catch {} }
+    if (fd !== undefined) {
+      try {
+        closeSync(fd);
+      } catch {}
+    }
   }
 }
 
@@ -178,17 +197,26 @@ function readLockForRelease(path) {
     }
     return isValidLockRecord(value) ? { kind: 'record', record: value } : { kind: 'other' };
   } finally {
-    if (fd !== undefined) { try { closeSync(fd); } catch {} }
+    if (fd !== undefined) {
+      try {
+        closeSync(fd);
+      } catch {}
+    }
   }
 }
 
 /** @param {any} value */
 function isValidLockRecord(value) {
-  return Boolean(value?.version === 1 &&
-    typeof value.hostname === 'string' && value.hostname &&
-    Number.isSafeInteger(value.pid) && value.pid > 0 &&
-    typeof value.nonce === 'string' && /^[A-Za-z0-9-]{8,128}$/u.test(value.nonce) &&
-    Object.keys(value).every((key) => ['version', 'hostname', 'pid', 'nonce'].includes(key)));
+  return Boolean(
+    value?.version === 1 &&
+      typeof value.hostname === 'string' &&
+      value.hostname &&
+      Number.isSafeInteger(value.pid) &&
+      value.pid > 0 &&
+      typeof value.nonce === 'string' &&
+      /^[A-Za-z0-9-]{8,128}$/u.test(value.nonce) &&
+      Object.keys(value).every((key) => ['version', 'hostname', 'pid', 'nonce'].includes(key)),
+  );
 }
 
 /**
@@ -205,7 +233,8 @@ export function lockFailureCause(error, messages) {
     if (value?.message === message) return key === 'busy' ? 'locked' : key;
   }
   return typeof value?.code === 'string' && /^E[A-Z0-9]{1,31}$/u.test(value.code)
-    ? `filesystem:${value.code}` : 'unknown';
+    ? `filesystem:${value.code}`
+    : 'unknown';
 }
 
 /**
@@ -219,9 +248,13 @@ export function inspectPrivateLock(path) {
   const mutexPresent = presentEntry(`${path}.reclaim`);
   try {
     const record = readPrivateLock(path);
-    return { present, mutexPresent, record: record
-      ? { pidAlive: processExists(record.pid), sameHost: record.hostname === hostname() }
-      : null };
+    return {
+      present,
+      mutexPresent,
+      record: record
+        ? { pidAlive: processExists(record.pid), sameHost: record.hostname === hostname() }
+        : null,
+    };
   } catch {
     return { present, mutexPresent, record: null };
   }
@@ -229,8 +262,12 @@ export function inspectPrivateLock(path) {
 
 /** @param {string} path */
 function presentEntry(path) {
-  try { lstatSync(path); return true; }
-  catch { return false; }
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

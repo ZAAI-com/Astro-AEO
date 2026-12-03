@@ -2,7 +2,15 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir, hostname } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +18,10 @@ import { acquirePrivateLock, inspectPrivateLock, readPrivateLock } from './priva
 
 vi.mock('node:fs', { spy: true });
 vi.mock('node:os', { spy: true });
-afterEach(() => { vi.resetAllMocks(); vi.restoreAllMocks(); });
+afterEach(() => {
+  vi.resetAllMocks();
+  vi.restoreAllMocks();
+});
 
 const MESSAGES = { busy: 'locked', unsafe: 'unsafe', changed: 'changed' };
 
@@ -22,7 +33,10 @@ function deadPid() {
 }
 
 function seedStaleLock(path, pid = deadPid()) {
-  writeFileSync(path, `${JSON.stringify({ version: 1, hostname: hostname(), pid, nonce: 'stale-nonce-0001' })}\n`);
+  writeFileSync(
+    path,
+    `${JSON.stringify({ version: 1, hostname: hostname(), pid, nonce: 'stale-nonce-0001' })}\n`,
+  );
   return readFileSync(path, 'utf8');
 }
 
@@ -130,7 +144,9 @@ describe('acquirePrivateLock', () => {
     const path = join(directory, 'lock');
     seedStaleLock(path);
     const original = (await vi.importActual('node:fs')).openSync;
-    const error = Object.assign(new Error('private path must not enter diagnostics'), { code: 'EACCES' });
+    const error = Object.assign(new Error('private path must not enter diagnostics'), {
+      code: 'EACCES',
+    });
     vi.spyOn(fs, 'openSync').mockImplementation((target, ...args) => {
       if (target === `${path}.reclaim`) throw error;
       return original(target, ...args);
@@ -177,7 +193,9 @@ describe('acquirePrivateLock', () => {
     const results = join(directory, 'results');
     mkdirSync(results);
     const script = join(directory, 'contender.mjs');
-    writeFileSync(script, `
+    writeFileSync(
+      script,
+      `
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { acquirePrivateLock } from ${JSON.stringify(fileURLToPath(new URL('./private-lock.js', import.meta.url)))};
@@ -200,16 +218,28 @@ try {
 } catch {
   writeFileSync(resultPath, 'loser');
 }
-`);
+`,
+    );
 
     const children = Array.from({ length: 8 }, () =>
-      spawn(process.execPath, [script, path, barrier, join(results, `r-${Math.random().toString(36).slice(2)}`)]));
+      spawn(process.execPath, [
+        script,
+        path,
+        barrier,
+        join(results, `r-${Math.random().toString(36).slice(2)}`),
+      ]),
+    );
     await new Promise((resolve) => setTimeout(resolve, 200));
     writeFileSync(barrier, '');
-    await Promise.all(children.map((child) => new Promise((resolve, reject) => {
-      child.on('exit', resolve);
-      child.on('error', reject);
-    })));
+    await Promise.all(
+      children.map(
+        (child) =>
+          new Promise((resolve, reject) => {
+            child.on('exit', resolve);
+            child.on('error', reject);
+          }),
+      ),
+    );
 
     const outcomes = readdirSync(results).map((name) => readFileSync(join(results, name), 'utf8'));
     expect(outcomes).toHaveLength(8);
@@ -229,7 +259,9 @@ describe('inspectPrivateLock', () => {
     const release = acquirePrivateLock(path, MESSAGES);
     const before = readFileSync(path, 'utf8');
     expect(inspectPrivateLock(path)).toEqual({
-      present: true, mutexPresent: false, record: { pidAlive: true, sameHost: true },
+      present: true,
+      mutexPresent: false,
+      record: { pidAlive: true, sameHost: true },
     });
     expect(readFileSync(path, 'utf8')).toBe(before);
     release();
@@ -243,7 +275,9 @@ describe('inspectPrivateLock', () => {
     const before = seedStaleLock(path);
     writeFileSync(`${path}.reclaim`, '');
     expect(inspectPrivateLock(path)).toEqual({
-      present: true, mutexPresent: true, record: { pidAlive: false, sameHost: true },
+      present: true,
+      mutexPresent: true,
+      record: { pidAlive: false, sameHost: true },
     });
     expect(readFileSync(path, 'utf8')).toBe(before);
     expect(existsSync(`${path}.reclaim`)).toBe(true);
@@ -253,9 +287,19 @@ describe('inspectPrivateLock', () => {
   test('reports foreign hosts without exposing their name', () => {
     const directory = tempDirectory();
     const path = join(directory, 'lock');
-    writeFileSync(path, JSON.stringify({ version: 1, hostname: 'private-foreign-host', pid: process.pid, nonce: 'foreign-nonce-01' }));
+    writeFileSync(
+      path,
+      JSON.stringify({
+        version: 1,
+        hostname: 'private-foreign-host',
+        pid: process.pid,
+        nonce: 'foreign-nonce-01',
+      }),
+    );
     expect(inspectPrivateLock(path)).toEqual({
-      present: true, mutexPresent: false, record: { pidAlive: true, sameHost: false },
+      present: true,
+      mutexPresent: false,
+      record: { pidAlive: true, sameHost: false },
     });
     rmSync(directory, { recursive: true, force: true });
   });
@@ -275,8 +319,14 @@ describe('inspectPrivateLock', () => {
   });
 
   test('unreadable entries never make inspection throw', () => {
-    vi.spyOn(fs, 'lstatSync').mockImplementation(() => { throw Object.assign(new Error('private'), { code: 'EACCES' }); });
-    expect(inspectPrivateLock('/unreadable')).toEqual({ present: false, mutexPresent: false, record: null });
+    vi.spyOn(fs, 'lstatSync').mockImplementation(() => {
+      throw Object.assign(new Error('private'), { code: 'EACCES' });
+    });
+    expect(inspectPrivateLock('/unreadable')).toEqual({
+      present: false,
+      mutexPresent: false,
+      record: null,
+    });
   });
 
   test('a symlink swapped in after lstat is not followed', async () => {

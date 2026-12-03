@@ -23,7 +23,9 @@ describe('resolveWithinRoot', () => {
   });
 
   test('rejects a sibling sharing the root name prefix', () => {
-    expect(() => resolveWithinRoot(ROOT, '../proj-secrets/x.md')).toThrow(/escapes the project root/);
+    expect(() => resolveWithinRoot(ROOT, '../proj-secrets/x.md')).toThrow(
+      /escapes the project root/,
+    );
   });
 });
 
@@ -173,8 +175,9 @@ describe('emitUrlMap', () => {
       writer.commit();
       expect(readFileSync(output, 'utf8')).toContain('# Url Map');
       expect(contentsBeforeApply).toBe('committed');
-      expect(warningsBeforeApply.some((warning) => warning.includes('also exists in public/')))
-        .toBe(true);
+      expect(
+        warningsBeforeApply.some((warning) => warning.includes('also exists in public/')),
+      ).toBe(true);
     } finally {
       rmSync(projectRoot, { recursive: true, force: true });
     }

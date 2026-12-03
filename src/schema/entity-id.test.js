@@ -9,11 +9,15 @@ describe('resolveEntityId', () => {
   });
 
   test('keeps an absolute URL', () => {
-    expect(resolveEntityId('https://other.example.com/x#faq', page)).toBe('https://other.example.com/x#faq');
+    expect(resolveEntityId('https://other.example.com/x#faq', page)).toBe(
+      'https://other.example.com/x#faq',
+    );
   });
 
   test('keeps a fragment on a page whose URL already had one', () => {
-    expect(resolveEntityId('#faq', new URL('https://demo.example.com/faq/#top'))).toBe('https://demo.example.com/faq/#faq');
+    expect(resolveEntityId('#faq', new URL('https://demo.example.com/faq/#top'))).toBe(
+      'https://demo.example.com/faq/#faq',
+    );
   });
 
   test.each([

@@ -6,7 +6,13 @@ import { validateDist } from './validate.js';
 import { basicManifestShape } from './validate-corpus.js';
 import { evidenceHash } from '../cache/evidence.js';
 import { diagnosticsManifestPath, sanitizeDiagnostics } from '../cache/diagnostics.js';
-import { isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest } from '../output/build/ownership.js';
+import {
+  isSafeOutputPath,
+  isUnlinkedDirectory,
+  matchesOutputRootId,
+  ownershipManifestPath,
+  readOwnershipManifest,
+} from '../output/build/ownership.js';
 import { isRedirectStub } from '../page/page-meta.js';
 import { mdPathnameFor } from '../page/page-model.js';
 import { extractPageFacts } from './facts.js';
@@ -41,30 +47,54 @@ export function auditDist(distDir, options = {}) {
   /** @type {Finding[]} */
   const findings = [...legacy.errors, ...legacy.warnings].map(fromLegacyFinding);
   if (legacy.errors.some((finding) => finding.code === 'no-dist')) {
-    return { findings, pagesChecked: 0, languageCount: 0,applicability:auditApplicability([],{mode:'offline'}) };
+    return {
+      findings,
+      pagesChecked: 0,
+      languageCount: 0,
+      applicability: auditApplicability([], { mode: 'offline' }),
+    };
   }
 
   const base = normalizeBase(options.base);
   const origin = localOrigin(root, options.siteUrl);
   const pages = readPages(root, origin, base, options.heuristics);
-  const projectRoot = options.projectRoot ?? resolve(root,'..');
+  const projectRoot = options.projectRoot ?? resolve(root, '..');
   const ownership = safeOwnership(projectRoot);
-  const privateEvidence = evidenceFindings(projectRoot,root,ownership);
-  const inventoryComplete = privateEvidence.length === 0 && ownership !== null && matchesOutputRootId(ownership.outputRootId,root) && completeSnapshot(projectRoot) && !ownership.artifacts.some((/** @type {any} */ entry) => entry.status === 'runtime');
-  findings.push(...auditPages(pages, {
-    inventoryComplete,
-    heuristics: options.heuristics,
-    schemaTarget: options.schemaTarget,
-    now: options.now,
-    links: createResolver(root, base, pages, origin),
-    ...(origin ? { siteUrl:origin + base + '/' } : {}),
-  }));
-  findings.push(...manifestFindings(projectRoot),...privateEvidence);
+  const privateEvidence = evidenceFindings(projectRoot, root, ownership);
+  const inventoryComplete =
+    privateEvidence.length === 0 &&
+    ownership !== null &&
+    matchesOutputRootId(ownership.outputRootId, root) &&
+    completeSnapshot(projectRoot) &&
+    !ownership.artifacts.some((/** @type {any} */ entry) => entry.status === 'runtime');
+  findings.push(
+    ...auditPages(pages, {
+      inventoryComplete,
+      heuristics: options.heuristics,
+      schemaTarget: options.schemaTarget,
+      now: options.now,
+      links: createResolver(root, base, pages, origin),
+      ...(origin ? { siteUrl: origin + base + '/' } : {}),
+    }),
+  );
+  findings.push(...manifestFindings(projectRoot), ...privateEvidence);
 
-  const languages = new Set(pages.map((page) => page.language?.toLowerCase().split('-')[0]).filter(Boolean));
-  return { findings: unique(findings), pagesChecked: pages.length, languageCount: languages.size,
-    applicability:auditApplicability(pages,{mode:'offline',inventoryComplete,discoveryObserved:true,
-      corpusObserved:existsSync(join(root,'llms/manifest.json')),buildEvidenceObserved:ownership !== null && matchesOutputRootId(ownership.outputRootId,root)}) };
+  const languages = new Set(
+    pages.map((page) => page.language?.toLowerCase().split('-')[0]).filter(Boolean),
+  );
+  return {
+    findings: unique(findings),
+    pagesChecked: pages.length,
+    languageCount: languages.size,
+    applicability: auditApplicability(pages, {
+      mode: 'offline',
+      inventoryComplete,
+      discoveryObserved: true,
+      corpusObserved: existsSync(join(root, 'llms/manifest.json')),
+      buildEvidenceObserved:
+        ownership !== null && matchesOutputRootId(ownership.outputRootId, root),
+    }),
+  };
 }
 
 /** @param {string} root @param {string | undefined} origin @param {string} base @param {boolean | undefined} heuristics @returns {PageFacts[]} */
@@ -78,38 +108,55 @@ function readPages(root, origin, base, heuristics) {
     const file = `/${relative(root, path).split(sep).join('/')}`;
     const pathname = pageUrl(file);
     const companion = join(root, mdPathnameFor(pathname.replace(/\/$/, '') || '/'));
-    pages.push(extractPageFacts(html, {
-      url: pathname,
-      file,
-      heuristics,
-      ...(origin ? { documentUrl: `${origin}${base}${pathname}` } : {}),
-      ...(isSafeOutputPath(root, companion) && existsSync(companion) && lstatSync(companion).isFile()
-        ? { markdown: readFileSync(companion, 'utf8'), markdownFile:'/' + relative(root,companion).split(sep).join('/') } : {}),
-    }));
+    pages.push(
+      extractPageFacts(html, {
+        url: pathname,
+        file,
+        heuristics,
+        ...(origin ? { documentUrl: `${origin}${base}${pathname}` } : {}),
+        ...(isSafeOutputPath(root, companion) &&
+        existsSync(companion) &&
+        lstatSync(companion).isFile()
+          ? {
+              markdown: readFileSync(companion, 'utf8'),
+              markdownFile: '/' + relative(root, companion).split(sep).join('/'),
+            }
+          : {}),
+      }),
+    );
   }
-  const path = join(root,'llms/manifest.json');
-  if (isSafeOutputPath(root,path)) {
+  const path = join(root, 'llms/manifest.json');
+  if (isSafeOutputPath(root, path)) {
     try {
       // Never follow a linked manifest out of the build output. Size is not capped
       // here: the validator has already read this file and every corpus artifact.
       if (!lstatSync(path).isFile()) throw new Error('unsafe manifest');
-      const manifest = JSON.parse(readFileSync(path,'utf8'));
+      const manifest = JSON.parse(readFileSync(path, 'utf8'));
       if (basicManifestShape(manifest)) {
-        const records = new Map(manifest.pages.map((/** @type {any} */ record) => [record.id,record]));
+        const records = new Map(
+          manifest.pages.map((/** @type {any} */ record) => [record.id, record]),
+        );
         for (const page of pages) {
-          const bare = page.url.replace(/\/$/,'') || '/';
+          const bare = page.url.replace(/\/$/, '') || '/';
           const record = /** @type {any} */ (records.get(bare));
           if (!record) continue;
           if (typeof record.version === 'string') page.version = record.version;
           if (typeof record.locale === 'string') page.locale = record.locale;
           if (Array.isArray(record.versionAlternates)) {
-            page.versionAlternates = record.versionAlternates.filter((/** @type {any} */ alternate) =>
-              alternate && alternate.kind === 'version' && typeof alternate.version === 'string' &&
-              typeof alternate.url === 'string' && /^https?:\/\//.test(alternate.url));
+            page.versionAlternates = record.versionAlternates.filter(
+              (/** @type {any} */ alternate) =>
+                alternate &&
+                alternate.kind === 'version' &&
+                typeof alternate.version === 'string' &&
+                typeof alternate.url === 'string' &&
+                /^https?:\/\//.test(alternate.url),
+            );
           }
         }
       }
-    } catch { /* Invalid manifests already produce validator findings. */ }
+    } catch {
+      /* Invalid manifests already produce validator findings. */
+    }
   }
   return pages;
 }
@@ -143,7 +190,8 @@ function createResolver(root, base, pages, origin) {
       } catch {
         return null;
       }
-      if (url.origin !== (origin ?? 'http://audit.invalid') || !/^https?:$/.test(url.protocol)) return null;
+      if (url.origin !== (origin ?? 'http://audit.invalid') || !/^https?:$/.test(url.protocol))
+        return null;
       let pathname;
       try {
         pathname = decodeURIComponent(url.pathname);
@@ -187,7 +235,8 @@ function localOrigin(root, siteUrl) {
     const path = join(root, name);
     try {
       return isSafeOutputPath(root, path) && lstatSync(path).isFile()
-        ? JSON.parse(readFileSync(path, 'utf8')) : undefined;
+        ? JSON.parse(readFileSync(path, 'utf8'))
+        : undefined;
     } catch {
       return undefined;
     }
@@ -199,7 +248,9 @@ function httpOrigin(value) {
   if (typeof value !== 'string') return undefined;
   try {
     const url = new URL(value);
-    return /^https?:$/.test(url.protocol) && !url.username && !url.password ? url.origin : undefined;
+    return /^https?:$/.test(url.protocol) && !url.username && !url.password
+      ? url.origin
+      : undefined;
   } catch {
     return undefined;
   }
@@ -211,7 +262,7 @@ function manifestFindings(projectRoot) {
   const findings = [];
   try {
     const path = diagnosticsManifestPath(projectRoot);
-    if (!safePrivateFile(projectRoot,path)) throw new Error('Unsafe evidence');
+    if (!safePrivateFile(projectRoot, path)) throw new Error('Unsafe evidence');
     const manifest = JSON.parse(readFileSync(path, 'utf8'));
     if (manifest?.version === 1) {
       findings.push(...sanitizeDiagnostics(manifest.diagnostics).map(fromDiagnostic));
@@ -226,22 +277,27 @@ function manifestFindings(projectRoot) {
   const reported = new Set(findings.map((finding) => `${finding.ruleId} ${finding.url ?? ''}`));
   const ownership = safeOwnership(projectRoot);
   for (const artifact of ownership?.artifacts ?? []) {
-    const ruleId = artifact.status === 'conflict' ? 'artifact-generated-conflict' : 'artifact-group-skipped';
+    const ruleId =
+      artifact.status === 'conflict' ? 'artifact-generated-conflict' : 'artifact-group-skipped';
     if (reported.has(`${ruleId} ${artifact.pathname}`)) continue;
     if (artifact.status === 'conflict') {
-      findings.push(createFinding({
-        ruleId: 'artifact-generated-conflict',
-        severity: 'error',
-        message: `more than one generator claimed ${artifact.pathname}; nothing was written`,
-        url: artifact.pathname,
-      }));
+      findings.push(
+        createFinding({
+          ruleId: 'artifact-generated-conflict',
+          severity: 'error',
+          message: `more than one generator claimed ${artifact.pathname}; nothing was written`,
+          url: artifact.pathname,
+        }),
+      );
     } else if (artifact.status === 'group-skipped') {
-      findings.push(createFinding({
-        ruleId: 'artifact-group-skipped',
-        severity: 'warning',
-        message: `${artifact.pathname} was skipped with its artifact group ${artifact.group}`,
-        url: artifact.pathname,
-      }));
+      findings.push(
+        createFinding({
+          ruleId: 'artifact-group-skipped',
+          severity: 'warning',
+          message: `${artifact.pathname} was skipped with its artifact group ${artifact.group}`,
+          url: artifact.pathname,
+        }),
+      );
     }
   }
   return findings;
@@ -251,7 +307,13 @@ function manifestFindings(projectRoot) {
 function unique(/** @type {Finding[]} */ findings) {
   const seen = new Set();
   return findings.filter((finding) => {
-    const key = JSON.stringify([finding.ruleId, finding.url, finding.file, finding.evidence, finding.message]);
+    const key = JSON.stringify([
+      finding.ruleId,
+      finding.url,
+      finding.file,
+      finding.evidence,
+      finding.message,
+    ]);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -260,65 +322,110 @@ function unique(/** @type {Finding[]} */ findings) {
 
 /** Sorted, symlink-free walk so page order never depends on the filesystem. @param {string} directory @returns {string[]} */
 function walk(directory) {
-  return readdirSync(directory).sort().flatMap((name) => {
-    const path = join(directory, name);
-    const stats = lstatSync(path);
-    if (stats.isSymbolicLink()) return [];
-    return stats.isDirectory() ? walk(path) : [path];
-  });
+  return readdirSync(directory)
+    .sort()
+    .flatMap((name) => {
+      const path = join(directory, name);
+      const stats = lstatSync(path);
+      if (stats.isSymbolicLink()) return [];
+      return stats.isDirectory() ? walk(path) : [path];
+    });
 }
 
 /** Private evidence must not escape through a symlink or consume unbounded input.
  * @param {string} root @param {string} path */
-function safePrivateFile(root,path) {
-  try { return isUnlinkedDirectory(root) && isSafeOutputPath(root,path) && lstatSync(path).isFile() && lstatSync(path).size <= 16*1024*1024; }
-  catch { return false; }
+function safePrivateFile(root, path) {
+  try {
+    return (
+      isUnlinkedDirectory(root) &&
+      isSafeOutputPath(root, path) &&
+      lstatSync(path).isFile() &&
+      lstatSync(path).size <= 16 * 1024 * 1024
+    );
+  } catch {
+    return false;
+  }
 }
 /** @param {string} root */
 function safeOwnership(root) {
-  return safePrivateFile(root,ownershipManifestPath(root)) ? readOwnershipManifest(root) : null;
+  return safePrivateFile(root, ownershipManifestPath(root)) ? readOwnershipManifest(root) : null;
 }
 
 /** Digest mismatch and incomplete inventories cannot establish full-site coverage.
  * @param {string} root */
 function completeSnapshot(root) {
-  const path = join(root,'.astro','aeo-cache','pages-v1.json');
-  if (!safePrivateFile(root,path)) return false;
+  const path = join(root, '.astro', 'aeo-cache', 'pages-v1.json');
+  if (!safePrivateFile(root, path)) return false;
   try {
-    const snapshot = JSON.parse(readFileSync(path,'utf8'));
-    const {buildDigest,...content} = snapshot;
-    return snapshot.version === 1 && snapshot.inventoryComplete === true && Array.isArray(snapshot.pages) &&
-      Array.isArray(snapshot.artifacts) && buildDigest === evidenceHash(content);
-  } catch { return false; }
+    const snapshot = JSON.parse(readFileSync(path, 'utf8'));
+    const { buildDigest, ...content } = snapshot;
+    return (
+      snapshot.version === 1 &&
+      snapshot.inventoryComplete === true &&
+      Array.isArray(snapshot.pages) &&
+      Array.isArray(snapshot.artifacts) &&
+      buildDigest === evidenceHash(content)
+    );
+  } catch {
+    return false;
+  }
 }
 
 /** Compare independent evidence identities, not raw diagnostics or source bodies.
  * @param {string} project @param {string} output @param {any|null} ownership
  * @returns {Finding[]} */
-function evidenceFindings(project,output,ownership) {
-  const directory = join(project,'.astro','aeo-cache');
+function evidenceFindings(project, output, ownership) {
+  const directory = join(project, '.astro', 'aeo-cache');
   const read = (/** @type {string} */ name) => {
-    const path = join(directory,name);
-    try {return safePrivateFile(project,path) ? JSON.parse(readFileSync(path,'utf8')) : undefined;}
-    catch {return undefined;}
+    const path = join(directory, name);
+    try {
+      return safePrivateFile(project, path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined;
+    } catch {
+      return undefined;
+    }
   };
-  const snapshot = read('pages-v1.json'), trace = read('trace-v1.json'), deployment = read('deployment-v1.json');
-  let mismatch = !!ownership && !matchesOutputRootId(ownership.outputRootId,output);
+  const snapshot = read('pages-v1.json'),
+    trace = read('trace-v1.json'),
+    deployment = read('deployment-v1.json');
+  let mismatch = !!ownership && !matchesOutputRootId(ownership.outputRootId, output);
   if (snapshot?.version === 1) {
-    const {buildDigest,...content} = snapshot;
-    mismatch ||= buildDigest !== evidenceHash(content) || !!trace && trace.buildDigest !== buildDigest;
+    const { buildDigest, ...content } = snapshot;
+    mismatch ||=
+      buildDigest !== evidenceHash(content) || (!!trace && trace.buildDigest !== buildDigest);
     if (ownership && Array.isArray(snapshot.artifacts)) {
-      const ledger = new Map(ownership.artifacts.map((/** @type {any} */ item) => [item.pathname,item]));
-      mismatch ||= snapshot.artifacts.length !== ownership.artifacts.length || snapshot.artifacts.some((/** @type {any} */ item) => {
-        const record = /** @type {any} */ (ledger.get(item?.pathname));
-        return !record || record.status !== item.status || item.owner !== null && (record.owner?.name ?? null) !== item.owner ||
-          (record.representation?.etag ?? null) !== item.etag || (record.representation?.byteLength ?? null) !== item.byteLength;
-      });
+      const ledger = new Map(
+        ownership.artifacts.map((/** @type {any} */ item) => [item.pathname, item]),
+      );
+      mismatch ||=
+        snapshot.artifacts.length !== ownership.artifacts.length ||
+        snapshot.artifacts.some((/** @type {any} */ item) => {
+          const record = /** @type {any} */ (ledger.get(item?.pathname));
+          return (
+            !record ||
+            record.status !== item.status ||
+            (item.owner !== null && (record.owner?.name ?? null) !== item.owner) ||
+            (record.representation?.etag ?? null) !== item.etag ||
+            (record.representation?.byteLength ?? null) !== item.byteLength
+          );
+        });
     }
   }
   if (deployment?.version === 1 && ownership) {
-    const text = ownership.artifacts.map((/** @type {any} */ item) => item.status + ' ' + item.pathname).sort().join('\n');
-    mismatch ||= deployment.ownershipDigest !== 'sha256:' + createHash('sha256').update(text).digest('hex');
+    const text = ownership.artifacts
+      .map((/** @type {any} */ item) => item.status + ' ' + item.pathname)
+      .sort()
+      .join('\n');
+    mismatch ||=
+      deployment.ownershipDigest !== 'sha256:' + createHash('sha256').update(text).digest('hex');
   }
-  return mismatch ? [createFinding({ruleId:'audit-evidence-mismatch',severity:'warning',message:'Private build, deployment or ownership identities do not agree; evidence coverage is incomplete.'})] : [];
+  return mismatch
+    ? [
+        createFinding({
+          ruleId: 'audit-evidence-mismatch',
+          severity: 'warning',
+          message:
+            'Private build, deployment or ownership identities do not agree; evidence coverage is incomplete.',
+        }),
+      ]
+    : [];
 }

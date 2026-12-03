@@ -69,7 +69,11 @@ export default defineConfig({
       {
         // Every adapter owns its fixture root and output directories. The five builds
         // can therefore be release-gated without racing another Astro invocation.
-        test: { name: 'adapters-build', include: ['test/adapters/build.test.js'], ...serial(180000) },
+        test: {
+          name: 'adapters-build',
+          include: ['test/adapters/build.test.js'],
+          ...serial(180000),
+        },
       },
       {
         test: {

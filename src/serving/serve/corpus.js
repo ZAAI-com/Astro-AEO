@@ -7,7 +7,13 @@ import { planCorpusArtifacts } from '../../corpus/corpus-artifacts.js';
 import { resolveSiteMeta } from '../../page/site-meta.js';
 import { isIncluded } from '../../shared/match.js';
 import { matchesExactPathname } from '../../output/artifact-path.js';
-import { cancelResponseBody, isHtmlResponse, isIdentityEncoded, isNullBodyStatus, isUtf8HtmlResponse } from '../../shared/http/respond.js';
+import {
+  cancelResponseBody,
+  isHtmlResponse,
+  isIdentityEncoded,
+  isNullBodyStatus,
+  isUtf8HtmlResponse,
+} from '../../shared/http/respond.js';
 import { renderSchemaCorpus } from '../../semantic/schema-corpus.js';
 import { siteScopeUrl, stableCanonical } from '../../shared/html/canonical.js';
 import { loadRuntimePlugins } from '../../plugins/runtime/runtime-plugins.js';
@@ -50,7 +56,8 @@ import { enrichRuntimePageGraph, pageFromHtml, runRuntimePageHooks } from './pag
  */
 async function loadCorpusPage(runtime, fetchHtml, target) {
   const strict = runtime.command !== 'dev';
-  if (strict && !isIncluded(target.descriptor?.pathname ?? target.pathname, runtime.config.pages)) return null;
+  if (strict && !isIncluded(target.descriptor?.pathname ?? target.pathname, runtime.config.pages))
+    return null;
   let loaded;
   try {
     loaded = await fetchHtml(target.publicPathname);
@@ -61,20 +68,32 @@ async function loadCorpusPage(runtime, fetchHtml, target) {
   const response = loaded?.response;
   // Reject every malformed declaration, including a valid charset followed by
   // an empty duplicate. Direct responses keep their existing decoding policy.
-  const malformedCharset = /;\s*charset(?=\s|=|;|$)(?!\s*=\s*(?:"\s*utf-?8\s*"|utf-?8)\s*(?:;|$))/i
-    .test(response?.headers.get('content-type') ?? '');
+  const malformedCharset =
+    /;\s*charset(?=\s|=|;|$)(?!\s*=\s*(?:"\s*utf-?8\s*"|utf-?8)\s*(?:;|$))/i.test(
+      response?.headers.get('content-type') ?? '',
+    );
   if (
-    !loaded || loaded.html === null || !loaded.response.ok ||
-    loaded.response.status === 206 || !isIdentityEncoded(loaded.response) ||
+    !loaded ||
+    loaded.html === null ||
+    !loaded.response.ok ||
+    loaded.response.status === 206 ||
+    !isIdentityEncoded(loaded.response) ||
     (strict && loaded.response.headers.has('content-range')) ||
-    (strict && (!loaded.html.trim() || malformedCharset ||
-      !isUtf8HtmlResponse(loaded.response) || isNullBodyStatus(loaded.response.status)))
+    (strict &&
+      (!loaded.html.trim() ||
+        malformedCharset ||
+        !isUtf8HtmlResponse(loaded.response) ||
+        isNullBodyStatus(loaded.response.status)))
   ) {
     cancelResponseBody(response);
-    if (strict && (
-      !response || response.status >= 500 || response.status === 304 ||
-      (response.ok && !isNullBodyStatus(response.status) && isHtmlResponse(response))
-    )) throw new RuntimeCorpusCollectionError();
+    if (
+      strict &&
+      (!response ||
+        response.status >= 500 ||
+        response.status === 304 ||
+        (response.ok && !isNullBodyStatus(response.status) && isHtmlResponse(response)))
+    )
+      throw new RuntimeCorpusCollectionError();
     return null;
   }
   return { html: loaded.html, response: loaded.response };
@@ -124,8 +143,13 @@ export async function serveCorpusArtifact(pathname, runtime, fetchHtml, opts = {
         throw error;
       }
       if (!page) return null;
-      if (deferPageHooks) return { page, loadedHtml: loaded.html, target,
-        languageDeclaration: runtimeLanguageDeclaration(loaded.html, target.descriptor) };
+      if (deferPageHooks)
+        return {
+          page,
+          loadedHtml: loaded.html,
+          target,
+          languageDeclaration: runtimeLanguageDeclaration(loaded.html, target.descriptor),
+        };
       const enriched = await enrichRuntimePageGraph(loaded.html, page, runtime, {
         pluginLoaders: opts.pluginLoaders,
         catalogDescriptors: descriptors,
@@ -142,7 +166,12 @@ export async function serveCorpusArtifact(pathname, runtime, fetchHtml, opts = {
         ...(target.descriptor?.origin ? { origin: target.descriptor.origin } : {}),
         ...(target.descriptor?.locale ? { locale: target.descriptor.locale } : {}),
         ...(headAlternates.present
-          ? { alternates: [...headAlternates.value, ...(page.alternates ?? []).filter((alternate) => alternate.kind === 'version')] }
+          ? {
+              alternates: [
+                ...headAlternates.value,
+                ...(page.alternates ?? []).filter((alternate) => alternate.kind === 'version'),
+              ],
+            }
           : Array.isArray(target.descriptor?.alternates)
             ? { alternates: target.descriptor.alternates }
             : {}),
@@ -151,11 +180,10 @@ export async function serveCorpusArtifact(pathname, runtime, fetchHtml, opts = {
           ...(enriched.page?.representations ?? {}),
           html: enriched.html,
         },
-        diagnostics: uniqueDiagnostics([
-          ...page.diagnostics,
-          ...(enriched.page?.diagnostics ?? []),
-          ...enriched.diagnostics,
-        ], { details: true }),
+        diagnostics: uniqueDiagnostics(
+          [...page.diagnostics, ...(enriched.page?.diagnostics ?? []), ...enriched.diagnostics],
+          { details: true },
+        ),
       };
       return {
         page: semanticPage,
@@ -166,33 +194,68 @@ export async function serveCorpusArtifact(pathname, runtime, fetchHtml, opts = {
 
   const snapshot = runtime.site.i18n ?? emptyLocaleSnapshot(activeOrigin);
   if (deferPageHooks) {
-    const initial = normalizeVersionPages(pages.map((collected) => resolvePageLocale(collected.page, snapshot, {
-      unresolvedLanguage: runtime.config.i18n.unresolvedLanguage, siteDefaultLocale: runtime.config.site.defaultLocale,
-    }).page), runtime.config.corpus.versions, { base: runtime.site.base, i18n: snapshot });
-    if (initial.diagnostics.length) throw new RuntimeCorpusPlanError('Runtime version inventory failed validation.');
+    const initial = normalizeVersionPages(
+      pages.map(
+        (collected) =>
+          resolvePageLocale(collected.page, snapshot, {
+            unresolvedLanguage: runtime.config.i18n.unresolvedLanguage,
+            siteDefaultLocale: runtime.config.site.defaultLocale,
+          }).page,
+      ),
+      runtime.config.corpus.versions,
+      { base: runtime.site.base, i18n: snapshot },
+    );
+    if (initial.diagnostics.length)
+      throw new RuntimeCorpusPlanError('Runtime version inventory failed validation.');
     const plugins = await loadRuntimePlugins(opts.pluginLoaders ?? [], runtime.command);
     for (let index = 0; index < pages.length; index++) {
       const collected = pages[index];
       if (!('loadedHtml' in collected) || collected.loadedHtml === undefined) continue;
       let page;
       try {
-        page = await runRuntimePageHooks(initial.pages[index], plugins, [], initial.pages[index].pathname,
-          { failOnPluginIsolation: true });
+        page = await runRuntimePageHooks(
+          initial.pages[index],
+          plugins,
+          [],
+          initial.pages[index].pathname,
+          { failOnPluginIsolation: true },
+        );
       } catch (error) {
-        if (error instanceof RuntimePageLifecycleError) throw new RuntimeCorpusPlanError('A runtime page plugin isolated a collected page.');
+        if (error instanceof RuntimePageLifecycleError)
+          throw new RuntimeCorpusPlanError('A runtime page plugin isolated a collected page.');
         throw error;
       }
-      if (!page) throw new RuntimeCorpusPlanError('A runtime page plugin isolated a collected page.');
+      if (!page)
+        throw new RuntimeCorpusPlanError('A runtime page plugin isolated a collected page.');
       const enriched = await enrichRuntimePageGraph(collected.loadedHtml, page, runtime, {
-        pluginLoaders: opts.pluginLoaders, catalogDescriptors: descriptors, origin: activeOrigin, allowGlobal: true,
+        pluginLoaders: opts.pluginLoaders,
+        catalogDescriptors: descriptors,
+        origin: activeOrigin,
+        allowGlobal: true,
       });
-      if (enriched.isolated) throw new RuntimeCorpusPlanError('A runtime graph plugin isolated a collected page.');
+      if (enriched.isolated)
+        throw new RuntimeCorpusPlanError('A runtime graph plugin isolated a collected page.');
       const headAlternates = runtimeHeadAlternates(collected.loadedHtml);
-      collected.page = { ...page, ...(enriched.page ?? {}),
-        ...(headAlternates.present ? { alternates: [...headAlternates.value,
-          ...(page.alternates ?? []).filter((alternate) => alternate.kind === 'version')] } : {}),
-        representations: { ...page.representations, ...(enriched.page?.representations ?? {}), html: enriched.html },
-        diagnostics: uniqueDiagnostics([...page.diagnostics, ...(enriched.page?.diagnostics ?? []), ...enriched.diagnostics], { details: true }),
+      collected.page = {
+        ...page,
+        ...(enriched.page ?? {}),
+        ...(headAlternates.present
+          ? {
+              alternates: [
+                ...headAlternates.value,
+                ...(page.alternates ?? []).filter((alternate) => alternate.kind === 'version'),
+              ],
+            }
+          : {}),
+        representations: {
+          ...page.representations,
+          ...(enriched.page?.representations ?? {}),
+          html: enriched.html,
+        },
+        diagnostics: uniqueDiagnostics(
+          [...page.diagnostics, ...(enriched.page?.diagnostics ?? []), ...enriched.diagnostics],
+          { details: true },
+        ),
       };
     }
   }
@@ -222,9 +285,11 @@ export async function serveCorpusArtifact(pathname, runtime, fetchHtml, opts = {
     });
   }
   if (snapshot.locales.length === 0) {
-    const concrete = [...new Set(localized.flatMap((page) =>
-      page.language && page.locale ? [page.language] : [],
-    ))];
+    const concrete = [
+      ...new Set(
+        localized.flatMap((page) => (page.language && page.locale ? [page.language] : [])),
+      ),
+    ];
     if (concrete.length === 1) {
       for (let index = 0; index < localized.length; index++) {
         if (localized[index].locale == null) {
@@ -241,25 +306,35 @@ export async function serveCorpusArtifact(pathname, runtime, fetchHtml, opts = {
   if (alternates.diagnostics.some((diagnostic) => diagnostic.severity === 'error')) {
     throw new RuntimeCorpusPlanError('Runtime hreflang alternates failed validation.');
   }
-  const versioned = normalizeVersionPages(alternates.pages, runtime.config.corpus.versions, { base: runtime.site.base, i18n: snapshot });
-  if (versioned.diagnostics.length) throw new RuntimeCorpusPlanError('Runtime version alternates failed validation.');
+  const versioned = normalizeVersionPages(alternates.pages, runtime.config.corpus.versions, {
+    base: runtime.site.base,
+    i18n: snapshot,
+  });
+  if (versioned.diagnostics.length)
+    throw new RuntimeCorpusPlanError('Runtime version alternates failed validation.');
   const home = versioned.pages.find((page) => page.pathname === '/');
-  const siteMeta = resolveSiteMeta(
-    runtime.config,
-    activeOrigin,
-    home?.title ?? '',
-  );
+  const siteMeta = resolveSiteMeta(runtime.config, activeOrigin, home?.title ?? '');
   const loadedTokenizer = await loadRuntimeCorpusTokenizer(opts.tokenizerLoader);
-  const ragPlugins = runtime.config.corpus.rag.enabled && opts.pluginLoaders?.length
-    ? await loadRuntimePlugins(opts.pluginLoaders, runtime.command) : undefined;
+  const ragPlugins =
+    runtime.config.corpus.rag.enabled && opts.pluginLoaders?.length
+      ? await loadRuntimePlugins(opts.pluginLoaders, runtime.command)
+      : undefined;
   const plan = await planCorpusArtifacts({
     pages: versioned.pages,
-    ragHook: ragPlugins ? async (record) => {
-      const result = await ragPlugins.run('rag:record', record, {
-        pathname: record.metadata.pathname, validate: (value) => validateRagReplacement(value, record),
-      });
-      return { ...result, value: /** @type {import('../../index.js').RagRecordV1} */ (/** @type {unknown} */ (result.value)) };
-    } : undefined,
+    ragHook: ragPlugins
+      ? async (record) => {
+          const result = await ragPlugins.run('rag:record', record, {
+            pathname: record.metadata.pathname,
+            validate: (value) => validateRagReplacement(value, record),
+          });
+          return {
+            ...result,
+            value: /** @type {import('../../index.js').RagRecordV1} */ (
+              /** @type {unknown} */ (result.value)
+            ),
+          };
+        }
+      : undefined,
     config: runtime.config,
     siteMeta,
     origin: activeOrigin,
@@ -268,8 +343,12 @@ export async function serveCorpusArtifact(pathname, runtime, fetchHtml, opts = {
     tokenizer: loadedTokenizer.implementation,
     tokenizerOptions: 'options' in loadedTokenizer ? loadedTokenizer.options : undefined,
     tokenizerProbed: true,
-    tokenizerFallback: 'fallback' in loadedTokenizer ? loadedTokenizer.fallback :
-      (runtime.config.corpus.tokenizer && !opts.tokenizerLoader ? 'preflight' : undefined),
+    tokenizerFallback:
+      'fallback' in loadedTokenizer
+        ? loadedTokenizer.fallback
+        : runtime.config.corpus.tokenizer && !opts.tokenizerLoader
+          ? 'preflight'
+          : undefined,
     // Every page here is collected on demand, but the middleware serves each
     // one's `.md` companion, so the manifest must list it.
     requestTime: true,
@@ -278,12 +357,22 @@ export async function serveCorpusArtifact(pathname, runtime, fetchHtml, opts = {
   if (plan.diagnostics.some((diagnostic) => diagnostic.severity === 'error')) {
     throw new RuntimeCorpusPlanError('The runtime corpus plan failed validation.');
   }
-  const archiveManifest = plan.manifests?.find((manifest) => matchesExactPathname(pathname, manifest.pathname));
-  if (archiveManifest) return { body: archiveManifest.contents, contentType: 'application/json; charset=utf-8' };
+  const archiveManifest = plan.manifests?.find((manifest) =>
+    matchesExactPathname(pathname, manifest.pathname),
+  );
+  if (archiveManifest)
+    return { body: archiveManifest.contents, contentType: 'application/json; charset=utf-8' };
   const requested = plan.artifacts.find((artifact) =>
-    matchesExactPathname(pathname, artifact.pathname));
-  if (requested) return { body: requested.contents, contentType: requested.kind === 'rag'
-    ? 'application/x-ndjson; charset=utf-8' : 'text/plain; charset=utf-8' };
+    matchesExactPathname(pathname, artifact.pathname),
+  );
+  if (requested)
+    return {
+      body: requested.contents,
+      contentType:
+        requested.kind === 'rag'
+          ? 'application/x-ndjson; charset=utf-8'
+          : 'text/plain; charset=utf-8',
+    };
   if (
     (pathname === '/llms/manifest.json' || matchesExactPathname(pathname, '/llms/manifest.json')) &&
     plan.manifestText

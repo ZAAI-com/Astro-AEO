@@ -31,12 +31,18 @@ describe('IndexNow deterministic state', () => {
 
   test('rejects changed nested and top-level digests', () => {
     const state = createIndexNowStateManifest('https://example.com', [fp('a')], []);
-    expect(() => parseIndexNowStateManifest({
-      ...state,
-      current: { ...state.current, urls: [fp('b')] },
-    }, state.origin)).toThrow(/current digest/u);
-    expect(() => parseIndexNowStateManifest({ ...state, digest: sha256('wrong') }, state.origin))
-      .toThrow(/manifest digest/u);
+    expect(() =>
+      parseIndexNowStateManifest(
+        {
+          ...state,
+          current: { ...state.current, urls: [fp('b')] },
+        },
+        state.origin,
+      ),
+    ).toThrow(/current digest/u);
+    expect(() =>
+      parseIndexNowStateManifest({ ...state, digest: sha256('wrong') }, state.origin),
+    ).toThrow(/manifest digest/u);
   });
 
   test('fingerprints semantic state while normalizing line endings and object keys', () => {
@@ -51,11 +57,17 @@ describe('IndexNow deterministic state', () => {
       metadata: { a: 2, z: 1 },
     });
     expect(one).toBe(two);
-    expect(fingerprintIndexNowPage({ canonicalUrl: 'https://example.com/a', markdown: 'changed' }))
-      .not.toBe(one);
-    expect(fingerprintIndexNowPage({
-      canonicalUrl: 'https://example.com/a', markdown: 'one\ntwo', metadata: { a: 2, z: 1 }, language: 'fr',
-    })).not.toBe(one);
+    expect(
+      fingerprintIndexNowPage({ canonicalUrl: 'https://example.com/a', markdown: 'changed' }),
+    ).not.toBe(one);
+    expect(
+      fingerprintIndexNowPage({
+        canonicalUrl: 'https://example.com/a',
+        markdown: 'one\ntwo',
+        metadata: { a: 2, z: 1 },
+        language: 'fr',
+      }),
+    ).not.toBe(one);
   });
 
   test('prepares changed, added, removed, all, and stateless operation sets', () => {
@@ -65,18 +77,34 @@ describe('IndexNow deterministic state', () => {
       { ...fp('changed'), fingerprint: sha256('old-changed') },
       fp('removed'),
     ];
-    expect(prepareIndexNowOrigin({
-      origin: 'https://example.com', current, acknowledged, mode: 'private', submit: 'changed',
-    }).operations).toEqual([
+    expect(
+      prepareIndexNowOrigin({
+        origin: 'https://example.com',
+        current,
+        acknowledged,
+        mode: 'private',
+        submit: 'changed',
+      }).operations,
+    ).toEqual([
       { url: 'https://example.com/added', operation: 'upsert', fingerprint: sha256('added') },
       { url: 'https://example.com/changed', operation: 'upsert', fingerprint: sha256('changed') },
       { url: 'https://example.com/removed', operation: 'remove' },
     ]);
-    expect(prepareIndexNowOrigin({
-      origin: 'https://example.com', current, acknowledged, mode: 'private', submit: 'all',
-    }).operations).toHaveLength(4);
+    expect(
+      prepareIndexNowOrigin({
+        origin: 'https://example.com',
+        current,
+        acknowledged,
+        mode: 'private',
+        submit: 'all',
+      }).operations,
+    ).toHaveLength(4);
     const stateless = prepareIndexNowOrigin({
-      origin: 'https://example.com', current, acknowledged, mode: 'stateless', submit: 'changed',
+      origin: 'https://example.com',
+      current,
+      acknowledged,
+      mode: 'stateless',
+      submit: 'changed',
     });
     expect(stateless.operations).toHaveLength(3);
     expect(stateless.operations.every((item) => item.operation === 'upsert')).toBe(true);
@@ -109,7 +137,9 @@ describe('IndexNow deterministic state', () => {
   });
 
   test('does not resurrect a removal queued by an earlier build while inventory is incomplete', () => {
-    const priorPending = [{ url: 'https://example.com/removed', operation: /** @type {const} */ ('remove') }];
+    const priorPending = [
+      { url: 'https://example.com/removed', operation: /** @type {const} */ ('remove') },
+    ];
     const shared = {
       origin: 'https://example.com',
       current: [fp('same')],
@@ -119,8 +149,9 @@ describe('IndexNow deterministic state', () => {
       priorPending,
     };
 
-    expect(prepareIndexNowOrigin(shared).operations)
-      .toEqual([{ url: 'https://example.com/removed', operation: 'remove' }]);
+    expect(prepareIndexNowOrigin(shared).operations).toEqual([
+      { url: 'https://example.com/removed', operation: 'remove' },
+    ]);
     expect(prepareIndexNowOrigin({ ...shared, inventoryComplete: false }).operations).toEqual([]);
   });
 
@@ -133,7 +164,9 @@ describe('IndexNow deterministic state', () => {
       submit: /** @type {const} */ ('changed'),
     };
     expect(prepareIndexNowOrigin(shared).operations).toHaveLength(1);
-    expect(prepareIndexNowOrigin({ ...shared, inventoryComplete: true }).operations).toHaveLength(1);
+    expect(prepareIndexNowOrigin({ ...shared, inventoryComplete: true }).operations).toHaveLength(
+      1,
+    );
   });
 
   test('acknowledges successful batches without losing other state', () => {
@@ -166,44 +199,68 @@ describe('IndexNow deterministic state', () => {
     });
     expect(input.key).toEqual({ source: 'env', name: 'ASTRO_AEO_INDEXNOW_KEY' });
 
-    expect(parseIndexNowQueue({
-      version: 1,
-      origins: [{
-        origin: 'https://example.com',
-        mode: 'private',
-        strict: false,
-        targetDigest: sha256('target'),
-        key: { source: 'file', path: 'secret.txt' },
-        operations: [{ url: 'https://example.com/a', operation: 'upsert', fingerprint: sha256('a') }],
-      }],
-    }).origins[0].key).toEqual({ source: 'file', path: 'secret.txt' });
-    expect(() => parseIndexNowQueue({
-      version: 1,
-      origins: [{
-        origin: 'http://example.com', mode: 'private', strict: false,
-        targetDigest: sha256('x'), key: { source: 'env' }, operations: [],
-      }],
-    })).toThrow(/HTTPS/u);
+    expect(
+      parseIndexNowQueue({
+        version: 1,
+        origins: [
+          {
+            origin: 'https://example.com',
+            mode: 'private',
+            strict: false,
+            targetDigest: sha256('target'),
+            key: { source: 'file', path: 'secret.txt' },
+            operations: [
+              { url: 'https://example.com/a', operation: 'upsert', fingerprint: sha256('a') },
+            ],
+          },
+        ],
+      }).origins[0].key,
+    ).toEqual({ source: 'file', path: 'secret.txt' });
+    expect(() =>
+      parseIndexNowQueue({
+        version: 1,
+        origins: [
+          {
+            origin: 'http://example.com',
+            mode: 'private',
+            strict: false,
+            targetDigest: sha256('x'),
+            key: { source: 'env' },
+            operations: [],
+          },
+        ],
+      }),
+    ).toThrow(/HTTPS/u);
     expect(() => validateRootPath('/keys/%2e%2e/secret.txt')).toThrow(/safe root-relative/u);
     expect(() => validateRootPath('/keys/key.txt?secret=1')).toThrow(/query/u);
-    expect(() => parseIndexNowPrepareInput({
-      version: 1,
-      projectRoot: '/project',
-      mode: 'private',
-      submit: 'changed',
-      strict: false,
-      base: '',
-      statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
-      key: { source: 'env', value: 'literal-secret' },
-      origins: [],
-      current: [],
-    })).toThrow(/unknown field/u);
-    expect(() => parseIndexNowQueue({
-      version: 1,
-      origins: [{
-        origin: 'https://example.com', mode: 'public', strict: false,
-        targetDigest: sha256('x'), key: { source: 'env' }, operations: [],
-      }],
-    })).toThrow(/state URL/u);
+    expect(() =>
+      parseIndexNowPrepareInput({
+        version: 1,
+        projectRoot: '/project',
+        mode: 'private',
+        submit: 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env', value: 'literal-secret' },
+        origins: [],
+        current: [],
+      }),
+    ).toThrow(/unknown field/u);
+    expect(() =>
+      parseIndexNowQueue({
+        version: 1,
+        origins: [
+          {
+            origin: 'https://example.com',
+            mode: 'public',
+            strict: false,
+            targetDigest: sha256('x'),
+            key: { source: 'env' },
+            operations: [],
+          },
+        ],
+      }),
+    ).toThrow(/state URL/u);
   });
 });

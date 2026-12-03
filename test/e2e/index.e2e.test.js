@@ -92,8 +92,9 @@ describe('demo build outputs', () => {
     const diagnostics = JSON.parse(
       readFileSync(join(DEMO, '.astro', 'aeo-cache', 'diagnostics-v1.json'), 'utf8'),
     );
-    expect(diagnostics.diagnostics.some(({ code }) => code === 'dynamic-routes-unindexed'))
-      .toBe(false);
+    expect(diagnostics.diagnostics.some(({ code }) => code === 'dynamic-routes-unindexed')).toBe(
+      false,
+    );
     expect(buildOutput).not.toContain('request-time middleware owns the corpus');
   });
 

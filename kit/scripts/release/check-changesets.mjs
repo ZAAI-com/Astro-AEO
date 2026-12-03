@@ -17,8 +17,9 @@ if (status.status === 0) {
   process.exit(0);
 }
 
-const pending = (await readdir(resolve(REPO_ROOT, '.changeset')))
-  .filter((name) => name.endsWith('.md') && name !== 'README.md');
+const pending = (await readdir(resolve(REPO_ROOT, '.changeset'))).filter(
+  (name) => name.endsWith('.md') && name !== 'README.md',
+);
 if (pending.length > 0) {
   process.stderr.write(status.stdout);
   process.stderr.write(status.stderr);
@@ -52,7 +53,9 @@ throw new Error(
 function gitShow(specifier) {
   const result = spawnSync('git', ['show', specifier], { cwd: REPO_ROOT, encoding: 'utf8' });
   if (result.status !== 0) {
-    throw new Error(`Could not read ${specifier}. Fetch the base branch before checking changesets.`);
+    throw new Error(
+      `Could not read ${specifier}. Fetch the base branch before checking changesets.`,
+    );
   }
   return result.stdout;
 }

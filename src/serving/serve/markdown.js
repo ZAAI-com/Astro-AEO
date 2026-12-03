@@ -26,15 +26,12 @@ export async function serveMarkdown(mdPathname, runtime, fetchHtml, opts = {}) {
   if (requestedPagePath === null) return { body: null, source: null };
   const pagePath = canonicalRuntimePath(requestedPagePath).canonical;
 
-  const descriptors = await runtimeCatalogPagesFor(
-    opts.catalogLoaders ?? [],
-    runtime,
-    opts.origin,
-  );
+  const descriptors = await runtimeCatalogPagesFor(opts.catalogLoaders ?? [], runtime, opts.origin);
   const descriptor = descriptors.find(
     (candidate) => catalogRuntimePath(candidate.pathname).canonical === pagePath,
   );
-  const publicPathname = opts.publicPathname ??
+  const publicPathname =
+    opts.publicPathname ??
     (descriptor
       ? catalogRuntimePath(descriptor.pathname).publicPathname
       : canonicalRuntimePath(requestedPagePath).publicPathname);
@@ -55,20 +52,15 @@ export async function serveMarkdown(mdPathname, runtime, fetchHtml, opts = {}) {
     return { body: null, source: loaded.response };
   }
 
-  const page = await pageFromHtml(
-    pagePath,
-    loaded.html,
-    runtime,
-    {
-      descriptor,
-      allowAuthored: loaded.response.ok,
-      origin: opts.origin,
-      publicPathname,
-      rendererLoaders: opts.rendererLoaders,
-      pluginLoaders: opts.pluginLoaders,
-      failOnPluginIsolation: opts.failOnPluginIsolation,
-    },
-  );
+  const page = await pageFromHtml(pagePath, loaded.html, runtime, {
+    descriptor,
+    allowAuthored: loaded.response.ok,
+    origin: opts.origin,
+    publicPathname,
+    rendererLoaders: opts.rendererLoaders,
+    pluginLoaders: opts.pluginLoaders,
+    failOnPluginIsolation: opts.failOnPluginIsolation,
+  });
   if (!page || page.aeoTokens.includes('no-dotmd') || page.directives.generateMarkdown === false) {
     return { body: null, source: loaded.response };
   }

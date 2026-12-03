@@ -113,7 +113,8 @@ export function groupSections(pages, sections, defaultSection) {
  */
 export function isLlmsEligible(p, config) {
   if (p.aeoTokens.includes('no-llms') || p.directives?.includeInLlms === false) return false;
-  const companionOptOut = !config.markdown.enabled ||
+  const companionOptOut =
+    !config.markdown.enabled ||
     p.aeoTokens.includes('no-dotmd') ||
     p.directives?.generateMarkdown === false;
   if (companionOptOut && !config.corpus.index.includeHtmlOnly) return false;
@@ -128,7 +129,8 @@ export function isLlmsEligible(p, config) {
  * @returns {string}
  */
 export function llmsEntryHref(p, config) {
-  const companionOptOut = !config.markdown.enabled ||
+  const companionOptOut =
+    !config.markdown.enabled ||
     p.aeoTokens.includes('no-dotmd') ||
     p.directives?.generateMarkdown === false;
   return companionOptOut ? p.url : p.mdHref;

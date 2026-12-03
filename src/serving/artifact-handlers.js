@@ -76,10 +76,10 @@ export async function servePluginTarget(req, context, next) {
         pluginTarget.conflict
           ? []
           : await runtimePluginPageHandles(
-            context,
-            next,
-            disposableCorpusStateFor(context) ? RUNTIME_DYNAMIC_ROUTE_SOURCE : null,
-          ),
+              context,
+              next,
+              disposableCorpusStateFor(context) ? RUNTIME_DYNAMIC_ROUTE_SOURCE : null,
+            ),
         RUNTIME.command,
         req.requestHeadersAvailable,
       );
@@ -118,7 +118,12 @@ export async function serveOwnedArtifact(req, context, next) {
       sitemapAvailable: RUNTIME.sitemapAvailable,
       origin: context.url.origin,
     });
-    return textResponse({ body, contentType, request: context.request, requestHeadersAvailable: req.requestHeadersAvailable });
+    return textResponse({
+      body,
+      contentType,
+      request: context.request,
+      requestHeadersAvailable: req.requestHeadersAvailable,
+    });
   }
   if (req.artifact === 'schema-graph' || req.artifact === 'schema-map') {
     if (buildOwnsInventoryArtifact()) {
@@ -147,9 +152,15 @@ export async function serveOwnedArtifact(req, context, next) {
           origin: context.url.origin,
         },
       );
-      if (RUNTIME.command !== 'dev' && req.fetchFailures.count) throw new RuntimeCorpusCollectionError();
+      if (RUNTIME.command !== 'dev' && req.fetchFailures.count)
+        throw new RuntimeCorpusCollectionError();
       warnDevCorpusRewriteFailure(req.fetchFailures, RUNTIME.command);
-      return textResponse({ body, contentType, request: context.request, requestHeadersAvailable: req.requestHeadersAvailable });
+      return textResponse({
+        body,
+        contentType,
+        request: context.request,
+        requestHeadersAvailable: req.requestHeadersAvailable,
+      });
     } catch (error) {
       const limited = error instanceof RuntimeCorpusLimitError;
       const incomplete = error instanceof RuntimeCorpusCollectionError;
@@ -158,8 +169,8 @@ export async function serveOwnedArtifact(req, context, next) {
         body: discovery
           ? `${error.message}\n`
           : limited
-          ? `${error.message}\n`
-          : 'astro-aeo: the semantic corpus is temporarily unavailable.\n',
+            ? `${error.message}\n`
+            : 'astro-aeo: the semantic corpus is temporarily unavailable.\n',
         contentType: 'text/plain; charset=utf-8',
         request: context.request,
         requestHeadersAvailable: req.requestHeadersAvailable,
@@ -183,17 +194,23 @@ export async function serveOwnedArtifact(req, context, next) {
       });
     }
     try {
-      const planned = await serveCorpusArtifact(req.pathname, RUNTIME, htmlFetcher(context, next, { sanitizeCredentials: true, failures: req.fetchFailures }), {
-        note: RUNTIME.command === 'dev' ? DEV_NOTE : undefined,
-        concurrency: 1,
-        catalogLoaders: RUNTIME_CATALOG_LOADERS,
-        dynamicRouteSource: RUNTIME_DYNAMIC_ROUTE_SOURCE,
-        rendererLoaders: RUNTIME_MARKDOWN_RENDERER_LOADERS,
-        pluginLoaders: RUNTIME_PLUGIN_LOADERS,
-        tokenizerLoader: RUNTIME_CORPUS_TOKENIZER_LOADER,
-        origin: req.activeArtifactOrigin ?? context.url.origin,
-      });
-      if (RUNTIME.command !== 'dev' && req.fetchFailures.count) throw new RuntimeCorpusCollectionError();
+      const planned = await serveCorpusArtifact(
+        req.pathname,
+        RUNTIME,
+        htmlFetcher(context, next, { sanitizeCredentials: true, failures: req.fetchFailures }),
+        {
+          note: RUNTIME.command === 'dev' ? DEV_NOTE : undefined,
+          concurrency: 1,
+          catalogLoaders: RUNTIME_CATALOG_LOADERS,
+          dynamicRouteSource: RUNTIME_DYNAMIC_ROUTE_SOURCE,
+          rendererLoaders: RUNTIME_MARKDOWN_RENDERER_LOADERS,
+          pluginLoaders: RUNTIME_PLUGIN_LOADERS,
+          tokenizerLoader: RUNTIME_CORPUS_TOKENIZER_LOADER,
+          origin: req.activeArtifactOrigin ?? context.url.origin,
+        },
+      );
+      if (RUNTIME.command !== 'dev' && req.fetchFailures.count)
+        throw new RuntimeCorpusCollectionError();
       warnDevCorpusRewriteFailure(req.fetchFailures, RUNTIME.command);
       if (!planned) {
         return redactAeoHeadMarkers(await next(), context.request, req.requestHeadersAvailable);
@@ -211,9 +228,10 @@ export async function serveOwnedArtifact(req, context, next) {
       const discovery = error instanceof RuntimeDynamicRouteDiscoveryError;
       if (!limited && !incomplete && !invalid && !discovery) throw error;
       return textResponse({
-        body: limited || discovery
-          ? `${error.message}\n`
-          : 'astro-aeo: the corpus is temporarily unavailable.\n',
+        body:
+          limited || discovery
+            ? `${error.message}\n`
+            : 'astro-aeo: the corpus is temporarily unavailable.\n',
         contentType: 'text/plain; charset=utf-8',
         request: context.request,
         requestHeadersAvailable: req.requestHeadersAvailable,

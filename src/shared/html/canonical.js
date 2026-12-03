@@ -34,9 +34,13 @@ export function authoredCanonical(html, base) {
     const href = attribute(tag, 'href');
     if (href) values.push(href);
   }
-  const valid = [...new Set(values
-    .map((value) => stableCanonical(decodeAttributeReferences(value), base))
-    .filter(Boolean))];
+  const valid = [
+    ...new Set(
+      values
+        .map((value) => stableCanonical(decodeAttributeReferences(value), base))
+        .filter(Boolean),
+    ),
+  ];
   return {
     ...(valid.length === 1 ? { canonical: valid[0] } : {}),
     authored: values,
@@ -74,21 +78,25 @@ export function configuredCanonical(site, pathname) {
 
 /** @param {string} hostname */
 export function isLoopbackHostname(hostname) {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  const host = hostname
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.$/, '');
   if (
     host === 'localhost' ||
     host.endsWith('.localhost') ||
     host === '::1' ||
     host === '::' ||
     host === '0.0.0.0'
-  ) return true;
+  )
+    return true;
   if (/^127(?:\.\d{1,3}){3}$/.test(host)) return true;
   if (host.startsWith('::ffff:')) {
     const mapped = host.slice('::ffff:'.length);
     if (/^127(?:\.\d{1,3}){3}$/.test(mapped) || mapped === '0.0.0.0') return true;
     const groups = mapped.split(':');
     const high = Number.parseInt(groups.at(-2) ?? '', 16);
-    return Number.isInteger(high) && (high >>> 8) === 127;
+    return Number.isInteger(high) && high >>> 8 === 127;
   }
   return false;
 }
@@ -121,11 +129,19 @@ function attribute(tag, name) {
  */
 function decodeAttributeReferences(value) {
   const names = /** @type {const} */ ({ amp: '&', apos: "'", gt: '>', lt: '<', quot: '"' });
-  return value.replace(/&(?:#(\d+)|#x([\da-f]+)|([a-z]+));/gi, (match, decimal, hexadecimal, name) => {
-    if (name) return names[/** @type {keyof typeof names} */ (name.toLowerCase())] ?? match;
-    const codePoint = Number.parseInt(decimal ?? hexadecimal, decimal ? 10 : 16);
-    if (!Number.isInteger(codePoint) || codePoint <= 0 || codePoint > 0x10ffff ||
-      (codePoint >= 0xd800 && codePoint <= 0xdfff)) return match;
-    return String.fromCodePoint(codePoint);
-  });
+  return value.replace(
+    /&(?:#(\d+)|#x([\da-f]+)|([a-z]+));/gi,
+    (match, decimal, hexadecimal, name) => {
+      if (name) return names[/** @type {keyof typeof names} */ (name.toLowerCase())] ?? match;
+      const codePoint = Number.parseInt(decimal ?? hexadecimal, decimal ? 10 : 16);
+      if (
+        !Number.isInteger(codePoint) ||
+        codePoint <= 0 ||
+        codePoint > 0x10ffff ||
+        (codePoint >= 0xd800 && codePoint <= 0xdfff)
+      )
+        return match;
+      return String.fromCodePoint(codePoint);
+    },
+  );
 }

@@ -15,7 +15,11 @@ import { runtimePluginModules } from '../../plugins/build/runtime-modules.js';
 import { createSemanticPlugin } from '../../semantic/semantic-plugin.js';
 import { contentRoutesFor } from '../content-routes.js';
 import { runtimeCorpusTokenizerModule } from '../../corpus/build/preload-tokenizer.js';
-import { analyticsMiddlewarePlugin, analyticsSurface, validateAnalyticsSurface } from '../../analytics/build/analytics-plugin.js';
+import {
+  analyticsMiddlewarePlugin,
+  analyticsSurface,
+  validateAnalyticsSurface,
+} from '../../analytics/build/analytics-plugin.js';
 import { edgeProviderOf } from '../../edge/plugin.js';
 import {
   devLoopbackConfig,
@@ -33,7 +37,10 @@ import { sitemapFinalizerIntegration } from '../sitemap-finalizer.js';
  * @param {IntegrationState} state
  * @param {import('astro').HookParameters<'astro:config:setup'>} args
  */
-export async function onConfigSetup(state, { config: astroConfig, command: astroCommand, addMiddleware, injectRoute, updateConfig, logger }) {
+export async function onConfigSetup(
+  state,
+  { config: astroConfig, command: astroCommand, addMiddleware, injectRoute, updateConfig, logger },
+) {
   state.config = resolveConfig(state.userConfig, logger);
   state.integrationLogger = logger;
   state.astroLifecycleCommand = astroCommand;
@@ -69,7 +76,8 @@ export async function onConfigSetup(state, { config: astroConfig, command: astro
     state.declaredContentRoutes.add(pattern);
     if (declaredBase) state.declaredContentRoutes.add(`${declaredBase}${pattern}`);
   }
-  state.adapterName = typeof astroConfig.adapter?.name === 'string' ? astroConfig.adapter.name : null;
+  state.adapterName =
+    typeof astroConfig.adapter?.name === 'string' ? astroConfig.adapter.name : null;
   state.edgeProvider = edgeProviderOf(state.config.plugins);
   state.observationSurface = analyticsSurface(state.adapterName, state.command);
   validateAnalyticsSurface(state.config.analytics, state.observationSurface, state.adapterName);
@@ -79,7 +87,7 @@ export async function onConfigSetup(state, { config: astroConfig, command: astro
   if (state.edgeProvider && astroConfig.adapter) {
     throw new Error(
       `astro-aeo: the ${state.edgeProvider} static edge plugin is for sites without an adapter. ` +
-      'This project configures one, so the Astro middleware already negotiates: remove the edge plugin.',
+        'This project configures one, so the Astro middleware already negotiates: remove the edge plugin.',
     );
   }
   if (state.edgeProvider && state.config.markdown.negotiation === 'off') {
@@ -141,18 +149,35 @@ export async function onConfigSetup(state, { config: astroConfig, command: astro
       plugins: [
         aeoRuntimeConfigPlugin(
           () => runtimeSnapshot(state),
-          () => state.catalogModules.map(({ module, specifier, revalidate }) => ({ module, specifier, revalidate })),
+          () =>
+            state.catalogModules.map(({ module, specifier, revalidate }) => ({
+              module,
+              specifier,
+              revalidate,
+            })),
           () => runtimeMarkdownSourceEntries(state.routeEntrypoints, state.projectRoot),
           () => runtimeMarkdownRendererModules(state.markdownRenderers),
-          () => runtimePluginModules(
-            /** @type {Parameters<typeof runtimePluginModules>[0]} */ (state.pluginDispatcher?.runtimeManifest ?? { version: 1, plugins: [] }),
-            state.projectRoot,
-          ),
+          () =>
+            runtimePluginModules(
+              /** @type {Parameters<typeof runtimePluginModules>[0]} */ (
+                state.pluginDispatcher?.runtimeManifest ?? { version: 1, plugins: [] }
+              ),
+              state.projectRoot,
+            ),
           () => runtimeCorpusTokenizerModule(state.corpusTokenizer),
           () => dynamicRouteModuleConfig(state),
           () => devLoopbackConfig(state),
         ),
-        ...(state.config.analytics.enabled && (!state.edgeProvider || state.command === 'dev') ? [analyticsMiddlewarePlugin(() => ({ config: state.config.analytics, surface: state.observationSurface, adapterName: state.adapterName, ...state.analyticsModule }))] : []),
+        ...(state.config.analytics.enabled && (!state.edgeProvider || state.command === 'dev')
+          ? [
+              analyticsMiddlewarePlugin(() => ({
+                config: state.config.analytics,
+                surface: state.observationSurface,
+                adapterName: state.adapterName,
+                ...state.analyticsModule,
+              })),
+            ]
+          : []),
       ],
     },
   });

@@ -1,6 +1,14 @@
 import type { AnalyticsOptions, AnalyticsRuntimeSecret, JsonValue } from './index.js';
 
-export type AnalyticsSurface = 'development' | 'preview' | 'node' | 'deno' | 'astro' | 'cloudflare' | 'netlify' | 'vercel';
+export type AnalyticsSurface =
+  | 'development'
+  | 'preview'
+  | 'node'
+  | 'deno'
+  | 'astro'
+  | 'cloudflare'
+  | 'netlify'
+  | 'vercel';
 /** A bounded observation, never a visitor identifier or proof of crawler identity. */
 export interface AnalyticsEventV1 {
   version: 1;
@@ -19,7 +27,10 @@ export interface AnalyticsEventV1 {
   scope: 'agents' | 'all';
   coverage: 'observable-only';
 }
-export interface AnalyticsEnvelopeV1 { version: 1; events: readonly AnalyticsEventV1[] }
+export interface AnalyticsEnvelopeV1 {
+  version: 1;
+  events: readonly AnalyticsEventV1[];
+}
 export type AnalyticsSink = (event: Readonly<AnalyticsEventV1>) => void | Promise<void>;
 export interface AnalyticsAdapterModule {
   apiVersion: 1;
@@ -53,14 +64,21 @@ export declare function createAnalytics(options?: AnalyticsObserverOptions): Ana
 export declare function classifyCrawler(userAgent: string | null): AnalyticsEventV1['crawler'];
 export declare function createConsoleSink(logger?: Pick<Console, 'log'>): AnalyticsSink;
 export declare function createWebhookSink(options: {
-  url: string; headers?: Record<string, AnalyticsRuntimeSecret>;
+  url: string;
+  headers?: Record<string, AnalyticsRuntimeSecret>;
   secret?: (name: string) => string | undefined;
   fetch?: typeof fetch;
 }): AnalyticsSink;
 /** An injected optional-peer Meter, or OTLP/HTTP JSON, never path attributes. */
 export declare function createOpenTelemetrySink(options: {
-  meter?: { createCounter(name: string): { add(value: number, attributes: Record<string, string | number>): void } };
-  endpoint?: string; headers?: Record<string, AnalyticsRuntimeSecret>;
-  secret?: (name: string) => string | undefined; fetch?: typeof fetch;
+  meter?: {
+    createCounter(name: string): {
+      add(value: number, attributes: Record<string, string | number>): void;
+    };
+  };
+  endpoint?: string;
+  headers?: Record<string, AnalyticsRuntimeSecret>;
+  secret?: (name: string) => string | undefined;
+  fetch?: typeof fetch;
   clock?: () => number;
 }): AnalyticsSink;

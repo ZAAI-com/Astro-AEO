@@ -26,8 +26,12 @@ const { onRequest } = await import('../middleware.js');
 function context(headers = {}, pathname = '/llms.txt') {
   const url = new URL(`https://example.test${pathname}`);
   class FakeState {
-    constructor() { this.pipeline = {}; }
-    async rewrite() { throw new Error('limit must be checked before rendering'); }
+    constructor() {
+      this.pipeline = {};
+    }
+    async rewrite() {
+      throw new Error('limit must be checked before rendering');
+    }
   }
   const state = new FakeState();
   return {

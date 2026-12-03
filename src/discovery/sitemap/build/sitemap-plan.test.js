@@ -56,10 +56,12 @@ describe('resolveSitemapPlan', () => {
       register: false,
       expected: false,
     });
-    expect(resolveSitemapPlan({ mode: 'disabled', hasUserSitemap: false, hasSite: false })).toEqual({
-      register: false,
-      expected: false,
-    });
+    expect(resolveSitemapPlan({ mode: 'disabled', hasUserSitemap: false, hasSite: false })).toEqual(
+      {
+        register: false,
+        expected: false,
+      },
+    );
   });
 });
 

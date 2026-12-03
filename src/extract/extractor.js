@@ -86,7 +86,8 @@ function withoutRepeatedItems(matches) {
   if (matches.length < 2) return matches;
   const containers = matches.map((element) => {
     let item = element;
-    while (item.parentElement && item.parentElement.children.length === 1) item = item.parentElement;
+    while (item.parentElement && item.parentElement.children.length === 1)
+      item = item.parentElement;
     return item.parentElement;
   });
   return matches.filter((_, index) => {
@@ -108,7 +109,9 @@ export function selectContentRoots(document, selectors, removeSelectors = []) {
       (element) => !element.matches(forbidden) && !element.closest(forbidden),
     );
     if (matches.length === 0) continue;
-    const topLevel = matches.filter((el) => !matches.some((other) => other !== el && other.contains(el)));
+    const topLevel = matches.filter(
+      (el) => !matches.some((other) => other !== el && other.contains(el)),
+    );
     const roots = withoutRepeatedItems(topLevel);
     // Only a card grid matched, such as a listing of <article> teasers: it is part
     // of the page, not the page, so a broader selector decides.
@@ -120,11 +123,7 @@ export function selectContentRoots(document, selectors, removeSelectors = []) {
     ? `no element matched ${selectors.map((s) => JSON.stringify(s)).join(', ')}`
     : 'no selectors configured';
 
-  if (
-    document.body &&
-    document.body.childNodes.length > 0 &&
-    !document.body.closest(forbidden)
-  ) {
+  if (document.body && document.body.childNodes.length > 0 && !document.body.closest(forbidden)) {
     return { roots: [document.body], strategy: 'body', fallbackReason: reason };
   }
   const root = document.documentElement ?? /** @type {any} */ (document);
@@ -171,8 +170,11 @@ export function cleanRoot(root, { removeSelectors, keepSelectors }) {
   normalizeDefinitionLists(root);
   const unmarked = (/** @type {Element} */ el) => !el.hasAttribute(KEEP_ATTRIBUTE);
   // Markdown has no syntax for audio or video, so their sources survive as HTML.
-  markTopLevelRawHtml(root, 'table, video, audio', (el) =>
-    unmarked(el) && (el.localName !== 'table' || !isSimpleTable(el)));
+  markTopLevelRawHtml(
+    root,
+    'table, video, audio',
+    (el) => unmarked(el) && (el.localName !== 'table' || !isSimpleTable(el)),
+  );
   return removed;
 }
 

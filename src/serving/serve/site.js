@@ -37,10 +37,14 @@ export function effectiveSiteUrl(runtime, origin) {
 export function runtimeArtifactOrigin(runtime, requestOrigin) {
   const requested = normalizeOrigin(requestOrigin);
   if (!requested) return null;
-  const configured = [...new Set([
-    ...(runtime.site.i18n?.origins ?? []),
-    ...(normalizeOrigin(runtime.site.siteUrl) ? [/** @type {string} */ (normalizeOrigin(runtime.site.siteUrl))] : []),
-  ])];
+  const configured = [
+    ...new Set([
+      ...(runtime.site.i18n?.origins ?? []),
+      ...(normalizeOrigin(runtime.site.siteUrl)
+        ? [/** @type {string} */ (normalizeOrigin(runtime.site.siteUrl))]
+        : []),
+    ]),
+  ];
   if (configured.length === 0) return requested;
   if (configured.includes(requested)) return requested;
   // A request that already names a configured public hostname (for example
@@ -154,8 +158,6 @@ export function generatedRuntimePath(pathname) {
 export function catalogRuntimePath(pathname) {
   const normalized = normalizeRuntimePath(pathname);
   const inspected = inspectRootPathname(normalized);
-  const canonical = inspected
-    ? normalizeRuntimePath(inspected.decoded)
-    : normalized;
+  const canonical = inspected ? normalizeRuntimePath(inspected.decoded) : normalized;
   return { canonical, publicPathname: encodeURI(canonical) };
 }

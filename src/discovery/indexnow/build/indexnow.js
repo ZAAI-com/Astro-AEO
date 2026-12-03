@@ -1,11 +1,5 @@
 // @ts-check
-import {
-  chmodSync,
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-} from 'node:fs';
+import { chmodSync, lstatSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { acquirePrivateLock, lockFailureCause } from '../../../cache/private-lock.js';
 import {
@@ -39,8 +33,11 @@ export function ensureIndexNowPrivateDirectory(projectRoot) {
   const directory = indexNowPaths(projectRoot).directory;
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const stat = lstatSync(directory);
-  if (!stat.isDirectory() || stat.isSymbolicLink()) throw new TypeError('unsafe IndexNow state directory');
-  try { chmodSync(directory, 0o700); } catch {}
+  if (!stat.isDirectory() || stat.isSymbolicLink())
+    throw new TypeError('unsafe IndexNow state directory');
+  try {
+    chmodSync(directory, 0o700);
+  } catch {}
   return directory;
 }
 
@@ -75,7 +72,8 @@ export function indexNowLockReleaseDiagnostic(error) {
     version: /** @type {const} */ (1),
     code: 'indexnow-lock-unavailable',
     severity: /** @type {const} */ ('warning'),
-    message: 'The IndexNow notification lock could not be released; later builds treat IndexNow state as ' +
+    message:
+      'The IndexNow notification lock could not be released; later builds treat IndexNow state as ' +
       'read-only until .astro/aeo-cache/indexnow/lock is removed. ' +
       `Cause: ${lockFailureCause(error, LOCK_MESSAGES)}.`,
   };
@@ -95,30 +93,40 @@ export function readIndexNowPrivateState(projectRoot, options = {}) {
   /** @type {import('../../../index.js').Diagnostic[]} */
   const diagnostics = [];
   let close = () => {};
-  try { close = acquireIndexNowLock(projectRoot, options.onLockReleaseError); }
-  catch {
-    diagnostics.push(indexNowStateDiagnostic(
-      'indexnow-state-locked',
-      'IndexNow notification state is locked or unsafe; this build treats it as read-only.',
-    ));
+  try {
+    close = acquireIndexNowLock(projectRoot, options.onLockReleaseError);
+  } catch {
+    diagnostics.push(
+      indexNowStateDiagnostic(
+        'indexnow-state-locked',
+        'IndexNow notification state is locked or unsafe; this build treats it as read-only.',
+      ),
+    );
     return { ...emptyPrivateState(paths, diagnostics, true), close };
   }
   if (safeEntryExists(paths.progress)) {
-    diagnostics.push(indexNowStateDiagnostic(
-      'indexnow-state-in-progress',
-      'An unfinished IndexNow submission journal exists; this build treats notification state as read-only.',
-    ));
+    diagnostics.push(
+      indexNowStateDiagnostic(
+        'indexnow-state-in-progress',
+        'An unfinished IndexNow submission journal exists; this build treats notification state as read-only.',
+      ),
+    );
     return { ...emptyPrivateState(paths, diagnostics, true), close };
   }
   try {
-    const acknowledgment = readOptional(paths.acknowledgment, parseIndexNowAcknowledgment, { version: 1, origins: [] });
+    const acknowledgment = readOptional(paths.acknowledgment, parseIndexNowAcknowledgment, {
+      version: 1,
+      origins: [],
+    });
     const queue = readOptional(paths.pending, parseIndexNowQueue, { version: 1, origins: [] });
     return { paths, acknowledgment, queue, readOnly: false, diagnostics, close };
   } catch {
-    diagnostics.push(indexNowStateDiagnostic(
-      'indexnow-state-invalid',
-      'IndexNow private state is invalid or unsafe; this build is cold and will not replace notification state.',
-    ));
+    diagnostics.push(
+      indexNowStateDiagnostic(
+        'indexnow-state-invalid',
+        'IndexNow private state is invalid or unsafe; this build is cold and will not replace notification state.',
+      ),
+    );
     return { ...emptyPrivateState(paths, diagnostics, true), close };
   }
 }
@@ -145,12 +153,20 @@ export function collectIndexNowFingerprints(pages, options = {}) {
   const diagnostics = [];
 
   for (const page of pages) {
-    if (page.directives?.index === false || page.pathname === '/404' || page.pathname === '/500') continue;
+    if (page.directives?.index === false || page.pathname === '/404' || page.pathname === '/500')
+      continue;
     const canonical = page.canonicalUrl ?? page.url;
     let parsed;
-    try { parsed = new URL(canonical); }
-    catch {
-      diagnostics.push(pageDiagnostic('indexnow-canonical-invalid', page, 'The page has no valid absolute canonical URL and was excluded from IndexNow.'));
+    try {
+      parsed = new URL(canonical);
+    } catch {
+      diagnostics.push(
+        pageDiagnostic(
+          'indexnow-canonical-invalid',
+          page,
+          'The page has no valid absolute canonical URL and was excluded from IndexNow.',
+        ),
+      );
       continue;
     }
     if (
@@ -160,12 +176,24 @@ export function collectIndexNowFingerprints(pages, options = {}) {
       parsed.hash ||
       parsed.pathname.endsWith('.md')
     ) {
-      diagnostics.push(pageDiagnostic('indexnow-canonical-unsafe', page, 'The page canonical is not a safe HTTPS HTML URL and was excluded from IndexNow.'));
+      diagnostics.push(
+        pageDiagnostic(
+          'indexnow-canonical-unsafe',
+          page,
+          'The page canonical is not a safe HTTPS HTML URL and was excluded from IndexNow.',
+        ),
+      );
       continue;
     }
     const origin = parsed.origin;
     if (allowedOrigins && !allowedOrigins.has(origin)) {
-      diagnostics.push(pageDiagnostic('indexnow-origin-unconfigured', page, 'The page canonical origin is not configured for IndexNow and was excluded.'));
+      diagnostics.push(
+        pageDiagnostic(
+          'indexnow-origin-unconfigured',
+          page,
+          'The page canonical origin is not configured for IndexNow and was excluded.',
+        ),
+      );
       continue;
     }
     const url = parsed.href;
@@ -187,7 +215,13 @@ export function collectIndexNowFingerprints(pages, options = {}) {
       if (conflicted.has(url)) continue;
       const existing = current.get(url);
       if (existing && existing.fingerprint !== fingerprint) {
-        diagnostics.push(pageDiagnostic('indexnow-canonical-conflict', page, 'Multiple pages produced different semantic fingerprints for one canonical URL.'));
+        diagnostics.push(
+          pageDiagnostic(
+            'indexnow-canonical-conflict',
+            page,
+            'Multiple pages produced different semantic fingerprints for one canonical URL.',
+          ),
+        );
         const acknowledged = prior.get(url);
         if (acknowledged) current.set(url, acknowledged);
         else current.delete(url);
@@ -196,14 +230,20 @@ export function collectIndexNowFingerprints(pages, options = {}) {
       }
       current.set(url, { url, fingerprint });
     } catch {
-      diagnostics.push(pageDiagnostic('indexnow-fingerprint-failed', page, 'The page could not be normalized for IndexNow; its prior acknowledged fingerprint was retained when available.'));
+      diagnostics.push(
+        pageDiagnostic(
+          'indexnow-fingerprint-failed',
+          page,
+          'The page could not be normalized for IndexNow; its prior acknowledged fingerprint was retained when available.',
+        ),
+      );
       const acknowledged = prior.get(url);
       if (acknowledged) current.set(url, acknowledged);
     }
   }
 
   return {
-    current: [...current.values()].sort((a, b) => a.url < b.url ? -1 : a.url > b.url ? 1 : 0),
+    current: [...current.values()].sort((a, b) => (a.url < b.url ? -1 : a.url > b.url ? 1 : 0)),
     diagnostics,
   };
 }
@@ -217,8 +257,9 @@ export function indexNowStatePathname(value) {
 /** @param {string} path @param {(value: unknown) => any} parser @param {any} fallback */
 function readOptional(path, parser, fallback) {
   let stat;
-  try { stat = lstatSync(path); }
-  catch (error) {
+  try {
+    stat = lstatSync(path);
+  } catch (error) {
     if (/** @type {any} */ (error)?.code === 'ENOENT') return fallback;
     throw error;
   }
@@ -241,8 +282,14 @@ function safeEntryExists(path) {
 function emptyPrivateState(paths, diagnostics, readOnly) {
   return {
     paths,
-    acknowledgment: /** @type {import('./indexnow-state.js').IndexNowAcknowledgmentV1} */ ({ version: 1, origins: [] }),
-    queue: /** @type {import('./indexnow-state.js').IndexNowQueueV1} */ ({ version: 1, origins: [] }),
+    acknowledgment: /** @type {import('./indexnow-state.js').IndexNowAcknowledgmentV1} */ ({
+      version: 1,
+      origins: [],
+    }),
+    queue: /** @type {import('./indexnow-state.js').IndexNowQueueV1} */ ({
+      version: 1,
+      origins: [],
+    }),
     readOnly,
     diagnostics,
   };
@@ -250,12 +297,23 @@ function emptyPrivateState(paths, diagnostics, readOnly) {
 
 /** @param {string} code @param {string} message */
 function indexNowStateDiagnostic(code, message) {
-  return { version: /** @type {const} */ (1), code, severity: /** @type {const} */ ('warning'), message };
+  return {
+    version: /** @type {const} */ (1),
+    code,
+    severity: /** @type {const} */ ('warning'),
+    message,
+  };
 }
 
 /** @param {string} code @param {import('../../../page/page-model.js').AeoPageRecord} page @param {string} message */
 function pageDiagnostic(code, page, message) {
-  return { version: /** @type {const} */ (1), code, severity: /** @type {const} */ ('error'), message, pathname: page.pathname };
+  return {
+    version: /** @type {const} */ (1),
+    code,
+    severity: /** @type {const} */ ('error'),
+    message,
+    pathname: page.pathname,
+  };
 }
 
 /**
@@ -266,7 +324,15 @@ function pageDiagnostic(code, page, message) {
  */
 export function normalizeIndexNowOrigin(value) {
   const url = new URL(value);
-  if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash || url.port) {
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.pathname !== '/' ||
+    url.search ||
+    url.hash ||
+    url.port
+  ) {
     throw new TypeError('unsafe origin');
   }
   return url.origin;
@@ -289,7 +355,9 @@ export function eligibleIndexNowOrigins({ primaryOrigin, i18nOrigins = [], overr
   // Public state lives at one origin, so only the primary origin is notifiable.
   if (mode === 'public') return origins;
   for (const value of i18nOrigins) {
-    try { origins.add(normalizeIndexNowOrigin(value)); } catch {}
+    try {
+      origins.add(normalizeIndexNowOrigin(value));
+    } catch {}
   }
   for (const item of overrides) origins.add(item.origin);
   return origins;

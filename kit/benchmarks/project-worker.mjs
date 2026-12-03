@@ -23,8 +23,11 @@ async function bytes(directory) {
   return total;
 }
 let trace = null;
-try { trace = JSON.parse(await readFile(join(project, '.astro/aeo-cache/trace-v1.json'), 'utf8')); }
-catch (error) { if (error.code !== 'ENOENT') throw error; }
+try {
+  trace = JSON.parse(await readFile(join(project, '.astro/aeo-cache/trace-v1.json'), 'utf8'));
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
 const work = {};
 for (const event of trace?.stages ?? []) {
   const key = `${event.stage}:${event.outcome}`;
@@ -35,12 +38,32 @@ for (const event of trace?.stages ?? []) {
 let diagnosticCodes = [];
 let diagnosticMessages = [];
 try {
-  const manifest = JSON.parse(await readFile(join(project, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'));
+  const manifest = JSON.parse(
+    await readFile(join(project, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'),
+  );
   diagnosticCodes = [...new Set((manifest?.diagnostics ?? []).map((entry) => entry.code))].sort();
-  diagnosticMessages = [...new Set((manifest?.diagnostics ?? [])
-    .filter((entry) => entry.code.startsWith('processing-cache-')).map((entry) => entry.message))].sort();
-} catch (error) { if (error.code !== 'ENOENT') throw error; }
-await writeFile(destination, JSON.stringify({ durationMs, peakRssBytes,
-  heapUsedBytes, outputBytes: await bytes(join(project, 'dist')),
-  work, buildDigest: trace?.buildDigest ?? null, cacheReasons: trace?.cacheReasons ?? null,
-  diagnosticCodes, diagnosticMessages }), { mode: 0o600 });
+  diagnosticMessages = [
+    ...new Set(
+      (manifest?.diagnostics ?? [])
+        .filter((entry) => entry.code.startsWith('processing-cache-'))
+        .map((entry) => entry.message),
+    ),
+  ].sort();
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+await writeFile(
+  destination,
+  JSON.stringify({
+    durationMs,
+    peakRssBytes,
+    heapUsedBytes,
+    outputBytes: await bytes(join(project, 'dist')),
+    work,
+    buildDigest: trace?.buildDigest ?? null,
+    cacheReasons: trace?.cacheReasons ?? null,
+    diagnosticCodes,
+    diagnosticMessages,
+  }),
+  { mode: 0o600 },
+);

@@ -60,11 +60,17 @@ export function runtimeCatalogPagesFor(loaders, runtime, origin, now = Date.now)
     // Later requests share the refresh in flight and keep the last inventory until it merges.
     const entry = { loaders, siteUrl, listings, pages: cached.pages };
     runtimeCatalogPages.set(runtime, entry);
-    const pending = pages.then(() => {
-      if (runtimeCatalogPages.get(runtime) === entry) entry.pages = pages;
-    }, () => {}).finally(() => {
-      if (pendingCatalogRefreshes.get(runtime) === pending) pendingCatalogRefreshes.delete(runtime);
-    });
+    const pending = pages
+      .then(
+        () => {
+          if (runtimeCatalogPages.get(runtime) === entry) entry.pages = pages;
+        },
+        () => {},
+      )
+      .finally(() => {
+        if (pendingCatalogRefreshes.get(runtime) === pending)
+          pendingCatalogRefreshes.delete(runtime);
+      });
     pendingCatalogRefreshes.set(runtime, pending);
     return cached.pages;
   }
@@ -97,7 +103,11 @@ export function cachedRuntimeCatalogPages(runtime) {
 
 /** @param {RuntimeCatalogLoader | undefined} loader @returns {loader is RuntimeCatalogLoader & { revalidate: number }} */
 function isRevalidating(loader) {
-  return typeof loader?.revalidate === 'number' && Number.isFinite(loader.revalidate) && loader.revalidate >= 0;
+  return (
+    typeof loader?.revalidate === 'number' &&
+    Number.isFinite(loader.revalidate) &&
+    loader.revalidate >= 0
+  );
 }
 
 /**
@@ -195,7 +205,9 @@ async function mergeRuntimeCatalogListings(listings, runtime, siteUrl) {
     for (const value of listing.listed) {
       const descriptorOrigin = value?.origin === undefined ? null : normalizeOrigin(value.origin);
       if (value?.origin !== undefined && descriptorOrigin === null) {
-        console.warn('astro-aeo: a runtime page catalog returned an invalid origin; its descriptor was ignored.');
+        console.warn(
+          'astro-aeo: a runtime page catalog returned an invalid origin; its descriptor was ignored.',
+        );
         continue;
       }
       const configuredSiteOrigin = normalizeOrigin(runtime.site.siteUrl);
@@ -203,13 +215,20 @@ async function mergeRuntimeCatalogListings(listings, runtime, siteUrl) {
         ...(runtime.site.i18n?.origins ?? []),
         ...(configuredSiteOrigin ? [configuredSiteOrigin] : []),
       ]);
-      if (descriptorOrigin && (!configuredOrigins.has(descriptorOrigin) || descriptorOrigin !== normalizeOrigin(siteUrl))) {
-        console.warn('astro-aeo: a runtime page catalog origin did not match the active configured Astro origin; its descriptor was ignored.');
+      if (
+        descriptorOrigin &&
+        (!configuredOrigins.has(descriptorOrigin) || descriptorOrigin !== normalizeOrigin(siteUrl))
+      ) {
+        console.warn(
+          'astro-aeo: a runtime page catalog origin did not match the active configured Astro origin; its descriptor was ignored.',
+        );
         continue;
       }
       const pathname = normalizeCatalogPathname(value?.pathname);
       if (pathname === null) {
-        console.warn('astro-aeo: a runtime page catalog returned an unsafe or non-root-relative pathname; it was ignored.');
+        console.warn(
+          'astro-aeo: a runtime page catalog returned an unsafe or non-root-relative pathname; it was ignored.',
+        );
         continue;
       }
       const canonicalPathname = catalogRuntimePath(pathname).canonical;
@@ -218,21 +237,46 @@ async function mergeRuntimeCatalogListings(listings, runtime, siteUrl) {
         canonicalPathname,
       );
       if (seen.has(identity)) {
-        console.warn(`astro-aeo: more than one runtime catalog described ${pathname}; the first descriptor wins.`);
+        console.warn(
+          `astro-aeo: more than one runtime catalog described ${pathname}; the first descriptor wins.`,
+        );
         continue;
       }
       seen.add(identity);
-      descriptors.push({ ...value, pathname, ...(descriptorOrigin ? { origin: descriptorOrigin } : {}) });
+      descriptors.push({
+        ...value,
+        pathname,
+        ...(descriptorOrigin ? { origin: descriptorOrigin } : {}),
+      });
     }
   }
   if (!runtime.config.corpus.versions) return descriptors;
-  const normalized = normalizeVersionPages(descriptors.map((descriptor) => {
-    const locale = descriptor.locale ?? (runtime.site.i18n
-      ? astroRouteLocale(descriptor.pathname, descriptor.origin ?? siteUrl, runtime.site.i18n)?.locale : undefined)
-      ?? descriptor.language;
-    return { ...descriptor, url: absoluteUrl(siteUrl, runtime.site.base, descriptor.pathname, runtime.site.trailingSlash),
-      ...(locale ? { locale } : {}) };
-  }), runtime.config.corpus.versions, { base: runtime.site.base, i18n: runtime.site.i18n });
-  if (normalized.diagnostics.length) console.warn('astro-aeo: versioned catalog relationships could not be normalized; corpus validation will fail closed.');
+  const normalized = normalizeVersionPages(
+    descriptors.map((descriptor) => {
+      const locale =
+        descriptor.locale ??
+        (runtime.site.i18n
+          ? astroRouteLocale(descriptor.pathname, descriptor.origin ?? siteUrl, runtime.site.i18n)
+              ?.locale
+          : undefined) ??
+        descriptor.language;
+      return {
+        ...descriptor,
+        url: absoluteUrl(
+          siteUrl,
+          runtime.site.base,
+          descriptor.pathname,
+          runtime.site.trailingSlash,
+        ),
+        ...(locale ? { locale } : {}),
+      };
+    }),
+    runtime.config.corpus.versions,
+    { base: runtime.site.base, i18n: runtime.site.i18n },
+  );
+  if (normalized.diagnostics.length)
+    console.warn(
+      'astro-aeo: versioned catalog relationships could not be normalized; corpus validation will fail closed.',
+    );
   return normalized.pages;
 }

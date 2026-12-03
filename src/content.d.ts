@@ -1,4 +1,10 @@
-import type { AeoPageInput, AeoPageProps, CatalogContext, PageCatalog, PageDescriptor } from './page.js';
+import type {
+  AeoPageInput,
+  AeoPageProps,
+  CatalogContext,
+  PageCatalog,
+  PageDescriptor,
+} from './page.js';
 
 export type { CatalogContext, PageCatalog, PageDescriptor };
 
@@ -10,7 +16,10 @@ export type ContentPageInput = { pathname: string } & Partial<PageDescriptor>;
  * becomes the authored Markdown and its `data` supplies metadata; `overrides`
  * win over both.
  */
-export declare function contentPage(entry: unknown, overrides?: Omit<AeoPageInput, 'source'>): AeoPageProps;
+export declare function contentPage(
+  entry: unknown,
+  overrides?: Omit<AeoPageInput, 'source'>,
+): AeoPageProps;
 
 /**
  * A serializable catalog descriptor from a content-collection entry. The caller

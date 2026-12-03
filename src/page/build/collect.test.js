@@ -4,7 +4,13 @@ import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { absoluteUrl, collectPages, mdHrefFor, resolveHtmlPath, stripLeadingFrontmatter } from './collect.js';
+import {
+  absoluteUrl,
+  collectPages,
+  mdHrefFor,
+  resolveHtmlPath,
+  stripLeadingFrontmatter,
+} from './collect.js';
 import { resolveConfig } from '../../config/config.js';
 import mdxRenderer from '../../mdx.js';
 import { _clearGitCache } from './git-mtime.js';
@@ -19,9 +25,13 @@ describe('absoluteUrl', () => {
   test('applies base and trailing slash', () => {
     expect(absoluteUrl('https://x.com', '', '/about', 'always')).toBe('https://x.com/about/');
     expect(absoluteUrl('https://x.com', '', '/about', 'never')).toBe('https://x.com/about');
-    expect(absoluteUrl('https://x.com', '/docs', '/about', 'always')).toBe('https://x.com/docs/about/');
+    expect(absoluteUrl('https://x.com', '/docs', '/about', 'always')).toBe(
+      'https://x.com/docs/about/',
+    );
     // a trailing slash on base is normalized away
-    expect(absoluteUrl('https://x.com', '/docs/', '/about', 'ignore')).toBe('https://x.com/docs/about/');
+    expect(absoluteUrl('https://x.com', '/docs/', '/about', 'ignore')).toBe(
+      'https://x.com/docs/about/',
+    );
   });
 
   test('root path keeps a single slash', () => {
@@ -47,9 +57,13 @@ describe('leading-slash pathnames stay inside distRoot', () => {
 
   test('resolveHtmlPath resolves under distRoot for both build formats', () => {
     expect(resolveHtmlPath(distRoot, '/', 'directory')).toBe(join(distRoot, 'index.html'));
-    expect(resolveHtmlPath(distRoot, '/about', 'directory')).toBe(join(distRoot, 'about', 'index.html'));
+    expect(resolveHtmlPath(distRoot, '/about', 'directory')).toBe(
+      join(distRoot, 'about', 'index.html'),
+    );
     expect(resolveHtmlPath(distRoot, '/about', 'file')).toBe(join(distRoot, 'about.html'));
-    expect(resolveHtmlPath(distRoot, '/blog/post', 'directory')).toBe(join(distRoot, 'blog', 'post', 'index.html'));
+    expect(resolveHtmlPath(distRoot, '/blog/post', 'directory')).toBe(
+      join(distRoot, 'blog', 'post', 'index.html'),
+    );
     expect(resolveHtmlPath(distRoot, '/about', 'directory').startsWith(distRoot)).toBe(true);
   });
 
@@ -80,7 +94,8 @@ describe('collectPages serializable dates', () => {
     mkdirSync(join(distRoot, 'catalog'), { recursive: true });
     mkdirSync(join(distRoot, 'git'), { recursive: true });
     mkdirSync(sourceRoot, { recursive: true });
-    const html = '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>';
+    const html =
+      '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>';
     writeFileSync(join(distRoot, 'catalog', 'index.html'), html);
     writeFileSync(join(distRoot, 'git', 'index.html'), html);
     const sourcePath = join(sourceRoot, 'git.astro');
@@ -144,7 +159,8 @@ describe('collectPages processing cache', () => {
     mkdirSync(join(distRoot, 'git'), { recursive: true });
     mkdirSync(join(distRoot, 'catalog'), { recursive: true });
     mkdirSync(join(root, 'src'), { recursive: true });
-    const html = '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>';
+    const html =
+      '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>';
     writeFileSync(join(distRoot, 'git', 'index.html'), html);
     writeFileSync(join(distRoot, 'catalog', 'index.html'), html);
     mkdirSync(join(distRoot, 'hidden'), { recursive: true });
@@ -155,21 +171,26 @@ describe('collectPages processing cache', () => {
     const sourcePath = join(root, 'src', 'git.astro');
     writeFileSync(sourcePath, '---\n---\n<p>Body.</p>\n');
     /** @param {ReturnType<typeof fakeCache>} cache @param {string} catalogDate */
-    const collect = (cache, catalogDate) => collectPages(
-      [{ pathname: '/git' }, { pathname: '/catalog', lastModified: catalogDate }, { pathname: '/hidden' }],
-      resolveConfig(),
-      {
-        distDir: pathToFileURL(`${distRoot}/`),
-        siteUrl: 'https://x.com',
-        base: '',
-        trailingSlash: 'always',
-        buildFormat: 'directory',
-        projectRoot: root,
-        routeEntrypoints: new Map([['/git', 'src/git.astro']]),
-        logger: { warn() {} },
-        cache,
-      },
-    );
+    const collect = (cache, catalogDate) =>
+      collectPages(
+        [
+          { pathname: '/git' },
+          { pathname: '/catalog', lastModified: catalogDate },
+          { pathname: '/hidden' },
+        ],
+        resolveConfig(),
+        {
+          distDir: pathToFileURL(`${distRoot}/`),
+          siteUrl: 'https://x.com',
+          base: '',
+          trailingSlash: 'always',
+          buildFormat: 'directory',
+          projectRoot: root,
+          routeEntrypoints: new Map([['/git', 'src/git.astro']]),
+          logger: { warn() {} },
+          cache,
+        },
+      );
     /** @param {string} iso */
     const touch = (iso) => utimesSync(sourcePath, new Date(iso), new Date(iso));
     return { collect, touch };
@@ -180,7 +201,9 @@ describe('collectPages processing cache', () => {
     const cache = fakeCache();
     touch('2026-01-02T03:04:05.000Z');
     const cold = await collect(cache, '2026-02-15T12:30:00Z');
-    expect(cold.find((page) => page.pathname === '/git')?.lastModified).toBe('2026-01-02T03:04:05.000Z');
+    expect(cold.find((page) => page.pathname === '/git')?.lastModified).toBe(
+      '2026-01-02T03:04:05.000Z',
+    );
     expect(cache.puts).toHaveLength(3);
     // The payload holds only the extraction result, never the merged git date,
     // which is not a key input. (A descriptor date is authored source, so it
@@ -200,22 +223,29 @@ describe('collectPages processing cache', () => {
     const git = warm.find((page) => page.pathname === '/git');
     expect(git?.lastModified).toBe('2026-03-04T05:06:07.000Z');
     expect(git?.dates?.modified).toBe('2026-03-04T05:06:07.000Z');
-    expect(git?.representations.markdown).toBe(cold.find((page) => page.pathname === '/git')?.representations.markdown);
+    expect(git?.representations.markdown).toBe(
+      cold.find((page) => page.pathname === '/git')?.representations.markdown,
+    );
     expect(git?.representations.html).toContain('Body.');
   });
 
   test('overwrites an invalid cached value instead of rebuilding it forever', async () => {
     const { collect, touch } = fixture();
     touch('2026-01-02T03:04:05.000Z');
-    const cache = fakeCache(new Map([
-      ['normalization-v4:/git', { page: { id: 42 } }],
-      ['normalization-v4:/catalog', { skip: 'not-a-reason' }],
-      ['normalization-v4:/hidden', { page: { id: '/hidden' } }],
-    ]));
+    const cache = fakeCache(
+      new Map([
+        ['normalization-v4:/git', { page: { id: 42 } }],
+        ['normalization-v4:/catalog', { skip: 'not-a-reason' }],
+        ['normalization-v4:/hidden', { page: { id: '/hidden' } }],
+      ]),
+    );
     const pages = await collect(cache, '2026-02-15T12:30:00Z');
     expect(pages.map((page) => page.pathname)).toEqual(['/git', '/catalog']);
-    expect(cache.puts.map((item) => item.key))
-      .toEqual(['normalization-v4:/git', 'normalization-v4:/catalog', 'normalization-v4:/hidden']);
+    expect(cache.puts.map((item) => item.key)).toEqual([
+      'normalization-v4:/git',
+      'normalization-v4:/catalog',
+      'normalization-v4:/hidden',
+    ]);
     expect(cache.store.get('normalization-v4:/git').page.id).toBe(pages[0].id);
     expect(cache.store.get('normalization-v4:/hidden')).toEqual({ skip: 'noindex' });
 
@@ -240,10 +270,8 @@ describe('collectPages processing cache', () => {
       get: (cacheKey) => store.get(cacheKey),
       put: (cacheKey, value) => store.set(cacheKey, JSON.parse(JSON.stringify(value))),
     };
-    const collect = (stripTitleSuffix) => collectPages(
-      [{ pathname: '/post' }],
-      resolveConfig({ pages: { stripTitleSuffix } }),
-      {
+    const collect = (stripTitleSuffix) =>
+      collectPages([{ pathname: '/post' }], resolveConfig({ pages: { stripTitleSuffix } }), {
         distDir: pathToFileURL(`${distRoot}/`),
         siteUrl: 'https://x.com',
         base: '',
@@ -253,8 +281,7 @@ describe('collectPages processing cache', () => {
         routeEntrypoints: new Map(),
         logger: { warn() {} },
         cache,
-      },
-    );
+      });
 
     expect((await collect(/\s*-\s*Docs$/))[0].title).toBe('Post | Acme');
     expect((await collect(/\s*\|\s*Acme - Docs$/))[0].title).toBe('Post');
@@ -309,23 +336,23 @@ describe('authored source resolution', () => {
       '---\ntitle: Guide\n---\n# Exact Guide\n\n- authored\n',
     );
 
-    const pages = await collectPages(
-      [{ pathname: '/guide' }],
-      resolveConfig(),
-      {
-        distDir: pathToFileURL(`${distRoot}/`),
-        siteUrl: 'https://x.com',
-        base: '',
-        trailingSlash: 'always',
-        buildFormat: 'directory',
-        projectRoot: root,
-        routeEntrypoints: new Map([['/guide', 'src/pages/guide.md']]),
-        logger: { warn() {} },
-      },
-    );
+    const pages = await collectPages([{ pathname: '/guide' }], resolveConfig(), {
+      distDir: pathToFileURL(`${distRoot}/`),
+      siteUrl: 'https://x.com',
+      base: '',
+      trailingSlash: 'always',
+      buildFormat: 'directory',
+      projectRoot: root,
+      routeEntrypoints: new Map([['/guide', 'src/pages/guide.md']]),
+      logger: { warn() {} },
+    });
 
     expect(pages[0].markdown).toBe('# Exact Guide\n\n- authored\n');
-    expect(pages[0].source).toMatchObject({ kind: 'markdown', strategy: 'markdown-route', path: 'src/pages/guide.md' });
+    expect(pages[0].source).toMatchObject({
+      kind: 'markdown',
+      strategy: 'markdown-route',
+      path: 'src/pages/guide.md',
+    });
     expect(pages[0].extraction).toBeUndefined();
   });
 
@@ -344,26 +371,24 @@ describe('authored source resolution', () => {
       '---\ntitle: Guide\n---\nimport Callout from "../Callout.astro"\n\n# Exact MDX\n\n<Callout>**Mapped**</Callout>\n',
     );
 
-    const pages = await collectPages(
-      [{ pathname: '/guide' }],
-      resolveConfig(),
-      {
-        distDir: pathToFileURL(`${distRoot}/`),
-        siteUrl: 'https://x.com',
-        base: '',
-        trailingSlash: 'always',
-        buildFormat: 'directory',
-        projectRoot: root,
-        routeEntrypoints: new Map([['/guide', 'src/pages/guide.mdx']]),
-        renderers: [{
+    const pages = await collectPages([{ pathname: '/guide' }], resolveConfig(), {
+      distDir: pathToFileURL(`${distRoot}/`),
+      siteUrl: 'https://x.com',
+      base: '',
+      trailingSlash: 'always',
+      buildFormat: 'directory',
+      projectRoot: root,
+      routeEntrypoints: new Map([['/guide', 'src/pages/guide.mdx']]),
+      renderers: [
+        {
           name: mdxRenderer.name,
           module: 'astro-aeo/mdx',
           options: { components: { Callout: { action: 'unwrap' } } },
           render: mdxRenderer.render,
-        }],
-        logger: { warn() {} },
-      },
-    );
+        },
+      ],
+      logger: { warn() {} },
+    });
 
     expect(pages[0].markdown).toBe('\n\n# Exact MDX\n\n**Mapped**\n');
     expect(pages[0].source).toMatchObject({
@@ -390,11 +415,13 @@ describe('authored source resolution', () => {
     );
 
     const [page] = await collectPages(
-      [{
-        pathname: '/guide',
-        title: 'Catalog title',
-        source: { kind: 'cms', path: 'catalog:guide' },
-      }],
+      [
+        {
+          pathname: '/guide',
+          title: 'Catalog title',
+          source: { kind: 'cms', path: 'catalog:guide' },
+        },
+      ],
       resolveConfig(),
       {
         distDir: pathToFileURL(`${distRoot}/`),
@@ -410,7 +437,11 @@ describe('authored source resolution', () => {
 
     expect(page.title).toBe('Catalog title');
     expect(page.markdown).toBe('# Exact source\n\nPreserved.\n');
-    expect(page.source).toMatchObject({ kind: 'markdown', strategy: 'markdown-route', path: 'catalog:guide' });
+    expect(page.source).toMatchObject({
+      kind: 'markdown',
+      strategy: 'markdown-route',
+      path: 'catalog:guide',
+    });
     expect(page.extraction).toBeUndefined();
   });
 
@@ -421,16 +452,18 @@ describe('authored source resolution', () => {
     let rendererSource;
 
     const [page] = await collectPages(
-      [{
-        pathname: '/hashed',
-        title: 'Hashed source',
-        source: {
-          kind: 'custom',
-          path: 'cms:hashed',
-          body: 'source body',
-          hash: 'sha256:untrusted',
+      [
+        {
+          pathname: '/hashed',
+          title: 'Hashed source',
+          source: {
+            kind: 'custom',
+            path: 'cms:hashed',
+            body: 'source body',
+            hash: 'sha256:untrusted',
+          },
         },
-      }],
+      ],
       resolveConfig(),
       {
         distDir: pathToFileURL(`${distRoot}/`),
@@ -440,13 +473,15 @@ describe('authored source resolution', () => {
         buildFormat: 'directory',
         projectRoot: root,
         routeEntrypoints: new Map(),
-        renderers: [{
-          name: 'capture-source',
-          render(input) {
-            rendererSource = input.source;
-            return { status: 'rendered', markdown: '# Hashed output' };
+        renderers: [
+          {
+            name: 'capture-source',
+            render(input) {
+              rendererSource = input.source;
+              return { status: 'rendered', markdown: '# Hashed output' };
+            },
           },
-        }],
+        ],
         logger: { warn() {} },
       },
     );
@@ -476,13 +511,15 @@ describe('authored source resolution', () => {
       '<html><head><title>Rendered</title></head><body><main>Approximation</main></body></html>',
     );
     const [page] = await collectPages(
-      [{
-        pathname: '/dynamic',
-        title: 'Catalog title',
-        markdown: '# Catalog source',
-        sourcePath: 'cms:42',
-        lastModified: '2026-08-05',
-      }],
+      [
+        {
+          pathname: '/dynamic',
+          title: 'Catalog title',
+          markdown: '# Catalog source',
+          sourcePath: 'cms:42',
+          lastModified: '2026-08-05',
+        },
+      ],
       resolveConfig(),
       {
         distDir: pathToFileURL(`${distRoot}/`),
@@ -517,15 +554,13 @@ describe('catalog origin passthrough', () => {
     const distRoot = join(root, 'dist');
     mkdirSync(join(distRoot, 'fr', 'guide'), { recursive: true });
     mkdirSync(join(distRoot, 'guide'), { recursive: true });
-    const html = '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>';
+    const html =
+      '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>';
     writeFileSync(join(distRoot, 'fr', 'guide', 'index.html'), html);
     writeFileSync(join(distRoot, 'guide', 'index.html'), html);
 
     const pages = await collectPages(
-      [
-        { pathname: '/fr/guide', origin: 'https://fr.example.test' },
-        { pathname: '/guide' },
-      ],
+      [{ pathname: '/fr/guide', origin: 'https://fr.example.test' }, { pathname: '/guide' }],
       resolveConfig(),
       {
         distDir: pathToFileURL(`${distRoot}/`),
@@ -539,8 +574,9 @@ describe('catalog origin passthrough', () => {
       },
     );
 
-    expect(pages.find((page) => page.pathname === '/fr/guide')?.origin)
-      .toBe('https://fr.example.test');
+    expect(pages.find((page) => page.pathname === '/fr/guide')?.origin).toBe(
+      'https://fr.example.test',
+    );
     // A page without a declared origin stays untouched, so resolvePageLocale
     // still applies the locale or site origin later.
     expect(pages.find((page) => page.pathname === '/guide')).not.toHaveProperty('origin');
@@ -582,12 +618,14 @@ describe('unreadable built HTML', () => {
 
     expect(pages.map((page) => page.pathname)).toEqual(['/present']);
     expect(warnings.some((message) => message.includes('could not read built HTML'))).toBe(true);
-    expect(diagnostics).toEqual([{
-      version: 1,
-      code: 'page-html-unreadable',
-      severity: 'warning',
-      message: 'The built HTML for /missing could not be read, so the page was skipped.',
-      pathname: '/missing',
-    }]);
+    expect(diagnostics).toEqual([
+      {
+        version: 1,
+        code: 'page-html-unreadable',
+        severity: 'warning',
+        message: 'The built HTML for /missing could not be read, so the page was skipped.',
+        pathname: '/missing',
+      },
+    ]);
   });
 });

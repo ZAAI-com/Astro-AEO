@@ -61,26 +61,53 @@ beforeEach(() => {
   RUNTIME.config = resolveConfig({ markdown: { alternateLink: 'never' } });
 });
 
-test.each([undefined, 'private, max-age=17'])('direct Markdown applies policy %s without negotiation', async (cacheControl) => {
-  RUNTIME.config = resolveConfig({ markdown: { alternateLink: 'never', negotiation: 'off', cacheControl } });
-  const context = contextFor('/page.md');
-  context.rewrite.mockImplementation(async () => new Response(html(), {
-    headers: { 'content-type': 'text/html', 'cache-control': 'public, max-age=5', vary: 'Cookie', 'set-cookie': 'session=retained' },
-  }));
-  const response = await onRequest(context, async () => { throw new Error('must not fall through'); });
-  expect(response.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
-  expect(response.headers.get('cache-control')).toBe(cacheControl ?? 'public, max-age=5');
-  expect(response.headers.get('vary')).toBe('Cookie');
-  expect(response.headers.get('set-cookie')).toBe('session=retained');
-});
+test.each([undefined, 'private, max-age=17'])(
+  'direct Markdown applies policy %s without negotiation',
+  async (cacheControl) => {
+    RUNTIME.config = resolveConfig({
+      markdown: { alternateLink: 'never', negotiation: 'off', cacheControl },
+    });
+    const context = contextFor('/page.md');
+    context.rewrite.mockImplementation(
+      async () =>
+        new Response(html(), {
+          headers: {
+            'content-type': 'text/html',
+            'cache-control': 'public, max-age=5',
+            vary: 'Cookie',
+            'set-cookie': 'session=retained',
+          },
+        }),
+    );
+    const response = await onRequest(context, async () => {
+      throw new Error('must not fall through');
+    });
+    expect(response.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
+    expect(response.headers.get('cache-control')).toBe(cacheControl ?? 'public, max-age=5');
+    expect(response.headers.get('vary')).toBe('Cookie');
+    expect(response.headers.get('set-cookie')).toBe('session=retained');
+  },
+);
 
 test('direct Markdown for an error page keeps the project cache policy', async () => {
-  RUNTIME.config = resolveConfig({ markdown: { alternateLink: 'never', negotiation: 'off', cacheControl: 'public, max-age=31536000' } });
+  RUNTIME.config = resolveConfig({
+    markdown: {
+      alternateLink: 'never',
+      negotiation: 'off',
+      cacheControl: 'public, max-age=31536000',
+    },
+  });
   const context = contextFor('/missing.md');
-  context.rewrite.mockImplementation(async () => new Response(html('', '<main><h1>Not found</h1></main>'), {
-    status: 404, headers: { 'content-type': 'text/html', 'cache-control': 'no-store' },
-  }));
-  const response = await onRequest(context, async () => { throw new Error('must not fall through'); });
+  context.rewrite.mockImplementation(
+    async () =>
+      new Response(html('', '<main><h1>Not found</h1></main>'), {
+        status: 404,
+        headers: { 'content-type': 'text/html', 'cache-control': 'no-store' },
+      }),
+  );
+  const response = await onRequest(context, async () => {
+    throw new Error('must not fall through');
+  });
   expect(response.status).toBe(404);
   expect(response.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
   expect(response.headers.get('cache-control')).toBe('no-store');
@@ -90,16 +117,20 @@ describe('runtime semantic head enrichment', () => {
   test('injects the default managed graph while preserving status and non-byte headers', async () => {
     const source = html();
     const context = contextFor();
-    const response = await onRequest(context, async () => new Response(source, {
-      status: 201,
-      headers: {
-        'content-type': 'text/html',
-        'content-length': '1',
-        'content-digest': 'sha-256=:stale:',
-        etag: '"stale"',
-        'x-application': 'preserved',
-      },
-    }));
+    const response = await onRequest(
+      context,
+      async () =>
+        new Response(source, {
+          status: 201,
+          headers: {
+            'content-type': 'text/html',
+            'content-length': '1',
+            'content-digest': 'sha-256=:stale:',
+            etag: '"stale"',
+            'x-application': 'preserved',
+          },
+        }),
+    );
     const body = await response.text();
 
     expect(response.status).toBe(201);
@@ -123,12 +154,20 @@ describe('runtime semantic head enrichment', () => {
       title: 'Explicit title',
       canonical: 'https://example.test/explicit',
       infer: false,
-      graph: { '@id': 'https://example.test/explicit#thing', '@type': 'Thing', name: 'Explicit entity' },
+      graph: {
+        '@id': 'https://example.test/explicit#thing',
+        '@type': 'Thing',
+        name: 'Explicit entity',
+      },
     });
     const context = contextFor();
-    const response = await onRequest(context, async () => new Response(html(marker), {
-      headers: { 'content-type': 'text/html; charset=utf-8' },
-    }));
+    const response = await onRequest(
+      context,
+      async () =>
+        new Response(html(marker), {
+          headers: { 'content-type': 'text/html; charset=utf-8' },
+        }),
+    );
     const body = await response.text();
 
     expect(body).not.toContain('data-astro-aeo-head');
@@ -140,25 +179,32 @@ describe('runtime semantic head enrichment', () => {
 
   test('no-dotmd disables the companion but not graph injection', async () => {
     const context = contextFor();
-    const response = await onRequest(context, async () => new Response(
-      html('<meta name="aeo" content="no-dotmd">'),
-      { headers: { 'content-type': 'text/html' } },
-    ));
+    const response = await onRequest(
+      context,
+      async () =>
+        new Response(html('<meta name="aeo" content="no-dotmd">'), {
+          headers: { 'content-type': 'text/html' },
+        }),
+    );
     const body = await response.text();
     expect(body).toContain('data-astro-aeo-graph');
     expect(body).not.toContain('type="text/markdown"');
   });
 
   test('redacts head markers from ineligible and error HTML without injecting a graph', async () => {
-    const marker = headMarker({ canonical: 'https://example.test/error', graph: { '@type': 'Thing' } });
+    const marker = headMarker({
+      canonical: 'https://example.test/error',
+      graph: { '@type': 'Thing' },
+    });
     const context = contextFor();
-    const response = await onRequest(context, async () => new Response(
-      html(`<meta name="robots" content="noindex">${marker}`),
-      {
-        status: 404,
-        headers: { 'content-type': 'text/html', 'x-application': 'preserved' },
-      },
-    ));
+    const response = await onRequest(
+      context,
+      async () =>
+        new Response(html(`<meta name="robots" content="noindex">${marker}`), {
+          status: 404,
+          headers: { 'content-type': 'text/html', 'x-application': 'preserved' },
+        }),
+    );
     const body = await response.text();
     expect(response.status).toBe(404);
     expect(response.headers.get('x-application')).toBe('preserved');
@@ -182,9 +228,13 @@ describe('runtime semantic head enrichment', () => {
     context.isPrerendered = true;
     guardRequestHeaders(context);
 
-    const response = await onRequest(context, async () => new Response(source, {
-      headers: { 'content-type': 'text/html', etag: '"stale"' },
-    }));
+    const response = await onRequest(
+      context,
+      async () =>
+        new Response(source, {
+          headers: { 'content-type': 'text/html', etag: '"stale"' },
+        }),
+    );
 
     expect(response.status).toBe(200);
     expect(response.headers.get('etag')).toBe(await etagFor(redacted));
@@ -192,9 +242,10 @@ describe('runtime semantic head enrichment', () => {
   });
 
   test('rehashes transformed bodies for conditional GET and bodyless HEAD', async () => {
-    const render = () => new Response(html(), {
-      headers: { 'content-type': 'text/html', 'x-application': 'preserved' },
-    });
+    const render = () =>
+      new Response(html(), {
+        headers: { 'content-type': 'text/html', 'x-application': 'preserved' },
+      });
     const firstContext = contextFor();
     const first = await onRequest(firstContext, async () => render());
     const etag = first.headers.get('etag');
@@ -208,9 +259,13 @@ describe('runtime semantic head enrichment', () => {
 
     const headContext = contextFor('/page', { method: 'HEAD' });
     headContext.rewrite.mockResolvedValue(render());
-    const head = await onRequest(headContext, async () => new Response(null, {
-      headers: { 'content-type': 'text/html', 'x-application': 'preserved' },
-    }));
+    const head = await onRequest(
+      headContext,
+      async () =>
+        new Response(null, {
+          headers: { 'content-type': 'text/html', 'x-application': 'preserved' },
+        }),
+    );
     expect(head.status).toBe(200);
     expect(head.headers.get('x-application')).toBe('preserved');
     expect(head.headers.get('etag')).toBe(etag);
@@ -218,9 +273,10 @@ describe('runtime semantic head enrichment', () => {
   });
 
   test('rewrites prerendered HEAD without cloning request headers', async () => {
-    const render = () => new Response(html(), {
-      headers: { 'content-type': 'text/html', 'x-application': 'preserved' },
-    });
+    const render = () =>
+      new Response(html(), {
+        headers: { 'content-type': 'text/html', 'x-application': 'preserved' },
+      });
     const context = contextFor('/page', {
       method: 'HEAD',
       headers: { authorization: 'Bearer private', 'if-none-match': '"stale"' },
@@ -233,9 +289,13 @@ describe('runtime semantic head enrichment', () => {
     });
     guardRequestHeaders(context);
 
-    const response = await onRequest(context, async () => new Response(null, {
-      headers: { 'content-type': 'text/html', 'x-application': 'preserved' },
-    }));
+    const response = await onRequest(
+      context,
+      async () =>
+        new Response(null, {
+          headers: { 'content-type': 'text/html', 'x-application': 'preserved' },
+        }),
+    );
 
     expect(response.status).toBe(200);
     expect(rewrittenRequest.headers.get('accept')).toBe('text/html, application/xhtml+xml');
@@ -249,12 +309,18 @@ describe('runtime semantic head enrichment', () => {
   test('a prerendered Markdown companion lookup never reads the blanked request headers', async () => {
     const context = contextFor('/page.md');
     context.isPrerendered = true;
-    context.rewrite.mockImplementation(async () => new Response(html(), {
-      headers: { 'content-type': 'text/html' },
-    }));
+    context.rewrite.mockImplementation(
+      async () =>
+        new Response(html(), {
+          headers: { 'content-type': 'text/html' },
+        }),
+    );
     guardRequestHeaders(context);
 
-    const response = await onRequest(context, vi.fn(async () => new Response('project fallback')));
+    const response = await onRequest(
+      context,
+      vi.fn(async () => new Response('project fallback')),
+    );
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('text/markdown');
@@ -270,10 +336,14 @@ describe('runtime semantic head enrichment', () => {
       method: 'POST',
       headers: { 'if-none-match': await etagFor(redacted) },
     });
-    const response = await onRequest(context, async () => new Response(source, {
-      status: 201,
-      headers: { 'content-type': 'text/html', 'x-application': 'preserved' },
-    }));
+    const response = await onRequest(
+      context,
+      async () =>
+        new Response(source, {
+          status: 201,
+          headers: { 'content-type': 'text/html', 'x-application': 'preserved' },
+        }),
+    );
     expect(response.status).toBe(201);
     expect(response.headers.get('x-application')).toBe('preserved');
     expect(await response.text()).toBe(redacted);

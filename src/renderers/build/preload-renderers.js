@@ -8,7 +8,12 @@ import {
   validateMarkdownRendererModule,
 } from '../markdown-renderers.js';
 import { isPlainObject } from '../../shared/object.js';
-import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../shared/node/module-specifier.js';
+import {
+  FILE_URL,
+  URL_SCHEME,
+  portableWindowsFileUrl,
+  splitSpecifierSuffix,
+} from '../../shared/node/module-specifier.js';
 
 const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (
   new Function('specifier', 'return import(specifier)')
@@ -148,11 +153,7 @@ export function orderMarkdownRenderers(configured) {
  */
 export function assertInlineMarkdownRenderersSupported(configured, environment) {
   if (!configured.some((renderer) => typeof renderer === 'function')) return;
-  if (
-    environment.command !== 'build' ||
-    environment.serverOutput ||
-    environment.hasOnDemandPage
-  ) {
+  if (environment.command !== 'build' || environment.serverOutput || environment.hasOnDemandPage) {
     throw new AeoConfigError(
       'astro-aeo: inline markdown.renderers are supported only by fully prerendered builds. ' +
         'Use an importable { module, options } descriptor for dev, server output, or an on-demand route.',
@@ -168,13 +169,15 @@ export function runtimeMarkdownRendererModules(renderers) {
   return renderers.flatMap((renderer) =>
     renderer.inline || !renderer.module || !renderer.specifier
       ? []
-      : [{
-          name: renderer.name,
-          module: renderer.module,
-          specifier: renderer.specifier,
-          ...(renderer.options === undefined ? {} : { options: renderer.options }),
-          ...(renderer.cache ? { cache: renderer.cache } : {}),
-        }],
+      : [
+          {
+            name: renderer.name,
+            module: renderer.module,
+            specifier: renderer.specifier,
+            ...(renderer.options === undefined ? {} : { options: renderer.options }),
+            ...(renderer.cache ? { cache: renderer.cache } : {}),
+          },
+        ],
   );
 }
 
@@ -186,10 +189,7 @@ function validateRendererDescriptor(value, index) {
     );
   }
   const module = value.module;
-  if (
-    !(module instanceof URL) &&
-    (typeof module !== 'string' || module.trim() === '')
-  ) {
+  if (!(module instanceof URL) && (typeof module !== 'string' || module.trim() === '')) {
     throw new AeoConfigError(
       `astro-aeo: markdown.renderers[${index}].module must be a non-empty module specifier or file URL.`,
     );
@@ -223,9 +223,10 @@ export function resolveRendererSpecifier(module, projectRoot) {
   }
   if (value.startsWith('.') || isAbsolute(value) || win32.isAbsolute(value)) {
     const { pathname, suffix } = splitSpecifierSuffix(value);
-    const url = win32.isAbsolute(pathname) && !isAbsolute(pathname)
-      ? portableWindowsFileUrl(pathname)
-      : pathToFileURL(resolve(projectRoot, pathname)).href;
+    const url =
+      win32.isAbsolute(pathname) && !isAbsolute(pathname)
+        ? portableWindowsFileUrl(pathname)
+        : pathToFileURL(resolve(projectRoot, pathname)).href;
     return `${url}${suffix}`;
   }
   if (URL_SCHEME.test(value)) {
@@ -238,9 +239,11 @@ export function resolveRendererSpecifier(module, projectRoot) {
 
 /** @param {unknown} value */
 function isMdxDescriptor(value) {
-  return isPlainObject(value) &&
+  return (
+    isPlainObject(value) &&
     typeof value.module === 'string' &&
-    value.module.trim() === 'astro-aeo/mdx';
+    value.module.trim() === 'astro-aeo/mdx'
+  );
 }
 
 /** @param {string | URL} module */

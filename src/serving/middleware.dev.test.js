@@ -29,9 +29,9 @@ const PROBE_PAGE = join(DEMO, 'src', 'pages', 'private', 'headers-probe.astro');
 if (!astroRequestSource.includes(HEADER_WARNING)) {
   throw new Error(
     `astro ${JSON.parse(readFileSync(join(astroDir, 'package.json'), 'utf8')).version} no longer warns ` +
-    `with ${JSON.stringify(HEADER_WARNING)} when a prerendered route reads request headers. ` +
-    'Find the current wording in astro/dist/core/request.js and update HEADER_WARNING, ' +
-    'or this test proves nothing.',
+      `with ${JSON.stringify(HEADER_WARNING)} when a prerendered route reads request headers. ` +
+      'Find the current wording in astro/dist/core/request.js and update HEADER_WARNING, ' +
+      'or this test proves nothing.',
   );
 }
 
@@ -55,9 +55,7 @@ function captureServerOutput(chunk) {
 
 function serverDiagnostics() {
   const output = serverOutput.trimEnd();
-  return output
-    ? `\nDev server output:\n${output}`
-    : '\nThe dev server produced no output.';
+  return output ? `\nDev server output:\n${output}` : '\nThe dev server produced no output.';
 }
 
 function assertServerRunning(label) {
@@ -154,7 +152,8 @@ beforeAll(async () => {
   const childEnv = { ...process.env, ASTRO_DEV_BACKGROUND: '1' };
   delete childEnv.NODE_OPTIONS;
   for (const key of Object.keys(childEnv)) {
-    if (key.startsWith('VITEST') || key.startsWith('__VITEST') || key.startsWith('TINYPOOL')) delete childEnv[key];
+    if (key.startsWith('VITEST') || key.startsWith('__VITEST') || key.startsWith('TINYPOOL'))
+      delete childEnv[key];
   }
   server = spawn(
     'node',
@@ -293,9 +292,11 @@ describe('request-time contract', () => {
 
     expect(r.status).toBe(200);
     expect(r.headers.get('content-type')).toContain('text/html');
-    const vary = r.headers.get('vary')
-      ?.split(',')
-      .map((value) => value.trim().toLowerCase()) ?? [];
+    const vary =
+      r.headers
+        .get('vary')
+        ?.split(',')
+        .map((value) => value.trim().toLowerCase()) ?? [];
     expect(vary).not.toContain('accept');
     expect(body).toContain('<link rel="alternate" type="text/markdown" href="/about.md">');
     expect(body).toContain('data-astro-aeo-graph');

@@ -56,16 +56,17 @@ export function contentDescriptor(entry, page) {
     ...overrides,
     ...(Object.keys(dates).length > 0 ? { dates } : {}),
     ...(sourcePath ? { sourcePath } : {}),
-    ...(overrides.source ?? (props.sourceKind
-      ? {
-        source: {
-          kind: props.sourceKind,
-          ...(sourcePath ? { path: sourcePath } : {}),
-          // An MDX body reaches a registered renderer as source, never as Markdown.
-          ...(typeof props.sourceBody === 'string' ? { body: props.sourceBody } : {}),
-        },
-      }
-      : {})),
+    ...(overrides.source ??
+      (props.sourceKind
+        ? {
+            source: {
+              kind: props.sourceKind,
+              ...(sourcePath ? { path: sourcePath } : {}),
+              // An MDX body reaches a registered renderer as source, never as Markdown.
+              ...(typeof props.sourceBody === 'string' ? { body: props.sourceBody } : {}),
+            },
+          }
+        : {})),
   };
 }
 
@@ -110,7 +111,9 @@ export function defineContentCatalog(options) {
  */
 export function defineCmsAdapter(adapter) {
   if (!adapter || typeof adapter.name !== 'string' || !/^[a-z\d][a-z\d-]*$/i.test(adapter.name)) {
-    throw new TypeError('astro-aeo: defineCmsAdapter() needs a name of letters, digits and hyphens');
+    throw new TypeError(
+      'astro-aeo: defineCmsAdapter() needs a name of letters, digits and hyphens',
+    );
   }
   if (typeof adapter.listPages !== 'function') {
     throw new TypeError('astro-aeo: defineCmsAdapter() needs listPages()');

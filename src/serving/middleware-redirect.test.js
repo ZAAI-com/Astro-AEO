@@ -85,7 +85,10 @@ describe('redirect negotiation', () => {
     const source = new Response(bytes, { status: 202, headers });
     const ctx = context('/outside-base', 'text/html');
 
-    const response = await onRequest(ctx, vi.fn(async () => source));
+    const response = await onRequest(
+      ctx,
+      vi.fn(async () => source),
+    );
 
     expect(response).toBe(source);
     expect(response.status).toBe(202);
@@ -94,15 +97,18 @@ describe('redirect negotiation', () => {
 
   test('renders first, then redirects with base, query, cache, and Vary intact', async () => {
     const ctx = context('/docs/about?view=full');
-    const next = vi.fn(async () => new Response('<html><main>About</main></html>', {
-      headers: {
-        'content-type': 'text/html',
-        'cache-control': 'private, max-age=30',
-        'content-digest': 'sha-256=:stale:',
-        vary: 'Origin',
-        'x-app-header': 'preserved',
-      },
-    }));
+    const next = vi.fn(
+      async () =>
+        new Response('<html><main>About</main></html>', {
+          headers: {
+            'content-type': 'text/html',
+            'cache-control': 'private, max-age=30',
+            'content-digest': 'sha-256=:stale:',
+            vary: 'Origin',
+            'x-app-header': 'preserved',
+          },
+        }),
+    );
     const response = await onRequest(ctx, next);
     expect(next).toHaveBeenCalledOnce();
     expect(response.status).toBe(303);
@@ -113,14 +119,28 @@ describe('redirect negotiation', () => {
     expect(response.headers.get('content-digest')).toBeNull();
   });
 
-  test.each([['private, max-age=30', 'private, max-age=30'], [undefined, null]])(
+  test.each([
+    ['private, max-age=30', 'private, max-age=30'],
+    [undefined, null],
+  ])(
     'keeps the page Cache-Control %s on the redirect, not markdown.cacheControl',
     async (pagePolicy, expected) => {
-      RUNTIME.config = resolveConfig({ markdown: { negotiation: 'redirect', cacheControl: 'public, max-age=31536000' } });
+      RUNTIME.config = resolveConfig({
+        markdown: { negotiation: 'redirect', cacheControl: 'public, max-age=31536000' },
+      });
       const ctx = context('/docs/about');
-      const response = await onRequest(ctx, vi.fn(async () => new Response('<html><main>About</main></html>', {
-        headers: { 'content-type': 'text/html', ...(pagePolicy ? { 'cache-control': pagePolicy } : {}) },
-      })));
+      const response = await onRequest(
+        ctx,
+        vi.fn(
+          async () =>
+            new Response('<html><main>About</main></html>', {
+              headers: {
+                'content-type': 'text/html',
+                ...(pagePolicy ? { 'cache-control': pagePolicy } : {}),
+              },
+            }),
+        ),
+      );
       expect(response.status).toBe(303);
       expect(response.headers.get('cache-control')).toBe(expected);
     },
@@ -135,28 +155,42 @@ describe('redirect negotiation', () => {
       Response.json({ kind: 'api' }),
     ]) {
       const ctx = context('/docs/about');
-      expect(await onRequest(ctx, vi.fn(async () => response))).toBe(response);
+      expect(
+        await onRequest(
+          ctx,
+          vi.fn(async () => response),
+        ),
+      ).toBe(response);
     }
   });
 
-  test.each([204, 205])('passes negotiated bodyless status %s through unchanged', async (status) => {
-    const ctx = context('/docs/about');
-    const source = new Response(null, {
-      status,
-      headers: { 'content-type': 'text/html', 'x-source': String(status) },
-    });
-    const response = await onRequest(ctx, vi.fn(async () => source));
+  test.each([204, 205])(
+    'passes negotiated bodyless status %s through unchanged',
+    async (status) => {
+      const ctx = context('/docs/about');
+      const source = new Response(null, {
+        status,
+        headers: { 'content-type': 'text/html', 'x-source': String(status) },
+      });
+      const response = await onRequest(
+        ctx,
+        vi.fn(async () => source),
+      );
 
-    expect(response).toBe(source);
-    expect(await response.text()).toBe('');
-  });
+      expect(response).toBe(source);
+      expect(await response.text()).toBe('');
+    },
+  );
 
   test.each([204, 205])('forwards direct Markdown bodyless status %s', async (status) => {
     const ctx = context('/docs/empty.md');
-    ctx.rewrite = vi.fn(async () => new Response(null, {
-      status,
-      headers: { 'content-type': 'text/html', 'x-source': String(status) },
-    }));
+    ctx.rewrite = vi.fn(
+      async () =>
+        new Response(null, {
+          status,
+          headers: { 'content-type': 'text/html', 'x-source': String(status) },
+        }),
+    );
     const response = await onRequest(ctx, vi.fn());
 
     expect(response.status).toBe(status);
@@ -168,9 +202,12 @@ describe('redirect negotiation', () => {
     const ctx = context('/docs/about', 'text/html, text/markdown;q=0.5');
     const response = await onRequest(
       ctx,
-      vi.fn(async () => new Response('<html><head></head><body><main>About</main></body></html>', {
-        headers: { 'content-type': 'text/html', vary: 'Origin' },
-      })),
+      vi.fn(
+        async () =>
+          new Response('<html><head></head><body><main>About</main></body></html>', {
+            headers: { 'content-type': 'text/html', vary: 'Origin' },
+          }),
+      ),
     );
     expect(response.headers.get('vary')).toBe('Origin, Accept');
     expect(await response.text()).toContain(
@@ -186,10 +223,13 @@ describe('redirect negotiation', () => {
       '<script data-astro-aeo-marker type="application/vnd.astro-aeo+json">{}</script>';
     const response = await onRequest(
       ctx,
-      vi.fn(async () => new Response(
-        `<html><head></head><body>${marker}<main><h1>About</h1></main></body></html>`,
-        { headers: { 'content-type': 'text/html', vary: 'Origin' } },
-      )),
+      vi.fn(
+        async () =>
+          new Response(
+            `<html><head></head><body>${marker}<main><h1>About</h1></main></body></html>`,
+            { headers: { 'content-type': 'text/html', vary: 'Origin' } },
+          ),
+      ),
     );
     const body = await response.text();
 
@@ -197,9 +237,7 @@ describe('redirect negotiation', () => {
     expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
     expect(response.headers.get('vary')).toBe('Origin');
     expect(response.headers.get('etag')).toMatch(/^"[a-f0-9]{64}"$/);
-    expect(body).toContain(
-      '<link rel="alternate" type="text/markdown" href="/docs/about.md">',
-    );
+    expect(body).toContain('<link rel="alternate" type="text/markdown" href="/docs/about.md">');
     expect(body).toContain('data-astro-aeo-graph');
     expect(body).not.toContain('data-astro-aeo-marker');
   });
@@ -209,14 +247,20 @@ describe('redirect negotiation', () => {
     const bytes = new TextEncoder().encode(
       '<html><head></head><body><main>About</main></body></html>',
     );
-    const source = new Response(new ReadableStream({
-      start(controller) {
-        controller.enqueue(bytes);
-        controller.close();
-      },
-    }), { headers: { 'content-type': 'text/html' } });
+    const source = new Response(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(bytes);
+          controller.close();
+        },
+      }),
+      { headers: { 'content-type': 'text/html' } },
+    );
 
-    const response = await onRequest(ctx, vi.fn(async () => source));
+    const response = await onRequest(
+      ctx,
+      vi.fn(async () => source),
+    );
     expect(await response.text()).toContain('rel="alternate"');
     expect(source.bodyUsed).toBe(true);
   });
@@ -227,17 +271,21 @@ describe('redirect negotiation', () => {
       schema: { autoInject: false },
     });
     const ctx = context('/docs/about', 'text/html, text/markdown;q=0.5');
-    const html = '<html><head><link rel="alternate" type="text/markdown" href="/docs/about.md"></head><body><main>About</main></body></html>';
+    const html =
+      '<html><head><link rel="alternate" type="text/markdown" href="/docs/about.md"></head><body><main>About</main></body></html>';
     const response = await onRequest(
       ctx,
-      vi.fn(async () => new Response(html, {
-        headers: {
-          'content-type': 'text/html; charset=utf-8',
-          'content-length': String(new TextEncoder().encode(html).length),
-          'content-digest': 'sha-256=:current:',
-          etag: '"current"',
-        },
-      })),
+      vi.fn(
+        async () =>
+          new Response(html, {
+            headers: {
+              'content-type': 'text/html; charset=utf-8',
+              'content-length': String(new TextEncoder().encode(html).length),
+              'content-digest': 'sha-256=:current:',
+              etag: '"current"',
+            },
+          }),
+      ),
     );
 
     expect(response.headers.get('vary')).toBe('Accept');
@@ -252,13 +300,16 @@ describe('redirect negotiation', () => {
     const bytes = new Uint8Array([0x70, 0xe9]);
     const response = await onRequest(
       ctx,
-      vi.fn(async () => new Response(bytes, {
-        headers: {
-          'content-type': 'text/html; charset=iso-8859-1',
-          'content-length': String(bytes.length),
-          etag: '"source-bytes"',
-        },
-      })),
+      vi.fn(
+        async () =>
+          new Response(bytes, {
+            headers: {
+              'content-type': 'text/html; charset=iso-8859-1',
+              'content-length': String(bytes.length),
+              etag: '"source-bytes"',
+            },
+          }),
+      ),
     );
 
     expect(response.headers.get('vary')).toBeNull();
@@ -269,21 +320,25 @@ describe('redirect negotiation', () => {
 
   test('marker removal clears stale representation headers and rehashes an opted-out page', async () => {
     const ctx = context('/docs/about');
-    const marker = '<script data-astro-aeo-marker type="application/vnd.astro-aeo+json">{}</script>';
+    const marker =
+      '<script data-astro-aeo-marker type="application/vnd.astro-aeo+json">{}</script>';
     const html = `<html><head><meta name="aeo" content="no-dotmd"></head><body>${marker}<main>About</main></body></html>`;
     const response = await onRequest(
       ctx,
-      vi.fn(async () => new Response(html, {
-        headers: {
-          'content-type': 'text/html; charset=utf-8',
-          'content-length': '9999',
-          'content-encoding': 'identity',
-          'content-digest': 'sha-256=:stale:',
-          'content-range': 'bytes 0-10/11',
-          etag: '"stale"',
-          vary: 'Origin',
-        },
-      })),
+      vi.fn(
+        async () =>
+          new Response(html, {
+            headers: {
+              'content-type': 'text/html; charset=utf-8',
+              'content-length': '9999',
+              'content-encoding': 'identity',
+              'content-digest': 'sha-256=:stale:',
+              'content-range': 'bytes 0-10/11',
+              etag: '"stale"',
+              vary: 'Origin',
+            },
+          }),
+      ),
     );
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
@@ -300,9 +355,12 @@ describe('redirect negotiation', () => {
     const ctx = context('/docs/%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E', 'text/html');
     const response = await onRequest(
       ctx,
-      vi.fn(async () => new Response('<html><head></head><body><main>Safe</main></body></html>', {
-        headers: { 'content-type': 'text/html' },
-      })),
+      vi.fn(
+        async () =>
+          new Response('<html><head></head><body><main>Safe</main></body></html>', {
+            headers: { 'content-type': 'text/html' },
+          }),
+      ),
     );
     const body = await response.text();
     expect(body).toContain('href="/docs/%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E.md"');
@@ -341,10 +399,11 @@ describe('redirect negotiation', () => {
 
   test('recognizes HTML media types exactly and case-insensitively', async () => {
     const markdownContext = context('/docs/about.md');
-    markdownContext.rewrite = vi.fn(async () =>
-      new Response('<html><main><h1>About</h1></main></html>', {
-        headers: { 'content-type': 'Text/HTML; Charset=UTF-8' },
-      }),
+    markdownContext.rewrite = vi.fn(
+      async () =>
+        new Response('<html><main><h1>About</h1></main></html>', {
+          headers: { 'content-type': 'Text/HTML; Charset=UTF-8' },
+        }),
     );
     const markdown = await onRequest(markdownContext, vi.fn());
     expect(markdown.headers.get('content-type')).toContain('text/markdown');
@@ -353,7 +412,12 @@ describe('redirect negotiation', () => {
     const source = new Response('not html', {
       headers: { 'content-type': 'application/nothtml' },
     });
-    expect(await onRequest(nonHtmlContext, vi.fn(async () => source))).toBe(source);
+    expect(
+      await onRequest(
+        nonHtmlContext,
+        vi.fn(async () => source),
+      ),
+    ).toBe(source);
   });
 
   test.each([
@@ -369,7 +433,12 @@ describe('redirect negotiation', () => {
       },
     });
 
-    expect(await onRequest(ctx, vi.fn(async () => source))).toBe(source);
+    expect(
+      await onRequest(
+        ctx,
+        vi.fn(async () => source),
+      ),
+    ).toBe(source);
   });
 
   test('does not open the authored-source channel for an encoded ordinary response', async () => {
@@ -392,13 +461,16 @@ describe('redirect negotiation', () => {
 
   test('does not emit a partial status for a direct generated Markdown request', async () => {
     const ctx = context('/docs/about.md');
-    ctx.rewrite = vi.fn(async () => new Response('partial html', {
-      status: 206,
-      headers: {
-        'content-type': 'text/html',
-        'content-range': 'bytes 0-11/100',
-      },
-    }));
+    ctx.rewrite = vi.fn(
+      async () =>
+        new Response('partial html', {
+          status: 206,
+          headers: {
+            'content-type': 'text/html',
+            'content-range': 'bytes 0-11/100',
+          },
+        }),
+    );
 
     const response = await onRequest(ctx, vi.fn());
     expect(response.status).toBe(404);
@@ -408,13 +480,16 @@ describe('redirect negotiation', () => {
 
   test('does not forward a non-HTML partial response from a direct Markdown URL', async () => {
     const ctx = context('/docs/about.md');
-    ctx.rewrite = vi.fn(async () => new Response('partial api', {
-      status: 206,
-      headers: {
-        'content-type': 'application/json',
-        'content-range': 'bytes 0-10/100',
-      },
-    }));
+    ctx.rewrite = vi.fn(
+      async () =>
+        new Response('partial api', {
+          status: 206,
+          headers: {
+            'content-type': 'application/json',
+            'content-range': 'bytes 0-10/100',
+          },
+        }),
+    );
 
     const response = await onRequest(ctx, vi.fn());
     expect(response.status).toBe(404);
@@ -438,12 +513,15 @@ describe('redirect negotiation', () => {
   test('forwards an opaque streaming direct source without buffering it', async () => {
     const ctx = context('/docs/events.md');
     let cancelled = false;
-    const source = new Response(new ReadableStream({
-      cancel() {
-        cancelled = true;
-        return new Promise(() => {});
-      },
-    }), { headers: { 'content-type': 'text/event-stream' } });
+    const source = new Response(
+      new ReadableStream({
+        cancel() {
+          cancelled = true;
+          return new Promise(() => {});
+        },
+      }),
+      { headers: { 'content-type': 'text/event-stream' } },
+    );
     ctx.rewrite = vi.fn(async () => source);
 
     const response = await Promise.race([
@@ -468,12 +546,15 @@ describe('redirect negotiation', () => {
           headers: { 'content-type': 'text/html' },
         });
       }
-      return new Response(new ReadableStream({
-        cancel() {
-          cancelled = true;
-          return new Promise(() => {});
-        },
-      }), { headers: { 'content-type': 'text/event-stream' } });
+      return new Response(
+        new ReadableStream({
+          cancel() {
+            cancelled = true;
+            return new Promise(() => {});
+          },
+        }),
+        { headers: { 'content-type': 'text/event-stream' } },
+      );
     });
 
     const response = await Promise.race([
@@ -525,15 +606,18 @@ describe('redirect negotiation', () => {
   test('preserves an application redirect body and its byte metadata', async () => {
     const ctx = context('/docs/old.md');
     const body = 'Moved to the canonical page.';
-    ctx.rewrite = vi.fn(async () => new Response(body, {
-      status: 302,
-      headers: {
-        'content-digest': 'sha-256=:body-digest:',
-        'content-length': String(new TextEncoder().encode(body).length),
-        'content-type': 'text/plain',
-        location: '/docs/about?from=old',
-      },
-    }));
+    ctx.rewrite = vi.fn(
+      async () =>
+        new Response(body, {
+          status: 302,
+          headers: {
+            'content-digest': 'sha-256=:body-digest:',
+            'content-length': String(new TextEncoder().encode(body).length),
+            'content-type': 'text/plain',
+            location: '/docs/about?from=old',
+          },
+        }),
+    );
 
     const response = await onRequest(ctx, vi.fn());
     expect(response.status).toBe(302);
@@ -548,10 +632,13 @@ describe('redirect negotiation', () => {
     ['/docs/about.md?from=old', '/docs/about.md?from=old'],
   ])('rewrites direct-request redirect target %s exactly once', async (location, expected) => {
     const ctx = context('/docs/old.md');
-    ctx.rewrite = vi.fn(async () => new Response(null, {
-      status: 302,
-      headers: { location },
-    }));
+    ctx.rewrite = vi.fn(
+      async () =>
+        new Response(null, {
+          status: 302,
+          headers: { location },
+        }),
+    );
     const response = await onRequest(ctx, vi.fn());
     expect(response.status).toBe(302);
     expect(response.headers.get('location')).toBe(expected);
@@ -563,14 +650,20 @@ describe('redirect negotiation', () => {
       'https://example.test/login?next=/docs/old#form',
       'https://example.test/login?next=/docs/old#form',
     ],
-  ])('preserves a same-origin redirect outside the configured base: %s', async (location, expected) => {
-    const ctx = context('/docs/old.md');
-    ctx.rewrite = vi.fn(async () => new Response(null, {
-      status: 302,
-      headers: { location },
-    }));
-    const response = await onRequest(ctx, vi.fn());
-    expect(response.status).toBe(302);
-    expect(response.headers.get('location')).toBe(expected);
-  });
+  ])(
+    'preserves a same-origin redirect outside the configured base: %s',
+    async (location, expected) => {
+      const ctx = context('/docs/old.md');
+      ctx.rewrite = vi.fn(
+        async () =>
+          new Response(null, {
+            status: 302,
+            headers: { location },
+          }),
+      );
+      const response = await onRequest(ctx, vi.fn());
+      expect(response.status).toBe(302);
+      expect(response.headers.get('location')).toBe(expected);
+    },
+  );
 });

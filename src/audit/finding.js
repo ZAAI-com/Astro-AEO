@@ -36,7 +36,12 @@ export function createFinding(input) {
     message: input.message,
     ...(input.file ? { file: input.file } : {}),
     ...(input.url ? { url: input.url } : {}),
-    ...(validLocation(input.location) ? {location:input.location, ...(input.locationSource ? {locationSource:input.locationSource} : {})} : {}),
+    ...(validLocation(input.location)
+      ? {
+          location: input.location,
+          ...(input.locationSource ? { locationSource: input.locationSource } : {}),
+        }
+      : {}),
     ...(input.evidence ? { evidence: input.evidence } : {}),
     ...(getRule(input.ruleId) ? { helpUrl: helpUrlFor(input.ruleId) } : {}),
   };
@@ -130,7 +135,8 @@ function portablePath(value) {
   if (!value) return undefined;
   if (value.startsWith('/') || value.startsWith('\\')) return undefined;
   if (/^[A-Za-z][A-Za-z\d+.-]*:/.test(value)) return undefined;
-  if (value.replaceAll('\\','/').split('/').includes('..') || /[\u0000-\u001f\u007f]/.test(value)) return undefined;
+  if (value.replaceAll('\\', '/').split('/').includes('..') || /[\u0000-\u001f\u007f]/.test(value))
+    return undefined;
   return value;
 }
 
@@ -138,10 +144,14 @@ function portablePath(value) {
  * @param {Finding['location']} value */
 export function validLocation(value) {
   if (!value || !Number.isSafeInteger(value.line) || value.line < 1) return false;
-  for (const field of ['column','endLine','endColumn']) {
+  for (const field of ['column', 'endLine', 'endColumn']) {
     const number = value[/** @type {'column'|'endLine'|'endColumn'} */ (field)];
     if (number !== undefined && (!Number.isSafeInteger(number) || number < 1)) return false;
   }
-  return (value.endLine ?? value.line) >= value.line &&
-    ((value.endLine ?? value.line) !== value.line || value.endColumn === undefined || value.endColumn >= (value.column ?? 1));
+  return (
+    (value.endLine ?? value.line) >= value.line &&
+    ((value.endLine ?? value.line) !== value.line ||
+      value.endColumn === undefined ||
+      value.endColumn >= (value.column ?? 1))
+  );
 }

@@ -30,10 +30,7 @@ describe('bodyless response handling', () => {
 
   test('HEAD forbids a body independently of status', () => {
     expect(
-      responseBodyForbidden(
-        new Request('https://example.test/', { method: 'HEAD' }),
-        200,
-      ),
+      responseBodyForbidden(new Request('https://example.test/', { method: 'HEAD' }), 200),
     ).toBe(true);
   });
 });
@@ -86,39 +83,73 @@ describe('generated representation metadata', () => {
 
 describe('source representation classification', () => {
   test('matches HTML media types exactly and case-insensitively', () => {
-    expect(isHtmlResponse(new Response('', { headers: { 'content-type': 'Text/HTML; Charset=UTF-8' } }))).toBe(true);
-    expect(isHtmlResponse(new Response('', { headers: { 'content-type': 'application/xhtml+xml' } }))).toBe(true);
-    expect(isHtmlResponse(new Response('', { headers: { 'content-type': 'application/nothtml' } }))).toBe(false);
+    expect(
+      isHtmlResponse(new Response('', { headers: { 'content-type': 'Text/HTML; Charset=UTF-8' } })),
+    ).toBe(true);
+    expect(
+      isHtmlResponse(new Response('', { headers: { 'content-type': 'application/xhtml+xml' } })),
+    ).toBe(true);
+    expect(
+      isHtmlResponse(new Response('', { headers: { 'content-type': 'application/nothtml' } })),
+    ).toBe(false);
   });
 
   test('labels transformed HTML strings with their actual UTF-8 encoding', () => {
-    expect(transformedHtmlContentType(new Response('', {
-      headers: { 'content-type': 'text/html; charset=iso-8859-1' },
-    }))).toBe('text/html; charset=utf-8');
-    expect(transformedHtmlContentType(new Response('', {
-      headers: { 'content-type': 'application/xhtml+xml; charset=utf-16' },
-    }))).toBe('application/xhtml+xml; charset=utf-8');
+    expect(
+      transformedHtmlContentType(
+        new Response('', {
+          headers: { 'content-type': 'text/html; charset=iso-8859-1' },
+        }),
+      ),
+    ).toBe('text/html; charset=utf-8');
+    expect(
+      transformedHtmlContentType(
+        new Response('', {
+          headers: { 'content-type': 'application/xhtml+xml; charset=utf-16' },
+        }),
+      ),
+    ).toBe('application/xhtml+xml; charset=utf-8');
   });
 
   test('only treats absent or explicit identity content coding as transformable', () => {
     expect(isIdentityEncoded(new Response('plain'))).toBe(true);
-    expect(isIdentityEncoded(new Response('plain', { headers: { 'content-encoding': 'IDENTITY' } }))).toBe(true);
-    expect(isIdentityEncoded(new Response('compressed', { headers: { 'content-encoding': 'gzip' } }))).toBe(false);
+    expect(
+      isIdentityEncoded(new Response('plain', { headers: { 'content-encoding': 'IDENTITY' } })),
+    ).toBe(true);
+    expect(
+      isIdentityEncoded(new Response('compressed', { headers: { 'content-encoding': 'gzip' } })),
+    ).toBe(false);
   });
 
   test('only decodes HTML whose charset is absent or UTF-8', () => {
-    expect(isUtf8HtmlResponse(new Response('', {
-      headers: { 'content-type': 'text/html' },
-    }))).toBe(true);
-    expect(isUtf8HtmlResponse(new Response('', {
-      headers: { 'content-type': 'Text/HTML; Charset="UTF-8"' },
-    }))).toBe(true);
-    expect(isUtf8HtmlResponse(new Response('', {
-      headers: { 'content-type': 'text/html; charset=iso-8859-1' },
-    }))).toBe(false);
-    expect(isUtf8HtmlResponse(new Response('', {
-      headers: { 'content-type': 'text/html; charset=' },
-    }))).toBe(false);
+    expect(
+      isUtf8HtmlResponse(
+        new Response('', {
+          headers: { 'content-type': 'text/html' },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isUtf8HtmlResponse(
+        new Response('', {
+          headers: { 'content-type': 'Text/HTML; Charset="UTF-8"' },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isUtf8HtmlResponse(
+        new Response('', {
+          headers: { 'content-type': 'text/html; charset=iso-8859-1' },
+        }),
+      ),
+    ).toBe(false);
+    expect(
+      isUtf8HtmlResponse(
+        new Response('', {
+          headers: { 'content-type': 'text/html; charset=' },
+        }),
+      ),
+    ).toBe(false);
   });
 
   test('cancels an unread response body at most once', () => {

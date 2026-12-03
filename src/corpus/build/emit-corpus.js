@@ -2,10 +2,7 @@
 import { gzipSync } from 'node:zlib';
 import { isRagRecord } from '../rag/rag-records.js';
 import { planCorpusArtifacts } from '../corpus-artifacts.js';
-import {
-  normalizeCorpusManifest,
-  serializeCorpusManifest,
-} from '../corpus-manifest.js';
+import { normalizeCorpusManifest, serializeCorpusManifest } from '../corpus-manifest.js';
 import { sha256Digest } from '../../shared/hash.js';
 import { normalizeOrigin } from '../../shared/locale.js';
 import { cachedStage } from '../../cache/stage-cache.js';
@@ -37,23 +34,61 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
     tokenizer: env.tokenizer,
     tokenizerOptions: config.corpus.tokenizer?.options,
     tokenizerProbed: env.tokenizer != null,
-    cachedCount: (tokenizer, text, options, count) => cachedStage(env.cache,
-      'tokenization-v1', { tokenizer, text, options, module: config.corpus.tokenizer?.module }, count,
-      (value) => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0),
-    cachedRag: (identity, produce) => cachedStage(env.cache, 'rag-records-v1',
-      { identity, module: config.corpus.tokenizer?.module }, produce, (value) => Boolean(value && typeof value === 'object' &&
-        Array.isArray(/** @type {any} */ (value).records) && /** @type {any} */ (value).records.every(isRagRecord) &&
-        Array.isArray(/** @type {any} */ (value).diagnostics))),
-    cachedText: (identity, produce) => cachedStage(env.cache, 'artifact-text-v1',
-      identity, produce, (value) => typeof value === 'string'),
-    cachedChunks: (identity, produce) => cachedStage(env.cache, 'artifact-chunks-v2',
-      { identity, module: config.corpus.tokenizer?.module }, produce, (value) => Boolean(value && typeof value === 'object' &&
-        Array.isArray(/** @type {any} */ (value).chunks) && Array.isArray(/** @type {any} */ (value).diagnostics))),
+    cachedCount: (tokenizer, text, options, count) =>
+      cachedStage(
+        env.cache,
+        'tokenization-v1',
+        { tokenizer, text, options, module: config.corpus.tokenizer?.module },
+        count,
+        (value) => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0,
+      ),
+    cachedRag: (identity, produce) =>
+      cachedStage(
+        env.cache,
+        'rag-records-v1',
+        { identity, module: config.corpus.tokenizer?.module },
+        produce,
+        (value) =>
+          Boolean(
+            value &&
+              typeof value === 'object' &&
+              Array.isArray(/** @type {any} */ (value).records) &&
+              /** @type {any} */ (value).records.every(isRagRecord) &&
+              Array.isArray(/** @type {any} */ (value).diagnostics),
+          ),
+      ),
+    cachedText: (identity, produce) =>
+      cachedStage(
+        env.cache,
+        'artifact-text-v1',
+        identity,
+        produce,
+        (value) => typeof value === 'string',
+      ),
+    cachedChunks: (identity, produce) =>
+      cachedStage(
+        env.cache,
+        'artifact-chunks-v2',
+        { identity, module: config.corpus.tokenizer?.module },
+        produce,
+        (value) =>
+          Boolean(
+            value &&
+              typeof value === 'object' &&
+              Array.isArray(/** @type {any} */ (value).chunks) &&
+              Array.isArray(/** @type {any} */ (value).diagnostics),
+          ),
+      ),
   });
-  env.diagnostics.push(...plan.diagnostics.map((diagnostic) => /** @type {import('../../index.js').Diagnostic} */ ({
-    version: /** @type {const} */ (1),
-    ...diagnostic,
-  })));
+  env.diagnostics.push(
+    ...plan.diagnostics.map(
+      (diagnostic) =>
+        /** @type {import('../../index.js').Diagnostic} */ ({
+          version: /** @type {const} */ (1),
+          ...diagnostic,
+        }),
+    ),
+  );
 
   /** @type {Array<Omit<import('../corpus-artifacts.js').CorpusTextArtifact, 'contents'> & { contents: string | Uint8Array; encoding: 'identity'|'gzip' }>} */
   const artifacts = plan.artifacts.map((artifact) => ({ ...artifact, encoding: 'identity' }));
@@ -62,10 +97,18 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
       artifacts.push({
         ...source,
         pathname: `${source.pathname}.gz`,
-        contents: new Uint8Array(Buffer.from(await cachedStage(env.cache, 'artifact-gzip-v1',
-          { contents: source.contents, zlib: process.versions.zlib, level: 9 },
-          () => Buffer.from(deterministicGzip(source.contents)).toString('base64'),
-          (value) => typeof value === 'string' && /^[A-Za-z\d+/]*={0,2}$/.test(value)), 'base64')),
+        contents: new Uint8Array(
+          Buffer.from(
+            await cachedStage(
+              env.cache,
+              'artifact-gzip-v1',
+              { contents: source.contents, zlib: process.versions.zlib, level: 9 },
+              () => Buffer.from(deterministicGzip(source.contents)).toString('base64'),
+              (value) => typeof value === 'string' && /^[A-Za-z\d+/]*={0,2}$/.test(value),
+            ),
+            'base64',
+          ),
+        ),
         sourcePathname: source.pathname,
         encoding: 'gzip',
       });
@@ -79,8 +122,11 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
       owner: { kind: 'core', name: corpusOwner(artifact) },
       contents: artifact.contents,
       group: `astro-aeo/corpus:${groupPath}`,
-      ...(artifact.encoding === 'gzip' ? { contentType: 'application/gzip' } : artifact.kind === 'rag'
-        ? { contentType: 'application/x-ndjson; charset=utf-8' } : {}),
+      ...(artifact.encoding === 'gzip'
+        ? { contentType: 'application/gzip' }
+        : artifact.kind === 'rag'
+          ? { contentType: 'application/x-ndjson; charset=utf-8' }
+          : {}),
       ...(env.runtime ? { runtime: true } : {}),
     });
   }
@@ -93,29 +139,38 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
    * and never finalizes.
    */
   /** @type {Set<string> | null} */
-  const accepted = typeof /** @type {any} */ (env.writer).preview === 'function'
-    ? new Set(/** @type {any} */ (env.writer).preview().manifestEntries
-      ?.filter((/** @type {any} */ entry) => entry.status === 'emitted' || entry.status === 'runtime')
-      .map((/** @type {any} */ entry) => entry.pathname) ?? [])
-    : null;
+  const accepted =
+    typeof (/** @type {any} */ (env.writer).preview) === 'function'
+      ? new Set(
+          /** @type {any} */ (env.writer)
+            .preview()
+            .manifestEntries?.filter(
+              (/** @type {any} */ entry) =>
+                entry.status === 'emitted' || entry.status === 'runtime',
+            )
+            .map((/** @type {any} */ entry) => entry.pathname) ?? [],
+        )
+      : null;
 
   let manifest = plan.manifest;
   if (manifest && config.corpus.compression.gzip && !env.runtime) {
-    const gzipRecords = await Promise.all(artifacts
-      .filter((artifact) => artifact.encoding === 'gzip')
-      .map(async (artifact) => ({
-        origin,
-        pathname: withBase(artifact.pathname, env.base),
-        kind: artifact.kind,
-        ...(artifact.version ? { version: artifact.version } : {}),
-        locale: artifact.locale,
-        section: artifact.section,
-        part: artifact.part,
-        tokenCount: artifact.tokenCount,
-        hash: await sha256Digest(artifact.contents),
-        encoding: /** @type {const} */ ('gzip'),
-        sourcePathname: withBase(/** @type {string} */ (artifact.sourcePathname), env.base),
-      })));
+    const gzipRecords = await Promise.all(
+      artifacts
+        .filter((artifact) => artifact.encoding === 'gzip')
+        .map(async (artifact) => ({
+          origin,
+          pathname: withBase(artifact.pathname, env.base),
+          kind: artifact.kind,
+          ...(artifact.version ? { version: artifact.version } : {}),
+          locale: artifact.locale,
+          section: artifact.section,
+          part: artifact.part,
+          tokenCount: artifact.tokenCount,
+          hash: await sha256Digest(artifact.contents),
+          encoding: /** @type {const} */ ('gzip'),
+          sourcePathname: withBase(/** @type {string} */ (artifact.sourcePathname), env.base),
+        })),
+    );
     manifest = normalizeCorpusManifest({
       ...manifest,
       artifacts: [...manifest.artifacts, ...gzipRecords],
@@ -123,31 +178,42 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
   }
   if (manifest && accepted) {
     const isAccepted = (/** @type {string} */ pathname) => accepted.has(pathname);
-    const canonicalPaths = new Set(manifest.locales.map((/** @type {any} */ locale) => locale.canonicalArtifact));
+    const canonicalPaths = new Set(
+      manifest.locales.map((/** @type {any} */ locale) => locale.canonicalArtifact),
+    );
     if (
       manifest.artifacts.length === 0 ||
       manifest.artifacts.every((/** @type {any} */ artifact) => !isAccepted(artifact.pathname)) ||
       [...canonicalPaths].some((pathname) => !isAccepted(pathname))
     ) {
-      env.diagnostics.push(/** @type {import('../../index.js').Diagnostic} */ ({
-        version: 1,
-        code: 'corpus-manifest-skipped',
-        severity: 'warning',
-        message: 'The corpus manifest was skipped because a canonical corpus artifact lost ownership arbitration.',
-      }));
+      env.diagnostics.push(
+        /** @type {import('../../index.js').Diagnostic} */ ({
+          version: 1,
+          code: 'corpus-manifest-skipped',
+          severity: 'warning',
+          message:
+            'The corpus manifest was skipped because a canonical corpus artifact lost ownership arbitration.',
+        }),
+      );
       manifest = undefined;
     } else {
-      const kept = manifest.artifacts.filter((/** @type {any} */ artifact) => isAccepted(artifact.pathname));
+      const kept = manifest.artifacts.filter((/** @type {any} */ artifact) =>
+        isAccepted(artifact.pathname),
+      );
       if (kept.length < manifest.artifacts.length) {
-        const dropped = new Set(manifest.artifacts
-          .filter((/** @type {any} */ artifact) => !isAccepted(artifact.pathname))
-          .map((/** @type {any} */ artifact) => artifact.pathname));
+        const dropped = new Set(
+          manifest.artifacts
+            .filter((/** @type {any} */ artifact) => !isAccepted(artifact.pathname))
+            .map((/** @type {any} */ artifact) => artifact.pathname),
+        );
         manifest = normalizeCorpusManifest({
           ...manifest,
           artifacts: kept,
           pages: manifest.pages.map((/** @type {any} */ page) => ({
             ...page,
-            chunks: (page.chunks ?? []).filter((/** @type {string} */ chunk) => !dropped.has(chunk)),
+            chunks: (page.chunks ?? []).filter(
+              (/** @type {string} */ chunk) => !dropped.has(chunk),
+            ),
           })),
         });
       }
@@ -162,31 +228,41 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
       ...(env.runtime ? { runtime: true } : {}),
     });
   }
-  if (manifest) for (const archive of plan.manifests ?? []) {
-    const version = archive.manifest.locales[0]?.version;
-    const scoped = normalizeCorpusManifest({ ...archive.manifest,
-      locales: manifest.locales.filter((/** @type {any} */ entry) => entry.version === version),
-      pages: manifest.pages.filter((/** @type {any} */ entry) => entry.version === version),
-      artifacts: manifest.artifacts.filter((/** @type {any} */ entry) => entry.version === version),
-    });
-    env.writer.write({ route: archive.pathname, owner: { kind: 'core', name: 'corpusManifest' },
-      contents: serializeCorpusManifest(scoped), contentType: 'application/json; charset=utf-8',
-      ...(env.runtime ? { runtime: true } : {}) });
-  }
+  if (manifest)
+    for (const archive of plan.manifests ?? []) {
+      const version = archive.manifest.locales[0]?.version;
+      const scoped = normalizeCorpusManifest({
+        ...archive.manifest,
+        locales: manifest.locales.filter((/** @type {any} */ entry) => entry.version === version),
+        pages: manifest.pages.filter((/** @type {any} */ entry) => entry.version === version),
+        artifacts: manifest.artifacts.filter(
+          (/** @type {any} */ entry) => entry.version === version,
+        ),
+      });
+      env.writer.write({
+        route: archive.pathname,
+        owner: { kind: 'core', name: 'corpusManifest' },
+        contents: serializeCorpusManifest(scoped),
+        contentType: 'application/json; charset=utf-8',
+        ...(env.runtime ? { runtime: true } : {}),
+      });
+    }
   return { artifacts, manifest, tokenizer: plan.tokenizer, ragRecords: plan.ragRecords };
 }
 
 /** @param {{ kind: string; encoding: 'identity'|'gzip' }} artifact */
 function corpusOwner(artifact) {
   if (artifact.encoding === 'gzip') return 'corpusGzip';
-  return ({
-    index: 'llmsTxt',
-    full: 'llmsFullTxt',
-    small: 'llmsSmallTxt',
-    chunk: 'corpusChunk',
-    alias: 'corpusAlias',
-    rag: 'corpusRag',
-  })[artifact.kind] ?? 'corpusArtifact';
+  return (
+    {
+      index: 'llmsTxt',
+      full: 'llmsFullTxt',
+      small: 'llmsSmallTxt',
+      chunk: 'corpusChunk',
+      alias: 'corpusAlias',
+      rag: 'corpusRag',
+    }[artifact.kind] ?? 'corpusArtifact'
+  );
 }
 
 /** @param {string} value */

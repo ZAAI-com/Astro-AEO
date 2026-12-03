@@ -25,16 +25,23 @@ export function deploymentFactsPath(projectRoot) {
  * }} facts
  */
 export function serializeDeploymentFacts(facts) {
-  const ownership = facts.ownership.map((entry) => `${entry.status} ${entry.pathname}`).sort().join('\n');
-  return `${JSON.stringify({
-    version: 1,
-    output: facts.output,
-    adapter: facts.adapter,
-    base: facts.base || '/',
-    buildFormat: facts.buildFormat,
-    trailingSlash: facts.trailingSlash,
-    negotiation: facts.negotiation,
-    edgeProvider: facts.edgeProvider,
-    ownershipDigest: `sha256:${createHash('sha256').update(ownership).digest('hex')}`,
-  }, null, 2)}\n`;
+  const ownership = facts.ownership
+    .map((entry) => `${entry.status} ${entry.pathname}`)
+    .sort()
+    .join('\n');
+  return `${JSON.stringify(
+    {
+      version: 1,
+      output: facts.output,
+      adapter: facts.adapter,
+      base: facts.base || '/',
+      buildFormat: facts.buildFormat,
+      trailingSlash: facts.trailingSlash,
+      negotiation: facts.negotiation,
+      edgeProvider: facts.edgeProvider,
+      ownershipDigest: `sha256:${createHash('sha256').update(ownership).digest('hex')}`,
+    },
+    null,
+    2,
+  )}\n`;
 }

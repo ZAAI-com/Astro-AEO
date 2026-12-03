@@ -10,7 +10,9 @@ import {
 
 describe('scanMarkdownBlocks', () => {
   test('separates headings, paragraphs, and complete fences', () => {
-    const blocks = scanMarkdownBlocks('# Heading\r\n\r\nOne\nline\n\n```js\n\nconst x = 1;\n```\n\nEnd.');
+    const blocks = scanMarkdownBlocks(
+      '# Heading\r\n\r\nOne\nline\n\n```js\n\nconst x = 1;\n```\n\nEnd.',
+    );
     expect(blocks.map(({ kind, text }) => ({ kind, text }))).toEqual([
       { kind: 'heading', text: '# Heading' },
       { kind: 'paragraph', text: 'One\nline' },
@@ -92,9 +94,12 @@ describe('section slugs and chunk paths', () => {
     expect(formatChunkPart(1)).toBe('0001');
     expect(formatChunkPart(10_000)).toBe('10000');
     expect(chunkPathname({ sectionSlug: 'guides', part: 2 })).toBe('/llms/guides-0002.txt');
-    expect(chunkPathname({ locale: 'en', sectionSlug: 'guides', part: 2 })).toBe('/en/llms/guides-0002.txt');
-    expect(chunkPathname({ locale: 'français', sectionSlug: 'guides', part: 2 }))
-      .toBe('/fran%C3%A7ais/llms/guides-0002.txt');
+    expect(chunkPathname({ locale: 'en', sectionSlug: 'guides', part: 2 })).toBe(
+      '/en/llms/guides-0002.txt',
+    );
+    expect(chunkPathname({ locale: 'français', sectionSlug: 'guides', part: 2 })).toBe(
+      '/fran%C3%A7ais/llms/guides-0002.txt',
+    );
     expect(() => formatChunkPart(0)).toThrow(/positive safe integer/);
   });
 });

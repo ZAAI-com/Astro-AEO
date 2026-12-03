@@ -36,7 +36,9 @@ export function defineAeoPage(input = {}) {
   const body = typeof entry?.body === 'string' ? entry.body : undefined;
   // The kind decides what an entry body is: an MDX body holds imports and JSX,
   // so it goes to a registered renderer (or rendered extraction), never verbatim.
-  const inferredKind = hasPath ? sourceKindFor(sourcePath, typeof (input.markdown ?? body) === 'string') : undefined;
+  const inferredKind = hasPath
+    ? sourceKindFor(sourcePath, typeof (input.markdown ?? body) === 'string')
+    : undefined;
   const sourceKind = isSourceKind(input.sourceKind) ? input.sourceKind : inferredKind;
   const markdown = input.markdown ?? (sourceKind === 'mdx' ? undefined : body);
   if (typeof markdown === 'string') marker.markdown = markdown;

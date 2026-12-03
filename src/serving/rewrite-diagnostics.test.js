@@ -153,9 +153,7 @@ describe('isForbiddenPrerenderedRewriteError', () => {
         new Error("the cache entry for '/a.astro' is marked as prerendered"),
       ),
     ).toBe(false);
-    expect(
-      isForbiddenPrerenderedRewriteError({ message: 'is marked as prerendered' }),
-    ).toBe(false);
+    expect(isForbiddenPrerenderedRewriteError({ message: 'is marked as prerendered' })).toBe(false);
   });
 
   // Astro only throws this error when the rewrite target is prerendered, and it
@@ -174,7 +172,9 @@ describe('isForbiddenPrerenderedRewriteError', () => {
     expect(read('middleware/sequence.js')).toContain('routeData.prerender === true');
 
     // The request that target would have received: headers replaced wholesale.
-    expect(read('routing/rewrite.js')).toContain('headers: isPrerendered ? {} : oldRequest.headers');
+    expect(read('routing/rewrite.js')).toContain(
+      'headers: isPrerendered ? {} : oldRequest.headers',
+    );
 
     // And the query string dropped, so the loopback's preserved query cannot make
     // the loopback render see more than the in-process render would have.

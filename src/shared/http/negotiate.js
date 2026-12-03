@@ -156,7 +156,12 @@ function entrySpecificity(entry) {
 export function prefersMarkdown(header) {
   const entries = parseAccept(header);
   if (!entries) return false;
-  if (!entries.some((entry) => entry.type === MARKDOWN_OFFER.type && entry.q > 0 && matchesOffer(entry, MARKDOWN_OFFER))) {
+  if (
+    !entries.some(
+      (entry) =>
+        entry.type === MARKDOWN_OFFER.type && entry.q > 0 && matchesOffer(entry, MARKDOWN_OFFER),
+    )
+  ) {
     return false;
   }
   const markdown = scoreFor(entries, [MARKDOWN_OFFER]);

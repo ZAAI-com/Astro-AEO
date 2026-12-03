@@ -66,7 +66,10 @@ for (const [index, trailingSlash] of modes.entries()) {
     assert.equal(markdown.status, 200, `${trailingSlash}: direct Markdown status`);
     assert.match(markdown.headers.get('content-type') ?? '', /text\/markdown/);
     assert.equal(markdown.headers.get('link'), `<${canonical}>; rel="canonical"`);
-    assert.ok((await markdown.text()).includes('QUERY-compat'), `${trailingSlash}: query preserved`);
+    assert.ok(
+      (await markdown.text()).includes('QUERY-compat'),
+      `${trailingSlash}: query preserved`,
+    );
 
     const catalogMarkdown = await fetch(`${base}/catalog-dynamic.md`);
     assert.equal(catalogMarkdown.status, 200, `${trailingSlash}: catalog Markdown status`);

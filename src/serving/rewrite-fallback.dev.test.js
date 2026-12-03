@@ -30,7 +30,10 @@ function createFixture() {
   const root = mkdtempSync(join(TEMP_PARENT, 'dev-rewrite-fallback-'));
   roots.push(root);
   write(root, 'package.json', '{"type":"module"}\n');
-  write(root, 'astro.config.mjs', `
+  write(
+    root,
+    'astro.config.mjs',
+    `
 import { defineConfig } from 'astro/config';
 import aeo from 'astro-aeo';
 
@@ -39,19 +42,31 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [aeo({ corpus: { runtime: { maxPages: 30 } } })],
 });
-`);
-  write(root, 'src/pages/index.astro', `
+`,
+  );
+  write(
+    root,
+    'src/pages/index.astro',
+    `
 <html><head><title>Home</title></head><body><h1>Home</h1></body></html>
-`);
+`,
+  );
   // Sorted ahead of the catch-all and owns nothing: the candidate Astro picks.
-  write(root, 'src/pages/[category]/index.astro', `---
+  write(
+    root,
+    'src/pages/[category]/index.astro',
+    `---
 export function getStaticPaths() {
   return [];
 }
 ---
 <html><head><title>Category</title></head><body><h1>Category</h1></body></html>
-`);
-  write(root, 'src/pages/[...slug].astro', `---
+`,
+  );
+  write(
+    root,
+    'src/pages/[...slug].astro',
+    `---
 export function getStaticPaths() {
   return [{ params: { slug: 'alpha' } }, { params: { slug: 'beta' } }];
 }
@@ -61,7 +76,8 @@ const { slug } = Astro.params;
   <h1>{slug}</h1>
   <p>Body for {slug}.</p>
 </body></html>
-`);
+`,
+  );
   return root;
 }
 
@@ -113,17 +129,25 @@ async function startServer(root) {
     { cwd: PACKAGE_ROOT, env: childEnv(), stdio: ['ignore', 'pipe', 'pipe'] },
   );
   servers.add(child);
-  child.stdout.on('data', (chunk) => { output += String(chunk).replace(ANSI, ''); });
-  child.stderr.on('data', (chunk) => { output += String(chunk).replace(ANSI, ''); });
+  child.stdout.on('data', (chunk) => {
+    output += String(chunk).replace(ANSI, '');
+  });
+  child.stderr.on('data', (chunk) => {
+    output += String(chunk).replace(ANSI, '');
+  });
   let base = `http://127.0.0.1:${port}`;
-  await waitFor(async () => {
-    base = resolveBase(output, port);
-    try {
-      return (await fetch(`${base}/`)).ok;
-    } catch {
-      return false;
-    }
-  }, 'dev server readiness', () => output);
+  await waitFor(
+    async () => {
+      base = resolveBase(output, port);
+      try {
+        return (await fetch(`${base}/`)).ok;
+      } catch {
+        return false;
+      }
+    },
+    'dev server readiness',
+    () => output,
+  );
   return { child, base, output: () => output };
 }
 
@@ -157,8 +181,12 @@ async function build(root) {
     env: childEnv(),
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  child.stdout.on('data', (chunk) => { output += String(chunk).replace(ANSI, ''); });
-  child.stderr.on('data', (chunk) => { output += String(chunk).replace(ANSI, ''); });
+  child.stdout.on('data', (chunk) => {
+    output += String(chunk).replace(ANSI, '');
+  });
+  child.stderr.on('data', (chunk) => {
+    output += String(chunk).replace(ANSI, '');
+  });
   const [code] = await once(child, 'exit');
   if (code !== 0) throw new Error(`astro build failed\n${output}`);
   return output;
@@ -169,7 +197,9 @@ afterAll(async () => {
   for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 
-describe('development rewrite fallback for overlapping dynamic routes', { concurrent: false }, () => {
+describe('development rewrite fallback for overlapping dynamic routes', {
+  concurrent: false,
+}, () => {
   test('aggregate corpora and companions still cover the shadowed routes', async () => {
     const root = createFixture();
     const running = await startServer(root);
@@ -200,8 +230,6 @@ describe('development rewrite fallback for overlapping dynamic routes', { concur
     const llms = readFileSync(join(root, 'dist', 'llms.txt'), 'utf8');
     expect(llms).toContain('/alpha.md');
     expect(llms).toContain('/beta.md');
-    expect(readFileSync(join(root, 'dist', 'alpha.md'), 'utf8')).toContain(
-      'Body for alpha.',
-    );
+    expect(readFileSync(join(root, 'dist', 'alpha.md'), 'utf8')).toContain('Body for alpha.');
   });
 });

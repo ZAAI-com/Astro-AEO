@@ -87,7 +87,8 @@ export function deepFreeze(value) {
       current === null ||
       (typeof current !== 'object' && typeof current !== 'function') ||
       seen.has(/** @type {object} */ (current))
-    ) return;
+    )
+      return;
     seen.add(/** @type {object} */ (current));
     for (const child of Object.values(current)) visit(child);
     if (!Object.isFrozen(current)) Object.freeze(current);

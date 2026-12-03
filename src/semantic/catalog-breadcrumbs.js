@@ -42,7 +42,14 @@ function catalogPath(value) {
   const inspected = inspectRootPathname(value);
   if (urlPath === null || inspected === null) return null;
   const key = normalizePath(inspected.decoded);
-  if (key !== '/' && key.slice(1).split('/').some((segment) => !segment)) return null;
+  if (
+    key !== '/' &&
+    key
+      .slice(1)
+      .split('/')
+      .some((segment) => !segment)
+  )
+    return null;
   return { key, urlPath };
 }
 

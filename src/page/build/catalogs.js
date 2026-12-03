@@ -82,8 +82,7 @@ export async function preloadCatalogModules(
     if (extension && UNSUPPORTED_LOCAL_EXTENSIONS.has(extension)) {
       reportCatalogDiagnostic(diagnostics, logger, {
         code: 'catalog-unsupported-module-format',
-        message:
-          `astro-aeo: the page catalog "${catalog.module}" uses ${extension}, but catalogs are loaded directly by Node and must be compiled to .js, .mjs, or .cjs so they work on every supported Node version; it contributed nothing.`,
+        message: `astro-aeo: the page catalog "${catalog.module}" uses ${extension}, but catalogs are loaded directly by Node and must be compiled to .js, .mjs, or .cjs so they work on every supported Node version; it contributed nothing.`,
         sourcePath: catalog.module,
       });
       continue;
@@ -221,13 +220,16 @@ export async function loadCatalogPages(catalogs, load, logger, context, diagnost
               sourcePath: catalog.module,
             });
           }
-          const directives = entry.directives && typeof entry.directives === 'object' && !Array.isArray(entry.directives)
-            ? Object.fromEntries(
-                ['index', 'includeInLlms', 'includeInLlmsFull', 'generateMarkdown']
-                  .filter((key) => typeof entry.directives[key] === 'boolean')
-                  .map((key) => [key, entry.directives[key]]),
-              )
-            : undefined;
+          const directives =
+            entry.directives &&
+            typeof entry.directives === 'object' &&
+            !Array.isArray(entry.directives)
+              ? Object.fromEntries(
+                  ['index', 'includeInLlms', 'includeInLlmsFull', 'generateMarkdown']
+                    .filter((key) => typeof entry.directives[key] === 'boolean')
+                    .map((key) => [key, entry.directives[key]]),
+                )
+              : undefined;
           pages.push({
             pathname,
             ...(origin ? { origin } : {}),
@@ -308,7 +310,10 @@ export function mergeCatalogPages(concrete, catalog) {
   for (const page of concrete) {
     const pathname = normalizePath(page.pathname || '/');
     const origin = /** @type {{ origin?: string }} */ (page).origin;
-    const identity = pageCatalogIdentity(origin === undefined ? null : normalizeOrigin(origin), pathname);
+    const identity = pageCatalogIdentity(
+      origin === undefined ? null : normalizeOrigin(origin),
+      pathname,
+    );
     if (!merged.has(identity)) merged.set(identity, { ...page, pathname });
   }
   for (const descriptor of catalog) {

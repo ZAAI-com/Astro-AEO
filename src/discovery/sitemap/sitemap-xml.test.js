@@ -15,10 +15,12 @@ describe('parseSitemapXml', () => {
     expect(parsed.findings).toEqual([]);
     expect(parsed).toMatchObject({
       kind: 'urlset',
-      urls: [{
-        loc: 'https://example.test/en/?a=1&b=2',
-        alternates: [{ language: 'en-US', url: 'https://example.test/en/' }],
-      }],
+      urls: [
+        {
+          loc: 'https://example.test/en/?a=1&b=2',
+          alternates: [{ language: 'en-US', url: 'https://example.test/en/' }],
+        },
+      ],
     });
   });
 
@@ -40,7 +42,9 @@ describe('parseSitemapXml', () => {
       `<?XML version="1.0"?><urlset xmlns="${NS}"/>`,
       `<?xml-stylesheet href="x.xsl"?><?xml version="1.0"?><urlset xmlns="${NS}"/>`,
     ]) {
-      expect(parseSitemapXml(xml).findings.map((entry) => entry.code)).toContain('sitemap-xml-malformed');
+      expect(parseSitemapXml(xml).findings.map((entry) => entry.code)).toContain(
+        'sitemap-xml-malformed',
+      );
     }
   });
 
@@ -50,7 +54,10 @@ describe('parseSitemapXml', () => {
       `<?xml version="1.0"?><urlset xmlns="${NS}"><!-- -><url><loc>https://example.test/</loc></url></urlset>`,
     ]) {
       const parsed = parseSitemapXml(xml);
-      expect(parsed.findings.map((entry) => entry.code), xml).toContain('sitemap-xml-malformed');
+      expect(
+        parsed.findings.map((entry) => entry.code),
+        xml,
+      ).toContain('sitemap-xml-malformed');
     }
     const accepted = parseSitemapXml(
       `<?xml version="1.0"?><urlset xmlns="${NS}"><!-- fine --><url><loc>https://example.test/</loc></url></urlset>`,
@@ -67,10 +74,12 @@ describe('parseSitemapXml', () => {
         '</url></urlset>',
     );
     expect(parsed.findings).toEqual([]);
-    expect(parsed.urls).toEqual([{
-      loc: 'https://example.test/en/',
-      alternates: [{ language: 'fr', url: 'https://example.test/fr/' }],
-    }]);
+    expect(parsed.urls).toEqual([
+      {
+        loc: 'https://example.test/en/',
+        alternates: [{ language: 'fr', url: 'https://example.test/fr/' }],
+      },
+    ]);
   });
 
   test('rejects non-whitespace text in element-only containers', () => {
@@ -98,7 +107,9 @@ describe('parseSitemapXml', () => {
       `<?1bad?><urlset xmlns="${NS}"/>`,
       `<?a:b:c?><urlset xmlns="${NS}"/>`,
     ]) {
-      expect(parseSitemapXml(xml).findings.map((entry) => entry.code)).toContain('sitemap-xml-malformed');
+      expect(parseSitemapXml(xml).findings.map((entry) => entry.code)).toContain(
+        'sitemap-xml-malformed',
+      );
     }
   });
 
@@ -116,7 +127,10 @@ describe('parseSitemapXml', () => {
     // The second <url> does not declare xmlns:xhtml, so its xhtml:link is an
     // unknown extension element rather than an alternate.
     expect(parsed.urls).toEqual([
-      { loc: 'https://example.test/en/', alternates: [{ language: 'fr', url: 'https://example.test/fr/' }] },
+      {
+        loc: 'https://example.test/en/',
+        alternates: [{ language: 'fr', url: 'https://example.test/fr/' }],
+      },
       { loc: 'https://example.test/plain/', alternates: [] },
     ]);
   });
@@ -128,7 +142,9 @@ describe('parseSitemapXml', () => {
       `<urlset xmlns="${NS}"><url><loc>https://example.test/?a=1&b=2</loc></url></urlset>`,
       `<urlset xmlns="${NS}"><url><loc>https://example.test/</url></loc></urlset>`,
     ]) {
-      expect(parseSitemapXml(xml).findings.map((entry) => entry.code)).toContain('sitemap-xml-malformed');
+      expect(parseSitemapXml(xml).findings.map((entry) => entry.code)).toContain(
+        'sitemap-xml-malformed',
+      );
     }
   });
 
@@ -141,7 +157,9 @@ describe('parseSitemapXml', () => {
   });
 
   test('rejects a root element that is neither urlset nor sitemapindex', () => {
-    const parsed = parseSitemapXml(`<feed xmlns="${NS}"><url><loc>https://example.test/</loc></url></feed>`);
+    const parsed = parseSitemapXml(
+      `<feed xmlns="${NS}"><url><loc>https://example.test/</loc></url></feed>`,
+    );
     expect(parsed.findings.map((entry) => entry.code)).toEqual(['sitemap-root-invalid']);
     expect(parsed).toMatchObject({ kind: null, locations: [], urls: [] });
   });
@@ -162,7 +180,10 @@ describe('parseSitemapXml', () => {
 
   test.each([
     ['no loc at all', '<sitemap><lastmod>2026-01-01</lastmod></sitemap>'],
-    ['two locs', '<sitemap><loc>https://example.test/a.xml</loc><loc>https://example.test/b.xml</loc></sitemap>'],
+    [
+      'two locs',
+      '<sitemap><loc>https://example.test/a.xml</loc><loc>https://example.test/b.xml</loc></sitemap>',
+    ],
     ['an empty loc', '<sitemap><loc> </loc></sitemap>'],
   ])('rejects a <sitemap> entry with %s and reports the empty index', (_label, entry) => {
     const parsed = parseSitemapXml(`<sitemapindex xmlns="${NS}">${entry}</sitemapindex>`);
@@ -194,19 +215,34 @@ describe('parseSitemapXml', () => {
   });
 
   test.each([
-    ['an unclosed comment', `<urlset xmlns="${NS}"><!-- never closed <url><loc>https://example.test/</loc></url></urlset>`],
-    ['a duplicate attribute', `<urlset xmlns="${NS}"><url a="1" a="2"><loc>https://example.test/</loc></url></urlset>`],
-    ['an unescaped < in an attribute value', `<urlset xmlns="${NS}"><url a="1<2"><loc>https://example.test/</loc></url></urlset>`],
+    [
+      'an unclosed comment',
+      `<urlset xmlns="${NS}"><!-- never closed <url><loc>https://example.test/</loc></url></urlset>`,
+    ],
+    [
+      'a duplicate attribute',
+      `<urlset xmlns="${NS}"><url a="1" a="2"><loc>https://example.test/</loc></url></urlset>`,
+    ],
+    [
+      'an unescaped < in an attribute value',
+      `<urlset xmlns="${NS}"><url a="1<2"><loc>https://example.test/</loc></url></urlset>`,
+    ],
     ['multiple root elements', `<urlset xmlns="${NS}"/><urlset xmlns="${NS}"/>`],
   ])('rejects %s as malformed XML', (_label, xml) => {
-    expect(parseSitemapXml(xml).findings.map((finding) => finding.code)).toContain('sitemap-xml-malformed');
+    expect(parseSitemapXml(xml).findings.map((finding) => finding.code)).toContain(
+      'sitemap-xml-malformed',
+    );
   });
 
   test('reads sitemap indexes and rejects duplicate hreflang languages', () => {
     const index = parseSitemapXml(
       `<sitemapindex xmlns="${NS}"><sitemap><loc>https://example.test/sitemap-0.xml</loc></sitemap></sitemapindex>`,
     );
-    expect(index).toMatchObject({ kind: 'index', locations: ['https://example.test/sitemap-0.xml'], findings: [] });
+    expect(index).toMatchObject({
+      kind: 'index',
+      locations: ['https://example.test/sitemap-0.xml'],
+      findings: [],
+    });
 
     const urlset = parseSitemapXml(
       `<urlset xmlns="${NS}" xmlns:xhtml="${XHTML}"><url>` +

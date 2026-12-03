@@ -72,7 +72,11 @@ describe('emitSitemapAlias', () => {
 
   test('self-copy (source === output): returns false, warns, leaves source intact', () => {
     writeFileSync(join(dir, 'sitemap.xml'), RAW);
-    const result = emitSitemapAlias(distDir, cfg({ sourceFilename: 'sitemap.xml', outputFilename: 'sitemap.xml' }), logger);
+    const result = emitSitemapAlias(
+      distDir,
+      cfg({ sourceFilename: 'sitemap.xml', outputFilename: 'sitemap.xml' }),
+      logger,
+    );
     expect(result).toBe(false);
     expect(warnings.some((w) => w.includes('same file'))).toBe(true);
     expect(Buffer.compare(readFileSync(join(dir, 'sitemap.xml')), RAW)).toBe(0);

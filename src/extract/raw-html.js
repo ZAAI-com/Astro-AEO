@@ -14,12 +14,24 @@ import {
  * `data-*`, framework scoping attributes) is presentation and is dropped.
  */
 const RAW_HTML_ATTRIBUTES = new Set([
-  'href', 'src', 'alt', 'title', 'colspan', 'rowspan', 'scope', 'headers', 'datetime', 'lang',
-  'aria-label', 'poster', 'type',
+  'href',
+  'src',
+  'alt',
+  'title',
+  'colspan',
+  'rowspan',
+  'scope',
+  'headers',
+  'datetime',
+  'lang',
+  'aria-label',
+  'poster',
+  'type',
 ]);
 
 /** Cell content a GFM pipe table cannot represent on one line. */
-const TABLE_BLOCK_CONTENT = 'p, ul, ol, pre, blockquote, table, h1, h2, h3, h4, h5, h6, hr, dl, figure';
+const TABLE_BLOCK_CONTENT =
+  'p, ul, ol, pre, blockquote, table, h1, h2, h3, h4, h5, h6, hr, dl, figure';
 
 /**
  * A table converts to a GFM pipe table when every cell is a single span and
@@ -105,14 +117,19 @@ export function addKeepRule(td) {
     filter: (node) => node.nodeName === 'STRONG' && node.getAttribute(TAB_LABEL_ATTRIBUTE) !== null,
     replacement: (_content, node) => {
       // Turndown escapes Markdown punctuation, but not HTML delimiters in text.
-      const label = td.escape(node.textContent ?? '').replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const label = td
+        .escape(node.textContent ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
       return `**${label}**`;
     },
   });
   // Added first so kept raw HTML and tables still take precedence.
   td.addRule('astroAeoImageGap', {
-    filter: (node) => node.nodeName === 'IMG' && node.getAttribute(GAP_ATTRIBUTE) !== null &&
+    filter: (node) =>
+      node.nodeName === 'IMG' &&
+      node.getAttribute(GAP_ATTRIBUTE) !== null &&
       node.getAttribute(KEEP_ATTRIBUTE) === null,
     replacement: (content, node, options) => {
       const markdown = /** @type {any} */ (options).rules.image.replacement(content, node, options);

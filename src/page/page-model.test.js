@@ -21,7 +21,9 @@ const page = (body, head = '') =>
 test('an inferred converted source keeps its original body hash without publishing raw MDX', async () => {
   const body = 'import Private from "private";\n<Private />';
   const marker = { markdown: '# Converted\n', sourceBody: body, sourceKind: 'mdx' };
-  const html = page(`<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker="inferred">${serializeJsonLd(marker)}</script>`);
+  const html = page(
+    `<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker="inferred">${serializeJsonLd(marker)}</script>`,
+  );
   const result = await buildPage({ pathname: '/source', html, config: resolveConfig({}), site });
   expect(result.page.source).toMatchObject({ body, hash: await sha256Digest(body) });
   expect(result.page.markdown).toBe('# Converted\n');
@@ -30,19 +32,35 @@ test('an inferred converted source keeps its original body hash without publishi
 
 test('held source bodies have content-derived hashes, not catalog claims', async () => {
   const body = '# Exact source';
-  const result = await buildPage({ pathname: '/source', html: page('<p>Rendered</p>'),
-    config: resolveConfig({}), site, authored: { markdown: body, kind: 'markdown', hash: 'untrusted' } });
+  const result = await buildPage({
+    pathname: '/source',
+    html: page('<p>Rendered</p>'),
+    config: resolveConfig({}),
+    site,
+    authored: { markdown: body, kind: 'markdown', hash: 'untrusted' },
+  });
   expect(result.page.source).toMatchObject({ body, hash: await sha256Digest(body) });
 });
 
 test('MDX source is retained privately and hashed without publishing it', async () => {
   const body = 'import Secret from "private";\n<Secret />';
-  const renderer = { name: 'probe', module: './probe.js', inline: false, render: async (input) => {
-    expect(input.source.hash).toBe(await sha256Digest(body));
-    return { status: 'decline' };
-  } };
-  const result = await buildPage({ pathname: '/source', html: page('<p>Rendered</p>'),
-    config: resolveConfig({}), site, authored: { body, kind: 'mdx', hash: 'untrusted' }, renderers: [renderer] });
+  const renderer = {
+    name: 'probe',
+    module: './probe.js',
+    inline: false,
+    render: async (input) => {
+      expect(input.source.hash).toBe(await sha256Digest(body));
+      return { status: 'decline' };
+    },
+  };
+  const result = await buildPage({
+    pathname: '/source',
+    html: page('<p>Rendered</p>'),
+    config: resolveConfig({}),
+    site,
+    authored: { body, kind: 'mdx', hash: 'untrusted' },
+    renderers: [renderer],
+  });
   expect(result.page.source).toMatchObject({ body, hash: await sha256Digest(body) });
   expect(result.page.markdown).toBe('Rendered');
 });
@@ -90,12 +108,16 @@ describe('buildPage', () => {
   const config = resolveConfig();
 
   test('retained inactive panels do not expose collection markers', async () => {
-    const marker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' +
+    const marker =
+      '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' +
       '{"sourcePath":"private-panel-source.md","title":"Panel title"}</script>';
     const result = await buildPage({
       pathname: '/tabs/',
-      html: page('<section role="tabpanel" hidden><h1>Inactive panel</h1>' + marker +
-        '<p>Panel instructions.</p></section>'),
+      html: page(
+        '<section role="tabpanel" hidden><h1>Inactive panel</h1>' +
+          marker +
+          '<p>Panel instructions.</p></section>',
+      ),
       config,
       site,
     });
@@ -107,11 +129,19 @@ describe('buildPage', () => {
 
   test('carries a valid version from the authored input and omits the field otherwise', async () => {
     const build = (/** @type {any} */ authored) =>
-      buildPage({ pathname: '/docs/', html: page('<h1>Docs</h1><p>Body.</p>'), config, site, authored });
+      buildPage({
+        pathname: '/docs/',
+        html: page('<h1>Docs</h1><p>Body.</p>'),
+        config,
+        site,
+        authored,
+      });
     const versioned = await build({ version: 'v2' });
     expect('page' in versioned && versioned.page.version).toBe('v2');
-    const grouped = await build({ versionGroup: 'logical-doc',
-      alternates: [{ kind: 'version', version: 'v1', url: 'https://example.com/v1/doc/' }] });
+    const grouped = await build({
+      versionGroup: 'logical-doc',
+      alternates: [{ kind: 'version', version: 'v1', url: 'https://example.com/v1/doc/' }],
+    });
     expect(grouped.page.versionGroup).toBe('logical-doc');
     expect(grouped.page.alternates[0].kind).toBe('version');
     expect((await build({ versionGroup: '\u0000invalid' })).page.versionGroup).toBeUndefined();
@@ -167,12 +197,12 @@ describe('buildPage', () => {
       pathname: '/plain-text',
       html: page(
         '<h1>Visible</h1>' +
-        '<script>SECRET_SCRIPT</script>' +
-        '<style>SECRET_STYLE</style>' +
-        '<noscript>SECRET_NOSCRIPT</noscript>' +
-        '<template>SECRET_TEMPLATE</template>' +
-        '<iframe>SECRET_FRAME</iframe>' +
-        '<p>Body.</p>',
+          '<script>SECRET_SCRIPT</script>' +
+          '<style>SECRET_STYLE</style>' +
+          '<noscript>SECRET_NOSCRIPT</noscript>' +
+          '<template>SECRET_TEMPLATE</template>' +
+          '<iframe>SECRET_FRAME</iframe>' +
+          '<p>Body.</p>',
       ),
       config,
       site,
@@ -282,7 +312,8 @@ describe('buildPage', () => {
       body: "import Callout from '../../components/Callout.astro';\n\n# Guide\n\n<Callout>Read this first.</Callout>\n",
       data: { title: 'Guide' },
     };
-    const marker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' +
+    const marker =
+      '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' +
       `${serializeJsonLd(defineAeoPage({ source: entry }))}</script>`;
     const html = page(`${marker}<h1>Guide</h1><p>Read this first.</p>`);
 
@@ -290,25 +321,35 @@ describe('buildPage', () => {
     expect(extracted.page.markdown).not.toContain('import ');
     expect(extracted.page.markdown).not.toContain('<Callout');
     expect(extracted.page.markdown).toContain('Read this first.');
-    expect(extracted.page.source).toMatchObject({ kind: 'mdx', strategy: 'rendered', path: entry.filePath });
+    expect(extracted.page.source).toMatchObject({
+      kind: 'mdx',
+      strategy: 'rendered',
+      path: entry.filePath,
+    });
 
     const rendered = await buildPage({
       pathname: '/guide',
       html,
       config,
       site,
-      renderers: [{
-        name: 'astro-aeo/mdx',
-        options: { components: { Callout: { action: 'unwrap' } } },
-        render: mdxRenderer.render,
-      }],
+      renderers: [
+        {
+          name: 'astro-aeo/mdx',
+          options: { components: { Callout: { action: 'unwrap' } } },
+          render: mdxRenderer.render,
+        },
+      ],
     });
     expect(rendered.page.markdown).toContain('# Guide');
     expect(rendered.page.markdown).toContain('Read this first.');
     expect(rendered.page.markdown).not.toContain('import ');
     expect(rendered.page.markdown).not.toContain('<Callout');
     expect(rendered.page.extraction).toMatchObject({ strategy: 'renderer:astro-aeo/mdx' });
-    expect(rendered.page.source).toMatchObject({ kind: 'mdx', strategy: 'marker', path: entry.filePath });
+    expect(rendered.page.source).toMatchObject({
+      kind: 'mdx',
+      strategy: 'marker',
+      path: entry.filePath,
+    });
   });
 
   test('preserves explicitly empty authored Markdown without initializing Turndown', async () => {
@@ -356,7 +397,11 @@ describe('buildPage', () => {
     });
 
     expect(result.page.markdown).toBe('');
-    expect(result.page.source).toMatchObject({ kind: 'markdown', strategy: 'marker', path: 'marker-empty.md' });
+    expect(result.page.source).toMatchObject({
+      kind: 'markdown',
+      strategy: 'marker',
+      path: 'marker-empty.md',
+    });
     expect(result.page.extraction).toBeUndefined();
   });
 
@@ -382,7 +427,11 @@ describe('buildPage', () => {
     });
     expect(result.page.markdown).toBe('\n# Exact source\n');
     expect(result.page.extraction).toEqual(extraction);
-    expect(result.page.source).toMatchObject({ kind: 'cms', strategy: 'catalog', path: 'cms:marker-only' });
+    expect(result.page.source).toMatchObject({
+      kind: 'cms',
+      strategy: 'catalog',
+      path: 'cms:marker-only',
+    });
   });
 
   test('an explicit page marker wins over catalog or standalone source', async () => {
@@ -422,7 +471,9 @@ describe('buildPage', () => {
     expect(exact.page.markdown).toBe('# Exact');
     expect(exactRenderer.render).not.toHaveBeenCalled();
 
-    const fallbackLoader = vi.fn(async () => { throw new Error('DOM extraction must stay lazy'); });
+    const fallbackLoader = vi.fn(async () => {
+      throw new Error('DOM extraction must stay lazy');
+    });
     const rendered = await buildPage({
       pathname: '/mdx',
       html: page('<h1>Rendered fallback</h1>'),
@@ -435,20 +486,22 @@ describe('buildPage', () => {
         hash: 'sha256:authored-mdx',
       },
       routePattern: '/[slug]',
-      renderers: [{
-        name: 'source-aware',
-        async render(input) {
-          expect(input.source).toMatchObject({
-            kind: 'mdx',
-            path: 'src/pages/mdx.mdx',
-            body: '# Authored MDX',
-            hash: await sha256Digest('# Authored MDX'),
-          });
-          expect(input.canonicalUrl).toBe('https://x.com/mdx/');
-          expect(input.routePattern).toBe('/[slug]');
-          return { status: 'rendered', markdown: '' };
+      renderers: [
+        {
+          name: 'source-aware',
+          async render(input) {
+            expect(input.source).toMatchObject({
+              kind: 'mdx',
+              path: 'src/pages/mdx.mdx',
+              body: '# Authored MDX',
+              hash: await sha256Digest('# Authored MDX'),
+            });
+            expect(input.canonicalUrl).toBe('https://x.com/mdx/');
+            expect(input.routePattern).toBe('/[slug]');
+            return { status: 'rendered', markdown: '' };
+          },
         },
-      }],
+      ],
       getTurndown: fallbackLoader,
     });
     expect(rendered.page.markdown).toBe('');
@@ -463,13 +516,15 @@ describe('buildPage', () => {
       html: page('<h1>Rendered fallback</h1><p>Body.</p>'),
       config,
       site,
-      renderers: [{
-        name: 'unsupported',
-        render: () => ({
-          status: 'fallback-to-html',
-          diagnostics: [{ code: 'unsupported-source', message: 'Use the HTML.' }],
-        }),
-      }],
+      renderers: [
+        {
+          name: 'unsupported',
+          render: () => ({
+            status: 'fallback-to-html',
+            diagnostics: [{ code: 'unsupported-source', message: 'Use the HTML.' }],
+          }),
+        },
+      ],
     });
     expect(result.page.markdown).toBe('# Rendered fallback\n\nBody.');
     expect(result.page.diagnostics).toEqual([

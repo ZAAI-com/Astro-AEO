@@ -128,11 +128,14 @@ describe('adapter build gates', () => {
     expect(output).toContain('astro-aeo');
   });
 
-  test.each(['cloudflare', 'deno'])('%s bundle boots without Turndown\'s CommonJS parser fallback', (name) => {
-    const output = emittedJavaScript(join(fixture(name), 'dist/server'));
-    expect(output).toContain('DOMParser');
-    expect(output).not.toMatch(/require\(["']@mixmark-io\/domino["']\)/);
-  });
+  test.each(['cloudflare', 'deno'])(
+    "%s bundle boots without Turndown's CommonJS parser fallback",
+    (name) => {
+      const output = emittedJavaScript(join(fixture(name), 'dist/server'));
+      expect(output).toContain('DOMParser');
+      expect(output).not.toMatch(/require\(["']@mixmark-io\/domino["']\)/);
+    },
+  );
 
   test('Vercel emits a Build Output API function with a valid handler', () => {
     const output = join(fixture('vercel'), '.vercel/output');
@@ -140,7 +143,9 @@ describe('adapter build gates', () => {
     const functionRoot = join(output, 'functions/_render.func');
     const functionConfig = readJson(join(functionRoot, '.vc-config.json'));
     expect(config.version).toBe(3);
-    expect(config.routes).toEqual(expect.arrayContaining([expect.objectContaining({ dest: '_render' })]));
+    expect(config.routes).toEqual(
+      expect.arrayContaining([expect.objectContaining({ dest: '_render' })]),
+    );
     // Vercel ends the table with a catch-all 404 fallback. A prerendered 404 (and
     // adapters before 11.0.22) forces `status: 404`; an on-demand 404 forwards to
     // `_render` without one so middleware rewrites can still answer 200.
@@ -163,12 +168,16 @@ describe('adapter build gates', () => {
         (route) => route.dest === '_render' && route.src?.includes(routeMarker),
       );
       expect(routeIndex, `missing Vercel _render route for ${routeMarker}`).toBeGreaterThan(-1);
-      expect(routeIndex, `${routeMarker} must precede Vercel's catch-all 404 fallback`)
-        .toBeLessThan(status404Fallback);
+      expect(
+        routeIndex,
+        `${routeMarker} must precede Vercel's catch-all 404 fallback`,
+      ).toBeLessThan(status404Fallback);
     }
     for (const artifact of providerRuntimeArtifacts) {
-      expect(existsSync(join(output, 'static', artifact.pathname.slice(1))), artifact.pathname)
-        .toBe(false);
+      expect(
+        existsSync(join(output, 'static', artifact.pathname.slice(1))),
+        artifact.pathname,
+      ).toBe(false);
     }
     expect(functionConfig.runtime).toMatch(/^nodejs/);
     expect(nonEmptyFile(join(functionRoot, functionConfig.handler))).toBe(true);
@@ -185,18 +194,23 @@ describe('adapter build gates', () => {
   test.each(['vercel', 'netlify'])(
     '%s emitted handler serves fallback-routed Markdown and live corpus contracts',
     async (name) => {
-      const loadHandler = name === 'vercel'
-        ? async () => {
-            const entry = join(fixture(name), '.vercel/output/_functions/entry.mjs');
-            const loaded = await import(`${pathToFileURL(entry).href}?handler-contract=${Date.now()}`);
-            return (request) => loaded.default.fetch(request);
-          }
-        : async () => {
-            const entry = join(fixture(name), '.netlify/build/entry.mjs');
-            const loaded = await import(`${pathToFileURL(entry).href}?handler-contract=${Date.now()}`);
-            const handler = loaded.createHandler({ notFoundContent: 'BUNDLED-CUSTOM-404' });
-            return (request) => handler(request, { ip: '127.0.0.1' });
-          };
+      const loadHandler =
+        name === 'vercel'
+          ? async () => {
+              const entry = join(fixture(name), '.vercel/output/_functions/entry.mjs');
+              const loaded = await import(
+                `${pathToFileURL(entry).href}?handler-contract=${Date.now()}`
+              );
+              return (request) => loaded.default.fetch(request);
+            }
+          : async () => {
+              const entry = join(fixture(name), '.netlify/build/entry.mjs');
+              const loaded = await import(
+                `${pathToFileURL(entry).href}?handler-contract=${Date.now()}`
+              );
+              const handler = loaded.createHandler({ notFoundContent: 'BUNDLED-CUSTOM-404' });
+              return (request) => handler(request, { ip: '127.0.0.1' });
+            };
       const handler = await loadHandler();
 
       const get = await handler(new Request('https://adapter.example.com/about.md'));
@@ -206,40 +220,50 @@ describe('adapter build gates', () => {
       expect(etag).toMatch(/^"[a-f0-9]{64}"$/);
       expect(await get.text()).toContain('# Adapter About');
 
-      const head = await handler(new Request('https://adapter.example.com/about.md', { method: 'HEAD' }));
+      const head = await handler(
+        new Request('https://adapter.example.com/about.md', { method: 'HEAD' }),
+      );
       expect(head.status).toBe(200);
       expect(head.headers.get('etag')).toBe(etag);
       expect(await head.text()).toBe('');
 
-      const conditional = await handler(new Request('https://adapter.example.com/about.md', {
-        headers: { 'if-none-match': etag },
-      }));
+      const conditional = await handler(
+        new Request('https://adapter.example.com/about.md', {
+          headers: { 'if-none-match': etag },
+        }),
+      );
       expect(conditional.status).toBe(304);
       expect(await conditional.text()).toBe('');
 
       for (const artifact of providerRuntimeArtifacts) {
-        const artifactGet = await handler(new Request(`https://adapter.example.com${artifact.pathname}`));
+        const artifactGet = await handler(
+          new Request(`https://adapter.example.com${artifact.pathname}`),
+        );
         const artifactEtag = artifactGet.headers.get('etag');
         expect(artifactGet.status, artifact.pathname).toBe(200);
-        expect(artifactGet.headers.get('content-type'), artifact.pathname).toContain(artifact.contentType);
+        expect(artifactGet.headers.get('content-type'), artifact.pathname).toContain(
+          artifact.contentType,
+        );
         expect(artifactEtag, artifact.pathname).toMatch(/^"[a-f0-9]{64}"$/);
         const artifactBody = await artifactGet.text();
         expect(artifactBody, artifact.pathname).toContain(artifact.content);
         expect(artifactBody, artifact.pathname).not.toContain('BUNDLED-CUSTOM-404');
 
-        const artifactHead = await handler(new Request(
-          `https://adapter.example.com${artifact.pathname}`,
-          { method: 'HEAD' },
-        ));
+        const artifactHead = await handler(
+          new Request(`https://adapter.example.com${artifact.pathname}`, { method: 'HEAD' }),
+        );
         expect(artifactHead.status, artifact.pathname).toBe(200);
-        expect(artifactHead.headers.get('content-type'), artifact.pathname).toContain(artifact.contentType);
+        expect(artifactHead.headers.get('content-type'), artifact.pathname).toContain(
+          artifact.contentType,
+        );
         expect(artifactHead.headers.get('etag'), artifact.pathname).toBe(artifactEtag);
         expect(await artifactHead.text(), artifact.pathname).toBe('');
 
-        const artifactConditional = await handler(new Request(
-          `https://adapter.example.com${artifact.pathname}`,
-          { headers: { 'if-none-match': artifactEtag } },
-        ));
+        const artifactConditional = await handler(
+          new Request(`https://adapter.example.com${artifact.pathname}`, {
+            headers: { 'if-none-match': artifactEtag },
+          }),
+        );
         expect(artifactConditional.status, artifact.pathname).toBe(304);
         expect(artifactConditional.headers.get('etag'), artifact.pathname).toBe(artifactEtag);
         expect(await artifactConditional.text(), artifact.pathname).toBe('');
@@ -257,7 +281,9 @@ describe('adapter build gates', () => {
       expect(body).not.toContain('BUNDLED-CUSTOM-404');
 
       if (name === 'netlify') {
-        const ordinaryMissing = await handler(new Request('https://adapter.example.com/missing/nested'));
+        const ordinaryMissing = await handler(
+          new Request('https://adapter.example.com/missing/nested'),
+        );
         expect(ordinaryMissing.status).toBe(404);
         expect(await ordinaryMissing.text()).toContain('BUNDLED-CUSTOM-404');
       }

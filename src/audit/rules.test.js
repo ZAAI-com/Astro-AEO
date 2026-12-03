@@ -12,14 +12,25 @@ const CODE = "'((?:schema\\.)?[a-z][a-z0-9]*(?:-[a-z0-9]+)+)'";
 // optional `out` or `page`), or a ternary between two literals.
 const EMITTERS = [
   new RegExp(`code:\\s*(?:[^,'\\n]*\\?\\s*[^:'\\n]*:\\s*)?${CODE}`, 'g'),
-  new RegExp(`\\b(?:finding|error|warn|diagnostic|report|at|[a-z][A-Za-z]*Diagnostic)\\(\\s*(?:out,\\s*|page,\\s*)?${CODE}`, 'g'),
+  new RegExp(
+    `\\b(?:finding|error|warn|diagnostic|report|at|[a-z][A-Za-z]*Diagnostic)\\(\\s*(?:out,\\s*|page,\\s*)?${CODE}`,
+    'g',
+  ),
   new RegExp(`\\?\\s*${CODE}\\s*:\\s*'(?:schema\\.)?[a-z0-9-]+'`, 'g'),
   new RegExp(`\\?\\s*'(?:schema\\.)?[a-z0-9-]+'\\s*:\\s*${CODE}`, 'g'),
 ];
 
 // Ternaries between two literals that are not finding codes.
-const NOT_CODES = new Set(['markdown-route', 'on-demand', 'read-only', 'not-modified',
-  'unconfirmed-addition', 'unconfirmed-removal', 'rendered-html', 'not-applicable']);
+const NOT_CODES = new Set([
+  'markdown-route',
+  'on-demand',
+  'read-only',
+  'not-modified',
+  'unconfirmed-addition',
+  'unconfirmed-removal',
+  'rendered-html',
+  'not-applicable',
+]);
 
 /** @param {string} directory @returns {string[]} */
 function sourceFiles(directory) {
@@ -51,7 +62,11 @@ function emittedBy(suffixes) {
 describe('audit rule registry', () => {
   it.each([
     ['validator CLI', ['src/audit/validate.js', 'src/audit/validate-corpus.js'], 70],
-    ['sitemap validator', ['src/discovery/sitemap/build/sitemap-validate.js', 'src/discovery/sitemap/sitemap-xml.js'], 25],
+    [
+      'sitemap validator',
+      ['src/discovery/sitemap/build/sitemap-validate.js', 'src/discovery/sitemap/sitemap-xml.js'],
+      25,
+    ],
     ['schema graph validator', ['src/schema/validate.js'], 12],
     ['audit rules', ['src/audit/site-rules.js'], 10],
     ['build diagnostics', ['.js'], 170],
@@ -64,7 +79,11 @@ describe('audit rule registry', () => {
 
   it('lists no rule that the source no longer mentions', () => {
     const all = sources.map((source) => source.text).join('\n');
-    expect(listRules().map((rule) => rule.ruleId).filter((id) => !all.includes(`'${id}'`))).toEqual([]);
+    expect(
+      listRules()
+        .map((rule) => rule.ruleId)
+        .filter((id) => !all.includes(`'${id}'`)),
+    ).toEqual([]);
   });
 
   it('keeps entries unique, frozen and well formed', () => {

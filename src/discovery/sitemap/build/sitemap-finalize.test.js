@@ -141,7 +141,11 @@ describe('finalizeSitemapOutputs', () => {
 
   test('explicit always policy advertises a runtime sitemap without a static file', () => {
     const result = finalize(
-      { discovery: { robots: { enabled: true, includeSitemap: true, sitemapPath: '/runtime-sitemap.xml' } } },
+      {
+        discovery: {
+          robots: { enabled: true, includeSitemap: true, sitemapPath: '/runtime-sitemap.xml' },
+        },
+      },
       { sitemapPolicy: 'always' },
     );
 
@@ -188,7 +192,10 @@ describe('finalizeSitemapOutputs', () => {
   test('a hand-authored sitemap is auto-detected without an official integration', () => {
     writeFileSync(join(dir, 'sitemap.xml'), VALID_SITEMAP);
     const result = finalize({
-      discovery: { sitemap: { mode: 'external' }, robots: { enabled: true, sitemapPath: '/sitemap.xml' } },
+      discovery: {
+        sitemap: { mode: 'external' },
+        robots: { enabled: true, sitemapPath: '/sitemap.xml' },
+      },
     });
 
     expect(result).toEqual({ aliasEmitted: false, sitemapAdvertised: true });
@@ -238,12 +245,15 @@ describe('finalizeSitemapOutputs', () => {
       diagnostics: [],
       failOn: 'error',
     });
-    const result = finalize({
-      discovery: {
-        sitemap: { mode: 'external', alias: { enabled: false } },
-        robots: { enabled: true, sitemapPath: '/sitemap.xml' },
+    const result = finalize(
+      {
+        discovery: {
+          sitemap: { mode: 'external', alias: { enabled: false } },
+          robots: { enabled: true, sitemapPath: '/sitemap.xml' },
+        },
       },
-    }, { writer: second });
+      { writer: second },
+    );
 
     expect(result).toEqual({ aliasEmitted: false, sitemapAdvertised: false });
     second.commit();
@@ -265,13 +275,9 @@ describe('finalizeSitemapOutputs', () => {
 
     expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).not.toBe('earlier phase');
     expect(
-      warnings.some((warning) =>
-        warning.includes('robotsTxt and llmsTxt both write /robots.txt'),
-      ),
+      warnings.some((warning) => warning.includes('robotsTxt and llmsTxt both write /robots.txt')),
     ).toBe(true);
-    expect(warnings).toContain(
-      'astro-aeo: overwriting an existing robots.txt in the build output',
-    );
+    expect(warnings).toContain('astro-aeo: overwriting an existing robots.txt in the build output');
     expect(writer.count('robotsTxt')).toBe(1);
   });
 

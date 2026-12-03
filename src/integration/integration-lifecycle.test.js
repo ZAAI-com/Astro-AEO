@@ -12,7 +12,9 @@ import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 /** @type {Array<() => Record<string, unknown>>} */
 const snapshotGetters = [];
 vi.mock('../serving/build/virtual-plugin.js', async (importOriginal) => {
-  const original = /** @type {typeof import('../serving/build/virtual-plugin.js')} */ (await importOriginal());
+  const original = /** @type {typeof import('../serving/build/virtual-plugin.js')} */ (
+    await importOriginal()
+  );
   return {
     ...original,
     /** @type {typeof original.aeoRuntimeConfigPlugin} */
@@ -86,8 +88,24 @@ function astroConfigFor(root, overrides = {}) {
 // extension-bearing dynamic endpoint, an on-demand endpoint, a prerendered custom 404, an
 // Astro internal route, and Astro-AEO's own fallback route, which must be skipped.
 const ROUTES = [
-  { type: 'page', origin: 'project', pathname: '/', entrypoint: 'src/pages/index.astro', pattern: '/', patternRegex: /^\/$/, isPrerendered: true },
-  { type: 'page', origin: 'project', pathname: '/guide', entrypoint: 'src/pages/guide.md', pattern: '/guide', patternRegex: /^\/guide\/?$/, isPrerendered: true },
+  {
+    type: 'page',
+    origin: 'project',
+    pathname: '/',
+    entrypoint: 'src/pages/index.astro',
+    pattern: '/',
+    patternRegex: /^\/$/,
+    isPrerendered: true,
+  },
+  {
+    type: 'page',
+    origin: 'project',
+    pathname: '/guide',
+    entrypoint: 'src/pages/guide.md',
+    pattern: '/guide',
+    patternRegex: /^\/guide\/?$/,
+    isPrerendered: true,
+  },
   {
     type: 'page',
     origin: 'project',
@@ -102,11 +120,49 @@ const ROUTES = [
     ],
     isPrerendered: true,
   },
-  { type: 'endpoint', origin: 'project', pathname: undefined, entrypoint: 'src/pages/feeds/[id].json.js', pattern: '/feeds/[id].json', patternRegex: /^\/feeds\/([^/]+?)\.json$/, isPrerendered: true },
-  { type: 'endpoint', origin: 'project', pathname: '/api/live', entrypoint: 'src/pages/api/live.js', pattern: '/api/live', patternRegex: /^\/api\/live\/?$/, isPrerendered: false },
-  { type: 'page', origin: 'project', pathname: '/404', entrypoint: 'src/pages/404.astro', pattern: '/404', patternRegex: /^\/404\/?$/, isPrerendered: true },
-  { type: 'page', origin: 'internal', pathname: '/_image', entrypoint: 'astro/assets/endpoint', pattern: '/_image', isPrerendered: false },
-  { type: 'endpoint', origin: 'external', pathname: '/robots.txt', entrypoint: FALLBACK, pattern: '/robots.txt', isPrerendered: false },
+  {
+    type: 'endpoint',
+    origin: 'project',
+    pathname: undefined,
+    entrypoint: 'src/pages/feeds/[id].json.js',
+    pattern: '/feeds/[id].json',
+    patternRegex: /^\/feeds\/([^/]+?)\.json$/,
+    isPrerendered: true,
+  },
+  {
+    type: 'endpoint',
+    origin: 'project',
+    pathname: '/api/live',
+    entrypoint: 'src/pages/api/live.js',
+    pattern: '/api/live',
+    patternRegex: /^\/api\/live\/?$/,
+    isPrerendered: false,
+  },
+  {
+    type: 'page',
+    origin: 'project',
+    pathname: '/404',
+    entrypoint: 'src/pages/404.astro',
+    pattern: '/404',
+    patternRegex: /^\/404\/?$/,
+    isPrerendered: true,
+  },
+  {
+    type: 'page',
+    origin: 'internal',
+    pathname: '/_image',
+    entrypoint: 'astro/assets/endpoint',
+    pattern: '/_image',
+    isPrerendered: false,
+  },
+  {
+    type: 'endpoint',
+    origin: 'external',
+    pathname: '/robots.txt',
+    entrypoint: FALLBACK,
+    pattern: '/robots.txt',
+    isPrerendered: false,
+  },
 ];
 
 /**
@@ -136,18 +192,21 @@ async function generatedSources({ command, configFirst, hot = false }) {
       command,
       addMiddleware() {},
       injectRoute() {},
-      updateConfig: (/** @type {any} */ value) => { updated = value; },
+      updateConfig: (/** @type {any} */ value) => {
+        updated = value;
+      },
       logger,
     });
     if (command === 'dev') {
       hooks['astro:server:start']({ address: { address: '::', family: 'IPv6', port: 4321 } });
     }
-    const finishConfig = () => hooks['astro:config:done']({
-      config,
-      logger,
-      injectTypes() {},
-      buildOutput: 'server',
-    });
+    const finishConfig = () =>
+      hooks['astro:config:done']({
+        config,
+        logger,
+        injectTypes() {},
+        buildOutput: 'server',
+      });
     const resolveRoutes = () => hooks['astro:routes:resolved']({ routes: ROUTES });
     if (configFirst) {
       await finishConfig();
@@ -198,9 +257,19 @@ describe('generated virtual modules', () => {
     expect(routesFirst).toEqual(configFirst);
     expect(configFirst.nonSerializable).toEqual([]);
     expect(configFirst.snapshotKeys).toEqual([
-      'command', 'config', 'site', 'sitemapAvailable', 'buildOwnsCorpora', 'buildGzipsCorpus',
-      'dynamicPagesUnreachable', 'staticPaths', 'projectPaths', 'projectPatterns', 'routePatterns',
-      'standaloneSources', 'pluginManifest',
+      'command',
+      'config',
+      'site',
+      'sitemapAvailable',
+      'buildOwnsCorpora',
+      'buildGzipsCorpus',
+      'dynamicPagesUnreachable',
+      'staticPaths',
+      'projectPaths',
+      'projectPatterns',
+      'routePatterns',
+      'standaloneSources',
+      'pluginManifest',
     ]);
     return configFirst;
   }
@@ -371,21 +440,26 @@ describe('development loopback address', () => {
       const hooks = /** @type {any} */ (integration.hooks);
       /** @type {any} */
       let updated;
-      const setup = () => hooks['astro:config:setup']({
-        config: astroConfigFor(root),
-        command,
-        addMiddleware() {},
-        injectRoute() {},
-        updateConfig: (/** @type {any} */ value) => { updated = value; },
-        logger,
-      });
+      const setup = () =>
+        hooks['astro:config:setup']({
+          config: astroConfigFor(root),
+          command,
+          addMiddleware() {},
+          injectRoute() {},
+          updateConfig: (/** @type {any} */ value) => {
+            updated = value;
+          },
+          logger,
+        });
       await setup();
       const returned = hooks['astro:server:start']({ address });
       if (resetup) await setup();
       const plugin = updated.vite.plugins[0];
       const source = plugin.load(plugin.resolveId('astro-aeo:dev-loopback'));
       const runtime = plugin.load(plugin.resolveId('astro-aeo:runtime-config'));
-      const match = /export const LOOPBACK = \{ origin: ("[^"]*"), nonce: ("[^"]*") \};/.exec(source);
+      const match = /export const LOOPBACK = \{ origin: ("[^"]*"), nonce: ("[^"]*") \};/.exec(
+        source,
+      );
       return {
         returned,
         origin: match ? JSON.parse(match[1]) : null,
@@ -400,31 +474,56 @@ describe('development loopback address', () => {
 
   test.each([
     ['the IPv6 wildcard', { address: '::', family: 'IPv6', port: 4321 }, 'http://[::1]:4321'],
-    ['the IPv4 wildcard', { address: '0.0.0.0', family: 'IPv4', port: 4321 }, 'http://127.0.0.1:4321'],
+    [
+      'the IPv4 wildcard',
+      { address: '0.0.0.0', family: 'IPv4', port: 4321 },
+      'http://127.0.0.1:4321',
+    ],
     ['a numeric IPv6 family', { address: '::1', family: 6, port: 3000 }, 'http://[::1]:3000'],
-    ['a numeric IPv4 family', { address: '127.0.0.1', family: 4, port: 3000 }, 'http://127.0.0.1:3000'],
-    ['an empty address with a numeric IPv6 family', { address: '', family: 6, port: 80 }, 'http://[::1]:80'],
+    [
+      'a numeric IPv4 family',
+      { address: '127.0.0.1', family: 4, port: 3000 },
+      'http://127.0.0.1:3000',
+    ],
+    [
+      'an empty address with a numeric IPv6 family',
+      { address: '', family: 6, port: 80 },
+      'http://[::1]:80',
+    ],
     ['no address and no family', { port: 8080 }, 'http://127.0.0.1:8080'],
-    ['a concrete IPv6 address without a family', { address: 'fe80::1', port: 5000 }, 'http://[fe80::1]:5000'],
-    ['a concrete host and a missing port', { address: '192.168.1.5', family: 'IPv4' }, 'http://192.168.1.5'],
+    [
+      'a concrete IPv6 address without a family',
+      { address: 'fe80::1', port: 5000 },
+      'http://[fe80::1]:5000',
+    ],
+    [
+      'a concrete host and a missing port',
+      { address: '192.168.1.5', family: 'IPv4' },
+      'http://192.168.1.5',
+    ],
     ['a zero port', { address: '::', family: 'IPv6', port: 0 }, 'http://[::1]'],
   ])('maps %s to a loopback origin', async (_label, address, origin) => {
     const result = await loopback({ address });
     expect(result.returned).toBeUndefined();
     expect(result.origin).toBe(origin);
-    expect(result.nonce).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(result.nonce).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
     expect(result.runtimeLoopback).toBe('{ load: () => import("astro-aeo:dev-loopback") }');
   });
 
-  test.each(['build', 'preview', 'sync'])('records nothing outside astro dev (%s)', async (command) => {
-    const result = await loopback({
-      command: /** @type {any} */ (command),
-      address: { address: '127.0.0.1', family: 'IPv4', port: 4321 },
-    });
-    expect(result.returned).toBeUndefined();
-    expect(result.source).toBe('export const LOOPBACK = null;\n');
-    expect(result.runtimeLoopback).toBe('null');
-  });
+  test.each(['build', 'preview', 'sync'])(
+    'records nothing outside astro dev (%s)',
+    async (command) => {
+      const result = await loopback({
+        command: /** @type {any} */ (command),
+        address: { address: '127.0.0.1', family: 'IPv4', port: 4321 },
+      });
+      expect(result.returned).toBeUndefined();
+      expect(result.source).toBe('export const LOOPBACK = null;\n');
+      expect(result.runtimeLoopback).toBe('null');
+    },
+  );
 
   test('records nothing when astro dev reports no address', async () => {
     const result = await loopback({ address: undefined });
@@ -434,7 +533,10 @@ describe('development loopback address', () => {
   });
 
   test('a second config:setup forgets the recorded address', async () => {
-    const result = await loopback({ address: { address: '::', family: 'IPv6', port: 4321 }, resetup: true });
+    const result = await loopback({
+      address: { address: '::', family: 'IPv6', port: 4321 },
+      resetup: true,
+    });
     expect(result.source).toBe('export const LOOPBACK = null;\n');
     expect(result.runtimeLoopback).toBe('null');
   });
@@ -445,7 +547,10 @@ describe('astro:config:done without a prior astro:config:setup', () => {
     const root = createRoot('aeo-lifecycle-no-setup-');
     try {
       const { logger, warnings, infos } = createLogger();
-      const integration = aeo({ discovery: { sitemap: { mode: 'disabled' } }, unknownTopLevelKey: true });
+      const integration = aeo({
+        discovery: { sitemap: { mode: 'disabled' } },
+        unknownTopLevelKey: true,
+      });
       const hooks = /** @type {any} */ (integration.hooks);
       /** @type {Array<{ filename: string }>} */
       const injected = [];
@@ -481,7 +586,10 @@ describe('astro:config:done without a prior astro:config:setup', () => {
     try {
       const setupLog = createLogger();
       const doneLog = createLogger();
-      const integration = aeo({ discovery: { sitemap: { mode: 'disabled' } }, unknownTopLevelKey: true });
+      const integration = aeo({
+        discovery: { sitemap: { mode: 'disabled' } },
+        unknownTopLevelKey: true,
+      });
       const hooks = /** @type {any} */ (integration.hooks);
       const config = astroConfigFor(root);
       await hooks['astro:config:setup']({
@@ -492,9 +600,18 @@ describe('astro:config:done without a prior astro:config:setup', () => {
         updateConfig() {},
         logger: setupLog.logger,
       });
-      await hooks['astro:config:done']({ config, logger: doneLog.logger, injectTypes() {}, buildOutput: 'static' });
-      expect(setupLog.warnings.filter((message) => message.includes('unknownTopLevelKey'))).toHaveLength(1);
-      expect(doneLog.warnings.some((message) => message.includes('unknownTopLevelKey'))).toBe(false);
+      await hooks['astro:config:done']({
+        config,
+        logger: doneLog.logger,
+        injectTypes() {},
+        buildOutput: 'static',
+      });
+      expect(
+        setupLog.warnings.filter((message) => message.includes('unknownTopLevelKey')),
+      ).toHaveLength(1);
+      expect(doneLog.warnings.some((message) => message.includes('unknownTopLevelKey'))).toBe(
+        false,
+      );
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -512,7 +629,14 @@ describe('allowed-domains warning latch', () => {
         adapter: { name: '@astrojs/node' },
         output: 'server',
       });
-      const onDemand = { type: 'page', origin: 'project', pathname: '/live', entrypoint: 'src/pages/live.astro', pattern: '/live', isPrerendered: false };
+      const onDemand = {
+        type: 'page',
+        origin: 'project',
+        pathname: '/live',
+        entrypoint: 'src/pages/live.astro',
+        pattern: '/live',
+        isPrerendered: false,
+      };
       const lifecycle = async () => {
         await hooks['astro:config:setup']({
           config,
@@ -523,10 +647,16 @@ describe('allowed-domains warning latch', () => {
           logger,
         });
         hooks['astro:routes:resolved']({ routes: [onDemand] });
-        await hooks['astro:config:done']({ config, logger, injectTypes() {}, buildOutput: 'server' });
+        await hooks['astro:config:done']({
+          config,
+          logger,
+          injectTypes() {},
+          buildOutput: 'server',
+        });
         hooks['astro:routes:resolved']({ routes: [onDemand] });
       };
-      const allowed = () => warnings.filter((message) => message.includes('security.allowedDomains'));
+      const allowed = () =>
+        warnings.filter((message) => message.includes('security.allowedDomains'));
       await lifecycle();
       expect(allowed()).toHaveLength(1);
       await lifecycle();
@@ -556,7 +686,9 @@ describe('sitemap finalizer', () => {
         command: 'build',
         addMiddleware() {},
         injectRoute() {},
-        updateConfig: (/** @type {any} */ value) => { updated = value; },
+        updateConfig: (/** @type {any} */ value) => {
+          updated = value;
+        },
         logger,
       });
       await hooks['astro:config:done']({ config, logger, injectTypes() {}, buildOutput: 'static' });
@@ -569,18 +701,28 @@ describe('sitemap finalizer', () => {
       let codesBeforeFinalizer = [];
       if (runMainBuild) {
         await hooks['astro:build:done']({ dir, pages: [], assets: new Map(), logger });
-        codesBeforeFinalizer = JSON.parse(readFileSync(manifestPath, 'utf8')).diagnostics.map((/** @type {any} */ d) => d.code);
+        codesBeforeFinalizer = JSON.parse(readFileSync(manifestPath, 'utf8')).diagnostics.map(
+          (/** @type {any} */ d) => d.code,
+        );
       }
       const names = updated.integrations.map((/** @type {any} */ value) => value.name);
       expect(names).toEqual(['astro-aeo/sitemap-finalizer']);
       const finalizer = updated.integrations[0];
       const returned = finalizer.hooks['astro:build:done']({ dir, logger });
       let robots = null;
-      try { robots = readFileSync(join(dist, 'robots.txt'), 'utf8'); } catch { /* not written */ }
+      try {
+        robots = readFileSync(join(dist, 'robots.txt'), 'utf8');
+      } catch {
+        /* not written */
+      }
       let codesAfterFinalizer = null;
       try {
-        codesAfterFinalizer = JSON.parse(readFileSync(manifestPath, 'utf8')).diagnostics.map((/** @type {any} */ d) => d.code);
-      } catch { /* not written */ }
+        codesAfterFinalizer = JSON.parse(readFileSync(manifestPath, 'utf8')).diagnostics.map(
+          (/** @type {any} */ d) => d.code,
+        );
+      } catch {
+        /* not written */
+      }
       return { returned, warnings, infos, robots, codesBeforeFinalizer, codesAfterFinalizer };
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -622,6 +764,8 @@ describe('sitemap finalizer', () => {
     });
     expect(result.codesBeforeFinalizer).not.toContain('sitemap-url-origin');
     expect(result.codesAfterFinalizer).toContain('sitemap-url-origin');
-    expect(result.warnings.filter((message) => message.includes('unexpected origin'))).toHaveLength(1);
+    expect(result.warnings.filter((message) => message.includes('unexpected origin'))).toHaveLength(
+      1,
+    );
   });
 });

@@ -29,17 +29,21 @@ let server;
 
 beforeAll(async () => {
   buildAdapter('static-cloudflare');
-  server = startProcess(process.execPath, [
-    ASTRO_BIN,
-    'preview',
-    '--ignore-lock',
-    '--root',
-    fixture('static-cloudflare'),
-    '--host',
-    '127.0.0.1',
-    '--port',
-    '4574',
-  ], { env: { ASTRO_PREVIEW_BACKGROUND: '1' } });
+  server = startProcess(
+    process.execPath,
+    [
+      ASTRO_BIN,
+      'preview',
+      '--ignore-lock',
+      '--root',
+      fixture('static-cloudflare'),
+      '--host',
+      '127.0.0.1',
+      '--port',
+      '4574',
+    ],
+    { env: { ASTRO_PREVIEW_BACKGROUND: '1' } },
+  );
   await waitForReady(ORIGIN, server);
 }, 180000);
 

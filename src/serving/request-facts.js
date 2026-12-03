@@ -19,19 +19,21 @@ import { htmlFetcher } from './html-fetcher.js';
 /** @param {string} pathname @param {string} encodedPathname @returns {boolean} */
 export function ownedByProject(pathname, encodedPathname) {
   if ((RUNTIME.projectPaths ?? RUNTIME.staticPaths).includes(pathname)) return true;
-  return RUNTIME.projectPatterns?.some((pattern) => {
-    for (const candidate of pathname === encodedPathname
-      ? [pathname]
-      : [pathname, encodedPathname]) {
-      pattern.lastIndex = 0;
-      if (pattern.test(candidate)) {
+  return (
+    RUNTIME.projectPatterns?.some((pattern) => {
+      for (const candidate of pathname === encodedPathname
+        ? [pathname]
+        : [pathname, encodedPathname]) {
         pattern.lastIndex = 0;
-        return true;
+        if (pattern.test(candidate)) {
+          pattern.lastIndex = 0;
+          return true;
+        }
       }
-    }
-    pattern.lastIndex = 0;
-    return false;
-  }) ?? false;
+      pattern.lastIndex = 0;
+      return false;
+    }) ?? false
+  );
 }
 
 /** @param {ReturnType<typeof artifactFor>} artifact */
@@ -51,11 +53,13 @@ export function runtimeSchemaPairBlocked() {
   if (!corpus.enabled) return false;
   const paths = [corpus.graphPath, corpus.mapPath];
 
-  if (RUNTIME_PLUGIN_LOADERS.some((loader) =>
-    loader.claims.some((claim) => paths.some((path) => matchesExactPathname(
-      configuredPathKey(path),
-      claim.pathname,
-    ))))) {
+  if (
+    RUNTIME_PLUGIN_LOADERS.some((loader) =>
+      loader.claims.some((claim) =>
+        paths.some((path) => matchesExactPathname(configuredPathKey(path), claim.pathname)),
+      ),
+    )
+  ) {
     return true;
   }
 
@@ -64,8 +68,12 @@ export function runtimeSchemaPairBlocked() {
     const decodedPath = configuredPathKey(configuredPath);
     if (decodedPath === null) return true;
     const servedPath = normalizePath(`${prefix}${configuredPath}`);
-    if (RUNTIME.config.artifacts.replace.some((replacement) =>
-      matchesExactPathname(servedPath, replacement))) return false;
+    if (
+      RUNTIME.config.artifacts.replace.some((replacement) =>
+        matchesExactPathname(servedPath, replacement),
+      )
+    )
+      return false;
     return ownedByProject(decodedPath, configuredPath);
   });
 }
@@ -93,7 +101,12 @@ export function buildOwnsInventoryArtifact() {
 
 /** @param {ReturnType<typeof artifactFor>} artifact */
 export function isOriginScopedArtifact(artifact) {
-  return artifact === 'domain-profile' || artifact === 'llms' || artifact === 'llms-full' || artifact === 'corpus';
+  return (
+    artifact === 'domain-profile' ||
+    artifact === 'llms' ||
+    artifact === 'llms-full' ||
+    artifact === 'corpus'
+  );
 }
 
 /**
@@ -138,12 +151,14 @@ export function createRequestFacts(context, decoded) {
 
   const servedRequestPath = normalizePath(decoded);
   const coreReplacementAuthorized = RUNTIME.config.artifacts.replace.some((configured) =>
-    matchesExactPathname(servedRequestPath, configured));
+    matchesExactPathname(servedRequestPath, configured),
+  );
   const projectOwned = ownedByProject(pathname, encodedPathname);
   const mdPagePath = pagePathForMdPath(pathname);
-  const encodedMdPagePath = pagePathForMdPath(encodedPathname) ??
-    (mdPagePath === null ? null : encodeURI(mdPagePath));
-  const companionAvailable = RUNTIME.config.markdown.enabled &&
+  const encodedMdPagePath =
+    pagePathForMdPath(encodedPathname) ?? (mdPagePath === null ? null : encodeURI(mdPagePath));
+  const companionAvailable =
+    RUNTIME.config.markdown.enabled &&
     mdPagePath !== null &&
     (!projectOwned || coreReplacementAuthorized);
   // One sink per request. Every fetcher below records into it, so a failed
@@ -200,13 +215,11 @@ export function createRequestFacts(context, decoded) {
   // collide instead of becoming an implicit replacement.
   const requestedArtifact = artifactFor(pathname, RUNTIME.config);
   const activeArtifactOrigin = runtimeArtifactOrigin(RUNTIME, context.url.origin);
-  const configuredArtifact = isOriginScopedArtifact(requestedArtifact) && !activeArtifactOrigin
-    ? null
-    : requestedArtifact;
+  const configuredArtifact =
+    isOriginScopedArtifact(requestedArtifact) && !activeArtifactOrigin ? null : requestedArtifact;
   const schemaPairBlocked = isSchemaArtifact(configuredArtifact) && runtimeSchemaPairBlocked();
-  const artifact = (projectOwned && !coreReplacementAuthorized) || schemaPairBlocked
-    ? null
-    : configuredArtifact;
+  const artifact =
+    (projectOwned && !coreReplacementAuthorized) || schemaPairBlocked ? null : configuredArtifact;
   return {
     requestHeadersAvailable,
     method,

@@ -48,45 +48,60 @@ describe('build plugin replacement validation', () => {
     const page = pageRecord();
     expect(isPageRecord(page)).toBe(true);
     expect(isPageMetadata(page.metadata)).toBe(true);
-    expect(isPageDescriptor({
-      pathname: '/guide',
-      rendering: 'on-demand',
-      markdown: '# Guide\n\nBody',
-      source: { kind: 'mdx', body: 'export const x = 1\n# Guide' },
-      dates: { published: '2026-08-11T10:00:00.000Z' },
-      directives: { index: true },
-      authors: [],
-      entities: [],
-      extraction: page.extraction,
-    })).toBe(true);
-    expect(isExtractionEnvelope({
-      representations: page.representations,
-      extraction: page.extraction,
-      source: page.source,
-    })).toBe(true);
+    expect(
+      isPageDescriptor({
+        pathname: '/guide',
+        rendering: 'on-demand',
+        markdown: '# Guide\n\nBody',
+        source: { kind: 'mdx', body: 'export const x = 1\n# Guide' },
+        dates: { published: '2026-08-11T10:00:00.000Z' },
+        directives: { index: true },
+        authors: [],
+        entities: [],
+        extraction: page.extraction,
+      }),
+    ).toBe(true);
+    expect(
+      isExtractionEnvelope({
+        representations: page.representations,
+        extraction: page.extraction,
+        source: page.source,
+      }),
+    ).toBe(true);
   });
 
   test('rejects malformed nested page and extraction contracts', () => {
     const page = pageRecord();
     expect(isPageRecord({ ...page, directives: { index: true } })).toBe(false);
     expect(isPageRecord({ ...page, representations: { markdown: 42 } })).toBe(false);
-    expect(isPageRecord({ ...page, metadata: { title: 'Home', canonicalSource: 'authored' }, canonicalUrl: undefined })).toBe(false);
-    expect(isPageRecord({ ...page, entities: [{ '@type': 'WebPage', url: 'javascript:alert(1)' }] })).toBe(false);
-    expect(isExtractionEnvelope({
-      representations: page.representations,
-      extraction: { strategy: 'article', outputCharacters: 1 },
-      source: page.source,
-    })).toBe(false);
-    expect(isPageDescriptor({ pathname: '/guide/', dates: { published: 'not-a-date' } })).toBe(false);
+    expect(
+      isPageRecord({
+        ...page,
+        metadata: { title: 'Home', canonicalSource: 'authored' },
+        canonicalUrl: undefined,
+      }),
+    ).toBe(false);
+    expect(
+      isPageRecord({ ...page, entities: [{ '@type': 'WebPage', url: 'javascript:alert(1)' }] }),
+    ).toBe(false);
+    expect(
+      isExtractionEnvelope({
+        representations: page.representations,
+        extraction: { strategy: 'article', outputCharacters: 1 },
+        source: page.source,
+      }),
+    ).toBe(false);
+    expect(isPageDescriptor({ pathname: '/guide/', dates: { published: 'not-a-date' } })).toBe(
+      false,
+    );
   });
 
-  test.each([
-    '2026-08-11',
-    '2026-08-11T10:00:00Z',
-    '2026-08-11t10:00:00.123+02:30',
-  ])('accepts an ISO catalog date: %s', (published) => {
-    expect(isPageDescriptor({ pathname: '/guide', dates: { published } })).toBe(true);
-  });
+  test.each(['2026-08-11', '2026-08-11T10:00:00Z', '2026-08-11t10:00:00.123+02:30'])(
+    'accepts an ISO catalog date: %s',
+    (published) => {
+      expect(isPageDescriptor({ pathname: '/guide', dates: { published } })).toBe(true);
+    },
+  );
 
   test.each([
     '2026-02-30',
@@ -103,11 +118,13 @@ describe('build plugin replacement validation', () => {
     const page = pageRecord();
     expect(isPageRecord({ ...page, dates: { published: '2026-08-11' } })).toBe(false);
     expect(isPageRecord({ ...page, lastModified: '2026-08-11' })).toBe(false);
-    expect(isPageRecord({
-      ...page,
-      dates: { published: '2026-08-11T10:00:00Z' },
-      lastModified: '2026-08-11T10:00:00Z',
-    })).toBe(true);
+    expect(
+      isPageRecord({
+        ...page,
+        dates: { published: '2026-08-11T10:00:00Z' },
+        lastModified: '2026-08-11T10:00:00Z',
+      }),
+    ).toBe(true);
   });
 
   test('accepts a root-relative page URL only when no canonical is available', () => {
@@ -137,8 +154,15 @@ describe('build plugin replacement validation', () => {
     };
     const expected = { id: '/', pathname: '/', site };
     expect(isGraphEnvelope(envelope, expected)).toBe(true);
-    expect(isGraphEnvelope({ ...envelope, site: { ...site, base: '/other' } }, expected)).toBe(false);
-    expect(isGraphEnvelope({ ...envelope, graph: { version: 1, entries: [{ entity: {} }], conflicts: [] } }, expected)).toBe(false);
+    expect(isGraphEnvelope({ ...envelope, site: { ...site, base: '/other' } }, expected)).toBe(
+      false,
+    );
+    expect(
+      isGraphEnvelope(
+        { ...envelope, graph: { version: 1, entries: [{ entity: {} }], conflicts: [] } },
+        expected,
+      ),
+    ).toBe(false);
   });
 });
 
@@ -148,7 +172,13 @@ test('page records admit encoded reserved route characters, not unsafe path form
     expect(isPageRecord({ ...page, pathname, mdHref: `${pathname}.md` })).toBe(true);
     expect(isPageDescriptor({ pathname })).toBe(pathname === '/percent%25literal');
   }
-  for (const pathname of ['/x%2Fy', '/%2e%2e/secret', '/%252e%252e/secret', '/why?now', '/why#now']) {
+  for (const pathname of [
+    '/x%2Fy',
+    '/%2e%2e/secret',
+    '/%252e%252e/secret',
+    '/why?now',
+    '/why#now',
+  ]) {
     expect(isPageRecord({ ...page, pathname, mdHref: `${pathname}.md` })).toBe(false);
   }
 });

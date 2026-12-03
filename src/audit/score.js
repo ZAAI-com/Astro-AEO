@@ -26,14 +26,31 @@ const SEVERITY_RANK = Object.freeze({ error: 0, warning: 1, info: 2 });
  * @returns {{ findings: Finding[]; scores: AuditScores }}
  */
 export function scoreFindings(findings, options = {}) {
-  const observed = new Set(findings.filter((finding) => !finding.ruleId.startsWith('editorial-')).map((finding) => finding.category));
+  const observed = new Set(
+    findings
+      .filter((finding) => !finding.ruleId.startsWith('editorial-'))
+      .map((finding) => finding.category),
+  );
   const applicability = AUDIT_CATEGORIES.map((category) => {
     const declared = options.applicability?.find((entry) => entry.category === category);
-    if (observed.has(category)) return {category,status:/** @type {const} */ ('applicable'),reason:'Findings establish an applicable check.'};
-    if (declared) return {...declared};
+    if (observed.has(category))
+      return {
+        category,
+        status: /** @type {const} */ ('applicable'),
+        reason: 'Findings establish an applicable check.',
+      };
+    if (declared) return { ...declared };
     if (category === 'internationalization' && (options.languageCount ?? 0) > 1)
-      return {category,status:/** @type {const} */ ('applicable'),reason:'Multiple languages were observed.'};
-    return {category,status:/** @type {const} */ ('unknown'),reason:'No assessment evidence was supplied.'};
+      return {
+        category,
+        status: /** @type {const} */ ('applicable'),
+        reason: 'Multiple languages were observed.',
+      };
+    return {
+      category,
+      status: /** @type {const} */ ('unknown'),
+      reason: 'No assessment evidence was supplied.',
+    };
   });
   /** @type {Map<string, number[]>} */
   const groups = new Map();
@@ -48,8 +65,11 @@ export function scoreFindings(findings, options = {}) {
   const deductions = new Array(findings.length).fill(0);
   for (const indexes of groups.values()) {
     let remaining = RULE_CAP;
-    const ordered = [...indexes].sort((left, right) =>
-      SEVERITY_RANK[findings[left].severity] - SEVERITY_RANK[findings[right].severity] || left - right);
+    const ordered = [...indexes].sort(
+      (left, right) =>
+        SEVERITY_RANK[findings[left].severity] - SEVERITY_RANK[findings[right].severity] ||
+        left - right,
+    );
     for (const index of ordered) {
       const deduction = Math.min(WEIGHTS[findings[index].severity], remaining);
       deductions[index] = deduction;
@@ -58,16 +78,22 @@ export function scoreFindings(findings, options = {}) {
   }
 
   const scored = findings.map((finding, index) => ({ ...finding, deduction: deductions[index] }));
-  const categories = AUDIT_CATEGORIES
-    .filter((category) => applicability.find((entry) => entry.category === category)?.status === 'applicable')
-    .map((category) => {
-      const own = scored.filter((finding) => finding.category === category);
-      const deducted = own.reduce((total, finding) => total + finding.deduction, 0);
-      return { category, score: Math.max(0, 100 - deducted), findings: own.length };
-    });
+  const categories = AUDIT_CATEGORIES.filter(
+    (category) =>
+      applicability.find((entry) => entry.category === category)?.status === 'applicable',
+  ).map((category) => {
+    const own = scored.filter((finding) => finding.category === category);
+    const deducted = own.reduce((total, finding) => total + finding.deduction, 0);
+    return { category, score: Math.max(0, 100 - deducted), findings: own.length };
+  });
   const mean = categories.reduce((total, entry) => total + entry.score, 0) / categories.length;
   return {
     findings: scored,
-    scores: { rubric: SCORE_RUBRIC, overall: categories.length ? Math.round(mean * 100) / 100 : null, categories, applicability },
+    scores: {
+      rubric: SCORE_RUBRIC,
+      overall: categories.length ? Math.round(mean * 100) / 100 : null,
+      categories,
+      applicability,
+    },
   };
 }

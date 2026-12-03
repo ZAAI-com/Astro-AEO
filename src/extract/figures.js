@@ -15,7 +15,8 @@ import {
  * emphasis or bold run built around them stays on one line. Lists, code,
  * tables and rules keep their own Turndown rules and stay blocks.
  */
-const INLINE_BLOCKS = 'address, article, aside, blockquote, div, footer, h1, h2, h3, h4, h5, h6, header, hgroup, p, section';
+const INLINE_BLOCKS =
+  'address, article, aside, blockquote, div, footer, h1, h2, h3, h4, h5, h6, header, hgroup, p, section';
 
 /** A dark-mode display utility, with stacked variants and `!` modifiers. */
 const DARK_SHOWN =
@@ -57,11 +58,18 @@ function spaceFigure(figure, hasImages) {
       const next = child.nextSibling;
       if (next?.nodeType !== 1) continue;
       const nextEl = /** @type {Element} */ (next);
-      const image = child.localName === 'img' ? child
-        : child.localName === 'picture' ? child.querySelector('img') : null;
+      const image =
+        child.localName === 'img'
+          ? child
+          : child.localName === 'picture'
+            ? child.querySelector('img')
+            : null;
       if (image) {
-        if (accessibleName(image) && (isImageLike(nextEl) ||
-            (!BLOCK_NEIGHBOURS.has(nextEl.localName) && (nextEl.textContent ?? '').trim()))) {
+        if (
+          accessibleName(image) &&
+          (isImageLike(nextEl) ||
+            (!BLOCK_NEIGHBOURS.has(nextEl.localName) && (nextEl.textContent ?? '').trim()))
+        ) {
           image.setAttribute(GAP_ATTRIBUTE, '');
         }
         continue;
@@ -76,8 +84,29 @@ function spaceFigure(figure, hasImages) {
 
 /** Block elements that already separate from a preceding image. */
 const BLOCK_NEIGHBOURS = new Set([
-  'address', 'article', 'aside', 'blockquote', 'div', 'dl', 'figcaption', 'figure', 'footer', 'h1', 'h2',
-  'h3', 'h4', 'h5', 'h6', 'header', 'hr', 'ol', 'p', 'pre', 'section', 'table', 'ul',
+  'address',
+  'article',
+  'aside',
+  'blockquote',
+  'div',
+  'dl',
+  'figcaption',
+  'figure',
+  'footer',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'header',
+  'hr',
+  'ol',
+  'p',
+  'pre',
+  'section',
+  'table',
+  'ul',
 ]);
 
 /** @param {Element} el */
@@ -94,7 +123,9 @@ function isImageLike(el) {
 export function normalizeFigures(root) {
   const document = root.ownerDocument;
   for (const figure of matchingElements(root, 'figure').reverse()) {
-    let images = [...figure.querySelectorAll('img')].filter((image) => image.closest('figure') === figure);
+    let images = [...figure.querySelectorAll('img')].filter(
+      (image) => image.closest('figure') === figure,
+    );
     // Responsive light/dark screenshots and inactive switcher frames are
     // alternate states of one subject: drop them while a shown image remains.
     if (images.length > 1) {
@@ -106,8 +137,11 @@ export function normalizeFigures(root) {
     }
     if (!figure.querySelector('table')) spaceFigure(figure, images.length > 0);
     if (!images.length && !(figure.textContent ?? '').trim()) {
-      const label = (figure.getAttribute('aria-label') ??
-        figure.querySelector('[aria-label]')?.getAttribute('aria-label') ?? '').trim();
+      const label = (
+        figure.getAttribute('aria-label') ??
+        figure.querySelector('[aria-label]')?.getAttribute('aria-label') ??
+        ''
+      ).trim();
       if (label) figure.appendChild(document.createTextNode(label));
     }
     for (const caption of [...figure.querySelectorAll('figcaption')]) {
@@ -170,10 +204,12 @@ export function normalizeDefinitionLists(root) {
       spaceTermParts(strong);
       inlineBlocks(strong);
       // A term that already bolds its text would otherwise give `****Term****`.
-      for (const inner of [...strong.querySelectorAll('strong, b')]) inner.replaceWith(...inner.childNodes);
+      for (const inner of [...strong.querySelectorAll('strong, b')])
+        inner.replaceWith(...inner.childNodes);
       // Lists and other blocks cannot live inside one bold run; they follow the term.
-      const blocks = [...strong.querySelectorAll(TERM_BLOCKS)].filter((block) =>
-        !block.parentElement?.closest(TERM_BLOCKS));
+      const blocks = [...strong.querySelectorAll(TERM_BLOCKS)].filter(
+        (block) => !block.parentElement?.closest(TERM_BLOCKS),
+      );
       for (const block of blocks) block.remove();
       paragraph.appendChild(strong);
       if ((strong.textContent ?? '').trim() || strong.querySelector('img')) {

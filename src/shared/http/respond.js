@@ -122,9 +122,7 @@ export function responseBodyForbidden(request, status) {
  */
 export async function etagFor(body) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
-  const hex = [...new Uint8Array(digest)]
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
   return `"${hex}"`;
 }
 
@@ -150,7 +148,14 @@ export function isNotModified(request, etag) {
  * @param {boolean} [input.requestHeadersAvailable]  False on prerendered routes, whose blanked headers must never be read for conditional negotiation.
  * @returns {Promise<Response>}
  */
-export async function textResponse({ body, contentType, request, status = 200, headers = {}, requestHeadersAvailable = true }) {
+export async function textResponse({
+  body,
+  contentType,
+  request,
+  status = 200,
+  headers = {},
+  requestHeadersAvailable = true,
+}) {
   const etag = await etagFor(body);
   const effectiveStatus = generatedStatus(status);
   const base = stripRepresentationMetadata(new Headers(headers));
@@ -159,7 +164,9 @@ export async function textResponse({ body, contentType, request, status = 200, h
 
   if (
     requestHeadersAvailable &&
-    effectiveStatus >= 200 && effectiveStatus < 300 && isNotModified(request, etag)
+    effectiveStatus >= 200 &&
+    effectiveStatus < 300 &&
+    isNotModified(request, etag)
   ) {
     const revalidation = new Headers(base);
     revalidation.delete('content-type');

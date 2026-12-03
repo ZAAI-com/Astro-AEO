@@ -13,8 +13,12 @@ import {
 } from './helpers.js';
 
 const explicitRuntimes = process.env.ASTRO_AEO_ADAPTER_RUNTIMES;
-const selected = new Set((explicitRuntimes ?? 'node,cloudflare,deno,bun').split(',').map((name) => name.trim()));
-const unknownRuntimes = [...selected].filter((name) => !['node', 'cloudflare', 'deno', 'bun'].includes(name));
+const selected = new Set(
+  (explicitRuntimes ?? 'node,cloudflare,deno,bun').split(',').map((name) => name.trim()),
+);
+const unknownRuntimes = [...selected].filter(
+  (name) => !['node', 'cloudflare', 'deno', 'bun'].includes(name),
+);
 if (selected.has('') || unknownRuntimes.length > 0) {
   throw new Error(
     `ASTRO_AEO_ADAPTER_RUNTIMES must contain node, cloudflare, deno, or bun; received ${
@@ -98,17 +102,21 @@ const runtimes = [
       // Astro 7.3 refuses to start when <root>/.astro/preview.json names a
       // live server, so --ignore-lock keeps a concurrent or stale preview of
       // this fixture from failing the suite before it boots.
-      return startProcess(process.execPath, [
-        ASTRO_BIN,
-        'preview',
-        '--ignore-lock',
-        '--root',
-        fixture('cloudflare'),
-        '--host',
-        '127.0.0.1',
-        '--port',
-        '4572',
-      ], { env: { ASTRO_PREVIEW_BACKGROUND: '1' } });
+      return startProcess(
+        process.execPath,
+        [
+          ASTRO_BIN,
+          'preview',
+          '--ignore-lock',
+          '--root',
+          fixture('cloudflare'),
+          '--host',
+          '127.0.0.1',
+          '--port',
+          '4572',
+        ],
+        { env: { ASTRO_PREVIEW_BACKGROUND: '1' } },
+      );
     },
   },
   {
@@ -156,7 +164,9 @@ for (const runtime of runtimes) {
 
     beforeAll(async () => {
       if (!runtime.available) {
-        throw new Error(`${runtime.name} was explicitly selected but its local runtime is unavailable`);
+        throw new Error(
+          `${runtime.name} was explicitly selected but its local runtime is unavailable`,
+        );
       }
       if (runtime.pinned) checkRuntimeVersion(runtime.name);
       buildAdapter(runtime.fixture ?? runtime.name);
@@ -175,16 +185,13 @@ for (const runtime of runtimes) {
       expect(response.headers.get('vary')).toContain('Accept');
       const body = await response.text();
       expect(body).toContain('ADAPTER-RUNTIME-MARKER');
-      expect(body).toContain(
-        '<link rel="alternate" type="text/markdown" href="/docs/about.md">',
-      );
+      expect(body).toContain('<link rel="alternate" type="text/markdown" href="/docs/about.md">');
     });
 
     test('escapes decoded path bytes in runtime alternate links', async () => {
-      const response = await fetch(
-        `${runtime.base}/%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E`,
-        { headers: { accept: 'text/html' } },
-      );
+      const response = await fetch(`${runtime.base}/%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E`, {
+        headers: { accept: 'text/html' },
+      });
       const body = await response.text();
       expect(response.status).toBe(200);
       expect(body).toContain('href="/docs/%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E.md"');

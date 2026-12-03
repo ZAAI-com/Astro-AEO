@@ -21,17 +21,14 @@ import { canonicalRuntimePath, catalogRuntimePath, generatedRuntimePath } from '
  */
 export async function buildRuntimePageInventory(runtime, opts = {}) {
   const automaticPaths = await discoverRuntimeDynamicPaths(runtime, opts.dynamicRouteSource);
-  const descriptors = await runtimeCatalogPagesFor(
-    opts.catalogLoaders ?? [],
-    runtime,
-    opts.origin,
-  );
+  const descriptors = await runtimeCatalogPagesFor(opts.catalogLoaders ?? [], runtime, opts.origin);
   const excluded = new Set(opts.excludedPaths ?? []);
   /** @type {Map<string, RuntimePageTarget>} */
   const pagesByPath = new Map();
   for (const value of runtime.staticPaths) {
     const path = canonicalRuntimePath(value);
-    if (isOwnedArtifactPath(path.canonical, runtime.config) || excluded.has(path.canonical)) continue;
+    if (isOwnedArtifactPath(path.canonical, runtime.config) || excluded.has(path.canonical))
+      continue;
     if (!pagesByPath.has(path.canonical)) {
       pagesByPath.set(path.canonical, {
         pathname: path.canonical,
@@ -41,7 +38,8 @@ export async function buildRuntimePageInventory(runtime, opts = {}) {
   }
   for (const value of automaticPaths) {
     const path = generatedRuntimePath(value);
-    if (isOwnedArtifactPath(path.canonical, runtime.config) || excluded.has(path.canonical)) continue;
+    if (isOwnedArtifactPath(path.canonical, runtime.config) || excluded.has(path.canonical))
+      continue;
     pagesByPath.set(path.canonical, {
       pathname: path.canonical,
       publicPathname: path.publicPathname,
@@ -49,7 +47,8 @@ export async function buildRuntimePageInventory(runtime, opts = {}) {
   }
   for (const descriptor of descriptors) {
     const path = catalogRuntimePath(descriptor.pathname);
-    if (isOwnedArtifactPath(path.canonical, runtime.config) || excluded.has(path.canonical)) continue;
+    if (isOwnedArtifactPath(path.canonical, runtime.config) || excluded.has(path.canonical))
+      continue;
     const current = pagesByPath.get(path.canonical);
     pagesByPath.set(path.canonical, {
       pathname: current?.pathname ?? path.canonical,

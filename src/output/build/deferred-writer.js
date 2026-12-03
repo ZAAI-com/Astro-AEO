@@ -84,12 +84,9 @@ export function createDeferredArtifactWriter(deps) {
   const outputId = outputRootId(root);
   const previousManifest = readOwnershipManifest(projectRoot);
   const previousUsable = previousManifest?.outputRootId === outputId ? previousManifest : null;
-  const previousBase = previousUsable && typeof previousUsable.base === 'string'
-    ? previousUsable.base
-    : base;
-  const projectRoutes = new Set(
-    [...(routePaths ?? [])].map(internalPathKey),
-  );
+  const previousBase =
+    previousUsable && typeof previousUsable.base === 'string' ? previousUsable.base : base;
+  const projectRoutes = new Set([...(routePaths ?? [])].map(internalPathKey));
   /** @type {Set<string>} */
   const replacements = new Set();
   /** @type {import('./claim-resolution.js').ClaimEnv} */
@@ -124,7 +121,12 @@ export function createDeferredArtifactWriter(deps) {
   for (const value of deps.replacePaths ?? []) {
     const normalized = normalizeArtifactPathname(value);
     if (normalized) replacements.add(normalized.key);
-    else reportDiagnostic('artifact-invalid-replacement-path', 'error', `Invalid exact artifact replacement pathname: ${String(value)}`);
+    else
+      reportDiagnostic(
+        'artifact-invalid-replacement-path',
+        'error',
+        `Invalid exact artifact replacement pathname: ${String(value)}`,
+      );
   }
 
   /** @param {string} code @param {'info'|'warning'|'error'} severity @param {string} message @param {string} [pathname] */
@@ -144,20 +146,40 @@ export function createDeferredArtifactWriter(deps) {
     const owner = generatedOwner(artifact.owner);
     // A producer is a core facility. The plugin envelope stays a string body, so no
     // plugin can defer its bytes past arbitration.
-    const produce = typeof artifact.produce === 'function' && owner.kind === 'core' ? artifact.produce : undefined;
+    const produce =
+      typeof artifact.produce === 'function' && owner.kind === 'core'
+        ? artifact.produce
+        : undefined;
     const content = artifact.runtime
       ? { contents: '', contentType: 'application/octet-stream' }
-      : artifactContent(produce
-        ? { ...artifact, representation: { body: '', contentType: artifact.representation?.contentType ?? '' } }
-        : artifact);
+      : artifactContent(
+          produce
+            ? {
+                ...artifact,
+                representation: {
+                  body: '',
+                  contentType: artifact.representation?.contentType ?? '',
+                },
+              }
+            : artifact,
+        );
     if (!content) {
-      reportDiagnostic('artifact-invalid-representation', 'error', 'astro-aeo: an artifact returned an invalid representation.');
+      reportDiagnostic(
+        'artifact-invalid-representation',
+        'error',
+        'astro-aeo: an artifact returned an invalid representation.',
+      );
       return false;
     }
-    const rawPathname = artifact.pathname ?? (artifact.route ? withBase(artifact.route, base) : undefined);
+    const rawPathname =
+      artifact.pathname ?? (artifact.route ? withBase(artifact.route, base) : undefined);
     const served = rawPathname === undefined ? null : normalizeArtifactPathname(rawPathname);
     if (rawPathname !== undefined && !served) {
-      reportDiagnostic('artifact-invalid-pathname', 'error', `astro-aeo: invalid exact artifact pathname ${String(rawPathname)}.`);
+      reportDiagnostic(
+        'artifact-invalid-pathname',
+        'error',
+        `astro-aeo: invalid exact artifact pathname ${String(rawPathname)}.`,
+      );
       return false;
     }
     // A served pathname is the sole authority for its output location. Do not
@@ -165,9 +187,7 @@ export function createDeferredArtifactWriter(deps) {
     // Legacy core callers still pass `path`, but route claims are intentionally
     // remapped here. The configured base remains part of the served pathname;
     // Astro mounts the physical client output at that base already.
-    let destination = served
-      ? physicalArtifactPath(root, served.key, base)
-      : artifact.path;
+    let destination = served ? physicalArtifactPath(root, served.key, base) : artifact.path;
     if (!destination) {
       reportDiagnostic(
         'artifact-invalid-destination',
@@ -277,20 +297,18 @@ export function createDeferredArtifactWriter(deps) {
     try {
       resolved = resolveClaims();
       if (validationOnBuild === 'recommended' && diagnosticsProvider) {
-        recommendedDiagnostics = uniqueDiagnostics([
-          ...diagnostics,
-          ...diagnosticsProvider(),
-        ]);
+        recommendedDiagnostics = uniqueDiagnostics([...diagnostics, ...diagnosticsProvider()]);
       }
       onDiagnostics?.();
     } catch (error) {
       throwAfterRedactions(error);
     }
-    const validationDiagnostics = validationOnBuild === 'recommended'
-      ? recommendedDiagnostics
-      : validationOnBuild === 'artifacts'
-        ? diagnostics.slice(diagnosticStart)
-        : [];
+    const validationDiagnostics =
+      validationOnBuild === 'recommended'
+        ? recommendedDiagnostics
+        : validationOnBuild === 'artifacts'
+          ? diagnostics.slice(diagnosticStart)
+          : [];
     const thresholdBlocking = validationDiagnostics.filter((diagnostic) =>
       failOn === 'warning'
         ? diagnostic.severity === 'warning' || diagnostic.severity === 'error'
@@ -313,10 +331,7 @@ export function createDeferredArtifactWriter(deps) {
       for (const claim of claims) {
         if (resolved.decisions.get(claim.id)?.status !== 'emit') continue;
         if (claim.artifact.runtime) {
-          if (
-            pathEntryExists(claim.artifact.path) &&
-            !pathEntryIsDirectory(claim.artifact.path)
-          ) {
+          if (pathEntryExists(claim.artifact.path) && !pathEntryIsDirectory(claim.artifact.path)) {
             operations.push({ kind: 'delete', path: claim.artifact.path });
           }
           continue;
@@ -335,9 +350,8 @@ export function createDeferredArtifactWriter(deps) {
       const kept = keptOutputs(resolved);
 
       for (const operation of privateWrites) {
-        const contents = typeof operation.contents === 'function'
-          ? operation.contents()
-          : operation.contents;
+        const contents =
+          typeof operation.contents === 'function' ? operation.contents() : operation.contents;
         operations.push({
           kind: 'write',
           path: operation.path,
@@ -364,9 +378,14 @@ export function createDeferredArtifactWriter(deps) {
         });
       }
 
-      commitFileTransaction(operations.map((operation) => confineOperation(
-        operation.kind === 'write' ? { ...operation, skipIdentical: true } : operation,
-      )), { beforeApply });
+      commitFileTransaction(
+        operations.map((operation) =>
+          confineOperation(
+            operation.kind === 'write' ? { ...operation, skipIdentical: true } : operation,
+          ),
+        ),
+        { beforeApply },
+      );
       committed = true;
       if (kept.length) {
         logger.warn(
@@ -408,10 +427,7 @@ export function createDeferredArtifactWriter(deps) {
     for (const [path, edits] of transforms) {
       const selected = redactionsOnly
         ? edits.filter((edit) => edit.redaction)
-        : [
-            ...edits.filter((edit) => !edit.redaction),
-            ...edits.filter((edit) => edit.redaction),
-          ];
+        : [...edits.filter((edit) => !edit.redaction), ...edits.filter((edit) => edit.redaction)];
       if (!selected.length) continue;
       let contents;
       try {
@@ -423,7 +439,9 @@ export function createDeferredArtifactWriter(deps) {
       let updated = contents;
       for (const edit of selected) updated = edit.transform(updated);
       if (typeof updated !== 'string') {
-        throw new TypeError(`astro-aeo: ${selected[0].owner} returned a non-string HTML transform.`);
+        throw new TypeError(
+          `astro-aeo: ${selected[0].owner} returned a non-string HTML transform.`,
+        );
       }
       if (updated !== contents) operations.push({ kind: 'write', path, contents: updated });
     }
@@ -471,7 +489,8 @@ export function createDeferredArtifactWriter(deps) {
         if (typeof updated !== 'string') {
           throw new TypeError(`astro-aeo: ${redactions[0].owner} returned a non-string redaction.`);
         }
-        if (updated !== contents) results.push({ kind: /** @type {const} */ ('write'), path, contents: updated });
+        if (updated !== contents)
+          results.push({ kind: /** @type {const} */ ('write'), path, contents: updated });
       } catch (error) {
         results.push({ error });
       }
@@ -514,7 +533,10 @@ export function createDeferredArtifactWriter(deps) {
   /** @param {Map<string, any[]>} currentClaims */
   function staleCleanupOperations(currentClaims) {
     if (!staleDeletion) return [];
-    return staleOutputs(env, currentClaims).map(({ path }) => ({ kind: /** @type {const} */ ('delete'), path }));
+    return staleOutputs(env, currentClaims).map(({ path }) => ({
+      kind: /** @type {const} */ ('delete'),
+      path,
+    }));
   }
 
   /** Stale outputs this build keeps because it may not delete them.
@@ -565,7 +587,9 @@ export function createDeferredArtifactWriter(deps) {
 
   function report() {
     const value = commit();
-    const details = Object.entries(value.byOwner).map(([owner, count]) => `${owner}=${count}`).join(', ');
+    const details = Object.entries(value.byOwner)
+      .map(([owner, count]) => `${owner}=${count}`)
+      .join(', ');
     logger.info(
       `astro-aeo: artifact registry wrote ${value.total} artifact(s)` +
         (details ? `: ${details}` : ''),
@@ -596,7 +620,8 @@ export function createDeferredArtifactWriter(deps) {
     stagePrivateDelete,
     isPlannedStaleDeletion,
     withholdStaleDeletion() {
-      if (resolution || committed) throw new Error('astro-aeo: cannot change stale deletion authority after resolution');
+      if (resolution || committed)
+        throw new Error('astro-aeo: cannot change stale deletion authority after resolution');
       staleDeletion = false;
       staleRetentionReason = 'the page inventory is incomplete';
     },
@@ -611,26 +636,40 @@ export function createDeferredArtifactWriter(deps) {
       return ledgerWithKept(env, resolved, keptOutputs(resolved)).artifacts;
     },
     /** @param {string} path */
-    transformOwners(path) { return (transforms.get(path) ?? []).map((edit) => edit.owner); },
+    transformOwners(path) {
+      return (transforms.get(path) ?? []).map((edit) => edit.owner);
+    },
     /** Safe public output actions for private evidence, without filesystem paths. */
     outputActions() {
       const resolved = resolveClaims();
-      const priorPaths = new Set((previousUsable?.artifacts ?? [])
-        .filter((/** @type {any} */ entry) => entry.status === 'emitted')
-        .map((/** @type {any} */ entry) => entry.pathname));
+      const priorPaths = new Set(
+        (previousUsable?.artifacts ?? [])
+          .filter((/** @type {any} */ entry) => entry.status === 'emitted')
+          .map((/** @type {any} */ entry) => entry.pathname),
+      );
       const actions = resolved.manifestEntries.map((/** @type {any} */ entry) => {
         if (entry.status !== 'emitted') return { pathname: entry.pathname, action: entry.status };
-        const claim = (resolved.byServed.get(internalPathKey(entry.pathname)) ?? [])
-          .find((/** @type {any} */ value) => resolved.decisions.get(value.id)?.status === 'emit');
+        const claim = (resolved.byServed.get(internalPathKey(entry.pathname)) ?? []).find(
+          (/** @type {any} */ value) => resolved.decisions.get(value.id)?.status === 'emit',
+        );
         const previous = claim ? fileEtag(claim.artifact.path) : null;
         const ownedBefore = priorPaths.has(entry.pathname);
-        return { pathname: entry.pathname, action: previous === entry.representation.etag
-          ? 'preserved' : previous === null && ownedBefore ? 'restored' : 'generated' };
+        return {
+          pathname: entry.pathname,
+          action:
+            previous === entry.representation.etag
+              ? 'preserved'
+              : previous === null && ownedBefore
+                ? 'restored'
+                : 'generated',
+        };
       });
       for (const { entry } of staleOutputs(env, resolved.byServed)) {
         actions.push({ pathname: entry.pathname, action: staleDeletion ? 'removed' : 'preserved' });
       }
-      return actions.sort((/** @type {any} */ a, /** @type {any} */ b) => compareCodeUnits(a.pathname, b.pathname));
+      return actions.sort((/** @type {any} */ a, /** @type {any} */ b) =>
+        compareCodeUnits(a.pathname, b.pathname),
+      );
     },
     preview() {
       return resolveClaims(false);

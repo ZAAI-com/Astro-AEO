@@ -21,12 +21,15 @@ const EDITABLE = /** @type {const} */ (['cloudflare', 'netlify', 'vercel', 'rend
  */
 export function detectProviders(projectDir) {
   const has = (/** @type {string} */ name) => existsSync(join(projectDir, name));
-  return EDITABLE.filter((provider) => ({
-    cloudflare: ['wrangler.toml', 'wrangler.json', 'wrangler.jsonc', 'functions'].some(has),
-    netlify: has('netlify.toml') || has('netlify'),
-    vercel: has('vercel.json') || has('.vercel'),
-    render: has('render.yaml'),
-  })[provider]);
+  return EDITABLE.filter(
+    (provider) =>
+      ({
+        cloudflare: ['wrangler.toml', 'wrangler.json', 'wrangler.jsonc', 'functions'].some(has),
+        netlify: has('netlify.toml') || has('netlify'),
+        vercel: has('vercel.json') || has('.vercel'),
+        render: has('render.yaml'),
+      })[provider],
+  );
 }
 
 /** @param {typeof EDITABLE[number]} provider @param {string} publicDir */
@@ -62,44 +65,73 @@ export async function runFix(args, context = {}) {
   }
   if (parsed.positionals.length > 1) throw new FixRefusal('fix accepts at most one projectDir');
   const projectDir = resolve(context.cwd ?? process.cwd(), parsed.positionals[0] ?? '.');
-  if (!existsSync(projectDir) || !statSync(projectDir).isDirectory()) throw new FixRefusal(`project directory not found: ${parsed.positionals[0]}`);
-  if (!isUnlinkedDirectory(projectDir)) throw new FixRefusal('project directory is reached through a symbolic link; nothing was changed');
+  if (!existsSync(projectDir) || !statSync(projectDir).isDirectory())
+    throw new FixRefusal(`project directory not found: ${parsed.positionals[0]}`);
+  if (!isUnlinkedDirectory(projectDir))
+    throw new FixRefusal(
+      'project directory is reached through a symbolic link; nothing was changed',
+    );
 
   const requested = parsed.values.provider;
   if (requested !== undefined && Object.hasOwn(SNIPPETS, requested)) {
-    return { changed: false, written: false, output: `astro-aeo fix: ${requested} is not edited automatically. Add this yourself:\n\n${SNIPPETS[/** @type {keyof typeof SNIPPETS} */ (requested)]}` };
+    return {
+      changed: false,
+      written: false,
+      output: `astro-aeo fix: ${requested} is not edited automatically. Add this yourself:\n\n${SNIPPETS[/** @type {keyof typeof SNIPPETS} */ (requested)]}`,
+    };
   }
   if (requested !== undefined && !EDITABLE.includes(/** @type {any} */ (requested))) {
-    throw new FixRefusal(`--provider must be one of ${[...EDITABLE, ...Object.keys(SNIPPETS)].join(', ')}`);
+    throw new FixRefusal(
+      `--provider must be one of ${[...EDITABLE, ...Object.keys(SNIPPETS)].join(', ')}`,
+    );
   }
   const detected = detectProviders(projectDir);
   const publicDir = parsed.values['public-dir'] ?? 'public';
-  const targets = new Set((requested ? [/** @type {typeof EDITABLE[number]} */ (requested)] : detected).map((provider) => targetFor(provider, publicDir)));
+  const targets = new Set(
+    (requested ? [/** @type {typeof EDITABLE[number]} */ (requested)] : detected).map((provider) =>
+      targetFor(provider, publicDir),
+    ),
+  );
   if (targets.size === 0) {
-    throw new FixRefusal(`no supported provider configuration found. Choose one with --provider (${EDITABLE.join(', ')}), or print a snippet with --provider ${Object.keys(SNIPPETS).join('|')}`);
+    throw new FixRefusal(
+      `no supported provider configuration found. Choose one with --provider (${EDITABLE.join(', ')}), or print a snippet with --provider ${Object.keys(SNIPPETS).join('|')}`,
+    );
   }
   if (targets.size > 1) {
-    throw new FixRefusal(`this project is configured for several providers (${detected.join(', ')}); choose one with --provider`);
+    throw new FixRefusal(
+      `this project is configured for several providers (${detected.join(', ')}); choose one with --provider`,
+    );
   }
   const provider = /** @type {typeof EDITABLE[number]} */ (requested ?? detected[0]);
   const relativeTarget = [...targets][0];
   const target = resolve(projectDir, relativeTarget);
-  if (target !== projectDir && !target.startsWith(`${projectDir}${sep}`)) throw new FixRefusal(`${relativeTarget} is outside the project`);
-  if (!isSafeOutputPath(projectDir, target)) throw new FixRefusal(`${relativeTarget} is reached through a symbolic link; nothing was changed`);
+  if (target !== projectDir && !target.startsWith(`${projectDir}${sep}`))
+    throw new FixRefusal(`${relativeTarget} is outside the project`);
+  if (!isSafeOutputPath(projectDir, target))
+    throw new FixRefusal(
+      `${relativeTarget} is reached through a symbolic link; nothing was changed`,
+    );
   const exists = existsSync(target);
   if (exists && (lstatSync(target).isSymbolicLink() || !lstatSync(target).isFile())) {
     throw new FixRefusal(`${relativeTarget} is not a regular file; nothing was changed`);
   }
-  if (!exists && provider === 'render') throw new FixRefusal('render.yaml does not exist; create the service first');
+  if (!exists && provider === 'render')
+    throw new FixRefusal('render.yaml does not exist; create the service first');
 
   const before = exists ? readFileSync(target, 'utf8') : '';
-  const result = provider === 'vercel'
-    ? fixVercelJson(before)
-    : provider === 'render'
-      ? await fixRenderYaml(before, { service: parsed.values.service })
-      : fixHeadersFile(before);
+  const result =
+    provider === 'vercel'
+      ? fixVercelJson(before)
+      : provider === 'render'
+        ? await fixRenderYaml(before, { service: parsed.values.service })
+        : fixHeadersFile(before);
   const shown = relativeTarget.split(sep).join('/');
-  if (result.status === 'unchanged') return { changed: false, written: false, output: `astro-aeo fix: ${shown} already serves .md as text/markdown. Nothing to do.\n` };
+  if (result.status === 'unchanged')
+    return {
+      changed: false,
+      written: false,
+      output: `astro-aeo fix: ${shown} already serves .md as text/markdown. Nothing to do.\n`,
+    };
 
   const added = addedLines(before, result.text);
   if (!parsed.values.write) {
@@ -114,10 +146,22 @@ export async function runFix(args, context = {}) {
   const operations = [];
   let backupShown = '';
   if (exists) {
-    const stamp = (context.now ?? new Date()).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    const stamp = (context.now ?? new Date())
+      .toISOString()
+      .replace(/[-:]/g, '')
+      .replace(/\.\d+Z$/, 'Z');
     const backup = join(projectDir, '.astro', 'aeo-backups', stamp, relativeTarget);
-    if (existsSync(backup)) throw new FixRefusal(`a backup already exists at ${relative(projectDir, backup)}; try again in a second`);
-    operations.push({ kind: 'write', path: backup, contents: readFileSync(target), mode: statSync(target).mode & 0o777, confineTo: projectDir });
+    if (existsSync(backup))
+      throw new FixRefusal(
+        `a backup already exists at ${relative(projectDir, backup)}; try again in a second`,
+      );
+    operations.push({
+      kind: 'write',
+      path: backup,
+      contents: readFileSync(target),
+      mode: statSync(target).mode & 0o777,
+      confineTo: projectDir,
+    });
     backupShown = relative(projectDir, backup).split(sep).join('/');
   }
   operations.push({

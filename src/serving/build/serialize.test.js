@@ -1,5 +1,10 @@
 import { test, expect, describe } from 'vitest';
-import { findNonSerializable, nonSerializableWarning, runtimeConfigProjection, toSource } from './serialize.js';
+import {
+  findNonSerializable,
+  nonSerializableWarning,
+  runtimeConfigProjection,
+  toSource,
+} from './serialize.js';
 import { resolveConfig } from '../../config/config.js';
 
 /** Evaluate emitted source the way the virtual module's importer would. */
@@ -19,7 +24,10 @@ describe('toSource', () => {
   });
 
   test('round-trips a Set and a Date', () => {
-    const out = roundTrip({ tokens: new Set(['a', 'b']), at: new Date('2026-02-15T00:00:00.000Z') });
+    const out = roundTrip({
+      tokens: new Set(['a', 'b']),
+      at: new Date('2026-02-15T00:00:00.000Z'),
+    });
     expect(out.tokens).toBeInstanceOf(Set);
     expect([...out.tokens]).toEqual(['a', 'b']);
     expect(out.at.toISOString()).toBe('2026-02-15T00:00:00.000Z');
@@ -33,7 +41,10 @@ describe('toSource', () => {
   });
 
   test('a function inside an array becomes undefined, preserving position', () => {
-    const out = roundTrip([{ title: 'A', match: '/a' }, { title: 'B', match: () => true }]);
+    const out = roundTrip([
+      { title: 'A', match: '/a' },
+      { title: 'B', match: () => true },
+    ]);
     expect(out).toHaveLength(2);
     expect(out[1].title).toBe('B');
     expect(out[1].match).toBeUndefined();
@@ -62,7 +73,14 @@ describe('toSource', () => {
 describe('findNonSerializable', () => {
   test('reports functions by dotted path', () => {
     const config = resolveConfig({
-      corpus: { index: { sections: [{ title: 'Home', match: '/' }, { title: 'X', match: () => true }] } },
+      corpus: {
+        index: {
+          sections: [
+            { title: 'Home', match: '/' },
+            { title: 'X', match: () => true },
+          ],
+        },
+      },
     });
     expect(findNonSerializable(config)).toEqual(['corpus.index.sections[1].match']);
   });

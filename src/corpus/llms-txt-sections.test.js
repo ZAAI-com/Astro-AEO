@@ -5,7 +5,16 @@ import { resolveConfig } from '../config/config.js';
 /** @param {string} pathname @param {Partial<any>} [extra] */
 function page(pathname, extra = {}) {
   const mdHref = pathname === '/' ? '/index.md' : `${pathname}.md`;
-  return { pathname, url: `https://x${pathname}`, mdHref, title: pathname, description: '', markdown: '', aeoTokens: [], ...extra };
+  return {
+    pathname,
+    url: `https://x${pathname}`,
+    mdHref,
+    title: pathname,
+    description: '',
+    markdown: '',
+    aeoTokens: [],
+    ...extra,
+  };
 }
 
 describe('sectionFor', () => {
@@ -30,7 +39,12 @@ describe('sectionFor', () => {
   });
 
   test('predicate matcher', () => {
-    const rules = [{ title: 'Products', match: (p) => /^\/[a-z0-9-]+$/.test(p.pathname) && p.pathname !== '/about' }];
+    const rules = [
+      {
+        title: 'Products',
+        match: (p) => /^\/[a-z0-9-]+$/.test(p.pathname) && p.pathname !== '/about',
+      },
+    ];
     expect(sectionFor(page('/widgets'), rules, 'Pages')).toBe('Products');
     expect(sectionFor(page('/about'), rules, 'Pages')).toBe('Pages');
   });

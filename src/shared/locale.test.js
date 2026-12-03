@@ -30,13 +30,23 @@ function servedAt(context, alternates = [], rendered = '') {
 
 describe('hreflang normalization', () => {
   test('excludes untranslated Starlight routes without disabling their companions', () => {
-    const record = { ...page('/fr/guide'), localeFallback: { requested: 'fr', source: 'en' }, language: 'en',
-      directives: { generateMarkdown: true } };
-    const result = resolvePageLocale(record, createLocaleSnapshot({ locales: ['en', 'fr'], defaultLocale: 'en' }, 'https://example.test'), { unresolvedLanguage: 'error' });
+    const record = {
+      ...page('/fr/guide'),
+      localeFallback: { requested: 'fr', source: 'en' },
+      language: 'en',
+      directives: { generateMarkdown: true },
+    };
+    const result = resolvePageLocale(
+      record,
+      createLocaleSnapshot({ locales: ['en', 'fr'], defaultLocale: 'en' }, 'https://example.test'),
+      { unresolvedLanguage: 'error' },
+    );
     expect(result.excluded).toBe(true);
     expect(result.page.directives.generateMarkdown).toBe(true);
     expect(result.page.corpusExcluded).toBe(true);
-    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'starlight-fallback-locale-excluded', severity: 'info' }));
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'starlight-fallback-locale-excluded', severity: 'info' }),
+    );
   });
 
   test('ignores a malformed alternate container without throwing or losing valid version links', () => {
@@ -44,18 +54,25 @@ describe('hreflang normalization', () => {
       expect(normalizePageAlternates([page('/en/', value)]).pages[0].alternates).toEqual([]);
     }
     const version = { kind: 'version', version: 'v1', url: 'https://example.test/en/v1/' };
-    expect(normalizePageAlternates([page('/en/', [version])]).pages[0].alternates).toEqual([version]);
+    expect(normalizePageAlternates([page('/en/', [version])]).pages[0].alternates).toEqual([
+      version,
+    ]);
   });
 
   test('checks x-default agreement within known reciprocal alternate clusters', () => {
     const records = [
-      page('/en/', [{ language: 'fr', url: 'https://example.test/fr/' },
-        { language: 'x-default', url: 'https://example.test/' }]),
-      page('/fr/', [{ language: 'en', url: 'https://example.test/en/' },
-        { language: 'x-default', url: 'https://example.test/choose/' }]),
+      page('/en/', [
+        { language: 'fr', url: 'https://example.test/fr/' },
+        { language: 'x-default', url: 'https://example.test/' },
+      ]),
+      page('/fr/', [
+        { language: 'en', url: 'https://example.test/en/' },
+        { language: 'x-default', url: 'https://example.test/choose/' },
+      ]),
     ];
     expect(normalizePageAlternates(records).diagnostics).toContainEqual(
-      expect.objectContaining({ code: 'hreflang-x-default-conflict', severity: 'error' }));
+      expect.objectContaining({ code: 'hreflang-x-default-conflict', severity: 'error' }),
+    );
     records[1].alternates[1].url = 'https://example.test/';
     expect(normalizePageAlternates(records).diagnostics).toEqual([]);
   });
@@ -65,26 +82,38 @@ describe('hreflang normalization', () => {
     for (const unresolvedLanguage of ['error', 'exclude']) {
       const result = resolvePageLocale(page('/unknown/'), snapshot, { unresolvedLanguage });
       expect(result.excluded).toBe(true);
-      expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'page-language-unresolved',
-        severity: unresolvedLanguage === 'error' ? 'error' : 'warning' }));
+      expect(result.diagnostics).toContainEqual(
+        expect.objectContaining({
+          code: 'page-language-unresolved',
+          severity: unresolvedLanguage === 'error' ? 'error' : 'warning',
+        }),
+      );
     }
-    expect(resolvePageLocale({ ...page('/'), language: 'x-default' }, snapshot,
-      { unresolvedLanguage: 'default' }).diagnostics[0].code).toBe('page-language-invalid');
+    expect(
+      resolvePageLocale({ ...page('/'), language: 'x-default' }, snapshot, {
+        unresolvedLanguage: 'default',
+      }).diagnostics[0].code,
+    ).toBe('page-language-invalid');
   });
 
   test('keeps a structured language target when unmanaged markup conflicts', () => {
     const result = normalizePageAlternates([
-      page('/en/', [{ language: 'fr_fr', url: 'https://example.test/fr/' }],
-        '<link rel="alternate" hreflang="fr-FR" href="https://example.test/wrong/">'),
+      page(
+        '/en/',
+        [{ language: 'fr_fr', url: 'https://example.test/fr/' }],
+        '<link rel="alternate" hreflang="fr-FR" href="https://example.test/wrong/">',
+      ),
     ]);
 
     expect(result.pages[0].alternates).toEqual([
       { language: 'fr-FR', url: 'https://example.test/fr/' },
     ]);
-    expect(result.diagnostics).toContainEqual(expect.objectContaining({
-      code: 'hreflang-structured-precedence',
-      severity: 'error',
-    }));
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'hreflang-structured-precedence',
+        severity: 'error',
+      }),
+    );
   });
 
   test('requires reciprocity for known same-origin pages', () => {
@@ -93,10 +122,12 @@ describe('hreflang normalization', () => {
       page('/fr/'),
     ]);
 
-    expect(result.diagnostics).toContainEqual(expect.objectContaining({
-      code: 'hreflang-not-reciprocal',
-      pathname: '/en/',
-    }));
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'hreflang-not-reciprocal',
+        pathname: '/en/',
+      }),
+    );
   });
 
   test('does not require reciprocity from safe external HTTPS targets', () => {
@@ -118,10 +149,12 @@ describe('hreflang normalization', () => {
       { ...page('/fr/'), url: 'https://example.test/fr' },
     ]);
 
-    expect(result.diagnostics).toContainEqual(expect.objectContaining({
-      code: 'hreflang-canonical-conflict',
-      pathname: '/en/',
-    }));
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'hreflang-canonical-conflict',
+        pathname: '/en/',
+      }),
+    );
   });
 
   test('checks a page that declares no canonical URL through its served URL', () => {
@@ -130,12 +163,15 @@ describe('hreflang normalization', () => {
       page('/fr/'),
     ]);
 
-    expect(result.diagnostics).toContainEqual(expect.objectContaining({
-      code: 'hreflang-not-reciprocal',
-      pathname: '/en/',
-    }));
-    expect(result.diagnostics.some(({ code }) => code === 'hreflang-canonical-conflict'))
-      .toBe(false);
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'hreflang-not-reciprocal',
+        pathname: '/en/',
+      }),
+    );
+    expect(result.diagnostics.some(({ code }) => code === 'hreflang-canonical-conflict')).toBe(
+      false,
+    );
   });
 
   // Regression guard: absence of a canonical is not evidence of disagreement.
@@ -197,13 +233,17 @@ describe('hreflang normalization', () => {
   test('accepts a localhost alternate on a public page only in local development', () => {
     const pages = [page('/en/', [{ language: 'fr', url: 'http://localhost:4321/fr/' }])];
 
-    expect(normalizePageAlternates(pages).diagnostics).toContainEqual(expect.objectContaining({
-      code: 'hreflang-invalid',
-      pathname: '/en/',
-    }));
+    expect(normalizePageAlternates(pages).diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'hreflang-invalid',
+        pathname: '/en/',
+      }),
+    );
     const local = normalizePageAlternates(pages, { localDevelopment: true });
     expect(local.diagnostics).toEqual([]);
-    expect(local.pages[0].alternates).toEqual([{ language: 'fr', url: 'http://localhost:4321/fr/' }]);
+    expect(local.pages[0].alternates).toEqual([
+      { language: 'fr', url: 'http://localhost:4321/fr/' },
+    ]);
   });
 
   test('keeps rejecting public http alternates in local development', () => {
@@ -216,17 +256,23 @@ describe('hreflang normalization', () => {
   });
 
   test('checks reciprocity between pages served from a local development host', () => {
-    const en = servedAt('http://localhost:4321', [{ language: 'fr', url: 'http://localhost:4321/fr/' }]);
+    const en = servedAt('http://localhost:4321', [
+      { language: 'fr', url: 'http://localhost:4321/fr/' },
+    ]);
     const fr = { ...withoutCanonical(page('/fr/')), url: 'http://localhost:4321/fr/' };
 
-    expect(normalizePageAlternates([
-      en,
-      { ...fr, alternates: [{ language: 'en', url: 'http://localhost:4321/en/' }] },
-    ]).diagnostics).toEqual([]);
-    expect(normalizePageAlternates([en, fr]).diagnostics).toContainEqual(expect.objectContaining({
-      code: 'hreflang-not-reciprocal',
-      pathname: '/en/',
-    }));
+    expect(
+      normalizePageAlternates([
+        en,
+        { ...fr, alternates: [{ language: 'en', url: 'http://localhost:4321/en/' }] },
+      ]).diagnostics,
+    ).toEqual([]);
+    expect(normalizePageAlternates([en, fr]).diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'hreflang-not-reciprocal',
+        pathname: '/en/',
+      }),
+    );
   });
 
   test('resolves relative rendered hreflang on a local development page', () => {
@@ -235,7 +281,9 @@ describe('hreflang normalization', () => {
     ]);
 
     expect(result.diagnostics).toEqual([]);
-    expect(result.pages[0].alternates).toEqual([{ language: 'fr', url: 'http://localhost:4321/fr/' }]);
+    expect(result.pages[0].alternates).toEqual([
+      { language: 'fr', url: 'http://localhost:4321/fr/' },
+    ]);
   });
 });
 
@@ -247,38 +295,36 @@ describe('resolvePageLocale', () => {
   });
 
   test('applies default-language fallback only when unresolvedLanguage is default', () => {
-    const resolved = resolvePageLocale(
-      { pathname: '/about', languageSources: {} },
-      snapshot,
-      { unresolvedLanguage: 'default' },
-    );
+    const resolved = resolvePageLocale({ pathname: '/about', languageSources: {} }, snapshot, {
+      unresolvedLanguage: 'default',
+    });
     expect(resolved.excluded).toBe(false);
     expect(resolved.page.language).toBe('en');
   });
 
   test('excludes unresolved pages when unresolvedLanguage is exclude', () => {
-    const resolved = resolvePageLocale(
-      { pathname: '/about', languageSources: {} },
-      snapshot,
-      { unresolvedLanguage: 'exclude' },
-    );
+    const resolved = resolvePageLocale({ pathname: '/about', languageSources: {} }, snapshot, {
+      unresolvedLanguage: 'exclude',
+    });
     expect(resolved.excluded).toBe(true);
-    expect(resolved.diagnostics).toContainEqual(expect.objectContaining({
-      code: 'page-language-unresolved',
-      severity: 'warning',
-    }));
+    expect(resolved.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'page-language-unresolved',
+        severity: 'warning',
+      }),
+    );
   });
 
   test('errors on unresolved pages when unresolvedLanguage is error', () => {
-    const resolved = resolvePageLocale(
-      { pathname: '/about', languageSources: {} },
-      snapshot,
-      { unresolvedLanguage: 'error' },
-    );
+    const resolved = resolvePageLocale({ pathname: '/about', languageSources: {} }, snapshot, {
+      unresolvedLanguage: 'error',
+    });
     expect(resolved.excluded).toBe(true);
-    expect(resolved.diagnostics).toContainEqual(expect.objectContaining({
-      code: 'page-language-unresolved',
-      severity: 'error',
-    }));
+    expect(resolved.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'page-language-unresolved',
+        severity: 'error',
+      }),
+    );
   });
 });

@@ -17,8 +17,10 @@ export function failsGate(severity, failOn) {
 
 /** Where a finding points, for a human reader. @param {Finding} finding */
 export function place(finding) {
-  const position = finding.location ? `:${finding.location.line}${finding.location.column ? `:${finding.location.column}` : ''}` : '';
-  return finding.file ? `${finding.file}${position}` : finding.url ?? '';
+  const position = finding.location
+    ? `:${finding.location.line}${finding.location.column ? `:${finding.location.column}` : ''}`
+    : '';
+  return finding.file ? `${finding.file}${position}` : (finding.url ?? '');
 }
 
 /**

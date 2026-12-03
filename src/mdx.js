@@ -23,10 +23,12 @@ export default {
     } catch {
       return {
         status: 'continue',
-        diagnostics: [diagnostic(
-          'mdx-invalid-component-mapping',
-          'The MDX renderer component mappings are invalid.',
-        )],
+        diagnostics: [
+          diagnostic(
+            'mdx-invalid-component-mapping',
+            'The MDX renderer component mappings are invalid.',
+          ),
+        ],
       };
     }
 
@@ -39,10 +41,12 @@ export default {
     } catch {
       return {
         status: 'continue',
-        diagnostics: [diagnostic(
-          'mdx-parse-failed',
-          'The authored MDX could not be parsed; rendered HTML extraction was retained.',
-        )],
+        diagnostics: [
+          diagnostic(
+            'mdx-parse-failed',
+            'The authored MDX could not be parsed; rendered HTML extraction was retained.',
+          ),
+        ],
       };
     }
 
@@ -52,10 +56,12 @@ export default {
     if (unsupported) {
       return {
         status: 'fallback-to-html',
-        diagnostics: [diagnostic(
-          'mdx-rendered-html-fallback',
-          `${unsupported}; the already-rendered HTML was used without evaluating MDX.`,
-        )],
+        diagnostics: [
+          diagnostic(
+            'mdx-rendered-html-fallback',
+            `${unsupported}; the already-rendered HTML was used without evaluating MDX.`,
+          ),
+        ],
       };
     }
 
@@ -138,9 +144,12 @@ function visit(node, source, components, edits) {
 
 /** @param {any[]} attributes */
 function literalAttributes(attributes) {
-  return attributes.every((attribute) =>
-    attribute?.type === 'mdxJsxAttribute' &&
-    (attribute.value === null || attribute.value === undefined || typeof attribute.value === 'string'),
+  return attributes.every(
+    (attribute) =>
+      attribute?.type === 'mdxJsxAttribute' &&
+      (attribute.value === null ||
+        attribute.value === undefined ||
+        typeof attribute.value === 'string'),
   );
 }
 
@@ -161,11 +170,13 @@ function wrapperEdits(source, start, end, children, replacementName) {
   const opening = fragment.slice(0, openingEnd + 1);
   const selfClosing = /\/\s*>$/.test(opening);
   if (selfClosing) {
-    return [{
-      start,
-      end,
-      value: replacementName ? `<${replacementName}></${replacementName}>` : '',
-    }];
+    return [
+      {
+        start,
+        end,
+        value: replacementName ? `<${replacementName}></${replacementName}>` : '',
+      },
+    ];
   }
 
   const closingStart = fragment.lastIndexOf('</');

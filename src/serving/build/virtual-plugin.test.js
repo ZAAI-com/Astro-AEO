@@ -23,16 +23,13 @@ async function loadGeneratedHotModule(source, routes, modules) {
     .replace(
       'const __astroAeoLoadRoutes = async () => {',
       `const __astroAeoTestRoutes = globalThis[${JSON.stringify(key)}].routes;\n` +
-      'const __astroAeoLoadRoutes = async () => {',
+        'const __astroAeoLoadRoutes = async () => {',
     )
     .replace(
       '    const value = await import("virtual:astro:routes");',
       '    const value = { routes: __astroAeoTestRoutes };',
     )
-    .replace(
-      /import\.meta\.glob\([^\n]+\)/,
-      `globalThis[${JSON.stringify(key)}].modules`,
-    );
+    .replace(/import\.meta\.glob\([^\n]+\)/, `globalThis[${JSON.stringify(key)}].modules`);
   try {
     return await import(`data:text/javascript,${encodeURIComponent(transformed)}#${key}`);
   } finally {
@@ -68,10 +65,13 @@ describe('aeoRuntimeConfigPlugin', () => {
   });
 
   test('catalog modules are emitted as lazy literal imports for edge bundlers', () => {
-    const plugin = aeoRuntimeConfigPlugin(() => ({}), () => [
-      { module: './catalog.js', specifier: 'file:///project/catalog.js' },
-      { module: 'pkg/catalog', specifier: 'pkg/catalog' },
-    ]);
+    const plugin = aeoRuntimeConfigPlugin(
+      () => ({}),
+      () => [
+        { module: './catalog.js', specifier: 'file:///project/catalog.js' },
+        { module: 'pkg/catalog', specifier: 'pkg/catalog' },
+      ],
+    );
     const code = plugin.load(`\0${RUNTIME_CONFIG_ID}`);
     expect(code).toContain('module: "./catalog.js"');
     expect(code).toContain('load: () => import("file:///project/catalog.js")');
@@ -81,10 +81,13 @@ describe('aeoRuntimeConfigPlugin', () => {
   });
 
   test('catalog loaders carry their revalidate window', () => {
-    const plugin = aeoRuntimeConfigPlugin(() => ({}), () => [
-      { module: './cms.js', specifier: 'file:///project/cms.js', revalidate: 10 },
-      { module: './fixed.js', specifier: 'file:///project/fixed.js', revalidate: false },
-    ]);
+    const plugin = aeoRuntimeConfigPlugin(
+      () => ({}),
+      () => [
+        { module: './cms.js', specifier: 'file:///project/cms.js', revalidate: 10 },
+        { module: './fixed.js', specifier: 'file:///project/fixed.js', revalidate: false },
+      ],
+    );
     const code = plugin.load(`\0${RUNTIME_CONFIG_ID}`);
     expect(code).toContain('{ module: "./cms.js", revalidate: 10, load:');
     expect(code).toContain('{ module: "./fixed.js", revalidate: false, load:');
@@ -114,15 +117,19 @@ describe('aeoRuntimeConfigPlugin', () => {
     const plugin = aeoRuntimeConfigPlugin(
       () => ({ standaloneSources: {} }),
       () => [],
-      () => [{
-        pathname: '/interactive',
-        path: 'src/pages/interactive.mdx',
-        specifier: '/project/src/pages/interactive.mdx',
-        kind: 'mdx',
-      }],
+      () => [
+        {
+          pathname: '/interactive',
+          path: 'src/pages/interactive.mdx',
+          specifier: '/project/src/pages/interactive.mdx',
+          kind: 'mdx',
+        },
+      ],
     );
     const code = plugin.load(`\0${RUNTIME_CONFIG_ID}`);
-    expect(code).toContain('import __astroAeoMarkdown0 from "/project/src/pages/interactive.mdx?raw";');
+    expect(code).toContain(
+      'import __astroAeoMarkdown0 from "/project/src/pages/interactive.mdx?raw";',
+    );
     expect(code).toContain('"/interactive": { kind: "mdx", body:');
     expect(code).not.toContain('markdown: __astroAeoStripFrontmatter');
   });
@@ -132,12 +139,14 @@ describe('aeoRuntimeConfigPlugin', () => {
       () => ({}),
       () => [],
       () => [],
-      () => [{
-        name: 'custom',
-        module: './renderer.js',
-        specifier: 'file:///project/renderer.js',
-        options: { mode: 'safe' },
-      }],
+      () => [
+        {
+          name: 'custom',
+          module: './renderer.js',
+          specifier: 'file:///project/renderer.js',
+          options: { mode: 'safe' },
+        },
+      ],
     );
     const code = plugin.load(`\0${RUNTIME_CONFIG_ID}`);
     expect(code).toContain('export const MARKDOWN_RENDERER_LOADERS = [{ name: "custom"');
@@ -152,18 +161,20 @@ describe('aeoRuntimeConfigPlugin', () => {
       () => [],
       () => [],
       () => [],
-      () => [{
-        name: 'feed',
-        module: './runtime.js',
-        specifier: 'file:///project/runtime.js',
-        options: { label: 'Answers' },
-        stages: ['artifact:generate', 'artifact:validate'],
-        hookManifest: [
-          { stage: 'artifact:generate', ordinal: 0 },
-          { stage: 'artifact:validate', ordinal: 0 },
-        ],
-        claims: [{ id: 'feed', pathname: '/feed.txt', replace: true }],
-      }],
+      () => [
+        {
+          name: 'feed',
+          module: './runtime.js',
+          specifier: 'file:///project/runtime.js',
+          options: { label: 'Answers' },
+          stages: ['artifact:generate', 'artifact:validate'],
+          hookManifest: [
+            { stage: 'artifact:generate', ordinal: 0 },
+            { stage: 'artifact:validate', ordinal: 0 },
+          ],
+          claims: [{ id: 'feed', pathname: '/feed.txt', replace: true }],
+        },
+      ],
     );
     const code = plugin.load(`\0${RUNTIME_CONFIG_ID}`);
     expect(code).toContain('export const RUNTIME_PLUGIN_LOADERS = [{ name: "feed"');
@@ -185,12 +196,19 @@ describe('aeoRuntimeConfigPlugin', () => {
       () => [],
       () => [
         {
-          name: 'omitted', module: './omitted.js', specifier: './omitted.js',
-          stages: [], claims: [],
+          name: 'omitted',
+          module: './omitted.js',
+          specifier: './omitted.js',
+          stages: [],
+          claims: [],
         },
         {
-          name: 'explicit', module: './explicit.js', specifier: './explicit.js',
-          options: null, stages: [], claims: [],
+          name: 'explicit',
+          module: './explicit.js',
+          specifier: './explicit.js',
+          options: null,
+          stages: [],
+          claims: [],
         },
       ],
     );
@@ -220,16 +238,18 @@ describe('aeoRuntimeConfigPlugin', () => {
       undefined,
       () => ({
         mode: 'startup',
-        routes: [{
-          entrypoint: 'src/pages/products/[slug].astro',
-          specifier: '/project/src/pages/products/[slug].astro',
-          pattern: '/products/[slug]',
-          params: ['slug'],
-          segments: [
-            [{ content: 'products', dynamic: false, spread: false }],
-            [{ content: 'slug', dynamic: true, spread: false }],
-          ],
-        }],
+        routes: [
+          {
+            entrypoint: 'src/pages/products/[slug].astro',
+            specifier: '/project/src/pages/products/[slug].astro',
+            pattern: '/products/[slug]',
+            params: ['slug'],
+            segments: [
+              [{ content: 'products', dynamic: false, spread: false }],
+              [{ content: 'slug', dynamic: true, spread: false }],
+            ],
+          },
+        ],
       }),
     );
 
@@ -289,14 +309,24 @@ describe('aeoRuntimeConfigPlugin', () => {
     const wrappedLoad = async () => ({ getStaticPaths() {} });
     const directLoad = async () => ({ getStaticPaths() {} });
     const wrapped = {
-      type: 'page', origin: 'project', pathname: undefined, prerender: true,
-      component: '/src/pages/wrapped/[slug].astro', route: '/wrapped/[slug]',
-      params: ['slug'], segments: [[{ content: 'slug', dynamic: true, spread: false }]],
+      type: 'page',
+      origin: 'project',
+      pathname: undefined,
+      prerender: true,
+      component: '/src/pages/wrapped/[slug].astro',
+      route: '/wrapped/[slug]',
+      params: ['slug'],
+      segments: [[{ content: 'slug', dynamic: true, spread: false }]],
     };
     const direct = {
-      type: 'page', origin: undefined, pathname: undefined, isPrerendered: true,
-      entrypoint: '/project/src/pages/direct/[slug].astro', route: '/direct/[slug]',
-      params: ['slug'], segments: [[{ content: 'slug', dynamic: true, spread: false }]],
+      type: 'page',
+      origin: undefined,
+      pathname: undefined,
+      isPrerendered: true,
+      entrypoint: '/project/src/pages/direct/[slug].astro',
+      route: '/direct/[slug]',
+      params: ['slug'],
+      segments: [[{ content: 'slug', dynamic: true, spread: false }]],
     };
     const generated = await loadGeneratedHotModule(
       plugin.load(`\0${DYNAMIC_ROUTES_ID}`),
@@ -341,18 +371,39 @@ describe('aeoRuntimeConfigPlugin', () => {
     const missingWrapper = await loadGeneratedHotModule(source, [{ candidateRoute: {} }], {});
     await expect(missingWrapper.list()).rejects.toThrow('astro-aeo-hot-routes-unavailable');
 
-    const missingPrerender = await loadGeneratedHotModule(source, [{
-      type: 'page', origin: 'project', pathname: undefined,
-      component: '/src/pages/drift/[slug].astro', route: '/drift/[slug]',
-      params: ['slug'], segments: [[{ content: 'slug', dynamic: true, spread: false }]],
-    }], { '/src/pages/drift/[slug].astro': async () => ({}) });
+    const missingPrerender = await loadGeneratedHotModule(
+      source,
+      [
+        {
+          type: 'page',
+          origin: 'project',
+          pathname: undefined,
+          component: '/src/pages/drift/[slug].astro',
+          route: '/drift/[slug]',
+          params: ['slug'],
+          segments: [[{ content: 'slug', dynamic: true, spread: false }]],
+        },
+      ],
+      { '/src/pages/drift/[slug].astro': async () => ({}) },
+    );
     await expect(missingPrerender.list()).rejects.toThrow('astro-aeo-hot-routes-unavailable');
 
-    const missingModule = await loadGeneratedHotModule(source, [{
-      type: 'page', origin: 'project', pathname: undefined, prerender: true,
-      component: '/src/pages/unmapped/[slug].astro', route: '/unmapped/[slug]',
-      params: ['slug'], segments: [[{ content: 'slug', dynamic: true, spread: false }]],
-    }], {});
+    const missingModule = await loadGeneratedHotModule(
+      source,
+      [
+        {
+          type: 'page',
+          origin: 'project',
+          pathname: undefined,
+          prerender: true,
+          component: '/src/pages/unmapped/[slug].astro',
+          route: '/unmapped/[slug]',
+          params: ['slug'],
+          segments: [[{ content: 'slug', dynamic: true, spread: false }]],
+        },
+      ],
+      {},
+    );
     await expect(missingModule.list()).rejects.toThrow('astro-aeo-hot-routes-unavailable');
   });
 
@@ -375,11 +426,18 @@ describe('aeoRuntimeConfigPlugin', () => {
     );
     const generated = await loadGeneratedHotModule(
       plugin.load(`\0${DYNAMIC_ROUTES_ID}`),
-      [{
-        type: 'page', origin: 'project', pathname: undefined, prerender: false,
-        component: '/src/pages/live/[slug].astro', route: '/live/[slug]',
-        params: ['slug'], segments: [[{ content: 'slug', dynamic: true, spread: false }]],
-      }],
+      [
+        {
+          type: 'page',
+          origin: 'project',
+          pathname: undefined,
+          prerender: false,
+          component: '/src/pages/live/[slug].astro',
+          route: '/live/[slug]',
+          params: ['slug'],
+          segments: [[{ content: 'slug', dynamic: true, spread: false }]],
+        },
+      ],
       { '/src/pages/live/[slug].astro': async () => ({}) },
     );
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -412,17 +470,28 @@ describe('aeoRuntimeConfigPlugin', () => {
         warnOnDemand: true,
       }),
     );
-    const onDemandRoute = [{
-      type: 'page', origin: 'project', pathname: undefined, prerender: false,
-      component: '/src/pages/live/[slug].astro', route: '/live/[slug]',
-      params: ['slug'], segments: [[{ content: 'slug', dynamic: true, spread: false }]],
-    }];
+    const onDemandRoute = [
+      {
+        type: 'page',
+        origin: 'project',
+        pathname: undefined,
+        prerender: false,
+        component: '/src/pages/live/[slug].astro',
+        route: '/live/[slug]',
+        params: ['slug'],
+        segments: [[{ content: 'slug', dynamic: true, spread: false }]],
+      },
+    ];
     const modules = { '/src/pages/live/[slug].astro': async () => ({}) };
     const first = await loadGeneratedHotModule(
-      plugin.load(`\0${DYNAMIC_ROUTES_ID}`), onDemandRoute, modules,
+      plugin.load(`\0${DYNAMIC_ROUTES_ID}`),
+      onDemandRoute,
+      modules,
     );
     const second = await loadGeneratedHotModule(
-      plugin.load(`\0${DYNAMIC_ROUTES_ID}`), onDemandRoute, modules,
+      plugin.load(`\0${DYNAMIC_ROUTES_ID}`),
+      onDemandRoute,
+      modules,
     );
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
@@ -444,13 +513,15 @@ describe('aeoRuntimeConfigPlugin', () => {
       undefined,
       () => ({
         mode: 'startup',
-        routes: [{
-          entrypoint: 'src/pages/a"b/[slug].astro',
-          specifier: '/project/src/pages/a"b/[slug].astro',
-          pattern: '/a"b/[slug]',
-          params: ['slug'],
-          segments: [[{ content: 'a"b', dynamic: false, spread: false }]],
-        }],
+        routes: [
+          {
+            entrypoint: 'src/pages/a"b/[slug].astro',
+            specifier: '/project/src/pages/a"b/[slug].astro',
+            pattern: '/a"b/[slug]',
+            params: ['slug'],
+            segments: [[{ content: 'a"b', dynamic: false, spread: false }]],
+          },
+        ],
       }),
     );
     const routes = plugin.load(`\0${DYNAMIC_ROUTES_ID}`);

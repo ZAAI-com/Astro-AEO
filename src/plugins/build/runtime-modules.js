@@ -2,7 +2,12 @@
 import { isAbsolute, resolve, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { AeoConfigError } from '../../shared/errors.js';
-import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../shared/node/module-specifier.js';
+import {
+  FILE_URL,
+  URL_SCHEME,
+  portableWindowsFileUrl,
+  splitSpecifierSuffix,
+} from '../../shared/node/module-specifier.js';
 
 /**
  * Resolve the runtime half of configured plugins into literal imports for the
@@ -18,9 +23,7 @@ export function runtimePluginModules(manifest, projectRoot) {
     name: plugin.name,
     module: plugin.entrypoint,
     specifier: resolveRuntimePluginSpecifier(plugin.entrypoint, projectRoot),
-    ...(Object.prototype.hasOwnProperty.call(plugin, 'options')
-      ? { options: plugin.options }
-      : {}),
+    ...(Object.prototype.hasOwnProperty.call(plugin, 'options') ? { options: plugin.options } : {}),
     stages: [...plugin.stages],
     ...(plugin.hookManifest
       ? {
@@ -53,9 +56,10 @@ export function resolveRuntimePluginSpecifier(value, projectRoot) {
   }
   if (specifier.startsWith('.') || isAbsolute(specifier) || win32.isAbsolute(specifier)) {
     const { pathname, suffix } = splitSpecifierSuffix(specifier);
-    const url = win32.isAbsolute(pathname) && !isAbsolute(pathname)
-      ? portableWindowsFileUrl(pathname)
-      : pathToFileURL(resolve(projectRoot, pathname)).href;
+    const url =
+      win32.isAbsolute(pathname) && !isAbsolute(pathname)
+        ? portableWindowsFileUrl(pathname)
+        : pathToFileURL(resolve(projectRoot, pathname)).href;
     return `${url}${suffix}`;
   }
   if (URL_SCHEME.test(specifier)) {

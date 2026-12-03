@@ -30,14 +30,19 @@ export function createLocaleSnapshot(i18n, siteUrl = '') {
   const locales = [];
   for (const entry of i18n.locales) {
     const path = typeof entry === 'string' ? entry : entry?.path;
-    const codes = typeof entry === 'string' ? [entry] : Array.isArray(entry?.codes) ? entry.codes : [];
+    const codes =
+      typeof entry === 'string' ? [entry] : Array.isArray(entry?.codes) ? entry.codes : [];
     if (typeof path !== 'string' || !path || codes.length === 0) continue;
     const language = canonicalLanguage(codes[0]);
     if (!language || language === 'x-default') continue;
-    const aliases = [...new Set(codes.flatMap((/** @type {unknown} */ code) => {
-      const normalized = canonicalLanguage(code);
-      return normalized && normalized !== 'x-default' ? [normalized] : [];
-    }))];
+    const aliases = [
+      ...new Set(
+        codes.flatMap((/** @type {unknown} */ code) => {
+          const normalized = canonicalLanguage(code);
+          return normalized && normalized !== 'x-default' ? [normalized] : [];
+        }),
+      ),
+    ];
     const domainValue = domains[path] ?? domains[codes[0]];
     const origin = normalizeOrigin(domainValue);
     locales.push({ locale: path, path, language, aliases, ...(origin ? { origin } : {}) });
@@ -46,13 +51,18 @@ export function createLocaleSnapshot(i18n, siteUrl = '') {
   const routing = i18n.routing;
   return {
     locales,
-    ...(defaultEntry ? { defaultLocale: defaultEntry.locale, defaultLanguage: defaultEntry.language } : {}),
+    ...(defaultEntry
+      ? { defaultLocale: defaultEntry.locale, defaultLanguage: defaultEntry.language }
+      : {}),
     ...(primaryOrigin ? { primaryOrigin } : {}),
-    origins: [...new Set([
-      ...(primaryOrigin ? [primaryOrigin] : []),
-      ...locales.flatMap((locale) => locale.origin ? [locale.origin] : []),
-    ])],
-    prefixDefaultLocale: routing && routing !== 'manual' ? routing.prefixDefaultLocale === true : false,
+    origins: [
+      ...new Set([
+        ...(primaryOrigin ? [primaryOrigin] : []),
+        ...locales.flatMap((locale) => (locale.origin ? [locale.origin] : [])),
+      ]),
+    ],
+    prefixDefaultLocale:
+      routing && routing !== 'manual' ? routing.prefixDefaultLocale === true : false,
     manual: routing === 'manual',
   };
 }
@@ -114,19 +124,33 @@ export function astroRouteLocale(pathname, origin, snapshot) {
 export function resolvePageLocale(page, snapshot, options) {
   /** @type {import('../index.js').Diagnostic[]} */
   const diagnostics = [];
-  if (page.localeFallback) return {
-    page: { ...page, corpusExcluded: true }, excluded: true,
-    diagnostics: [localeDiagnostic('starlight-fallback-locale-excluded', 'info',
-      'An untranslated Starlight fallback page was excluded from the requested locale corpus.', page.pathname)],
-  };
+  if (page.localeFallback)
+    return {
+      page: { ...page, corpusExcluded: true },
+      excluded: true,
+      diagnostics: [
+        localeDiagnostic(
+          'starlight-fallback-locale-excluded',
+          'info',
+          'An untranslated Starlight fallback page was excluded from the requested locale corpus.',
+          page.pathname,
+        ),
+      ],
+    };
   const sources = page.languageSources ?? {};
-  const semanticLanguage = page.language !== undefined && page.language !== sources.initial
-    ? page.language
-    : undefined;
+  const semanticLanguage =
+    page.language !== undefined && page.language !== sources.initial ? page.language : undefined;
   const present = semanticLanguage ?? sources.declared ?? sources.rendered;
   let language = present === undefined ? null : canonicalLanguage(present);
   if (present !== undefined && (!language || language === 'x-default')) {
-    diagnostics.push(localeDiagnostic('page-language-invalid', 'error', 'The page declared an invalid language and was excluded from corpora.', page.pathname));
+    diagnostics.push(
+      localeDiagnostic(
+        'page-language-invalid',
+        'error',
+        'The page declared an invalid language and was excluded from corpora.',
+        page.pathname,
+      ),
+    );
     return { page, excluded: true, diagnostics };
   }
   let locale = language ? localeForAlias(language, snapshot.locales) : null;
@@ -148,13 +172,25 @@ export function resolvePageLocale(page, snapshot, options) {
     if (!language && siteDefault) {
       language = canonicalLanguage(siteDefault);
       if (!language || language === 'x-default') {
-        diagnostics.push(localeDiagnostic('site-default-locale-invalid', 'error', 'site.defaultLocale is not a valid language tag.', page.pathname));
+        diagnostics.push(
+          localeDiagnostic(
+            'site-default-locale-invalid',
+            'error',
+            'site.defaultLocale is not a valid language tag.',
+            page.pathname,
+          ),
+        );
         return { page, excluded: true, diagnostics };
       }
       locale = localeForAlias(language, snapshot.locales);
     }
   }
-  if (!language && snapshot.locales.length === 0 && !options.siteDefaultLocale && options.unresolvedLanguage === 'default') {
+  if (
+    !language &&
+    snapshot.locales.length === 0 &&
+    !options.siteDefaultLocale &&
+    options.unresolvedLanguage === 'default'
+  ) {
     return {
       page: {
         ...page,
@@ -167,9 +203,23 @@ export function resolvePageLocale(page, snapshot, options) {
   }
   if (!language) {
     if (options.unresolvedLanguage === 'exclude') {
-      diagnostics.push(localeDiagnostic('page-language-unresolved', 'warning', 'The page has no resolvable language and was excluded from corpora.', page.pathname));
+      diagnostics.push(
+        localeDiagnostic(
+          'page-language-unresolved',
+          'warning',
+          'The page has no resolvable language and was excluded from corpora.',
+          page.pathname,
+        ),
+      );
     } else {
-      diagnostics.push(localeDiagnostic('page-language-unresolved', 'error', 'The page has no resolvable language and was excluded from corpora.', page.pathname));
+      diagnostics.push(
+        localeDiagnostic(
+          'page-language-unresolved',
+          'error',
+          'The page has no resolvable language and was excluded from corpora.',
+          page.pathname,
+        ),
+      );
     }
     return { page, excluded: true, diagnostics };
   }
@@ -209,13 +259,31 @@ export function normalizePageAlternates(pages, options = {}) {
     for (const alternate of Array.isArray(page.alternates) ? page.alternates : []) {
       if (alternate?.kind === 'version') continue;
       const language = canonicalLanguage(alternate?.language ?? alternate?.lang);
-      const url = alternateUrl(alternate?.url ?? alternate?.href, page.canonicalUrl ?? page.url, localHttp);
+      const url = alternateUrl(
+        alternate?.url ?? alternate?.href,
+        page.canonicalUrl ?? page.url,
+        localHttp,
+      );
       if (!language || !url) {
-        diagnostics.push(localeDiagnostic('hreflang-invalid', 'error', 'An invalid hreflang alternate was discarded.', page.pathname));
+        diagnostics.push(
+          localeDiagnostic(
+            'hreflang-invalid',
+            'error',
+            'An invalid hreflang alternate was discarded.',
+            page.pathname,
+          ),
+        );
         continue;
       }
       if (byLanguage.has(language) && byLanguage.get(language) !== url) {
-        diagnostics.push(localeDiagnostic('hreflang-duplicate-language', 'error', `Conflicting ${language} alternates were discarded.`, page.pathname));
+        diagnostics.push(
+          localeDiagnostic(
+            'hreflang-duplicate-language',
+            'error',
+            `Conflicting ${language} alternates were discarded.`,
+            page.pathname,
+          ),
+        );
         byLanguage.delete(language);
         blockedStructured.add(language);
         continue;
@@ -233,21 +301,37 @@ export function normalizePageAlternates(pages, options = {}) {
       const language = canonicalLanguage(alternate.language);
       const url = alternateUrl(alternate.url, alternate.base ?? page.url, localHttp);
       if (!language || !url) {
-        diagnostics.push(localeDiagnostic('hreflang-invalid', 'error', 'An invalid rendered hreflang alternate was discarded.', page.pathname));
+        diagnostics.push(
+          localeDiagnostic(
+            'hreflang-invalid',
+            'error',
+            'An invalid rendered hreflang alternate was discarded.',
+            page.pathname,
+          ),
+        );
         continue;
       }
       if (blockedStructured.has(language) || blockedRendered.has(language)) continue;
       if (byLanguage.has(language)) {
         if (byLanguage.get(language) !== url) {
           if (structuredLanguages.has(language)) {
-            diagnostics.push(localeDiagnostic(
-              'hreflang-structured-precedence',
-              'error',
-              `Rendered ${language} hreflang conflicted with the structured declaration and was discarded.`,
-              page.pathname,
-            ));
+            diagnostics.push(
+              localeDiagnostic(
+                'hreflang-structured-precedence',
+                'error',
+                `Rendered ${language} hreflang conflicted with the structured declaration and was discarded.`,
+                page.pathname,
+              ),
+            );
           } else {
-            diagnostics.push(localeDiagnostic('hreflang-duplicate-language', 'error', `Conflicting rendered ${language} alternates were discarded.`, page.pathname));
+            diagnostics.push(
+              localeDiagnostic(
+                'hreflang-duplicate-language',
+                'error',
+                `Conflicting rendered ${language} alternates were discarded.`,
+                page.pathname,
+              ),
+            );
             byLanguage.delete(language);
             blockedRendered.add(language);
           }
@@ -259,9 +343,13 @@ export function normalizePageAlternates(pages, options = {}) {
     return {
       ...page,
       alternates: [...byLanguage]
-        .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
-        .map(([language, url]) => ({ language, url })).concat(
-          (Array.isArray(page.alternates) ? page.alternates : []).filter((/** @type {any} */ alternate) => alternate?.kind === 'version')),
+        .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+        .map(([language, url]) => ({ language, url }))
+        .concat(
+          (Array.isArray(page.alternates) ? page.alternates : []).filter(
+            (/** @type {any} */ alternate) => alternate?.kind === 'version',
+          ),
+        ),
     };
   });
   // Index normalized pages by every URL a local hreflang target can name. The
@@ -283,21 +371,47 @@ export function normalizePageAlternates(pages, options = {}) {
       if (alternate.kind === 'version') continue;
       const target = byLocalUrl.get(alternate.url);
       if (!target) continue;
-      const defaultUrl = page.alternates.find((/** @type {any} */ candidate) => candidate.language === 'x-default')?.url;
-      const targetDefault = target.alternates.find((/** @type {any} */ candidate) => candidate.language === 'x-default')?.url;
+      const defaultUrl = page.alternates.find(
+        (/** @type {any} */ candidate) => candidate.language === 'x-default',
+      )?.url;
+      const targetDefault = target.alternates.find(
+        (/** @type {any} */ candidate) => candidate.language === 'x-default',
+      )?.url;
       if (defaultUrl && targetDefault && defaultUrl !== targetDefault) {
-        diagnostics.push(localeDiagnostic('hreflang-x-default-conflict', 'error', 'Known alternate pages disagree on their x-default target.', page.pathname));
+        diagnostics.push(
+          localeDiagnostic(
+            'hreflang-x-default-conflict',
+            'error',
+            'Known alternate pages disagree on their x-default target.',
+            page.pathname,
+          ),
+        );
       }
       if (urlOrigin(identity) !== urlOrigin(alternate.url)) continue;
       // A target that declares no canonical URL cannot be proven non-canonical.
       if (target.canonicalUrl && target.canonicalUrl !== alternate.url) {
-        diagnostics.push(localeDiagnostic('hreflang-canonical-conflict', 'error', 'A local hreflang target is not canonical.', page.pathname));
+        diagnostics.push(
+          localeDiagnostic(
+            'hreflang-canonical-conflict',
+            'error',
+            'A local hreflang target is not canonical.',
+            page.pathname,
+          ),
+        );
         continue;
       }
       const reciprocal = target.alternates.some(
-        (/** @type {any} */ candidate) => candidate.url === identity);
+        (/** @type {any} */ candidate) => candidate.url === identity,
+      );
       if (!reciprocal) {
-        diagnostics.push(localeDiagnostic('hreflang-not-reciprocal', 'error', 'A local hreflang alternate is not reciprocal.', page.pathname));
+        diagnostics.push(
+          localeDiagnostic(
+            'hreflang-not-reciprocal',
+            'error',
+            'A local hreflang alternate is not reciprocal.',
+            page.pathname,
+          ),
+        );
       }
     }
   }
@@ -340,7 +454,8 @@ function alternateUrl(value, base, localHttp) {
   if (typeof value !== 'string' || !value) return null;
   try {
     const url = new URL(value, base);
-    const allowed = url.protocol === 'https:' ||
+    const allowed =
+      url.protocol === 'https:' ||
       (localHttp && url.protocol === 'http:' && isLocalDevelopmentHostname(url.hostname));
     if (!allowed || url.username || url.password || url.hash) return null;
     return url.href;
@@ -363,8 +478,12 @@ function isLocalDevelopmentUrl(value) {
 function localeForAlias(value, locales) {
   const language = canonicalLanguage(value);
   if (!language) return null;
-  return locales.find((locale) =>
-    locale.locale === value || locale.path === value || locale.aliases.includes(language)) ?? null;
+  return (
+    locales.find(
+      (locale) =>
+        locale.locale === value || locale.path === value || locale.aliases.includes(language),
+    ) ?? null
+  );
 }
 
 /** @param {string} value */

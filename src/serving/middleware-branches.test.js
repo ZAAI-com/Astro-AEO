@@ -29,26 +29,28 @@ vi.mock('./runtime-config.js', async () => {
       }),
     },
     RUNTIME_MARKDOWN_RENDERER_LOADERS: [],
-    RUNTIME_PLUGIN_LOADERS: [{
-      name: 'feed',
-      module: './feed-runtime.js',
-      stages: ['artifact:generate'],
-      claims: [{ id: 'feed', pathname: '/feed.txt' }],
-      load: async () => ({
+    RUNTIME_PLUGIN_LOADERS: [
+      {
         name: 'feed',
-        apiVersion: 1,
-        setup(api) {
-          api.claimArtifact({ id: 'feed', pathname: '/feed.txt' });
-          api.on('artifact:generate', ({ value }) => ({
-            action: 'replace',
-            value: {
-              claim: value.claim,
-              representation: { body: 'plugin:feed\n', contentType: 'text/plain; charset=utf-8' },
-            },
-          }));
-        },
-      }),
-    }],
+        module: './feed-runtime.js',
+        stages: ['artifact:generate'],
+        claims: [{ id: 'feed', pathname: '/feed.txt' }],
+        load: async () => ({
+          name: 'feed',
+          apiVersion: 1,
+          setup(api) {
+            api.claimArtifact({ id: 'feed', pathname: '/feed.txt' });
+            api.on('artifact:generate', ({ value }) => ({
+              action: 'replace',
+              value: {
+                claim: value.claim,
+                representation: { body: 'plugin:feed\n', contentType: 'text/plain; charset=utf-8' },
+              },
+            }));
+          },
+        }),
+      },
+    ],
     RUNTIME_CORPUS_TOKENIZER_LOADER: undefined,
   };
 });
@@ -69,7 +71,11 @@ const { resolveConfig } = await import('../config/config.js');
 const serve = await import('./serve.js');
 const { COLLECT_FLAG } = await import('../page/page-marker.js');
 const FETCH_STATE = Symbol.for('astro.fetchState');
-const defaults = { command: RUNTIME.command, config: RUNTIME.config, staticPaths: RUNTIME.staticPaths };
+const defaults = {
+  command: RUNTIME.command,
+  config: RUNTIME.config,
+  staticPaths: RUNTIME.staticPaths,
+};
 
 afterEach(() => {
   Object.assign(RUNTIME, defaults);
@@ -83,7 +89,10 @@ const html = (head = '', body = '<main><h1>Page</h1><p>Public content.</p></main
 const headMarker = (value) =>
   `<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>${JSON.stringify(value)}</script>`;
 const htmlResponse = (body, init = {}) =>
-  new Response(body, { ...init, headers: { 'content-type': 'text/html; charset=utf-8', ...init.headers } });
+  new Response(body, {
+    ...init,
+    headers: { 'content-type': 'text/html; charset=utf-8', ...init.headers },
+  });
 
 function contextFor(pathname, init = {}) {
   const url = new URL(pathname, 'https://example.test');
@@ -112,17 +121,28 @@ function disposableContext(pathname, render) {
     async rewrite(target) {
       const innerUrl = new URL(target.url);
       rendered.push(innerUrl.pathname);
-      return onRequest({
-        request: target, url: innerUrl, locals: this.locals,
-        isPrerendered: false, rewrite: this.rewrite.bind(this), [FETCH_STATE]: this,
-      }, async () => htmlResponse(html()));
+      return onRequest(
+        {
+          request: target,
+          url: innerUrl,
+          locals: this.locals,
+          isPrerendered: false,
+          rewrite: this.rewrite.bind(this),
+          [FETCH_STATE]: this,
+        },
+        async () => htmlResponse(html()),
+      );
     }
   }
   const outer = new FakeState({ manifest: {} }, request, { locals: {} });
   return {
     context: {
-      request, url, locals: outer.locals, isPrerendered: false,
-      rewrite: outer.rewrite.bind(outer), [FETCH_STATE]: outer,
+      request,
+      url,
+      locals: outer.locals,
+      isPrerendered: false,
+      rewrite: outer.rewrite.bind(outer),
+      [FETCH_STATE]: outer,
     },
     rendered,
   };
@@ -140,20 +160,23 @@ describe('prerendered build collection', () => {
       expect(args).toEqual([]);
       flagDuringNext = context.locals[COLLECT_FLAG];
       const bytes = new TextEncoder().encode(source);
-      return new Response(new ReadableStream({
-        start(controller) {
-          controller.enqueue(bytes.slice(0, 10));
-          controller.enqueue(bytes.slice(10));
+      return new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.enqueue(bytes.slice(0, 10));
+            controller.enqueue(bytes.slice(10));
+          },
+          pull(controller) {
+            drained = true;
+            controller.close();
+          },
+        }),
+        {
+          status: 203,
+          statusText: 'Collected',
+          headers: { 'content-type': 'text/html', 'x-application': 'kept', etag: '"original"' },
         },
-        pull(controller) {
-          drained = true;
-          controller.close();
-        },
-      }), {
-        status: 203,
-        statusText: 'Collected',
-        headers: { 'content-type': 'text/html', 'x-application': 'kept', etag: '"original"' },
-      });
+      );
     });
 
     const response = await onRequest(context, next);
@@ -231,10 +254,12 @@ describe('an owned corpus path that plans no artifact', () => {
     RUNTIME.config = resolveConfig({ corpus: { chunks: { enabled: true } } });
     const harness = disposableContext('/llms/pages-9999.txt');
     const marker = headMarker({ title: 'Must not leak' });
-    const next = vi.fn(async () => htmlResponse(html(marker, '<main>Project 404</main>'), {
-      status: 404,
-      headers: { 'x-application': 'kept' },
-    }));
+    const next = vi.fn(async () =>
+      htmlResponse(html(marker, '<main>Project 404</main>'), {
+        status: 404,
+        headers: { 'x-application': 'kept' },
+      }),
+    );
 
     const response = await onRequest(harness.context, next);
 
@@ -258,13 +283,18 @@ describe('an owned corpus path that plans no artifact', () => {
 });
 
 describe('semantic enrichment during negotiation', () => {
-  const marker = headMarker({ title: 'Must not leak', graph: { '@type': 'Thing', name: 'Hidden' } });
+  const marker = headMarker({
+    title: 'Must not leak',
+    graph: { '@type': 'Thing', name: 'Hidden' },
+  });
 
   async function render() {
-    const response = await onRequest(contextFor('/page'), async () => htmlResponse(html(marker), {
-      status: 201,
-      headers: { 'x-application': 'kept' },
-    }));
+    const response = await onRequest(contextFor('/page'), async () =>
+      htmlResponse(html(marker), {
+        status: 201,
+        headers: { 'x-application': 'kept' },
+      }),
+    );
     return { response, body: await response.text() };
   }
 
@@ -275,8 +305,14 @@ describe('semantic enrichment during negotiation', () => {
   });
 
   test.each([
-    ['page construction', () => vi.mocked(serve.pageFromHtml).mockRejectedValueOnce(new Error('private'))],
-    ['graph enrichment', () => vi.mocked(serve.enrichRuntimePageGraph).mockRejectedValueOnce(new Error('private'))],
+    [
+      'page construction',
+      () => vi.mocked(serve.pageFromHtml).mockRejectedValueOnce(new Error('private')),
+    ],
+    [
+      'graph enrichment',
+      () => vi.mocked(serve.enrichRuntimePageGraph).mockRejectedValueOnce(new Error('private')),
+    ],
   ])('a rejected %s still answers, with markers redacted', async (_label, fail) => {
     vi.mocked(serve.pageFromHtml).mockResolvedValueOnce(null);
     const unenriched = await render();

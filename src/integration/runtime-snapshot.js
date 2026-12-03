@@ -2,7 +2,10 @@
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isAbsolute, relative, resolve } from 'node:path';
-import { sitemapPathExists, sitemapPathMatchesRoute } from '../discovery/sitemap/build/sitemap-plan.js';
+import {
+  sitemapPathExists,
+  sitemapPathMatchesRoute,
+} from '../discovery/sitemap/build/sitemap-plan.js';
 import { runtimeConfigProjection } from '../serving/build/serialize.js';
 import { canonicalRuntimePath } from './route-paths.js';
 
@@ -81,9 +84,7 @@ export function resolveRouteEntrypoint(entrypoint, projectRoot) {
  * @returns {string}
  */
 export function escapeViteGlobPath(value) {
-  return value
-    .replaceAll('\\', '/')
-    .replace(/(?<!\\)([()[\]{}*?|]|^!|[!+@](?=\())/g, '\\$&');
+  return value.replaceAll('\\', '/').replace(/(?<!\\)([()[\]{}*?|]|^!|[!+@](?=\())/g, '\\$&');
 }
 
 /**
@@ -98,7 +99,13 @@ export function runtimeSnapshot(state) {
   return {
     command: state.command,
     config: runtimeConfigProjection(state.config),
-    site: { siteUrl: state.siteUrl, base: state.base, trailingSlash: state.trailingSlash, buildFormat: state.buildFormat, i18n: state.localeSnapshot },
+    site: {
+      siteUrl: state.siteUrl,
+      base: state.base,
+      trailingSlash: state.trailingSlash,
+      buildFormat: state.buildFormat,
+      i18n: state.localeSnapshot,
+    },
     sitemapAvailable,
     // The build wrote real corpus bytes, so a live render would be a second and
     // worse answer. Astro exposes injectRoute only in config:setup and has no
@@ -107,7 +114,9 @@ export function runtimeSnapshot(state) {
     buildOwnsCorpora: state.command !== 'dev' && !state.hasOnDemandProjectPage,
     // The build writes gzip siblings only for a corpus it owns, so analytics lists
     // them from this one decision instead of re-deriving it.
-    buildGzipsCorpus: state.command !== 'dev' && state.config.corpus.compression.gzip &&
+    buildGzipsCorpus:
+      state.command !== 'dev' &&
+      state.config.corpus.compression.gzip &&
       !runtimeOwnsCorpus(state.hasOnDemandProjectPage, state.localeSnapshot),
     // A dynamic route has no concrete pathname, so it never reaches staticPaths
     // and a live corpus would silently omit its getStaticPaths() results. Without
@@ -146,8 +155,10 @@ export function dynamicRouteModuleConfig(state) {
     return null;
   }
   if (state.config.pages.devDynamicDiscovery === 'hot') {
-    const relativePagesDir = state.projectRoot && state.pagesDir ? relative(state.projectRoot, state.pagesDir) : '..';
-    const safeRelative = relativePagesDir &&
+    const relativePagesDir =
+      state.projectRoot && state.pagesDir ? relative(state.projectRoot, state.pagesDir) : '..';
+    const safeRelative =
+      relativePagesDir &&
       !isAbsolute(relativePagesDir) &&
       relativePagesDir !== '..' &&
       !/^\.\.(?:[\\/]|$)/.test(relativePagesDir);
@@ -159,9 +170,7 @@ export function dynamicRouteModuleConfig(state) {
       // after the last astro:routes:resolved, and a single owner keeps the
       // message from being emitted twice when the two orders interleave.
       warnOnDemand: state.config.pages.catalogs.length === 0,
-      ...(safeRelative
-        ? { pagesGlob: `/${escapeViteGlobPath(relativePagesDir)}/**/*` }
-        : {}),
+      ...(safeRelative ? { pagesGlob: `/${escapeViteGlobPath(relativePagesDir)}/**/*` } : {}),
     };
   }
   return {

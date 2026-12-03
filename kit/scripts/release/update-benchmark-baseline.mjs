@@ -13,13 +13,14 @@ const outputValue = outputIndex >= 0 ? argv[outputIndex + 1] : undefined;
 if (outputIndex >= 0 && (!outputValue || outputValue.startsWith('--'))) {
   throw new Error('--output requires a destination path.');
 }
-const positional = argv.filter((value, index) =>
-  !value.startsWith('--') && (outputIndex < 0 || index !== outputIndex + 1));
+const positional = argv.filter(
+  (value, index) => !value.startsWith('--') && (outputIndex < 0 || index !== outputIndex + 1),
+);
 // No defaults: a default output would silently overwrite a historical baseline.
 if (!positional[0] || !outputValue) {
   console.error(
-    'Usage: node kit/scripts/release/update-benchmark-baseline.mjs <report.json> --output <baseline.json> [--sizes-only], '
-    + 'for example .astro/aeo-benchmarks/1.4-reference.json --output kit/benchmarks/baselines/baseline-1.6.0.json',
+    'Usage: node kit/scripts/release/update-benchmark-baseline.mjs <report.json> --output <baseline.json> [--sizes-only], ' +
+      'for example .astro/aeo-benchmarks/1.4-reference.json --output kit/benchmarks/baselines/baseline-1.6.0.json',
   );
   process.exit(1);
 }
@@ -41,36 +42,36 @@ const bundles = {
 };
 const baseline = sizesOnly
   ? {
-    version: 1,
-    recordedAt: String(report.generatedAt).slice(0, 10),
-    environment: report.environment,
-    package: report.package,
-    bundles,
-    notes: [
-      'The package and bundle byte counts are deterministic build outputs measured by a complete release run.',
-      'Timing, memory, corpus, and Worker-startup samples are omitted because this machine is not a controlled runner.',
-      'Portable regressions over 10 percent always require an explanation; the absolute ceilings stay enforced by every complete release run.',
-    ],
-  }
+      version: 1,
+      recordedAt: String(report.generatedAt).slice(0, 10),
+      environment: report.environment,
+      package: report.package,
+      bundles,
+      notes: [
+        'The package and bundle byte counts are deterministic build outputs measured by a complete release run.',
+        'Timing, memory, corpus, and Worker-startup samples are omitted because this machine is not a controlled runner.',
+        'Portable regressions over 10 percent always require an explanation; the absolute ceilings stay enforced by every complete release run.',
+      ],
+    }
   : {
-    version: 1,
-    recordedAt: String(report.generatedAt).slice(0, 10),
-    environment: report.environment,
-    package: report.package,
-    extraction: report.extraction,
-    memory: report.memory,
-    corpus: report.corpus,
-    requests,
-    bundles,
-    cloudflareStartupMs: report.cloudflareStartupMs,
-    notes: [
-      'This is a reproducible reference measurement, not a portable performance promise.',
-      'Package and bundle byte regressions are compared across release runners; timing and memory comparisons require an equivalent environment.',
-      'Request overhead uses 200 paired, interleaved samples per Markdown mode after 20 warm-up cycles.',
-      'Portable regressions over 10 percent always require an explanation; environment-sensitive regressions do so on an equivalent runner.',
-      "Cloudflare startup is Wrangler's local active CPU time for Worker module initialization; production hardware can differ.",
-    ],
-  };
+      version: 1,
+      recordedAt: String(report.generatedAt).slice(0, 10),
+      environment: report.environment,
+      package: report.package,
+      extraction: report.extraction,
+      memory: report.memory,
+      corpus: report.corpus,
+      requests,
+      bundles,
+      cloudflareStartupMs: report.cloudflareStartupMs,
+      notes: [
+        'This is a reproducible reference measurement, not a portable performance promise.',
+        'Package and bundle byte regressions are compared across release runners; timing and memory comparisons require an equivalent environment.',
+        'Request overhead uses 200 paired, interleaved samples per Markdown mode after 20 warm-up cycles.',
+        'Portable regressions over 10 percent always require an explanation; environment-sensitive regressions do so on an equivalent runner.',
+        "Cloudflare startup is Wrangler's local active CPU time for Worker module initialization; production hardware can differ.",
+      ],
+    };
 
 await writeFile(output, `${JSON.stringify(baseline, null, 2)}\n`);
 console.log(`Benchmark baseline updated from ${input}`);

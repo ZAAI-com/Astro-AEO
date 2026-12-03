@@ -81,11 +81,14 @@ describe('build-owned inventory artifacts', () => {
     },
   );
 
-  test.each(INVENTORY_ARTIFACTS)('%s is still served when the build did not own it', async (pathname) => {
-    RUNTIME.buildOwnsCorpora = false;
-    const { response, next } = await requestArtifact(pathname);
-    expect(response.status).toBe(503);
-    expect(await response.text()).toContain('request state was not recognized');
-    expect(next).not.toHaveBeenCalled();
-  });
+  test.each(INVENTORY_ARTIFACTS)(
+    '%s is still served when the build did not own it',
+    async (pathname) => {
+      RUNTIME.buildOwnsCorpora = false;
+      const { response, next } = await requestArtifact(pathname);
+      expect(response.status).toBe(503);
+      expect(await response.text()).toContain('request state was not recognized');
+      expect(next).not.toHaveBeenCalled();
+    },
+  );
 });

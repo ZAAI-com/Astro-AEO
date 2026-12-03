@@ -39,9 +39,13 @@ export function sanitizeDiagnostics(input, plugin, stage, pathname) {
   for (const diagnostic of input) {
     if (!diagnostic || typeof diagnostic !== 'object') return null;
     const item = /** @type {any} */ (diagnostic);
-    if (typeof item.code !== 'string' || !item.code.trim() ||
-      typeof item.message !== 'string' || !item.message.trim() ||
-      (item.severity !== undefined && !['info', 'warning', 'error'].includes(item.severity))) {
+    if (
+      typeof item.code !== 'string' ||
+      !item.code.trim() ||
+      typeof item.message !== 'string' ||
+      !item.message.trim() ||
+      (item.severity !== undefined && !['info', 'warning', 'error'].includes(item.severity))
+    ) {
       return null;
     }
     diagnostics.push({
@@ -62,7 +66,12 @@ export function sanitizeDiagnostics(input, plugin, stage, pathname) {
 
 /** @param {unknown} value */
 function safeToken(value) {
-  return typeof value === 'string' ? value.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 80) : '';
+  return typeof value === 'string'
+    ? value
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, '-')
+        .slice(0, 80)
+    : '';
 }
 
 /** @param {string} plugin @param {string} stage @param {unknown} code */

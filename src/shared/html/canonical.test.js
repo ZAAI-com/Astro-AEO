@@ -25,30 +25,44 @@ describe('stable canonicals', () => {
   });
 
   test('accepts one authored canonical and reports conflicts', () => {
-    expect(authoredCanonical('<html><head><link rel="canonical" href="/one"></head></html>', 'https://example.com')).toMatchObject({
-      canonical: 'https://example.com/one', conflict: false,
+    expect(
+      authoredCanonical(
+        '<html><head><link rel="canonical" href="/one"></head></html>',
+        'https://example.com',
+      ),
+    ).toMatchObject({
+      canonical: 'https://example.com/one',
+      conflict: false,
     });
-    expect(authoredCanonical(
-      '<html><head><link rel="canonical" href="https://example.com/one"><link href="https://example.com/two" rel="canonical"></head></html>',
-    ).conflict).toBe(true);
+    expect(
+      authoredCanonical(
+        '<html><head><link rel="canonical" href="https://example.com/one"><link href="https://example.com/two" rel="canonical"></head></html>',
+      ).conflict,
+    ).toBe(true);
   });
 
   test('decodes exactly one character-reference layer in authored hrefs', () => {
-    expect(authoredCanonical(
-      '<html><head><link rel="canonical" href="/search?a=1&amp;b=2&#38;c=3&#x26;d=4"></head></html>',
-      'https://example.com',
-    ).canonical).toBe('https://example.com/search?a=1&b=2&c=3&d=4');
-    expect(authoredCanonical(
-      '<html><head><link rel="canonical" href="/search?a=1&amp;amp;b=2"></head></html>',
-      'https://example.com',
-    ).canonical).toBe('https://example.com/search?a=1&amp;b=2');
+    expect(
+      authoredCanonical(
+        '<html><head><link rel="canonical" href="/search?a=1&amp;b=2&#38;c=3&#x26;d=4"></head></html>',
+        'https://example.com',
+      ).canonical,
+    ).toBe('https://example.com/search?a=1&b=2&c=3&d=4');
+    expect(
+      authoredCanonical(
+        '<html><head><link rel="canonical" href="/search?a=1&amp;amp;b=2"></head></html>',
+        'https://example.com',
+      ).canonical,
+    ).toBe('https://example.com/search?a=1&amp;b=2');
   });
 
   test('builds configured canonicals with base and trailing slash policy', () => {
-    expect(configuredCanonical(
-      { siteUrl: 'https://example.com', base: '/docs', trailingSlash: 'always' },
-      '/guide',
-    )).toBe('https://example.com/docs/guide/');
+    expect(
+      configuredCanonical(
+        { siteUrl: 'https://example.com', base: '/docs', trailingSlash: 'always' },
+        '/guide',
+      ),
+    ).toBe('https://example.com/docs/guide/');
   });
 
   test('builds a stable site validation scope that retains the Astro base', () => {
@@ -64,15 +78,24 @@ describe('local development hostnames', () => {
   });
 
   // An allow-list, narrower than isLoopbackHostname on purpose.
-  test.each(['::1', 'app.localhost', 'localhost.', '127.0.0.2', '0.0.0.0', '[::ffff:7f00:1]', 'example.com'])(
-    'does not allow %s',
-    (hostname) => {
-      expect(isLocalDevelopmentHostname(hostname)).toBe(false);
-    },
-  );
+  test.each([
+    '::1',
+    'app.localhost',
+    'localhost.',
+    '127.0.0.2',
+    '0.0.0.0',
+    '[::ffff:7f00:1]',
+    'example.com',
+  ])('does not allow %s', (hostname) => {
+    expect(isLocalDevelopmentHostname(hostname)).toBe(false);
+  });
 
   test('matches the hostnames URL parsing produces', () => {
-    for (const value of ['http://LOCALHOST:4321/', 'http://127.1/', 'http://[0:0:0:0:0:0:0:1]:4321/']) {
+    for (const value of [
+      'http://LOCALHOST:4321/',
+      'http://127.1/',
+      'http://[0:0:0:0:0:0:0:1]:4321/',
+    ]) {
       expect(isLocalDevelopmentHostname(new URL(value).hostname)).toBe(true);
     }
   });

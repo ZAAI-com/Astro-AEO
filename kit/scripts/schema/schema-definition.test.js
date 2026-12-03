@@ -9,22 +9,35 @@ const published = JSON.parse(serializeSchema());
 
 describe('published configuration schema', () => {
   test('the committed artifact is fresh', () => {
-    const committed = readFileSync(
-      join(PACKAGE_ROOT, 'schema/astro-aeo.schema.json'),
-      'utf8',
-    );
+    const committed = readFileSync(join(PACKAGE_ROOT, 'schema/astro-aeo.schema.json'), 'utf8');
     expect(committed).toBe(serializeSchema());
   });
 
   test('analytics adapters accept only values resolveAdapter accepts', () => {
     const adapter = (value) => conforms({ analytics: { adapter: value } });
-    expect(adapter({ type: 'webhook', url: 'https://hooks.example.test:8443/v1?team=a' })).toBe(true);
-    expect(adapter({ type: 'opentelemetry', endpoint: 'https://[::1]:4318/v1/metrics' })).toBe(true);
-    for (const url of ['https://hooks.example.test:99999', 'https://user:secret@hooks.example.test', 'https://hooks.example.test/#x', 'http://hooks.example.test']) {
+    expect(adapter({ type: 'webhook', url: 'https://hooks.example.test:8443/v1?team=a' })).toBe(
+      true,
+    );
+    expect(adapter({ type: 'opentelemetry', endpoint: 'https://[::1]:4318/v1/metrics' })).toBe(
+      true,
+    );
+    for (const url of [
+      'https://hooks.example.test:99999',
+      'https://user:secret@hooks.example.test',
+      'https://hooks.example.test/#x',
+      'http://hooks.example.test',
+    ]) {
       expect(adapter({ type: 'webhook', url }), url).toBe(false);
     }
     expect(adapter({ type: 'jsonl', path: '.astro/aeo-analytics/events-v1.jsonl' })).toBe(true);
-    for (const path of ['', '/var/log/events.jsonl', '../events.jsonl', '..', 'C:\\logs\\events.jsonl', 'a\nb']) {
+    for (const path of [
+      '',
+      '/var/log/events.jsonl',
+      '../events.jsonl',
+      '..',
+      'C:\\logs\\events.jsonl',
+      'a\nb',
+    ]) {
       expect(adapter({ type: 'jsonl', path }), JSON.stringify(path)).toBe(false);
     }
     expect(adapter({ type: 'module', module: './sink.mjs' })).toBe(true);
@@ -48,10 +61,7 @@ describe('published configuration schema', () => {
     const source = buildSchema().properties.pages.properties.devDynamicDiscovery;
     const publishedOption = published.properties.pages.properties.devDynamicDiscovery;
     expect(source.default).toBe('startup');
-    expect(source.anyOf).toEqual([
-      { type: 'string', enum: ['startup', 'hot'] },
-      { const: false },
-    ]);
+    expect(source.anyOf).toEqual([{ type: 'string', enum: ['startup', 'hot'] }, { const: false }]);
     expect(publishedOption.anyOf).toEqual(source.anyOf);
     for (const mode of ['startup', 'hot', false]) {
       expect(conforms({ pages: { devDynamicDiscovery: mode } })).toBe(true);
@@ -140,31 +150,35 @@ describe('published configuration schema', () => {
   });
 
   test('publishes the 1.3 corpus, locale, cache, crawler, and IndexNow contracts', () => {
-    expect(conforms({
-      corpus: {
-        small: { enabled: true, maxTokens: 20_000 },
-        chunks: { enabled: true, maxTokensPerFile: 100_000, by: 'section' },
-        manifest: { enabled: true },
-        tokenizer: { module: './tokenizer.js', options: { encoding: 'example' } },
-        compression: { gzip: true },
-      },
-      i18n: { indexes: 'both', unresolvedLanguage: 'exclude' },
-      cache: { enabled: false },
-      discovery: {
-        robots: {
-          policy: 'retrieval-only',
-          contentSignals: { search: true, aiInput: true, aiTrain: false },
+    expect(
+      conforms({
+        corpus: {
+          small: { enabled: true, maxTokens: 20_000 },
+          chunks: { enabled: true, maxTokensPerFile: 100_000, by: 'section' },
+          manifest: { enabled: true },
+          tokenizer: { module: './tokenizer.js', options: { encoding: 'example' } },
+          compression: { gzip: true },
         },
-        indexNow: {
-          enabled: true,
-          submit: 'changed',
-          state: 'private',
-          key: { source: 'env', name: 'INDEXNOW_KEY' },
-          keyLocation: '/indexnow.txt',
-          origins: [{ origin: 'https://example.com', key: { source: 'file', path: '/run/secrets/key' } }],
+        i18n: { indexes: 'both', unresolvedLanguage: 'exclude' },
+        cache: { enabled: false },
+        discovery: {
+          robots: {
+            policy: 'retrieval-only',
+            contentSignals: { search: true, aiInput: true, aiTrain: false },
+          },
+          indexNow: {
+            enabled: true,
+            submit: 'changed',
+            state: 'private',
+            key: { source: 'env', name: 'INDEXNOW_KEY' },
+            keyLocation: '/indexnow.txt',
+            origins: [
+              { origin: 'https://example.com', key: { source: 'file', path: '/run/secrets/key' } },
+            ],
+          },
         },
-      },
-    })).toBe(true);
+      }),
+    ).toBe(true);
 
     for (const invalid of [
       { corpus: { small: { maxTokens: 0 } } },
@@ -180,7 +194,13 @@ describe('published configuration schema', () => {
       { discovery: { indexNow: { key: { source: 'env', name: 'NOT VALID' } } } },
       { discovery: { indexNow: { key: { source: 'file', path: '   ' } } } },
       { discovery: { indexNow: { key: { source: 'file', path: 'key\0file' } } } },
-      { discovery: { indexNow: { origins: [{ origin: 'https://example.com', key: { source: 'file', path: '\0' } }] } } },
+      {
+        discovery: {
+          indexNow: {
+            origins: [{ origin: 'https://example.com', key: { source: 'file', path: '\0' } }],
+          },
+        },
+      },
       { discovery: { indexNow: { keyLocation: '/key.txt?secret=yes' } } },
     ]) {
       expect(conforms(invalid), JSON.stringify(invalid)).toBe(false);
@@ -195,10 +215,12 @@ function conforms(value) {
 function matches(value, schema) {
   if (schema.$ref) return matches(value, resolveReference(schema.$ref));
   if (schema.anyOf && !schema.anyOf.some((candidate) => matches(value, candidate))) return false;
-  if (schema.oneOf && schema.oneOf.filter((candidate) => matches(value, candidate)).length !== 1) return false;
+  if (schema.oneOf && schema.oneOf.filter((candidate) => matches(value, candidate)).length !== 1)
+    return false;
   if (schema.allOf && !schema.allOf.every((candidate) => matches(value, candidate))) return false;
   if (schema.not && matches(value, schema.not)) return false;
-  if (schema.if && matches(value, schema.if) && schema.then && !matches(value, schema.then)) return false;
+  if (schema.if && matches(value, schema.if) && schema.then && !matches(value, schema.then))
+    return false;
   if ('const' in schema && value !== schema.const) return false;
   if (schema.enum && !schema.enum.includes(value)) return false;
 

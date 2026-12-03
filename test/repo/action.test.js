@@ -11,7 +11,14 @@ const steps = action.runs.steps;
 describe('action.yml', () => {
   test('is a composite action with the documented inputs and outputs', () => {
     expect(action.runs.using).toBe('composite');
-    expect(Object.keys(action.inputs)).toEqual(['target', 'working-directory', 'fail-on', 'upload-sarif', 'sarif-file', 'args']);
+    expect(Object.keys(action.inputs)).toEqual([
+      'target',
+      'working-directory',
+      'fail-on',
+      'upload-sarif',
+      'sarif-file',
+      'args',
+    ]);
     expect(Object.keys(action.outputs)).toEqual(['sarif-file', 'exit-code']);
   });
 

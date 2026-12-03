@@ -10,19 +10,24 @@ const args = process.argv.slice(2);
 const tagIndex = args.indexOf('--tag');
 const explicitTag = tagIndex >= 0 ? args[tagIndex + 1] : undefined;
 const requireTag = args.includes('--require-tag');
-const environmentTag = process.env.GITHUB_REF_TYPE === 'tag' ? process.env.GITHUB_REF_NAME : undefined;
+const environmentTag =
+  process.env.GITHUB_REF_TYPE === 'tag' ? process.env.GITHUB_REF_NAME : undefined;
 const tag = explicitTag ?? environmentTag;
 
 const errors = [];
 if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version)) {
   errors.push(`package.json version is not a publishable SemVer: ${JSON.stringify(pkg.version)}`);
 }
-if (!new RegExp(`^## ${pkg.version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm').test(changelog)) {
+if (
+  !new RegExp(`^## ${pkg.version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm').test(changelog)
+) {
   errors.push(`CHANGELOG.md has no exact "## ${pkg.version}" heading`);
 }
 if (requireTag && !tag) errors.push('release metadata check requires a numeric version tag');
 if (tag && tag !== pkg.version) {
-  errors.push(`release tag ${JSON.stringify(tag)} does not match package version ${JSON.stringify(pkg.version)}`);
+  errors.push(
+    `release tag ${JSON.stringify(tag)} does not match package version ${JSON.stringify(pkg.version)}`,
+  );
 }
 
 const changesetDir = resolve(REPO_ROOT, '.changeset');

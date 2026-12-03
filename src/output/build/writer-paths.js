@@ -15,7 +15,14 @@ import { resolveRecordedOutputPath } from './ownership.js';
 export function normalizeArtifactPathname(value) {
   try {
     const identity = exactPathnameIdentity(value, 'artifact pathname');
-    if (identity.key === '/' || identity.key.split('/').slice(1).some((part) => !part)) return null;
+    if (
+      identity.key === '/' ||
+      identity.key
+        .split('/')
+        .slice(1)
+        .some((part) => !part)
+    )
+      return null;
     return identity;
   } catch {
     return null;

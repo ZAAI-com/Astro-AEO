@@ -10,7 +10,10 @@ const FIXTURE = fixture('sites', 'schema-tools', 'static');
 let html;
 let output;
 beforeAll(() => {
-  const build = spawnSync(process.execPath, [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: PACKAGE_ROOT, encoding: 'utf8' });
+  const build = spawnSync(process.execPath, [ASTRO_BIN, 'build', '--root', FIXTURE], {
+    cwd: PACKAGE_ROOT,
+    encoding: 'utf8',
+  });
   output = build.stdout + build.stderr;
   expect(build.status, output).toBe(0);
   html = readFileSync(join(FIXTURE, 'dist/index.html'), 'utf8');

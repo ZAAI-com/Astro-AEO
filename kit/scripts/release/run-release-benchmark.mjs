@@ -8,8 +8,14 @@ import { spawnProcessTree, stopProcessTree } from '../lib/process-tree.mjs';
 const nodePort = 4581;
 const cloudflarePort = 4582;
 const origin = `http://127.0.0.1:${nodePort}`;
-const astroPackage = JSON.parse(readFileSync(resolve(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'));
-const astroBin = resolve(PACKAGE_ROOT, 'node_modules/astro', typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro);
+const astroPackage = JSON.parse(
+  readFileSync(resolve(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'),
+);
+const astroBin = resolve(
+  PACKAGE_ROOT,
+  'node_modules/astro',
+  typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro,
+);
 const wranglerBin = resolve(PACKAGE_ROOT, 'node_modules/wrangler/bin/wrangler.js');
 
 for (const adapter of ['node', 'cloudflare']) rebuildAdapter(adapter);
@@ -186,6 +192,8 @@ function rebuildAdapter(adapter) {
     stdio: 'inherit',
   });
   if (result.status !== 0) {
-    throw new Error(`${adapter} benchmark fixture build failed with ${result.status ?? 'no status'}`);
+    throw new Error(
+      `${adapter} benchmark fixture build failed with ${result.status ?? 'no status'}`,
+    );
   }
 }

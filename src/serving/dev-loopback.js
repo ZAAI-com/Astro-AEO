@@ -69,4 +69,3 @@ export async function loopbackFetchHtml(loopback, target) {
     return null;
   }
 }
-

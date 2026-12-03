@@ -29,7 +29,10 @@ describe('renderMarkdownDocument', () => {
   });
 
   test('includeLastModified: false drops the date from both places', () => {
-    const bare = renderMarkdownDocument(page, resolveConfig({ markdown: { includeLastModified: false } }));
+    const bare = renderMarkdownDocument(
+      page,
+      resolveConfig({ markdown: { includeLastModified: false } }),
+    );
     expect(bare).not.toContain('Last modified');
     const withFm = renderMarkdownDocument(
       page,

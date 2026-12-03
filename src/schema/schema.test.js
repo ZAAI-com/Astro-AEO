@@ -95,10 +95,12 @@ describe('schema entity builders', () => {
         name: type,
         description: `${type} evidence`,
       });
-      expect(validateGraph(graph, { documentCanonical: 'https://example.com/entities' }).valid)
-        .toBe(true);
-      expect(serializeGraph(graph, { documentCanonical: 'https://example.com/entities' }))
-        .toContain(`\"@type\":\"${type}\"`);
+      expect(
+        validateGraph(graph, { documentCanonical: 'https://example.com/entities' }).valid,
+      ).toBe(true);
+      expect(
+        serializeGraph(graph, { documentCanonical: 'https://example.com/entities' }),
+      ).toContain(`\"@type\":\"${type}\"`);
     }
   });
 
@@ -126,22 +128,30 @@ describe('schema entity builders', () => {
   });
 
   test('validates reserved JSON-LD keywords throughout nested values', () => {
-    expect(() => createEntity({
-      '@type': 'Article',
-      author: { '@type': 'Person', '@context': 'https://other.example', name: 'Ada' },
-    })).toThrow(/\/author.*must not contain @context/);
-    expect(() => createEntity({
-      '@type': 'Article',
-      author: { '@id': 42 },
-    })).toThrow(/\/author\/@id.*non-empty string/);
-    expect(() => createEntity({
-      '@type': 'Article',
-      author: { '@type': [] },
-    })).toThrow(/\/author.*non-empty @type/);
-    expect(validateGraph({
-      '@type': 'Article',
-      author: { '@type': 'Person', '@id': 'javascript:alert(1)' },
-    })).toMatchObject({
+    expect(() =>
+      createEntity({
+        '@type': 'Article',
+        author: { '@type': 'Person', '@context': 'https://other.example', name: 'Ada' },
+      }),
+    ).toThrow(/\/author.*must not contain @context/);
+    expect(() =>
+      createEntity({
+        '@type': 'Article',
+        author: { '@id': 42 },
+      }),
+    ).toThrow(/\/author\/@id.*non-empty string/);
+    expect(() =>
+      createEntity({
+        '@type': 'Article',
+        author: { '@type': [] },
+      }),
+    ).toThrow(/\/author.*non-empty @type/);
+    expect(
+      validateGraph({
+        '@type': 'Article',
+        author: { '@type': 'Person', '@id': 'javascript:alert(1)' },
+      }),
+    ).toMatchObject({
       valid: false,
       findings: [expect.objectContaining({ code: 'schema.invalid-graph' })],
     });
@@ -239,10 +249,7 @@ describe('graph merging and ownership', () => {
       }),
     ]);
 
-    expect(graph.entries[0].entity.publisher['@type']).toEqual([
-      'Organization',
-      'Corporation',
-    ]);
+    expect(graph.entries[0].entity.publisher['@type']).toEqual(['Organization', 'Corporation']);
     expect(graph.conflicts).toEqual([]);
     expect(validateGraph(graph).valid).toBe(true);
   });
@@ -346,7 +353,11 @@ describe('graph validation and serialization', () => {
     const firstId = createId('https://example.com/#first');
     const secondId = createId('https://example.com/#second');
     const graph = createGraph([
-      createPerson({ '@id': firstId, knows: ref(secondId), sameAs: ['https://outside.example/id'] }),
+      createPerson({
+        '@id': firstId,
+        knows: ref(secondId),
+        sameAs: ['https://outside.example/id'],
+      }),
       createPerson({ '@id': secondId, knows: ref(firstId) }),
     ]);
     expect(
@@ -376,35 +387,47 @@ describe('graph validation and serialization', () => {
   });
 
   test('distinguishes relative Schema URLs that only lack documentCanonical', () => {
-    const relative = validateGraph(createBreadcrumbList({
-      itemListElement: [{
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Documentation',
-        item: '/docs/',
-      }],
-    }));
-    expect(relative.findings).toContainEqual(expect.objectContaining({
-      code: 'schema.relative-url-base-missing',
-      message: 'Relative Schema URL requires documentCanonical',
-      pointer: '/itemListElement/0/item',
-    }));
+    const relative = validateGraph(
+      createBreadcrumbList({
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Documentation',
+            item: '/docs/',
+          },
+        ],
+      }),
+    );
+    expect(relative.findings).toContainEqual(
+      expect.objectContaining({
+        code: 'schema.relative-url-base-missing',
+        message: 'Relative Schema URL requires documentCanonical',
+        pointer: '/itemListElement/0/item',
+      }),
+    );
 
     const withBase = validateGraph(relative.graph, {
       documentCanonical: 'https://example.com/guide',
     });
-    expect(withBase.findings).not.toContainEqual(expect.objectContaining({
-      code: 'schema.relative-url-base-missing',
-    }));
+    expect(withBase.findings).not.toContainEqual(
+      expect.objectContaining({
+        code: 'schema.relative-url-base-missing',
+      }),
+    );
 
-    const malformed = validateGraph(createEntity({
-      '@type': 'Dataset',
-      contentUrl: 'https://[invalid',
-    }));
-    expect(malformed.findings).toContainEqual(expect.objectContaining({
-      code: 'schema.unsafe-url',
-      pointer: '/contentUrl',
-    }));
+    const malformed = validateGraph(
+      createEntity({
+        '@type': 'Dataset',
+        contentUrl: 'https://[invalid',
+      }),
+    );
+    expect(malformed.findings).toContainEqual(
+      expect.objectContaining({
+        code: 'schema.unsafe-url',
+        pointer: '/contentUrl',
+      }),
+    );
   });
 
   test.each([
@@ -470,8 +493,9 @@ describe('graph validation and serialization', () => {
 
     const normalized = validateGraph(graph, { documentCanonical: 'https://example.com/docs/' });
     expect(normalized).toMatchObject({ valid: true, findings: [] });
-    expect(normalized.graph.entries[0].entity.itemListElement[0].item)
-      .toBe('https://example.com/docs/');
+    expect(normalized.graph.entries[0].entity.itemListElement[0].item).toBe(
+      'https://example.com/docs/',
+    );
 
     const unsafeTypedUrl = validateGraph(
       createEntity({
@@ -497,16 +521,16 @@ describe('graph validation and serialization', () => {
   });
 
   test('normalizes relative URL scalars, arrays, and typed values without changing plain text', () => {
-    const result = validateGraph(createEntity({
-      '@type': 'Dataset',
-      image: [
-        'cover.jpg',
-        { '@type': 'ImageObject', contentUrl: './large.jpg' },
-      ],
-      identifier: { '@type': 'URL', '@value': '?download=1' },
-      category: 'JavaScript programming',
-      genre: 'data journalism',
-    }), { documentCanonical: 'https://example.com/articles/one' });
+    const result = validateGraph(
+      createEntity({
+        '@type': 'Dataset',
+        image: ['cover.jpg', { '@type': 'ImageObject', contentUrl: './large.jpg' }],
+        identifier: { '@type': 'URL', '@value': '?download=1' },
+        category: 'JavaScript programming',
+        genre: 'data journalism',
+      }),
+      { documentCanonical: 'https://example.com/articles/one' },
+    );
 
     expect(result.valid).toBe(true);
     expect(result.graph.entries[0].entity).toMatchObject({

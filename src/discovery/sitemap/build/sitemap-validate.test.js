@@ -18,26 +18,40 @@ function fixture({ canonicals = true } = {}) {
   roots.push(root);
   mkdirSync(join(root, 'en'), { recursive: true });
   mkdirSync(join(root, 'fr'), { recursive: true });
-  writeFileSync(join(root, 'en', 'index.html'), canonicals ? '<link rel="canonical" href="https://example.test/en/">' : '');
-  writeFileSync(join(root, 'fr', 'index.html'), canonicals ? '<link rel="canonical" href="https://example.test/fr/">' : '');
+  writeFileSync(
+    join(root, 'en', 'index.html'),
+    canonicals ? '<link rel="canonical" href="https://example.test/en/">' : '',
+  );
+  writeFileSync(
+    join(root, 'fr', 'index.html'),
+    canonicals ? '<link rel="canonical" href="https://example.test/fr/">' : '',
+  );
   return root;
 }
 
 describe('validateLocalSitemap', () => {
   test('checks x-default agreement without fetching external default targets', () => {
     const root = fixture();
-    const render = (frDefault) => `<urlset xmlns="${NS}" xmlns:xhtml="${XHTML}">` +
+    const render = (frDefault) =>
+      `<urlset xmlns="${NS}" xmlns:xhtml="${XHTML}">` +
       '<url><loc>https://example.test/en/</loc><xhtml:link rel="alternate" hreflang="fr" href="https://example.test/fr/"/>' +
       '<xhtml:link rel="alternate" hreflang="x-default" href="https://choose.test/"/></url>' +
       '<url><loc>https://example.test/fr/</loc><xhtml:link rel="alternate" hreflang="en" href="https://example.test/en/"/>' +
       `<xhtml:link rel="alternate" hreflang="x-default" href="${frDefault}"/></url></urlset>`;
     const check = (target) => {
       writeFileSync(join(root, 'sitemap.xml'), render(target));
-      return validateLocalSitemap({ distDir: root, entryPath: '/sitemap.xml', siteUrl: 'https://example.test' });
+      return validateLocalSitemap({
+        distDir: root,
+        entryPath: '/sitemap.xml',
+        siteUrl: 'https://example.test',
+      });
     };
-    expect(check('https://other-choice.test/').findings).toContainEqual(expect.objectContaining({
-      code: 'sitemap-hreflang-x-default-conflict', sourcePath: '/sitemap.xml',
-    }));
+    expect(check('https://other-choice.test/').findings).toContainEqual(
+      expect.objectContaining({
+        code: 'sitemap-hreflang-x-default-conflict',
+        sourcePath: '/sitemap.xml',
+      }),
+    );
     expect(check('https://choose.test/').valid).toBe(true);
   });
 
@@ -69,7 +83,10 @@ describe('validateLocalSitemap', () => {
   test('rejects external, escaping, missing, duplicate, and symlink shard references', () => {
     const root = fixture();
     const outside = join(root, '..', `outside-${Date.now()}.xml`);
-    writeFileSync(outside, `<urlset xmlns="${NS}"><url><loc>https://example.test/en/</loc></url></urlset>`);
+    writeFileSync(
+      outside,
+      `<urlset xmlns="${NS}"><url><loc>https://example.test/en/</loc></url></urlset>`,
+    );
     roots.push(outside);
     symlinkSync(outside, join(root, 'linked.xml'));
     writeFileSync(
@@ -82,7 +99,11 @@ describe('validateLocalSitemap', () => {
         '</sitemapindex>',
     );
 
-    const result = validateLocalSitemap({ distDir: root, entryPath: '/sitemap-index.xml', siteUrl: 'https://example.test' });
+    const result = validateLocalSitemap({
+      distDir: root,
+      entryPath: '/sitemap-index.xml',
+      siteUrl: 'https://example.test',
+    });
     const codes = result.findings.map((entry) => entry.code);
     expect(result.valid).toBe(false);
     expect(codes).toContain('sitemap-reference-not-local');
@@ -101,7 +122,11 @@ describe('validateLocalSitemap', () => {
         '</urlset>',
     );
 
-    const result = validateLocalSitemap({ distDir: root, entryPath: '/sitemap.xml', siteUrl: 'https://example.test' });
+    const result = validateLocalSitemap({
+      distDir: root,
+      entryPath: '/sitemap.xml',
+      siteUrl: 'https://example.test',
+    });
     const codes = result.findings.map((entry) => entry.code);
     expect(codes).toContain('sitemap-url-duplicate');
     expect(codes).toContain('sitemap-route-missing');
@@ -114,7 +139,11 @@ describe('validateLocalSitemap', () => {
       join(root, 'sitemap-index.xml'),
       `<sitemapindex xmlns="${NS}"><sitemap><loc>https://external.invalid/sitemap.xml</loc></sitemap></sitemapindex>`,
     );
-    const result = validateLocalSitemap({ distDir: root, entryPath: '/sitemap-index.xml', siteUrl: 'https://example.test' });
+    const result = validateLocalSitemap({
+      distDir: root,
+      entryPath: '/sitemap-index.xml',
+      siteUrl: 'https://example.test',
+    });
     expect(result.documentsChecked).toBe(1);
     expect(result.findings.map((entry) => entry.code)).toContain('sitemap-reference-not-local');
   });
@@ -133,10 +162,7 @@ describe('validateLocalSitemap', () => {
       distDir: root,
       entryPath: '/sitemap.xml',
       siteUrl: 'https://example.test',
-      runtimeUrls: [
-        'https://example.test/en/?page=1',
-        'https://example.test/en/?page=2',
-      ],
+      runtimeUrls: ['https://example.test/en/?page=1', 'https://example.test/en/?page=2'],
     });
 
     expect(result.valid).toBe(true);
@@ -158,8 +184,14 @@ describe('validateLocalSitemap', () => {
         '</urlset>',
     );
 
-    const result = validateLocalSitemap({ distDir: root, entryPath: '/sitemap.xml', siteUrl: context });
-    expect(result.findings.map((entry) => entry.code).includes('sitemap-hreflang-url-invalid')).toBe(!allowed);
+    const result = validateLocalSitemap({
+      distDir: root,
+      entryPath: '/sitemap.xml',
+      siteUrl: context,
+    });
+    expect(
+      result.findings.map((entry) => entry.code).includes('sitemap-hreflang-url-invalid'),
+    ).toBe(!allowed);
   });
 
   test('validates a sitemap built for a local development origin', () => {
@@ -172,7 +204,11 @@ describe('validateLocalSitemap', () => {
         '</urlset>',
     );
 
-    const result = validateLocalSitemap({ distDir: root, entryPath: '/sitemap.xml', siteUrl: 'http://localhost:4321' });
+    const result = validateLocalSitemap({
+      distDir: root,
+      entryPath: '/sitemap.xml',
+      siteUrl: 'http://localhost:4321',
+    });
     expect(result.findings).toEqual([]);
     expect(result.valid).toBe(true);
   });
@@ -181,24 +217,59 @@ describe('validateLocalSitemap', () => {
   // the offline audit's for a base made only of slashes: it keeps a lone `/` there, so
   // no route of the site matches.
   test.each([
-    ['', [['sitemap-route-missing', '/docs/'], ['sitemap-route-missing', '/docs/guide/']]],
-    ['/', [['sitemap-route-missing', '/docs/'], ['sitemap-route-missing', '/docs/guide/']]],
-    ['//', [
-      ['sitemap-route-missing', '/'],
-      ['sitemap-route-missing', '/guide/'],
-      ['sitemap-route-missing', '/docs/'],
-      ['sitemap-route-missing', '/docs/guide/'],
-    ]],
-    ['/docs', [['sitemap-route-missing', '/'], ['sitemap-route-missing', '/guide/']]],
-    ['/docs/', [['sitemap-route-missing', '/'], ['sitemap-route-missing', '/guide/']]],
-    ['docs', [['sitemap-route-missing', '/'], ['sitemap-route-missing', '/guide/']]],
+    [
+      '',
+      [
+        ['sitemap-route-missing', '/docs/'],
+        ['sitemap-route-missing', '/docs/guide/'],
+      ],
+    ],
+    [
+      '/',
+      [
+        ['sitemap-route-missing', '/docs/'],
+        ['sitemap-route-missing', '/docs/guide/'],
+      ],
+    ],
+    [
+      '//',
+      [
+        ['sitemap-route-missing', '/'],
+        ['sitemap-route-missing', '/guide/'],
+        ['sitemap-route-missing', '/docs/'],
+        ['sitemap-route-missing', '/docs/guide/'],
+      ],
+    ],
+    [
+      '/docs',
+      [
+        ['sitemap-route-missing', '/'],
+        ['sitemap-route-missing', '/guide/'],
+      ],
+    ],
+    [
+      '/docs/',
+      [
+        ['sitemap-route-missing', '/'],
+        ['sitemap-route-missing', '/guide/'],
+      ],
+    ],
+    [
+      'docs',
+      [
+        ['sitemap-route-missing', '/'],
+        ['sitemap-route-missing', '/guide/'],
+      ],
+    ],
   ])('normalizes the base %j before matching routes', (base, expected) => {
     const root = mkdtempSync(join(tmpdir(), 'aeo-sitemap-base-'));
     roots.push(root);
     writeFileSync(
       join(root, 'sitemap.xml'),
       `<urlset xmlns="${NS}">` +
-        ['/', '/guide/', '/docs/', '/docs/guide/'].map((path) => `<url><loc>https://example.test${path}</loc></url>`).join('') +
+        ['/', '/guide/', '/docs/', '/docs/guide/']
+          .map((path) => `<url><loc>https://example.test${path}</loc></url>`)
+          .join('') +
         '</urlset>',
     );
     const result = validateLocalSitemap({

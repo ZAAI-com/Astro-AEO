@@ -36,21 +36,29 @@ function setup(integrations = [EMDASH], options = {}, root = projectRoot()) {
   let update;
   const warn = vi.fn();
   const hook = /** @type {any} */ (emdashAeo(options).hooks['astro:config:setup']);
-  hook({ config: { integrations, root }, updateConfig: (/** @type {any} */ value) => (update = value), logger: { warn } });
+  hook({
+    config: { integrations, root },
+    updateConfig: (/** @type {any} */ value) => (update = value),
+    logger: { warn },
+  });
   return { update, warn };
 }
 
 describe('emdashAeo', () => {
   it('registers aeo() and the EmDash bridge module', () => {
     const { update } = setup([{ name: 'react', hooks: {} }, EMDASH]);
-    expect(update.integrations.map((/** @type {any} */ integration) => integration.name)).toEqual(['astro-aeo']);
+    expect(update.integrations.map((/** @type {any} */ integration) => integration.name)).toEqual([
+      'astro-aeo',
+    ]);
     const plugin = update.vite.plugins[0];
     const id = plugin.resolveId('virtual:astro-aeo/emdash');
     expect(plugin.resolveId('emdash')).toBeUndefined();
     const source = plugin.load(id);
     expect(source).toContain("export { getDb } from 'emdash/runtime';");
     expect(source).toContain("from 'emdash';");
-    expect(source).toContain('export const options = {"collections":{},"taxonomies":{},"maxEntries":50000};');
+    expect(source).toContain(
+      'export const options = {"collections":{},"taxonomies":{},"maxEntries":50000};',
+    );
   });
 
   it('serializes only the catalog-relevant options into the bridge', () => {
@@ -66,8 +74,12 @@ describe('emdashAeo', () => {
   });
 
   it('rejects a standalone aeo() integration, including a nested one', () => {
-    expect(() => setup([EMDASH, { name: 'astro-aeo', hooks: {} }])).toThrow(/Remove aeo\(\) from `integrations`/);
-    expect(() => setup([[EMDASH, [{ name: 'astro-aeo', hooks: {} }]]])).toThrow(/registers the Astro-AEO integration itself/);
+    expect(() => setup([EMDASH, { name: 'astro-aeo', hooks: {} }])).toThrow(
+      /Remove aeo\(\) from `integrations`/,
+    );
+    expect(() => setup([[EMDASH, [{ name: 'astro-aeo', hooks: {} }]]])).toThrow(
+      /registers the Astro-AEO integration itself/,
+    );
   });
 
   it('requires the EmDash integration, wherever it is listed', () => {
@@ -85,7 +97,11 @@ describe('emdashAeo', () => {
         ],
       },
     });
-    const { update, warn } = setup([EMDASH], { collections: { posts: { section: 'Blog' }, pages: { section: 'Pages' } } }, root);
+    const { update, warn } = setup(
+      [EMDASH],
+      { collections: { posts: { section: 'Blog' }, pages: { section: 'Pages' } } },
+      root,
+    );
     const aeoIntegration = update.integrations[0];
     expect(aeoIntegration.name).toBe('astro-aeo');
     expect(warn).toHaveBeenCalledOnce();
@@ -118,20 +134,25 @@ describe('emdashDefaults', () => {
   });
 
   it('yields to the project and appends to its lists', () => {
-    expect(emdashDefaults({
-      revalidate: false,
-      aeo: {
-        site: { name: 'Field Station' },
-        pages: { exclude: ['/search'], catalogs: [{ module: './extra.js' }] },
-        markdown: { negotiation: 'off', frontmatter: true },
-        corpus: { index: { sections: [{ title: 'Guides', match: '/guides/**' }] } },
-        discovery: { robots: { enabled: true }, sitemap: { mode: 'auto' } },
-      },
-    })).toEqual({
+    expect(
+      emdashDefaults({
+        revalidate: false,
+        aeo: {
+          site: { name: 'Field Station' },
+          pages: { exclude: ['/search'], catalogs: [{ module: './extra.js' }] },
+          markdown: { negotiation: 'off', frontmatter: true },
+          corpus: { index: { sections: [{ title: 'Guides', match: '/guides/**' }] } },
+          discovery: { robots: { enabled: true }, sitemap: { mode: 'auto' } },
+        },
+      }),
+    ).toEqual({
       site: { name: 'Field Station' },
       pages: {
         exclude: ['/search', '/_emdash/**', '/404'],
-        catalogs: [{ module: './extra.js' }, { module: 'astro-aeo/emdash/catalog', revalidate: false }],
+        catalogs: [
+          { module: './extra.js' },
+          { module: 'astro-aeo/emdash/catalog', revalidate: false },
+        ],
       },
       markdown: { negotiation: 'off', frontmatter: true },
       corpus: { index: { sections: [{ title: 'Guides', match: '/guides/**' }] } },
@@ -159,15 +180,18 @@ describe('emdashDefaults', () => {
   });
 
   it('rejects removed 1.0 option names through resolution, and IndexNow', () => {
-    expect(() => resolveConfig(emdashDefaults({ aeo: /** @type {any} */ ({ exclude: ['/x'] }) }))).toThrow(
-      /exclude -> pages\.exclude/,
+    expect(() =>
+      resolveConfig(emdashDefaults({ aeo: /** @type {any} */ ({ exclude: ['/x'] }) })),
+    ).toThrow(/exclude -> pages\.exclude/);
+    expect(() =>
+      resolveConfig(emdashDefaults({ aeo: /** @type {any} */ ({ llmsTxt: {}, robotsTxt: {} }) })),
+    ).toThrow(/llmsTxt -> corpus\.index[\s\S]*robotsTxt -> discovery\.robots/);
+    expect(() => emdashDefaults({ aeo: { discovery: { indexNow: { enabled: true } } } })).toThrow(
+      /IndexNow/,
     );
-    expect(() => resolveConfig(emdashDefaults({ aeo: /** @type {any} */ ({ llmsTxt: {}, robotsTxt: {} }) }))).toThrow(
-      /llmsTxt -> corpus\.index[\s\S]*robotsTxt -> discovery\.robots/,
-    );
-    expect(() => emdashDefaults({ aeo: { discovery: { indexNow: { enabled: true } } } })).toThrow(/IndexNow/);
     // The pages, corpus and discovery blocks emdashDefaults adds are not the project's.
-    expect(() => emdashDefaults({ aeo: /** @type {any} */ ({ exclude: ['/x'], sitemap: { enabled: true } }) }))
-      .toThrow(/^(?![\s\S]*(?:already has|both spellings))[\s\S]*exclude -> pages\.exclude/);
+    expect(() =>
+      emdashDefaults({ aeo: /** @type {any} */ ({ exclude: ['/x'], sitemap: { enabled: true } }) }),
+    ).toThrow(/^(?![\s\S]*(?:already has|both spellings))[\s\S]*exclude -> pages\.exclude/);
   });
 });

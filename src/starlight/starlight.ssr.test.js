@@ -19,7 +19,9 @@ function get(path, headers = {}) {
         let body = '';
         response.setEncoding('utf8');
         response.on('data', (chunk) => (body += chunk));
-        response.on('end', () => resolve({ status: response.statusCode, headers: response.headers, body }));
+        response.on('end', () =>
+          resolve({ status: response.statusCode, headers: response.headers, body }),
+        );
       },
     );
     request.on('error', reject);
@@ -28,13 +30,20 @@ function get(path, headers = {}) {
 }
 
 beforeAll(async () => {
-  execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: PACKAGE_ROOT, stdio: 'ignore' });
+  execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], {
+    cwd: PACKAGE_ROOT,
+    stdio: 'ignore',
+  });
   const env = { ...process.env, HOST: '127.0.0.1', PORT: String(PORT) };
   for (const key of Object.keys(env)) {
     if (/^(VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
   }
   delete env.NODE_OPTIONS;
-  server = spawn('node', [join(FIXTURE, 'dist/server/entry.mjs')], { cwd: PACKAGE_ROOT, env, stdio: 'ignore' });
+  server = spawn('node', [join(FIXTURE, 'dist/server/entry.mjs')], {
+    cwd: PACKAGE_ROOT,
+    env,
+    stdio: 'ignore',
+  });
   for (let attempt = 0; ; attempt++) {
     try {
       await get('/');

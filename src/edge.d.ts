@@ -29,7 +29,10 @@ export declare const EDGE_MANIFEST_PATHNAME: '/.well-known/astro-aeo-edge-v1.jso
 /** Validate an untrusted manifest. `null` for anything unexpected. */
 export declare function readEdgeManifest(value: unknown): EdgeManifestIndex | null;
 /** The representation decision for one request, with the same Accept semantics as the Astro middleware. */
-export declare function decideEdgeRepresentation(request: Request, manifest: EdgeManifestIndex | null): EdgeDecision;
+export declare function decideEdgeRepresentation(
+  request: Request,
+  manifest: EdgeManifestIndex | null,
+): EdgeDecision;
 export declare function withVaryAccept(response: Response): Response;
 /** Build a negotiator for a host that can fetch a static asset and continue to the origin response. */
 export declare function createEdgeNegotiator<C = undefined>(host: {

@@ -41,15 +41,30 @@ export function validateCorpusArtifacts(distDir, requestedBase, out) {
   if (existsSync(manifestPath)) {
     const raw = readFileSafely(manifestPath);
     if (!raw) {
-      error(out, 'corpus-manifest-read', 'corpus manifest could not be read', '/llms/manifest.json');
+      error(
+        out,
+        'corpus-manifest-read',
+        'corpus manifest could not be read',
+        '/llms/manifest.json',
+      );
     } else {
       try {
         manifest = JSON.parse(raw.toString('utf8'));
       } catch {
-        error(out, 'corpus-manifest-json', 'corpus manifest is not valid JSON', '/llms/manifest.json');
+        error(
+          out,
+          'corpus-manifest-json',
+          'corpus manifest is not valid JSON',
+          '/llms/manifest.json',
+        );
       }
       if (manifest && !basicManifestShape(manifest)) {
-        error(out, 'corpus-manifest-shape', 'corpus manifest does not match the version 1 contract', '/llms/manifest.json');
+        error(
+          out,
+          'corpus-manifest-shape',
+          'corpus manifest does not match the version 1 contract',
+          '/llms/manifest.json',
+        );
         manifest = null;
       }
     }
@@ -58,12 +73,29 @@ export function validateCorpusArtifacts(distDir, requestedBase, out) {
   if (manifest) {
     manifestBase = normalizeBase(manifest.base);
     if (requestedBase && manifestBase !== requestedBase) {
-      error(out, 'corpus-manifest-base', `manifest base ${manifest.base} does not match requested base ${requestedBase}`, '/llms/manifest.json');
+      error(
+        out,
+        'corpus-manifest-base',
+        `manifest base ${manifest.base} does not match requested base ${requestedBase}`,
+        '/llms/manifest.json',
+      );
     }
     validateManifestFormatting(manifestPath, manifest, out);
-    artifactsChecked += validateManifestRecords(distDir, manifest, manifestBase, referencedMarkdown, out);
+    artifactsChecked += validateManifestRecords(
+      distDir,
+      manifest,
+      manifestBase,
+      referencedMarkdown,
+      out,
+    );
   } else {
-    artifactsChecked += validateDiscoveredFiles(distDir, corpusFiles, requestedBase, referencedMarkdown, out);
+    artifactsChecked += validateDiscoveredFiles(
+      distDir,
+      corpusFiles,
+      requestedBase,
+      referencedMarkdown,
+      out,
+    );
   }
 
   return {
@@ -75,13 +107,15 @@ export function validateCorpusArtifacts(distDir, requestedBase, out) {
     base: manifestBase,
     // Robots corpus references use the served URL spelling, so each physical
     // path segment is percent-encoded before it joins the comparison set.
-    corpusPaths: new Set(corpusFiles.map((entry) => {
-      const encoded = relative(distDir, entry.path)
-        .split(sep)
-        .map((segment) => encodeURIComponent(segment))
-        .join('/');
-      return withBase(`/${encoded}`, manifestBase);
-    })),
+    corpusPaths: new Set(
+      corpusFiles.map((entry) => {
+        const encoded = relative(distDir, entry.path)
+          .split(sep)
+          .map((segment) => encodeURIComponent(segment))
+          .join('/');
+        return withBase(`/${encoded}`, manifestBase);
+      }),
+    ),
   };
 }
 
@@ -91,10 +125,20 @@ function validateManifestFormatting(manifestPath, manifest, out) {
     const normalized = `${JSON.stringify(normalizeCorpusManifest(manifest), null, 2)}\n`;
     const actual = readFileSync(manifestPath, 'utf8');
     if (actual !== normalized) {
-      error(out, 'corpus-manifest-format', 'corpus manifest is not normalized two-space JSON with one trailing newline', '/llms/manifest.json');
+      error(
+        out,
+        'corpus-manifest-format',
+        'corpus manifest is not normalized two-space JSON with one trailing newline',
+        '/llms/manifest.json',
+      );
     }
   } catch (cause) {
-    error(out, 'corpus-manifest-shape', `corpus manifest could not be normalized: ${message(cause)}`, '/llms/manifest.json');
+    error(
+      out,
+      'corpus-manifest-shape',
+      `corpus manifest could not be normalized: ${message(cause)}`,
+      '/llms/manifest.json',
+    );
   }
 }
 
@@ -107,9 +151,15 @@ function validateManifestFormatting(manifestPath, manifest, out) {
  */
 function validateManifestRecords(distDir, manifest, base, referencedMarkdown, out) {
   let checked = 0;
-  const builtin = manifest.tokenizer.name === 'astro-aeo-approx' && manifest.tokenizer.version === '1';
+  const builtin =
+    manifest.tokenizer.name === 'astro-aeo-approx' && manifest.tokenizer.version === '1';
   if (builtin && manifest.tokenizer.approximate !== true) {
-    error(out, 'corpus-tokenizer-identity', 'astro-aeo-approx@1 must be recorded as approximate', '/llms/manifest.json');
+    error(
+      out,
+      'corpus-tokenizer-identity',
+      'astro-aeo-approx@1 must be recorded as approximate',
+      '/llms/manifest.json',
+    );
   }
   const artifactKeys = new Set();
   /** @type {Map<string, { record: any; bytes: Buffer; text?: string }>} */
@@ -118,41 +168,81 @@ function validateManifestRecords(distDir, manifest, base, referencedMarkdown, ou
   for (const record of manifest.artifacts) {
     const key = artifactKey(record.pathname, record.encoding);
     if (artifactKeys.has(key)) {
-      error(out, 'corpus-artifact-duplicate', `duplicate artifact record: ${record.pathname} (${record.encoding})`, '/llms/manifest.json');
+      error(
+        out,
+        'corpus-artifact-duplicate',
+        `duplicate artifact record: ${record.pathname} (${record.encoding})`,
+        '/llms/manifest.json',
+      );
       continue;
     }
     artifactKeys.add(key);
     if (!validArtifactRecord(record, manifest.origin)) {
-      error(out, 'corpus-artifact-shape', `invalid artifact record: ${String(record?.pathname ?? '<unknown>')}`, '/llms/manifest.json');
+      error(
+        out,
+        'corpus-artifact-shape',
+        `invalid artifact record: ${String(record?.pathname ?? '<unknown>')}`,
+        '/llms/manifest.json',
+      );
       continue;
     }
     if (record.pathname === withBase('/llms/manifest.json', base)) {
-      error(out, 'corpus-manifest-self-reference', 'corpus manifest must not list itself as an artifact', '/llms/manifest.json');
+      error(
+        out,
+        'corpus-manifest-self-reference',
+        'corpus manifest must not list itself as an artifact',
+        '/llms/manifest.json',
+      );
       continue;
     }
     const path = deployedPathToFile(distDir, record.pathname, base);
     if (!path || !regularNonSymlink(path)) {
-      error(out, 'corpus-artifact-missing', `manifest artifact is missing or unsafe: ${record.pathname}`, record.pathname);
+      error(
+        out,
+        'corpus-artifact-missing',
+        `manifest artifact is missing or unsafe: ${record.pathname}`,
+        record.pathname,
+      );
       continue;
     }
     const bytes = readFileSafely(path);
     if (!bytes) {
-      error(out, 'corpus-artifact-read', `manifest artifact could not be read: ${record.pathname}`, record.pathname);
+      error(
+        out,
+        'corpus-artifact-read',
+        `manifest artifact could not be read: ${record.pathname}`,
+        record.pathname,
+      );
       continue;
     }
     checked++;
     if (digest(bytes) !== record.hash) {
-      error(out, 'corpus-artifact-hash', `artifact hash mismatch: ${record.pathname}`, record.pathname);
+      error(
+        out,
+        'corpus-artifact-hash',
+        `artifact hash mismatch: ${record.pathname}`,
+        record.pathname,
+      );
     }
     let text;
     if (record.encoding === 'identity') {
       try {
         text = decoder.decode(bytes);
       } catch {
-        error(out, 'corpus-artifact-utf8', `text artifact is not valid UTF-8: ${record.pathname}`, record.pathname);
+        error(
+          out,
+          'corpus-artifact-utf8',
+          `text artifact is not valid UTF-8: ${record.pathname}`,
+          record.pathname,
+        );
       }
       if (text !== undefined && builtin && countApproximateTokens(text) !== record.tokenCount) {
-        error(out, 'corpus-artifact-tokens', `artifact token count mismatch: ${record.pathname}`, record.pathname);
+        error(
+          out,
+          'corpus-artifact-tokens',
+          `artifact token count mismatch: ${record.pathname}`,
+          record.pathname,
+        );
       }
     }
     artifacts.set(key, { record, bytes, ...(text === undefined ? {} : { text }) });
@@ -161,38 +251,78 @@ function validateManifestRecords(distDir, manifest, base, referencedMarkdown, ou
   for (const { record, bytes } of artifacts.values()) {
     if (record.encoding === 'identity' && record.kind !== 'alias') {
       if (record.sourcePathname !== null) {
-        error(out, 'corpus-artifact-source', `identity artifact must not name a source: ${record.pathname}`, record.pathname);
+        error(
+          out,
+          'corpus-artifact-source',
+          `identity artifact must not name a source: ${record.pathname}`,
+          record.pathname,
+        );
       }
       continue;
     }
     if (typeof record.sourcePathname !== 'string') {
-      error(out, 'corpus-artifact-source', `derived artifact has no source: ${record.pathname}`, record.pathname);
+      error(
+        out,
+        'corpus-artifact-source',
+        `derived artifact has no source: ${record.pathname}`,
+        record.pathname,
+      );
       continue;
     }
     const source = artifacts.get(artifactKey(record.sourcePathname, 'identity'));
     if (!source) {
-      error(out, 'corpus-artifact-source-missing', `artifact source is missing from the manifest: ${record.sourcePathname}`, record.pathname);
+      error(
+        out,
+        'corpus-artifact-source-missing',
+        `artifact source is missing from the manifest: ${record.sourcePathname}`,
+        record.pathname,
+      );
       continue;
     }
     if (record.tokenCount !== source.record.tokenCount) {
-      error(out, 'corpus-artifact-source-tokens', `derived artifact token count differs from its source: ${record.pathname}`, record.pathname);
+      error(
+        out,
+        'corpus-artifact-source-tokens',
+        `derived artifact token count differs from its source: ${record.pathname}`,
+        record.pathname,
+      );
     }
     if (record.encoding === 'gzip') {
       if (!normalizedGzipHeader(bytes)) {
-        error(out, 'corpus-gzip-metadata', `gzip artifact has non-deterministic header metadata: ${record.pathname}`, record.pathname);
+        error(
+          out,
+          'corpus-gzip-metadata',
+          `gzip artifact has non-deterministic header metadata: ${record.pathname}`,
+          record.pathname,
+        );
       }
       let inflated;
       try {
         inflated = gunzipSync(bytes);
       } catch {
-        error(out, 'corpus-gzip-invalid', `gzip artifact cannot be decompressed: ${record.pathname}`, record.pathname);
+        error(
+          out,
+          'corpus-gzip-invalid',
+          `gzip artifact cannot be decompressed: ${record.pathname}`,
+          record.pathname,
+        );
         continue;
       }
       if (!inflated.equals(source.bytes)) {
-        error(out, 'corpus-gzip-content', `gzip artifact does not expand to its source bytes: ${record.pathname}`, record.pathname);
+        error(
+          out,
+          'corpus-gzip-content',
+          `gzip artifact does not expand to its source bytes: ${record.pathname}`,
+          record.pathname,
+        );
       }
     } else if (!bytes.equals(source.bytes)) {
-      error(out, 'corpus-alias-content', `alias is not a byte copy of its source: ${record.pathname}`, record.pathname);
+      error(
+        out,
+        'corpus-alias-content',
+        `alias is not a byte copy of its source: ${record.pathname}`,
+        record.pathname,
+      );
     }
   }
 
@@ -202,26 +332,57 @@ function validateManifestRecords(distDir, manifest, base, referencedMarkdown, ou
   const pageLocales = [];
   for (const page of manifest.pages) {
     const key = `${page.origin}\0${page.id}`;
-    if (pageKeys.has(key)) error(out, 'corpus-page-duplicate', `duplicate page record: ${page.origin}${page.id}`, '/llms/manifest.json');
+    if (pageKeys.has(key))
+      error(
+        out,
+        'corpus-page-duplicate',
+        `duplicate page record: ${page.origin}${page.id}`,
+        '/llms/manifest.json',
+      );
     pageKeys.add(key);
     if (!validPageRecord(page, manifest.origin)) {
-      error(out, 'corpus-page-shape', `invalid page record: ${String(page?.id ?? '<unknown>')}`, '/llms/manifest.json');
+      error(
+        out,
+        'corpus-page-shape',
+        `invalid page record: ${String(page?.id ?? '<unknown>')}`,
+        '/llms/manifest.json',
+      );
       continue;
     }
-    pageLocales.push({ origin: page.origin, locale: page.locale, version: page.version ?? null, id: page.id });
+    pageLocales.push({
+      origin: page.origin,
+      locale: page.locale,
+      version: page.version ?? null,
+      id: page.id,
+    });
     if (page.markdownUrl == null) {
       if (page.hash != null || page.tokenCount != null) {
-        error(out, 'corpus-page-shape', `companion-less page must omit hash and tokenCount: ${page.id}`, '/llms/manifest.json');
+        error(
+          out,
+          'corpus-page-shape',
+          `companion-less page must omit hash and tokenCount: ${page.id}`,
+          '/llms/manifest.json',
+        );
       }
     } else {
       const markdownPathname = sameOriginPath(page.markdownUrl, page.origin);
       if (!markdownPathname) {
-        error(out, 'corpus-page-markdown-url', `page Markdown URL is invalid or cross-origin: ${page.markdownUrl}`, '/llms/manifest.json');
+        error(
+          out,
+          'corpus-page-markdown-url',
+          `page Markdown URL is invalid or cross-origin: ${page.markdownUrl}`,
+          '/llms/manifest.json',
+        );
       } else {
         referencedMarkdown.add(markdownPathname);
         const path = deployedPathToFile(distDir, markdownPathname, base);
         if (!path || !regularNonSymlink(path)) {
-          error(out, 'corpus-page-markdown-missing', `page Markdown is missing: ${page.markdownUrl}`, markdownPathname);
+          error(
+            out,
+            'corpus-page-markdown-missing',
+            `page Markdown is missing: ${page.markdownUrl}`,
+            markdownPathname,
+          );
         } else {
           const bytes = readFileSafely(path);
           if (bytes) {
@@ -230,14 +391,29 @@ function validateManifestRecords(distDir, manifest, base, referencedMarkdown, ou
             try {
               markdown = decoder.decode(bytes);
             } catch {
-              error(out, 'corpus-page-markdown-utf8', `page Markdown is not valid UTF-8: ${page.markdownUrl}`, markdownPathname);
+              error(
+                out,
+                'corpus-page-markdown-utf8',
+                `page Markdown is not valid UTF-8: ${page.markdownUrl}`,
+                markdownPathname,
+              );
             }
             if (markdown !== undefined) {
               if (digest(Buffer.from(normalizePublishedText(markdown), 'utf8')) !== page.hash) {
-                error(out, 'corpus-page-hash', `page Markdown hash mismatch: ${page.markdownUrl}`, markdownPathname);
+                error(
+                  out,
+                  'corpus-page-hash',
+                  `page Markdown hash mismatch: ${page.markdownUrl}`,
+                  markdownPathname,
+                );
               }
               if (builtin && countApproximateTokens(markdown) !== page.tokenCount) {
-                error(out, 'corpus-page-tokens', `page token count mismatch: ${page.markdownUrl}`, markdownPathname);
+                error(
+                  out,
+                  'corpus-page-tokens',
+                  `page token count mismatch: ${page.markdownUrl}`,
+                  markdownPathname,
+                );
               }
             }
           }
@@ -248,16 +424,39 @@ function validateManifestRecords(distDir, manifest, base, referencedMarkdown, ou
       chunkReferences.add(chunkPath);
       const chunk = artifacts.get(artifactKey(chunkPath, 'identity'))?.record;
       if (!chunk || chunk.kind !== 'chunk') {
-        error(out, 'corpus-page-chunk-missing', `page references an unknown chunk: ${chunkPath}`, '/llms/manifest.json');
-      } else if (chunk.locale !== page.locale || chunk.section !== page.section || (chunk.version ?? null) !== (page.version ?? null)) {
-        error(out, 'corpus-page-chunk-metadata', `page and chunk locale/section/version differ: ${chunkPath}`, '/llms/manifest.json');
+        error(
+          out,
+          'corpus-page-chunk-missing',
+          `page references an unknown chunk: ${chunkPath}`,
+          '/llms/manifest.json',
+        );
+      } else if (
+        chunk.locale !== page.locale ||
+        chunk.section !== page.section ||
+        (chunk.version ?? null) !== (page.version ?? null)
+      ) {
+        error(
+          out,
+          'corpus-page-chunk-metadata',
+          `page and chunk locale/section/version differ: ${chunkPath}`,
+          '/llms/manifest.json',
+        );
       }
     }
   }
 
   for (const { record } of artifacts.values()) {
-    if (record.kind === 'chunk' && record.encoding === 'identity' && !chunkReferences.has(record.pathname)) {
-      warn(out, 'corpus-chunk-unreferenced', `chunk is not referenced by any page: ${record.pathname}`, record.pathname);
+    if (
+      record.kind === 'chunk' &&
+      record.encoding === 'identity' &&
+      !chunkReferences.has(record.pathname)
+    ) {
+      warn(
+        out,
+        'corpus-chunk-unreferenced',
+        `chunk is not referenced by any page: ${record.pathname}`,
+        record.pathname,
+      );
     }
   }
 
@@ -266,33 +465,67 @@ function validateManifestRecords(distDir, manifest, base, referencedMarkdown, ou
   for (const locale of manifest.locales) {
     // A versioned corpus has one locale record per version.
     const key = `${locale.origin}\0${locale.locale ?? ''}\0${locale.version ?? ''}`;
-    if (seenLocaleKeys.has(key)) error(out, 'corpus-locale-duplicate', `duplicate locale record: ${key}`, '/llms/manifest.json');
+    if (seenLocaleKeys.has(key))
+      error(
+        out,
+        'corpus-locale-duplicate',
+        `duplicate locale record: ${key}`,
+        '/llms/manifest.json',
+      );
     seenLocaleKeys.add(key);
     if (!validLocaleRecord(locale, manifest.origin)) {
-      error(out, 'corpus-locale-shape', `invalid locale record: ${String(locale?.locale ?? '<implicit>')}`, '/llms/manifest.json');
+      error(
+        out,
+        'corpus-locale-shape',
+        `invalid locale record: ${String(locale?.locale ?? '<implicit>')}`,
+        '/llms/manifest.json',
+      );
       continue;
     }
     localeKeys.add(key);
     const canonical = artifacts.get(artifactKey(locale.canonicalArtifact, 'identity'))?.record;
     // A versioned locale's canonical artifact belongs to the same version.
-    if (!canonical || canonical.kind === 'alias' || (canonical.version ?? null) !== (locale.version ?? null)) {
-      error(out, 'corpus-locale-canonical-missing', `locale canonical artifact is missing, an alias, or from another version: ${locale.canonicalArtifact}`, '/llms/manifest.json');
+    if (
+      !canonical ||
+      canonical.kind === 'alias' ||
+      (canonical.version ?? null) !== (locale.version ?? null)
+    ) {
+      error(
+        out,
+        'corpus-locale-canonical-missing',
+        `locale canonical artifact is missing, an alias, or from another version: ${locale.canonicalArtifact}`,
+        '/llms/manifest.json',
+      );
       continue;
     }
     const candidates = [...artifacts.values()]
       .map((entry) => entry.record)
-      .filter((entry) => entry.encoding === 'identity' && entry.kind !== 'alias' && (
-        entry.locale === locale.locale && (entry.version ?? null) === (locale.version ?? null) ||
-        entry.pathname === locale.canonicalArtifact
-      ))
+      .filter(
+        (entry) =>
+          entry.encoding === 'identity' &&
+          entry.kind !== 'alias' &&
+          ((entry.locale === locale.locale &&
+            (entry.version ?? null) === (locale.version ?? null)) ||
+            entry.pathname === locale.canonicalArtifact),
+      )
       .sort(compareCandidateArtifacts);
     if (candidates.length > 0 && candidates[0].pathname !== locale.canonicalArtifact) {
-      error(out, 'corpus-locale-canonical-order', `locale canonical artifact does not follow index/full/small/chunk precedence: ${locale.canonicalArtifact}`, '/llms/manifest.json');
+      error(
+        out,
+        'corpus-locale-canonical-order',
+        `locale canonical artifact does not follow index/full/small/chunk precedence: ${locale.canonicalArtifact}`,
+        '/llms/manifest.json',
+      );
     }
   }
   for (const page of pageLocales) {
     if (!localeKeys.has(`${page.origin}\0${page.locale ?? ''}\0${page.version ?? ''}`)) {
-      error(out, 'corpus-page-locale-missing', `page ${page.id} references a locale absent from the manifest`, '/llms/manifest.json');
+      error(
+        out,
+        'corpus-page-locale-missing',
+        `page ${page.id} references a locale absent from the manifest`,
+        '/llms/manifest.json',
+      );
     }
   }
 
@@ -313,19 +546,39 @@ function validateDiscoveredFiles(distDir, files, base, referencedMarkdown, out) 
     if (file.pathname.endsWith('.gz')) {
       const source = byPathname.get(file.pathname.slice(0, -3));
       if (!source) {
-        error(out, 'corpus-gzip-source-missing', `gzip corpus has no source sibling: ${file.pathname}`, file.pathname);
+        error(
+          out,
+          'corpus-gzip-source-missing',
+          `gzip corpus has no source sibling: ${file.pathname}`,
+          file.pathname,
+        );
         continue;
       }
       try {
         const bytes = readFileSync(file.path);
         if (!normalizedGzipHeader(bytes)) {
-          error(out, 'corpus-gzip-metadata', `gzip corpus has non-deterministic header metadata: ${file.pathname}`, file.pathname);
+          error(
+            out,
+            'corpus-gzip-metadata',
+            `gzip corpus has non-deterministic header metadata: ${file.pathname}`,
+            file.pathname,
+          );
         }
         if (!gunzipSync(bytes).equals(readFileSync(source.path))) {
-          error(out, 'corpus-gzip-content', `gzip corpus does not expand to its source bytes: ${file.pathname}`, file.pathname);
+          error(
+            out,
+            'corpus-gzip-content',
+            `gzip corpus does not expand to its source bytes: ${file.pathname}`,
+            file.pathname,
+          );
         }
       } catch {
-        error(out, 'corpus-gzip-invalid', `gzip corpus cannot be decompressed: ${file.pathname}`, file.pathname);
+        error(
+          out,
+          'corpus-gzip-invalid',
+          `gzip corpus cannot be decompressed: ${file.pathname}`,
+          file.pathname,
+        );
       }
       checked++;
       continue;
@@ -335,23 +588,47 @@ function validateDiscoveredFiles(distDir, files, base, referencedMarkdown, out) 
     try {
       text = readFileSync(file.path, 'utf8');
     } catch {
-      error(out, 'corpus-artifact-read', `corpus file could not be read: ${file.pathname}`, file.pathname);
+      error(
+        out,
+        'corpus-artifact-read',
+        `corpus file could not be read: ${file.pathname}`,
+        file.pathname,
+      );
       continue;
     }
     checked++;
-    if (!text.trim()) warn(out, 'corpus-artifact-empty', `corpus file is empty: ${file.pathname}`, file.pathname);
+    if (!text.trim())
+      warn(out, 'corpus-artifact-empty', `corpus file is empty: ${file.pathname}`, file.pathname);
     if (!firstContentLine(text).startsWith('# ')) {
-      error(out, 'corpus-artifact-no-h1', `corpus file must start with a single "# " heading: ${file.pathname}`, file.pathname);
+      error(
+        out,
+        'corpus-artifact-no-h1',
+        `corpus file must start with a single "# " heading: ${file.pathname}`,
+        file.pathname,
+      );
     }
     if (unclosedFence(text)) {
-      error(out, 'corpus-chunk-fence', `corpus file contains an unclosed fenced code block: ${file.pathname}`, file.pathname);
+      error(
+        out,
+        'corpus-chunk-fence',
+        `corpus file contains an unclosed fenced code block: ${file.pathname}`,
+        file.pathname,
+      );
     }
     for (const href of extractLinks(text)) {
       const pathname = localLinkPath(href);
       if (!pathname) continue;
       if (pathname.endsWith('.md')) referencedMarkdown.add(pathname);
-      if ((pathname.endsWith('.md') || pathname.endsWith('.txt')) && !regularNonSymlink(deployedPathToFile(distDir, pathname, base))) {
-        error(out, pathname.endsWith('.md') ? 'missing-md' : 'corpus-link-missing', `${file.pathname} references a missing file: ${href}`, file.pathname);
+      if (
+        (pathname.endsWith('.md') || pathname.endsWith('.txt')) &&
+        !regularNonSymlink(deployedPathToFile(distDir, pathname, base))
+      ) {
+        error(
+          out,
+          pathname.endsWith('.md') ? 'missing-md' : 'corpus-link-missing',
+          `${file.pathname} references a missing file: ${href}`,
+          file.pathname,
+        );
       }
     }
 
@@ -359,9 +636,19 @@ function validateDiscoveredFiles(distDir, files, base, referencedMarkdown, out) 
     if (alias) {
       const source = byPathname.get(alias);
       if (!source) {
-        error(out, 'corpus-alias-source-missing', `locale alias has no canonical family: ${file.pathname}`, file.pathname);
+        error(
+          out,
+          'corpus-alias-source-missing',
+          `locale alias has no canonical family: ${file.pathname}`,
+          file.pathname,
+        );
       } else if (!readFileSync(file.path).equals(readFileSync(source.path))) {
-        error(out, 'corpus-alias-content', `locale alias is not a byte copy: ${file.pathname}`, file.pathname);
+        error(
+          out,
+          'corpus-alias-content',
+          `locale alias is not a byte copy: ${file.pathname}`,
+          file.pathname,
+        );
       }
     }
   }
@@ -370,47 +657,104 @@ function validateDiscoveredFiles(distDir, files, base, referencedMarkdown, out) 
 
 /** Shared with the offline audit to identify versioned build metadata. @param {unknown} value */
 export function basicManifestShape(value) {
-  if (!isRecord(value) || value.version !== 1 || !isOrigin(value.origin) || !validBase(value.base)) return false;
-  if (!isRecord(value.tokenizer) || typeof value.tokenizer.name !== 'string' || !value.tokenizer.name || typeof value.tokenizer.version !== 'string' || !value.tokenizer.version || typeof value.tokenizer.approximate !== 'boolean') return false;
-  return Array.isArray(value.locales) && value.locales.length > 0 && Array.isArray(value.pages) &&
-    Array.isArray(value.artifacts) && value.artifacts.length > 0;
+  if (!isRecord(value) || value.version !== 1 || !isOrigin(value.origin) || !validBase(value.base))
+    return false;
+  if (
+    !isRecord(value.tokenizer) ||
+    typeof value.tokenizer.name !== 'string' ||
+    !value.tokenizer.name ||
+    typeof value.tokenizer.version !== 'string' ||
+    !value.tokenizer.version ||
+    typeof value.tokenizer.approximate !== 'boolean'
+  )
+    return false;
+  return (
+    Array.isArray(value.locales) &&
+    value.locales.length > 0 &&
+    Array.isArray(value.pages) &&
+    Array.isArray(value.artifacts) &&
+    value.artifacts.length > 0
+  );
 }
 
 /** @param {any} value @param {string} manifestOrigin */
 function validArtifactRecord(value, manifestOrigin) {
-  if (!(isRecord(value) && value.origin === manifestOrigin && safePathname(value.pathname) && ARTIFACT_KINDS.has(value.kind) &&
-    (typeof value.locale === 'string' || value.locale === null) && (typeof value.section === 'string' || value.section === null) &&
-    (Number.isSafeInteger(value.part) && value.part > 0 || value.part === null) && nonnegativeInteger(value.tokenCount) && HASH.test(value.hash) &&
-    (value.encoding === 'identity' || value.encoding === 'gzip') && (typeof value.sourcePathname === 'string' || value.sourcePathname === null))) return false;
-  if (value.encoding === 'gzip' ? !value.pathname.endsWith('.gz') : value.pathname.endsWith('.gz')) return false;
+  if (
+    !(
+      isRecord(value) &&
+      value.origin === manifestOrigin &&
+      safePathname(value.pathname) &&
+      ARTIFACT_KINDS.has(value.kind) &&
+      (typeof value.locale === 'string' || value.locale === null) &&
+      (typeof value.section === 'string' || value.section === null) &&
+      ((Number.isSafeInteger(value.part) && value.part > 0) || value.part === null) &&
+      nonnegativeInteger(value.tokenCount) &&
+      HASH.test(value.hash) &&
+      (value.encoding === 'identity' || value.encoding === 'gzip') &&
+      (typeof value.sourcePathname === 'string' || value.sourcePathname === null)
+    )
+  )
+    return false;
+  if (value.encoding === 'gzip' ? !value.pathname.endsWith('.gz') : value.pathname.endsWith('.gz'))
+    return false;
   if (value.kind === 'chunk') {
-    if (!Number.isSafeInteger(value.part) || value.part < 1 || typeof value.section !== 'string' || !value.section) return false;
+    if (
+      !Number.isSafeInteger(value.part) ||
+      value.part < 1 ||
+      typeof value.section !== 'string' ||
+      !value.section
+    )
+      return false;
   } else if (value.part !== null) return false;
   return value.sourcePathname === null || safePathname(value.sourcePathname);
 }
 
 /** @param {any} value @param {string} manifestOrigin */
 function validPageRecord(value, manifestOrigin) {
-  if (!(isRecord(value) && value.origin === manifestOrigin && safeAppId(value.id) && sameOriginPath(value.canonicalUrl, value.origin) !== null &&
-    (typeof value.locale === 'string' && value.locale.length > 0 || value.locale === null) &&
-    (typeof value.language === 'string' && canonicalLanguage(value.language) === value.language || value.language === null) &&
-    typeof value.section === 'string' && value.section.length > 0 &&
-    typeof value.sourceStrategy === 'string' && value.sourceStrategy.length > 0 &&
-    (value.modified === undefined || typeof value.modified === 'string' && !Number.isNaN(Date.parse(value.modified))) &&
-    Array.isArray(value.chunks) && value.chunks.every(safePathname))) return false;
+  if (
+    !(
+      isRecord(value) &&
+      value.origin === manifestOrigin &&
+      safeAppId(value.id) &&
+      sameOriginPath(value.canonicalUrl, value.origin) !== null &&
+      ((typeof value.locale === 'string' && value.locale.length > 0) || value.locale === null) &&
+      ((typeof value.language === 'string' &&
+        canonicalLanguage(value.language) === value.language) ||
+        value.language === null) &&
+      typeof value.section === 'string' &&
+      value.section.length > 0 &&
+      typeof value.sourceStrategy === 'string' &&
+      value.sourceStrategy.length > 0 &&
+      (value.modified === undefined ||
+        (typeof value.modified === 'string' && !Number.isNaN(Date.parse(value.modified)))) &&
+      Array.isArray(value.chunks) &&
+      value.chunks.every(safePathname)
+    )
+  )
+    return false;
   if (value.markdownUrl == null) {
     return value.tokenCount == null && value.hash == null;
   }
-  return typeof value.markdownUrl === 'string' && value.markdownUrl.endsWith('.md') &&
-    nonnegativeInteger(value.tokenCount) && HASH.test(value.hash);
+  return (
+    typeof value.markdownUrl === 'string' &&
+    value.markdownUrl.endsWith('.md') &&
+    nonnegativeInteger(value.tokenCount) &&
+    HASH.test(value.hash)
+  );
 }
 
 /** @param {any} value @param {string} manifestOrigin */
 function validLocaleRecord(value, manifestOrigin) {
-  return isRecord(value) && value.origin === manifestOrigin &&
-    (value.locale === null && value.language === null ||
-      typeof value.locale === 'string' && value.locale.length > 0 && typeof value.language === 'string' && canonicalLanguage(value.language) === value.language) &&
-    safePathname(value.canonicalArtifact);
+  return (
+    isRecord(value) &&
+    value.origin === manifestOrigin &&
+    ((value.locale === null && value.language === null) ||
+      (typeof value.locale === 'string' &&
+        value.locale.length > 0 &&
+        typeof value.language === 'string' &&
+        canonicalLanguage(value.language) === value.language)) &&
+    safePathname(value.canonicalArtifact)
+  );
 }
 
 /** @param {string} value @param {string} origin */
@@ -468,12 +812,14 @@ function discoverCorpusFiles(distDir, base) {
       const path = join(directory, entry.name);
       if (entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) {
-        if (!entry.name.startsWith('.') && entry.name !== '_astro' && entry.name !== 'node_modules') visit(path, [...parts, entry.name]);
+        if (!entry.name.startsWith('.') && entry.name !== '_astro' && entry.name !== 'node_modules')
+          visit(path, [...parts, entry.name]);
         continue;
       }
       if (!entry.isFile()) continue;
       const relativePath = [...parts, entry.name].join('/');
-      if (isCorpusFilename(relativePath)) files.push({ path, pathname: withBase(`/${relativePath}`, base) });
+      if (isCorpusFilename(relativePath))
+        files.push({ path, pathname: withBase(`/${relativePath}`, base) });
     }
   };
   visit(distDir, []);
@@ -482,8 +828,10 @@ function discoverCorpusFiles(distDir, base) {
 
 /** @param {string} pathname */
 function isCorpusFilename(pathname) {
-  return /(?:^|\/)llms(?:-full|-small|-[^/]+)?\.txt(?:\.gz)?$/.test(pathname) ||
-    /(?:^|\/)llms\/[^/]+-\d{4,}\.txt(?:\.gz)?$/.test(pathname);
+  return (
+    /(?:^|\/)llms(?:-full|-small|-[^/]+)?\.txt(?:\.gz)?$/.test(pathname) ||
+    /(?:^|\/)llms\/[^/]+-\d{4,}\.txt(?:\.gz)?$/.test(pathname)
+  );
 }
 
 /** @param {string} pathname @param {string} base */
@@ -541,9 +889,19 @@ function digest(bytes) {
  * @param {Buffer} bytes
  */
 function normalizedGzipHeader(bytes) {
-  return bytes.length >= 10 && bytes[0] === 0x1f && bytes[1] === 0x8b && bytes[2] === 8 &&
-    bytes[3] === 0 && bytes[4] === 0 && bytes[5] === 0 && bytes[6] === 0 && bytes[7] === 0 &&
-    bytes[8] === 2 && bytes[9] === 255;
+  return (
+    bytes.length >= 10 &&
+    bytes[0] === 0x1f &&
+    bytes[1] === 0x8b &&
+    bytes[2] === 8 &&
+    bytes[3] === 0 &&
+    bytes[4] === 0 &&
+    bytes[5] === 0 &&
+    bytes[6] === 0 &&
+    bytes[7] === 0 &&
+    bytes[8] === 2 &&
+    bytes[9] === 255
+  );
 }
 
 /** @param {string} path */
@@ -571,7 +929,12 @@ function isOrigin(value) {
   if (typeof value !== 'string') return false;
   try {
     const url = new URL(value);
-    return (url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password && url.origin === value;
+    return (
+      (url.protocol === 'http:' || url.protocol === 'https:') &&
+      !url.username &&
+      !url.password &&
+      url.origin === value
+    );
   } catch {
     return false;
   }
@@ -580,12 +943,24 @@ function isOrigin(value) {
 /** @param {unknown} value */
 function validBase(value) {
   if (value === '/') return true;
-  return typeof value === 'string' && safePathname(value) && value.length > 1 && !value.endsWith('/') && !value.includes('//');
+  return (
+    typeof value === 'string' &&
+    safePathname(value) &&
+    value.length > 1 &&
+    !value.endsWith('/') &&
+    !value.includes('//')
+  );
 }
 
 /** @param {unknown} value */
 function safePathname(value) {
-  if (typeof value !== 'string' || !value.startsWith('/') || /[?#]/.test(value) || /%(?:2e|2f|5c)/i.test(value)) return false;
+  if (
+    typeof value !== 'string' ||
+    !value.startsWith('/') ||
+    /[?#]/.test(value) ||
+    /%(?:2e|2f|5c)/i.test(value)
+  )
+    return false;
   try {
     const decoded = decodeURIComponent(value);
     return !decoded.split('/').some((part) => part === '.' || part === '..' || part.includes('\\'));

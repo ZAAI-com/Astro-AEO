@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  measurePairedRequestLatency,
-  summarizePairedRequestLatency,
-} from './request-latency.mjs';
+import { measurePairedRequestLatency, summarizePairedRequestLatency } from './request-latency.mjs';
 
 describe('paired request benchmarks', () => {
   it('subtracts runner jitter shared by HTML and Markdown', () => {
@@ -23,14 +20,18 @@ describe('paired request benchmarks', () => {
     const rare = requestPairs(2, 30);
     const persistent = requestPairs(11, 30);
 
-    expect(summarizePairedRequestLatency({
-      directMarkdown: rare,
-      negotiatedMarkdown: requestPairs(0, 0),
-    }).p95OverheadMs).toBe(2);
-    expect(summarizePairedRequestLatency({
-      directMarkdown: persistent,
-      negotiatedMarkdown: requestPairs(0, 0),
-    }).p95OverheadMs).toBe(32);
+    expect(
+      summarizePairedRequestLatency({
+        directMarkdown: rare,
+        negotiatedMarkdown: requestPairs(0, 0),
+      }).p95OverheadMs,
+    ).toBe(2);
+    expect(
+      summarizePairedRequestLatency({
+        directMarkdown: persistent,
+        negotiatedMarkdown: requestPairs(0, 0),
+      }).p95OverheadMs,
+    ).toBe(32);
   });
 
   it('uses the slower p95 mode and preserves the 10 ms boundary', () => {
@@ -51,10 +52,13 @@ describe('paired request benchmarks', () => {
 
   it('excludes warm-up calls and alternates pair and mode order', async () => {
     const calls = [];
-    const result = await measurePairedRequestLatency(async (kind) => {
-      calls.push(kind);
-      return calls.length <= 3 ? 100 : kind === 'html' ? 2 : 3;
-    }, { pairs: 2, warmup: 1 });
+    const result = await measurePairedRequestLatency(
+      async (kind) => {
+        calls.push(kind);
+        return calls.length <= 3 ? 100 : kind === 'html' ? 2 : 3;
+      },
+      { pairs: 2, warmup: 1 },
+    );
 
     expect(calls.slice(0, 11)).toEqual([
       'html',

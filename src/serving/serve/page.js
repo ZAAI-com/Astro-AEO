@@ -41,9 +41,8 @@ export async function pageFromHtml(pathname, html, runtime, opts = {}) {
   const { descriptor: configuredDescriptor, origin } = opts;
   const allowAuthored = opts.allowAuthored ?? true;
   const pluginLoaders = opts.pluginLoaders ?? [];
-  const plugins = pluginLoaders.length > 0
-    ? await loadRuntimePlugins(pluginLoaders, runtime.command)
-    : null;
+  const plugins =
+    pluginLoaders.length > 0 ? await loadRuntimePlugins(pluginLoaders, runtime.command) : null;
   /** @type {import('../../page.js').PageDescriptor | undefined} */
   let descriptor = allowAuthored ? configuredDescriptor : undefined;
   // Catalog descriptors retain their authored URL spelling through every
@@ -60,10 +59,13 @@ export async function pageFromHtml(pathname, html, runtime, opts = {}) {
     });
     lifecycleDiagnostics.push(...discovered.diagnostics);
     if (discovered.isolated) return isolatedRuntimePage(opts, 'page:discovered');
-    const candidate = /** @type {import('../../page.js').PageDescriptor} */ (/** @type {unknown} */ (discovered.value));
-    descriptor = configuredDescriptor !== undefined || !isMinimalPageDescriptor(candidate, lifecyclePathname)
-      ? candidate
-      : undefined;
+    const candidate = /** @type {import('../../page.js').PageDescriptor} */ (
+      /** @type {unknown} */ (discovered.value)
+    );
+    descriptor =
+      configuredDescriptor !== undefined || !isMinimalPageDescriptor(candidate, lifecyclePathname)
+        ? candidate
+        : undefined;
   }
   const standalone = allowAuthored ? runtime.standaloneSources?.[pathname] : undefined;
   const configuredMarkdown =
@@ -72,58 +74,66 @@ export async function pageFromHtml(pathname, html, runtime, opts = {}) {
       : descriptor?.source?.kind === 'markdown' && typeof descriptor.source.body === 'string'
         ? descriptor.source.body
         : undefined;
-  const descriptorMarkdown = configuredMarkdown ??
+  const descriptorMarkdown =
+    configuredMarkdown ??
     (typeof standalone?.markdown === 'string' ? standalone.markdown : undefined);
   const sourceBody =
     descriptorMarkdown === undefined && typeof descriptor?.source?.body === 'string'
       ? descriptor.source.body
-      : descriptorMarkdown === undefined && standalone?.kind === 'mdx' && typeof standalone.body === 'string'
+      : descriptorMarkdown === undefined &&
+          standalone?.kind === 'mdx' &&
+          typeof standalone.body === 'string'
         ? standalone.body
         : undefined;
   /** @type {'catalog' | 'markdown-route'} */
   const exactStrategy = configuredMarkdown !== undefined ? 'catalog' : 'markdown-route';
   /** @type {'catalog' | 'markdown-route'} */
   const authoredStrategy = descriptor ? 'catalog' : 'markdown-route';
-  const authored = descriptor || standalone
-    ? {
-        ...(descriptorMarkdown !== undefined
-          ? {
-              markdown: descriptorMarkdown,
-              strategy: exactStrategy,
-            }
-          : sourceBody !== undefined
-            ? { body: sourceBody, strategy: authoredStrategy }
+  const authored =
+    descriptor || standalone
+      ? {
+          ...(descriptorMarkdown !== undefined
+            ? {
+                markdown: descriptorMarkdown,
+                strategy: exactStrategy,
+              }
+            : sourceBody !== undefined
+              ? { body: sourceBody, strategy: authoredStrategy }
+              : {}),
+          ...(descriptor?.title !== undefined ? { title: descriptor.title } : {}),
+          ...(descriptor?.description !== undefined ? { description: descriptor.description } : {}),
+          ...(descriptor?.image !== undefined ? { image: descriptor.image } : {}),
+          ...(descriptor?.language !== undefined ? { language: descriptor.language } : {}),
+          ...(descriptor?.version !== undefined ? { version: descriptor.version } : {}),
+          ...(descriptor?.versionGroup !== undefined
+            ? { versionGroup: descriptor.versionGroup }
             : {}),
-        ...(descriptor?.title !== undefined ? { title: descriptor.title } : {}),
-        ...(descriptor?.description !== undefined ? { description: descriptor.description } : {}),
-        ...(descriptor?.image !== undefined ? { image: descriptor.image } : {}),
-        ...(descriptor?.language !== undefined ? { language: descriptor.language } : {}),
-        ...(descriptor?.version !== undefined ? { version: descriptor.version } : {}),
-        ...(descriptor?.versionGroup !== undefined ? { versionGroup: descriptor.versionGroup } : {}),
-        ...(descriptor?.alternates !== undefined ? { alternates: descriptor.alternates } : {}),
-        ...(descriptor?.dates?.published !== undefined ? { published: descriptor.dates.published } : {}),
-        ...(descriptor?.dates?.modified !== undefined || descriptor?.lastModified !== undefined
-          ? { lastModified: descriptor?.dates?.modified ?? descriptor?.lastModified }
-          : {}),
-        ...(descriptor?.authors ? { authors: descriptor.authors } : {}),
-        ...(descriptor?.entities ? { entities: descriptor.entities } : {}),
-        ...(descriptor?.directives ? { directives: descriptor.directives } : {}),
-        ...(descriptor?.source?.kind
-          ? { kind: descriptor.source.kind }
-          : standalone?.kind
-            ? { kind: standalone.kind }
+          ...(descriptor?.alternates !== undefined ? { alternates: descriptor.alternates } : {}),
+          ...(descriptor?.dates?.published !== undefined
+            ? { published: descriptor.dates.published }
             : {}),
-        ...(descriptor?.extraction ? { extraction: descriptor.extraction } : {}),
-        ...(descriptor?.sourcePath || descriptor?.source?.path || standalone?.path
-          ? { path: descriptor?.sourcePath ?? descriptor?.source?.path ?? standalone?.path }
-          : {}),
-        ...(typeof descriptor?.source?.hash === 'string'
-          ? { hash: descriptor.source.hash }
-          : typeof standalone?.hash === 'string'
-            ? { hash: standalone.hash }
+          ...(descriptor?.dates?.modified !== undefined || descriptor?.lastModified !== undefined
+            ? { lastModified: descriptor?.dates?.modified ?? descriptor?.lastModified }
             : {}),
-      }
-    : undefined;
+          ...(descriptor?.authors ? { authors: descriptor.authors } : {}),
+          ...(descriptor?.entities ? { entities: descriptor.entities } : {}),
+          ...(descriptor?.directives ? { directives: descriptor.directives } : {}),
+          ...(descriptor?.source?.kind
+            ? { kind: descriptor.source.kind }
+            : standalone?.kind
+              ? { kind: standalone.kind }
+              : {}),
+          ...(descriptor?.extraction ? { extraction: descriptor.extraction } : {}),
+          ...(descriptor?.sourcePath || descriptor?.source?.path || standalone?.path
+            ? { path: descriptor?.sourcePath ?? descriptor?.source?.path ?? standalone?.path }
+            : {}),
+          ...(typeof descriptor?.source?.hash === 'string'
+            ? { hash: descriptor.source.hash }
+            : typeof standalone?.hash === 'string'
+              ? { hash: standalone.hash }
+              : {}),
+        }
+      : undefined;
   const result = await buildPage({
     pathname: lifecyclePathname,
     html,
@@ -134,14 +144,19 @@ export async function pageFromHtml(pathname, html, runtime, opts = {}) {
     renderers: await loadRuntimeMarkdownRenderers(opts.rendererLoaders ?? []),
     allowMarker: allowAuthored,
     publicPathname: opts.publicPathname,
-    routePattern: descriptor?.routePattern ?? routePatternFor(
-      `${basePrefix(runtime.site.base)}${opts.publicPathname ?? lifecyclePathname}`, runtime.routePatterns),
+    routePattern:
+      descriptor?.routePattern ??
+      routePatternFor(
+        `${basePrefix(runtime.site.base)}${opts.publicPathname ?? lifecyclePathname}`,
+        runtime.routePatterns,
+      ),
   });
   if ('skip' in result) return null;
   let page = {
     ...result.page,
     ...(Array.isArray(/** @type {any} */ (descriptor)?._generatedVersionAlternates)
-      ? { _generatedVersionAlternates: /** @type {any} */ (descriptor)._generatedVersionAlternates } : {}),
+      ? { _generatedVersionAlternates: /** @type {any} */ (descriptor)._generatedVersionAlternates }
+      : {}),
     ...(descriptor?.origin ? { origin: descriptor.origin } : {}),
     ...(descriptor?.locale ? { locale: descriptor.locale } : {}),
     // A truthy non-array must not throw here; alternate normalization is the
@@ -150,9 +165,11 @@ export async function pageFromHtml(pathname, html, runtime, opts = {}) {
       ? { alternates: descriptor.alternates.map((alternate) => ({ ...alternate })) }
       : {}),
   };
-  if (runtime.config.corpus.versions && page.version === undefined) page = { ...page, version: runtime.config.corpus.versions.current };
+  if (runtime.config.corpus.versions && page.version === undefined)
+    page = { ...page, version: runtime.config.corpus.versions.current };
   if (!plugins) return page;
-  if (opts.deferPageHooks) return { ...page, diagnostics: [...page.diagnostics, ...lifecycleDiagnostics] };
+  if (opts.deferPageHooks)
+    return { ...page, diagnostics: [...page.diagnostics, ...lifecycleDiagnostics] };
   return runRuntimePageHooks(page, plugins, lifecycleDiagnostics, lifecyclePathname, opts);
 }
 
@@ -163,15 +180,25 @@ export async function pageFromHtml(pathname, html, runtime, opts = {}) {
  * @param {string} lifecyclePathname
  * @param {{ failOnPluginIsolation?: boolean }} opts
  */
-export async function runRuntimePageHooks(page, plugins, lifecycleDiagnostics, lifecyclePathname, opts) {
-  const extracted = await plugins.run('page:extract', {
-    representations: page.representations,
-    extraction: page.extraction ?? null,
-    source: page.source,
-  }, {
-    pathname: lifecyclePathname,
-    validate: isExtractionEnvelope,
-  });
+export async function runRuntimePageHooks(
+  page,
+  plugins,
+  lifecycleDiagnostics,
+  lifecyclePathname,
+  opts,
+) {
+  const extracted = await plugins.run(
+    'page:extract',
+    {
+      representations: page.representations,
+      extraction: page.extraction ?? null,
+      source: page.source,
+    },
+    {
+      pathname: lifecyclePathname,
+      validate: isExtractionEnvelope,
+    },
+  );
   lifecycleDiagnostics.push(...extracted.diagnostics);
   if (extracted.isolated) return isolatedRuntimePage(opts, 'page:extract');
   const extraction = /** @type {any} */ (extracted.value);
@@ -186,11 +213,14 @@ export async function runRuntimePageHooks(page, plugins, lifecycleDiagnostics, l
   const { _generatedVersionAlternates: _generated, ...publicPage } = page;
   const transformed = await plugins.run('page:transform', publicPage, {
     pathname: lifecyclePathname,
-    validate: (value) => isPageRecord(value) && value.id === page.id && value.pathname === page.pathname,
+    validate: (value) =>
+      isPageRecord(value) && value.id === page.id && value.pathname === page.pathname,
   });
   lifecycleDiagnostics.push(...transformed.diagnostics);
   if (transformed.isolated) return isolatedRuntimePage(opts, 'page:transform');
-  const replacement = /** @type {import('../../page/page-model.js').AeoPage} */ (/** @type {unknown} */ (transformed.value));
+  const replacement = /** @type {import('../../page/page-model.js').AeoPage} */ (
+    /** @type {unknown} */ (transformed.value)
+  );
   page = {
     ...page,
     ...replacement,
@@ -207,9 +237,14 @@ export async function runRuntimePageHooks(page, plugins, lifecycleDiagnostics, l
   if (metadata.isolated) return isolatedRuntimePage(opts, 'page:metadata');
   page = {
     ...page,
-    metadata: /** @type {import('../../page/page-model.js').AeoPage['metadata']} */ (metadata.value),
-    title: /** @type {import('../../page/page-model.js').AeoPage['metadata']} */ (metadata.value).title,
-    description: /** @type {import('../../page/page-model.js').AeoPage['metadata']} */ (metadata.value).description ?? '',
+    metadata: /** @type {import('../../page/page-model.js').AeoPage['metadata']} */ (
+      metadata.value
+    ),
+    title: /** @type {import('../../page/page-model.js').AeoPage['metadata']} */ (metadata.value)
+      .title,
+    description:
+      /** @type {import('../../page/page-model.js').AeoPage['metadata']} */ (metadata.value)
+        .description ?? '',
     diagnostics: [...page.diagnostics, ...metadata.diagnostics],
   };
   return page;
@@ -227,11 +262,9 @@ export async function runRuntimePageHooks(page, plugins, lifecycleDiagnostics, l
  */
 export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
   const { _generatedVersionAlternates: _generated, ...publicPage } = page;
-  const catalogDescriptors = opts.catalogDescriptors ?? await runtimeCatalogPagesFor(
-    opts.catalogLoaders ?? [],
-    runtime,
-    opts.origin,
-  );
+  const catalogDescriptors =
+    opts.catalogDescriptors ??
+    (await runtimeCatalogPagesFor(opts.catalogLoaders ?? [], runtime, opts.origin));
   const input = {
     html,
     page: publicPage,
@@ -239,14 +272,22 @@ export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
     allowGlobal: opts.allowGlobal ?? true,
     breadcrumbTrail: catalogBreadcrumbTrail(page.pathname, catalogDescriptors, runtime.site),
   };
-  const internalPlugins = await loadRuntimePlugins(internalSemanticLoaders(runtime.config), runtime.command);
-  const internalResult = await internalPlugins.run('graph:build', input, { pathname: page.pathname, validate: isGraphEnvelope });
+  const internalPlugins = await loadRuntimePlugins(
+    internalSemanticLoaders(runtime.config),
+    runtime.command,
+  );
+  const internalResult = await internalPlugins.run('graph:build', input, {
+    pathname: page.pathname,
+    validate: isGraphEnvelope,
+  });
   if (internalResult.isolated) throw new Error('astro-aeo: internal semantic enrichment failed.');
   // These diagnostics originate in our trusted internal module, not a user
   // hook. Preserve their locations/messages rather than the external-plugin
   // redaction envelope, so inspect-only findings can be deduplicated correctly.
-  const internal = /** @type {ReturnType<typeof enrichHtmlHead>} */ ({ .../** @type {any} */ (internalResult.value),
-    diagnostics: /** @type {any} */ (internalResult.value).semanticDiagnostics });
+  const internal = /** @type {ReturnType<typeof enrichHtmlHead>} */ ({
+    .../** @type {any} */ (internalResult.value),
+    diagnostics: /** @type {any} */ (internalResult.value).semanticDiagnostics,
+  });
   const loaders = opts.pluginLoaders ?? [];
   if (loaders.length === 0) return { ...internal, isolated: false };
 
@@ -260,10 +301,10 @@ export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
     breadcrumbTrail: catalogBreadcrumbTrail(page.pathname, catalogDescriptors, runtime.site),
   });
   const baseline = { ...internal, authoredGraph: inspected.authoredGraph };
-  const inspectedDiagnostics = uniqueDiagnostics([
-    ...internal.diagnostics,
-    ...inspected.diagnostics,
-  ], { details: true });
+  const inspectedDiagnostics = uniqueDiagnostics(
+    [...internal.diagnostics, ...inspected.diagnostics],
+    { details: true },
+  );
 
   const plugins = await loadRuntimePlugins(loaders, runtime.command);
   const initial = {
@@ -276,11 +317,12 @@ export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
   };
   const semantic = await plugins.run('graph:build', initial, {
     pathname: page.pathname,
-    validate: (value) => isGraphEnvelope(value, {
-      id: page.id,
-      pathname: page.pathname,
-      site: runtime.site,
-    }),
+    validate: (value) =>
+      isGraphEnvelope(value, {
+        id: page.id,
+        pathname: page.pathname,
+        site: runtime.site,
+      }),
   });
   if (semantic.isolated) {
     return {
@@ -290,10 +332,9 @@ export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
       normalizedGraph: undefined,
       explicit: internal.explicit,
       canonicalUrl: internal.canonicalUrl,
-      diagnostics: uniqueDiagnostics([
-        ...inspectedDiagnostics,
-        ...semantic.diagnostics,
-      ], { details: true }),
+      diagnostics: uniqueDiagnostics([...inspectedDiagnostics, ...semantic.diagnostics], {
+        details: true,
+      }),
       isolated: true,
     };
   }
@@ -312,11 +353,10 @@ export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
       normalizedGraph: undefined,
       explicit: internal.explicit,
       canonicalUrl: internal.canonicalUrl,
-      diagnostics: uniqueDiagnostics([
-        ...inspectedDiagnostics,
-        ...semantic.diagnostics,
-        ...reconciled.diagnostics,
-      ], { details: true }),
+      diagnostics: uniqueDiagnostics(
+        [...inspectedDiagnostics, ...semantic.diagnostics, ...reconciled.diagnostics],
+        { details: true },
+      ),
       isolated: true,
     };
   }
@@ -327,14 +367,14 @@ export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
     graph: value.graph,
     normalizedGraph: value.normalizedGraph,
     explicit: value.explicit,
-    canonicalUrl: typeof value.page?.canonicalUrl === 'string'
-      ? value.page.canonicalUrl
-      : internal.canonicalUrl,
-    diagnostics: uniqueDiagnostics([
-      ...inspectedDiagnostics,
-      ...semantic.diagnostics,
-      ...reconciled.diagnostics,
-    ], { details: true }),
+    canonicalUrl:
+      typeof value.page?.canonicalUrl === 'string'
+        ? value.page.canonicalUrl
+        : internal.canonicalUrl,
+    diagnostics: uniqueDiagnostics(
+      [...inspectedDiagnostics, ...semantic.diagnostics, ...reconciled.diagnostics],
+      { details: true },
+    ),
     isolated: false,
   };
 }
@@ -346,9 +386,16 @@ const internalSemanticModules = new WeakMap();
 function internalSemanticLoaders(config) {
   let loaders = internalSemanticModules.get(config);
   if (!loaders) {
-    loaders = [{ name: 'astro-aeo:semantic', module: 'astro-aeo:semantic', stages: ['graph:build'],
-      hookManifest: [{ stage: 'graph:build', ordinal: 0, cache: { pure: true, version: '2' } }],
-      claims: [], load: async () => createSemanticPlugin(config) }];
+    loaders = [
+      {
+        name: 'astro-aeo:semantic',
+        module: 'astro-aeo:semantic',
+        stages: ['graph:build'],
+        hookManifest: [{ stage: 'graph:build', ordinal: 0, cache: { pure: true, version: '2' } }],
+        claims: [],
+        load: async () => createSemanticPlugin(config),
+      },
+    ];
     internalSemanticModules.set(config, loaders);
   }
   return loaders;

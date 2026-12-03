@@ -5,8 +5,13 @@ test('keeps consecutive headings and a fenced first block indivisible', () => {
   const fence = '```md\n# Not a heading\n\nbody\n```';
   const units = planMarkdownUnits(`# Guide\n\n## Example\n\n${fence}\n\nNext paragraph.`);
   expect(units).toEqual([
-    { text: `# Guide\n\n## Example\n\n${fence}`, startLine: 1, endLine: 9,
-      sectionStart: true, headings: ['# Guide', '## Example'] },
+    {
+      text: `# Guide\n\n## Example\n\n${fence}`,
+      startLine: 1,
+      endLine: 9,
+      sectionStart: true,
+      headings: ['# Guide', '## Example'],
+    },
     { text: 'Next paragraph.', startLine: 11, endLine: 11, sectionStart: false, headings: [] },
   ]);
 });

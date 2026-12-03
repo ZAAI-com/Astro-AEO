@@ -22,7 +22,8 @@ export function createCloudflareHandler(options = {}) {
     if (!negotiator) {
       negotiator = createEdgeNegotiator({
         base: options.base,
-        fetchAsset: (pathname, request) => assets.fetch(new Request(new URL(pathname, request.url), { method: 'GET' })),
+        fetchAsset: (pathname, request) =>
+          assets.fetch(new Request(new URL(pathname, request.url), { method: 'GET' })),
       });
       negotiators.set(assets, negotiator);
     }
@@ -33,17 +34,31 @@ export function createCloudflareHandler(options = {}) {
     /** @param {{ request: Request; env: any; next: () => Promise<Response>; waitUntil?: (work: Promise<void>) => void }} context */
     async onRequest(context) {
       const negotiator = negotiatorFor(context.env);
-      const response = await (negotiator ? negotiator(context.request, () => context.next()) : context.next());
-      return observeEdge(options.analytics, context.request, response, { surface: 'cloudflare', waitUntil: context.waitUntil?.bind(context) });
+      const response = await (negotiator
+        ? negotiator(context.request, () => context.next())
+        : context.next());
+      return observeEdge(options.analytics, context.request, response, {
+        surface: 'cloudflare',
+        waitUntil: context.waitUntil?.bind(context),
+      });
     },
     /** @param {Request} request @param {any} env @param {{ waitUntil?: (work: Promise<void>) => void }} [context] */
     async fetch(request, env, context) {
       const negotiator = negotiatorFor(env);
       const assets = env?.[binding];
-      if (!negotiator) return observeEdge(options.analytics, request, new Response('astro-aeo: no static assets binding', { status: 500 }),
-        { surface: 'cloudflare', waitUntil: context?.waitUntil?.bind(context) });
-      return observeEdge(options.analytics, request, await negotiator(request, () => assets.fetch(request)),
-        { surface: 'cloudflare', waitUntil: context?.waitUntil?.bind(context) });
+      if (!negotiator)
+        return observeEdge(
+          options.analytics,
+          request,
+          new Response('astro-aeo: no static assets binding', { status: 500 }),
+          { surface: 'cloudflare', waitUntil: context?.waitUntil?.bind(context) },
+        );
+      return observeEdge(
+        options.analytics,
+        request,
+        await negotiator(request, () => assets.fetch(request)),
+        { surface: 'cloudflare', waitUntil: context?.waitUntil?.bind(context) },
+      );
     },
   };
 }

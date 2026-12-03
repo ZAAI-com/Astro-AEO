@@ -53,10 +53,12 @@ describe('inspectRootPathname', () => {
 
   test('optionally preserves encoded question marks and fragments as path text', () => {
     expect(inspectRootPathname('/why%3Fnow%23yes')).toBeNull();
-    expect(inspectRootPathname('/why%3Fnow%23yes', { allowEncodedReserved: true }))
-      .toEqual({ decoded: '/why?now#yes' });
-    expect(inspectRootPathname('/literal%253F', { allowEncodedReserved: true }))
-      .toEqual({ decoded: '/literal%3F' });
+    expect(inspectRootPathname('/why%3Fnow%23yes', { allowEncodedReserved: true })).toEqual({
+      decoded: '/why?now#yes',
+    });
+    expect(inspectRootPathname('/literal%253F', { allowEncodedReserved: true })).toEqual({
+      decoded: '/literal%3F',
+    });
     expect(inspectRootPathname('/raw?query', { allowEncodedReserved: true })).toBeNull();
     expect(inspectRootPathname('/safe%2Fsecret', { allowEncodedReserved: true })).toBeNull();
     expect(inspectRootPathname('/%2E%2E/secret', { allowEncodedReserved: true })).toBeNull();

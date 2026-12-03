@@ -51,7 +51,8 @@ function matchesHostname(hostname, pattern) {
  */
 function matchesEntry(entry, origin) {
   if (!entry || typeof entry !== 'object') return false;
-  const { hostname, protocol, port } = /** @type {{ hostname?: unknown, protocol?: unknown, port?: unknown }} */ (entry);
+  const { hostname, protocol, port } =
+    /** @type {{ hostname?: unknown, protocol?: unknown, port?: unknown }} */ (entry);
   if (hostname !== undefined && typeof hostname !== 'string') return false;
   if (protocol !== undefined && typeof protocol !== 'string') return false;
   if (port !== undefined && typeof port !== 'string') return false;

@@ -135,9 +135,7 @@ describe('runtime schema corpus middleware', () => {
     const result = await requestCorpus('/schema/graph%20data.jsonld', { method });
 
     expect(result.response.status).toBe(200);
-    expect(result.response.headers.get('content-type')).toBe(
-      'application/ld+json; charset=utf-8',
-    );
+    expect(result.response.headers.get('content-type')).toBe('application/ld+json; charset=utf-8');
     const body = await result.response.text();
     if (method === 'HEAD') expect(body).toBe('');
     else expect(body).toContain('https://example.test/alpha');
@@ -151,13 +149,16 @@ describe('runtime schema corpus middleware', () => {
       headers: { 'content-type': 'application/ld+json', 'x-owner': 'project' },
     });
     const graphNext = vi.fn(async () => graphSource);
-    const graph = await onRequest({
-      request: new Request(graphUrl),
-      url: graphUrl,
-      locals: {},
-      isPrerendered: false,
-      rewrite: vi.fn(),
-    }, graphNext);
+    const graph = await onRequest(
+      {
+        request: new Request(graphUrl),
+        url: graphUrl,
+        locals: {},
+        isPrerendered: false,
+        rewrite: vi.fn(),
+      },
+      graphNext,
+    );
 
     const mapUrl = new URL('https://example.test/schema/schema-map.xml');
     const fallback = new Response(null, {
@@ -165,13 +166,16 @@ describe('runtime schema corpus middleware', () => {
       headers: { 'cache-control': 'no-store' },
     });
     const mapNext = vi.fn(async () => fallback);
-    const map = await onRequest({
-      request: new Request(mapUrl),
-      url: mapUrl,
-      locals: {},
-      isPrerendered: false,
-      rewrite: vi.fn(),
-    }, mapNext);
+    const map = await onRequest(
+      {
+        request: new Request(mapUrl),
+        url: mapUrl,
+        locals: {},
+        isPrerendered: false,
+        rewrite: vi.fn(),
+      },
+      mapNext,
+    );
 
     expect(graph).toBe(graphSource);
     expect(await graph.text()).toBe('project graph');
@@ -191,13 +195,16 @@ describe('runtime schema corpus middleware', () => {
         headers: { 'x-owner': pathname.endsWith('.xml') ? 'integration' : 'fallback' },
       });
       const next = vi.fn(async () => source);
-      const response = await onRequest({
-        request: new Request(url),
-        url,
-        locals: {},
-        isPrerendered: false,
-        rewrite: vi.fn(),
-      }, next);
+      const response = await onRequest(
+        {
+          request: new Request(url),
+          url,
+          locals: {},
+          isPrerendered: false,
+          rewrite: vi.fn(),
+        },
+        next,
+      );
 
       expect(response).toBe(source);
       expect(response.headers.get('x-owner')).toBe(
@@ -218,9 +225,7 @@ describe('runtime schema corpus middleware', () => {
     const result = await requestCorpus('/schema/schema-map.xml');
 
     expect(result.response.status).toBe(200);
-    expect(result.response.headers.get('content-type')).toBe(
-      'application/xml; charset=utf-8',
-    );
+    expect(result.response.headers.get('content-type')).toBe('application/xml; charset=utf-8');
     expect(result.next).not.toHaveBeenCalled();
   });
 
@@ -239,13 +244,16 @@ describe('runtime schema corpus middleware', () => {
 
     const claimedUrl = new URL(`https://example.test${claimed}`);
     const claimedNext = vi.fn(async () => new Response('project member'));
-    const collision = await onRequest({
-      request: new Request(claimedUrl),
-      url: claimedUrl,
-      locals: {},
-      isPrerendered: false,
-      rewrite: vi.fn(),
-    }, claimedNext);
+    const collision = await onRequest(
+      {
+        request: new Request(claimedUrl),
+        url: claimedUrl,
+        locals: {},
+        isPrerendered: false,
+        rewrite: vi.fn(),
+      },
+      claimedNext,
+    );
     expect(collision.status).toBe(500);
     expect(collision.headers.get('cache-control')).toBe('no-store');
     expect(await collision.text()).toBe('Internal Server Error\n');
@@ -254,13 +262,16 @@ describe('runtime schema corpus middleware', () => {
     const peerUrl = new URL(`https://example.test${peer}`);
     const fallback = new Response(null, { status: 404, headers: { 'x-owner': 'fallback' } });
     const peerNext = vi.fn(async () => fallback);
-    const declined = await onRequest({
-      request: new Request(peerUrl),
-      url: peerUrl,
-      locals: {},
-      isPrerendered: false,
-      rewrite: vi.fn(),
-    }, peerNext);
+    const declined = await onRequest(
+      {
+        request: new Request(peerUrl),
+        url: peerUrl,
+        locals: {},
+        isPrerendered: false,
+        rewrite: vi.fn(),
+      },
+      peerNext,
+    );
     expect(declined).toBe(fallback);
     expect(declined.status).toBe(404);
     expect(peerNext).toHaveBeenCalledOnce();
@@ -300,9 +311,13 @@ describe('runtime schema corpus middleware', () => {
       cookie: 'session=caller-secret',
       'if-none-match': '"caller-tag"',
     };
-    const firstGraph = await requestCorpus('/schema/graph.jsonld?view=full', {
-      headers: requestHeaders,
-    }, render);
+    const firstGraph = await requestCorpus(
+      '/schema/graph.jsonld?view=full',
+      {
+        headers: requestHeaders,
+      },
+      render,
+    );
     const secondGraph = await requestCorpus('/schema/graph.jsonld', {}, render);
     const map = await requestCorpus('/schema/schema-map.xml', {}, render);
     const firstBody = await firstGraph.response.text();
@@ -315,16 +330,12 @@ describe('runtime schema corpus middleware', () => {
     );
     expect(firstBody).toBe(secondBody);
     expect(firstBody).toContain('"@id":"https://example.test/alpha/#webpage"');
-    expect(firstBody.indexOf('/alpha/#webpage')).toBeLessThan(
-      firstBody.indexOf('/zeta/#webpage'),
-    );
+    expect(firstBody.indexOf('/alpha/#webpage')).toBeLessThan(firstBody.indexOf('/zeta/#webpage'));
     expect(firstBody).not.toContain('request-host.invalid');
     expect(firstBody).not.toContain('caller-secret');
 
     expect(map.response.status).toBe(200);
-    expect(map.response.headers.get('content-type')).toBe(
-      'application/xml; charset=utf-8',
-    );
+    expect(map.response.headers.get('content-type')).toBe('application/xml; charset=utf-8');
     expect(mapBody).toContain('xmlns="https://zaai.com/astro-aeo/schema-map/1"');
     expect(mapBody).toContain('graph="https://example.test/schema/graph.jsonld"');
     expect(mapBody.indexOf('/alpha')).toBeLessThan(mapBody.indexOf('/zeta'));
@@ -358,9 +369,7 @@ describe('runtime schema corpus middleware', () => {
 
     const mapHead = await requestCorpus('/schema/schema-map.xml', { method: 'HEAD' });
     expect(mapHead.response.status).toBe(200);
-    expect(mapHead.response.headers.get('content-type')).toBe(
-      'application/xml; charset=utf-8',
-    );
+    expect(mapHead.response.headers.get('content-type')).toBe('application/xml; charset=utf-8');
     expect(mapHead.response.headers.get('etag')).toMatch(/^"[a-f0-9]{64}"$/);
     expect(await mapHead.response.text()).toBe('');
   });
@@ -400,11 +409,13 @@ describe('runtime schema corpus middleware', () => {
         setup(api) {
           api.on('page:metadata', () => ({
             action: 'keep',
-            diagnostics: [{
-              code: 'invalid-page-metadata',
-              severity: 'error',
-              message: 'private validation details',
-            }],
+            diagnostics: [
+              {
+                code: 'invalid-page-metadata',
+                severity: 'error',
+                message: 'private validation details',
+              },
+            ],
           }));
         },
       }),

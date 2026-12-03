@@ -12,7 +12,15 @@ const URL_ATTRIBUTES = [
   ['video[poster]', 'poster'],
   ['object[data]', 'data'],
 ];
-const ACTIVE_URL_ATTRIBUTES = ['href', 'src', 'data', 'poster', 'action', 'formaction', 'xlink:href'];
+const ACTIVE_URL_ATTRIBUTES = [
+  'href',
+  'src',
+  'data',
+  'poster',
+  'action',
+  'formaction',
+  'xlink:href',
+];
 
 /** @param {Element} root @returns {number} */
 export function sanitizeRoot(root) {
@@ -38,7 +46,10 @@ export function sanitizeRoot(root) {
 
 /** @param {string} value @returns {boolean} */
 function unsafeProtocol(value) {
-  const compact = value.trim().replace(/[\u0000-\u0020\u007f]+/g, '').toLowerCase();
+  const compact = value
+    .trim()
+    .replace(/[\u0000-\u0020\u007f]+/g, '')
+    .toLowerCase();
   const match = compact.match(/^([a-z][a-z0-9+.-]*):/);
   return Boolean(match && !['http', 'https', 'mailto', 'tel'].includes(match[1]));
 }
@@ -83,7 +94,9 @@ export function enrichAccessibleNames(root) {
 
   for (const link of matchingElements(root, 'a[href]')) {
     if ((link.textContent ?? '').trim()) continue;
-    if ([...link.querySelectorAll('img')].some((image) => (image.getAttribute('alt') ?? '').trim())) {
+    if (
+      [...link.querySelectorAll('img')].some((image) => (image.getAttribute('alt') ?? '').trim())
+    ) {
       continue;
     }
     const name = accessibleName(link);

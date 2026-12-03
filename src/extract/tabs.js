@@ -21,8 +21,9 @@ export function normalizeTabPanels(root, removeSelectors) {
   for (const element of root.ownerDocument.querySelectorAll('[id]')) {
     if (element.id) ids.set(element.id, ids.has(element.id) ? null : element);
   }
-  const tabs = [...root.ownerDocument.querySelectorAll('[role="tab"]')].filter((tab) =>
-    tab.closest('[role="tablist"]') && !tab.closest(forbidden));
+  const tabs = [...root.ownerDocument.querySelectorAll('[role="tab"]')].filter(
+    (tab) => tab.closest('[role="tablist"]') && !tab.closest(forbidden),
+  );
   const tabSet = new Set(tabs);
   /** @type {Map<string, Element[]>} */
   const controls = new Map();
@@ -38,20 +39,24 @@ export function normalizeTabPanels(root, removeSelectors) {
   for (const panel of panels) {
     if (panel.id && ids.get(panel.id) !== panel) continue;
     const labelledTabs = attributeIds(panel, 'aria-labelledby')
-      .map((id) => ids.get(id)).filter((tab) => tab && tabSet.has(tab));
+      .map((id) => ids.get(id))
+      .filter((tab) => tab && tabSet.has(tab));
     const candidates = new Set([...labelledTabs, ...(controls.get(panel.id) ?? [])]);
     if (candidates.size !== 1) continue;
     const tab = /** @type {Element} */ ([...candidates][0]);
     const controlledIds = attributeIds(tab, 'aria-controls');
     if (controlledIds.length && !controlledIds.includes(panel.id)) continue;
     // A nested widget cannot borrow its outer widget's controls.
-    if (tab.closest('[role="tabpanel"]') !== panel.parentElement?.closest('[role="tabpanel"]')) continue;
+    if (tab.closest('[role="tabpanel"]') !== panel.parentElement?.closest('[role="tabpanel"]'))
+      continue;
     // Match exclusions on the attached tab, so selectors that depend on an
     // ancestor (`.tabs .private`) still apply, then drop the same descendants
     // from a clone. Both trees list descendants in the same order.
-    const excluded = new Set(tab.querySelectorAll(
-      `${forbidden}, svg, [hidden], [aria-hidden="true"], [role="tablist"], [role="tabpanel"]`,
-    ));
+    const excluded = new Set(
+      tab.querySelectorAll(
+        `${forbidden}, svg, [hidden], [aria-hidden="true"], [role="tablist"], [role="tabpanel"]`,
+      ),
+    );
     const clone = /** @type {Element} */ (tab.cloneNode(true));
     const originals = [...tab.querySelectorAll('*')];
     for (const [index, element] of [...clone.querySelectorAll('*')].entries()) {
@@ -61,9 +66,17 @@ export function normalizeTabPanels(root, removeSelectors) {
     const labelledBy = attributeIds(tab, 'aria-labelledby')
       .map((id) => ids.get(id))
       .filter((element) => element && !element.closest(forbidden))
-      .map((element) => element?.textContent ?? '').join(' ').trim();
-    const label = (labelledBy || (tab.getAttribute('aria-label') ?? '').trim() || clone.textContent || '')
-      .replace(/\s+/g, ' ').trim();
+      .map((element) => element?.textContent ?? '')
+      .join(' ')
+      .trim();
+    const label = (
+      labelledBy ||
+      (tab.getAttribute('aria-label') ?? '').trim() ||
+      clone.textContent ||
+      ''
+    )
+      .replace(/\s+/g, ' ')
+      .trim();
     if (!label) continue;
     const paragraph = root.ownerDocument.createElement('p');
     const strong = root.ownerDocument.createElement('strong');
@@ -77,8 +90,9 @@ export function normalizeTabPanels(root, removeSelectors) {
   }
   let removed = 0;
   for (const list of matchingElements(root, '[role="tablist"]')) {
-    const ownTabs = [...list.querySelectorAll('[role="tab"]')].filter((tab) =>
-      tab.closest('[role="tablist"]') === list);
+    const ownTabs = [...list.querySelectorAll('[role="tab"]')].filter(
+      (tab) => tab.closest('[role="tablist"]') === list,
+    );
     if (list !== root && ownTabs.length && ownTabs.every((tab) => usedTabs.has(tab))) {
       list.remove();
       removed++;

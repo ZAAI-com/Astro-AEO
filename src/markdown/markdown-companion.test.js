@@ -19,7 +19,9 @@ describe('hasMarkdownCompanion', () => {
   test('no-dotmd and generateMarkdown: false opt a page out', () => {
     expect(hasMarkdownCompanion({ aeoTokens: ['no-dotmd'] }, config)).toBe(false);
     expect(hasMarkdownCompanion({ directives: { generateMarkdown: false } }, config)).toBe(false);
-    expect(hasMarkdownCompanion({ aeoTokens: ['no-dotmd'] }, config, { requestTime: true })).toBe(false);
+    expect(hasMarkdownCompanion({ aeoTokens: ['no-dotmd'] }, config, { requestTime: true })).toBe(
+      false,
+    );
   });
 
   test('an on-demand page has no static companion, but has one at request time', () => {
