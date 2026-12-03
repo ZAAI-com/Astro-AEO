@@ -1,0 +1,21 @@
+test/repo/clear-caches.test.js
+  s_6e417685d83f35::t_ebedcb48f69e46 1-55
+test/setup/clear-processing-caches.js
+  s_6e417685d83f35::t_131ba94469b038 1,7-11,14,16-17,19-48,52-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4f5acbd31271e9f99ce5a19cff7fc3a5ea7182d1",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
