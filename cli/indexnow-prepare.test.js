@@ -70,10 +70,26 @@ describe('indexnow prepare', () => {
     failIndexNowRelease();
     const result = await prepareIndexNow(join(root, 'dist'), { projectRoot: root });
     expect(result.operations).toBe(1);
+    const queue = parseIndexNowQueue(JSON.parse(readFileSync(result.queuePath, 'utf8')));
+    expect(queue.origins.map((entry) => entry.operations)).toEqual([[{ ...fp('added'), operation: 'upsert' }]]);
     expect(result.warnings).toEqual([expect.stringMatching(
       /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
     )]);
     expect(JSON.stringify(result)).not.toContain('private filesystem details');
+  });
+
+  test('keeps the lock warning when the preparation itself fails', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-'));
+    roots.push(root);
+    failIndexNowRelease();
+    const error = await prepareIndexNow(join(root, 'dist'), { projectRoot: root }).then(
+      () => { throw new Error('expected the preparation to fail'); },
+      (failure) => failure,
+    );
+    expect(error.warnings).toEqual([expect.stringMatching(
+      /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
+    )]);
+    expect(JSON.stringify(error.warnings)).not.toContain('private filesystem details');
   });
 
   test('uses the private ledger and emits a deterministic key-free queue', async () => {

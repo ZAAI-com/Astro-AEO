@@ -115,6 +115,22 @@ function assertCanonicallyInsideRoot(directory, root) {
   }
 }
 
+/**
+ * Attach warnings to an error from a locked run, so the CLI prints them next to
+ * the error instead of losing them (a lock left behind outlives the failure).
+ * @param {unknown} error
+ * @param {string[]} warnings
+ * @returns {unknown}
+ */
+export function attachWarnings(error, warnings) {
+  if (warnings.length === 0) return error;
+  const target = /** @type {Error & { warnings?: string[] }} */ (
+    error instanceof Error ? error : new Error(String(error))
+  );
+  target.warnings = [...(target.warnings ?? []), ...warnings];
+  return target;
+}
+
 export class IndexNowInvocationError extends Error {
   /** @param {string} message @param {unknown} [cause] */
   constructor(message, cause) {

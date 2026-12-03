@@ -16,7 +16,7 @@ import {
   serializeIndexNowAcknowledgment,
   serializeIndexNowQueue,
 } from '../src/build/indexnow-state.js';
-import { IndexNowInvocationError, errorMessage, readJsonFile, writePrivateFile } from './indexnow-io.js';
+import { IndexNowInvocationError, attachWarnings, errorMessage, readJsonFile, writePrivateFile } from './indexnow-io.js';
 import { createSafeHttpsTransport, MAX_INDEXNOW_STATE_BYTES } from './indexnow-submit.js';
 import { INDEXNOW_PREPARE_PROVIDER, acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../src/build/indexnow.js';
 
@@ -48,15 +48,20 @@ export async function prepareIndexNow(distDir, options = {}) {
   let release;
   try { release = acquireIndexNowLock(root, (error) => releaseErrors.push(error)); }
   catch { throw new IndexNowInvocationError('IndexNow notification state is locked or unsafe'); }
+  /** @param {unknown[]} errors */
+  const lockWarnings = (errors) => errors.map((error) => indexNowLockReleaseDiagnostic(error).message);
   let result;
   try {
     result = await prepareIndexNowLocked(distDir, options, source, root);
-  } finally {
+  } catch (error) {
     release();
+    // A failed run can leave the lock behind too; report it with the error.
+    throw attachWarnings(error, lockWarnings(releaseErrors));
   }
+  release();
   // The lock outlives a failed release and keeps later builds read-only, so say so.
   // The work itself completed, so the exit status does not change.
-  result.warnings.push(...releaseErrors.map((error) => indexNowLockReleaseDiagnostic(error).message));
+  result.warnings.push(...lockWarnings(releaseErrors));
   return result;
 }
 

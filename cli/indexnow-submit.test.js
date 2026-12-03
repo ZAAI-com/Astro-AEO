@@ -112,6 +112,20 @@ describe('indexnow submit', () => {
     expect(JSON.stringify(result)).not.toContain('private filesystem details');
   });
 
+  test('keeps the lock warning when the submission itself fails', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-submit-'));
+    roots.push(root);
+    failIndexNowRelease();
+    const error = await submitIndexNow(join(root, 'missing-queue.json'), { projectRoot: root }).then(
+      () => { throw new Error('expected the submission to fail'); },
+      (failure) => failure,
+    );
+    expect(error.warnings).toEqual([expect.stringMatching(
+      /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
+    )]);
+    expect(JSON.stringify(error.warnings)).not.toContain('private filesystem details');
+  });
+
   test('verifies a public deployment digest before posting', async () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-submit-'));
     roots.push(root);
