@@ -1,0 +1,195 @@
+src/static-adapter-corpus.ssr.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 13
+test/repo/roots.test.js
+  s_6e417685d83f35::t_6554f0befb6ccc 30
+README.md
+  s_6e417685d83f35::t_bad428df84f228 2062,2076,2078
+test/setup/clear-processing-caches.js
+  s_6e417685d83f35::t_cb51155326b646 22-24
+test/fixtures/adapters/node-baseline/src/pages/404.astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-7
+src/config-compat.e2e.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 18
+test/fixtures/adapters/cloudflare-baseline/src/pages/index.astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-5
+src/starlight-versions.ssr.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 11
+test/fixtures/adapters/node-baseline/src/pages/api.js
+  s_6e417685d83f35::t_ccded5428e97a7 1
+src/edge.e2e.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 10
+test/fixtures/adapters/node-baseline/src/middleware.js
+  s_6e417685d83f35::t_ccded5428e97a7 1
+test/fixtures/adapters/cloudflare-baseline/src/pages/broken.js
+  s_6e417685d83f35::t_ccded5428e97a7 1
+src/schema-components.ssr.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 10
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_a63ecf021ad449 166,175,205,272-273,275
+src/runtime/middleware-mixed.ssr.test.js
+  s_6e417685d83f35::t_8df23971c7a020 11
+test/fixtures/adapters/cloudflare-baseline/src/pages/protected.astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-4
+test/setup/paths.js
+  s_6e417685d83f35::t_6554f0befb6ccc 11,14
+test/fixtures/sites/edge-static/wrangler.jsonc
+  s_6e417685d83f35::t_ccded5428e97a7 1-7
+test/adapters/helpers.js
+  s_6e417685d83f35::t_8df23971c7a020 15
+test/fixtures/adapters/node-baseline/src/pages/broken.js
+  s_6e417685d83f35::t_ccded5428e97a7 1
+src/index.e2e.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 9
+src/sitemap.e2e.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 8-9
+.gitignore
+  s_6e417685d83f35::t_212a411cdc6dff 8-9
+src/core/extract/real-pages.test.js
+  s_6e417685d83f35::t_8df23971c7a020 10,30
+scripts/check-changesets.test.js
+  s_6e417685d83f35::t_0d70a5240ab2a9 36
+src/schema-components.e2e.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 9
+AGENTS.md
+  s_6e417685d83f35::t_bad428df84f228 247,250,256,299
+test/fixtures/adapters/node-baseline/src/pages/[slug].astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-4
+src/runtime/middleware.dev.test.js
+  s_6e417685d83f35::t_8df23971c7a020 9
+test/fixtures/adapters/cloudflare-baseline/src/pages/[slug].astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-4
+scripts/build-benchmark-baselines.mjs
+  s_6e417685d83f35::t_6554f0befb6ccc 11
+test/fixtures/adapters/static-cloudflare/wrangler.jsonc
+  s_6e417685d83f35::t_ccded5428e97a7 1-6
+src/benchmark-fixture-parity.test.js
+  s_6e417685d83f35::t_63a394abf41075 11
+  s_6e417685d83f35::t_f84a21b3dd1abf 10
+src/starlight.e2e.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 8
+test/fixtures/adapters/cloudflare-baseline/src/pages/api.js
+  s_6e417685d83f35::t_ccded5428e97a7 1
+test/fixtures/adapters/cloudflare-baseline/src/pages/project/[slug].md.js
+  s_6e417685d83f35::t_ccded5428e97a7 1
+src/golden-1.2.e2e.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 8
+test/edge/cloudflare-workerd.test.js
+  s_6e417685d83f35::t_8df23971c7a020 9
+test/fixtures/sites/schema-tools/shared/Page.astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-43
+test/fixtures/adapters/node-baseline/src/pages/protected.astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-4
+test/fixtures/sites/ssr-node/src/pages/tab-panels.astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-7
+test/fixtures/adapters/cloudflare-baseline/src/pages/404.astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-7
+src/catalog-failure.e2e.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 8
+.conductor/scripts/archive.sh
+  s_6e417685d83f35::t_a63ecf021ad449 5
+test/fixtures/adapters/node-baseline/src/pages/index.astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-5
+test/fixtures/adapters/node-baseline/src/pages/feed.md.js
+  s_6e417685d83f35::t_ccded5428e97a7 1
+test/adapters/static-cloudflare.test.js
+  s_6e417685d83f35::t_8df23971c7a020 19
+src/analytics.ssr.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 9
+src/runtime/middleware.ssr.test.js
+  s_6e417685d83f35::t_8df23971c7a020 13
+.gitattributes
+  s_6e417685d83f35::t_212a411cdc6dff 4-10,19
+src/representations-1.2.e2e.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 8
+src/golden-output.e2e.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 8
+src/audit/local.test.js
+  s_6e417685d83f35::t_8df23971c7a020 189,368
+scripts/run-release-benchmark.mjs
+  s_6e417685d83f35::t_8df23971c7a020 18,20,34,84,86,88,90,150,175
+src/analytics.dev.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 9
+test/fixtures/adapters/cloudflare-baseline/src/middleware.js
+  s_6e417685d83f35::t_ccded5428e97a7 1
+test/fixtures/adapters/cloudflare/wrangler.jsonc
+  s_6e417685d83f35::t_ccded5428e97a7 1-6
+cli/audit-cli.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 10-11,168
+scripts/package-smoke.mjs
+  s_6e417685d83f35::t_6554f0befb6ccc 262
+src/starlight.ssr.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 9
+test/fixtures/adapters/node-baseline/src/pages/project/[slug].md.js
+  s_6e417685d83f35::t_ccded5428e97a7 1
+test/fixtures/adapters/cloudflare-baseline/src/pages/feed.md.js
+  s_6e417685d83f35::t_ccded5428e97a7 1
+test/repo/paths.test.js
+  s_6e417685d83f35::t_abb4420b0101cd 82,277,330
+  s_6e417685d83f35::t_922102a29839e5 274,276,284-286,292-293,295,303-304,311,332
+test/fixtures/sites/demo/src/pages/tab-panels.astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-7
+kit/config/vitest.config.js
+  s_6e417685d83f35::t_a63ecf021ad449 36
+test/fixtures/adapters/node-baseline/src/pages/about.astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-5
+test/fixtures/adapters/cloudflare-baseline/src/pages/about.astro
+  s_6e417685d83f35::t_ccded5428e97a7 1-5
+src/starlight-versions.e2e.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 8
+package.json
+  s_6e417685d83f35::t_a63ecf021ad449 216,229-232
+cli/validate.test.js
+  s_6e417685d83f35::t_6554f0befb6ccc 15
+.conductor/scripts/run-demo.sh
+  s_6e417685d83f35::t_a63ecf021ad449 5,12
+.editorconfig
+  s_6e417685d83f35::t_a63ecf021ad449 16
+src/marker-paths.e2e.test.js
+  s_6e417685d83f35::t_f84a21b3dd1abf 8
+test/fixtures/adapters/node/src/middleware.js
+  s_614dc5aa8c60cf::t_efd1e43fe38584 1
+test/fixtures/adapters/node/src/pages/404.astro
+  s_614dc5aa8c60cf::t_e39c4be1d380d1 2
+test/fixtures/adapters/node/src/pages/[slug].astro
+  s_614dc5aa8c60cf::t_54733cd62a402e 2
+test/fixtures/adapters/node/src/pages/api.js
+  s_614dc5aa8c60cf::t_2ea181f793d3f0 1
+test/fixtures/adapters/node/src/pages/broken.js
+  s_614dc5aa8c60cf::t_bb08e0fbaf3adf 1
+test/fixtures/adapters/node/src/pages/feed.md.js
+  s_614dc5aa8c60cf::t_af369f7a01d1a1 1
+test/fixtures/adapters/node/src/pages/index.astro
+  s_614dc5aa8c60cf::t_ea99809db52eb5 2
+test/fixtures/adapters/node/src/pages/project/[slug].md.js
+  s_614dc5aa8c60cf::t_5d1c02c28f8d23 1
+test/fixtures/adapters/node/src/pages/protected.astro
+  s_614dc5aa8c60cf::t_123f397d45964a 2
+test/fixtures/adapters/vercel/src/pages/about.astro
+  s_614dc5aa8c60cf::t_ee620bac9ac685 2
+test/fixtures/adapters/vercel/src/pages/index.astro
+  s_614dc5aa8c60cf::t_6c10be947b51ce 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bced9213287d4c5edb35a175aaceaea4982bf3f2",
+  "prompts": {},
+  "sessions": {
+    "s_614dc5aa8c60cf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dea6ed18-7d30-4e12-8a7c-249c2b0313cd",
+        "model": "unknown"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
