@@ -20,6 +20,7 @@ export const OWNER_ORDER = [
 
 /** @param {unknown} owner */
 export function generatedOwner(owner) {
+  // biome-ignore format: the formatter would move a JSDoc cast onto a wider expression
   if (
     owner &&
     typeof owner === 'object' &&

@@ -97,6 +97,7 @@ export function graphInputs(input, provenance) {
 export function inferredEntities({ page, html, config, site, canonicalUrl, infer, breadcrumbTrail }) {
   const entities = [];
   const siteUrl = stableCanonical(site.siteUrl);
+  // biome-ignore format: the formatter would move a JSDoc cast onto a wider expression
   const multilingual = (/** @type {any} */ (site).i18n?.locales?.length ?? 0) > 1;
   if (siteUrl && infer.includes('website')) {
     entities.push({

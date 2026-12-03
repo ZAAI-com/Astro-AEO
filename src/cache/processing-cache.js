@@ -373,6 +373,7 @@ function validState(value) {
   if (candidate.version !== 1 || !candidate.entries || typeof candidate.entries !== 'object' || Array.isArray(candidate.entries)) return false;
   // `producer` is deliberately not validated: it only explains a reset, and a
   // missing or malformed one resets entries instead of making the cache read-only.
+  // biome-ignore format: the formatter would move a JSDoc cast onto a wider expression
   return Object.entries(candidate.entries).every(([key, entry]) =>
     typeof key === 'string' && key.includes(':') &&
     entry && typeof entry === 'object' &&

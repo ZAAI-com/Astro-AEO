@@ -15,6 +15,7 @@
       "!docs/rules.md",
       "!kit/benchmarks/baselines",
       "!kit/benchmarks/results",
+      "!recipes/*/seed",
       "!**/*.astro",
       "!**/*.md",
       "!**/*.yml",
