@@ -370,7 +370,7 @@ describe('resolveConfig', () => {
   });
 
   test('1.0 keys are a build-stopping error that names the canonical path', () => {
-    // The table-wide rejection lives in lib/config-removed.test.js; these are the
+    // The table-wide rejection lives in config-removed.test.js; these are the
     // spellings that 1.x documented most prominently.
     for (const [legacy, path] of [
       [{ dotmd: { dotmdMetadata: true } }, 'dotmd.dotmdMetadata -> markdown.frontmatter'],

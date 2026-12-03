@@ -1,6 +1,5 @@
 {
   "extends": "../kit/config/tsconfig.base.json",
-  // The `../` entries go away when cli/, bin/ and components/ move inside src/.
   "include": ["**/*.js", "**/*.d.ts"],
   "exclude": ["**/*.test.js", "**/*.test.ts"]
 }

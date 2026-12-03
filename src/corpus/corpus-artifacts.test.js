@@ -171,7 +171,7 @@ describe('logical corpus artifact planner', () => {
     expect(plan.manifestText.endsWith('\n')).toBe(true);
   });
 
-  // src/build/collect.js only sets `origin` on a page when a catalog descriptor carries
+  // src/page/build/collect.js only sets `origin` on a page when a catalog descriptor carries
   // one, so ordinary rendered pages have none. The chunk map keyed on the site origin and
   // the page records keyed on the page, so the two never met and every page advertised an
   // empty chunk list while chunk artifacts existed.

@@ -100,7 +100,7 @@ export function validateDist(distDir, opts = {}) {
     if (robotsMeta && /\b(?:noindex|none)\b/i.test(robotsMeta)) continue;
     pagesChecked++;
     // Require rel="alternate" (not just type="text/markdown") so this matches the
-    // injector in src/generators/dotmd.js and a bare MIME-typed link is not
+    // injector in src/markdown/build/dotmd.js and a bare MIME-typed link is not
     // counted as a valid alternate.
     const links = matchMarkdownAlternateLinks(html);
     const rel = toHref(distDir, htmlFile).replace(/\.html$/, '').replace(/\/index$/, '') || '/';

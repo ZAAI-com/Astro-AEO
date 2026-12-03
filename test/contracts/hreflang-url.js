@@ -2,8 +2,8 @@
 
 /**
  * One hreflang URL table for the build and runtime normalizer
- * (`src/core/locale.js`) and the sitemap validator
- * (`src/build/sitemap-validate.js`), so the two cannot disagree. `context` is
+ * (`src/shared/locale.js`) and the sitemap validator
+ * (`src/discovery/sitemap/build/sitemap-validate.js`), so the two cannot disagree. `context` is
  * the origin the page or sitemap entry is served from. Plain `http:` is allowed
  * only on a local development host and only from a local context; credentials,
  * fragments and other schemes never are.

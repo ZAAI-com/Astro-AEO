@@ -4,14 +4,14 @@
  * The resolved configuration, as seen at request time.
  *
  * `astro-aeo:runtime-config` has no file on disk: it is created by our own Vite
- * plugin (`src/virtual/plugin.js`) while the consumer's project is built. There
+ * plugin (`src/serving/build/virtual-plugin.js`) while the consumer's project is built. There
  * is therefore nothing for TypeScript to resolve, and declaring the module
  * ambiently would push that declaration into every consumer's program. So the
  * suppression is confined to this one import and everything downstream gets a
  * properly typed value.
  */
 
-// @ts-expect-error resolved at build time by src/virtual/plugin.js
+// @ts-expect-error resolved at build time by src/serving/build/virtual-plugin.js
 import { CATALOG_LOADERS as VIRTUAL_CATALOG_LOADERS, CORPUS_TOKENIZER_LOADER as VIRTUAL_CORPUS_TOKENIZER_LOADER, DEV_LOOPBACK_SOURCE as VIRTUAL_DEV_LOOPBACK_SOURCE, DYNAMIC_ROUTE_SOURCE as VIRTUAL_DYNAMIC_ROUTE_SOURCE, MARKDOWN_RENDERER_LOADERS as VIRTUAL_MARKDOWN_RENDERER_LOADERS, RUNTIME_PLUGIN_LOADERS as VIRTUAL_RUNTIME_PLUGIN_LOADERS, RUNTIME as VIRTUAL } from 'astro-aeo:runtime-config';
 
 /** @type {import('./serve.js').Runtime} */

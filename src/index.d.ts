@@ -1175,7 +1175,7 @@ export interface AstroAeoPluginApi {
   on<T>(stage: AstroAeoPluginStage, hook: AstroAeoPluginHook<T>): void;
   on<T>(stage: AstroAeoPluginStage, hook: AstroAeoPluginHook<T>, options: { recoverable?: boolean }): void;
   on<T>(
-    // Edit together with CACHEABLE_STAGES in src/plugins/dispatcher.js.
+    // Edit together with CACHEABLE_STAGES in src/plugins/build/dispatcher.js.
     stage: 'page:discovered' | 'page:extract' | 'page:transform' | 'page:metadata' | 'graph:build' | 'rag:record',
     hook: AstroAeoPluginHook<T>,
     options: { cache?: CacheDeclaration; recoverable?: boolean },

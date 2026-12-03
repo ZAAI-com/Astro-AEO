@@ -62,7 +62,7 @@ try {
     console.error(
       'indexnow-network-smoke: the pinned DNS lookup answered a shape Node rejects. IndexNow '
       + 'submission is broken on every supported Node version. See createSafeHttpsTransport in '
-      + 'cli/indexnow-submit.js.',
+      + 'src/discovery/indexnow/cli/indexnow-submit.js.',
     );
     console.error(error);
     process.exit(1);

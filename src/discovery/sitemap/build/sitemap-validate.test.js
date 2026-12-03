@@ -148,7 +148,7 @@ describe('validateLocalSitemap', () => {
     expect(result.findings.map((entry) => entry.code)).not.toContain('sitemap-url-alias');
   });
 
-  // The build normalizer in src/core/locale.js is held to the same table.
+  // The build normalizer in src/shared/locale.js is held to the same table.
   test.each(HREFLANG_URL_CONTRACT)('hreflang URL: $name', ({ context, url, allowed }) => {
     const root = fixture({ canonicals: false });
     writeFileSync(

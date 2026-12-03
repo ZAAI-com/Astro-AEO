@@ -284,7 +284,7 @@ describe('request-time contract', () => {
     // purpose: those pages are static files in production, so honouring an Accept
     // header would work in dev and silently stop working once deployed. Content
     // negotiation is therefore an on-demand-route feature, and the demo is static.
-    // The negotiation predicate itself is unit-tested in runtime/negotiate.test.js.
+    // The negotiation predicate itself is unit-tested in src/shared/http/negotiate.test.js.
     const outputStart = serverOutput.length;
     const r = await fetch(`${BASE}/about/`, { headers: { accept: 'text/markdown' } });
     const body = await r.text();

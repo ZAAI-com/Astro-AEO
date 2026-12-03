@@ -267,7 +267,8 @@ export function normalizePageAlternates(pages, options = {}) {
   // Index normalized pages by every URL a local hreflang target can name. The
   // served URL goes in first so a canonical always wins a key they share. Keying
   // on something other than the compared value is what makes the canonical check
-  // reachable; compare src/build/sitemap-validate.js, which indexes by route.
+  // reachable; compare src/discovery/sitemap/build/sitemap-validate.js, which
+  // indexes by route.
   /** @type {Map<string, any>} */
   const byLocalUrl = new Map();
   for (const page of normalizedPages) {

@@ -23,15 +23,16 @@ plain ESM with no package build step.
   wires exactly these hooks: `astro:config:setup`, `astro:server:start`, `astro:config:done`,
   `astro:routes:resolved`, and `astro:build:done`. `astro:server:start` exists only to
   record the development server's bound address for the development rewrite fallback.
-- `src/config.js` resolves defaults, validates nested keys through `CONFIG_SHAPE`, and resolves
-  site metadata. `src/lib/config-removed.js` owns the 1.0 keys removed in 2.0 through
+- `src/config/config.js` resolves defaults, validates nested keys through `CONFIG_SHAPE`, and
+  resolves site metadata. `src/config/config-removed.js` owns the 1.0 keys removed in 2.0 through
   `LEGACY_MOVES`: `assertNoRemovedKeys` runs first in `resolveConfig` and throws one
   `AeoConfigError` naming every removed path with its canonical path and a paste-ready block.
-  The migration-doc check covers the same table. `src/lib/object-path.js` holds the shared
+  The migration-doc check covers the same table. `src/shared/object-path.js` holds the shared
   plain-object helpers.
-- `src/hooks/build-done.js` orchestrates collection and generators. `src/build/artifacts.js` is
-  the single output writer and arbitrates collisions with other generators, project routes,
-  `public/`, and existing destinations. Keep its policies and user-visible messages stable.
+- `src/integration/build-done.js` orchestrates collection and generators.
+  `src/output/build/artifacts.js` is the single output writer and arbitrates collisions with other
+  generators, project routes, `public/`, and existing destinations. Keep its policies and
+  user-visible messages stable.
 - Catalog modules are preflighted in `astro:config:done`, before Vite creates the server graph.
   A catalog that cannot load is omitted, warns, and records a diagnostic instead of breaking the
   consumer build or server startup. Static builds receive concrete prerendered
@@ -39,15 +40,16 @@ plain ESM with no package build step.
   Catalogs remain necessary for on-demand, CMS-only, synthetic, and other externally inventoried
   paths, and overlay matching automatic descriptors with exact source and metadata. The
   integration never crawls the site or parses content directories to discover routes.
-- `src/build/collect.js` normalizes rendered build output after concrete routes and catalog
+- `src/page/build/collect.js` normalizes rendered build output after concrete routes and catalog
   descriptors are merged.
-  `src/build/diagnostics.js` writes the versioned, sanitized
+  `src/cache/diagnostics.js` writes the versioned, sanitized
   `.astro/aeo-cache/diagnostics-v1.json` manifest without copying source or rendered content.
-- `src/core/` contains source-agnostic logic shared by build and runtime. `page-model.js` performs
-  the single normalization step and returns either an `AeoPage` record or a named skip reason.
-  `extract/`, `page-meta.js`, `match.js`, and `render/` own extraction, metadata, matching,
-  and output strings.
-- `src/virtual/` transports the runtime snapshot because middleware cannot close over integration
+- Source-agnostic logic shared by build and runtime lives in the edge-safe files of each feature.
+  `src/page/page-model.js` performs the single normalization step and returns either an
+  `AeoPage` record or a named skip reason. `src/extract/`, `src/page/page-meta.js`,
+  `src/shared/match.js`, and the Markdown and `render-*.js` modules in `src/markdown/`,
+  `src/corpus/` and `src/discovery/` own extraction, metadata, matching, and output strings.
+- `src/serving/build/virtual-plugin.js` transports the runtime snapshot because middleware cannot close over integration
   state. It creates lazy catalog and development dynamic-route loaders plus a `?raw` registry that
   carries standalone Markdown source into server bundles after stripping only leading
   frontmatter. Startup discovery uses the public route snapshot; experimental hot discovery uses
@@ -55,12 +57,12 @@ plain ESM with no package build step.
 - Astro's `findRouteToRewrite` commits to the first route whose pattern matches and can
   only reject a wrong candidate through `route.distURL`, which a build populates and a
   development server does not. Overlapping dynamic route patterns therefore break
-  in-process rewrites in `astro dev`. `src/runtime/dev-loopback.js` re-requests the
+  in-process rewrites in `astro dev`. `src/serving/dev-loopback.js` re-requests the
   affected page from the address Astro reported at `astro:server:start`, and
-  `src/runtime/rewrite-diagnostics.js` names the failure when that is unavailable. Both
+  `src/serving/rewrite-diagnostics.js` names the failure when that is unavailable. Both
   are development-only and must never reach a production or adapter bundle; the adapter
   build test asserts their sentinels are absent.
-- `src/runtime/middleware.js` and `src/runtime/serve.js` implement request-time artifacts. A
+- `src/middleware.js` and `src/serving/serve.js` implement request-time artifacts. A
   direct `.md` request rewrites into the underlying project route, so application middleware and
   authentication apply as they do to HTML. Preserve the project's status, redirects, cookies,
   and relevant representation headers, and never fall through after a direct rewrite.
@@ -71,19 +73,21 @@ plain ESM with no package build step.
   supported. Their shared inventory merges concrete paths, automatically discovered development
   paths, then catalog overlays. Dynamic discovery is aggregate-corpus-only, never cached between
   development requests, and discards `getStaticPaths()` props immediately.
-- `components/AeoPage.astro` lets a page provide exact authored Markdown and metadata from
+- `src/page/AeoPage.astro` lets a page provide exact authored Markdown and metadata from
   `defineAeoPage`. Its internal marker is emitted only during collection. Marker removal is an
   unconditional pass independent of generators at build time. Collected responses are also
   stripped before conversion or forwarding, including errors and opted-out pages.
-- `components/` holds `AeoPage` and the six JSON-LD components. `cli/validate.js` and
-  `cli/validate-report.js`, entered through `bin/astro-aeo.js`, implement the validator.
-- `src/audit/` is the 1.4 audit engine (Node allowed, never imported by `src/core/` or
-  `src/runtime/`). `rules.js` is the immutable registry: a `ruleId` is an existing `code` verbatim,
+- `src/components.js` exports `AeoPage`, `AeoHead` (`src/semantic/`) and the 14 JSON-LD
+  components in `src/schema/components/`. `src/audit/validate.js` and
+  `src/audit/cli/validate-report.js`, entered through `src/cli/astro-aeo.js`, implement the
+  validator.
+- `src/audit/` is the 1.4 audit engine (in the Node zone, so never imported by edge-safe
+  code). `rules.js` is the immutable registry: a `ruleId` is an existing `code` verbatim,
   and its completeness test fails when any emitter gains a code the registry lacks. `site-rules.js`
   runs over `PageFacts`, which `local.js` (a build directory), `live.js` (an anonymous, origin
   allowlisted crawl) and `build.js` (`validation.onBuild: 'recommended'`) each produce. `report.js`
-  builds the deterministic `AuditReportV1`; `cli/audit.js` and `cli/formats/` only parse flags and
-  render. `validate` and `ValidateResult` are frozen: new checks go to `audit`.
+  builds the deterministic `AuditReportV1`; `src/audit/cli/audit.js` and `src/audit/cli/formats/`
+  only parse flags and render. `validate` and `ValidateResult` are frozen: new checks go to `audit`.
 
 - `src/starlight.js` is a Starlight plugin that registers `aeo()` itself and uses only Starlight's
   public plugin and route-data APIs; it never imports Starlight, so the peer stays optional.
@@ -93,18 +97,19 @@ plain ESM with no package build step.
   source line by line and returns a fallback, never partial output, for anything it would have to
   evaluate. Its fixtures are Astro 7 only and declare their dependencies so Vite bundles Starlight.
   The native plugin declares the public `/[...slug]` docs route shape through
-  `src/lib/content-routes.js`, so its external page routes participate in corpus ownership without
+  `src/integration/content-routes.js`, so its external page routes participate in corpus ownership without
   opting unrelated integration routes in. Explicit versions use public route IDs and configured
   prefixes, not private upstream state. Inferred route-version and fallback facts survive an
   authored source marker; untranslated fallback pages keep companions but leave the locale corpus.
 
 - `src/analytics.js` is the node-free public observation/delivery API. Enabled analytics
-  generates a separate middleware entry through `src/build/analytics.js`; the ordinary runtime
-  projection excludes its configuration and imports. `src/runtime/analytics/` observes only
+  generates a separate middleware entry through `src/analytics/build/analytics-plugin.js`; the
+  ordinary runtime projection excludes its configuration and imports. The request-time modules of
+  `src/analytics/` (outside its `build/` and `node/` folders) observe only
   public GET/HEAD responses and reads only User-Agent among request headers. Internal rewrite,
   collection and loopback state stays owned by the original middleware. Delivery never reads
-  a visitor response body or changes its identity. `src/server/analytics-node.js` enters only
-  generated Node/development/preview modules, never core/runtime import closures. Provider
+  a visitor response body or changes its identity. `src/analytics/node/jsonl-sink.js` enters only
+  generated Node/development/preview modules, never an edge-safe import closure. Provider
   handlers accept observers explicitly, not through integration-installed deployment handlers.
 
 - `src/emdash.js` is the EmDash integration: it registers `aeo()` itself with EmDash defaults and
@@ -119,8 +124,9 @@ plain ESM with no package build step.
   D1 file with EmDash's CLI after the first request creates it, then waits one `revalidate` window.
 
 - Static edge negotiation is for sites with no adapter. `src/edge/` holds the provider plugin
-  factories and re-exports the handlers; `src/runtime/edge/handler.js` is the one decision function and
-  `cloudflare.js`, `netlify.js` and `vercel.js` only adapt a host to it. All of it is bundled into an
+  factories and re-exports the handlers; `src/edge/runtime/handler.js` is the one decision function
+  and `cloudflare-handler.js`, `netlify-handler.js` and `vercel-handler.js` beside it only adapt a
+  host to it. All of it is bundled into an
   edge runtime, so the architecture guard keeps it edge-safe and pins each provider's import closure.
   The edge plugin registers no hook: `src/index.js` recognizes its `astroAeoEdge` field, gates on the raw
   `astroConfig.adapter` plus `hasOnDemandProjectPage` (never `serverOutput`, which any adapter turns
@@ -128,30 +134,30 @@ plain ESM with no package build step.
   `produce` callback the deferred writer runs after ownership resolution and before anything hashes
   it. That callback is core only: plugin envelopes keep a string body. `test/contracts/accept.js` is
   the single Accept table for the middleware, the handlers and the workerd suite (`test:edge`).
-- `src/core/rag.js` shares the indivisible Markdown planner and corpus tokenizer. RAG records
+- `src/corpus/rag/rag-records.js` shares the indivisible Markdown planner and corpus tokenizer. RAG records
   use published Markdown, stable canonical/locale/version IDs, measured tokens and content hashes.
   The corpus planner completes fallback across versions before `rag:record` hooks run.
   Custom count failure on replacement metadata restarts all families/versions and revalidates hooks.
   Replacements enrich flat metadata only; text changes precede chunk planning in `page:transform`.
-  `src/build/rag.js` stages opt-in private content separately from sanitized snapshot/trace evidence,
+  `src/corpus/rag/build/rag-store.js` stages opt-in private content separately from sanitized snapshot/trace evidence,
   with `0600` files and the shared build digest. Public RAG and gzip use the ordinary output writer.
-- `src/build/deployment-facts.js` stages the private `.astro/aeo-cache/deployment-v1.json` (mode
+- `src/cache/deployment-facts.js` stages the private `.astro/aeo-cache/deployment-v1.json` (mode
   `0o600`): output mode, adapter name, base, build format, trailing slash, negotiation mode, edge
   provider and an ownership digest. Names and modes only, never a path or an environment value.
 
-- `cli/doctor.js` reports `configured`, `missing`, `conflicting` or `unverified`. Local files never
+- `src/doctor/doctor.js` reports `configured`, `missing`, `conflicting` or `unverified`. Local files never
   earn `configured`: only the `--url` probe does, and a probe result replaces the local reading. Its
-  Markdown MIME check calls the same editors as `cli/fix/`, so the two commands cannot disagree, and
-  its probe uses `cli/accept-contract.js`, the table the middleware and edge handlers are tested
-  against (`test/contracts/accept.js` re-exports it). `cli/fix/` is a dry run unless `--write`, edits
+  Markdown MIME check calls the same editors as `src/doctor/fix/`, so the two commands cannot disagree, and
+  its probe uses `src/shared/http/accept-contract.js`, the table the middleware and edge handlers are tested
+  against (`test/contracts/accept.js` re-exports it). `src/doctor/fix/` is a dry run unless `--write`, edits
   exactly one file, refuses anything ambiguous, malformed, symlinked or outside the project, and
   backs the original up under `.astro/aeo-backups/<UTC timestamp>/` through `commitFileTransaction`.
-- `cli/report.js` dispatches bounded, read-only data reports under `cli/reports/`; it never
-  executes consumer configuration. `cli/validate-report.js` preserves the frozen validator
+- `src/reports/run-report.js` dispatches bounded, read-only data reports under `src/reports/`; it
+  never executes consumer configuration. `src/audit/cli/validate-report.js` preserves the frozen validator
   formatting, and callers import it directly. Shipped data contracts validate report inputs;
   `kit/scripts/schema/report-schemas.mjs` owns generated report/snapshot/trace schemas. Graph HTML uses
   inert escaped data, local DOM controls, complete no-JS tables and exact script/style CSP
-  hashes. `cli/formats/csp.js` also protects audit HTML. RAG content exports stay separate
+  hashes. `src/cli/csp.js` also protects audit HTML. RAG content exports stay separate
   from content-free evidence; missing runtime inventory must be disclosed.
 - Audit regions identify audited rendered HTML or companions, never inferred author source. Readiness-v2
   excludes unknown/inapplicable checks. Live discovery is explicit and bounded; unvisited page targets
@@ -163,9 +169,10 @@ plain ESM with no package build step.
 
 ### Runtime invariants
 
-- Edge-safe code (`src/core/`, `src/runtime/` and every other path the zones in
-  `test/repo/architecture.config.js` mark edge-safe) may not import `node:` modules or reach modules
-  that do. The architecture guard (`test/repo/architecture.test.js`) enforces this because these
+- Edge-safe code (every file under `src/` outside the Node zone, which
+  `test/repo/architecture.config.js` defines as the features in `NODE_FEATURES`, any `build/`,
+  `cli/` or `node/` folder of a feature, and the entries in `NODE_ENTRIES`) may not import `node:`
+  modules or reach modules that do. The architecture guard (`test/repo/architecture.test.js`) enforces this because these
   modules enter consumer SSR and edge bundles. Keep runtime imports lightweight.
 - Astro blanks request headers and query strings for prerendered routes. Content negotiation is
   therefore on-demand only; direct `.md` requests are handled separately and work on static
@@ -190,7 +197,7 @@ plain ESM with no package build step.
   separate from the adapter flag that promotes a build to server output. Development injection
   prerenders every exact artifact path, because Astro forbids an on-demand route from rewriting to
   a prerendered page; a dynamic pattern has to stay on demand or Astro never dispatches it, and
-  `src/runtime/middleware.js` answers that forbidden rewrite through the development loopback.
+  `src/middleware.js` answers that forbidden rewrite through the development loopback.
 - Outside development a server lists each catalog once per process, unless the catalog sets
   `revalidate`. `runtimeCatalogPagesFor` then keeps one listing per loader, shares a listing in
   flight, and re-merges (and re-warns) only when a listing changed. A revalidating catalog whose
@@ -209,12 +216,12 @@ plain ESM with no package build step.
 
 ## Package conventions
 
-- Use plain ESM JavaScript with `// @ts-check` and JSDoc. The published folders are `src`,
-  `components`, `bin`, `cli`, and `schema`, so every shipped source file must run as published and
+- Use plain ESM JavaScript with `// @ts-check` and JSDoc. The published folders are `src` and
+  `schema`, so every shipped source file must run as published and
   remain installable from a git dependency.
 - Public declarations are hand-written in fifteen files: `src/index.d.ts`,
-  `components/index.d.ts`, `src/page.d.ts`, `src/extract.d.ts`, `src/analytics.d.ts`,
-  `src/runtime/middleware.d.ts`, `src/schema.d.ts`, `src/adapters.d.ts`, `src/content.d.ts`,
+  `src/components.d.ts`, `src/page.d.ts`, `src/extract.d.ts`, `src/analytics.d.ts`,
+  `src/middleware.d.ts`, `src/schema.d.ts`, `src/adapters.d.ts`, `src/content.d.ts`,
   `src/starlight.d.ts`, `src/emdash.d.ts`, `src/edge.d.ts`, and the three provider-specific declarations under
   `src/edge/`. Provider subpaths must declare only the runtime exports they actually provide. Update declarations
   and consumer type tests with their code.
@@ -222,7 +229,7 @@ plain ESM with no package build step.
   `linkedom/worker`, the type-only Schema.org vocabulary package `schema-dts`, and `yaml`. `yaml`
   exists for one reason: `astro-aeo fix` edits `render.yaml` in place, and only a document-level
   YAML API keeps a project's comments, anchors and key order. It is loaded by a dynamic `import()`
-  in `cli/fix/render-yaml.js` and nowhere else; the architecture guard's bare-import rules keep it
+  in `src/doctor/fix/render-yaml.js` and nowhere else; the architecture guard's bare-import rules keep it
   and every other new package out of the bundled runtime code. Do not add another without a
   comparably strong reason.
 - House style forbids em dashes. Use a colon, comma, or parentheses.
@@ -297,7 +304,7 @@ the previous tag and fails on any removal its `EXPECTED_REMOVALS` does not list.
 
 ## Configuration, schema, and releases
 
-- When adding or changing configuration, keep `src/config.js`, `CONFIG_SHAPE`,
+- When adding or changing configuration, keep `src/config/config.js`, `CONFIG_SHAPE`,
   `kit/scripts/schema/schema-definition.mjs`, the applicable declarations, README configuration docs,
   CHANGELOG, tests, and `test/fixtures/consumers/types-consumer/consumer.ts` aligned. Run
   `pnpm run schema:generate`; never hand-edit `schema/astro-aeo.schema.json`.

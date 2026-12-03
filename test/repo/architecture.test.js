@@ -106,8 +106,8 @@ function listFiles() {
 }
 
 /**
- * Folders scanned for production code: `src/`, plus each top-level folder the legacy table
- * still names (`bin/`, `cli/`, `components/` until they move into `src/`).
+ * Folders scanned for production code: `src/`, plus each top-level folder a `LEGACY` zone
+ * names (none in the final layout).
  */
 function scanRoots() {
   const outside = Object.keys(LEGACY.zones).filter((key) => !key.startsWith('src/')).map((key) => `${key.split('/')[0]}/`);

@@ -4,7 +4,7 @@
 // the offenders, so `architecture.test.js` runs them on the real tree and on small
 // synthetic graphs alike. Nothing in this module reads the filesystem.
 //
-// Paths are package-relative with forward slashes (`src/core/match.js`). A reference
+// Paths are package-relative with forward slashes (`src/shared/match.js`). A reference
 // (`Ref`) is one specifier of one file: `to` is the tracked file a relative specifier
 // names, `null` when it names none, and `undefined` for a bare specifier.
 

@@ -7,8 +7,8 @@ import { normalizePath } from '../../shared/match.js';
 /**
  * The build's HTML source: rendered pages read back out of the build output.
  *
- * This is the filesystem half of the pipeline, deliberately separated from
- * `src/core/` so the normalization that follows it stays runnable where there is
+ * This is the filesystem half of the pipeline, deliberately separated from the
+ * edge-safe `src/page/` modules so the normalization that follows it stays runnable where there is
  * no filesystem at all.
  */
 

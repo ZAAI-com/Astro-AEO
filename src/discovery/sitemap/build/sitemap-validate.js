@@ -213,7 +213,7 @@ export function validateLocalSitemap(input) {
       /** @type {{ language: string; url: string }[]} */
       const alternates = [];
       // Plain http: hreflang is for local contexts only, the same rule the build
-      // applies in src/core/locale.js: an entry served from a local development
+      // applies in src/shared/locale.js: an entry served from a local development
       // host may list it, a public one may not.
       const localHttp = isLocalDevelopmentHostname(canonical.hostname);
       for (const alternate of entry.alternates) {
