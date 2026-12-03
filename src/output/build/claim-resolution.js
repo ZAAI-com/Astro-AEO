@@ -19,12 +19,14 @@ import {
 } from './writer-paths.js';
 
 /**
- * The writer facts claim resolution reads, built once per writer and frozen.
+ * The writer facts claim resolution and stale output detection read, built once
+ * per writer and frozen.
  * @typedef {object} ClaimEnv
  * @property {string} root
  * @property {string | undefined} publicRoot
  * @property {string | undefined} projectRoot
  * @property {string} base
+ * @property {string} previousBase
  * @property {any} previousUsable
  * @property {Set<string>} projectRoutes
  * @property {import('./artifacts.js').RouteMatcher[]} routeMatchers
