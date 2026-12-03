@@ -1,0 +1,42 @@
+name: Feature request
+description: Suggest a new feature or an improvement to astro-aeo.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Starting from the problem, not the solution, helps us find the best fit.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what gets in the way today?
+      placeholder: My CMS pages render on demand, and I want them listed in llms.txt without...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What would you like astro-aeo to do? A config sketch or an example of the output is welcome.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional. Workarounds you use today or other approaches you looked at.
+
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you open a pull request for this?
+      options:
+        - Yes, I would like to
+        - Maybe, with some guidance
+        - No
+    validations:
+      required: true
