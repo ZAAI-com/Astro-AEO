@@ -6,13 +6,20 @@ file, a small stub at that place extends the file here, so editors keep working 
 
 | File | Tool | Read by | Stub |
 | --- | --- | --- | --- |
-| `biome.base.json` | Biome (lint and format) | `pnpm run lint`, `format`, `check`, and editor Biome extensions | `.biome.json` at the root: `"extends": ["./kit/config/biome.base.json"]` |
+| `biome.base.jsonc` | Biome (lint and format) | `pnpm run lint`, `format`, `check`, and editor Biome extensions | `.biome.json` at the root: `"extends": ["./kit/config/biome.base.jsonc"]` |
 | `tsconfig.base.json` | TypeScript compiler options | `pnpm run typecheck` (`tsc --noEmit -p src`) and editors opening a file in `src/` | `src/tsconfig.json`: extends it and declares the program (every `.js` and `.d.ts` under `src/` except tests) |
 | `vitest.config.js` | Vitest | Every package test script, the Node floor leg of `.github/workflows/W1-Test.yml`, and `compatibility-report.mjs --run-parity` | None: each caller passes `--config kit/config/vitest.config.js --project <name>` |
 
-Biome skips fixtures, generated schemas and rule docs, release evidence, benchmark data,
-`.astro` files, Markdown and YAML (`files.includes` in `biome.base.json`). `src/tsconfig.json`
-is excluded from the tarball and from the Changeset patterns.
+Biome skips fixtures, generated schemas and rule docs, release evidence, benchmark data, recipe
+seed data, `.astro` files, Markdown and YAML (`files.includes` in `biome.base.jsonc`).
+`src/tsconfig.json` is excluded from the tarball and from the Changeset patterns.
+
+Lint runs the `recommended` preset. A rule that is switched off is listed in `biome.base.jsonc`
+with its reason on the line above, which is why that file is JSON with comments. A single
+deliberate exception in the code takes a `// biome-ignore lint/<group>/<rule>: <reason>` comment
+instead, so the rule keeps guarding everything else. Three statements carry
+`// biome-ignore format`: the formatter would move a JSDoc type cast onto a wider expression
+there, which changes what the cast covers.
 
 ## Vitest projects
 

@@ -7,7 +7,7 @@ import {
   htmlToMarkdownWithDiagnostics,
 } from './html-to-md.js';
 
-const own = (key) => Object.prototype.hasOwnProperty.call(globalThis, key);
+const own = (key) => Object.hasOwn(globalThis, key);
 const snapshotGlobal = (key) => ({ own: own(key), value: globalThis[key] });
 const restoreGlobal = (key, snapshot) => {
   if (snapshot.own) globalThis[key] = snapshot.value;

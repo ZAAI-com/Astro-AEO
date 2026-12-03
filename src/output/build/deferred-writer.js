@@ -187,7 +187,7 @@ export function createDeferredArtifactWriter(deps) {
     // Legacy core callers still pass `path`, but route claims are intentionally
     // remapped here. The configured base remains part of the served pathname;
     // Astro mounts the physical client output at that base already.
-    let destination = served ? physicalArtifactPath(root, served.key, base) : artifact.path;
+    const destination = served ? physicalArtifactPath(root, served.key, base) : artifact.path;
     if (!destination) {
       reportDiagnostic(
         'artifact-invalid-destination',

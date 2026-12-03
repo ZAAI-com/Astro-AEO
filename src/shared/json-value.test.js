@@ -9,6 +9,7 @@ describe('strict JSON values', () => {
     expect(clone).toEqual({ nested: [{ answer: 42 }] });
   });
 
+  // biome-ignore lint/suspicious/noSparseArray: a sparse array is one of the rejected inputs
   test.each([undefined, () => {}, Number.NaN, Infinity, new Date(), new Map(), [, 'sparse']])(
     'rejects non-JSON input %#',
     (value) => {

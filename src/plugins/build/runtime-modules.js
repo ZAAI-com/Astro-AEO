@@ -23,7 +23,7 @@ export function runtimePluginModules(manifest, projectRoot) {
     name: plugin.name,
     module: plugin.entrypoint,
     specifier: resolveRuntimePluginSpecifier(plugin.entrypoint, projectRoot),
-    ...(Object.prototype.hasOwnProperty.call(plugin, 'options') ? { options: plugin.options } : {}),
+    ...(Object.hasOwn(plugin, 'options') ? { options: plugin.options } : {}),
     stages: [...plugin.stages],
     ...(plugin.hookManifest
       ? {

@@ -28,7 +28,7 @@ export async function ragReport(root, options) {
   const index = await optionalJson(join(cache, 'rag-v1', 'index-v1.json'), root);
   const budget = { remaining: MAX_BYTES };
   /** @type {import('../index.js').RagRecordV1[]} */
-  let records = [];
+  const records = [];
   if (index) {
     assertContract(index, 'rag-index-v1');
     if (snapshot && snapshot.buildDigest !== index.buildDigest)

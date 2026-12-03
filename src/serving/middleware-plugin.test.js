@@ -90,7 +90,7 @@ vi.mock('./runtime-config.js', async () => {
                   readArity: handle?.read.length,
                   title: page?.metadata?.title,
                   representations: page?.representations,
-                  hasSource: page ? Object.prototype.hasOwnProperty.call(page, 'source') : true,
+                  hasSource: page ? Object.hasOwn(page, 'source') : true,
                 })}\n`;
               }
               return {

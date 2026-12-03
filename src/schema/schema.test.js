@@ -100,7 +100,7 @@ describe('schema entity builders', () => {
       ).toBe(true);
       expect(
         serializeGraph(graph, { documentCanonical: 'https://example.com/entities' }),
-      ).toContain(`\"@type\":\"${type}\"`);
+      ).toContain(`"@type":"${type}"`);
     }
   });
 

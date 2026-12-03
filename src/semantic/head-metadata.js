@@ -177,7 +177,7 @@ export function applyExplicitMetadata(html, head, canonical, site, diagnostics, 
  * @param {{ siteUrl: string }} site
  */
 export function fillMissingMetadata(html, head, page, canonical, defaults, site) {
-  let output = html;
+  const output = html;
   const tags = [];
   if (typeof defaults.title === 'string' && headTagSources(output, 'title').length === 0) {
     tags.push(`<title>${escapeText(defaults.title)}</title>`);

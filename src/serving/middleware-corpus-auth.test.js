@@ -381,6 +381,7 @@ describe('runtime corpus subrequests', () => {
     const manifest = {};
     class OneArgFetchState {
       constructor(request) {
+        // biome-ignore lint/complexity/noArguments: the test counts the arguments actually passed
         expect(arguments.length).toBe(1);
         this.manifest = manifest;
         this.request = request;

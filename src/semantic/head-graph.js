@@ -304,7 +304,7 @@ export function subtractAuthoredFacts(entity, prior) {
     // A managed delta still has to be a valid Schema.org node. Keep identity
     // and type while authored scripts continue to own every factual property.
     if (key === '@id' || key === '@type') output[key] = value;
-    else if (!Object.prototype.hasOwnProperty.call(prior, key)) output[key] = value;
+    else if (!Object.hasOwn(prior, key)) output[key] = value;
   }
   return Object.keys(output).some((key) => key !== '@id' && key !== '@type') ? output : null;
 }

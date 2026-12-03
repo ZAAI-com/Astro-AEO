@@ -19,7 +19,7 @@ let warnedLocales = false;
 export default defineCmsAdapter({
   name: 'emdash',
   listPages: () =>
-    // @ts-ignore: served by the emdashAeo() Vite plugin.
+    // @ts-expect-error: served by the emdashAeo() Vite plugin.
     listEmDashCatalogPages(() => import('virtual:astro-aeo/emdash')),
 });
 

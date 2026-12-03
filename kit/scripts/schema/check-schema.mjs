@@ -69,7 +69,7 @@ function assertResolvedSurface(value, schema, path, errors) {
 
 function assertDefaults(resolved, schema, path, errors) {
   if (!isPlainObject(schema)) return;
-  if (Object.prototype.hasOwnProperty.call(schema, 'default') && path) {
+  if (Object.hasOwn(schema, 'default') && path) {
     const actual = getPath(resolved, path);
     if (JSON.stringify(actual) !== JSON.stringify(schema.default)) {
       errors.push(

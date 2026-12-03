@@ -370,10 +370,7 @@ async function loadAll(loaders, command) {
           }
           return { value, diagnostics, isolated: true };
         }
-        if (
-          hookResult.action !== 'replace' ||
-          !Object.prototype.hasOwnProperty.call(result, 'value')
-        ) {
+        if (hookResult.action !== 'replace' || !Object.hasOwn(result, 'value')) {
           diagnostics.push(
             failure(registration.plugin, stage, context.pathname, 'plugin-invalid-result'),
           );
@@ -557,7 +554,7 @@ function isExactClaim(claim) {
 function isSafePagePathname(pathname) {
   if (typeof pathname !== 'string' || inspectRootPathname(pathname) === null) return false;
   if (pathname === '/') return true;
-  if (pathname.startsWith('//') || pathname.endsWith('/') || /[\\?#*{}\[\]]/.test(pathname))
+  if (pathname.startsWith('//') || pathname.endsWith('/') || /[\\?#*{}[\]]/.test(pathname))
     return false;
   if (pathname.includes('//')) return false;
   return true;

@@ -187,7 +187,7 @@ export function reconcileSemanticEnvelope({
  * @returns {{ valid: true; graph: import('../schema.js').AeoGraph | null } | { valid: false }}
  */
 export function applySemanticGraphPatch(baseline, patch) {
-  let entries = (baseline?.entries ?? []).map(cloneEntry);
+  const entries = (baseline?.entries ?? []).map(cloneEntry);
   try {
     for (const operation of patch.operations) {
       if (operation.kind === 'add') {

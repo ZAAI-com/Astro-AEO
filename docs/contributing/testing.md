@@ -193,7 +193,7 @@ refuses a dirty checkout before the packed-tarball and provider gates run.
 
 ## Lint and format
 
-Biome 2.6.9 is configured: `.biome.json` extends `kit/config/biome.base.json` (2-space indent,
+Biome 2.6.9 is configured: `.biome.json` extends `kit/config/biome.base.jsonc` (2-space indent,
 100-column lines, single quotes, the `recommended` lint preset; fixtures, `schema/`, Markdown,
 `.astro` and YAML files excluded).
 

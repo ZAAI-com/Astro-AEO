@@ -172,6 +172,7 @@ function lifetime(context) {
 }
 
 /** @param {string} value */
+// biome-ignore lint/suspicious/noShadowRestrictedNames: a local pattern escaper, not the legacy global
 function escape(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

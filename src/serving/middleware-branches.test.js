@@ -183,7 +183,7 @@ describe('prerendered build collection', () => {
 
     expect(next).toHaveBeenCalledOnce();
     expect(flagDuringNext).toBe(true);
-    expect(Object.prototype.hasOwnProperty.call(context.locals, COLLECT_FLAG)).toBe(false);
+    expect(Object.hasOwn(context.locals, COLLECT_FLAG)).toBe(false);
     expect(drained).toBe(true);
     expect(response.status).toBe(203);
     expect(response.statusText).toBe('Collected');

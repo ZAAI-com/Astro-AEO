@@ -342,6 +342,7 @@ function googleFindings(input, options) {
         previous['@id'] === child['@id']
       ) {
         // Their own ID group merges in source order, not their parent's merge order.
+        // biome-ignore lint/complexity/noUselessContinue: names the branch that does nothing
         continue;
       } else if (
         record(previous) &&

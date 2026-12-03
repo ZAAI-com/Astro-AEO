@@ -143,7 +143,7 @@ export function globToRegExp(glob) {
       }
       cls += ']';
       re += cls;
-    } else if (/[\\^$.+()\[\]{}|]/.test(c)) {
+    } else if (/[\\^$.+()[\]{}|]/.test(c)) {
       re += `\\${c}`;
     } else {
       re += c;

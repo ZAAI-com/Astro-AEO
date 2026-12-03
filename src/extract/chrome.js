@@ -44,7 +44,7 @@ const GLYPH_EXCLUDED_ANCESTORS = 'a, button, summary, label, pre, code';
  * usually pair with visually hidden text that already says the same thing.
  */
 const SEPARATOR_GLYPH =
-  /^[\u2190-\u21ff\u27f0-\u27ff\u2900-\u297f\u00b7\u2022\u2219\u22c5\u2027|\/\u00a6\u2013\u2014\u2015\u00ab\u00bb\u2039\u203a<>:]+$/u;
+  /^[\u2190-\u21ff\u27f0-\u27ff\u2900-\u297f\u00b7\u2022\u2219\u22c5\u2027|/\u00a6\u2013\u2014\u2015\u00ab\u00bb\u2039\u203a<>:]+$/u;
 const ARROW_GLYPH = /^[\u2190-\u21ff\u27f0-\u27ff\u2900-\u297f]+$/u;
 /** Box-drawing tree prefixes such as `│   ├──`. */
 const BOX_DRAWING_GLYPH = /^[\u2500-\u257f \u00a0]+$/u;

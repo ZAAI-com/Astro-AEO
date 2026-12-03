@@ -51,6 +51,7 @@ describe('toSource', () => {
   });
 
   test('strings that could break out of the emitted source are escaped', () => {
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the placeholder text is the test input
     const nasty = { s: '</script> "\'`${x}\\' };
     expect(roundTrip(nasty)).toEqual(nasty);
   });

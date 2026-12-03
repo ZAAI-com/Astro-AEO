@@ -11,7 +11,7 @@ const HTML_OFFERS = [
   { type: 'application/xhtml+xml', parameters: [{ name: 'charset', value: 'utf-8' }] },
 ];
 const PARAM_RE =
-  /^([!#$%&'*+.^_`|~\w-]+)\s*=\s*([!#$%&'*+.^_`|~\w-]+|"(?:[\t !#-\[\]-~\x80-\uFFFF]|\\[\t !-~\x80-\uFFFF])*")$/;
+  /^([!#$%&'*+.^_`|~\w-]+)\s*=\s*([!#$%&'*+.^_`|~\w-]+|"(?:[\t !#-[\]-~\x80-\uFFFF]|\\[\t !-~\x80-\uFFFF])*")$/;
 
 /**
  * @typedef {object} AcceptEntry

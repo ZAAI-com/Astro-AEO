@@ -40,7 +40,7 @@ const ALLOWLIST = [];
  * @param {Map<string, number>} [seen]
  * @returns {string}
  */
-export function headingAnchor(heading, seen) {
+function headingAnchor(heading, seen) {
   const text = heading
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1') // links and images keep their text
     .replace(/<[^>]+>/g, '') // inline HTML tags

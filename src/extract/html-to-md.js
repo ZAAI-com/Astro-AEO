@@ -35,13 +35,13 @@ const loadTurndown = createTurndownLoader();
  */
 async function importWithDomParser(importTurndown) {
   const root = /** @type {typeof globalThis & { window?: any }} */ (globalThis);
-  const hadGlobalParser = Object.prototype.hasOwnProperty.call(root, 'DOMParser');
+  const hadGlobalParser = Object.hasOwn(root, 'DOMParser');
   const previousGlobalParser = root.DOMParser;
-  const hadWindow = Object.prototype.hasOwnProperty.call(root, 'window');
+  const hadWindow = Object.hasOwn(root, 'window');
   const previousWindow = root.window;
   const previousWindowObject = isObject(root.window) ? root.window : undefined;
   const hadWindowParser = previousWindowObject
-    ? Object.prototype.hasOwnProperty.call(previousWindowObject, 'DOMParser')
+    ? Object.hasOwn(previousWindowObject, 'DOMParser')
     : false;
   const previousWindowParser = previousWindowObject?.DOMParser;
   let installedGlobalParser = false;

@@ -34,7 +34,7 @@ export const ASTRO_6_LEGACY_PIPELINE = Symbol.for('astro.pipeline');
  */
 export async function withCollectionFlag(context, collect, run) {
   const locals = /** @type {Record<string, unknown>} */ (context.locals);
-  const hadValue = Object.prototype.hasOwnProperty.call(locals, COLLECT_FLAG);
+  const hadValue = Object.hasOwn(locals, COLLECT_FLAG);
   const previous = locals[COLLECT_FLAG];
   if (collect) locals[COLLECT_FLAG] = true;
   else delete locals[COLLECT_FLAG];

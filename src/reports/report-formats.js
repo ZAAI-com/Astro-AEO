@@ -65,6 +65,7 @@ export function renderDataReport(report, format) {
     return documentHtml(heading, warningHtml(report.warnings) + table);
   }
   if (format === 'markdown') {
+    // biome-ignore lint/suspicious/noShadowRestrictedNames: a local cell escaper, not the legacy global
     const escape = (/** @type {string} */ value) =>
       escapeXml(printable(value))
         .replaceAll('|', '&#124;')

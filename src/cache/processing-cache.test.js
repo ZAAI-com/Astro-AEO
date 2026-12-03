@@ -100,6 +100,7 @@ describe('processing cache', () => {
     expect(key(/\s*\|\s*Acme$/)).not.toBe(key(/\s*\|\s*Other$/));
     expect(key(/acme$/)).not.toBe(key(/acme$/i));
     expect(key(/Acme$/)).not.toBe(key('Acme$'));
+    // biome-ignore lint/complexity/useRegexLiterals: compares a constructed pattern with a literal
     expect(key(/\s*\|\s*Acme$/)).toBe(key(new RegExp('\\s*\\|\\s*Acme$')));
   });
 

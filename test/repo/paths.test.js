@@ -58,7 +58,7 @@ function trackedTopLevel(base) {
  * @param {string} base
  * @returns {boolean}
  */
-export function isCandidate(token, base) {
+function isCandidate(token, base) {
   const kind = trackedTopLevel(base).get(token.split('/')[0]);
   return token.includes('/') ? kind !== undefined : kind === 'file';
 }
@@ -70,7 +70,7 @@ export function isCandidate(token, base) {
  * @param {string} text
  * @returns {string[]}
  */
-export function pathTokens(text) {
+function pathTokens(text) {
   // A GitHub expression is a runtime value, never a literal path.
   const plain = text.replace(/\$\{\{[\s\S]*?\}\}/g, '$EXPR');
   /** @type {string[]} */
@@ -112,7 +112,7 @@ function textCandidates(text, base, origin) {
  * @param {string} path
  * @returns {string}
  */
-export function requiredPart(path) {
+function requiredPart(path) {
   const segments = path.split('/');
   const generated = segments.findIndex((segment) => GENERATED.has(segment));
   return (generated === -1 ? segments : segments.slice(0, generated)).join('/');
@@ -122,7 +122,7 @@ export function requiredPart(path) {
  * @param {Candidate[]} candidates
  * @returns {string[]} One line per missing path, naming who names it.
  */
-export function missingPaths(candidates) {
+function missingPaths(candidates) {
   return candidates
     .filter(({ path, base }) => {
       const required = requiredPart(path);
@@ -141,7 +141,7 @@ export function missingPaths(candidates) {
  * @param {any} document Parsed YAML.
  * @returns {Candidate[]}
  */
-export function workflowCandidates(source, document) {
+function workflowCandidates(source, document) {
   /** @type {Candidate[]} */
   const candidates = [];
   /**
@@ -200,7 +200,7 @@ export function workflowCandidates(source, document) {
  * @param {any} pkg
  * @returns {Candidate[]}
  */
-export function packageCandidates(pkg) {
+function packageCandidates(pkg) {
   const source = relative(REPO_ROOT, join(PACKAGE_ROOT, 'package.json'));
   /** @type {Candidate[]} */
   const candidates = [];
@@ -236,7 +236,7 @@ export function packageCandidates(pkg) {
  * @param {string} text
  * @returns {Candidate[]}
  */
-export function plainTextCandidates(source, text) {
+function plainTextCandidates(source, text) {
   return text
     .split('\n')
     .flatMap((line, index) =>
@@ -291,7 +291,9 @@ describe('path extractor', () => {
       'node ./kit/scripts/release/release-check.mjs --tag "$GITHUB_REF_NAME" --root=test/fixtures/sites/demo',
       'curl https://example.com/src/index.js -o out.json',
       'ls test/fixtures/*.json src/{a,b}.js `pwd`/src',
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: shell and workflow syntax under test
       'astro dev --root "$repo_root/test/fixtures/sites/demo" && rm -rf ${root}/test/fixtures/sites/demo/dist',
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: shell and workflow syntax under test
       'cp node_modules/astro/package.json . 2>/dev/null; echo ${{ inputs.target }}',
       // Lone words: only a tracked top-level file counts, never a directory name.
       'pnpm test && test -s kit && cat .tool-versions',

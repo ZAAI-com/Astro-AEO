@@ -17,7 +17,7 @@ export function assertExactPathname(path, label = 'pathname') {
     const code = character.charCodeAt(0);
     return code < 32 || code === 127;
   });
-  if (hasControl || /[\\?#*{}\[\]]/.test(path) || path.endsWith('/') || path.includes('//')) {
+  if (hasControl || /[\\?#*{}[\]]/.test(path) || path.endsWith('/') || path.includes('//')) {
     throw new TypeError(
       `${label} must be normalized and contain no query, fragment, glob, or trailing slash.`,
     );

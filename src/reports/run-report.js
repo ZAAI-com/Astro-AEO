@@ -128,7 +128,7 @@ export async function runReport(args, environment = {}) {
   } else {
     const root = path(input ?? '.');
     const dist = path(values.dist ?? join(input ?? '.', 'dist'));
-    let manifest = values.manifest ? path(values.manifest) : undefined;
+    const manifest = values.manifest ? path(values.manifest) : undefined;
     const maxTokens =
       values['max-tokens'] === undefined
         ? undefined

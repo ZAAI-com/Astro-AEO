@@ -37,7 +37,7 @@ function clone(value, path, seen) {
     if (Array.isArray(value)) {
       const output = [];
       for (let index = 0; index < value.length; index++) {
-        if (!Object.prototype.hasOwnProperty.call(value, index)) {
+        if (!Object.hasOwn(value, index)) {
           throw new TypeError(`${path} must not contain sparse arrays.`);
         }
         output.push(clone(value[index], `${path}[${index}]`, seen));

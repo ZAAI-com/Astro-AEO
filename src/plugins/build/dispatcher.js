@@ -353,7 +353,7 @@ function normalizeResult(result, plugin, stage, pathname) {
       invalid: true,
     };
   }
-  if (action === 'replace' && !Object.prototype.hasOwnProperty.call(result, 'value')) {
+  if (action === 'replace' && !Object.hasOwn(result, 'value')) {
     return {
       action,
       diagnostics: [...diagnostics, failure(plugin, stage, pathname, 'plugin-invalid-result')],

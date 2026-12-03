@@ -60,7 +60,7 @@ describe('CorpusManifestV1', () => {
     expect(manifest.pages[0].chunks).toEqual(['/a', '/b']);
     expect(manifest.pages[0].hash).toBe(await sha256Digest('a\nb'));
     expect(manifest.artifacts[0].hash).toBe(await sha256Digest('bytes'));
-    expect(serializeCorpusManifest(manifest)).toMatch(/^\{\n  "version": 1,/);
+    expect(serializeCorpusManifest(manifest)).toMatch(/^\{\n {2}"version": 1,/);
     expect(serializeCorpusManifest(manifest).endsWith('\n')).toBe(true);
     expect(serializeCorpusManifest(manifest)).not.toContain('"markdown":');
     expect(serializeCorpusManifest(manifest)).not.toContain('"contents":');
