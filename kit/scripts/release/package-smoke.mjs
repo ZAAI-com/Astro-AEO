@@ -12,7 +12,8 @@
 //   tracked file matching that pattern. `src/reports/contracts.js` reads
 //   `schema/<name>.schema.json` this way; the schemas named in `exports` are also
 //   required as export targets.
-// Nothing that is a test, a tsconfig.json, repository tooling or untracked may ship.
+// Nothing that is a test, a tsconfig.json, a maintainer note, repository tooling or
+// untracked may ship.
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { relative, resolve, sep } from 'node:path';
@@ -63,6 +64,9 @@ const ALWAYS = ['package.json', 'README.md', 'LICENSE'];
 export const FORBIDDEN = [
   [/(?:^|\/)[^/]+\.test\.[cm]?[jt]s$/, 'a test file'],
   [/(?:^|\/)tsconfig\.json$/, 'a TypeScript project file'],
+  // Feature READMEs are user documentation and ship. These three describe the source
+  // tree, the output writer and the shared helpers to maintainers only.
+  [/^src\/(?:(?:output|shared)\/)?README\.md$/, 'a maintainer note'],
   [/^(?:kit|test|docs|recipes|\.github|\.changeset)\//, 'repository tooling, not package code'],
 ];
 

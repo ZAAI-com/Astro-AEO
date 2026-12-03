@@ -100,11 +100,14 @@
   "files": [
     "src",
     "schema",
-    "README.md",
-    "LICENSE",
+    "./README.md",
+    "./LICENSE",
     "!**/*.test.js",
     "!**/*.test.ts",
-    "!src/tsconfig.json"
+    "!src/tsconfig.json",
+    "!src/README.md",
+    "!src/output/README.md",
+    "!src/shared/README.md"
   ],
   "engines": {
     "node": ">=22.22.1"

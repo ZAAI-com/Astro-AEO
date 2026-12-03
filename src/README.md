@@ -66,8 +66,9 @@ semantic and schema, so it is a unit of its own too (`components`). The comment 
 | [`shared`](shared/README.md) | Small helpers any feature may use; imports no feature | edge-safe, except `node/` |
 | [`starlight`](starlight/README.md) | Starlight plugin | edge-safe (entry `src/starlight.js` is Node) |
 
-Most feature READMEs are user documentation first. `output` and `shared` have no user-facing
-behavior, so their READMEs are for maintainers only.
+Most feature READMEs are user documentation first, and they ship in the npm package. `output`
+and `shared` have no user-facing behavior, so their READMEs are for maintainers only. Those two
+and this page are excluded from the package (`files` in `package.json`).
 
 ## Where code may run
 

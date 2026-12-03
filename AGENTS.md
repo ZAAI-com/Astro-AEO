@@ -142,7 +142,8 @@ pnpm run release:check -- --quick        # the broad gate before handoff
   never hand-edit `schema/astro-aeo.schema.json` or anything else in `schema/`.
 - Published behavior, configuration, types, generated output or runtime compatibility changes
   need `pnpm changeset`. Docs, tests and maintenance use an empty one only when CI requires it. A
-  README under `src/` ships unless `package.json` `files` excludes it, and then editing it counts.
+  feature README under `src/` ships, so editing it counts. `src/README.md`,
+  `src/output/README.md` and `src/shared/README.md` are maintainer notes that `files` excludes.
 - Before handoff, run checks proportional to the change, then `pnpm run release:check -- --quick`.
   Never run two full release gates on one machine at once: they bind fixed loopback ports and
   build into the same fixture folders. Versioning, the full gate and publication are in

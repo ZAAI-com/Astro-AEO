@@ -27,6 +27,7 @@ const SHIPPED = [
   'src/components.js',
   'src/audit/cli/audit.js',
   'src/cli/astro-aeo.js',
+  'src/corpus/README.md',
   'schema/astro-aeo.schema.json',
 ];
 const COLOCATED_TESTS = ['src/config/config.test.js', 'cli/audit.test.js', 'components/index.test.ts'];
@@ -39,6 +40,9 @@ const UNSHIPPED = [
   'kit/benchmarks/run.mjs',
   'AGENTS.md',
   'CHANGELOG.md',
+  'src/README.md',
+  'src/output/README.md',
+  'src/shared/README.md',
 ];
 
 let repo = '';
@@ -60,7 +64,10 @@ afterAll(async () => {
 
 describe('changeset changedFilePatterns', () => {
   test('declare exactly the files package.json publishes', () => {
-    const expected = packageJson.files.map((/** @type {string} */ entry) => {
+    // `files` anchors its root files with "./" (see package-smoke.test.js); Changesets
+    // patterns are already relative to the package root.
+    const expected = packageJson.files.map((/** @type {string} */ raw) => {
+      const entry = raw.replace(/^\.\//, '');
       if (entry.startsWith('!')) return entry;
       return statSync(resolve(PACKAGE_ROOT, entry)).isDirectory() ? `${entry}/**` : entry;
     });

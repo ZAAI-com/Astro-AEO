@@ -27,11 +27,14 @@ A change needs a changeset when it touches a file that ships. `changedFilePatter
 
 | Counts | Does not count |
 | --- | --- |
-| `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, and everything outside those paths (`docs/`, `test/`, `kit/`, `recipes/`, `.github/`) |
+| `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, the three maintainer notes (`src/README.md`, `src/output/README.md`, `src/shared/README.md`), and everything outside those paths (`docs/`, `test/`, `kit/`, `recipes/`, `.github/`) |
 
-A feature README under `src/` ships in the tarball, so editing one counts. Documentation, tests
-and internal maintenance may use an empty changeset (`pnpm changeset --empty`) only when CI
-explicitly requires one.
+A feature README under `src/` ships in the tarball, so editing one counts. The three maintainer
+notes do not ship and do not count. Documentation, tests and internal maintenance may use an empty
+changeset (`pnpm changeset --empty`) only when CI explicitly requires one.
+
+The patterns mirror `files` in `package.json`, and `kit/scripts/release/check-changesets.test.js`
+fails when the two lists disagree.
 
 `kit/scripts/release/check-changesets.mjs --since <ref>` (also `pnpm run changeset:check`, against
 `origin/main`) passes when `changeset status` finds every counted change covered. When it does
@@ -141,8 +144,15 @@ code, not from a hand-written list:
 - for a computed `new URL('<dir>/' + name + '<suffix>', import.meta.url)`, every tracked file
   matching that pattern.
 
-Forbidden in the tarball: test files, any `tsconfig.json`, anything under `kit/`, `test/`, `docs/`,
-`recipes/`, `.github/` or `.changeset/`, and any file git does not track.
+Forbidden in the tarball: test files, any `tsconfig.json`, the three maintainer notes
+(`src/README.md`, `src/output/README.md`, `src/shared/README.md`), anything under `kit/`, `test/`,
+`docs/`, `recipes/`, `.github/` or `.changeset/`, and any file git does not track.
+
+`files` in `package.json` spells its two root files `./README.md` and `./LICENSE`. The leading
+`./` matters: npm turns a plain `README.md` entry into a rule that matches that file name at any
+depth, and that rule wins over an exclusion such as `!src/README.md`. Anchored at the package
+root, the entry leaves the exclusions alone. `kit/scripts/release/package-smoke.test.js` pins the
+spelling.
 
 The size ceilings, 1,000,000 bytes packed and 3,000,000 bytes unpacked, live in
 [`kit/benchmarks/thresholds.mjs`](../../kit/benchmarks/thresholds.mjs) (`packagePackedBytes`,

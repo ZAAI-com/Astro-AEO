@@ -1,5 +1,5 @@
 // @ts-check
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
@@ -77,6 +77,26 @@ describe('package contents derived from this repository', () => {
       'forbidden package file is present: kit/scripts/lib/paths.mjs (repository tooling, not package code)',
       'forbidden package file is present: docs/guide.md (repository tooling, not package code)',
     ]);
+  });
+
+  // npm turns a plain file entry such as "README.md" into a rule that matches that base
+  // name at any depth, and that rule wins over an exclusion such as "!src/README.md". A
+  // leading "./" anchors the entry at the package root, so the exclusions hold.
+  test('package.json anchors the root files it lists', () => {
+    const listed = /** @type {string[]} */ (pkg.files)
+      .filter((entry) => !entry.startsWith('!') && statSync(join(PACKAGE_ROOT, entry)).isFile());
+    expect(listed).toEqual(['./README.md', './LICENSE']);
+  });
+
+  test('fails when a maintainer note is present, and lets a feature README ship', () => {
+    const notes = ['src/README.md', 'src/output/README.md', 'src/shared/README.md'];
+    const shipped = ['README.md', 'src/corpus/README.md', 'src/corpus/rag/README.md', 'src/integration/README.md'];
+    const errors = checkPackContents({
+      files: [...new Set([...files, ...shipped, ...notes])],
+      tracked: [...new Set([...files, ...shipped, ...notes])],
+      requirements,
+    });
+    expect(errors).toEqual(notes.map((path) => `forbidden package file is present: ${path} (a maintainer note)`));
   });
 
   test('fails when an untracked file is present, unless there is no checkout', () => {
