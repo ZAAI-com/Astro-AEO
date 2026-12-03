@@ -1,0 +1,340 @@
+# artifacts
+/en/llms.txt kind=index locale="en" section=null part=null tokens=54 source=null contents=d745c5974b223ab6
+/en/llms-full.txt kind=full locale="en" section=null part=null tokens=217 source=null pageIds=["/en/","/en/guide"] contents=ea5cc6b6134f10c6
+/fr/llms.txt kind=index locale="fr" section=null part=null tokens=54 source=null contents=ab93cf29515c1706
+/fr/llms-full.txt kind=full locale="fr" section=null part=null tokens=217 source=null pageIds=["/fr/","/fr/guide"] contents=2dc722f9b007c9ba
+/en/llms-small.txt kind=small locale="en" section=null part=null tokens=93 source=null pageIds=["/en/","/en/guide"] contents=decea92948fa5723
+/fr/llms-small.txt kind=small locale="fr" section=null part=null tokens=93 source=null pageIds=["/fr/","/fr/guide"] contents=27b317a4f731bd5b
+/en/llms/home-0001.txt kind=chunk locale="en" section="Home" part=1 tokens=39 source=null pageIds=["/en/"] contents=31bda414f48de5f7
+/en/llms/pages-0001.txt kind=chunk locale="en" section="Pages" part=1 tokens=64 source=null pageIds=["/en/guide"] contents=77c14c5bee93d15e
+/en/llms/pages-0002.txt kind=chunk locale="en" section="Pages" part=2 tokens=48 source=null pageIds=["/en/guide"] contents=1648d412f3967538
+/en/llms/pages-0003.txt kind=chunk locale="en" section="Pages" part=3 tokens=50 source=null pageIds=["/en/guide"] contents=c63c360cbf015498
+/en/llms/pages-0004.txt kind=chunk locale="en" section="Pages" part=4 tokens=49 source=null pageIds=["/en/guide"] contents=d951402da72e9ac4
+/en/llms/pages-0005.txt kind=chunk locale="en" section="Pages" part=5 tokens=48 source=null pageIds=["/en/guide"] contents=e48968fec7f97890
+/fr/llms/home-0001.txt kind=chunk locale="fr" section="Home" part=1 tokens=39 source=null pageIds=["/fr/"] contents=de7c7a2459010d31
+/fr/llms/pages-0001.txt kind=chunk locale="fr" section="Pages" part=1 tokens=64 source=null pageIds=["/fr/guide"] contents=364d3dfa26ed5174
+/fr/llms/pages-0002.txt kind=chunk locale="fr" section="Pages" part=2 tokens=48 source=null pageIds=["/fr/guide"] contents=394a99ae94bc8009
+/fr/llms/pages-0003.txt kind=chunk locale="fr" section="Pages" part=3 tokens=50 source=null pageIds=["/fr/guide"] contents=55da9554f8b9da73
+/fr/llms/pages-0004.txt kind=chunk locale="fr" section="Pages" part=4 tokens=49 source=null pageIds=["/fr/guide"] contents=dbd8a90908eb60d9
+/fr/llms/pages-0005.txt kind=chunk locale="fr" section="Pages" part=5 tokens=48 source=null pageIds=["/fr/guide"] contents=79de3ddebd405c8d
+# diagnostics
+small-corpus-first-block-omitted warning pathname="/en/guide" details={"locale":"en","section":"Pages"} message=The first indivisible block for "/en/guide" does not fit; its wrapper was retained.
+small-corpus-first-block-omitted warning pathname="/fr/guide" details={"locale":"fr","section":"Pages"} message=The first indivisible block for "/fr/guide" does not fit; its wrapper was retained.
+corpus-chunk-over-budget warning pathname="/en/guide" details={"locale":"en","section":"Pages"} message=An indivisible unit for "/en/guide" requires 64 tokens and exceeds the 60-token chunk budget.
+corpus-chunk-over-budget warning pathname="/fr/guide" details={"locale":"fr","section":"Pages"} message=An indivisible unit for "/fr/guide" requires 64 tokens and exceeds the 60-token chunk budget.
+# rag records
+# tokenizer {"name":"astro-aeo-approx","version":"1","approximate":true}
+# manifest
+{
+  "version": 1,
+  "origin": "https://example.test",
+  "base": "/docs",
+  "tokenizer": {
+    "name": "astro-aeo-approx",
+    "version": "1",
+    "approximate": true
+  },
+  "locales": [
+    {
+      "origin": "https://example.test",
+      "locale": "en",
+      "language": "en",
+      "canonicalArtifact": "/docs/en/llms.txt"
+    },
+    {
+      "origin": "https://example.test",
+      "locale": "fr",
+      "language": "fr",
+      "canonicalArtifact": "/docs/fr/llms.txt"
+    }
+  ],
+  "pages": [
+    {
+      "origin": "https://example.test",
+      "id": "/en/",
+      "canonicalUrl": "https://example.test/en/",
+      "markdownUrl": "https://example.test/en.md",
+      "locale": "en",
+      "language": "en",
+      "section": "Home",
+      "tokenCount": 10,
+      "hash": "sha256:eca2fe5ca1c8f7d96bffd3652e2c2d296ebc56c30efdd6838f5c370e6e1983e2",
+      "sourceStrategy": "rendered",
+      "chunks": [
+        "/docs/en/llms/home-0001.txt"
+      ]
+    },
+    {
+      "origin": "https://example.test",
+      "id": "/en/guide",
+      "canonicalUrl": "https://example.test/en/guide",
+      "markdownUrl": "https://example.test/en/guide.md",
+      "locale": "en",
+      "language": "en",
+      "section": "Pages",
+      "tokenCount": 134,
+      "hash": "sha256:2a8e6dc39314f58c49114e2c67e6be6de88461ee973c6389d1c4eb298d25787b",
+      "sourceStrategy": "rendered",
+      "chunks": [
+        "/docs/en/llms/pages-0001.txt",
+        "/docs/en/llms/pages-0002.txt",
+        "/docs/en/llms/pages-0003.txt",
+        "/docs/en/llms/pages-0004.txt",
+        "/docs/en/llms/pages-0005.txt"
+      ]
+    },
+    {
+      "origin": "https://example.test",
+      "id": "/fr/",
+      "canonicalUrl": "https://example.test/fr/",
+      "markdownUrl": "https://example.test/fr.md",
+      "locale": "fr",
+      "language": "fr",
+      "section": "Home",
+      "tokenCount": 10,
+      "hash": "sha256:3fc78c70b081e3d0884c585aa8156e0890eb4cfef6780253d379368a9a2571b3",
+      "sourceStrategy": "rendered",
+      "chunks": [
+        "/docs/fr/llms/home-0001.txt"
+      ]
+    },
+    {
+      "origin": "https://example.test",
+      "id": "/fr/guide",
+      "canonicalUrl": "https://example.test/fr/guide",
+      "markdownUrl": "https://example.test/fr/guide.md",
+      "locale": "fr",
+      "language": "fr",
+      "section": "Pages",
+      "tokenCount": 134,
+      "hash": "sha256:d45a57a1a795b26df955f513509b4579af340fda9e7acb0f6238f7135da5bb09",
+      "sourceStrategy": "rendered",
+      "chunks": [
+        "/docs/fr/llms/pages-0001.txt",
+        "/docs/fr/llms/pages-0002.txt",
+        "/docs/fr/llms/pages-0003.txt",
+        "/docs/fr/llms/pages-0004.txt",
+        "/docs/fr/llms/pages-0005.txt"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms-full.txt",
+      "kind": "full",
+      "locale": "en",
+      "section": null,
+      "part": null,
+      "tokenCount": 217,
+      "hash": "sha256:ea5cc6b6134f10c610b622783a80ffb30367568a18d4d7d0ef7be744bf77f08b",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms-small.txt",
+      "kind": "small",
+      "locale": "en",
+      "section": null,
+      "part": null,
+      "tokenCount": 93,
+      "hash": "sha256:decea92948fa5723eae11974a722b86fea2fb73c7770919515914d4b004679c6",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms.txt",
+      "kind": "index",
+      "locale": "en",
+      "section": null,
+      "part": null,
+      "tokenCount": 54,
+      "hash": "sha256:d745c5974b223ab6811414135953b5b25856b97a77b69405b9389df7f2e9c053",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms/home-0001.txt",
+      "kind": "chunk",
+      "locale": "en",
+      "section": "Home",
+      "part": 1,
+      "tokenCount": 39,
+      "hash": "sha256:31bda414f48de5f71f6dbf416929ab94948ebc8ddbdf12e313dc866023a99b39",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms/pages-0001.txt",
+      "kind": "chunk",
+      "locale": "en",
+      "section": "Pages",
+      "part": 1,
+      "tokenCount": 64,
+      "hash": "sha256:77c14c5bee93d15ea6095e6c22fe2e9eb188688e532c866b80ec698f3075d628",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms/pages-0002.txt",
+      "kind": "chunk",
+      "locale": "en",
+      "section": "Pages",
+      "part": 2,
+      "tokenCount": 48,
+      "hash": "sha256:1648d412f39675387b7cc717be6904d9474cc4763249c52d56233734d1fa2052",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms/pages-0003.txt",
+      "kind": "chunk",
+      "locale": "en",
+      "section": "Pages",
+      "part": 3,
+      "tokenCount": 50,
+      "hash": "sha256:c63c360cbf015498df11e802bc1aa03e1b6c287b820cc0e00de864b962a49694",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms/pages-0004.txt",
+      "kind": "chunk",
+      "locale": "en",
+      "section": "Pages",
+      "part": 4,
+      "tokenCount": 49,
+      "hash": "sha256:d951402da72e9ac46ae787d502356ee59b73beb97b2b090868206bd5b1fa0acb",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms/pages-0005.txt",
+      "kind": "chunk",
+      "locale": "en",
+      "section": "Pages",
+      "part": 5,
+      "tokenCount": 48,
+      "hash": "sha256:e48968fec7f978902a80ec7567a9fc4ff269dab0bfe8db001bcd02f0dbdfde79",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/fr/llms-full.txt",
+      "kind": "full",
+      "locale": "fr",
+      "section": null,
+      "part": null,
+      "tokenCount": 217,
+      "hash": "sha256:2dc722f9b007c9badd2822546efbc5607f89ea87cad06b4f3bf9bf7716309d6c",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/fr/llms-small.txt",
+      "kind": "small",
+      "locale": "fr",
+      "section": null,
+      "part": null,
+      "tokenCount": 93,
+      "hash": "sha256:27b317a4f731bd5b3069f94a357ffe33d7432ed31d2fbd9c05f1540fec231695",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/fr/llms.txt",
+      "kind": "index",
+      "locale": "fr",
+      "section": null,
+      "part": null,
+      "tokenCount": 54,
+      "hash": "sha256:ab93cf29515c1706f173ac1aa0b5e42d0347e97c74d3ee9ce240f419903f835b",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/fr/llms/home-0001.txt",
+      "kind": "chunk",
+      "locale": "fr",
+      "section": "Home",
+      "part": 1,
+      "tokenCount": 39,
+      "hash": "sha256:de7c7a2459010d318431c523fda1d5da44191f00f770e78ff91755454201995c",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/fr/llms/pages-0001.txt",
+      "kind": "chunk",
+      "locale": "fr",
+      "section": "Pages",
+      "part": 1,
+      "tokenCount": 64,
+      "hash": "sha256:364d3dfa26ed5174c8d41817bded3e7ea01c7e6bfe9e73dd9f9ae6a0315276ad",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/fr/llms/pages-0002.txt",
+      "kind": "chunk",
+      "locale": "fr",
+      "section": "Pages",
+      "part": 2,
+      "tokenCount": 48,
+      "hash": "sha256:394a99ae94bc8009f32d9b0dad1a22b962b163510835fd7ac865b2a9cca4e9dc",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/fr/llms/pages-0003.txt",
+      "kind": "chunk",
+      "locale": "fr",
+      "section": "Pages",
+      "part": 3,
+      "tokenCount": 50,
+      "hash": "sha256:55da9554f8b9da73bbb6d9a64ed4f1784378e45256f15259d819d54c45f9a4c9",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/fr/llms/pages-0004.txt",
+      "kind": "chunk",
+      "locale": "fr",
+      "section": "Pages",
+      "part": 4,
+      "tokenCount": 49,
+      "hash": "sha256:dbd8a90908eb60d9dda86ebdead03d5ae1ec61c59005ba88db4b7cbda00cf278",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/fr/llms/pages-0005.txt",
+      "kind": "chunk",
+      "locale": "fr",
+      "section": "Pages",
+      "part": 5,
+      "tokenCount": 48,
+      "hash": "sha256:79de3ddebd405c8d80bd5a6c43bfe16d11a38e5271fce978f7e43cce26e18e18",
+      "encoding": "identity",
+      "sourcePathname": null
+    }
+  ]
+}
+
