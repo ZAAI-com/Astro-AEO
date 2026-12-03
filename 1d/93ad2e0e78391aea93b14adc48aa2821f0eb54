@@ -1,0 +1,77 @@
+src/extract/real-pages.test.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-32
+src/defuddle.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-128
+src/runtime/config.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 23
+src/core/page-model.test.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 14
+kit/scripts/release/compatibility-report.test.js
+  s_6e417685d83f35::t_e343c356e9028e 1-2,195,199-201,203-215,217-218
+  s_6e417685d83f35::t_6820d10720b6a8 25,202,216
+src/extract/html-to-md.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-175
+src/renderers/runtime/load-renderers.test.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-90
+src/extract/tabs.test.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-171
+kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_e343c356e9028e 53-58
+  s_6e417685d83f35::t_8defacd2c3cdd3 59-64
+src/renderers/build/preload-renderers.test.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-167
+src/extract/extractor.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-1086
+src/hooks/build-done.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 87
+src/cache/incremental.test.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 6
+src/extract/extractor.test.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-787
+src/extract.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 3-4,6
+src/renderers/defuddle.test.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-50
+src/index.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 28,173
+src/extract/extract.test.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-45
+src/renderers/build/preload-renderers.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-284
+src/renderers/mdx.test.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-77
+src/renderers/runtime/load-renderers.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 1-83
+src/runtime/serve.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 5,31,67
+src/runtime/serve.test.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 21
+src/config.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 8
+src/core/page-model.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 3-4,10,54,133-134,183
+src/build/collect.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 6,33,209
+src/build/collect.test.js
+  s_6e417685d83f35::t_1c5ac7f5f36234 9
+kit/benchmarks/run.mjs
+  s_6e417685d83f35::t_1c5ac7f5f36234 11
+package.json
+  s_6e417685d83f35::t_1c5ac7f5f36234 65,69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1d93ad2e0e78391aea93b14adc48aa2821f0eb54",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
