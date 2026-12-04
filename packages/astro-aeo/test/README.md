@@ -3,7 +3,7 @@
 Most tests sit beside the code they cover, as `*.test.js` under `src/` and `kit/`. This folder
 holds the suites that cover the whole package or the repository, the pieces tests share, and
 the fixtures. Development commands are also listed in
-[docs/contributing/testing.md](../docs/contributing/testing.md).
+[docs/contributing/testing.md](../../../docs/contributing/testing.md).
 
 ## Vitest projects
 

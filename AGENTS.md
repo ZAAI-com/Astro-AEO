@@ -21,11 +21,11 @@ projects, and `action.yml` the GitHub Action. Only `src`, `schema`, `README.md` 
 
 | To learn | Read |
 | --- | --- |
-| The feature list, entry files and zones | [`src/README.md`](src/README.md) |
+| The feature list, entry files and zones | [`src/README.md`](packages/astro-aeo/src/README.md) |
 | Build and request flows, the architecture guard | [`docs/contributing/architecture.md`](docs/contributing/architecture.md) |
-| Running and placing tests, what CI runs | [`docs/contributing/testing.md`](docs/contributing/testing.md), [`test/README.md`](test/README.md) |
+| Running and placing tests, what CI runs | [`docs/contributing/testing.md`](docs/contributing/testing.md), [`test/README.md`](packages/astro-aeo/test/README.md) |
 | Changesets, release gates, the tag | [`docs/contributing/releasing.md`](docs/contributing/releasing.md) |
-| Tooling and every script | [`kit/README.md`](kit/README.md) |
+| Tooling and every script | [`kit/README.md`](packages/astro-aeo/kit/README.md) |
 
 ## The working rule
 
@@ -120,7 +120,7 @@ Change none of these without an explicit owner decision; a removal also needs a 
 
 ## Commands
 
-The ones an agent needs; [`kit/README.md`](kit/README.md) lists every script.
+The ones an agent needs; [`kit/README.md`](packages/astro-aeo/kit/README.md) lists every script.
 
 ```bash
 pnpm install

@@ -53,7 +53,7 @@ as a broad local gate (see [releasing](releasing.md#the-release-check)).
 
 ## The seven Vitest projects
 
-All projects live in one config, [`kit/config/vitest.config.js`](../../kit/config/vitest.config.js).
+All projects live in one config, [`kit/config/vitest.config.js`](../../packages/astro-aeo/kit/config/vitest.config.js).
 Its global setup, `test/setup/clear-processing-caches.js`, runs once per run whichever projects
 are selected (see [fixtures](#fixtures-and-frozen-files)). The defaults are a 120-second test and
 hook timeout and an exclusion of `test/fixtures/**` and `recipes/**`.
@@ -101,7 +101,7 @@ and Node adapter pair. Both run `kit/scripts/checks/test-node-server-compat.mjs`
   build suites), `test/adapters/`, `test/edge/` and `test/recipes/` (their own projects),
   `test/contracts/` (tables shared by several suites, such as the `Accept` contract the
   middleware, the edge handlers and the workerd suite all test against) and `test/setup/`. See
-  [`test/README.md`](../../test/README.md).
+  [`test/README.md`](../../packages/astro-aeo/test/README.md).
 - Resolve paths through `test/setup/paths.js` (`PACKAGE_ROOT`, `FIXTURES`, `fixture()`,
   `ASTRO_BIN`, `CLI_BIN`) rather than a per-file constant.
 - Add or update tests with every behavior change.
@@ -109,7 +109,7 @@ and Node adapter pair. Both run `kit/scripts/checks/test-node-server-compat.mjs`
 ## Fixtures and frozen files
 
 Fixtures live in `test/fixtures/`, grouped by kind: `sites/`, `adapters/`, `golden/`,
-`consumers/`, `prebuilt/`, `corpus/`, `html/` and `shared/`. [`test/fixtures/README.md`](../../test/fixtures/README.md)
+`consumers/`, `prebuilt/`, `corpus/`, `html/` and `shared/`. [`test/fixtures/README.md`](../../packages/astro-aeo/test/fixtures/README.md)
 describes each one.
 
 Fixture and recipe builds import the working tree's `src/`, but the processing cache keys on the

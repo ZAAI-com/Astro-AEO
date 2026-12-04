@@ -9,7 +9,7 @@ crawler policies, and domain identity metadata with no external services or clie
 
 It is the Astro sibling of [Jekyll-AEO](https://github.com/ZAAI-com/Jekyll-AEO).
 
-> **New in 1.5: [EmDash CMS](src/emdash/README.md) support.** Running a site on
+> **New in 1.5: [EmDash CMS](packages/astro-aeo/src/emdash/README.md) support.** Running a site on
 > [EmDash](https://emdashcms.com/)? Add `emdashAeo()` and every published post, page, and project
 > gets a Markdown copy and a place in `llms.txt`, updated within seconds of publishing. It works
 > with the Blog, Marketing, Portfolio, and Starter templates, on Node and Cloudflare.
@@ -22,20 +22,20 @@ A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its
 
 ## Features
 
-- **EmDash CMS**: `emdashAeo()` lists every published EmDash entry at its public URL and keeps `llms.txt` current as editors publish, on Node and Cloudflare. See [EmDash CMS](src/emdash/README.md).
-- **Starlight**: `starlightAeo()` adds Astro-AEO to a Starlight docs site as a plugin. See [Starlight](src/starlight/README.md).
-- **[.md companion pages](src/serving/README.md)**: a clean Markdown copy of every page, preserving authored Markdown when available and otherwise extracting from rendered HTML.
-- **[llms.txt and llms-full.txt](src/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
-- **[Alternate link tags](src/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
-- **[JSON-LD components](src/schema/README.md#json-ld-components)**: FAQ, how-to, breadcrumb, organization, speakable, article, product, software application, review, item list, dataset, profile page, service, and local business.
-- **[Semantic graph](src/schema/README.md)**: one deterministic, XSS-safe managed Schema.org graph on every eligible page, with typed builders and integrity validation.
-- **[Complete head metadata](src/semantic/README.md)**: `AeoHead` owns canonical, robots, Open Graph, Twitter/X, locale, alternate, feed, pagination, author, and graph output without replacing unrelated authored tags.
-- **[robots.txt](src/discovery/README.md)**: allow search and retrieval bots, block training crawlers, with automatic `Sitemap:` and `llms.txt` hints.
-- **[Sitemap](src/discovery/sitemap/README.md)**: auto-wires the official [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/), verifies its build output before adding the `robots.txt` hint, and mirrors the index to a conventional `/sitemap.xml` when that target is free.
-- **[domain-profile.json](src/discovery/README.md#profile-email)**: a `/.well-known/domain-profile.json` identity file for authoritative answers about your site.
-- **[Validator CLI](src/cli/README.md)**: `npx astro-aeo validate` checks your build for common AEO mistakes.
-- **[Dev-server preview](src/serving/README.md)**: `llms.txt`, `robots.txt`, and `.md` companions are served live in `astro dev`.
-- **[Git last-modified](src/integration/README.md)**: freshness dates from git history or `article:modified_time`, with zero config.
+- **EmDash CMS**: `emdashAeo()` lists every published EmDash entry at its public URL and keeps `llms.txt` current as editors publish, on Node and Cloudflare. See [EmDash CMS](packages/astro-aeo/src/emdash/README.md).
+- **Starlight**: `starlightAeo()` adds Astro-AEO to a Starlight docs site as a plugin. See [Starlight](packages/astro-aeo/src/starlight/README.md).
+- **[.md companion pages](packages/astro-aeo/src/serving/README.md)**: a clean Markdown copy of every page, preserving authored Markdown when available and otherwise extracting from rendered HTML.
+- **[llms.txt and llms-full.txt](packages/astro-aeo/src/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
+- **[Alternate link tags](packages/astro-aeo/src/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
+- **[JSON-LD components](packages/astro-aeo/src/schema/README.md#json-ld-components)**: FAQ, how-to, breadcrumb, organization, speakable, article, product, software application, review, item list, dataset, profile page, service, and local business.
+- **[Semantic graph](packages/astro-aeo/src/schema/README.md)**: one deterministic, XSS-safe managed Schema.org graph on every eligible page, with typed builders and integrity validation.
+- **[Complete head metadata](packages/astro-aeo/src/semantic/README.md)**: `AeoHead` owns canonical, robots, Open Graph, Twitter/X, locale, alternate, feed, pagination, author, and graph output without replacing unrelated authored tags.
+- **[robots.txt](packages/astro-aeo/src/discovery/README.md)**: allow search and retrieval bots, block training crawlers, with automatic `Sitemap:` and `llms.txt` hints.
+- **[Sitemap](packages/astro-aeo/src/discovery/sitemap/README.md)**: auto-wires the official [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/), verifies its build output before adding the `robots.txt` hint, and mirrors the index to a conventional `/sitemap.xml` when that target is free.
+- **[domain-profile.json](packages/astro-aeo/src/discovery/README.md#profile-email)**: a `/.well-known/domain-profile.json` identity file for authoritative answers about your site.
+- **[Validator CLI](packages/astro-aeo/src/cli/README.md)**: `npx astro-aeo validate` checks your build for common AEO mistakes.
+- **[Dev-server preview](packages/astro-aeo/src/serving/README.md)**: `llms.txt`, `robots.txt`, and `.md` companions are served live in `astro dev`.
+- **[Git last-modified](packages/astro-aeo/src/integration/README.md)**: freshness dates from git history or `article:modified_time`, with zero config.
 
 ## Installation
 
@@ -83,7 +83,7 @@ site root, an alternate link tag, a managed Schema.org graph on each eligible pa
 canonical URL, and a sitemap (via the auto-wired `@astrojs/sitemap`). Enable `discovery.robots`,
 `site.profile`, `corpus.urlMap`, and the experimental `schema.corpus` outputs when you want them.
 
-Using EmDash or Starlight? Use [`emdashAeo()`](src/emdash/README.md) or [`starlightAeo()`](src/starlight/README.md)
+Using EmDash or Starlight? Use [`emdashAeo()`](packages/astro-aeo/src/emdash/README.md) or [`starlightAeo()`](packages/astro-aeo/src/starlight/README.md)
 instead of `aeo()`; each registers Astro-AEO with the right defaults for that framework.
 
 ## Configuration
@@ -98,7 +98,7 @@ aeo({
 });
 ```
 
-The [configuration reference](src/config/README.md) lists every option with its default.
+The [configuration reference](packages/astro-aeo/src/config/README.md) lists every option with its default.
 
 ## Documentation
 
@@ -106,31 +106,31 @@ Each feature has its own page.
 
 | Topic | Page |
 |---|---|
-| Every option and its default | [Configuration reference](src/config/README.md) |
-| Per-page options, authored sources, dynamic routes, catalogs, content and CMS helpers | [Pages](src/page/README.md) |
-| Which part of a rendered page becomes Markdown | [Extraction](src/extract/README.md) |
-| Custom renderers and the MDX and Defuddle adapters | [Markdown renderers](src/renderers/README.md) |
-| Where each part of the `.md` companions is documented | [Markdown companions](src/markdown/README.md) |
-| `.md` companions on every host, and content negotiation | [Serving](src/serving/README.md) |
-| `llms.txt`, `llms-full.txt`, sections, small corpora, chunks, manifests, versions, request-time corpora | [Corpus](src/corpus/README.md) |
-| Private and published RAG records, LangChain and LlamaIndex mappings | [RAG records](src/corpus/rag/README.md) |
-| `AeoHead`, canonical, social and graph metadata | [AeoHead and managed metadata](src/semantic/README.md) |
-| Schema graph API, schema corpus, JSON-LD components, Google profiles | [Schema](src/schema/README.md) |
-| `robots.txt`, domain profile, crawler registry | [Discovery](src/discovery/README.md) |
-| Sitemap wiring and the `/sitemap.xml` alias | [Sitemap](src/discovery/sitemap/README.md) |
-| IndexNow prepare and submit | [IndexNow](src/discovery/indexnow/README.md) |
-| Plugins and their hooks | [Plugin API](src/plugins/README.md) |
-| Privacy-first request analytics | [Analytics](src/analytics/README.md) |
-| The incremental processing cache and private build evidence | [Processing cache](src/cache/README.md) |
-| Negotiation on static Cloudflare, Netlify and Vercel sites | [Static edge negotiation](src/edge/README.md) |
-| Starlight docs sites | [Starlight plugin](src/starlight/README.md) |
-| EmDash CMS sites | [EmDash CMS integration](src/emdash/README.md) |
-| `astro-aeo validate` | [Validator CLI](src/cli/README.md) |
-| `astro-aeo audit`, publishing advice, content optimization | [Audit](src/audit/README.md) |
+| Every option and its default | [Configuration reference](packages/astro-aeo/src/config/README.md) |
+| Per-page options, authored sources, dynamic routes, catalogs, content and CMS helpers | [Pages](packages/astro-aeo/src/page/README.md) |
+| Which part of a rendered page becomes Markdown | [Extraction](packages/astro-aeo/src/extract/README.md) |
+| Custom renderers and the MDX and Defuddle adapters | [Markdown renderers](packages/astro-aeo/src/renderers/README.md) |
+| Where each part of the `.md` companions is documented | [Markdown companions](packages/astro-aeo/src/markdown/README.md) |
+| `.md` companions on every host, and content negotiation | [Serving](packages/astro-aeo/src/serving/README.md) |
+| `llms.txt`, `llms-full.txt`, sections, small corpora, chunks, manifests, versions, request-time corpora | [Corpus](packages/astro-aeo/src/corpus/README.md) |
+| Private and published RAG records, LangChain and LlamaIndex mappings | [RAG records](packages/astro-aeo/src/corpus/rag/README.md) |
+| `AeoHead`, canonical, social and graph metadata | [AeoHead and managed metadata](packages/astro-aeo/src/semantic/README.md) |
+| Schema graph API, schema corpus, JSON-LD components, Google profiles | [Schema](packages/astro-aeo/src/schema/README.md) |
+| `robots.txt`, domain profile, crawler registry | [Discovery](packages/astro-aeo/src/discovery/README.md) |
+| Sitemap wiring and the `/sitemap.xml` alias | [Sitemap](packages/astro-aeo/src/discovery/sitemap/README.md) |
+| IndexNow prepare and submit | [IndexNow](packages/astro-aeo/src/discovery/indexnow/README.md) |
+| Plugins and their hooks | [Plugin API](packages/astro-aeo/src/plugins/README.md) |
+| Privacy-first request analytics | [Analytics](packages/astro-aeo/src/analytics/README.md) |
+| The incremental processing cache and private build evidence | [Processing cache](packages/astro-aeo/src/cache/README.md) |
+| Negotiation on static Cloudflare, Netlify and Vercel sites | [Static edge negotiation](packages/astro-aeo/src/edge/README.md) |
+| Starlight docs sites | [Starlight plugin](packages/astro-aeo/src/starlight/README.md) |
+| EmDash CMS sites | [EmDash CMS integration](packages/astro-aeo/src/emdash/README.md) |
+| `astro-aeo validate` | [Validator CLI](packages/astro-aeo/src/cli/README.md) |
+| `astro-aeo audit`, publishing advice, content optimization | [Audit](packages/astro-aeo/src/audit/README.md) |
 | Every audit rule ID | [Audit rules](docs/rules.md) |
-| `astro-aeo doctor` and `astro-aeo fix` | [Doctor and fix](src/doctor/README.md) |
-| `astro-aeo report` | [Read-only data reports](src/reports/README.md) |
-| How build and request-time processing fit together | [How It Works](src/integration/README.md) |
+| `astro-aeo doctor` and `astro-aeo fix` | [Doctor and fix](packages/astro-aeo/src/doctor/README.md) |
+| `astro-aeo report` | [Read-only data reports](packages/astro-aeo/src/reports/README.md) |
+| How build and request-time processing fit together | [How It Works](packages/astro-aeo/src/integration/README.md) |
 | AI-assisted installation | [Setup prompt](docs/SETUP_PROMPT.md) |
 | Standards status, complementary tools, supported surfaces | [Standards and compatibility](docs/STANDARDS_AND_COMPATIBILITY.md) |
 | Upgrade notes for 1.2, 1.3 and 1.4 | [Migrating from earlier versions](docs/migrating.md) |
@@ -140,31 +140,31 @@ Each feature has its own page.
 
 `emdashAeo()` brings Astro-AEO to an [EmDash](https://emdashcms.com/) site: every published entry
 gets a Markdown copy and a place in `llms.txt` within seconds of publishing, on Node and Cloudflare.
-Setup, defaults and per-template notes are in [EmDash CMS integration](src/emdash/README.md).
+Setup, defaults and per-template notes are in [EmDash CMS integration](packages/astro-aeo/src/emdash/README.md).
 
 ## Starlight
 
 `starlightAeo()` adds Astro-AEO to a Starlight docs site as a plugin, and each docs page publishes
-its authored Markdown. Options and versioned docs are in [Starlight plugin](src/starlight/README.md).
+its authored Markdown. Options and versioned docs are in [Starlight plugin](packages/astro-aeo/src/starlight/README.md).
 
 ## Static edge negotiation
 
 A site with no adapter can still answer `Accept: text/markdown` at a page's own URL through a small
 handler on the Cloudflare, Netlify or Vercel edge. The plugin and the handlers are described in
-[Static edge negotiation](src/edge/README.md).
+[Static edge negotiation](packages/astro-aeo/src/edge/README.md).
 
 ## Audit
 
 `npx astro-aeo audit` checks a build directory or a deployed URL for broken links and anchors,
 duplicate metadata, companion quality, JSON-LD validity and hreflang, in seven report formats. Options,
-scores and content advice are in [Audit](src/audit/README.md); every rule is listed in
+scores and content advice are in [Audit](packages/astro-aeo/src/audit/README.md); every rule is listed in
 [docs/rules.md](docs/rules.md).
 
 ## Doctor and fix
 
 `npx astro-aeo doctor` reports what your project is set up to deploy and, with `--url`, what the
 deployment really does. `npx astro-aeo fix` makes a static host serve `.md` files as Markdown by
-editing one file. Both are described in [Doctor and fix](src/doctor/README.md).
+editing one file. Both are described in [Doctor and fix](packages/astro-aeo/src/doctor/README.md).
 
 ## GitHub Action
 
@@ -288,7 +288,7 @@ MIT (c) 2026 ZAAI. Built and maintained by [ZAAI](https://zaai.com). Sibling pro
 ### Compatibility and measurement evidence
 
 See [standards and supported surfaces](docs/STANDARDS_AND_COMPATIBILITY.md),
-[benchmark methodology](kit/benchmarks/README.md), and the
+[benchmark methodology](packages/astro-aeo/kit/benchmarks/README.md), and the
 [1.6.0 decision ledger](docs/release-evidence/1.6.0-decisions.md).
 Release checks include tarball and commit-pinned Git installs plus TypeScript and JS/JSDoc consumers.
 Local provider contracts do not certify deployed behavior.

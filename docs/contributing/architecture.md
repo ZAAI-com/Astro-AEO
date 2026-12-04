@@ -2,7 +2,7 @@
 
 This page is the cross-feature picture of `astro-aeo` for someone who knows JavaScript and Astro
 but not this codebase. Each of the 23 feature folders under `src/` has its own README for the
-detail of that feature; [`src/README.md`](../../src/README.md) lists them. Testing and releasing
+detail of that feature; [`src/README.md`](../../packages/astro-aeo/src/README.md) lists them. Testing and releasing
 have their own pages: [testing](testing.md) and [releasing](releasing.md).
 
 ## What the package does
@@ -114,7 +114,7 @@ build emits. In a build it runs in deferred mode: `write()` records a claim and 
 Nothing reaches the disk until `commit()`, which resolves ownership between generators, plugins,
 project routes, `public/` files and existing destinations, applies the validation thresholds, then
 writes through `commitFileTransaction`: every write is staged before any destination is moved, and
-a caught error rolls back. See [`src/output/README.md`](../../src/output/README.md).
+a caught error rolls back. See [`src/output/README.md`](../../packages/astro-aeo/src/output/README.md).
 
 **The sitemap finalizer.** `src/integration/sitemap-finalizer.js` is a second integration,
 `astro-aeo/sitemap-finalizer`, which `astro:config:setup` appends to the project's integration
@@ -170,7 +170,7 @@ flowchart TD
 
 Astro blanks request headers and query strings for prerendered routes, so content negotiation
 works only on routes rendered on demand. Direct `.md` requests do not depend on headers and work
-on static projects. See [`src/serving/README.md`](../../src/serving/README.md).
+on static projects. See [`src/serving/README.md`](../../packages/astro-aeo/src/serving/README.md).
 
 ### In-process rewrites
 
@@ -215,14 +215,14 @@ path" error, or Astro refused an on-demand route rewriting to a prerendered one.
 A site with no adapter has no middleware at request time. The optional edge plugin emits an edge
 manifest at build time, and a provider function (Cloudflare, Netlify or Vercel) in front of the
 static output calls the one decision function in `src/edge/runtime/handler.js`. See
-[`src/edge/README.md`](../../src/edge/README.md).
+[`src/edge/README.md`](../../packages/astro-aeo/src/edge/README.md).
 
 ## Where code may run
 
 Parts of `src/` are bundled into the user's server output and edge functions. A `node:` import
 there does not fail in this repository's tests; it fails later, in the user's build or at the
 edge. So every file under `src/` has a **zone**, set by its path in
-[`test/repo/architecture.config.js`](../../test/repo/architecture.config.js):
+[`test/repo/architecture.config.js`](../../packages/astro-aeo/test/repo/architecture.config.js):
 
 | Zone | Files | May use |
 | --- | --- | --- |
@@ -306,7 +306,7 @@ Some references are invisible to a plain import graph. Each is pinned by a test.
 
 ## The guard
 
-[`test/repo/architecture.test.js`](../../test/repo/architecture.test.js) parses every production
+[`test/repo/architecture.test.js`](../../packages/astro-aeo/test/repo/architecture.test.js) parses every production
 file under `src/` with the TypeScript parser, builds the import graph and runs the rules in
 `architecture.rules.js` on it. Each rule also runs on small synthetic graphs in the same file, so
 a rule that silently stopped matching fails there. In plain terms:
@@ -378,6 +378,6 @@ pin protects a consumer bundle or an extraction boundary.
   `robots.txt` and the domain profile depend only on configuration and are never declined.
 
 Rules that belong to one feature live in that feature's README, for example catalogs and their
-revalidation in [`src/page/README.md`](../../src/page/README.md), the fallback routes in
-[`src/serving/README.md`](../../src/serving/README.md), and analytics delivery in
-[`src/analytics/README.md`](../../src/analytics/README.md).
+revalidation in [`src/page/README.md`](../../packages/astro-aeo/src/page/README.md), the fallback routes in
+[`src/serving/README.md`](../../packages/astro-aeo/src/serving/README.md), and analytics delivery in
+[`src/analytics/README.md`](../../packages/astro-aeo/src/analytics/README.md).

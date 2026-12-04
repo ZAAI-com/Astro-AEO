@@ -45,5 +45,5 @@ directory.
 The adapter, edge and recipe projects run one file at a time with longer timeouts.
 `ASTRO_AEO_ADAPTER_RUNTIMES` (default `node,cloudflare,deno,bun`) selects the runtimes
 `adapters-runtime` exercises. One global setup, `test/setup/clear-processing-caches.js`, runs
-once per run whichever projects are selected; [`test/README.md`](../../test/README.md) explains
+once per run whichever projects are selected; [`test/README.md`](../../packages/astro-aeo/test/README.md) explains
 it.

@@ -219,6 +219,7 @@
     "indexnow:smoke": "node kit/scripts/checks/indexnow-network-smoke.mjs",
     "package:smoke": "node kit/scripts/release/package-smoke.mjs",
     "release:check": "node kit/scripts/release/release-check.mjs",
+    "readme:sync": "node kit/scripts/release/sync-package-readme.mjs",
     "compat:report": "node kit/scripts/release/compatibility-report.mjs --run-parity --sizes",
     "demo:dev": "cd test/fixtures/sites/demo && astro dev",
     "demo:build": "astro build --root test/fixtures/sites/demo",

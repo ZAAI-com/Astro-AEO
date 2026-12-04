@@ -1,7 +1,7 @@
 # Docs
 
 Pages that do not belong to one feature. Feature documentation lives in the README of each
-feature folder; the [source map](../src/README.md#features) lists them, and the
+feature folder; the [source map](../packages/astro-aeo/src/README.md#features) lists them, and the
 [root README](../README.md#documentation) indexes them for users.
 
 | Path | Holds |
@@ -20,11 +20,11 @@ keeps its path and names the new place.
 
 | Stub | Content now in |
 | --- | --- |
-| `CONTENT_OPTIMIZATION.md` | [Audit: Content optimization](../src/audit/README.md#content-optimization) |
-| `DOCTOR.md` | [Doctor: Deployment evidence and manual advice](../src/doctor/README.md#deployment-evidence-and-manual-advice) |
-| `GOOGLE_SCHEMA_PROFILES.md` | [Schema: Google structured-data profile scope](../src/schema/README.md#google-structured-data-profile-scope) |
-| `rag.md` | [RAG records: RAG ingestion](../src/corpus/rag/README.md#rag-ingestion) |
-| `reports.md` | [Reports: Read-only reports](../src/reports/README.md#read-only-reports) |
+| `CONTENT_OPTIMIZATION.md` | [Audit: Content optimization](../packages/astro-aeo/src/audit/README.md#content-optimization) |
+| `DOCTOR.md` | [Doctor: Deployment evidence and manual advice](../packages/astro-aeo/src/doctor/README.md#deployment-evidence-and-manual-advice) |
+| `GOOGLE_SCHEMA_PROFILES.md` | [Schema: Google structured-data profile scope](../packages/astro-aeo/src/schema/README.md#google-structured-data-profile-scope) |
+| `rag.md` | [RAG records: RAG ingestion](../packages/astro-aeo/src/corpus/rag/README.md#rag-ingestion) |
+| `reports.md` | [Reports: Read-only reports](../packages/astro-aeo/src/reports/README.md#read-only-reports) |
 
 Nothing in the repository links to a stub. Link to the new place instead.
 

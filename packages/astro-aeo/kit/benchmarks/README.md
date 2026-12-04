@@ -196,7 +196,7 @@ The latter includes two source-frozen current/control pairs and separately label
 `reconstructed` (`29729bb`) results up to 1,000 pages; later reports name that variant `baseline`. Control loads the integration module without registering
 it. These archived reports failed the prior package ceilings at review. The new 500,000 /
 1,900,000 ceilings are explicitly approved; subsequent gate results are recorded separately.
-Reference-runner relative timing and the 5% target remain unverified. See [release preparation](../../docs/release-evidence/1.6.0-release-preparation.md).
+Reference-runner relative timing and the 5% target remain unverified. See [release preparation](../../../../docs/release-evidence/1.6.0-release-preparation.md).
 
 ## Data folders
 

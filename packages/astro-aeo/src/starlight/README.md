@@ -153,7 +153,7 @@ An edge-safe file may reach only edge-safe files, so only `src/starlight.js` imp
 
 The four fixtures need Astro 7, because the pinned Starlight requires it; the two e2e files skip
 themselves on Astro 6. Each fixture declares its own `astro` and `@astrojs/starlight` dependencies
-so Vite bundles Starlight. The [`starlight` recipe](../../recipes/starlight/) is built and audited by
+so Vite bundles Starlight. The [`starlight` recipe](../../../../recipes/starlight/) is built and audited by
 `test/recipes/recipes.test.js`, and `test/fixtures/consumers/types-consumer/consumer.ts` checks the
 declarations.
 

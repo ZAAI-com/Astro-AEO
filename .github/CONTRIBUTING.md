@@ -6,7 +6,7 @@ step, so changes must work directly from a git dependency as well as from the np
 Start with the contributor pages: [architecture](../docs/contributing/architecture.md) (how the
 features fit together), [testing](../docs/contributing/testing.md) (running and placing tests) and
 [releasing](../docs/contributing/releasing.md) (changesets and the release gates). The
-[source map](../src/README.md) lists every feature folder; read a folder's README before you
+[source map](../packages/astro-aeo/src/README.md) lists every feature folder; read a folder's README before you
 change it.
 
 ## Development setup
@@ -34,7 +34,7 @@ because Vitest runs files concurrently and two Astro builds cannot safely share 
 
 - Use plain ESM JavaScript with `// @ts-check` and JSDoc.
 - Keep edge-safe code free of `node:` imports. Edge-safe code is every file under `src/` outside
-  the Node zone; the [source map](../src/README.md#where-code-may-run) says which files those are,
+  the Node zone; the [source map](../packages/astro-aeo/src/README.md#where-code-may-run) says which files those are,
   and `test/repo/architecture.test.js` enforces it.
 - Update public declarations in the same change as their implementation.
 - Keep configuration changes additive within a major. A rename keeps the old key working with

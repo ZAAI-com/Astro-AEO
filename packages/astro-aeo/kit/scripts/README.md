@@ -12,6 +12,7 @@ beside the script they cover as `*.test.js` and run in the `unit` project.
 | **`release/`** | | |
 | `release-check.mjs` | Runs the release gate: each step in order, stopping at the first failure | `pnpm run release:check`; `W1-Test.yml` manual run (`--require-clean`); `W2-Release.yml` (`--tag`, `--require-tag`, `--require-clean`) |
 | `check-changesets.mjs` | Passes when `changeset status` finds coverage since a Git ref, or when the changesets were already consumed into a new version and its changelog heading | `pnpm run changeset:check`; release:check, quick and full, unless `--require-tag`; `W1-Test.yml` pull request job |
+| `sync-package-readme.mjs` | Writes `packages/astro-aeo/README.md` from the root README with its relative links re-based for the package folder, and `LICENSE` as a byte copy; `--check` fails when a committed copy differs | `pnpm run readme:sync`; release:check, quick and full (`--check`) |
 | `check-release-metadata.mjs` | Checks the version is SemVer with an exact `CHANGELOG.md` heading and matches the tag; with `--require-tag`, also no pending changesets and a passed semantic validation record | release:check, quick and full |
 | `release-evidence.mjs` | `releaseEvidenceErrors`: validates a `<version>-semantic-validation.md` record (heading, release row, `Passed`, no `Pending`) | Imported by `check-release-metadata.mjs` |
 | `compatibility-report.mjs` | Diffs the published surface of the working tree against a release tag; fails on an unexpected removal or change, or writes the report | release:check, last step (`--check`, or `--sizes` with `--compat-report`); `pnpm run compat:report` |
@@ -44,7 +45,7 @@ beside the script they cover as `*.test.js` and run in the `unit` project.
 ## The release gate
 
 `pnpm run release:check -- --quick` runs, in order: schema freshness, migration docs freshness,
-the recipe link check, Changeset coverage, release metadata, `typecheck`, `test:types`, `test:types:js`, `pnpm test`,
+the recipe link check, the package README and LICENSE sync check, Changeset coverage, release metadata, `typecheck`, `test:types`, `test:types:js`, `pnpm test`,
 the packed tarball contents check (`package-smoke.mjs --inspect-only`), and the compatibility
 check. The full gate (no `--quick`) replaces the contents check with `test:dev`, `test:ssr`,
 `test:trailing`, both adapter projects, `test:edge`, `test:recipes`, `benchmark:audit`, the

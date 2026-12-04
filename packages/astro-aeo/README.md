@@ -57,7 +57,7 @@ Astro-AEO requires Astro 6 or newer and Node 22.22.1+ (Astro 5 and Node 20 proje
 }
 ```
 
-Prefer an AI-assisted install? Paste [`docs/SETUP_PROMPT.md`](docs/SETUP_PROMPT.md) into Claude Code, Cursor, or a similar assistant pointed at your Astro project and it will install and configure Astro-AEO for you. It detects Starlight and EmDash sites and sets them up with `starlightAeo()` or `emdashAeo()`.
+Prefer an AI-assisted install? Paste [`docs/SETUP_PROMPT.md`](../../docs/SETUP_PROMPT.md) into Claude Code, Cursor, or a similar assistant pointed at your Astro project and it will install and configure Astro-AEO for you. It detects Starlight and EmDash sites and sets them up with `starlightAeo()` or `emdashAeo()`.
 
 ## Quick Start
 
@@ -127,14 +127,14 @@ Each feature has its own page.
 | EmDash CMS sites | [EmDash CMS integration](src/emdash/README.md) |
 | `astro-aeo validate` | [Validator CLI](src/cli/README.md) |
 | `astro-aeo audit`, publishing advice, content optimization | [Audit](src/audit/README.md) |
-| Every audit rule ID | [Audit rules](docs/rules.md) |
+| Every audit rule ID | [Audit rules](../../docs/rules.md) |
 | `astro-aeo doctor` and `astro-aeo fix` | [Doctor and fix](src/doctor/README.md) |
 | `astro-aeo report` | [Read-only data reports](src/reports/README.md) |
 | How build and request-time processing fit together | [How It Works](src/integration/README.md) |
-| AI-assisted installation | [Setup prompt](docs/SETUP_PROMPT.md) |
-| Standards status, complementary tools, supported surfaces | [Standards and compatibility](docs/STANDARDS_AND_COMPATIBILITY.md) |
-| Upgrade notes for 1.2, 1.3 and 1.4 | [Migrating from earlier versions](docs/migrating.md) |
-| Development commands and test suites | [Development](docs/contributing/testing.md) |
+| AI-assisted installation | [Setup prompt](../../docs/SETUP_PROMPT.md) |
+| Standards status, complementary tools, supported surfaces | [Standards and compatibility](../../docs/STANDARDS_AND_COMPATIBILITY.md) |
+| Upgrade notes for 1.2, 1.3 and 1.4 | [Migrating from earlier versions](../../docs/migrating.md) |
+| Development commands and test suites | [Development](../../docs/contributing/testing.md) |
 
 ## EmDash CMS
 
@@ -158,7 +158,7 @@ handler on the Cloudflare, Netlify or Vercel edge. The plugin and the handlers a
 `npx astro-aeo audit` checks a build directory or a deployed URL for broken links and anchors,
 duplicate metadata, companion quality, JSON-LD validity and hreflang, in seven report formats. Options,
 scores and content advice are in [Audit](src/audit/README.md); every rule is listed in
-[docs/rules.md](docs/rules.md).
+[docs/rules.md](../../docs/rules.md).
 
 ## Doctor and fix
 
@@ -189,7 +189,7 @@ are uploaded even when they fail the job. Set `upload-sarif: 'false'` where the 
 
 ## Recipes
 
-[`recipes/`](recipes/) holds small, complete projects: marketing, blog, Starlight, SaaS, commerce,
+[`recipes/`](../../recipes/) holds small, complete projects: marketing, blog, Starlight, SaaS, commerce,
 local business, i18n, and SSR, plus six for EmDash: one per EmDash template (`emdash-blog`,
 `emdash-marketing`, `emdash-portfolio`, `emdash-starter`), a site that mixes them (`emdash`), and
 the same mix on Cloudflare (`emdash-cloudflare`). Each builds on its own and passes
@@ -197,7 +197,7 @@ the same mix on Cloudflare (`emdash-cloudflare`). Each builds on its own and pas
 
 ## Upgrading
 
-Upgrade notes for 1.2, 1.3 and 1.4 are in [docs/migrating.md](docs/migrating.md).
+Upgrade notes for 1.2, 1.3 and 1.4 are in [docs/migrating.md](../../docs/migrating.md).
 
 <a id="migrating-from-10"></a>
 
@@ -277,8 +277,8 @@ Kept: the flat `AeoPageRecord` fields (`url`, `mdHref`, `title`, `description`, 
 
 ## Contributing
 
-See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) for the workflow and
-[docs/contributing/testing.md](docs/contributing/testing.md) for the development commands and test
+See [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md) for the workflow and
+[docs/contributing/testing.md](../../docs/contributing/testing.md) for the development commands and test
 suites.
 
 ## License
@@ -287,8 +287,8 @@ MIT (c) 2026 ZAAI. Built and maintained by [ZAAI](https://zaai.com). Sibling pro
 
 ### Compatibility and measurement evidence
 
-See [standards and supported surfaces](docs/STANDARDS_AND_COMPATIBILITY.md),
+See [standards and supported surfaces](../../docs/STANDARDS_AND_COMPATIBILITY.md),
 [benchmark methodology](kit/benchmarks/README.md), and the
-[1.6.0 decision ledger](docs/release-evidence/1.6.0-decisions.md).
+[1.6.0 decision ledger](../../docs/release-evidence/1.6.0-decisions.md).
 Release checks include tarball and commit-pinned Git installs plus TypeScript and JS/JSDoc consumers.
 Local provider contracts do not certify deployed behavior.

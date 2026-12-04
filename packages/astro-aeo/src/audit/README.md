@@ -10,7 +10,7 @@ npx astro-aeo audit https://example.com/ --max-pages 200
 anchors, duplicate titles, descriptions and canonicals, Markdown companion quality, JSON-LD validity
 through the schema graph validator, and hreflang targets and return links. When the project's
 `.astro/aeo-cache` manifests sit beside the build directory, the build's own diagnostics and ownership
-conflicts are reported too. Every rule ID is listed in [docs/rules.md](../../docs/rules.md); an ID is the same
+conflicts are reported too. Every rule ID is listed in [docs/rules.md](../../../../docs/rules.md); an ID is the same
 string the build and `validate` already use as `code`.
 
 Offline audits resolve absolute and protocol-relative internal links, including hreflang, when the

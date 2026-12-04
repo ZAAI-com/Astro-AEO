@@ -6,7 +6,7 @@ ships only `src`, `schema`, `README.md` and `LICENSE`, and the tarball check in
 
 | Folder | Holds |
 | --- | --- |
-| [`config/`](config/README.md) | Biome, TypeScript and Vitest configuration |
+| [`config/`](../../../kit/config/README.md) | Biome, TypeScript and Vitest configuration |
 | [`scripts/`](scripts/README.md) | The release gate, schema generators, standalone checks and their shared helpers |
 | [`benchmarks/`](benchmarks/README.md) | Performance harnesses, their thresholds and committed measurements |
 
