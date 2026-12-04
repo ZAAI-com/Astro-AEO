@@ -1,0 +1,37 @@
+packages/astro-aeo/src/output/build/artifacts-messages.test.js
+  s_6e417685d83f35::t_7e26341c30eb09 761
+  s_6e417685d83f35::t_1b166dbed5ca2e 6,752-760,762-854
+  s_6e417685d83f35::t_6e53c1ab172f13 855
+packages/astro-aeo/src/integration/integration-lifecycle.test.js
+  s_6e417685d83f35::t_5bedff7cdff289 5,10,13-14,537,539,562,568,574-584,597,609,638-655
+  s_6e417685d83f35::t_244b169090c6c1 656
+packages/astro-aeo/src/integration/README.md
+  s_6e417685d83f35::t_1032e28189df02 148-151
+  s_6e417685d83f35::t_d92a33ebe59dde 169
+packages/astro-aeo/src/output/build/artifacts.js
+  s_6e417685d83f35::t_acf4cdcfbaeee5 38-42
+packages/astro-aeo/src/output/README.md
+  s_6e417685d83f35::t_1032e28189df02 75-81
+packages/astro-aeo/src/integration/sitemap-finalizer.js
+  s_6e417685d83f35::t_913ec2e50d4d87 18-33,35-37,39-50
+packages/astro-aeo/src/output/build/deferred-writer.js
+  s_6e417685d83f35::t_7fc329e06c4954 490-503,542
+packages/astro-aeo/src/output/build/immediate-writer.js
+  s_6e417685d83f35::t_d2f7092a44f169 158-165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e9c493bbf645f87a9502739600ef4d1714f5e81c",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
