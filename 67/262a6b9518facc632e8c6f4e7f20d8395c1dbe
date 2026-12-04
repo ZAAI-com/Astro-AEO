@@ -1,0 +1,23 @@
+packages/astro-aeo/src/integration/build-stages/indexnow.js
+  s_6e417685d83f35::t_e5f7e4cf18d621 106-108
+packages/astro-aeo/src/integration/build-stages/semantic.js
+  s_6e417685d83f35::t_e5f7e4cf18d621 214-215
+packages/astro-aeo/src/serving/artifact-handlers.js
+  s_6e417685d83f35::t_e5f7e4cf18d621 59-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "67262a6b9518facc632e8c6f4e7f20d8395c1dbe",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
