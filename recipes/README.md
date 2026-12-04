@@ -1,6 +1,8 @@
 # Recipes
 
-Small, complete Astro projects, one per kind of site. Each builds on its own and passes `astro-aeo audit` with no errors; `pnpm run test:recipes` proves it on every release. They are not part of the published package.
+Small, complete Astro projects, one per kind of site. Each builds on its own and passes `astro-aeo audit` with no errors; `pnpm run test:recipes` proves it on every release. They are not part of the published `astro-aeo` package.
+
+Start a new project from one of them with `npm create astro-aeo@latest -- --template <recipe>` (or without `--template` to choose): the [create-astro-aeo](../packages/create-astro-aeo/README.md) starter ships every recipe as a template. The description in the table below is the one-line description its `--list` prints, so every recipe needs a row.
 
 | Recipe | Shows |
 |---|---|

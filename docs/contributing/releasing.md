@@ -72,13 +72,15 @@ Both modes start with these steps:
 | Configuration schema freshness | `kit/scripts/schema/check-schema.mjs` | Every committed `schema/*.json` equals its generator's output, the configuration schema covers every resolved option, and its defaults match `resolveConfig()`. Fix with `pnpm run schema:generate`; never hand-edit the schema files. |
 | Migration documentation freshness | `kit/scripts/checks/check-migration-docs.mjs` | The README's "Migrating to 2.0" section names both sides of every removed 1.0 key. |
 | Recipes link the working tree | `kit/scripts/checks/check-recipe-links.mjs` | Every folder under `recipes/` is a workspace member whose plain `astro-aeo` range resolves to `packages/astro-aeo` in the lockfile and in its `node_modules`, so `test:recipes` never tests a registry copy. |
-| Package README and LICENSE match the root | `kit/scripts/release/sync-package-readme.mjs --check` | `packages/astro-aeo/README.md` is the root README with its relative links re-based, and `LICENSE` a byte copy. Fix with `pnpm run readme:sync`. |
+| Package README and LICENSE match the root | `kit/scripts/release/sync-package-readme.mjs --check` | `packages/astro-aeo/README.md` is the root README with its relative links re-based, and `LICENSE` a byte copy. `packages/create-astro-aeo/LICENSE` is a byte copy too (the starter's README is its own text). Fix with `pnpm run readme:sync`. |
 | Changeset coverage | `check-changesets.mjs --since origin/main` | See [changesets](#changesets). Skipped with `--require-tag`. |
 | Release metadata | `kit/scripts/release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version, `CHANGELOG.md` has an exact `## <version>` heading, and a given tag equals the version. |
 | Current TypeScript declarations | `pnpm run typecheck` | JSDoc types across `src/` |
 | Oldest supported TypeScript consumer | `pnpm run test:types` | The declarations on TypeScript 5.5 |
 | JavaScript/JSDoc consumer | `pnpm run test:types:js` | The declarations from checked JavaScript |
 | Unit, CLI, and static build tests | `pnpm test` | The default suite, golden builds included |
+| Starter types | `pnpm run typecheck:starter` (repository root) | JSDoc types across `packages/create-astro-aeo/src/` |
+| Starter CLI and scaffolding tests | `pnpm run test:starter` (repository root) | The starter's `node:test` suite, which scaffolds every recipe (see [testing](testing.md#the-starter-package)) |
 
 The quick gate then runs:
 

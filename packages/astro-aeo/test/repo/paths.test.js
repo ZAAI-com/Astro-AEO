@@ -271,12 +271,18 @@ function listFiles(directory, /** @type {RegExp} */ pattern) {
     .map((name) => `${directory}/${name}`);
 }
 
+/** The published workspace members: every folder under `packages/` with a manifest. */
+const MEMBER_ROOTS = readdirSync(join(REPO_ROOT, 'packages'))
+  .map((name) => join(REPO_ROOT, 'packages', name))
+  .filter((root) => existsSync(join(root, 'package.json')))
+  .sort();
+
 const sources = {
   workflows: [...listFiles('.github/workflows', /\.ya?ml$/), 'action.yml'].flatMap((file) =>
     workflowCandidates(file, parse(readFileSync(join(REPO_ROOT, file), 'utf8'))),
   ),
-  // The workspace root's scripts delegate to the package; the package's name its files.
-  'package.json': [REPO_ROOT, PACKAGE_ROOT].flatMap((root) =>
+  // The workspace root's scripts delegate to the packages; the packages' name their files.
+  'package.json': [REPO_ROOT, ...MEMBER_ROOTS].flatMap((root) =>
     packageCandidates(readJson(join(root, 'package.json')), root),
   ),
   conductor: ['.conductor/settings.toml', ...listFiles('.conductor/scripts', /\.sh$/)].flatMap(
@@ -306,9 +312,14 @@ describe('repository paths named by tooling', () => {
   // a script the member lacks fails only when someone runs it.
   test('every root script that delegates to a member names a script the member has', () => {
     const root = readJson(join(REPO_ROOT, 'package.json'));
-    const pkg = readJson(join(PACKAGE_ROOT, 'package.json'));
     /** @type {Map<string, any>} */
-    const members = new Map([[pkg.name, pkg]]);
+    const members = new Map(
+      MEMBER_ROOTS.map((member) => {
+        const pkg = readJson(join(member, 'package.json'));
+        return [pkg.name, pkg];
+      }),
+    );
+    expect([...members.keys()].sort()).toEqual(['astro-aeo', 'create-astro-aeo']);
     const delegates = Object.entries(root.scripts).flatMap(([name, command]) => {
       const match = /^pnpm --filter (\S+) run (\S+)$/.exec(String(command));
       return match ? [{ name, member: match[1], script: match[2] }] : [];

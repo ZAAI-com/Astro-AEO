@@ -1,7 +1,7 @@
 {
   "name": "astro-aeo-workspace",
   "private": true,
-  "description": "Workspace root of the astro-aeo repository. The published package is packages/astro-aeo.",
+  "description": "Workspace root of the astro-aeo repository. The published packages are packages/astro-aeo and packages/create-astro-aeo.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -28,6 +28,8 @@
     "test:ssr": "pnpm --filter astro-aeo run test:ssr",
     "test:trailing": "pnpm --filter astro-aeo run test:trailing",
     "test:watch": "pnpm --filter astro-aeo run test:watch",
+    "test:starter": "pnpm --filter create-astro-aeo run test",
+    "typecheck:starter": "pnpm --filter create-astro-aeo run typecheck",
     "typecheck": "pnpm --filter astro-aeo run typecheck",
     "test:types": "pnpm --filter astro-aeo run test:types",
     "schema:generate": "pnpm --filter astro-aeo run schema:generate",

@@ -59,6 +59,29 @@ jobs:
       - name: Check formatting and lint rules
         run: pnpm run check
 
+  # The starter package: zero runtime dependencies, its own node:test suite (which scaffolds
+  # every recipe from the files git tracks) and its own type check.
+  starter:
+    name: create-astro-aeo
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .tool-versions
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Starter types
+        run: pnpm run typecheck:starter
+      - name: Starter CLI and scaffolding tests
+        run: pnpm run test:starter
+
   test:
     name: test (astro ${{ matrix.astro }})
     runs-on: ubuntu-latest
@@ -307,3 +330,7 @@ jobs:
           node node_modules/typescript-floor/bin/tsc --noEmit -p test/fixtures/consumers/js-consumer/tsconfig.json
       - name: CLI runs under Node
         run: node src/cli/astro-aeo.js validate test/fixtures/prebuilt/dist-valid
+      # The starter declares the same Node floor; its suite needs only Node and git.
+      - name: Starter tests under Node ${{ matrix.node }}
+        working-directory: packages/create-astro-aeo
+        run: node --test "src/**/*.test.js"

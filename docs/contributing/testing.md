@@ -37,6 +37,8 @@ pnpm run test:ssr      # adapter e2e (builds and boots @astrojs/node)
 pnpm run test:trailing # always/never/ignore under a base path on the Node adapter
 pnpm run test:adapters # build five adapters; request-test Node, workerd, Deno, and Bun
 pnpm run release:check # schema, compatibility, tarball, adapters, and benchmarks
+pnpm run test:starter      # the starter's node:test suite (see below)
+pnpm run typecheck:starter # the starter's JSDoc types
 ```
 
 To run one file, pass its path (or part of it) as a filter. To run one test, add `-t`:
@@ -92,6 +94,26 @@ the Cloudflare adapter) at the version the lockfile resolves.
 Two Node scripts outside Vitest exercise real servers: `test:trailing` (the trailing-slash matrix
 under a base path on the Node adapter) and `test:compat:node`, which CI runs once per pinned Astro
 and Node adapter pair. Both run `kit/scripts/checks/test-node-server-compat.mjs`.
+
+## The starter package
+
+`packages/create-astro-aeo/` (the command behind `npm create astro-aeo@latest`) has no Vitest. Its
+tests sit beside its code in `src/` as `*.test.js` and use `node:test`, so the package needs no
+dependency to test itself:
+
+```bash
+pnpm run test:starter      # node --test "src/**/*.test.js" in packages/create-astro-aeo
+pnpm run typecheck:starter # tsc --noEmit -p src in packages/create-astro-aeo
+```
+
+The suite covers argument parsing, the non-interactive paths (a missing folder fails instead of
+waiting for input), refusing a folder that is not empty and an unknown template, `--dry-run`,
+`--list`, package-name sanitizing, writes that would leave the folder, and the install step with a
+stand-in package manager on `PATH`. It also scaffolds every recipe into a temporary folder and
+compares the result with the files git tracks in that recipe: byte for byte, except
+`package.json`, whose `name` and `astro-aeo` range are the only differences. Inside the
+repository the starter reads `recipes/` directly through `git ls-files`, so the tests need git and
+no pack step.
 
 ## Naming and placement
 
@@ -177,12 +199,13 @@ push to `main`:
 | Job | What it runs |
 | --- | --- |
 | `lint` | `pnpm run check`: Biome formatting and lint, warnings included |
+| `starter` | `typecheck:starter` and `test:starter`: the starter's types and its `node:test` suite |
 | `test` (Astro 6 and Astro 7 legs) | On pull requests, Astro 7 leg only: `kit/scripts/release/check-changesets.mjs`. Both legs: `typecheck`, `test:types`, `test:types:js`, `pnpm test`, `test:dev`. Astro 7 leg only: `test:ssr`, `test:adapters:build`. The Astro 6 leg pins `astro@6` with `vite@7` in the package (`pnpm --filter astro-aeo add -D`). |
 | `adapter-runtime` | `test:adapters:runtime` with all four runtimes selected |
 | `edge-runtime` | `test:edge` |
 | `action-smoke` | The repository's audit action (`uses: ./`) on a valid and a broken prebuilt build, without SARIF upload, with `working-directory: packages/astro-aeo` so it runs the package's own CLI |
 | `astro-node-runtime` | [`W-Node-Compat.yml`](../../.github/workflows/W-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
-| `node-compat` (Node 22.22.1, 24, 26) | Runs in `packages/astro-aeo/`. Installs with the `.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks and the CLI. The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
+| `node-compat` (Node 22.22.1, 24, 26) | Runs in `packages/astro-aeo/`. Installs with the `.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks, the CLI, and the starter's `node:test` suite (in `packages/create-astro-aeo/`). The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
 
 A manual dispatch of W1-Test runs all of the above plus two jobs that pull requests never run:
 `release-readiness` (the full `release:check -- --require-clean`) and `action-upload` (a real

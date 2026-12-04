@@ -7,7 +7,7 @@ file, a small stub at that place extends the file here, so editors keep working 
 | File | Tool | Read by | Stub |
 | --- | --- | --- | --- |
 | `biome.base.jsonc` | Biome (lint and format) | `pnpm run lint`, `format`, `check` at the repository root, and editor Biome extensions | `.biome.json` at the root: `"extends": ["./kit/config/biome.base.jsonc"]` |
-| `tsconfig.base.json` | TypeScript compiler options | `pnpm run typecheck` (`tsc --noEmit -p src` in `packages/astro-aeo/`) and editors opening a file in a package's `src/` | `packages/astro-aeo/src/tsconfig.json`: extends it and declares the program (every `.js` and `.d.ts` under `src/` except tests) |
+| `tsconfig.base.json` | TypeScript compiler options | `pnpm run typecheck` (`tsc --noEmit -p src` in `packages/astro-aeo/`), `pnpm run typecheck:starter` (the same in `packages/create-astro-aeo/`) and editors opening a file in a package's `src/` | `packages/astro-aeo/src/tsconfig.json` and `packages/create-astro-aeo/src/tsconfig.json`: each extends it and declares its program (every `.js`, and in `astro-aeo` every `.d.ts`, under `src/` except tests) |
 
 Only configs shared by every package of the workspace live here. A config that belongs to one
 package stays with it: the Vitest config, with its seven projects, is

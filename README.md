@@ -46,6 +46,9 @@ npx astro add astro-aeo
 # or install manually
 bun add astro-aeo
 # npm install astro-aeo
+
+# or start a new project from one of the recipes
+npm create astro-aeo@latest
 ```
 
 Astro-AEO requires Astro 6 or newer and Node 22.22.1+ (Astro 5 and Node 20 projects can stay on 1.6.x). Install it from the npm registry as shown above. It ships as plain ESM with no build step, so pnpm can also install it straight from git. The package lives in the repository's `packages/astro-aeo` folder, which pnpm selects with `path:` (add a branch, tag or commit before it, as in `#main&path:/packages/astro-aeo`):
@@ -193,6 +196,10 @@ local business, i18n, and SSR, plus six for EmDash: one per EmDash template (`em
 `emdash-marketing`, `emdash-portfolio`, `emdash-starter`), a site that mixes them (`emdash`), and
 the same mix on Cloudflare (`emdash-cloudflare`). Each builds on its own and passes
 `astro-aeo audit` with no errors; the EmDash recipes are also served and checked request by request.
+
+Start a new project from any of them with `npm create astro-aeo@latest` (or
+`pnpm create astro-aeo`, `yarn create astro-aeo`, `bun create astro-aeo`); see
+[create-astro-aeo](packages/create-astro-aeo/README.md).
 
 ## Upgrading
 

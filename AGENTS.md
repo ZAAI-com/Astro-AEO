@@ -15,14 +15,15 @@ artifacts, and owns the corpus paths when a project page renders on demand.
 ## Where things are
 
 The repository is a pnpm workspace. Its root is a private manifest that holds the shared tooling
-(Biome, Changesets) and delegates every other script to the package. The members are the
-published package, `packages/astro-aeo/`, and the 14 example projects in `recipes/`, which link
-the package from the working tree.
+(Biome, Changesets) and delegates every other script to a package. The members are the two
+published packages, `packages/astro-aeo/` and the starter `packages/create-astro-aeo/`, and the
+14 example projects in `recipes/`, which link `astro-aeo` from the working tree.
 
 **Paths in this file and in the feature, kit and test READMEs that start with `src/`, `schema/`,
 `test/` or `kit/scripts/` (and `kit/benchmarks/`, `kit/config/vitest.config.js`) are relative to
 `packages/astro-aeo/`.** Everything else (`docs/`, `recipes/`, `.github/`, `.changeset/`,
-`action.yml`, the shared `kit/config/` bases) is at the repository root.
+`action.yml`, the shared `kit/config/` bases) is at the repository root, and paths in the
+starter are written in full (`packages/create-astro-aeo/...`).
 
 In the package: `src/` is the shipped code, one folder per feature, and `schema/` holds generated
 JSON schemas (also shipped). `kit/` is maintainer tooling and `test/` the whole-package suites,
@@ -31,6 +32,11 @@ package's `README.md` and `LICENSE` are generated copies of the root files
 (`pnpm run readme:sync`). At the root: `docs/` holds the contributor pages and release evidence,
 `recipes/` complete example projects, `kit/config/` the TypeScript and Biome bases shared by
 packages, and `action.yml` the GitHub Action.
+
+The starter, `packages/create-astro-aeo/`, is the command `npm create astro-aeo@latest` runs: it
+scaffolds a new project from one of the recipes. `src/` holds the CLI and its colocated tests;
+inside the repository it reads `recipes/` directly (only the files git tracks).
+[Its README](packages/create-astro-aeo/README.md) is the user documentation.
 
 | To learn | Read |
 | --- | --- |
@@ -107,6 +113,8 @@ Change none of these without an explicit owner decision; a removal also needs a 
 
 ## Package conventions
 
+Two packages are published: `astro-aeo` and `create-astro-aeo`.
+
 - Plain ESM JavaScript with `// @ts-check` and JSDoc. Every shipped file runs as published, with
   no build step. Users install from the npm registry; because the package sits in a workspace
   folder, a git install works only with pnpm's subdirectory selector
@@ -119,8 +127,12 @@ Change none of these without an explicit owner decision; a removal also needs a 
   the type-only `schema-dts`, and `yaml`, which exists only so `astro-aeo fix` can edit
   `render.yaml` keeping comments and key order; only `src/doctor/fix/render-yaml.js` loads it, by
   dynamic `import()` (R3). Do not add another without a comparably strong reason.
-- The package runs on Node 22.22.1+ (the floor of `sitemap` 10, which `@astrojs/sitemap` uses) and
-  Astro 6+. Contributors use pnpm 11 and Node 22.23.4+ (Astro 7.4's floor).
+- `create-astro-aeo` has zero runtime dependencies: only Node built-ins (`parseArgs`,
+  `readline/promises`, `fs/promises`, `child_process`). It never needs the network except to
+  install a scaffolded project's dependencies when asked, and starts the package manager with an
+  argument array. Keep it that way.
+- Both packages run on Node 22.22.1+ (the floor of `sitemap` 10, which `@astrojs/sitemap` uses);
+  `astro-aeo` also needs Astro 6+. Contributors use pnpm 11 and Node 22.23.4+ (Astro 7.4's floor).
 - No em dashes anywhere, code comments and commit messages included: use a colon, comma or
   parentheses.
 
@@ -133,12 +145,14 @@ Change none of these without an explicit owner decision; a removal also needs a 
   `--config` and `--project`; the package scripts do it for you.
 - A test that spawns a build owns its fixture root, because `unit` files run in parallel.
   Details: [`docs/contributing/testing.md`](docs/contributing/testing.md).
+- The starter has no Vitest: its colocated `*.test.js` files use `node:test` and run with
+  `pnpm run test:starter`.
 
 ## Commands
 
-The ones an agent needs, run from the repository root (each delegates to the package with
-`pnpm --filter astro-aeo run <script>`, and works the same inside `packages/astro-aeo/`);
-[`kit/README.md`](packages/astro-aeo/kit/README.md) lists every script.
+The ones an agent needs, run from the repository root (each delegates to a package with
+`pnpm --filter <package> run <script>`, and the `astro-aeo` ones work the same inside
+`packages/astro-aeo/`); [`kit/README.md`](packages/astro-aeo/kit/README.md) lists every script.
 
 ```bash
 pnpm install
@@ -146,6 +160,7 @@ pnpm test                                # the unit project
 pnpm test src/page/content.test.js       # one file; add -t "name" for one test
 pnpm run typecheck                       # JSDoc types across src/
 pnpm run test:types                      # declarations on TypeScript 5.5 (also test:types:js)
+pnpm run test:starter                    # the starter's node:test suite (types: typecheck:starter)
 pnpm run format                          # Biome over the whole repository; `pnpm run check` is what CI runs
 pnpm run readme:sync                     # after editing the root README.md or LICENSE
 pnpm run schema:generate                 # after a configuration or report contract change
