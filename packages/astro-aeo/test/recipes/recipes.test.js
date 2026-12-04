@@ -3,7 +3,11 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { auditDist } from '../../src/audit/local.js';
-import { ASTRO_BIN, PACKAGE_ROOT, REPO_ROOT } from '../setup/paths.js';
+import {
+  checkRecipeLinks,
+  readRepositoryFacts,
+} from '../../kit/scripts/checks/check-recipe-links.mjs';
+import { installedBin, PACKAGE_ROOT, REPO_ROOT } from '../setup/paths.js';
 
 const RECIPES = join(REPO_ROOT, 'recipes');
 const names = readdirSync(RECIPES)
@@ -40,14 +44,25 @@ describe('recipes', () => {
     }
   });
 
+  // Each recipe is a workspace member and builds with its own dependencies. Its plain
+  // semver range for astro-aeo must still resolve to this working tree, or every build
+  // below would test a registry copy instead of the code under review.
+  test('link astro-aeo from the working tree', () => {
+    expect(checkRecipeLinks(readRepositoryFacts())).toEqual([]);
+  });
+
   test.each(names.filter((name) => !isEmDash(name)))(
     '%s builds and audits with no errors',
     (name) => {
       const root = join(RECIPES, name);
-      const build = spawnSync(process.execPath, [ASTRO_BIN, 'build', '--root', root], {
-        cwd: PACKAGE_ROOT,
-        encoding: 'utf8',
-      });
+      const build = spawnSync(
+        process.execPath,
+        [installedBin(root, 'astro'), 'build', '--root', root],
+        {
+          cwd: PACKAGE_ROOT,
+          encoding: 'utf8',
+        },
+      );
       expect(build.status, `${build.stdout}${build.stderr}`).toBe(0);
       // A misspelled or misplaced option is ignored with a warning, so a recipe would
       // silently stop showing what its README promises. Astro logs warnings to stdout.

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { auditDist } from '../../src/audit/local.js';
 import { spawnProcessTree } from '../../kit/scripts/lib/process-tree.mjs';
 import { fetchWithHost, stopProcess, waitForReady } from '../adapters/helpers.js';
-import { ASTRO_BIN, PACKAGE_ROOT, REPO_ROOT } from '../setup/paths.js';
+import { installedBin, REPO_ROOT } from '../setup/paths.js';
 
 // Every EmDash site renders on demand, so a build emits no page HTML. Each recipe
 // is built once here, audited, then served from its standalone Node entry so the
@@ -15,7 +15,6 @@ import { ASTRO_BIN, PACKAGE_ROOT, REPO_ROOT } from '../setup/paths.js';
 // emdash-<template> recipes mirror EmDash's own templates; `emdash` mixes them, and
 // `emdash-cloudflare` runs the same site in workerd on a local D1 database.
 
-const EMDASH_BIN = join(PACKAGE_ROOT, 'node_modules/emdash/dist/cli/index.mjs');
 const HOST = 'recipe.example.com';
 const MARKDOWN_ACCEPT = 'text/markdown;q=0.9,text/html;q=0.8';
 // EmDash requires Node 22.16 or newer.
@@ -223,6 +222,9 @@ async function waitForListing(base, links) {
 
 describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
   const root = join(REPO_ROOT, 'recipes', recipe.name);
+  // Each recipe is a workspace member and runs the Astro and EmDash it declares.
+  const astroBin = installedBin(root, 'astro');
+  const emdashBin = installedBin(root, 'emdash');
   /** @type {import('node:child_process').ChildProcess | undefined} */
   let server;
   const cloudflare = recipe.platform === 'cloudflare';
@@ -233,9 +235,9 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
 
   beforeAll(async () => {
     resetDatabase(root);
-    if (!cloudflare) run(root, [EMDASH_BIN, 'seed', 'seed/seed.json']);
+    if (!cloudflare) run(root, [emdashBin, 'seed', 'seed/seed.json']);
     // Built from the recipe root: EmDash resolves `file:./data.db` against cwd.
-    const build = run(root, [ASTRO_BIN, 'build']);
+    const build = run(root, [astroBin, 'build']);
     // An ignored option would silently drop what the recipe's README promises.
     expect(`${build.stdout}${build.stderr}`).not.toMatch(/unknown config key/);
     const port = await freePort();
@@ -244,7 +246,7 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
     // D1 and R2 bindings simulated locally by Miniflare.
     const [args, env] = cloudflare
       ? [
-          [ASTRO_BIN, 'preview', '--ignore-lock', '--host', '127.0.0.1', '--port', String(port)],
+          [astroBin, 'preview', '--ignore-lock', '--host', '127.0.0.1', '--port', String(port)],
           { ASTRO_PREVIEW_BACKGROUND: '1' },
         ]
       : [['dist/server/entry.mjs'], { HOST: '127.0.0.1', PORT: String(port) }];
@@ -260,7 +262,7 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
       // The first request created and migrated the local D1 database. EmDash's
       // setup wizard would add the sample content; the CLI seeds the same file.
       databaseArgs = ['--database', localD1File(root)];
-      run(root, [EMDASH_BIN, 'seed', 'seed/seed.json', ...databaseArgs]);
+      run(root, [emdashBin, 'seed', 'seed/seed.json', ...databaseArgs]);
       // The readiness probe already listed the empty database, so the content
       // appears once the catalog's 10 second revalidate window has passed.
       await waitForListing(base, recipe.listed);
@@ -357,7 +359,7 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
       expect(before).not.toMatch(late.match);
       const { file, directory } = lateSeed(root, late.collection);
       try {
-        run(root, [EMDASH_BIN, 'seed', file, '--on-conflict', 'skip', ...databaseArgs]);
+        run(root, [emdashBin, 'seed', file, '--on-conflict', 'skip', ...databaseArgs]);
       } finally {
         rmSync(directory, { recursive: true, force: true });
       }

@@ -1,11 +1,16 @@
-# The published package lives in packages/. Test fixtures under
-# packages/astro-aeo/test/fixtures/ are never members: they resolve astro-aeo
-# and its dependencies by walking up to packages/astro-aeo/node_modules.
+# The published package lives in packages/. Each recipe is a member too, so it
+# installs its own dependencies and links astro-aeo from the working tree.
+# Test fixtures under packages/astro-aeo/test/fixtures/ are never members: they
+# resolve astro-aeo and its dependencies by walking up to
+# packages/astro-aeo/node_modules.
 packages:
   - 'packages/*'
+  - 'recipes/*'
 
 # A member that names another member's package by a plain semver range links the
-# working tree instead of downloading a registry copy.
+# working tree instead of downloading a registry copy. Recipes rely on this: they
+# keep "astro-aeo": "^2.0.0" so a copied recipe folder installs from npm, and
+# check-recipe-links.mjs proves each one resolves to packages/astro-aeo here.
 linkWorkspacePackages: true
 # `pnpm add` writes plain ranges, never `workspace:` specifiers, so a member's
 # package.json stays installable outside this repository.

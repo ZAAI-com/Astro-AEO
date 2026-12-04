@@ -35,6 +35,7 @@ const steps = [
   ['Formatting and lint rules', 'pnpm', ['run', 'check']],
   ['Configuration schema freshness', 'node', ['kit/scripts/schema/check-schema.mjs']],
   ['Migration documentation freshness', 'node', ['kit/scripts/checks/check-migration-docs.mjs']],
+  ['Recipes link the working tree', 'node', ['kit/scripts/checks/check-recipe-links.mjs']],
   ...(!requireTag
     ? [
         [

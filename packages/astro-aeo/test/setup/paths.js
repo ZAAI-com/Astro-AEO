@@ -20,14 +20,24 @@ export function fixture(...segments) {
   return join(FIXTURES, ...segments);
 }
 
-const astroPackage = JSON.parse(
-  readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'),
-);
-const astroBinName =
-  typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro;
+/**
+ * Absolute path of a command's entry file in the package `name` as installed for the
+ * project at `root`, for spawning it with `process.execPath`. A workspace member such as
+ * a recipe has its own `node_modules`, so it runs the copies it declares.
+ *
+ * @param {string} root Project directory whose `node_modules` holds the package.
+ * @param {string} name Package name.
+ * @param {string} [command] Bin name, when the package has several. Defaults to `name`.
+ * @returns {string}
+ */
+export function installedBin(root, name, command = name) {
+  const directory = join(root, 'node_modules', name);
+  const { bin } = JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8'));
+  return join(directory, typeof bin === 'string' ? bin : bin[command]);
+}
 
 /** Absolute path of the Astro CLI entry, for spawning `astro` with `process.execPath`. */
-export const ASTRO_BIN = join(PACKAGE_ROOT, 'node_modules/astro', astroBinName);
+export const ASTRO_BIN = installedBin(PACKAGE_ROOT, 'astro');
 
 const ownPackage = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
 

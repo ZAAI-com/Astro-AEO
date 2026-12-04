@@ -22,9 +22,15 @@ const { getChangedPackagesSinceRef } = await import(
   pathToFileURL(cliRequire.resolve('@changesets/git')).href
 );
 const { readConfig } = await import(pathToFileURL(cliRequire.resolve('@changesets/config')).href);
+const { shouldSkipPackage } = await import(
+  pathToFileURL(cliRequire.resolve('@changesets/should-skip-package')).href
+);
+// `changeset status` drops ignored and (unless configured) private members before it asks
+// for a changeset; the checks below apply the same filter with this repository's config.
+const resolvedConfig = (await readConfig(REPO_ROOT)).config;
 
 // The throwaway repository mirrors this one: a private workspace root whose
-// pnpm-workspace.yaml lists the package folder. Changesets matches `changedFilePatterns`
+// pnpm-workspace.yaml lists the package folder and the private recipe projects. Changesets matches `changedFilePatterns`
 // against paths relative to each member, so the package's folder name never appears in them.
 const PACKAGE_DIR = relative(REPO_ROOT, PACKAGE_ROOT).split(sep).join('/');
 /** @param {string[]} paths Package-relative. */
@@ -69,6 +75,9 @@ const UNSHIPPED = [
   'docs/rules.md',
   '.github/workflows/W1-Test.yml',
   'kit/config/tsconfig.base.json',
+  // A recipe is a private workspace member: Changesets never versions it.
+  'recipes/blog/package.json',
+  'recipes/blog/src/pages/index.astro',
 ];
 
 /**
@@ -80,6 +89,9 @@ const UNSHIPPED = [
 function contents(path, edited) {
   if (path === `${PACKAGE_DIR}/package.json`) {
     return `{"name":"fixture","version":"${edited ? '1.0.1' : '1.0.0'}"}\n`;
+  }
+  if (path === 'recipes/blog/package.json') {
+    return `{"name":"recipe","version":"0.0.0","private":true,"description":"${edited ? 'edited' : 'base'}"}\n`;
   }
   if (path === 'package.json') {
     return `{"name":"workspace","private":true,"description":"${edited ? 'edited' : 'base'}"}\n`;
@@ -95,7 +107,10 @@ beforeAll(async () => {
     await mkdir(dirname(join(repo, path)), { recursive: true });
     await writeFile(join(repo, path), contents(path, false));
   }
-  await writeFile(join(repo, 'pnpm-workspace.yaml'), `packages:\n  - '${PACKAGE_DIR}'\n`);
+  await writeFile(
+    join(repo, 'pnpm-workspace.yaml'),
+    `packages:\n  - '${PACKAGE_DIR}'\n  - 'recipes/*'\n`,
+  );
   git('init', '--quiet');
   git('add', '--all');
   git(
@@ -165,6 +180,13 @@ describe('changeset changedFilePatterns', () => {
     );
   });
 
+  // A recipe's src/ matches the same patterns as the package's; only its `private` flag
+  // and `privatePackages.version: false` keep it from requiring a changeset.
+  test('skip private workspace members such as recipes', async () => {
+    expect(resolvedConfig.privatePackages).toEqual({ version: false, tag: false });
+    expect(await changedWith(['recipes/blog/src/pages/index.astro'])).toBe(false);
+  });
+
   test('a shipped file still counts when it changes alongside unshipped ones', async () => {
     expect(await changedWith([...COLOCATED_TESTS, ...UNSHIPPED])).toBe(false);
     expect(
@@ -197,7 +219,15 @@ async function changedWith(paths) {
       ref: 'HEAD',
       changedFilePatterns: writtenConfig.changedFilePatterns,
     });
-    return packages.length > 0;
+    return (
+      packages.filter(
+        (/** @type {any} */ pkg) =>
+          !shouldSkipPackage(pkg, {
+            ignore: resolvedConfig.ignore,
+            allowPrivatePackages: resolvedConfig.privatePackages.version,
+          }),
+      ).length > 0
+    );
   } finally {
     git('checkout', '--quiet', '--', '.');
   }
