@@ -43,9 +43,9 @@ recipe turned into GitHub URLs), fails outside a clone and refuses a target fold
 | To learn | Read |
 | --- | --- |
 | The feature list, entry files and zones | [`src/README.md`](../packages/astro-aeo/src/README.md) |
-| Build and request flows, the architecture guard | [`docs/contributing/architecture.md`](../docs/contributing/architecture.md) |
-| Running and placing tests, what CI runs | [`docs/contributing/testing.md`](../docs/contributing/testing.md), [`test/README.md`](../packages/astro-aeo/test/README.md) |
-| Changesets, release gates, the tag | [`docs/contributing/releasing.md`](../docs/contributing/releasing.md) |
+| Build and request flows, the architecture guard | [`docs/docs/contributing/architecture.md`](../docs/docs/contributing/architecture.md) |
+| Running and placing tests, what CI runs | [`docs/docs/contributing/testing.md`](../docs/docs/contributing/testing.md), [`test/README.md`](../packages/astro-aeo/test/README.md) |
+| Changesets, release gates, the tag | [`docs/docs/contributing/releasing.md`](../docs/docs/contributing/releasing.md) |
 | Tooling and every script | [`kit/README.md`](../packages/astro-aeo/kit/README.md), shared configs in [`kit/config/README.md`](../kit/config/README.md) |
 
 ## The working rule
@@ -106,7 +106,7 @@ Change none of these without an explicit owner decision; a removal also needs a 
 - Generated output bytes: change them only on purpose, with a changeset. The golden files
   `test/fixtures/golden/**/expected*.json` are never regenerated from the current implementation.
 - `docs/rules.md` path and anchors (every finding's `helpUrl`); generated, never hand-edited.
-  [`docs/README.md`](../docs/README.md#frozen-paths) lists the other frozen paths.
+  [`docs/docs/README.md`](../docs/docs/README.md#frozen-paths) lists the other frozen paths.
 - The root README heading `### Migrating to 2.0` (the removed-key error links to it), and
   `LEGACY_MOVES`, which does not grow: a future rename needs its own deprecation cycle.
 - `action.yml` at the repository root: inputs reach the shell only as environment variables, and
@@ -115,7 +115,7 @@ Change none of these without an explicit owner decision; a removal also needs a 
 
 ## Package conventions
 
-One package is published: `astro-aeo`, from a numeric tag (`docs/contributing/releasing.md`).
+One package is published: `astro-aeo`, from a numeric tag (`docs/docs/contributing/releasing.md`).
 The starter `create-astro-aeo` and the recipes are private workspace members (version `0.0.0`),
 never versioned, tagged or published.
 
@@ -148,7 +148,7 @@ never versioned, tagged or published.
 - One Vitest config, `kit/config/vitest.config.js`, defines seven projects. Every caller passes
   `--config` and `--project`; the package scripts do it for you.
 - A test that spawns a build owns its fixture root, because `unit` files run in parallel.
-  Details: [`docs/contributing/testing.md`](../docs/contributing/testing.md).
+  Details: [`docs/docs/contributing/testing.md`](../docs/docs/contributing/testing.md).
 - The starter has no Vitest: its colocated `*.test.js` files use `node:test` and run with
   `pnpm run test:starter`. They scaffold every recipe, so they run only inside the repository.
 
@@ -189,4 +189,4 @@ pnpm run release:check -- --quick        # the broad gate before handoff
 - Before handoff, run checks proportional to the change, then `pnpm run release:check -- --quick`.
   Never run two full release gates on one machine at once: they bind fixed loopback ports and
   build into the same fixture folders. Versioning, the full gate and publication are in
-  [`docs/contributing/releasing.md`](../docs/contributing/releasing.md).
+  [`docs/docs/contributing/releasing.md`](../docs/docs/contributing/releasing.md).

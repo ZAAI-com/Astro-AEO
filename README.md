@@ -132,8 +132,8 @@ Each feature has its own page.
 | How build and request-time processing fit together | [How It Works](packages/astro-aeo/src/integration/README.md) |
 | AI-assisted installation | [Setup prompt](docs/SETUP_PROMPT.md) |
 | Standards status, complementary tools, supported surfaces | [Standards and compatibility](docs/STANDARDS_AND_COMPATIBILITY.md) |
-| Upgrade notes for 1.2, 1.3 and 1.4 | [Migrating from earlier versions](docs/migrating.md) |
-| Development commands and test suites | [Development](docs/contributing/testing.md) |
+| Upgrade notes for 1.2, 1.3 and 1.4 | [Migrating from earlier versions](docs/docs/migrating.md) |
+| Development commands and test suites | [Development](docs/docs/contributing/testing.md) |
 
 ## EmDash CMS
 
@@ -200,7 +200,7 @@ copy for you ([create-astro-aeo](packages/create-astro-aeo/README.md)).
 
 ## Upgrading
 
-Upgrade notes for 1.2, 1.3 and 1.4 are in [docs/migrating.md](docs/migrating.md).
+Upgrade notes for 1.2, 1.3 and 1.4 are in [docs/docs/migrating.md](docs/docs/migrating.md).
 
 <a id="migrating-from-10"></a>
 
@@ -281,8 +281,8 @@ Kept: the flat `AeoPageRecord` fields (`url`, `mdHref`, `title`, `description`, 
 ## Contributing
 
 See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) for the workflow and
-[docs/contributing/testing.md](docs/contributing/testing.md) for the development commands and test
-suites.
+[docs/docs/contributing/testing.md](docs/docs/contributing/testing.md) for the development commands
+and test suites.
 
 ## License
 

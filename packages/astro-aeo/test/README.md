@@ -4,7 +4,7 @@ Most tests sit beside the code they cover, as `*.test.js` under `src/` and `kit/
 holds the suites that cover the whole package or the repository, the pieces tests share, and
 the fixtures. Paths here are relative to `packages/astro-aeo/`, except `recipes/`, which is at
 the repository root. Development commands are also listed in
-[docs/contributing/testing.md](../../../docs/contributing/testing.md).
+[docs/docs/contributing/testing.md](../../../docs/docs/contributing/testing.md).
 
 ## Vitest projects
 

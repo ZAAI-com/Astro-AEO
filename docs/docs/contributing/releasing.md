@@ -24,7 +24,7 @@ and decide the next version. Create one with `pnpm changeset`. Its summary shoul
 outcome for users rather than list files.
 
 A change needs a changeset when it touches a file that ships. `changedFilePatterns` in
-[`.changeset/config.json`](../../.changeset/config.json) defines that set:
+[`.changeset/config.json`](../../../.changeset/config.json) defines that set:
 
 | Counts | Does not count |
 | --- | --- |
@@ -53,7 +53,7 @@ release check runs it against `origin/main`.
 
 ## The release check
 
-`pnpm run release:check` runs [`kit/scripts/release/release-check.mjs`](../../packages/astro-aeo/kit/scripts/release/release-check.mjs).
+`pnpm run release:check` runs [`kit/scripts/release/release-check.mjs`](../../../packages/astro-aeo/kit/scripts/release/release-check.mjs).
 It runs its steps one after another from the package folder (`packages/astro-aeo/`; the Biome step
 from the repository root, so it covers everything) and stops at the first failure. Options
 (pass them after `--`):
@@ -118,7 +118,7 @@ instead of `--check`.
 
 ## The compatibility report
 
-[`kit/scripts/release/compatibility-report.mjs`](../../packages/astro-aeo/kit/scripts/release/compatibility-report.mjs)
+[`kit/scripts/release/compatibility-report.mjs`](../../../packages/astro-aeo/kit/scripts/release/compatibility-report.mjs)
 compares what a consumer sees in the working tree with a release tag (default `DEFAULT_BASE`,
 currently `2.0.1`; override with `--base <tag>`). It reads each tree through its own
 `package.json` and compares these surfaces: `exports`, `bin`, dependency names, peer dependencies,
@@ -149,7 +149,7 @@ update it in the same change.
 
 ## The tarball check
 
-[`kit/scripts/release/package-smoke.mjs`](../../packages/astro-aeo/kit/scripts/release/package-smoke.mjs) packs the
+[`kit/scripts/release/package-smoke.mjs`](../../../packages/astro-aeo/kit/scripts/release/package-smoke.mjs) packs the
 package with `npm pack` and checks its size and contents. The required contents are derived from
 code, not from a hand-written list:
 
@@ -170,7 +170,7 @@ root, the entry leaves the exclusions alone. `kit/scripts/release/package-smoke.
 spelling.
 
 The size ceilings, 1,000,000 bytes packed and 3,000,000 bytes unpacked, live in
-[`kit/benchmarks/thresholds.mjs`](../../packages/astro-aeo/kit/benchmarks/thresholds.mjs) (`packagePackedBytes`,
+[`kit/benchmarks/thresholds.mjs`](../../../packages/astro-aeo/kit/benchmarks/thresholds.mjs) (`packagePackedBytes`,
 `packageUnpackedBytes`), with the history of each raise. `--allow-size-overage` turns a size
 failure into a warning for diagnosis; the release check never passes it.
 
@@ -186,7 +186,7 @@ The starter, `packages/create-astro-aeo/`, is never packed or published: it read
 the clone it runs in. Its `node:test` suite compares every scaffolded recipe with the files git
 tracks (see [testing](testing.md#the-starter-tool)); this step proves that such a project also
 works outside the repository, against the package as npm would install it.
-[`kit/scripts/release/starter-smoke.mjs`](../../packages/astro-aeo/kit/scripts/release/starter-smoke.mjs)
+[`kit/scripts/release/starter-smoke.mjs`](../../../packages/astro-aeo/kit/scripts/release/starter-smoke.mjs)
 packs `astro-aeo`, runs the starter from the working tree to scaffold `blog` and `starlight` into
 scratch folders outside the repository, checks that each pins `astro-aeo` to
 `^<version of packages/astro-aeo>`, installs each with the `astro-aeo` tarball in place of the
@@ -197,7 +197,7 @@ registry version, and requires `astro build` and `astro-aeo audit dist` to pass.
 
 The two performance steps measure the current tree against the published `1.6.0` release. Their
 ceilings and the comparison rules are documented in
-[`kit/benchmarks/README.md`](../../packages/astro-aeo/kit/benchmarks/README.md); this section is the summary.
+[`kit/benchmarks/README.md`](../../../packages/astro-aeo/kit/benchmarks/README.md); this section is the summary.
 
 - **`pnpm run benchmark:projects`** (`kit/benchmarks/projects.mjs --prepare-baseline --enforce`)
   builds generated Astro projects with the current tree and with a clean, detached checkout of
@@ -233,7 +233,7 @@ method, follow the steps in `kit/benchmarks/README.md`; the updater writes only 
 
 ## Release evidence
 
-Each release has records under [`docs/release-evidence/`](../release-evidence/README.md). With
+Each release has records under [`docs/release-evidence/`](../../release-evidence/README.md). With
 `--require-tag`, the release metadata check also requires:
 
 - no pending changeset files (every changeset consumed by `changeset version`);
@@ -263,10 +263,10 @@ describes. The compatibility report files for the version are written by the rep
 4. The maintainer merges to `main` and pushes a numeric tag equal to the version, such as
    `2.0.1`, with no leading `v`.
 
-The tag triggers [`W2-Release.yml`](../../.github/workflows/W2-Release.yml) (tags matching
+The tag triggers [`W2-Release.yml`](../../../.github/workflows/W2-Release.yml) (tags matching
 `[0-9]*.[0-9]*.[0-9]*`):
 
-1. `astro-node-runtime` runs [`X1-Node-Compat.yml`](../../.github/workflows/X1-Node-Compat.yml), the
+1. `astro-node-runtime` runs [`X1-Node-Compat.yml`](../../../.github/workflows/X1-Node-Compat.yml), the
    real Node-server contract on the pinned Astro and Node adapter pairs.
 2. `publish`, which needs that job, checks out the full history (the project benchmark builds the
    `1.6.0` tag), installs Node, Deno and Bun from `kit/config/.tool-versions`, verifies that npm

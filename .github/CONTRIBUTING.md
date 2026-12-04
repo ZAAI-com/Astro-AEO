@@ -7,9 +7,9 @@ The repository is a pnpm workspace: the package lives in `packages/astro-aeo/`, 
 projects in `recipes/` are members that link it from the working tree. Paths such as `src/`,
 `test/` or `kit/scripts/` in the contributor pages are relative to `packages/astro-aeo/`.
 
-Start with the contributor pages: [architecture](../docs/contributing/architecture.md) (how the
-features fit together), [testing](../docs/contributing/testing.md) (running and placing tests) and
-[releasing](../docs/contributing/releasing.md) (changesets and the release gates). The
+Start with the contributor pages: [architecture](../docs/docs/contributing/architecture.md) (how the
+features fit together), [testing](../docs/docs/contributing/testing.md) (running and placing tests) and
+[releasing](../docs/docs/contributing/releasing.md) (changesets and the release gates). The
 [source map](../packages/astro-aeo/src/README.md) lists every feature folder; read a folder's README before you
 change it.
 

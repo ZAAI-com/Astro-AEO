@@ -12,9 +12,9 @@ to it. Run the commands below from the repository root: each delegates to the pa
 `pnpm --filter astro-aeo run <script>`. They also work inside `packages/astro-aeo/`, except the
 Biome and Changesets commands, which exist only at the root.
 
-Working on this repo with an AI agent? See [`.claude/CLAUDE.md`](../../.claude/CLAUDE.md) for the
+Working on this repo with an AI agent? See [`.claude/CLAUDE.md`](../../../.claude/CLAUDE.md) for the
 rules that span features. Notable changes are tracked in
-[`packages/astro-aeo/CHANGELOG.md`](../../packages/astro-aeo/CHANGELOG.md).
+[`packages/astro-aeo/CHANGELOG.md`](../../../packages/astro-aeo/CHANGELOG.md).
 
 ## Quick start
 
@@ -64,7 +64,7 @@ as a broad local gate (see [releasing](releasing.md#the-release-check)).
 
 ## The seven Vitest projects
 
-All projects live in one config, [`kit/config/vitest.config.js`](../../packages/astro-aeo/kit/config/vitest.config.js).
+All projects live in one config, [`kit/config/vitest.config.js`](../../../packages/astro-aeo/kit/config/vitest.config.js).
 Its global setup, `test/setup/clear-processing-caches.js`, runs once per run whichever projects
 are selected (see [fixtures](#fixtures-and-frozen-files)). The defaults are a 120-second test and
 hook timeout and an exclusion of `test/fixtures/**` and `recipes/**`.
@@ -138,7 +138,7 @@ no errors (see [releasing](releasing.md#the-starter-end-to-end)).
   build suites), `test/adapters/`, `test/edge/` and `test/recipes/` (their own projects),
   `test/contracts/` (tables shared by several suites, such as the `Accept` contract the
   middleware, the edge handlers and the workerd suite all test against) and `test/setup/`. See
-  [`test/README.md`](../../packages/astro-aeo/test/README.md).
+  [`test/README.md`](../../../packages/astro-aeo/test/README.md).
 - Resolve paths through `test/setup/paths.js` (`PACKAGE_ROOT`, `FIXTURES`, `fixture()`,
   `ASTRO_BIN`, `CLI_BIN`) rather than a per-file constant.
 - Add or update tests with every behavior change.
@@ -146,7 +146,7 @@ no errors (see [releasing](releasing.md#the-starter-end-to-end)).
 ## Fixtures and frozen files
 
 Fixtures live in `test/fixtures/`, grouped by kind: `sites/`, `adapters/`, `golden/`,
-`consumers/`, `prebuilt/`, `corpus/`, `html/` and `shared/`. [`test/fixtures/README.md`](../../packages/astro-aeo/test/fixtures/README.md)
+`consumers/`, `prebuilt/`, `corpus/`, `html/` and `shared/`. [`test/fixtures/README.md`](../../../packages/astro-aeo/test/fixtures/README.md)
 describes each one.
 
 Fixture and recipe builds import the working tree's `src/`, but the processing cache keys on the
@@ -161,7 +161,7 @@ current implementation:
 - `test/fixtures/golden/config-compat/expected-1.6.json`: output of the published 1.6.1 release.
 - `test/fixtures/golden/golden-1.2/expected.json`: the 1.2 managed graph and component payloads.
 
-The package's [`.gitattributes`](../../packages/astro-aeo/.gitattributes) marks these files and
+The package's [`.gitattributes`](../../../packages/astro-aeo/.gitattributes) marks these files and
 the prebuilt and real-page HTML fixtures `-text`, so Git never converts their line endings. Git
 attributes sit beside the files they rule: `packages/astro-aeo/`, `packages/create-astro-aeo/`,
 `docs/` and `recipes/` each have a `.gitattributes` (LF line endings, plus which files GitHub
@@ -207,7 +207,7 @@ same change as the code.
 
 ## What CI runs
 
-[`W1-Test.yml`](../../.github/workflows/W1-Test.yml) runs on every pull request to `main` and every
+[`W1-Test.yml`](../../../.github/workflows/W1-Test.yml) runs on every pull request to `main` and every
 push to `main`:
 
 | Job | What it runs |
@@ -218,7 +218,7 @@ push to `main`:
 | `adapter-runtime` | `test:adapters:runtime` with all four runtimes selected |
 | `edge-runtime` | `test:edge` |
 | `action-smoke` | The repository's audit action (`uses: ./`) on a valid and a broken prebuilt build, without SARIF upload, with `working-directory: packages/astro-aeo` so it runs the package's own CLI |
-| `astro-node-runtime` | [`X1-Node-Compat.yml`](../../.github/workflows/X1-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
+| `astro-node-runtime` | [`X1-Node-Compat.yml`](../../../.github/workflows/X1-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
 | `node-compat` (Node 22.22.1, 24, 26) | Runs in `packages/astro-aeo/`. Installs with the `kit/config/.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks, the CLI, and the starter's `node:test` suite (in `packages/create-astro-aeo/`). The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
 
 A manual dispatch of W1-Test runs all of the above plus two jobs that pull requests never run:
@@ -234,7 +234,7 @@ bundle baselines, the packed-tarball and git-dependency installs, the starter's 
 and audit outside the repository, the IndexNow network smoke test and both performance
 benchmarks. See [releasing](releasing.md#the-release-check).
 
-Tag publication ([`W2-Release.yml`](../../.github/workflows/W2-Release.yml)) adds
+Tag publication ([`W2-Release.yml`](../../../.github/workflows/W2-Release.yml)) adds
 `--require-clean`, checks that the numeric tag equals the package and changelog version, and
 refuses a dirty checkout before the packed-tarball and provider gates run.
 
@@ -265,5 +265,5 @@ gate included. The usual fix is `pnpm run format`.
 When a rule flags code that is right as written, add
 `// biome-ignore lint/<group>/<rule>: <reason>` on the line above; the reason is required. A rule
 that does not fit the codebase at all is switched off in `biome.base.jsonc` with its reason.
-[`kit/config/README.md`](../../kit/config/README.md) lists the conventions, including how to
+[`kit/config/README.md`](../../../kit/config/README.md) lists the conventions, including how to
 write a JSDoc type so that Biome does not report its import as unused.
