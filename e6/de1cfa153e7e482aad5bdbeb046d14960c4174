@@ -1,0 +1,29 @@
+docs/.gitattributes
+  s_6e417685d83f35::t_23f2d3414b269a 1-5
+packages/create-astro-aeo/.gitattributes
+  s_6e417685d83f35::t_23f2d3414b269a 1
+recipes/.gitattributes
+  s_6e417685d83f35::t_23f2d3414b269a 1-3
+docs/contributing/testing.md
+  s_6e417685d83f35::t_8a550fb5011c60 164-170
+packages/astro-aeo/.gitattributes
+  s_6e417685d83f35::t_23f2d3414b269a 1-17
+packages/astro-aeo/test/fixtures/README.md
+  s_6e417685d83f35::t_8a550fb5011c60 49-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e6de1cfa153e7e482aad5bdbeb046d14960c4174",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
