@@ -904,8 +904,9 @@ describe('staged build plugin pipeline', () => {
   });
 
   // Pins the semantic diagnostics dedupe: two plugins whose names sanitize to the same
-  // message differ only in `details`, which the build does not key on, so the first wins.
-  test('dedupes graph hook diagnostics without keying on details', async () => {
+  // message differ only in `details`, which the build keys on like request time
+  // (`dedupes runtime graph diagnostics on details too` in serve.test.js), so both stay.
+  test('dedupes graph hook diagnostics on details too', async () => {
     const files = fixture('<!doctype html><html><head><title>Home</title></head><body><main>Home</main></body></html>');
     const diagnostics = [];
     const resolved = config({ schema: { autoInject: false, corpus: { enabled: false } } });
@@ -936,7 +937,23 @@ describe('staged build plugin pipeline', () => {
     expect(diagnostics.filter(({ code }) => code === 'twin')).toEqual([
       { version: 1, code: 'twin', severity: 'info', message: 'Plugin "twin-one" reported twin during graph:build.', pathname: '/', details: { plugin: 'twin one', stage: 'graph:build' } },
       { version: 1, code: 'twin', severity: 'warning', message: 'Plugin "twin-one" reported twin during graph:build.', pathname: '/', details: { plugin: 'twin one', stage: 'graph:build' } },
+      { version: 1, code: 'twin', severity: 'info', message: 'Plugin "twin-one" reported twin during graph:build.', pathname: '/', details: { plugin: 'twin-one', stage: 'graph:build' } },
+      { version: 1, code: 'twin', severity: 'warning', message: 'Plugin "twin-one" reported twin during graph:build.', pathname: '/', details: { plugin: 'twin-one', stage: 'graph:build' } },
     ]);
+  });
+
+  test('keeps two graph findings that differ only by pointer', async () => {
+    const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', '@id': '#article', headline: 'Home', author: { '@id': '#missing1' }, publisher: { '@id': '#missing2' } });
+    const files = fixture(`<!doctype html><html><head><title>Home</title><script type="application/ld+json">${jsonld}</script></head><body><main>Home</main></body></html>`);
+    const diagnostics = [];
+    const resolved = config({ schema: { corpus: { enabled: false } } });
+    const dispatcher = await createPluginDispatcher({ command: 'build', internalPlugins: [createSemanticPlugin(resolved)] });
+
+    await onBuildDone(resolved, { dir: files.dir, pages: [{ pathname: '/' }], logger }, environment(files.root, dispatcher, diagnostics));
+
+    const unresolved = diagnostics.filter(({ code }) => code === 'schema.unresolved-reference');
+    expect(unresolved).toHaveLength(2);
+    expect(new Set(unresolved.map(({ details }) => details?.pointer))).toEqual(new Set(['/entries/0/entity/author/@id', '/entries/0/entity/publisher/@id']));
   });
 
   test('fails closed when late semantic facts would stale a static schema corpus', async () => {

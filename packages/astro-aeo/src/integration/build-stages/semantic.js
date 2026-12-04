@@ -80,7 +80,7 @@ export async function stageSemanticGraphs(ctx, pages, catalogPages, writer) {
             site: semanticSite,
           }),
       });
-      const semanticDiagnostics = uniqueDiagnostics([...semantic.diagnostics, ...authoredBaseline.diagnostics]);
+      const semanticDiagnostics = uniqueDiagnostics([...semantic.diagnostics, ...authoredBaseline.diagnostics], { details: true });
       ctx.diagnostics.push(...semanticDiagnostics);
       if (semantic.isolated) {
         pages[index] = { ...page, diagnostics: [...page.diagnostics, ...semanticDiagnostics] };
