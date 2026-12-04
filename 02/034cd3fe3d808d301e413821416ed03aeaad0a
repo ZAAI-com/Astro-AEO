@@ -1,0 +1,41 @@
+packages/astro-aeo/test/recipes/emdash.test.js
+  s_6e417685d83f35::t_820fbefac15819 226-227,238,240,249,265,362
+  s_6e417685d83f35::t_64858a738d4917 10,225
+packages/astro-aeo/kit/scripts/README.md
+  s_6e417685d83f35::t_6cd80b9d4041c1 34,47
+pnpm-workspace.yaml
+  s_6e417685d83f35::t_e01e06ea9a3ed5 1-5,8,11-13
+packages/astro-aeo/kit/scripts/release/release-check.mjs
+  s_6e417685d83f35::t_c3d6b78eb217a6 38
+packages/astro-aeo/kit/scripts/checks/check-recipe-links.mjs
+  s_6e417685d83f35::t_6590080da89fa3 57-58
+  s_6e417685d83f35::t_306a70cb2651eb 1-56,59-134
+packages/astro-aeo/kit/scripts/checks/check-recipe-links.test.js
+  s_6e417685d83f35::t_dff775b2de7d0a 1-99
+packages/astro-aeo/kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_72034c68e2ed48 25-30,33,78-80,93-95,110-113,222-230
+  s_6e417685d83f35::t_c3d6b78eb217a6 183-189
+packages/astro-aeo/test/recipes/recipes.test.js
+  s_6e417685d83f35::t_8702959d1f87c2 6-9,58-65
+  s_6e417685d83f35::t_64858a738d4917 10,47-53
+packages/astro-aeo/test/setup/paths.js
+  s_6e417685d83f35::t_64858a738d4917 23-37,40
+pnpm-lock.yaml
+  s_6e417685d83f35::t_236b3e28871825 74,106-334,7028,7124,7135,7164,7222,7264,7849,7978,8006,10211,10219,10221,10269,10922,11830,14128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "02034cd3fe3d808d301e413821416ed03aeaad0a",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
