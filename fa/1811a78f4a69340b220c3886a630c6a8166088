@@ -1,0 +1,41 @@
+packages/astro-aeo/kit/scripts/README.md
+  s_6e417685d83f35::t_b51101ea86f677 16
+.github/workflows/W2-Release.yml
+  s_6e417685d83f35::t_43b9d6ce5ac426 60-69
+packages/astro-aeo/kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_ba53629e6b2cc4 83-98,109-111,125-131,137,215-233
+  s_6e417685d83f35::t_3f627f99471da3 234
+docs/contributing/testing.md
+  s_6e417685d83f35::t_b51101ea86f677 236-237
+packages/astro-aeo/kit/scripts/release/check-release-metadata.mjs
+  s_6e417685d83f35::t_8f12f70b3c81df 3-4,8-26,28-37,39-42,44-65,67-72,74-79,81-100,103-110
+  s_6e417685d83f35::t_e21723439da966 27
+.changeset/README.md
+  s_6e417685d83f35::t_b51101ea86f677 10-13
+.changeset/config.json
+  s_6e417685d83f35::t_42a151cbc32c12 5
+.changeset/create-astro-aeo.md
+  s_6e417685d83f35::t_42a151cbc32c12 1-11
+AGENTS.md
+  s_6e417685d83f35::t_b51101ea86f677 119-120,186-188
+packages/astro-aeo/kit/scripts/release/check-release-metadata.test.js
+  s_6e417685d83f35::t_e21723439da966 1-80
+docs/contributing/releasing.md
+  s_6e417685d83f35::t_b51101ea86f677 5-6,34-37,45-56,91,266,281-284,306-309,314-344
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fa1811a78f4a69340b220c3886a630c6a8166088",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
