@@ -179,7 +179,7 @@ modules. Build time: runs in Node inside the integration, never at request time.
 | `versions/version-pages.js` | Version identity of a page and reciprocal version alternates within a locale. Edge-safe. |
 | `versions/version-corpus.js` | `planVersionCorpus`: partitions one plan by version inside a single tokenizer transaction. Edge-safe. |
 | `build/emit-corpus.js` | `stageCorpusArtifacts`: writes the plan through the artifact writer, adds deterministic gzip siblings and their manifest records. Build time. |
-| `build/preload-tokenizer.js` | Preflights a configured tokenizer module in `astro:config:done` and hands the virtual module what it needs to import it at runtime. Build time. |
+| `build/preload-tokenizer.js` | Preflights a configured tokenizer module in `astro:config:done` and hands the virtual module what it needs to import it at runtime. Converts Windows drive and UNC paths to file URLs like the renderer resolver. Build time. |
 | `runtime/load-tokenizer.js` | Loads and checks the configured tokenizer once per server graph at request time, falling back to `astro-aeo-approx@1`. Edge-safe. |
 | `rag/` | Private and public RAG records: see the [RAG README](rag/README.md#working-on-this-code). |
 

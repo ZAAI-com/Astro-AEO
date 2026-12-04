@@ -3,15 +3,16 @@ import { resolveCorpusTokenizerSpecifier } from './preload-tokenizer.js';
 
 // Pins how a configured tokenizer module becomes an importable specifier, so sharing the
 // specifier kernel with the other build resolvers stays neutral. POSIX paths, like the
-// sibling resolver tests. Windows paths are not converted here, unlike the renderer and
-// plugin resolvers: they resolve under the project root.
+// sibling resolver tests. Windows drive and UNC paths become portable file URLs, like the
+// renderer resolver, so a POSIX run asserts the URL a Windows build imports.
 describe('corpus tokenizer specifier resolution', () => {
   test.each([
     ['./tokenizer.js?x=1#h', 'file:///project/tokenizer.js?x=1#h'],
     ['  ./tokenizer.js  ', 'file:///project/tokenizer.js'],
     ['/abs/tokenizer.js#h', 'file:///abs/tokenizer.js#h'],
-    ['C:\\p q\\tokenizer.js?raw', 'file:///project/C:%5Cp%20q%5Ctokenizer.js?raw'],
-    ['\\\\server\\share\\tokenizer.js', 'file:///project/%5C%5Cserver%5Cshare%5Ctokenizer.js'],
+    ['C:\\p q\\tokenizer.js?raw', 'file:///C:/p%20q/tokenizer.js?raw'],
+    ['c:/p/t.js', 'file:///c:/p/t.js'],
+    ['\\\\server\\share\\tokenizer.js', 'file://server/share/tokenizer.js'],
     ['file:///p/tokenizer.js?q', 'file:///p/tokenizer.js?q'],
     ['FILE:///p/tokenizer.js', 'file:///p/tokenizer.js'],
     ['file:', 'file:///'],
