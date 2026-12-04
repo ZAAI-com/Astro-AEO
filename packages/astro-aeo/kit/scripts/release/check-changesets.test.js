@@ -22,7 +22,7 @@ const { shouldSkipPackage } = await import(pathToFileURL(cliRequire.resolve('@ch
 const resolvedConfig = (await readConfig(REPO_ROOT)).config;
 
 // The throwaway repository mirrors this one: a private workspace root whose
-// pnpm-workspace.yaml lists the package folder and the private recipe projects. Changesets matches `changedFilePatterns`
+// pnpm-workspace.yaml lists the package folder, the private starter tool and the private recipe projects. Changesets matches `changedFilePatterns`
 // against paths relative to each member, so the package's folder name never appears in them.
 const PACKAGE_DIR = relative(REPO_ROOT, PACKAGE_ROOT).split(sep).join('/');
 /** @param {string[]} paths Package-relative. */
@@ -48,11 +48,10 @@ const UNSHIPPED = [
   'recipes/blog/src/pages/index.astro',
 ];
 
-// The starter is a second published member. The same patterns apply to it, relative to its
-// own folder: its code, manifest, README and LICENSE count; its tests and changelog do not.
+// The starter is a private repository tool, like the recipes: Changesets never versions it,
+// so no change to it, code, manifest or README alike, needs a changeset.
 const STARTER_DIR = 'packages/create-astro-aeo';
-const STARTER_SHIPPED = [`${STARTER_DIR}/package.json`, `${STARTER_DIR}/README.md`, `${STARTER_DIR}/LICENSE`, `${STARTER_DIR}/src/cli.js`, `${STARTER_DIR}/src/templates.js`];
-const STARTER_UNSHIPPED = [`${STARTER_DIR}/src/cli.test.js`, `${STARTER_DIR}/src/tsconfig.json`, `${STARTER_DIR}/CHANGELOG.md`];
+const STARTER = [`${STARTER_DIR}/package.json`, `${STARTER_DIR}/README.md`, `${STARTER_DIR}/src/cli.js`, `${STARTER_DIR}/src/templates.js`, `${STARTER_DIR}/src/cli.test.js`];
 
 /**
  * File contents in the throwaway repository: valid manifests, plain text otherwise.
@@ -65,7 +64,7 @@ function contents(path, edited) {
     return `{"name":"fixture","version":"${edited ? '1.0.1' : '1.0.0'}"}\n`;
   }
   if (path === `${STARTER_DIR}/package.json`) {
-    return `{"name":"create-astro-aeo","version":"${edited ? '1.0.1' : '1.0.0'}"}\n`;
+    return `{"name":"create-astro-aeo","version":"0.0.0","private":true,"description":"${edited ? 'edited' : 'base'}"}\n`;
   }
   if (path === 'recipes/blog/package.json') {
     return `{"name":"recipe","version":"0.0.0","private":true,"description":"${edited ? 'edited' : 'base'}"}\n`;
@@ -80,7 +79,7 @@ let repo = '';
 
 beforeAll(async () => {
   repo = await mkdtemp(join(tmpdir(), 'astro-aeo-changesets-'));
-  for (const path of [...SHIPPED, ...COLOCATED_TESTS, ...UNSHIPPED, ...STARTER_SHIPPED, ...STARTER_UNSHIPPED]) {
+  for (const path of [...SHIPPED, ...COLOCATED_TESTS, ...UNSHIPPED, ...STARTER]) {
     await mkdir(dirname(join(repo, path)), { recursive: true });
     await writeFile(join(repo, path), contents(path, false));
   }
@@ -141,20 +140,14 @@ describe('changeset changedFilePatterns', () => {
     expect(await changedWith(['recipes/blog/src/pages/index.astro'])).toBe(false);
   });
 
-  test("count a change to the starter's code, manifest, README or LICENSE", async () => {
-    expect(await changedEach(STARTER_SHIPPED)).toEqual(Object.fromEntries(STARTER_SHIPPED.map((path) => [path, true])));
-  });
-
-  test("ignore the starter's tests, tsconfig and changelog", async () => {
-    expect(await changedEach(STARTER_UNSHIPPED)).toEqual(Object.fromEntries(STARTER_UNSHIPPED.map((path) => [path, false])));
-  });
-
-  // The starter's templates are generated from recipes/ at pack time and never committed, so
-  // no pattern sees a recipe change: one that should reach starter users needs a changeset
-  // written by hand (releasing.md says so).
-  test('version both packages together as one fixed group', () => {
-    expect(writtenConfig.fixed).toEqual([['astro-aeo', 'create-astro-aeo']]);
-    expect(resolvedConfig.fixed).toEqual([['astro-aeo', 'create-astro-aeo']]);
+  // The starter's src/ and README.md match the same patterns as the package's; only its
+  // `private` flag keeps a change to it from requiring a changeset.
+  test('skip the private starter tool, whatever file of it changes', async () => {
+    const starter = JSON.parse(await readFile(resolve(REPO_ROOT, STARTER_DIR, 'package.json'), 'utf8'));
+    expect(starter.private).toBe(true);
+    expect(writtenConfig.fixed).toEqual([]);
+    expect(await changedEach(STARTER)).toEqual(Object.fromEntries(STARTER.map((path) => [path, false])));
+    expect(await changedWith(STARTER)).toBe(false);
   });
 
   test('a shipped file still counts when it changes alongside unshipped ones', async () => {

@@ -1,19 +1,10 @@
 {
   "name": "create-astro-aeo",
-  "version": "2.0.1",
-  "description": "Create an Astro project with Astro-AEO from one of its example recipes: npm create astro-aeo@latest.",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Repository tool that scaffolds an Astro project with Astro-AEO from one of the recipes in recipes/. Never published.",
   "type": "module",
   "license": "MIT",
-  "author": "ZAAI (https://zaai.com)",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ZAAI-com/Astro-AEO.git",
-    "directory": "packages/create-astro-aeo"
-  },
-  "homepage": "https://zaai.com/astro-aeo/",
-  "bugs": {
-    "url": "https://github.com/zaai-com/astro-aeo/issues"
-  },
   "bin": {
     "create-astro-aeo": "./src/create-astro-aeo.js"
   },
@@ -29,18 +20,6 @@
   "engines": {
     "node": ">=22.22.1"
   },
-  "keywords": [
-    "astro",
-    "astro-aeo",
-    "create",
-    "starter",
-    "template",
-    "scaffold",
-    "aeo",
-    "llms.txt",
-    "emdash",
-    "starlight"
-  ],
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"

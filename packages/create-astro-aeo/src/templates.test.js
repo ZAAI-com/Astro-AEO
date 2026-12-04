@@ -9,7 +9,6 @@ import { findRepository, known, openTemplates, outsideLinkTarget, pinAstroAeo, r
 
 const PACKAGE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const repository = await findRepository(PACKAGE_ROOT);
-if (!repository) throw new Error('these tests run inside the Astro-AEO repository');
 const scratch = await mkdtemp(join(tmpdir(), 'create-astro-aeo-templates-'));
 after(() => rm(scratch, { recursive: true, force: true }));
 
@@ -72,6 +71,16 @@ describe('recipe descriptions', () => {
 });
 
 describe('the repository source', () => {
+  test('is the clone this tool sits in, with the version of packages/astro-aeo', async () => {
+    const pkg = JSON.parse(await readFile(join(repository.recipesDir, '..', 'packages', 'astro-aeo', 'package.json'), 'utf8'));
+    assert.equal(repository.astroAeoVersion, pkg.version);
+    assert.equal(repository.recipesDir, join(PACKAGE_ROOT, '..', '..', 'recipes'));
+  });
+
+  test('fails with a clear message outside a clone of the repository', async () => {
+    await assert.rejects(findRepository(scratch), /runs only inside a clone of the Astro-AEO repository/);
+  });
+
   test('is used when the package has no templates/ folder', async () => {
     const source = await openTemplates(PACKAGE_ROOT);
     assert.equal(source.origin, 'repository');
@@ -99,10 +108,9 @@ describe('links that leave the recipe', () => {
   /** @param {string} markdown */
   const rewrite = (markdown) => rewriteMarkdownLinks(markdown, (target) => outsideLinkTarget(target, context));
 
-  test('the repository address comes from package.json repository.url', async () => {
+  test('the repository address comes from repository.url of packages/astro-aeo', async () => {
     assert.equal(repositoryWebUrl('git+https://github.com/ZAAI-com/Astro-AEO.git'), repository);
-    const pkg = JSON.parse(await readFile(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
-    assert.equal(repositoryWebUrl(pkg.repository.url), repository);
+    assert.equal((await findRepository(PACKAGE_ROOT)).webUrl, repository);
   });
 
   test('stay as written when they stay inside the recipe', () => {

@@ -256,7 +256,7 @@ function listFiles(directory, /** @type {RegExp} */ pattern) {
     .map((name) => `${directory}/${name}`);
 }
 
-/** The published workspace members: every folder under `packages/` with a manifest. */
+/** The workspace members under `packages/` (the published package and the private starter tool): every folder there with a manifest. */
 const MEMBER_ROOTS = readdirSync(join(REPO_ROOT, 'packages'))
   .map((name) => join(REPO_ROOT, 'packages', name))
   .filter((root) => existsSync(join(root, 'package.json')))

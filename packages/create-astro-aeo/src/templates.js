@@ -16,7 +16,7 @@
 // `templates/manifest.json` lists them. Without that folder (inside the repository, before a
 // pack) the CLI reads `recipes/` through the same `recipeTemplate`.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, posix, relative, sep } from 'node:path';
 
@@ -44,6 +44,17 @@ import { dirname, join, posix, relative, sep } from 'node:path';
  * @typedef {object} TemplateManifest
  * @property {string} astroAeo The `astro-aeo` range every template's `package.json` declares.
  * @property {TemplateEntry[]} templates
+ */
+
+/**
+ * The clone of the Astro-AEO repository this tool runs in.
+ *
+ * @typedef {object} Repository
+ * @property {string} recipesDir Absolute path of `recipes/`.
+ * @property {string} astroAeoVersion The version of `packages/astro-aeo`, which every template
+ *   pins as `^<version>`.
+ * @property {string} webUrl The repository's web address, from `repository.url` in
+ *   `packages/astro-aeo/package.json`, for example `https://github.com/ZAAI-com/Astro-AEO`.
  */
 
 /**
@@ -103,21 +114,6 @@ export function repositoryWebUrl(url) {
     .replace(/^git\+/, '')
     .replace(/\.git$/, '')
     .replace(/\/+$/, '');
-}
-
-/** @type {string | undefined} */
-let ownRepository;
-
-/** The web address of this package's repository, from its own `package.json`. */
-function ownRepositoryUrl() {
-  if (ownRepository === undefined) {
-    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-    ownRepository = repositoryWebUrl(String(pkg.repository?.url ?? pkg.repository ?? ''));
-    if (!/^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(ownRepository)) {
-      throw new Error(`create-astro-aeo's repository.url is not a GitHub repository: ${ownRepository}`);
-    }
-  }
-  return ownRepository;
 }
 
 /**
@@ -230,10 +226,10 @@ export function trackedRecipeFiles(recipeDir) {
  * Turns a recipe folder into a template.
  *
  * @param {string} recipeDir Absolute path of `recipes/<name>`.
- * @param {string} astroAeoVersion The version of `packages/astro-aeo`.
+ * @param {Repository} repository
  * @returns {Promise<TemplateFile[]>}
  */
-export async function recipeTemplate(recipeDir, astroAeoVersion) {
+export async function recipeTemplate(recipeDir, repository) {
   const files = trackedRecipeFiles(recipeDir);
   if (!files.includes('package.json')) throw new Error(`${recipeDir} has no package.json`);
   const recipe = git(recipeDir, ['rev-parse', '--show-prefix']).trim().replace(/\/$/, '');
@@ -243,12 +239,12 @@ export async function recipeTemplate(recipeDir, astroAeoVersion) {
     files.map(async (path) => {
       /** @type {Buffer} */
       let data = await readFile(join(recipeDir, path));
-      if (path === 'package.json') data = pinAstroAeo(data, astroAeoVersion);
+      if (path === 'package.json') data = pinAstroAeo(data, repository.astroAeoVersion);
       else if (/\.mdx?$/.test(path)) {
         const context = {
           from: posix.join(recipe, posix.dirname(path)),
           recipe,
-          repository: ownRepositoryUrl(),
+          repository: repository.webUrl,
           isDirectory,
         };
         const text = String(data);
@@ -338,22 +334,28 @@ export async function readRecipeIndex(recipesDir) {
 }
 
 /**
- * The repository this copy of the package sits in, when it does: the nearest ancestor with a
+ * The repository this copy of the tool sits in: the nearest ancestor of `packageRoot` with a
  * `pnpm-workspace.yaml`, `recipes/README.md` and `packages/astro-aeo/package.json`.
  *
  * @param {string} packageRoot
- * @returns {Promise<{ recipesDir: string, astroAeoVersion: string } | null>}
+ * @returns {Promise<Repository>}
  */
 export async function findRepository(packageRoot) {
   let directory = packageRoot;
   for (;;) {
     const astroAeo = join(directory, 'packages', 'astro-aeo', 'package.json');
     if (existsSync(join(directory, 'pnpm-workspace.yaml')) && existsSync(join(directory, 'recipes', 'README.md')) && existsSync(astroAeo)) {
-      const { version } = JSON.parse(await readFile(astroAeo, 'utf8'));
-      return { recipesDir: join(directory, 'recipes'), astroAeoVersion: version };
+      const pkg = JSON.parse(await readFile(astroAeo, 'utf8'));
+      const webUrl = repositoryWebUrl(String(pkg.repository?.url ?? pkg.repository ?? ''));
+      if (!/^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(webUrl)) {
+        throw new Error(`the repository.url of packages/astro-aeo/package.json is not a GitHub repository: ${webUrl}`);
+      }
+      return { recipesDir: join(directory, 'recipes'), astroAeoVersion: pkg.version, webUrl };
     }
     const parent = dirname(directory);
-    if (parent === directory) return null;
+    if (parent === directory) {
+      throw new Error(`this tool runs only inside a clone of the Astro-AEO repository, where it reads the templates from recipes/, and ${packageRoot} is not in one`);
+    }
     directory = parent;
   }
 }
@@ -362,16 +364,16 @@ export async function findRepository(packageRoot) {
  * Writes every recipe as a template below `outDir`, then `manifest.json`. The manifest comes
  * last, so a folder left half-written by a failed run is never taken for a complete one.
  *
- * @param {string} recipesDir Absolute path of `recipes/`.
+ * @param {Repository} repository
  * @param {string} outDir Replaced entirely.
- * @param {string} astroAeoVersion
  * @returns {Promise<TemplateManifest>}
  */
-export async function writeTemplates(recipesDir, outDir, astroAeoVersion) {
+export async function writeTemplates(repository, outDir) {
+  const { recipesDir, astroAeoVersion } = repository;
   const entries = await readRecipeIndex(recipesDir);
   await rm(outDir, { recursive: true, force: true });
   for (const entry of entries) {
-    for (const file of await recipeTemplate(join(recipesDir, entry.name), astroAeoVersion)) {
+    for (const file of await recipeTemplate(join(recipesDir, entry.name), repository)) {
       const destination = join(outDir, entry.name, ...file.path.split('/'));
       await mkdir(dirname(destination), { recursive: true });
       await writeFile(destination, file.data);
@@ -425,15 +427,11 @@ export async function openTemplates(packageRoot) {
     };
   }
   const repository = await findRepository(packageRoot);
-  if (!repository) {
-    throw new Error(`no templates found: ${packageRoot} has no templates/ folder and is not inside the Astro-AEO repository`);
-  }
-  const { recipesDir, astroAeoVersion } = repository;
-  const entries = await readRecipeIndex(recipesDir);
+  const entries = await readRecipeIndex(repository.recipesDir);
   return {
     origin: 'repository',
     entries,
-    files: async (name) => recipeTemplate(join(recipesDir, known(entries, name)), astroAeoVersion),
+    files: async (name) => recipeTemplate(join(repository.recipesDir, known(entries, name)), repository),
   };
 }
 

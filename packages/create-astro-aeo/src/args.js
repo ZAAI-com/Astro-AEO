@@ -26,7 +26,7 @@ Options:
   --dry-run          Print what would be written and run, and write nothing
   --force            Scaffold into a folder that is not empty, overwriting files
   -h, --help         Print this help and exit
-  -v, --version      Print the version and exit
+  -v, --version      Print the astro-aeo version new projects pin (^<version>), and exit
 
 Prompts appear only for what no option settles, and only in an interactive terminal.
 Without one, the folder is required, the template defaults to ${DEFAULT_TEMPLATE} and

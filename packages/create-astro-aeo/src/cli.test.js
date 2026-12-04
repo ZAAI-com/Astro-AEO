@@ -13,7 +13,6 @@ import { findRepository, readRecipeIndex } from './templates.js';
 const PACKAGE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BIN = fileURLToPath(new URL('./create-astro-aeo.js', import.meta.url));
 const repository = await findRepository(PACKAGE_ROOT);
-if (!repository) throw new Error('these tests run inside the Astro-AEO repository');
 const scratch = await mkdtemp(join(tmpdir(), 'create-astro-aeo-cli-'));
 after(() => rm(scratch, { recursive: true, force: true }));
 
@@ -79,13 +78,15 @@ describe('information', () => {
     }
   });
 
-  test('--help prints the usage block, --version the package version', async () => {
+  test('--help prints the usage block, --version the astro-aeo version it pins', async () => {
     const help = await cli(['--help']);
     assert.equal(help.code, 0);
     assert.match(help.out, /^Usage:\n/);
     const version = await cli(['--version']);
-    const pkg = JSON.parse(await readFile(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
+    const pkg = JSON.parse(await readFile(join(repository.recipesDir, '..', 'packages', 'astro-aeo', 'package.json'), 'utf8'));
+    assert.equal(version.code, 0);
     assert.equal(version.out, `${pkg.version}\n`);
+    assert.notEqual(pkg.version, '0.0.0');
   });
 });
 

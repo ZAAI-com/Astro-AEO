@@ -1,12 +1,11 @@
 // @ts-check
 import { spawn } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
-import { basename, join, relative, resolve, sep } from 'node:path';
+import { basename, relative, resolve, sep } from 'node:path';
 import { DEFAULT_FOLDER, DEFAULT_TEMPLATE, USAGE, UsageError, parseOptions } from './args.js';
 import { detectPackageManager, installCommand, runScript } from './package-manager.js';
 import { inspectTarget, projectFiles, sanitizePackageName, writeProject } from './scaffold.js';
-import { openTemplates } from './templates.js';
+import { findRepository, openTemplates } from './templates.js';
 
 /**
  * Everything the CLI touches outside its own modules, so a test can run it in-process.
@@ -39,8 +38,8 @@ export async function run(argv, io) {
       return 0;
     }
     if (options.version) {
-      const pkg = JSON.parse(await readFile(join(io.packageRoot, 'package.json'), 'utf8'));
-      say(pkg.version);
+      // The tool is never released on its own, so its version is the astro-aeo it pins.
+      say((await findRepository(io.packageRoot)).astroAeoVersion);
       return 0;
     }
 

@@ -17,10 +17,6 @@ if (process.argv.includes('--clean')) {
   await rm(templates, { recursive: true, force: true });
   console.error('Removed templates/.');
 } else {
-  const repository = await findRepository(packageRoot);
-  if (!repository) {
-    throw new Error('create-astro-aeo packs only from the Astro-AEO repository: its templates come from recipes/');
-  }
-  const manifest = await writeTemplates(repository.recipesDir, templates, repository.astroAeoVersion);
+  const manifest = await writeTemplates(await findRepository(packageRoot), templates);
   console.error(`Wrote ${manifest.templates.length} templates to templates/, each with astro-aeo ${manifest.astroAeo}.`);
 }

@@ -15,7 +15,6 @@ import { findRepository, openTemplates, templatePath, writeTemplates } from './t
 
 const PACKAGE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const repository = await findRepository(PACKAGE_ROOT);
-if (!repository) throw new Error('these tests run inside the Astro-AEO repository');
 const scratch = await mkdtemp(join(tmpdir(), 'create-astro-aeo-pack-'));
 // A stand-in for the packed package: its package.json and the templates/ prepack writes.
 const packedRoot = join(scratch, 'package');
@@ -24,7 +23,7 @@ const templates = join(packedRoot, 'templates');
 let manifest;
 
 before(async () => {
-  manifest = await writeTemplates(repository.recipesDir, templates, '9.8.7');
+  manifest = await writeTemplates({ ...repository, astroAeoVersion: '9.8.7' }, templates);
   await writeFile(join(packedRoot, 'package.json'), await readFile(join(PACKAGE_ROOT, 'package.json')));
 });
 after(() => rm(scratch, { recursive: true, force: true }));
