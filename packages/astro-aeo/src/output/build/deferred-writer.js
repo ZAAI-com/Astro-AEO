@@ -341,9 +341,12 @@ export function createDeferredArtifactWriter(deps) {
         throw error;
       }
       let updated = contents;
-      for (const edit of selected) updated = edit.transform(updated);
-      if (typeof updated !== 'string') {
-        throw new TypeError(`astro-aeo: ${selected[0].owner} returned a non-string HTML transform.`);
+      // Checked after each edit, so the error names the edit that returned the
+      // value and a later edit never receives a non-string.
+      for (const edit of selected) {
+        const next = edit.transform(updated);
+        if (typeof next !== 'string') throw new TypeError(`astro-aeo: ${edit.owner} returned a non-string HTML transform.`);
+        updated = next;
       }
       if (updated !== contents) operations.push({ kind: 'write', path, contents: updated });
     }
@@ -387,9 +390,10 @@ export function createDeferredArtifactWriter(deps) {
           throw error;
         }
         let updated = contents;
-        for (const edit of redactions) updated = edit.transform(updated);
-        if (typeof updated !== 'string') {
-          throw new TypeError(`astro-aeo: ${redactions[0].owner} returned a non-string redaction.`);
+        for (const edit of redactions) {
+          const next = edit.transform(updated);
+          if (typeof next !== 'string') throw new TypeError(`astro-aeo: ${edit.owner} returned a non-string redaction.`);
+          updated = next;
         }
         if (updated !== contents) results.push({ kind: /** @type {const} */ ('write'), path, contents: updated });
       } catch (error) {

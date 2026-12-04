@@ -348,14 +348,14 @@ describe('artifact writer messages', () => {
           error: {
             type: 'AggregateError',
             message: AGGREGATE,
-            errors: [VALIDATION(1), { type: 'TypeError', message: 'astro-aeo: first-redaction returned a non-string redaction.' }, { type: 'Error', message: 'redaction exploded' }],
+            errors: [VALIDATION(1), { type: 'TypeError', message: 'astro-aeo: second-redaction returned a non-string redaction.' }, { type: 'Error', message: 'redaction exploded' }],
           },
           healthy: '<p></p>',
         },
       },
     },
     {
-      name: 'a non-string HTML transform fails the commit and names the first selected owner',
+      name: 'a non-string HTML transform fails the commit and names the edit that returned it',
       run: ({ deferred }) => {
         const html = file(join(dir, 'index.html'), '<head></head>');
         const writer = deferred({ onDiagnostics: () => {} });
@@ -369,7 +369,7 @@ describe('artifact writer messages', () => {
         warnings: [COMMIT_FAILED],
         infos: [],
         settled: [{ committed: false }],
-        error: { type: 'TypeError', message: 'astro-aeo: first-transform returned a non-string HTML transform.' },
+        error: { type: 'TypeError', message: 'astro-aeo: second-transform returned a non-string HTML transform.' },
       },
     },
     {

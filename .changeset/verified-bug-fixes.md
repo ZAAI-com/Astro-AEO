@@ -13,3 +13,4 @@ Bug fixes:
 - Builds keep two schema graph findings that differ only by their JSON pointer, and two graph plugin diagnostics that differ only by the plugin that reported them, as request time already did.
 - When the schema corpus fails because two pages disagree about the same entity, the finding now names the page and keeps its JSON pointer.
 - The order of entries in the schema graph, the schema map and the build's ownership records no longer depends on the language setting of the machine that builds or serves the site.
+- An artifact commit error now names the transform that returned a non-string value, not the first transform of the page.
