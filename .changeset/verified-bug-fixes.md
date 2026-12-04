@@ -16,3 +16,4 @@ Bug fixes:
 - An artifact commit error now names the transform that returned a non-string value, not the first transform of the page.
 - A failed build whose diagnostics manifest could not be updated now says so, instead of reporting a marker cleanup failure.
 - The diagnostics manifest now also records a marker cleanup failure that happens while a validation error stops the build.
+- When a build fails during or after Astro-AEO's own build step, Astro-AEO still removes its private source markers from the built HTML and releases its build locks.

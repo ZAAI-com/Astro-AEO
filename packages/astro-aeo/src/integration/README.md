@@ -146,8 +146,12 @@ Build orchestration (`build-done.js` and `build-stages/`):
 - `onBuildDone` does not commit. It returns the deferred writer, `hooks/astro-build-done.js` keeps
   it as `state.artifactWriter`, and the sitemap finalizer commits it with `writer.report()` in its
   own `astro:build:done`.
-- When setup or a stage throws, `onBuildDone` releases the processing cache and IndexNow locks
-  before it rethrows; otherwise the writer's `onSettled` releases them after the commit. Release
+- When setup or a stage throws, `onBuildDone` removes the source markers straight from the built
+  HTML (the pages discovery found, or Astro's pages when discovery never ran) and releases the
+  processing cache and IndexNow locks before it rethrows the original error; its writer is never
+  returned, so the redactions it staged never commit. A page whose markers cannot be removed is
+  reported as `artifact-redaction-failed` and never replaces that error. Otherwise the writer's
+  `onSettled` releases the locks after the commit. Release
   rewrites the diagnostics manifest when diagnostics were added after its last write (a
   lock-release failure, or a marker redaction failure while a validation failure stops the
   commit), so the manifest on disk is whole.

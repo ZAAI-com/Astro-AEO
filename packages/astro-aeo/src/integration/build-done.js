@@ -89,6 +89,10 @@ export async function onBuildDone(config, options, env) {
     manifestCount = buildDiagnostics.length;
   };
 
+  /** The pages whose markers the build strips; null until page discovery has run. */
+  /** @type {{ pathname: string }[] | null} */
+  let markerPages = null;
+
   let locksReleased = false;
   const releaseLocks = () => {
     if (locksReleased) return;
@@ -118,12 +122,53 @@ export async function onBuildDone(config, options, env) {
       indexNowPrivate,
       releaseLocks,
       writeManifest,
+      recordMarkerPages: (pages) => {
+        markerPages = pages;
+      },
     });
   } catch (error) {
-    // Writer onSettled only runs after commit. Release immediately when setup or
-    // staging throws so locks cannot leak across builds.
+    // The writer of a failed hook is never returned, so its staged marker
+    // redactions never commit: strip the markers straight to disk instead (this
+    // never throws, so the original error is the one that propagates). Writer
+    // onSettled only runs after commit, so release the locks here as well, or
+    // they would leak across builds.
+    stripMarkersAfterFailure(markerPages ?? rawPages, { distDir: dir, buildFormat: env.buildFormat }, buildDiagnostics, logger);
     releaseLocks();
     throw error;
+  }
+}
+
+/**
+ * Best-effort marker removal for a build hook that failed before its writer
+ * committed. Page by page, so one unwritable page does not keep the markers in
+ * every other one, and never throws.
+ * @param {{ pathname: string }[]} pages
+ * @param {Parameters<typeof createDistHtmlSource>[0]} output
+ * @param {import('../index.js').Diagnostic[]} diagnostics
+ * @param {{ warn: (m: string) => void }} logger
+ */
+function stripMarkersAfterFailure(pages, output, diagnostics, logger) {
+  let source;
+  try {
+    source = createDistHtmlSource(output);
+  } catch {
+    return;
+  }
+  let failures = 0;
+  for (const page of pages) {
+    try {
+      stripSourceMarkers([page], source);
+    } catch {
+      failures++;
+    }
+  }
+  if (!failures) return;
+  const message = `astro-aeo: the build failed and Astro-AEO could not remove the source marker from ${failures} page(s).`;
+  try {
+    diagnostics.push({ version: 1, code: 'artifact-redaction-failed', severity: 'error', message });
+    logger.warn(message);
+  } catch {
+    // Reporting is best effort too: the build error is what Astro shows.
   }
 }
 
@@ -141,10 +186,11 @@ export async function onBuildDone(config, options, env) {
  *   indexNowPrivate: ReturnType<typeof readIndexNowPrivateState> | undefined;
  *   releaseLocks: () => void;
  *   writeManifest: (pages: import('../page/page-model.js').BuildPage[]) => void;
+ *   recordMarkerPages: (pages: { pathname: string }[]) => void;
  * }} session
  */
 async function onBuildDoneLocked(config, options, env, session) {
-  const { rawPages, logger, dir, buildDiagnostics, buildStarted, processingCache, indexNowPrivate, releaseLocks, writeManifest } = session;
+  const { rawPages, logger, dir, buildDiagnostics, buildStarted, processingCache, indexNowPrivate, releaseLocks, writeManifest, recordMarkerPages } = session;
   const ctx = createBuildContext({
     config,
     env,
@@ -157,6 +203,7 @@ async function onBuildDoneLocked(config, options, env, session) {
   const { loadedCatalogs, catalogPages } = await loadBuildCatalogPages(ctx);
 
   const { pageDescriptors, markerDescriptors } = await discoverPageDescriptors(ctx, rawPages, catalogPages);
+  recordMarkerPages(markerDescriptors);
   let pages = await collectAndRunPageStages(ctx, pageDescriptors);
 
   const home = pages.find((p) => p.pathname === '/');

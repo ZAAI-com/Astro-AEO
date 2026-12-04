@@ -15,15 +15,18 @@ import * as privateLock from '../cache/private-lock.js';
 import * as diagnosticsManifest from '../cache/diagnostics.js';
 import * as schemaCorpus from '../semantic/schema-corpus.js';
 import * as evidence from '../cache/evidence.js';
+import * as distHtml from '../page/build/dist-html.js';
 import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
 vi.mock('../cache/private-lock.js', { spy: true });
 vi.mock('../cache/diagnostics.js', { spy: true });
 vi.mock('../semantic/schema-corpus.js', { spy: true });
 vi.mock('../cache/evidence.js', { spy: true });
+vi.mock('../page/build/dist-html.js', { spy: true });
 
 // The module is spied on above, so a wrapper needs the real lock from the unmocked module.
 const { acquirePrivateLock: realAcquirePrivateLock } = await vi.importActual('../cache/private-lock.js');
+const { createDistHtmlSource: realCreateDistHtmlSource } = await vi.importActual('../page/build/dist-html.js');
 const roots = [];
 
 test('exposes reciprocal version data to hooks and writes scoped archives through the shared writer', async () => {
@@ -1386,6 +1389,61 @@ describe('lock release after the artifact transaction', () => {
     writer.commit();
     expect(writes.mock.calls.length - before).toBe(1);
     expect(existsSync(join(files.root, '.astro/aeo-cache/processing-v1'))).toBe(true);
+    expect(existsSync(join(files.root, '.astro/aeo-cache/processing-v1/lock'))).toBe(false);
+  });
+});
+
+describe('a stage that throws after the redactions were staged', () => {
+  const sourceMarker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>{"markdown":"# Private"}</script>';
+  const headMarker = '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"title":"private"}</script>';
+  const html = `<!doctype html><html><head><title>Home</title>${headMarker}</head><body>${sourceMarker}<main>Home</main></body></html>`;
+
+  test('strips the markers on disk, releases the locks and rethrows the error', async () => {
+    const files = fixture(html);
+    const failure = new Error('evidence failed');
+    vi.spyOn(evidence, 'stageBuildEvidence').mockImplementationOnce(() => {
+      throw failure;
+    });
+
+    await expect(onBuildDone(config(), { dir: files.dir, pages: [{ pathname: '/' }], logger }, environment(files.root, undefined, []))).rejects.toBe(failure);
+
+    const after = readFileSync(join(files.dist, 'index.html'), 'utf8');
+    expect(after).not.toContain('data-astro-aeo-marker');
+    expect(after).not.toContain('data-astro-aeo-head');
+    expect(after).toContain('<main>Home</main>');
+    expect(existsSync(join(files.root, '.astro/aeo-cache/processing-v1/lock'))).toBe(false);
+  });
+
+  test('a failing cleanup never masks the original error', async () => {
+    const files = fixture(html);
+    const failure = new Error('evidence failed');
+    let stageFailed = false;
+    vi.spyOn(evidence, 'stageBuildEvidence').mockImplementationOnce(() => {
+      stageFailed = true;
+      throw failure;
+    });
+    // Every dist read throws once the stage has failed, so the cleanup itself fails.
+    vi.spyOn(distHtml, 'createDistHtmlSource').mockImplementation((options) => {
+      const source = realCreateDistHtmlSource(options);
+      return {
+        ...source,
+        read(pathname) {
+          if (stageFailed) throw new Error('cleanup failed');
+          return source.read(pathname);
+        },
+      };
+    });
+    const warnings = [];
+    const diagnostics = [];
+
+    try {
+      await expect(onBuildDone(config(), { dir: files.dir, pages: [{ pathname: '/' }], logger: { info() {}, warn: (message) => warnings.push(message) } }, environment(files.root, undefined, diagnostics))).rejects.toBe(failure);
+    } finally {
+      // restoreAllMocks leaves a module spy's implementation in place.
+      distHtml.createDistHtmlSource.mockReset();
+    }
+    expect(warnings).toContainEqual(expect.stringContaining('could not remove'));
+    expect(diagnostics).toContainEqual(expect.objectContaining({ code: 'artifact-redaction-failed', severity: 'error' }));
     expect(existsSync(join(files.root, '.astro/aeo-cache/processing-v1/lock'))).toBe(false);
   });
 });
