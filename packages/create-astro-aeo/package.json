@@ -19,10 +19,12 @@
   },
   "files": [
     "src",
+    "templates",
     "./README.md",
     "./LICENSE",
     "!**/*.test.js",
-    "!src/tsconfig.json"
+    "!src/tsconfig.json",
+    "!src/pack-templates.js"
   ],
   "engines": {
     "node": ">=22.22.1"
@@ -45,6 +47,8 @@
   },
   "scripts": {
     "test": "node --test \"src/**/*.test.js\"",
-    "typecheck": "tsc --noEmit -p src"
+    "typecheck": "tsc --noEmit -p src",
+    "prepack": "node src/pack-templates.js",
+    "postpack": "node src/pack-templates.js --clean"
   }
 }

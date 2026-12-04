@@ -87,6 +87,7 @@ The quick gate then runs:
 | Step | Command | What it protects |
 | --- | --- | --- |
 | Packed tarball contents | `package-smoke.mjs --inspect-only` | [The tarball check](#the-tarball-check) without the install |
+| Starter tarball contents | `starter-smoke.mjs --inspect-only` | [The starter tarball](#the-starter-tarball) without the scaffold, install and build |
 | Compatibility report against the previous release | `compatibility-report.mjs --check` | [The compatibility report](#the-compatibility-report) |
 
 The full gate first requires `package.json` to define every script it calls, then runs:
@@ -103,6 +104,7 @@ The full gate first requires `package.json` to define every script it calls, the
 | Offline audit of 10,000 pages | `pnpm run benchmark:audit` | Audit time and heap ceilings, and identical bytes across two runs |
 | Adapter bundle baselines | `build-benchmark-baselines.mjs` | Builds the Node and Cloudflare fixtures without Astro-AEO, for bundle deltas |
 | Packed tarball install and Astro build | `package-smoke.mjs` | [The tarball check](#the-tarball-check), installed from the tarball |
+| Starter tarball scaffolds, builds and audits | `starter-smoke.mjs` | [The starter tarball](#the-starter-tarball): `blog` and `starlight` scaffolded from the packed starter, installed with the packed `astro-aeo`, built and audited with no errors |
 | Git dependency install and Astro build | `package-smoke.mjs --git` | The same, installed from the committed `HEAD` as a git dependency with pnpm's subdirectory selector (`#<commit>&path:/packages/astro-aeo`), the only form that installs a workspace member from git |
 | IndexNow live transport smoke | `kit/scripts/checks/indexnow-network-smoke.mjs` | The IndexNow transport against real DNS and TLS |
 | Paired project and warm-cache evidence | `pnpm run benchmark:projects` | See [benchmarks](#benchmarks). Skipped with `--skip-performance`. |
@@ -175,6 +177,33 @@ failure into a warning for diagnosis; the release check never passes it.
 it, checks that authored Markdown survives and that the configuration schema is installed, imports
 the published subpaths, and type-checks a TypeScript and a JSDoc consumer on TypeScript 5.5. Set
 `AEO_KEEP_PACKAGE_SMOKE=1` to keep the temporary folder.
+
+## The starter tarball
+
+`create-astro-aeo` ships every recipe as a template, so `npm create astro-aeo@latest` scaffolds
+without the network. The templates are not committed: the package's `prepack` script
+(`packages/create-astro-aeo/src/pack-templates.js`) writes them into
+`packages/create-astro-aeo/templates/` from the files git tracks under `recipes/`, renames each
+`.gitignore` to `_gitignore` (npm never packs a file named `.gitignore`), pins every template's
+`astro-aeo` dependency to `^<version of packages/astro-aeo>`, and writes `templates/manifest.json`
+(name, one-line description from the `recipes/README.md` table, and whether the template needs the
+EmDash database step). `postpack` removes the folder again. It is listed in the root `.gitignore`,
+so the checkout stays clean even when a pack is interrupted, and Biome, which reads `.gitignore`,
+never checks it; `files` in the starter's `package.json` still packs it, because npm does not apply
+a parent folder's `.gitignore` to a package's `files`. npm runs both scripts for `npm pack`,
+`npm pack --dry-run` and `npm publish`, so never pack or publish the starter with
+`--ignore-scripts`: the tarball would have no templates.
+
+[`kit/scripts/release/starter-smoke.mjs`](../../packages/astro-aeo/kit/scripts/release/starter-smoke.mjs)
+packs the starter with `npm pack` and checks its contents: the `bin` target and every module it
+reaches (the same derivation as [the tarball check](#the-tarball-check)), `README.md`, `LICENSE`,
+the manifest, and every file git tracks in each recipe under `templates/<recipe>/`. A test file,
+`tsconfig.json`, the pack script, a `.gitignore`, build output or any other file fails it, and so
+does a manifest whose `astro-aeo` range is not `^<version of packages/astro-aeo>`. Without
+`--inspect-only` it then packs `astro-aeo`, runs the packed starter to scaffold `blog` and
+`starlight` into scratch folders, installs each with the `astro-aeo` tarball in place of the
+registry version, and requires `astro build` and `astro-aeo audit dist` to pass. Set
+`AEO_KEEP_PACKAGE_SMOKE=1` to keep the scratch folder.
 
 ## Benchmarks
 

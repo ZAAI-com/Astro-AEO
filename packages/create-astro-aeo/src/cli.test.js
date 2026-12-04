@@ -238,6 +238,18 @@ describe('scaffolding', () => {
     await rm(join(scratch, 'asked'), { recursive: true });
   });
 
+  test('names a folder outside the current one by its absolute path', async () => {
+    const elsewhere = join(scratch, 'elsewhere');
+    const inner = join(scratch, 'inner');
+    await mkdir(inner);
+    const { code, out } = await cli([elsewhere, '--template', 'blog', '--yes'], { cwd: inner });
+    assert.equal(code, 0);
+    assert.ok(out.includes(`Created ${elsewhere} (package "elsewhere")`), out);
+    assert.ok(out.includes(`  cd ${elsewhere}\n`), out);
+    await rm(elsewhere, { recursive: true });
+    await rm(inner, { recursive: true });
+  });
+
   test('scaffolds into the current folder when it is "."', async () => {
     const here = join(scratch, 'Here Site');
     await mkdir(here);

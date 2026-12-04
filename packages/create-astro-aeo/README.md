@@ -26,6 +26,9 @@ pnpm create astro-aeo my-docs --template starlight --yes
 
 npm passes options to the starter only after `--`; pnpm, yarn and bun pass them directly.
 
+Scaffolding works offline: every template is bundled in the package. Only installing the
+dependencies uses the network, and only when you ask for it.
+
 ## Templates
 
 Every template is one of the projects in the repository's [`recipes/`](../../recipes/README.md)

@@ -34,8 +34,11 @@ package's `README.md` and `LICENSE` are generated copies of the root files
 packages, and `action.yml` the GitHub Action.
 
 The starter, `packages/create-astro-aeo/`, is the command `npm create astro-aeo@latest` runs: it
-scaffolds a new project from one of the recipes. `src/` holds the CLI and its colocated tests;
-inside the repository it reads `recipes/` directly (only the files git tracks).
+scaffolds a new project from one of the recipes. `src/` holds the CLI and its colocated tests.
+`templates/` is generated: the package's `prepack` writes every recipe there (the files git
+tracks, `.gitignore` renamed to `_gitignore`, `astro-aeo` pinned to the current version) and
+`postpack` removes it. It is git-ignored and never committed; without it, inside the repository,
+the CLI reads `recipes/` directly through the same function.
 [Its README](packages/create-astro-aeo/README.md) is the user documentation.
 
 | To learn | Read |

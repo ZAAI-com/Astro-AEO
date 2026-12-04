@@ -115,6 +115,19 @@ compares the result with the files git tracks in that recipe: byte for byte, exc
 repository the starter reads `recipes/` directly through `git ls-files`, so the tests need git and
 no pack step.
 
+The pack test (`src/pack-templates.test.js`) runs the function the `prepack` script runs into a
+temporary folder, never into the package's own `templates/`, which the other test files (run in
+parallel) must not see. It checks 14 templates with a manifest entry each, the `_gitignore`
+renames, the pinned `astro-aeo` range and the absence of build output, and that scaffolding from
+the packed templates gives the same project as scaffolding from `recipes/`.
+
+`packages/astro-aeo/kit/scripts/release/starter-smoke.mjs` checks the real tarball: `npm pack`
+(whose `prepack` writes `templates/` and whose `postpack` removes it again, so the checkout stays
+clean) must hold the command, the modules it reaches, `README.md`, `LICENSE` and every recipe as
+a template, and nothing else. Without `--inspect-only` it also packs `astro-aeo`, scaffolds `blog`
+and `starlight` with the packed starter, installs them with the `astro-aeo` tarball and requires
+`astro build` and an `astro-aeo audit` with no errors.
+
 ## Naming and placement
 
 - Tests are colocated next to the source they cover as `*.test.js`, under `src/` or `kit/`. The
@@ -199,7 +212,7 @@ push to `main`:
 | Job | What it runs |
 | --- | --- |
 | `lint` | `pnpm run check`: Biome formatting and lint, warnings included |
-| `starter` | `typecheck:starter` and `test:starter`: the starter's types and its `node:test` suite |
+| `starter` | `typecheck:starter`, `test:starter` and `starter-smoke.mjs --inspect-only`: the starter's types, its `node:test` suite, and its tarball contents |
 | `test` (Astro 6 and Astro 7 legs) | On pull requests, Astro 7 leg only: `kit/scripts/release/check-changesets.mjs`. Both legs: `typecheck`, `test:types`, `test:types:js`, `pnpm test`, `test:dev`. Astro 7 leg only: `test:ssr`, `test:adapters:build`. The Astro 6 leg pins `astro@6` with `vite@7` in the package (`pnpm --filter astro-aeo add -D`). |
 | `adapter-runtime` | `test:adapters:runtime` with all four runtimes selected |
 | `edge-runtime` | `test:edge` |
@@ -216,8 +229,8 @@ Pull requests and tagged publication therefore both run real pinned Node servers
 workflow, or a local `pnpm run release:check` runs: the complete schema freshness check (`pnpm
 test` covers only `schema/astro-aeo.schema.json`), the migration-docs check, the release metadata
 check, the recipe link check, the package README sync check, the compatibility report, `test:trailing`, `test:recipes`, `benchmark:audit`, the adapter
-bundle baselines, the packed-tarball and git-dependency installs, the IndexNow network smoke test
-and both performance benchmarks. See [releasing](releasing.md#the-release-check).
+bundle baselines, the packed-tarball and git-dependency installs, the starter's scaffold, build
+and audit from its tarball, the IndexNow network smoke test and both performance benchmarks. See [releasing](releasing.md#the-release-check).
 
 Tag publication ([`W2-Release.yml`](../../.github/workflows/W2-Release.yml)) adds
 `--require-clean`, checks that the numeric tag equals the package and changelog version, and

@@ -16,8 +16,10 @@ package stays with it: the Vitest config, with its seven projects, is
 
 Biome checks the whole repository from its root. It skips the package's fixtures, generated
 schemas and benchmark data, the rule docs, release evidence, recipe seed data, `.astro` files,
-Markdown and YAML (`files.includes` in `biome.base.jsonc`). `src/tsconfig.json` is excluded from
-the tarball and from the Changeset patterns.
+Markdown and YAML (`files.includes` in `biome.base.jsonc`). It also skips everything
+`.gitignore` lists (`vcs.useIgnoreFile`), such as the starter's generated
+`packages/create-astro-aeo/templates/`, which may or may not exist locally. `src/tsconfig.json`
+is excluded from the tarball and from the Changeset patterns.
 
 Lint runs the `recommended` preset. A rule that is switched off is listed in `biome.base.jsonc`
 with its reason on the line above, which is why that file is JSON with comments. A single

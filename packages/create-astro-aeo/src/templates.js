@@ -8,10 +8,15 @@
 // A template's one-line description is its row in the table of `recipes/README.md`
 // (`| [name](name/) | description |`), the index a reader of the repository already sees.
 // A recipe folder without a row there is an error, not a template without a description.
+//
+// The package's `prepack` script writes every template into `templates/` with
+// `writeTemplates`, so the published package scaffolds without the network or the repository.
+// `templates/manifest.json` lists them. Without that folder (inside the repository, before a
+// pack) the CLI reads `recipes/` through the same `recipeTemplate`.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { readFile, readdir } from 'node:fs/promises';
-import { dirname, join, posix } from 'node:path';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, posix, relative, sep } from 'node:path';
 
 /**
  * One file of a template, by its template-relative POSIX path.
@@ -32,10 +37,19 @@ import { dirname, join, posix } from 'node:path';
  */
 
 /**
+ * `templates/manifest.json`, written at pack time.
+ *
+ * @typedef {object} TemplateManifest
+ * @property {string} astroAeo The `astro-aeo` range every template's `package.json` declares.
+ * @property {TemplateEntry[]} templates
+ */
+
+/**
  * Where scaffolding reads its templates from.
  *
  * @typedef {object} TemplateSource
- * @property {'repository'} origin
+ * @property {'packed' | 'repository'} origin `packed` reads `templates/`, `repository` reads
+ *   `recipes/`.
  * @property {TemplateEntry[]} entries In the order `--list` prints them.
  * @property {(name: string) => Promise<TemplateFile[]>} files The files of one entry.
  */
@@ -121,7 +135,7 @@ export function trackedRecipeFiles(recipeDir) {
 export async function recipeTemplate(recipeDir, astroAeoVersion) {
   const files = trackedRecipeFiles(recipeDir);
   if (!files.includes('package.json')) throw new Error(`${recipeDir} has no package.json`);
-  return Promise.all(
+  const template = await Promise.all(
     files.map(async (path) => {
       const data = await readFile(join(recipeDir, path));
       return {
@@ -130,6 +144,17 @@ export async function recipeTemplate(recipeDir, astroAeoVersion) {
       };
     }),
   );
+  return template.sort(byPath);
+}
+
+/**
+ * Orders template files by path, by UTF-16 code unit, the same for every source.
+ *
+ * @param {TemplateFile} a
+ * @param {TemplateFile} b
+ */
+function byPath(a, b) {
+  return a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
 }
 
 /**
@@ -211,12 +236,71 @@ export async function findRepository(packageRoot) {
 }
 
 /**
- * The templates this copy of the package scaffolds from.
+ * Writes every recipe as a template below `outDir`, then `manifest.json`. The manifest comes
+ * last, so a folder left half-written by a failed run is never taken for a complete one.
+ *
+ * @param {string} recipesDir Absolute path of `recipes/`.
+ * @param {string} outDir Replaced entirely.
+ * @param {string} astroAeoVersion
+ * @returns {Promise<TemplateManifest>}
+ */
+export async function writeTemplates(recipesDir, outDir, astroAeoVersion) {
+  const entries = await readRecipeIndex(recipesDir);
+  await rm(outDir, { recursive: true, force: true });
+  for (const entry of entries) {
+    for (const file of await recipeTemplate(join(recipesDir, entry.name), astroAeoVersion)) {
+      const destination = join(outDir, entry.name, ...file.path.split('/'));
+      await mkdir(dirname(destination), { recursive: true });
+      await writeFile(destination, file.data);
+    }
+  }
+  /** @type {TemplateManifest} */
+  const manifest = { astroAeo: `^${astroAeoVersion}`, templates: entries };
+  await writeFile(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  return manifest;
+}
+
+/**
+ * The files of one packed template, by template-relative POSIX path.
+ *
+ * @param {string} directory
+ * @returns {Promise<TemplateFile[]>}
+ */
+async function readTemplateTree(directory) {
+  const entries = await readdir(directory, { recursive: true, withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    if (entry.isDirectory()) continue;
+    const absolute = join(entry.parentPath, entry.name);
+    const path = relative(directory, absolute).split(sep).join('/');
+    if (!entry.isFile()) throw new Error(`template file ${path} is not a regular file`);
+    files.push({ path, data: await readFile(absolute) });
+  }
+  return files.sort(byPath);
+}
+
+/**
+ * The templates this copy of the package scaffolds from: the packed `templates/` when it has
+ * a manifest, otherwise the repository's `recipes/`.
  *
  * @param {string} packageRoot The folder holding this package's `package.json`.
  * @returns {Promise<TemplateSource>}
  */
 export async function openTemplates(packageRoot) {
+  const packed = join(packageRoot, 'templates');
+  if (existsSync(join(packed, 'manifest.json'))) {
+    /** @type {TemplateManifest} */
+    const manifest = JSON.parse(await readFile(join(packed, 'manifest.json'), 'utf8'));
+    const entries = manifest.templates;
+    if (!Array.isArray(entries) || entries.some((entry) => !/^[a-z0-9-]+$/.test(entry?.name))) {
+      throw new Error(`${join(packed, 'manifest.json')} is not a template manifest`);
+    }
+    return {
+      origin: 'packed',
+      entries,
+      files: async (name) => readTemplateTree(join(packed, known(entries, name))),
+    };
+  }
   const repository = await findRepository(packageRoot);
   if (!repository) {
     throw new Error(

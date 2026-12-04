@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
-import { basename, join, relative, resolve } from 'node:path';
+import { basename, join, relative, resolve, sep } from 'node:path';
 import { DEFAULT_FOLDER, DEFAULT_TEMPLATE, USAGE, UsageError, parseOptions } from './args.js';
 import { detectPackageManager, installCommand, runScript } from './package-manager.js';
 import { inspectTarget, projectFiles, sanitizePackageName, writeProject } from './scaffold.js';
@@ -72,7 +72,9 @@ export async function run(argv, io) {
       );
     }
     const target = resolve(io.cwd, folder);
-    const shown = relative(io.cwd, target) || '.';
+    // Relative to where the user is, unless that climbs out of it: then the absolute path.
+    const below = relative(io.cwd, target);
+    const shown = below === '' ? '.' : below.split(sep)[0] === '..' ? target : below;
     const found = await inspectTarget(target);
     if (found.state === 'not-a-folder') throw new Error(`${shown} exists and is not a folder`);
     if (found.state === 'not-empty' && !options.force) {

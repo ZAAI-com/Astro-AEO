@@ -25,3 +25,6 @@ coverage/
 # Conductor workspace scratch: release-evidence screenshots, submitted fixtures and
 # gate logs are kept local. docs/release-evidence/ records their hashes instead.
 .context/
+
+# Written by create-astro-aeo's prepack from recipes/ and removed by its postpack.
+packages/create-astro-aeo/templates/
