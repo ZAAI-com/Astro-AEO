@@ -12,3 +12,4 @@ Bug fixes:
 - The live schema corpus (`/schema/graph.jsonld`, `/schema/schema-map.xml`) now lets unexpected errors through to Astro, like the text corpora, so `astro dev` shows them and servers log them. Expected failures still answer the short plain-text 500 or 503.
 - Builds keep two schema graph findings that differ only by their JSON pointer, and two graph plugin diagnostics that differ only by the plugin that reported them, as request time already did.
 - When the schema corpus fails because two pages disagree about the same entity, the finding now names the page and keeps its JSON pointer.
+- The order of entries in the schema graph, the schema map and the build's ownership records no longer depends on the language setting of the machine that builds or serves the site.

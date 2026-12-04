@@ -72,6 +72,8 @@ an edge bundle pays for every file on each cold start. `artifact-path.js` import
   rolls back, and the deferred writer keeps the last successful manifest.
 - Preserve destination overlap diagnostics and transaction safety when optimizing ancestry
   checks.
+- Output order (ownership manifest groups, owner counts, claimant order) uses the pinned English
+  collation (`compareEnglish` in `src/shared/compare.js`), never the machine's locale.
 
 ### Tests
 

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { describe, expect, test } from 'vitest';
 import { resolveConfig } from '../config/config.js';
 import { createGraph } from '../schema.js';
@@ -37,6 +38,28 @@ describe('schema corpus', () => {
     expect(output.map.body).toContain(`xmlns="${SCHEMA_MAP_NAMESPACE}"`);
     expect(output.map.body.indexOf('/a#article')).toBeLessThan(output.map.body.indexOf('/b#webpage'));
     expect(output.graph.body.indexOf('/a#article')).toBeLessThan(output.graph.body.indexOf('/b#webpage'));
+  });
+
+  test('orders pages the same whatever the machine locale', () => {
+    // An Estonian machine sorts `/zebra` before `/t` with an unpinned localeCompare.
+    const script = `
+      import { createGraph } from ${JSON.stringify(new URL('../schema.js', import.meta.url).href)};
+      import { renderSchemaCorpus } from ${JSON.stringify(new URL('./schema-corpus.js', import.meta.url).href)};
+      const records = ['/zebra', '/t'].map((pathname) => ({
+        page: { pathname, canonicalUrl: 'https://example.com' + pathname },
+        graph: createGraph({ '@id': 'https://example.com' + pathname + '#webpage', '@type': 'WebPage', name: pathname }),
+      }));
+      const output = renderSchemaCorpus(records, { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' });
+      console.log(JSON.stringify({ locale: new Intl.Collator().resolvedOptions().locale, graph: output.graph.body, map: output.map.body }));
+    `;
+    const child = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script], { env: { ...process.env, LC_ALL: 'et_EE.UTF-8' }, encoding: 'utf8' }));
+    const records = ['/zebra', '/t'].map((pathname) => ({
+      page: page(pathname, `https://example.com${pathname}`),
+      graph: createGraph({ '@id': `https://example.com${pathname}#webpage`, '@type': 'WebPage', name: pathname }),
+    }));
+    const parent = renderSchemaCorpus(records, { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' });
+    expect(parent.map.body.indexOf('/t#webpage')).toBeLessThan(parent.map.body.indexOf('/zebra#webpage'));
+    expect({ graph: child.graph, map: child.map }, `child locale ${child.locale}`).toEqual({ graph: parent.graph.body, map: parent.map.body });
   });
 
   test('keeps distinct page-role entities from every collected document', () => {

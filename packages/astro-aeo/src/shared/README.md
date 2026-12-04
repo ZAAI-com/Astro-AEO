@@ -17,7 +17,7 @@ dependency order: every feature may import it, and it imports no feature.
 | File | Zone | Role |
 | --- | --- | --- |
 | `base-path.js` | edge-safe | Astro `base` helpers: `basePrefix`, `withBase`, `normalizeBase` |
-| `compare.js` | edge-safe | `compareCodeUnits`: orders strings by UTF-16 code units, without locale rules |
+| `compare.js` | edge-safe | `compareCodeUnits`: orders strings by UTF-16 code units, without locale rules. `compareEnglish`: orders strings with a pinned English collation, never the machine's locale |
 | `diagnostics.js` | edge-safe | `uniqueDiagnostics`: drops repeated diagnostics, keeping the first of each |
 | `errors.js` | edge-safe | `AeoConfigError`, thrown from `resolveConfig` for a configuration that cannot be defaulted |
 | `hash.js` | edge-safe | `canonicalJson`, `sha256Hex`, `sha256Digest`, with Web Crypto only |
@@ -61,6 +61,9 @@ edge-safe files must not import from `node/`.
   import it through `test/contracts/accept.js`. Markdown has to be asked for explicitly and
   strictly outrank HTML: a wildcard, a tie, a missing header and a malformed one all resolve to
   HTML.
+- Output order never depends on the machine's locale. Sort with `compareCodeUnits` or
+  `compareEnglish`, never with `localeCompare`, whose default locale is the machine's
+  (`test/repo/sort-locale.test.js` fails on any call in `src/`).
 - `object-path.js` holds the shared plain-object helpers.
 - `html/html-document.js` is where pages are parsed; other modules take a `Document` instead of
   importing a parser. The one other `linkedom/worker` import is `src/extract/html-to-md.js`,
@@ -73,7 +76,7 @@ edge-safe files must not import from `node/`.
 
 | Test | Covers |
 | --- | --- |
-| `compare.test.js` | `compareCodeUnits` |
+| `compare.test.js` | `compareCodeUnits` and `compareEnglish` |
 | `hash.test.js` | Canonical JSON and SHA-256 |
 | `json-value.test.js` | JSON cloning and freezing |
 | `locale.test.js` | Locale snapshots and alternates, against `test/contracts/hreflang-url.js` |

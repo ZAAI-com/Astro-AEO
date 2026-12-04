@@ -3,7 +3,7 @@
 // prior ownership ledger recorded that this build no longer claims, and the
 // ledger a read-only build writes so a later build can still remove them.
 import { fileEtag, relativeOutputPath, resolveRecordedOutputPath } from './ownership.js';
-import { compareCodeUnits } from '../../shared/compare.js';
+import { compareCodeUnits, compareEnglish } from '../../shared/compare.js';
 import { projectRouteOwns } from './claim-resolution.js';
 import { canonicalBase, normalizeArtifactPathname, pathEntryExists, pathEntryIsRegularFile, physicalArtifactPath } from './writer-paths.js';
 
@@ -29,7 +29,7 @@ export function ledgerWithKept(env, resolved, kept) {
   const carriedGroups = (previousUsable?.groups ?? []).filter((/** @type {any} */ group) => carriedGroupIds.has(group.id) && !currentGroups.has(group.id));
   return {
     artifacts: [...resolved.manifestEntries, ...carried].sort((a, b) => compareCodeUnits(a.pathname, b.pathname)),
-    groups: [...resolved.manifestGroups, ...carriedGroups].sort((a, b) => a.id.localeCompare(b.id)),
+    groups: [...resolved.manifestGroups, ...carriedGroups].sort((a, b) => compareEnglish(a.id, b.id)),
   };
 }
 

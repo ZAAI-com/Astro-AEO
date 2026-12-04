@@ -5,3 +5,14 @@
 export function compareCodeUnits(/** @type {string} */ left, /** @type {string} */ right) {
   return left < right ? -1 : left > right ? 1 : 0;
 }
+
+// The locale is pinned so output order never depends on the language setting of the machine
+// that builds or serves: an unpinned `localeCompare` on an Estonian machine sorts `/zebra`
+// before `/t`. English reproduces what `localeCompare` did on an English machine, so existing
+// output keeps its order (`alpha` before `Zeta`, unlike `compareCodeUnits`).
+const english = new Intl.Collator('en');
+
+/** Compare strings with English collation, whatever the machine locale. */
+export function compareEnglish(/** @type {string} */ left, /** @type {string} */ right) {
+  return english.compare(left, right);
+}

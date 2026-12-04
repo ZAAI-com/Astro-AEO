@@ -1,5 +1,6 @@
 // @ts-check
 import { createGraph, SchemaGraphError, serializeGraph, validateGraph } from '../schema.js';
+import { compareEnglish } from '../shared/compare.js';
 
 export const SCHEMA_MAP_NAMESPACE = 'https://zaai.com/astro-aeo/schema-map/1';
 
@@ -96,7 +97,7 @@ export function renderSchemaCorpus(records, options) {
       }
     }
   }
-  mapEntries.sort((a, b) => a.page.localeCompare(b.page) || a.id.localeCompare(b.id) || a.type.localeCompare(b.type));
+  mapEntries.sort((a, b) => compareEnglish(a.page, b.page) || compareEnglish(a.id, b.id) || compareEnglish(a.type, b.type));
 
   return {
     graph: {
@@ -143,7 +144,7 @@ export function validateCollectedSchemaGraphs(records, options) {
  * @param {{ page: import('../index.js').AeoPageRecord; graph: import('../schema.js').AeoGraph }[]} records
  */
 function collectSiteGraph(records) {
-  const orderedPages = records.flatMap((record) => (typeof record.page.canonicalUrl === 'string' ? [{ ...record, canonicalUrl: record.page.canonicalUrl }] : [])).sort((left, right) => left.canonicalUrl.localeCompare(right.canonicalUrl));
+  const orderedPages = records.flatMap((record) => (typeof record.page.canonicalUrl === 'string' ? [{ ...record, canonicalUrl: record.page.canonicalUrl }] : [])).sort((left, right) => compareEnglish(left.canonicalUrl, right.canonicalUrl));
   const corpusInputs = orderedPages
     .flatMap(({ graph }) =>
       graph.entries.map((entry) => ({
@@ -170,7 +171,7 @@ function compareEntity(left, right) {
   const rightId = typeof right['@id'] === 'string' ? right['@id'] : '\uffff';
   const leftType = Array.isArray(left['@type']) ? left['@type'].join(',') : String(left['@type'] ?? '');
   const rightType = Array.isArray(right['@type']) ? right['@type'].join(',') : String(right['@type'] ?? '');
-  return leftId.localeCompare(rightId) || leftType.localeCompare(rightType) || JSON.stringify(left).localeCompare(JSON.stringify(right));
+  return compareEnglish(leftId, rightId) || compareEnglish(leftType, rightType) || compareEnglish(JSON.stringify(left), JSON.stringify(right));
 }
 
 /** @param {string} graphUrl @param {{page: string; id: string; type: string}[]} entries */

@@ -4,7 +4,7 @@
 // each finding through `report` at the point it is decided.
 import { dirname } from 'node:path';
 import { fileEtag, relativeOutputPath, representationMetadata } from './ownership.js';
-import { compareCodeUnits } from '../../shared/compare.js';
+import { compareCodeUnits, compareEnglish } from '../../shared/compare.js';
 import { compareClaimants, ownerLabel } from './writer-content.js';
 import { displayPath, normalizeArtifactPathname, pathEntryExists, pathEntryIsDirectory, pathEntryIsRegularFile, pathWithin, patternMatches, physicalArtifactPath, withoutBase } from './writer-paths.js';
 
@@ -197,7 +197,7 @@ export function resolveClaimSet(env, claims, report) {
       pathnames: members.flatMap((member) => (member.served ? [member.served.pathname] : [])).sort(),
       status: members.every((member) => decisions.get(member.id)?.status === 'emit') ? 'emitted' : 'skipped',
     }))
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort((a, b) => compareEnglish(a.id, b.id));
 
   const value = { decisions, manifestEntries, manifestGroups, byServed };
   return value;

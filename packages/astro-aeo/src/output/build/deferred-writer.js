@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fileEtag, outputRootId, ownershipManifestPath, readOwnershipManifest, serializeOwnershipManifest } from './ownership.js';
 import { commitFileTransaction } from './transaction.js';
-import { compareCodeUnits } from '../../shared/compare.js';
+import { compareCodeUnits, compareEnglish } from '../../shared/compare.js';
 import { uniqueDiagnostics } from '../../shared/diagnostics.js';
 import { resolveClaimSet } from './claim-resolution.js';
 import { ledgerWithKept, staleOutputs } from './stale-outputs.js';
@@ -466,7 +466,7 @@ export function createDeferredArtifactWriter(deps) {
     /** @type {Record<string, number>} */
     const byOwner = {};
     let total = 0;
-    for (const [owner, count] of [...counts].sort(([a], [b]) => a.localeCompare(b))) {
+    for (const [owner, count] of [...counts].sort(([a], [b]) => compareEnglish(a, b))) {
       byOwner[owner] = count;
       total += count;
     }

@@ -2,6 +2,7 @@
 // Stateless helpers for artifact owners and contents: the owner order table,
 // owner normalization, content snapshots and types, and owner labels.
 import { readFileSync } from 'node:fs';
+import { compareEnglish } from '../../shared/compare.js';
 
 /** @typedef {import('./artifacts.js').Artifact} Artifact */
 /** @typedef {import('./artifacts.js').ArtifactOwner} ArtifactOwner */
@@ -84,7 +85,7 @@ export function ownerLabel(owner) {
 
 /** @param {{ owner: { kind: string; name: string } }} a @param {{ owner: { kind: string; name: string } }} b */
 export function compareClaimants(a, b) {
-  return `${a.owner.kind}:${a.owner.name}`.localeCompare(`${b.owner.kind}:${b.owner.name}`);
+  return compareEnglish(`${a.owner.kind}:${a.owner.name}`, `${b.owner.kind}:${b.owner.name}`);
 }
 
 /** @param {{ kind: string; name: string }} owner */

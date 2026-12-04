@@ -55,7 +55,7 @@ workflows) goes in `test/repo/`. A test that spawns a build must own its fixture
 | `recipes/` | `recipes.test.js` builds and audits each recipe; `emdash.test.js` builds the EmDash recipes, seeds their databases and checks them on a running server |
 | `contracts/` | Expectation tables several suites share, so they cannot disagree: `accept.js` (re-exports the shipped Accept table), `hreflang-url.js`, `schema-components.js`, `tab-panels.js`. They are not tests |
 | `setup/` | `paths.js` and the global setup `clear-processing-caches.js` |
-| `repo/` | Repository checks: the architecture guard (`architecture.config.js`, `architecture.rules.js`, `architecture.test.js`), Markdown links, the path tripwire, the roots, the cache setup, the workflows, `action.yml` and the blame-ignore list |
+| `repo/` | Repository checks: the architecture guard (`architecture.config.js`, `architecture.rules.js`, `architecture.test.js`), Markdown links, the path tripwire, the sort locale guard, the roots, the cache setup, the workflows, `action.yml` and the blame-ignore list |
 | `e2e/` | Whole-package builds: the demo site, the 1.0 and 1.2 golden outputs, the 1.0 to 2.0 config compatibility, the 1.2 representations |
 | [`fixtures/`](fixtures/README.md) | Sites, frozen expected output, prebuilt build output, HTML samples, consumers, adapter projects |
 
