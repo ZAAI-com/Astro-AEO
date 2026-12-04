@@ -42,7 +42,7 @@ The private `.astro/aeo-cache` directory can contain normalized derived page con
 notification state. Keep `.astro` uncommitted, transfer the `indexnow` pending and acknowledgment
 directory between separate CI prepare/submit jobs, and protect it as sensitive build data. Cache
 files use restrictive permissions where supported, and the extraction cache resets itself when the
-extractor changes (see [Incremental processing cache](../../packages/astro-aeo/src/cache/README.md)).
+extractor changes (see [Incremental processing cache](../src/cache/README.md)).
 `cache.enabled: false` disables payload reuse, not artifact ownership or IndexNow safety ledgers.
 
 ## Migrating to 1.2

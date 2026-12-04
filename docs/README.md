@@ -56,7 +56,7 @@ pnpm add "github:ZAAI-com/Astro-AEO#path:/packages/astro-aeo"
 
 npm, yarn and Bun cannot install a package from a folder inside a git repository, so use the registry with them.
 
-Prefer an AI-assisted install? Paste [`docs/SETUP_PROMPT.md`](SETUP_PROMPT.md) into Claude Code, Cursor, or a similar assistant pointed at your Astro project and it will install and configure Astro-AEO for you. It detects Starlight and EmDash sites and sets them up with `starlightAeo()` or `emdashAeo()`.
+Prefer an AI-assisted install? Paste [`docs/SETUP_PROMPT.md`](../packages/astro-aeo/docs/SETUP_PROMPT.md) into Claude Code, Cursor, or a similar assistant pointed at your Astro project and it will install and configure Astro-AEO for you. It detects Starlight and EmDash sites and sets them up with `starlightAeo()` or `emdashAeo()`.
 
 ## Quick Start
 
@@ -130,9 +130,9 @@ Each feature has its own page.
 | `astro-aeo doctor` and `astro-aeo fix` | [Doctor and fix](../packages/astro-aeo/src/doctor/README.md) |
 | `astro-aeo report` | [Read-only data reports](../packages/astro-aeo/src/reports/README.md) |
 | How build and request-time processing fit together | [How It Works](../packages/astro-aeo/src/integration/README.md) |
-| AI-assisted installation | [Setup prompt](SETUP_PROMPT.md) |
-| Standards status, complementary tools, supported surfaces | [Standards and compatibility](STANDARDS_AND_COMPATIBILITY.md) |
-| Upgrade notes for 1.2, 1.3 and 1.4 | [Migrating from earlier versions](docs/migrating.md) |
+| AI-assisted installation | [Setup prompt](../packages/astro-aeo/docs/SETUP_PROMPT.md) |
+| Standards status, complementary tools, supported surfaces | [Standards and compatibility](../packages/astro-aeo/docs/STANDARDS_AND_COMPATIBILITY.md) |
+| Upgrade notes for 1.2, 1.3 and 1.4 | [Migrating from earlier versions](../packages/astro-aeo/docs/migrating.md) |
 | Development commands and test suites | [Development](../packages/astro-aeo/test/README.md) |
 
 ## EmDash CMS
@@ -200,7 +200,7 @@ copy for you ([create-astro-aeo](../packages/create-astro-aeo/README.md)).
 
 ## Upgrading
 
-Upgrade notes for 1.2, 1.3 and 1.4 are in [docs/docs/migrating.md](docs/migrating.md).
+Upgrade notes for 1.2, 1.3 and 1.4 are in [packages/astro-aeo/docs/migrating.md](../packages/astro-aeo/docs/migrating.md).
 
 <a id="migrating-from-10"></a>
 
@@ -290,7 +290,7 @@ MIT (c) 2026 ZAAI. Built and maintained by [ZAAI](https://zaai.com). Sibling pro
 
 ### Compatibility and measurement evidence
 
-See [standards and supported surfaces](STANDARDS_AND_COMPATIBILITY.md),
+See [standards and supported surfaces](../packages/astro-aeo/docs/STANDARDS_AND_COMPATIBILITY.md),
 [benchmark methodology](../packages/astro-aeo/kit/benchmarks/README.md), and the
 [1.6.0 decision ledger](../packages/astro-aeo/kit/release-evidence/1.6.0-decisions.md).
 Release checks include tarball and commit-pinned Git installs plus TypeScript and JS/JSDoc consumers.

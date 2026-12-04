@@ -28,11 +28,13 @@ repository root, and paths in the starter are written in full (`packages/create-
 In the package: `src/` is the shipped code, one folder per feature, and `schema/` holds generated
 JSON schemas (also shipped). `kit/` is maintainer tooling (with `kit/release-evidence/`, one record
 per release decision, gate or sign-off) and `test/` the whole-package suites, repository checks and
-fixtures. Only `src`, `schema`, `README.md` and `LICENSE` ship; the package's `README.md` and
-`LICENSE` are generated copies of `docs/README.md` and the root `LICENSE` (`pnpm run readme:sync`).
-At the root: `docs/` holds the README (GitHub shows it on the repository's front page) and the
-contributor pages, `recipes/` complete example projects, `kit/config/` the TypeScript and Biome
-bases shared by packages, and `action.yml` the GitHub Action.
+fixtures. `packages/astro-aeo/docs/` (always written in full) holds the pages about the whole
+package that no feature owns: the upgrade notes for 1.2 to 1.4, the AI setup prompt and the
+standards and compatibility page. Only `src`, `schema`, `README.md` and `LICENSE` ship; the
+package's `README.md` and `LICENSE` are generated copies of `docs/README.md` and the root `LICENSE`
+(`pnpm run readme:sync`). At the root: `docs/` holds the README (GitHub shows it on the repository's
+front page) and the contributor pages, `recipes/` complete example projects, `kit/config/` the
+TypeScript and Biome bases shared by packages, and `action.yml` the GitHub Action.
 
 The starter, `packages/create-astro-aeo/`, is a private repository tool, never published: from a
 clone, `pnpm run create -- ../my-site --template blog` scaffolds a new project from one of the
