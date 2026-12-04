@@ -37,7 +37,7 @@ The starter, `packages/create-astro-aeo/`, is a private repository tool, never p
 clone, `pnpm run create -- ../my-site --template blog` scaffolds a new project from one of the
 recipes. `src/` holds the CLI and its colocated tests. It reads `recipes/` of the clone it runs in
 (the files git tracks, `astro-aeo` pinned to the current version, Markdown links that leave the
-recipe turned into GitHub URLs) and fails outside a clone.
+recipe turned into GitHub URLs), fails outside a clone and refuses a target folder inside it.
 [Its README](packages/create-astro-aeo/README.md) is the user documentation.
 
 | To learn | Read |

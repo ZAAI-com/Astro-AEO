@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
-import { FALLBACK_NAME, assertSafePath, inspectTarget, projectFiles, sanitizePackageName, writeProject } from './scaffold.js';
+import { FALLBACK_NAME, assertSafePath, insideFolder, inspectTarget, projectFiles, sanitizePackageName, writeProject } from './scaffold.js';
 
 const scratch = await mkdtemp(join(tmpdir(), 'create-astro-aeo-scaffold-'));
 after(() => rm(scratch, { recursive: true, force: true }));
@@ -51,6 +51,23 @@ describe('inspectTarget', () => {
     assert.deepEqual(await inspectTarget(full), { state: 'not-empty', entries: ['notes.txt'] });
     await writeFile(join(scratch, 'file'), 'x');
     assert.equal((await inspectTarget(join(scratch, 'file'))).state, 'not-a-folder');
+  });
+});
+
+describe('insideFolder', () => {
+  test('compares real locations, through the nearest existing parent of a missing path', async () => {
+    const folder = join(scratch, 'clone');
+    await mkdir(join(folder, 'recipes'), { recursive: true });
+    await symlink(join(folder, 'recipes'), join(scratch, 'link-into-clone'), 'dir');
+    for (const path of [folder, join(folder, 'recipes'), join(folder, 'new', 'deeper'), join(scratch, 'link-into-clone'), join(scratch, 'link-into-clone', 'new')]) {
+      assert.equal(await insideFolder(folder, path), true, path);
+    }
+    for (const path of [scratch, join(scratch, 'clone-sibling'), join(scratch, 'clone-sibling', 'new'), join(folder, '..', 'other')]) {
+      assert.equal(await insideFolder(folder, path), false, path);
+    }
+    // Below a file: placed through the file, so the caller can still say it is not a folder.
+    await writeFile(join(folder, 'notes.txt'), 'x');
+    assert.equal(await insideFolder(folder, join(folder, 'notes.txt', 'new')), true);
   });
 });
 

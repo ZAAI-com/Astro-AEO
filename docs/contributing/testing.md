@@ -107,9 +107,10 @@ pnpm run typecheck:starter # tsc --noEmit -p src in packages/create-astro-aeo
 ```
 
 The suite covers argument parsing, the non-interactive paths (a missing folder fails instead of
-waiting for input), refusing a folder that is not empty and an unknown template, `--dry-run`,
-`--list`, `--version`, package-name sanitizing, writes that would leave the folder, and the install
-step with a stand-in package manager on `PATH`. It also scaffolds every recipe into a temporary
+waiting for input), refusing a target inside the clone (also through a symbolic link), a folder
+that is not empty and an unknown template, `--dry-run`, `--list`, `--version`, package-name
+sanitizing, writes that would leave the folder, and the install step with a stand-in package
+manager on `PATH`. It also scaffolds every recipe into a temporary
 folder and compares the result with the files git tracks in that recipe: byte for byte, except
 `package.json`, whose `name` and `astro-aeo` range are the only differences, and Markdown whose
 links leave the recipe. The starter reads `recipes/` directly through `git ls-files`, so the tests

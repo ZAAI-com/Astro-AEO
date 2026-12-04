@@ -13,8 +13,9 @@ export const USAGE = `Usage:
 
 Creates a new Astro project with Astro-AEO from one of the recipes in recipes/.
 Run it from the root of a clone of the Astro-AEO repository: a relative folder is
-taken from there, so ../my-site puts the project next to the clone. Scaffolding
-works offline; only installing dependencies uses the network.
+taken from there, so ../my-site puts the project next to the clone. A folder
+inside the clone is refused. Scaffolding works offline; only installing
+dependencies uses the network.
 
 Options:
   --template <name>  The recipe to start from (see --list). Default: ${DEFAULT_TEMPLATE}

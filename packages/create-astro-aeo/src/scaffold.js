@@ -1,6 +1,6 @@
 // @ts-check
 import { lstat, mkdir, readdir, realpath, writeFile } from 'node:fs/promises';
-import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 /** The name a project gets when its folder name has nothing usable in it. */
 export const FALLBACK_NAME = 'astro-aeo-site';
@@ -101,6 +101,41 @@ export async function writeProject(target, files) {
       throw new Error(`refusing to write ${path}: something other than a file is there`);
     }
     await writeFile(destination, data);
+  }
+}
+
+/**
+ * Whether `path` really lies in `folder` (or is it), after symbolic links. A path that does not
+ * exist yet is placed through its nearest existing parent.
+ *
+ * @param {string} folder An existing folder.
+ * @param {string} path Absolute.
+ * @returns {Promise<boolean>}
+ */
+export async function insideFolder(folder, path) {
+  return inside(await realpath(folder), await realLocation(path));
+}
+
+/**
+ * The real path of `path`, or of its nearest existing parent with the missing rest appended.
+ *
+ * @param {string} path Absolute.
+ * @returns {Promise<string>}
+ */
+async function realLocation(path) {
+  /** @type {string[]} */
+  const missing = [];
+  let current = resolve(path);
+  for (;;) {
+    try {
+      return join(await realpath(current), ...missing);
+    } catch (error) {
+      const parent = dirname(current);
+      const code = /** @type {NodeJS.ErrnoException} */ (error).code;
+      if ((code !== 'ENOENT' && code !== 'ENOTDIR') || parent === current) throw error;
+      missing.unshift(basename(current));
+      current = parent;
+    }
   }
 }
 

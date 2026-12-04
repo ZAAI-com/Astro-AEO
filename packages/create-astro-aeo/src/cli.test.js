@@ -1,7 +1,8 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
@@ -71,6 +72,70 @@ describe('information', () => {
     const { code, out } = await cli(['--list']);
     assert.equal(code, 0);
     const lines = out.trimEnd().split('\n');
+    describe('targets inside the clone', () => {
+      const ROOT = join(repository.recipesDir, '..');
+      const probe = `inside-probe-${process.pid}`;
+      // Only a broken refusal writes these; remove them so the clone stays clean either way.
+      after(async () => {
+        for (const path of [join(ROOT, probe), join(ROOT, 'recipes', probe)]) await rm(path, { recursive: true, force: true });
+      });
+      /** @param {string} shown */
+      const refusal = (shown) => `create-astro-aeo: ${shown} is inside the Astro-AEO repository; choose a folder outside it, for example ../my-site\n`;
+
+      test('a relative name from a folder inside the clone is refused, with --force and --dry-run too', async () => {
+        for (const extra of [[], ['--force'], ['--dry-run'], ['--install']]) {
+          for (const cwd of [ROOT, join(ROOT, 'recipes')]) {
+            const { code, out, err } = await cli([probe, '--template', 'blog', '--yes', ...extra], { cwd });
+            assert.equal(code, 1, `${cwd} ${extra}`);
+            assert.equal(err, refusal(probe));
+            assert.equal(out, '');
+            assert.equal(existsSync(join(cwd, probe)), false);
+          }
+        }
+      });
+
+      test('an absolute path below the clone, or the clone itself, is refused', async () => {
+        const below = join(ROOT, 'recipes', probe);
+        const refused = await cli([below, '--template', 'blog', '--yes']);
+        assert.equal(refused.code, 1);
+        assert.equal(refused.err, refusal(below));
+        assert.equal(existsSync(below), false);
+        // --dry-run, so a broken refusal could never overwrite the clone's own files.
+        for (const [argv, cwd, shown] of [
+          [[ROOT], scratch, ROOT],
+          [['.'], ROOT, '.'],
+          [['packages'], ROOT, 'packages'],
+        ]) {
+          const { code, err } = await cli([...argv, '--template', 'blog', '--yes', '--force', '--dry-run'], { cwd });
+          assert.equal(code, 1, shown);
+          assert.equal(err, refusal(shown));
+        }
+      });
+
+      test('a symbolic link that leads into the clone is refused', async () => {
+        const link = join(scratch, 'into-clone');
+        await symlink(join(ROOT, 'recipes'), link, 'dir');
+        for (const folder of [`into-clone/${probe}`, 'into-clone']) {
+          const { code, err } = await cli([folder, '--template', 'blog', '--yes', '--force']);
+          assert.equal(code, 1, folder);
+          assert.equal(err, refusal(folder));
+        }
+        assert.equal(existsSync(join(ROOT, 'recipes', probe)), false);
+        await rm(link);
+      });
+
+      test('a sibling of the clone and a temporary folder are accepted', async () => {
+        const sibling = await cli([`../${probe}`, '--template', 'blog', '--yes', '--dry-run'], { cwd: ROOT });
+        assert.equal(sibling.code, 0, sibling.err);
+        assert.match(sibling.out, /^Dry run: would create /);
+        assert.equal(existsSync(join(ROOT, '..', probe)), false);
+        const temporary = await cli(['fresh', '--template', 'blog', '--yes']);
+        assert.equal(temporary.code, 0, temporary.err);
+        assert.ok(existsSync(join(scratch, 'fresh', 'package.json')));
+        await rm(join(scratch, 'fresh'), { recursive: true });
+      });
+    });
+
     const entries = await readRecipeIndex(repository.recipesDir);
     assert.equal(lines.length, entries.length);
     for (const [index, entry] of entries.entries()) {
@@ -109,6 +174,14 @@ describe('refusals', () => {
     }
     // --yes wins over a terminal.
     assert.match((await cli(['--yes'], { tty: true })).err, /missing the project folder/);
+  });
+
+  test('a path below a file', async () => {
+    await writeFile(join(scratch, 'plain-file'), 'x');
+    const { code, err } = await cli(['plain-file/site', '--template', 'blog', '--yes']);
+    assert.equal(code, 1);
+    assert.equal(err, 'create-astro-aeo: plain-file/site exists and is not a folder\n');
+    await rm(join(scratch, 'plain-file'));
   });
 
   test('a folder that is not empty, unless --force is given', async () => {

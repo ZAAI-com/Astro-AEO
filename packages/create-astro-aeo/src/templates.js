@@ -36,6 +36,7 @@ import { dirname, join, posix } from 'node:path';
  * The clone of the Astro-AEO repository this tool runs in.
  *
  * @typedef {object} Repository
+ * @property {string} root Absolute path of the clone.
  * @property {string} recipesDir Absolute path of `recipes/`.
  * @property {string} astroAeoVersion The version of `packages/astro-aeo`, which every template
  *   pins as `^<version>`.
@@ -47,6 +48,7 @@ import { dirname, join, posix } from 'node:path';
  * The templates of one repository clone.
  *
  * @typedef {object} TemplateSource
+ * @property {Repository} repository The clone the templates come from.
  * @property {TemplateEntry[]} entries In the order `--list` prints them.
  * @property {(name: string) => Promise<TemplateFile[]>} files The files of one entry.
  */
@@ -310,7 +312,7 @@ export async function findRepository(packageRoot) {
       if (!/^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(webUrl)) {
         throw new Error(`the repository.url of packages/astro-aeo/package.json is not a GitHub repository: ${webUrl}`);
       }
-      return { recipesDir: join(directory, 'recipes'), astroAeoVersion: pkg.version, webUrl };
+      return { root: directory, recipesDir: join(directory, 'recipes'), astroAeoVersion: pkg.version, webUrl };
     }
     const parent = dirname(directory);
     if (parent === directory) {
@@ -330,6 +332,7 @@ export async function openTemplates(packageRoot) {
   const repository = await findRepository(packageRoot);
   const entries = await readRecipeIndex(repository.recipesDir);
   return {
+    repository,
     entries,
     files: async (name) => recipeTemplate(join(repository.recipesDir, known(entries, name)), repository),
   };

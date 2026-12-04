@@ -18,7 +18,7 @@ node packages/create-astro-aeo/src/create-astro-aeo.js ../my-site --template blo
 ```
 
 A relative folder is taken from the repository root, so `../my-site` puts the project next to the
-clone. Without options it asks three questions: the folder for the project, the template, and
+clone. A folder inside the clone is refused. Without options it asks three questions: the folder for the project, the template, and
 whether to install the dependencies now. Each question has an option, so a script can answer all
 of them and never wait for input:
 
@@ -55,7 +55,7 @@ the rest. Every project's `README.md` says what it shows and which files to look
 
 | Option | Effect |
 | --- | --- |
-| `[folder]` | Where to create the project. The folder's name, made a valid package name, becomes the `name` in `package.json`. |
+| `[folder]` | Where to create the project, outside the clone. The folder's name, made a valid package name, becomes the `name` in `package.json`. |
 | `--template <name>` | The template; only names from `--list` are accepted. |
 | `--install`, `--no-install` | Install the dependencies after scaffolding, or not. |
 | `-y`, `--yes` | Never prompt. The template defaults to `marketing`, and nothing is installed unless `--install` is given. |
@@ -71,8 +71,11 @@ nothing is installed unless `--install` is given.
 
 ## What it does
 
-1. Refuses a folder that is not empty, unless `--force` is given. A folder holding only `.git`
-   counts as empty.
+1. Refuses a folder inside the clone (the repository root or anywhere below it, also through a
+   symbolic link), even with `--force` or `--dry-run`: the project would be an untracked folder
+   there, and installing in it would resolve the clone's workspace instead of the project. It
+   also refuses a folder that is not empty, unless `--force` is given. A folder holding only
+   `.git` counts as empty.
 2. Copies the files git tracks in the recipe into the folder (never `node_modules`, `dist` or other
    build output), and never writes outside it.
 3. Sets the `name` in `package.json` and pins its `astro-aeo` dependency to

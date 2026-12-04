@@ -4,7 +4,7 @@ import { createInterface } from 'node:readline/promises';
 import { basename, relative, resolve, sep } from 'node:path';
 import { DEFAULT_FOLDER, DEFAULT_TEMPLATE, USAGE, UsageError, parseOptions } from './args.js';
 import { detectPackageManager, installCommand, runScript } from './package-manager.js';
-import { inspectTarget, projectFiles, sanitizePackageName, writeProject } from './scaffold.js';
+import { insideFolder, inspectTarget, projectFiles, sanitizePackageName, writeProject } from './scaffold.js';
 import { findRepository, openTemplates } from './templates.js';
 
 /**
@@ -66,6 +66,11 @@ export async function run(argv, io) {
     // Relative to where the user is, unless that climbs out of it: then the absolute path.
     const below = relative(io.cwd, target);
     const shown = below === '' ? '.' : below.split(sep)[0] === '..' ? target : below;
+    // A project inside the clone would be an untracked folder there, and installing in it would
+    // resolve the clone's workspace instead of the project.
+    if (await insideFolder(source.repository.root, target)) {
+      throw new Error(`${shown} is inside the Astro-AEO repository; choose a folder outside it, for example ../my-site`);
+    }
     const found = await inspectTarget(target);
     if (found.state === 'not-a-folder') throw new Error(`${shown} exists and is not a folder`);
     if (found.state === 'not-empty' && !options.force) {
