@@ -1,0 +1,25 @@
+packages/astro-aeo/src/config/validate-discovery.js
+  s_6e417685d83f35::t_b57e4a158e91c6 107-108,115
+packages/astro-aeo/src/discovery/indexnow/README.md
+  s_6e417685d83f35::t_7b85374593ccb5 13-14
+.changeset/verified-bug-fixes.md
+  s_6e417685d83f35::t_7b85374593ccb5 9
+packages/astro-aeo/src/config/config.test.js
+  s_6e417685d83f35::t_8614cee653e2c9 348-354
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f7a8eddbe88861a8e5ff3e244515dde138a91956",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
