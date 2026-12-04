@@ -1,0 +1,52 @@
+kit/config/README.md
+  s_6e417685d83f35::t_c79ad1ba6e7d88 9-10,12-20
+.changeset/features-first-layout.md
+  s_6e417685d83f35::t_ba6d0fd5d6f6bd 12-16
+packages/astro-aeo/README.md
+  s_6e417685d83f35::t_6ce3c9991b8f13 51,53-54,57
+  s_6e417685d83f35::t_2d3be4898086c9 58
+packages/astro-aeo/kit/README.md
+  s_6e417685d83f35::t_17b955d0d6068c 3-4,7,11,15-17,29-30
+  s_6e417685d83f35::t_92dccb4457c431 40-43,58-59
+docs/README.md
+  s_6e417685d83f35::t_1d394aeac2cf09 37
+packages/astro-aeo/src/README.md
+  s_6e417685d83f35::t_c13e6cc235ba7b 7-8
+packages/astro-aeo/kit/benchmarks/README.md
+  s_6e417685d83f35::t_1d394aeac2cf09 4-5,152-153
+docs/contributing/testing.md
+  s_6e417685d83f35::t_c92f9d40235006 5-13,16-17,51-52,55,158,180,183,185,195,205-208
+AGENTS.md
+  s_6e417685d83f35::t_309cce79eb8686 17-33,41,110-114,139-141,149-150,164-167
+docs/SETUP_PROMPT.md
+  s_6e417685d83f35::t_6ce3c9991b8f13 16
+packages/astro-aeo/test/README.md
+  s_6e417685d83f35::t_80ba3b72fa741e 5-6,12-15,27-31,72
+docs/contributing/releasing.md
+  s_6e417685d83f35::t_c92f9d40235006 30-31,34-38,54-55,104,234-237,257-258
+  s_6e417685d83f35::t_093d75599242c1 32-33,74-75
+.github/CONTRIBUTING.md
+  s_6e417685d83f35::t_fec774b4bd250d 4-8,22
+  s_6e417685d83f35::t_b7ea3740819ee9 23
+README.md
+  s_6e417685d83f35::t_6ce3c9991b8f13 51,53-54,57
+  s_6e417685d83f35::t_73dccb580bf7e0 58
+docs/contributing/architecture.md
+  s_6e417685d83f35::t_2d819fca8641f1 8-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b627697f97f105498bb88c8c221e712a98fb3da5",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
