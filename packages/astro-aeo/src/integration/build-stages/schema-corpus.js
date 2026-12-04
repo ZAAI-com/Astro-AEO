@@ -1,5 +1,5 @@
 // @ts-check
-import { renderSchemaCorpus, validateCollectedSchemaGraphs } from '../../semantic/schema-corpus.js';
+import { renderSchemaCorpus, siteFindingLocations, validateCollectedSchemaGraphs } from '../../semantic/schema-corpus.js';
 import { siteScopeUrl, stableCanonical } from '../../shared/html/canonical.js';
 
 /** @typedef {import('./context.js').BuildContext} BuildContext */
@@ -59,12 +59,15 @@ export function stageSchemaCorpus(ctx, semanticPages, writer) {
       } catch (error) {
         const findings = /** @type {any} */ (error)?.result?.findings;
         if (Array.isArray(findings) && findings.length > 0) {
+          // The pointer and the conflicting page, never the entity ID.
+          const locations = siteFindingLocations(findings, /** @type {any} */ (error).result.conflicts);
           ctx.diagnostics.push(
-            ...findings.map((finding) => ({
+            ...findings.map((finding, index) => ({
               version: /** @type {const} */ (1),
               code: typeof finding.code === 'string' ? finding.code : 'schema-corpus-invalid',
               severity: finding.severity === 'warning' || finding.severity === 'info' ? finding.severity : /** @type {const} */ ('error'),
               message: typeof finding.message === 'string' ? finding.message : 'The semantic corpus pair failed cross-page validation and was omitted.',
+              ...locations[index],
             })),
           );
         } else {

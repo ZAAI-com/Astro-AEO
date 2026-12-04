@@ -1788,6 +1788,46 @@ describe('build stage order', () => {
     ]);
   });
 
+  test("keeps a cross-page finding's pointer but never its entity", async () => {
+    const files = fixture(html);
+    const diagnostics = [];
+    const resolved = config({ schema: { corpus: { enabled: true } } });
+    const dispatcher = await createPluginDispatcher({ command: 'build', internalPlugins: [createSemanticPlugin(resolved)] });
+    const message = 'Conflicting scalar graph values must be reconciled by their producer';
+    vi.spyOn(schemaCorpus, 'renderSchemaCorpus').mockImplementationOnce(() => {
+      throw Object.assign(new Error('private'), { result: { findings: [{ code: 'schema.scalar-conflict', severity: 'error', message, entityId: 'https://example.test/#org', pointer: '/name' }] } });
+    });
+    const writer = await onBuildDone(resolved, { dir: files.dir, pages: [{ pathname: '/' }], logger }, environment(files.root, dispatcher, diagnostics));
+    expect(() => writer.commit()).toThrow(/artifact validation failed/u);
+
+    const conflicts = diagnostics.filter(({ code }) => code === 'schema.scalar-conflict');
+    expect(conflicts).toEqual([{ version: 1, code: 'schema.scalar-conflict', severity: 'error', message, details: { pointer: '/name' } }]);
+    expect(JSON.stringify(diagnostics)).not.toContain('#org');
+  });
+
+  // Each page is valid alone; joined at site scope the two names for one entity
+  // conflict. The finding names the page whose value conflicted with the first.
+  test.each([
+    ['written', true],
+    ['validated only', false],
+  ])('names the page of a cross-page scalar conflict when the schema corpus is %s', async (_name, enabled) => {
+    /** @param {string} name */
+    const page = (name) => `<!doctype html><html><head><title>${name}</title><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', '@id': 'https://example.test/#org', name })}</script></head><body><main>${name}</main></body></html>`;
+    const files = fixture(page('Zeta Org'));
+    mkdirSync(join(files.dist, 'about'), { recursive: true });
+    writeFileSync(join(files.dist, 'about', 'index.html'), page('Alpha Org'));
+    const diagnostics = [];
+    const resolved = config({ schema: { corpus: { enabled } } });
+    const dispatcher = await createPluginDispatcher({ command: 'build', internalPlugins: [createSemanticPlugin(resolved)] });
+    const env = environment(files.root, dispatcher, diagnostics);
+    env.resolvedRoutePaths = new Set(['/', '/about']);
+
+    await onBuildDone(resolved, { dir: files.dir, pages: [{ pathname: '/' }, { pathname: '/about' }], logger }, env);
+
+    expect(diagnostics.filter(({ code }) => code === 'schema.scalar-conflict')).toEqual([{ version: 1, code: 'schema.scalar-conflict', severity: 'error', message: 'Conflicting scalar graph values must be reconciled by their producer', pathname: '/', details: { pointer: '/name' } }]);
+    expect(JSON.stringify(diagnostics)).not.toContain('#org');
+  });
+
   test('reports a plugin artifact claim that produced no representation', async () => {
     const files = fixture(html);
     const diagnostics = [];

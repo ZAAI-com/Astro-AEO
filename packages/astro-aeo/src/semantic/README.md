@@ -69,7 +69,7 @@ scripts are inspected for graph assembly but never rewritten.
 | `semantic-plugin.js` | `createSemanticPlugin`: the built-in `astro-aeo:semantic` plugin, one `graph:build` hook that calls `enrichHtmlHead`. |
 | `semantic-envelope.js` | Reconciles graph values that plugins returned with the baseline and regenerates the one managed JSON-LD script (`reconcileSemanticEnvelope`, `applySemanticGraphPatch`, `removeManagedGraph`). |
 | `catalog-breadcrumbs.js` | `catalogBreadcrumbTrail`: a breadcrumb trail built only from an explicitly listed catalog chain. |
-| `schema-corpus.js` | `renderSchemaCorpus` (the experimental schema graph and map pair), `validateCollectedSchemaGraphs` (the same cross-page checks when the corpus outputs are off) and `isSchemaGraphError`, which lets `serving` recognize an invalid site graph without importing `schema`. |
+| `schema-corpus.js` | `renderSchemaCorpus` (the experimental schema graph and map pair), `validateCollectedSchemaGraphs` (the same cross-page checks when the corpus outputs are off), `siteFindingLocations` (the pointer and page of each cross-page finding) and `isSchemaGraphError`, which lets `serving` recognize an invalid site graph without importing `schema`. |
 
 ### Allowed imports
 
@@ -101,6 +101,10 @@ time (`src/integration/build-stages/`) and at request time (`src/serving/`). Enf
   cover.
 - `renderSchemaCorpus` is pure, so the build writer (`src/integration/build-stages/schema-corpus.js`)
   and the request-time responder (`src/serving/serve/corpus.js`) produce byte-identical files.
+- Cross-page findings (`renderSchemaCorpus`, `validateCollectedSchemaGraphs` and the build's
+  `SchemaGraphError` mapping, all through `siteFindingLocations`) keep the JSON pointer as
+  `details.pointer` and never the entity ID; a scalar conflict also names the page whose value
+  conflicted, when its provenance carries exactly one page path.
 - `catalogBreadcrumbTrail` returns `null` unless every ancestor, root and current page included,
   has an authored title and a canonical on the configured stable site. URL segments are never
   turned into labels.

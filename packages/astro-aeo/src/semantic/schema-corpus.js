@@ -12,6 +12,53 @@ export function isSchemaGraphError(error) {
   return error instanceof SchemaGraphError;
 }
 
+const CONFLICT_CODES = new Set(['schema.scalar-conflict', 'schema.scalar-conflict-resolved']);
+
+/**
+ * Where each site-level graph finding points: its JSON pointer and, for a
+ * cross-page scalar conflict, the page whose incoming value conflicted. Never
+ * the entity ID, like the page findings (`graphFindings` in `head-graph.js`).
+ * `validateGraph` emits one conflict finding per conflict record, in order.
+ * @param {readonly any[]} findings
+ * @param {readonly any[] | undefined} conflicts
+ * @returns {Array<{ pathname?: string; details?: { pointer: string } }>}
+ */
+export function siteFindingLocations(findings, conflicts) {
+  let next = 0;
+  return findings.map((finding) => {
+    const conflict = CONFLICT_CODES.has(finding?.code) && Array.isArray(conflicts) ? conflicts[next++] : undefined;
+    const pathname = typeof finding?.pathname === 'string' && finding.pathname ? finding.pathname : conflictPathname(finding, conflict);
+    const pointer = typeof finding?.pointer === 'string' && finding.pointer ? finding.pointer : undefined;
+    return { ...(pathname ? { pathname } : {}), ...(pointer ? { details: { pointer } } : {}) };
+  });
+}
+
+/**
+ * The one page the incoming side of a conflict came from, or nothing when the
+ * record does not match the finding or its provenance names no single page.
+ * @param {any} finding
+ * @param {any} conflict
+ */
+function conflictPathname(finding, conflict) {
+  if (!conflict || conflict.pointer !== finding.pointer || conflict.entityId !== finding.entityId || !Array.isArray(conflict.incoming)) return undefined;
+  const pathnames = new Set(conflict.incoming.flatMap((/** @type {any} */ item) => (typeof item?.pathname === 'string' && item.pathname ? [item.pathname] : [])));
+  return pathnames.size === 1 ? [...pathnames][0] : undefined;
+}
+
+/**
+ * @param {import('../schema.js').GraphValidationResult} result
+ */
+function siteGraphDiagnostics(result) {
+  const locations = siteFindingLocations(result.findings, result.conflicts);
+  return result.findings.map((finding, index) => ({
+    version: /** @type {const} */ (1),
+    code: finding.code,
+    severity: finding.severity,
+    message: finding.message,
+    ...locations[index],
+  }));
+}
+
 /**
  * Render the experimental semantic corpus pair from already-normalized page
  * graphs. The function is pure so static writers and runtime responders share
@@ -27,13 +74,7 @@ export function renderSchemaCorpus(records, options) {
     siteUrl: options.siteUrl,
     strictReferences: options.strictReferences ?? true,
   });
-  const diagnostics = result.findings.map((finding) => ({
-    version: /** @type {const} */ (1),
-    code: finding.code,
-    severity: finding.severity,
-    message: finding.message,
-    ...(finding.pathname ? { pathname: finding.pathname } : {}),
-  }));
+  const diagnostics = siteGraphDiagnostics(result);
 
   const mapEntries = [];
   for (const { page, graph: pageGraph } of orderedPages) {
@@ -85,17 +126,13 @@ export function renderSchemaCorpus(records, options) {
  */
 export function validateCollectedSchemaGraphs(records, options) {
   const { graph, knownEntityIds } = collectSiteGraph(records);
-  return validateGraph(graph, {
-    knownEntityIds,
-    siteUrl: options.siteUrl,
-    strictReferences: options.strictReferences ?? true,
-  }).findings.map((finding) => ({
-    version: /** @type {const} */ (1),
-    code: finding.code,
-    severity: finding.severity,
-    message: finding.message,
-    ...(finding.pathname ? { pathname: finding.pathname } : {}),
-  }));
+  return siteGraphDiagnostics(
+    validateGraph(graph, {
+      knownEntityIds,
+      siteUrl: options.siteUrl,
+      strictReferences: options.strictReferences ?? true,
+    }),
+  );
 }
 
 /**

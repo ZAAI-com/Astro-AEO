@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { resolveConfig } from '../config/config.js';
 import { createGraph } from '../schema.js';
 import { enrichHtmlHead } from './head.js';
-import { renderSchemaCorpus, SCHEMA_MAP_NAMESPACE, validateCollectedSchemaGraphs } from './schema-corpus.js';
+import { renderSchemaCorpus, SCHEMA_MAP_NAMESPACE, siteFindingLocations, validateCollectedSchemaGraphs } from './schema-corpus.js';
 
 function page(pathname, canonicalUrl) {
   return {
@@ -153,6 +153,48 @@ describe('schema corpus', () => {
         severity: 'error',
       }),
     );
+  });
+
+  test('keeps the pointer of a cross-page finding and names a page only from single-page provenance', () => {
+    const output = renderSchemaCorpus(
+      [
+        {
+          page: page('/a', 'https://example.com/a'),
+          graph: createGraph({ '@id': 'https://example.com/a#webpage', '@type': 'WebPage', isPartOf: { '@id': 'https://example.com/missing#website' } }),
+        },
+      ],
+      { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/', strictReferences: false },
+    );
+    expect(output.diagnostics.filter(({ code }) => code === 'schema.unresolved-reference')).toEqual([{ version: 1, code: 'schema.unresolved-reference', severity: 'warning', message: 'Known same-site schema reference does not resolve', details: { pointer: '/entries/0/entity/isPartOf/@id' } }]);
+    expect(JSON.stringify(output.diagnostics)).not.toContain('missing#website');
+
+    const finding = { code: 'schema.scalar-conflict', entityId: 'https://example.com/#org', pointer: '/name' };
+    const conflict = (incoming) => ({ entityId: finding.entityId, pointer: '/name', incoming });
+    expect(
+      siteFindingLocations(
+        [finding],
+        [
+          conflict([
+            { source: 'authored-jsonld', pathname: '/b', pointer: '/0' },
+            { source: 'inference', pathname: '/b' },
+          ]),
+        ],
+      ),
+    ).toEqual([{ pathname: '/b', details: { pointer: '/name' } }]);
+    expect(
+      siteFindingLocations(
+        [finding],
+        [
+          conflict([
+            { source: 'authored-jsonld', pathname: '/b' },
+            { source: 'authored-jsonld', pathname: '/c' },
+          ]),
+        ],
+      ),
+    ).toEqual([{ details: { pointer: '/name' } }]);
+    expect(siteFindingLocations([finding], [conflict([{ source: 'api' }])])).toEqual([{ details: { pointer: '/name' } }]);
+    expect(siteFindingLocations([finding], [{ ...conflict([{ source: 'api', pathname: '/b' }]), pointer: '/other' }])).toEqual([{ details: { pointer: '/name' } }]);
+    expect(siteFindingLocations([finding], undefined)).toEqual([{ details: { pointer: '/name' } }]);
   });
 
   test('limits same-site reference checks to the configured Astro base', () => {
