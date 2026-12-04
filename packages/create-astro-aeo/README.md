@@ -1,9 +1,10 @@
 # create-astro-aeo
 
-A repository tool that starts a new Astro project with [Astro-AEO](../../README.md) already set
+A repository tool that starts a new Astro project with [Astro-AEO](../../docs/README.md) already set
 up, from one of the example projects in [`recipes/`](../../recipes/README.md). It is private and
 never published: it runs from a clone of the repository, where it reads the recipes. Without a
-clone, copy a recipe folder instead (the root [README](../../README.md#recipes) explains how).
+clone, copy a recipe folder instead (the repository [README](../../docs/README.md#recipes)
+explains how).
 
 From the root of a clone, after `pnpm install`:
 

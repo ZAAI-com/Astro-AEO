@@ -33,10 +33,10 @@ const SHIPPED = inPackage(['package.json', 'README.md', 'LICENSE', 'src/index.js
 const COLOCATED_TESTS = inPackage(['src/config/config.test.js', 'cli/audit.test.js', 'components/index.test.ts']);
 const UNSHIPPED = [
   ...inPackage(['kit/scripts/release/release-check.mjs', 'test/fixtures/sites/demo/package.json', 'test/adapters/helpers.js', 'kit/benchmarks/run.mjs', 'CHANGELOG.md', 'src/README.md', 'src/output/README.md', 'src/shared/README.md']),
-  // Repository files outside every member. The root README and LICENSE reach the
+  // Repository files outside every member. docs/README.md and the root LICENSE reach the
   // tarball only through the package's synced copies, which are shipped files above.
   'package.json',
-  'README.md',
+  'docs/README.md',
   'LICENSE',
   '.claude/CLAUDE.md',
   'docs/rules.md',

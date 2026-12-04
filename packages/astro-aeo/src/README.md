@@ -5,7 +5,7 @@
 [`test/repo/architecture.config.js`](../test/repo/architecture.config.js), and
 [`test/repo/architecture.test.js`](../test/repo/architecture.test.js) enforces every rule on
 this page. Paths on this page are relative to the package folder, `packages/astro-aeo/`. User
-documentation starts at the [root README](../../../README.md).
+documentation starts at the repository [README](../../../docs/README.md).
 
 ## Entry files
 

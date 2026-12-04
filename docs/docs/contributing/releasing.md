@@ -35,9 +35,11 @@ covers `packages/astro-aeo/src/**`. The root manifest, the starter and the recip
 members: `privatePackages` keeps Changesets from versioning or tagging them, and their changes
 never need a changeset, even where a path such as `packages/create-astro-aeo/src/cli.js` matches a
 pattern (`kit/scripts/release/check-changesets.test.js` proves it with the Changesets tooling). A
-feature README under `src/` ships in the tarball, so editing one counts. So does an edit of the
-root `README.md` or `LICENSE`, because `pnpm run readme:sync` must copy it into the package and the
-release gate fails until it does. The three maintainer notes do not ship and do not count.
+feature README under `src/` ships in the tarball, so editing one counts. So does an edit of
+`docs/README.md` (the README GitHub shows on the repository's front page) or the root `LICENSE`:
+the package ships their synced copies, `pnpm run readme:sync` must copy the change into the
+package, and the release gate fails until it does. The patterns name the package's `README.md`,
+the copy, so the edit needs a changeset even though `docs/` itself is outside them. The three maintainer notes do not ship and do not count.
 Documentation, tests and internal maintenance may use an empty changeset (`pnpm changeset --empty`)
 only when CI explicitly requires one.
 
@@ -73,9 +75,9 @@ Both modes start with these steps:
 | --- | --- | --- |
 | Formatting and lint rules | `pnpm run check` | Biome finds no formatting difference, lint error or lint warning. Fix with `pnpm run format`; see [testing](testing.md#lint-and-format). |
 | Configuration schema freshness | `kit/scripts/schema/check-schema.mjs` | Every committed `schema/*.json` equals its generator's output, the configuration schema covers every resolved option, and its defaults match `resolveConfig()`. Fix with `pnpm run schema:generate`; never hand-edit the schema files. |
-| Migration documentation freshness | `kit/scripts/checks/check-migration-docs.mjs` | The README's "Migrating to 2.0" section names both sides of every removed 1.0 key. |
+| Migration documentation freshness | `kit/scripts/checks/check-migration-docs.mjs` | The "Migrating to 2.0" section of `docs/README.md` names both sides of every removed 1.0 key. |
 | Recipes link the working tree | `kit/scripts/checks/check-recipe-links.mjs` | Every folder under `recipes/` is a workspace member whose plain `astro-aeo` range resolves to `packages/astro-aeo` in the lockfile and in its `node_modules`, so `test:recipes` never tests a registry copy. |
-| Package README and LICENSE match the root | `kit/scripts/release/sync-package-readme.mjs --check` | `packages/astro-aeo/README.md` is the root README with its relative links re-based, and `LICENSE` a byte copy. Fix with `pnpm run readme:sync`. |
+| Package README and LICENSE match their sources | `kit/scripts/release/sync-package-readme.mjs --check` | `packages/astro-aeo/README.md` is `docs/README.md` with its relative links re-based for the package folder, and `LICENSE` a byte copy of the root's. Fix with `pnpm run readme:sync`. |
 | Changeset coverage | `check-changesets.mjs --since origin/main` | See [changesets](#changesets). Skipped with `--require-tag`. |
 | Release metadata | `kit/scripts/release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version, `CHANGELOG.md` has an exact `## <version>` heading, and a given tag equals the version. |
 | Current TypeScript declarations | `pnpm run typecheck` | JSDoc types across `src/` |

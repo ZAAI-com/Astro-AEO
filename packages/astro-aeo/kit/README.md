@@ -58,7 +58,7 @@ Changesets commands exist only at the root, because they cover the whole reposit
 | `pnpm run test:starter` / `typecheck:starter` | The starter tool's `node:test` suite and its types (root only: they delegate to `create-astro-aeo`) |
 | `pnpm run create` | Runs the starter tool, `packages/create-astro-aeo/`, to scaffold a project from a recipe: `pnpm run create -- ../my-site --template blog` (root only) |
 | `pnpm run format` / `lint` / `check` | Biome over the whole repository (root only): format in place, report lint violations, and the check CI enforces (formatting, lint errors and warnings) |
-| `pnpm run readme:sync` | Writes the package's `README.md` and `LICENSE` from the root files; the release gate checks them |
+| `pnpm run readme:sync` | Writes the package's `README.md` and `LICENSE` from the repository's `docs/README.md` and root `LICENSE`; the release gate checks them |
 | `pnpm run schema:generate` | Regenerates the JSON schemas in `schema/` |
 | `pnpm run schema:check` | Fails if a committed schema is stale |
 | `pnpm run changeset:check` | Changeset coverage since `origin/main` |

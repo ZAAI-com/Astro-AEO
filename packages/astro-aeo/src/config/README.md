@@ -219,7 +219,7 @@ re-exported here. Enforced by `test/repo/architecture.test.js` (rules and allow 
 - `LEGACY_MOVES` records the 1.0 keys removed in 2.0 and does not grow. A future rename needs its
   own deprecation cycle and major release. The migration-doc check
   (`kit/scripts/checks/check-migration-docs.mjs`) fails when the "Migrating to 2.0" table in the
-  root `README.md` misses a move.
+  repository's `docs/README.md` misses a move.
 - Generators read canonical paths only. Nothing outside this folder reads a 1.0 spelling.
 - `CONFIG_SHAPE` in `config.js` lists every known key. An unknown key is warned about and ignored,
   not rejected; a key set to `undefined` is treated exactly like an absent key, both for warnings

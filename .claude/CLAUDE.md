@@ -1,7 +1,7 @@
 # Rules for coding agents
 
 Rules for coding agents in this repository. This file holds only what spans features; each
-feature's own rules live in its folder README. User documentation starts at `README.md`.
+feature's own rules live in its folder README. User documentation starts at `docs/README.md`.
 
 ## What this is
 
@@ -28,8 +28,9 @@ starter are written in full (`packages/create-astro-aeo/...`).
 In the package: `src/` is the shipped code, one folder per feature, and `schema/` holds generated
 JSON schemas (also shipped). `kit/` is maintainer tooling and `test/` the whole-package suites,
 repository checks and fixtures. Only `src`, `schema`, `README.md` and `LICENSE` ship; the
-package's `README.md` and `LICENSE` are generated copies of the root files
-(`pnpm run readme:sync`). At the root: `docs/` holds the contributor pages and release evidence,
+package's `README.md` and `LICENSE` are generated copies of `docs/README.md` and the root
+`LICENSE` (`pnpm run readme:sync`). At the root: `docs/` holds the README (GitHub shows it on the
+repository's front page), the contributor pages and release evidence,
 `recipes/` complete example projects, `kit/config/` the TypeScript and Biome bases shared by
 packages, and `action.yml` the GitHub Action.
 
@@ -107,7 +108,7 @@ Change none of these without an explicit owner decision; a removal also needs a 
   `test/fixtures/golden/**/expected*.json` are never regenerated from the current implementation.
 - `docs/rules.md` path and anchors (every finding's `helpUrl`); generated, never hand-edited.
   [`docs/docs/README.md`](../docs/docs/README.md#frozen-paths) lists the other frozen paths.
-- The root README heading `### Migrating to 2.0` (the removed-key error links to it), and
+- The heading `### Migrating to 2.0` in `docs/README.md` (the removed-key error links to it), and
   `LEGACY_MOVES`, which does not grow: a future rename needs its own deprecation cycle.
 - `action.yml` at the repository root: inputs reach the shell only as environment variables, and
   the exit status comes after the SARIF upload (`test/repo/action.test.js`).
@@ -167,7 +168,7 @@ pnpm run test:types                      # declarations on TypeScript 5.5 (also 
 pnpm run test:starter                    # the starter's node:test suite (types: typecheck:starter)
 pnpm run create -- ../my-site            # scaffold a project from a recipe with the starter
 pnpm run format                          # Biome over the whole repository; `pnpm run check` is what CI runs
-pnpm run readme:sync                     # after editing the root README.md or LICENSE
+pnpm run readme:sync                     # after editing docs/README.md or LICENSE
 pnpm run schema:generate                 # after a configuration or report contract change
 pnpm run release:check -- --quick        # the broad gate before handoff
 ```
@@ -181,8 +182,8 @@ pnpm run release:check -- --quick        # the broad gate before handoff
   never hand-edit `schema/astro-aeo.schema.json` or anything else in `schema/`.
 - Published behavior, configuration, types, generated output or runtime compatibility changes
   need `pnpm changeset`. Docs, tests and maintenance use an empty one only when CI requires it. A
-  feature README under `src/` ships, so editing it counts, and so does the root `README.md`,
-  whose synced copy ships. `src/README.md`, `src/output/README.md` and `src/shared/README.md`
+  feature README under `src/` ships, so editing it counts, and so does `docs/README.md`, whose
+  synced copy ships. `src/README.md`, `src/output/README.md` and `src/shared/README.md`
   are maintainer notes that `files` excludes. Changesets lives at the root; the root manifest,
   the starter and the recipes are private members that are never versioned or tagged, so a
   change to them alone needs no changeset.
