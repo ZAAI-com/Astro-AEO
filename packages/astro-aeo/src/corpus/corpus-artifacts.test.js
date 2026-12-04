@@ -64,6 +64,37 @@ describe('logical corpus artifact planner', () => {
     expect(normal.manifest).not.toHaveProperty('tokenizerFallback');
   });
 
+  test('counts companion tokens only when the manifest records them', async () => {
+    const { renderMarkdownDocument } = await import('../markdown/markdown-doc.js');
+    const { normalizePublishedText } = await import('./corpus-tokenizer.js');
+    /** @param {boolean} enabled */
+    const plan = (enabled) => {
+      const config = resolveConfig({ corpus: { manifest: { enabled }, tokenizer: { module: './companion-tokenizer.js' } } });
+      const guide = page('/guide', 'en');
+      const companion = normalizePublishedText(renderMarkdownDocument(guide, config));
+      const tokenizer = {
+        apiVersion: 1,
+        name: 'companion-only-failure',
+        version: '1',
+        approximate: false,
+        /** @param {string} text */
+        count(text) {
+          if (text === companion) throw new Error('companion count failed');
+          return text.length;
+        },
+      };
+      return planCorpusArtifacts({ config, pages: [guide], siteMeta, origin: 'https://example.test', base: '', tokenizer, tokenizerProbed: true });
+    };
+    const fallbacks = (result) => result.diagnostics.filter((diagnostic) => diagnostic.code === 'corpus-tokenizer-fallback');
+    const off = await plan(false);
+    expect(fallbacks(off)).toEqual([]);
+    expect(off.tokenizer?.name).toBe('companion-only-failure');
+    const on = await plan(true);
+    expect(fallbacks(on)).toHaveLength(1);
+    expect(on.manifest.tokenizerFallback).toEqual({ reason: 'count' });
+    expect(on.tokenizer?.name).toBe('astro-aeo-approx');
+  });
+
   test.each([
     ['unversioned', {}],
     ['versioned', { versions: { current: 'v2' } }],

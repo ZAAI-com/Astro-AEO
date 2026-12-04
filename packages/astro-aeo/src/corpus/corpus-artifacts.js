@@ -158,7 +158,9 @@ async function planUnversionedCorpus(input) {
     await planSmall(scope, run, diagnostics);
     await planChunks(scope, run, diagnostics);
     addLocaleAliases(scope, run);
-    const pageTokenCounts = await countCompanionTokens(scope, run);
+    // The manifest is the only reader of companion counts; counting them
+    // without it costs a tokenizer call per page and can force a fallback.
+    const pageTokenCounts = input.config.corpus.manifest.enabled ? await countCompanionTokens(scope, run) : new Map();
     const rag = await planRagFamily(scope, run, diagnostics);
     return {
       artifacts,

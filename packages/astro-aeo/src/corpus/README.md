@@ -208,6 +208,9 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
 - The stages in `plan-families.js` run in a fixed order, and the order of their `addText` and
   `count` calls is the order of the artifacts and of the token counts.
   `corpus-plan-matrix.test.js` records that order.
+- Companion Markdown is counted only when `corpus.manifest.enabled`: the manifest is the only
+  reader of those counts, so without it a live corpus request makes no tokenizer call per
+  companion, and a tokenizer that fails only on a companion cannot force a fallback.
 - One tokenizer transaction covers a whole plan, every version included. When a custom tokenizer
   fails preflight or any count, the whole plan runs (again) with `astro-aeo-approx@1`, so no
   manifest mixes tokenizer identities. A failed build preflight records `corpus-tokenizer-load-failed`.
