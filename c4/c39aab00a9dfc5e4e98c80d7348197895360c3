@@ -1,0 +1,53 @@
+.conductor/scripts/run-demo.sh
+  s_6e417685d83f35::t_651dcf51fd47ac 6,12-13
+packages/astro-aeo/kit/scripts/release/package-smoke.test.js
+  s_6e417685d83f35::t_b1aa87416604f9 7-12,184-185,187-194
+  s_6e417685d83f35::t_7d76e8973b365d 186
+  s_6e417685d83f35::t_c360ca3f8c3a51 195
+packages/astro-aeo/kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_1ce3a05ab5ea79 528-567,570-578,580-582
+.conductor/scripts/archive.sh
+  s_6e417685d83f35::t_651dcf51fd47ac 5
+packages/astro-aeo/package.json
+  s_6e417685d83f35::t_2549f396b3bc14 10-11
+packages/astro-aeo/test/repo/paths.test.js
+  s_6e417685d83f35::t_df714c150dcb6f 371-380,388
+  s_6e417685d83f35::t_651dcf51fd47ac 186-196,302
+.github/workflows/W-Node-Compat.yml
+  s_6e417685d83f35::t_6a570e64e32ccc 47,52
+.github/workflows/W2-Release.yml
+  s_6e417685d83f35::t_6a570e64e32ccc 56,58
+packages/astro-aeo/kit/scripts/release/check-changesets.mjs
+  s_6e417685d83f35::t_e3bde663c644d7 31-33,64-75,78-81
+  s_6e417685d83f35::t_7d76e8973b365d 76-77
+  s_6e417685d83f35::t_2549f396b3bc14 3
+packages/astro-aeo/kit/scripts/release/release-check.mjs
+  s_6e417685d83f35::t_e3bde663c644d7 34-37,39,121,124
+packages/astro-aeo/kit/scripts/release/package-smoke.mjs
+  s_6e417685d83f35::t_b1aa87416604f9 222-236,282
+packages/astro-aeo/kit/scripts/release/compatibility-report.test.js
+  s_6e417685d83f35::t_373f0c34b4736b 18-19,918-937,939,948-950,952-961
+  s_6e417685d83f35::t_8a4294b5886aee 938,940-947,951
+  s_6e417685d83f35::t_cd63574734571a 962
+packages/astro-aeo/kit/benchmarks/projects.mjs
+  s_6e417685d83f35::t_7d76e8973b365d 7,38-42,63,253-267
+  s_6e417685d83f35::t_9dbfd34da5bc3a 268-269
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_6a570e64e32ccc 83,86,89,93,184-185,190,200,205,232,236,251-255,272
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c4c39aab00a9dfc5e4e98c80d7348197895360c3",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
