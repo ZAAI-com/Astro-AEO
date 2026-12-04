@@ -1,0 +1,26 @@
+.claude/CLAUDE.md
+  s_6e417685d83f35::t_65d2d5dd965212 111-122
+  s_6e417685d83f35::t_8a3a042c987f9c 36-38
+.changeset/features-first-layout.md
+  s_6e417685d83f35::t_c8ab3706456f1c 10-14
+packages/astro-aeo/kit/scripts/release/README.md
+  s_6e417685d83f35::t_e4aab47b7dd26a 34
+packages/astro-aeo/kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_f9d99ece8170f9 35-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1ccacfded7964c03cbfa43372bd28999a845fe47",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
