@@ -44,10 +44,12 @@ beside the script they cover as `*.test.js` and run in the `unit` project.
 
 ## The release gate
 
-`pnpm run release:check -- --quick` runs, in order: schema freshness, migration docs freshness,
-the recipe link check, the package README and LICENSE sync check, Changeset coverage, release metadata, `typecheck`, `test:types`, `test:types:js`, `pnpm test`,
-the packed tarball contents check (`package-smoke.mjs --inspect-only`), and the compatibility
-check. The full gate (no `--quick`) replaces the contents check with `test:dev`, `test:ssr`,
+`pnpm run release:check -- --quick` runs, in order: Biome formatting and lint over the whole
+repository (`pnpm run check` at the repository root), schema freshness, migration docs freshness,
+the recipe link check, the package README and LICENSE sync check, Changeset coverage, release
+metadata, `typecheck`, `test:types`, `test:types:js`, `pnpm test`, the packed tarball contents
+check (`package-smoke.mjs --inspect-only`), and the compatibility check. The full gate (no
+`--quick`) replaces the contents check with `test:dev`, `test:ssr`,
 `test:trailing`, both adapter projects, `test:edge`, `test:recipes`, `benchmark:audit`, the
 adapter bundle baselines, the tarball and git-dependency installs, and the IndexNow smoke, then
 `benchmark:projects` and `run-release-benchmark.mjs` (both skipped with `--skip-performance`),
