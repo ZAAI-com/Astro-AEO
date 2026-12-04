@@ -1,0 +1,43 @@
+packages/create-astro-aeo/src/templates.test.js
+  s_6e417685d83f35::t_ced21eb1ccae83 8,77,79
+packages/create-astro-aeo/src/templates.js
+  s_6e417685d83f35::t_1dd895e12c0d78 2-7,14-15,21,26,47,56,225,324,326
+  s_6e417685d83f35::t_78c8da3139fc8e 197,209
+packages/astro-aeo/kit/scripts/release/sync-package-readme.test.js
+  s_6e417685d83f35::t_86bc80f6153f18 6
+kit/config/biome.base.jsonc
+  s_6e417685d83f35::t_7a0fc989b817d3 86-87
+packages/astro-aeo/kit/scripts/release/sync-package-readme.mjs
+  s_6e417685d83f35::t_86bc80f6153f18 4,138,141,146
+packages/astro-aeo/kit/scripts/release/release-check.mjs
+  s_6e417685d83f35::t_7a0fc989b817d3 74,82
+packages/astro-aeo/kit/scripts/release/starter-smoke.test.js
+  s_6e417685d83f35::t_af7848b4977835 3
+  s_6e417685d83f35::t_5b62d39ec6bd63 2,5,8,11,15,21-27,30-33
+  s_6e417685d83f35::t_d3d9a6cbbbc000 6,10,12,16-17
+packages/astro-aeo/kit/scripts/release/starter-smoke.mjs
+  s_6e417685d83f35::t_d3d9a6cbbbc000 30,79
+  s_6e417685d83f35::t_70ccbc07000bca 3-7,15-16,18,22-23,25-28,31-34,36-37,58,66-70,74-75,93,95
+packages/create-astro-aeo/src/scaffold.test.js
+  s_6e417685d83f35::t_ced21eb1ccae83 59,67,71,73-75
+packages/create-astro-aeo/package.json
+  s_6e417685d83f35::t_22db76cd341f4c 20
+packages/create-astro-aeo/src/scaffold.js
+  s_6e417685d83f35::t_ced21eb1ccae83 3,49-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4fa61a8364835bee704a2b6dfe291fcd9517190e",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
