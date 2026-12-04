@@ -3,7 +3,7 @@
 This page is the cross-feature picture of `astro-aeo` for someone who knows JavaScript and Astro
 but not this codebase. Each of the 23 feature folders under `src/` has its own README for the
 detail of that feature; [`src/README.md`](../../../packages/astro-aeo/src/README.md) lists them. Testing and releasing
-have their own pages: [testing](testing.md) and [releasing](releasing.md).
+have their own pages: [testing](testing.md) and [releasing](../../../packages/astro-aeo/kit/scripts/release/README.md).
 
 The repository is a pnpm workspace. The published package lives in `packages/astro-aeo/`, and
 the example projects in `recipes/` are workspace members that link it from the working tree.

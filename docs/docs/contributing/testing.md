@@ -4,7 +4,7 @@ How to run, write and place tests in this repository, and what continuous integr
 The package is authored as plain ESM JavaScript with JSDoc types and hand-written declaration
 files (`src/index.d.ts` and the other public `.d.ts` files), so it needs no build step. Tests
 therefore run against the working tree as it would ship. For the module layout see
-[architecture](architecture.md); for the release gate see [releasing](releasing.md).
+[architecture](architecture.md); for the release gate see [releasing](../../../packages/astro-aeo/kit/scripts/release/README.md).
 
 The package lives in `packages/astro-aeo/` of a pnpm workspace, and paths on this page that start
 with `src/`, `schema/`, `test/` or `kit/` (other than the shared `kit/config/` bases) are relative
@@ -60,7 +60,7 @@ pnpm exec vitest run --config kit/config/vitest.config.js --project unit src/pag
 ```
 
 Before handing off a change, run checks proportional to it, then `pnpm run release:check -- --quick`
-as a broad local gate (see [releasing](releasing.md#the-release-check)).
+as a broad local gate (see [releasing](../../../packages/astro-aeo/kit/scripts/release/README.md#the-release-check)).
 
 ## The seven Vitest projects
 
@@ -120,7 +120,7 @@ need git and a clone of the repository.
 `packages/astro-aeo/kit/scripts/release/starter-smoke.mjs`, a step of the full release gate, runs
 the starter from the working tree to scaffold `blog` and `starlight` outside the repository,
 installs them with the `astro-aeo` tarball and requires `astro build` and an `astro-aeo audit` with
-no errors (see [releasing](releasing.md#the-starter-end-to-end)).
+no errors (see [releasing](../../../packages/astro-aeo/kit/scripts/release/README.md#the-starter-end-to-end)).
 
 ## Naming and placement
 
@@ -169,7 +169,7 @@ treats as generated, vendored or documentation). Files at the root and in `kit/`
 `.changeset/` have no attributes.
 
 Release history is frozen too: `kit/benchmarks/baselines/` (changed only through the baseline
-updater, see [releasing](releasing.md#benchmarks)) and `docs/release-evidence/`.
+updater, see [releasing](../../../packages/astro-aeo/kit/scripts/release/README.md#benchmarks)) and `docs/release-evidence/`.
 
 ## Golden and compatibility suites
 
@@ -232,7 +232,7 @@ test` covers only `schema/astro-aeo.schema.json`), the migration-docs check, the
 check, the recipe link check, the package README sync check, the compatibility report, `test:trailing`, `test:recipes`, `benchmark:audit`, the adapter
 bundle baselines, the packed-tarball and git-dependency installs, the starter's scaffold, build
 and audit outside the repository, the IndexNow network smoke test and both performance
-benchmarks. See [releasing](releasing.md#the-release-check).
+benchmarks. See [releasing](../../../packages/astro-aeo/kit/scripts/release/README.md#the-release-check).
 
 Tag publication ([`W2-Release.yml`](../../../.github/workflows/W2-Release.yml)) adds
 `--require-clean`, checks that the numeric tag equals the package and changelog version, and

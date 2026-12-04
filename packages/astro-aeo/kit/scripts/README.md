@@ -5,7 +5,9 @@ Maintainer scripts, grouped by job. Run them from any directory: each takes its 
 beside the script they cover as `*.test.js` and run in the `unit` project.
 
 "release:check" below means a step of `kit/scripts/release/release-check.mjs`; "quick" and
-"full" name its two modes.
+"full" name its two modes. The release guide, [`release/README.md`](release/README.md), describes
+how a change becomes an npm release: changesets, every step of both gates, the compatibility
+report, the tarball check, the benchmarks, the release evidence and the tag.
 
 | Script | What it does | Called by |
 | --- | --- | --- |
@@ -58,7 +60,8 @@ repository, and the IndexNow smoke, then
 `benchmark:projects` and `run-release-benchmark.mjs` (both skipped with `--skip-performance`),
 and ends with the same compatibility check. `--require-clean` refuses a dirty worktree first,
 and `--tag <tag>` with `--require-tag` makes the metadata step strict and drops the Changeset
-step.
+step. [The release check](release/README.md#the-release-check) lists every step with what it
+protects.
 
 ## The compatibility report
 
@@ -71,4 +74,5 @@ export. `--check` fails on anything unlisted and writes nothing; the release gat
 way. `--print-changes` prints every difference in the shape of those two tables, ready to
 review and paste. Without either flag it writes `docs/release-evidence/<version>-compatibility-report.md`
 and `.json`, with `--run-parity` to run the byte-parity e2e tests and `--sizes` to compare
-package sizes with the base release; `pnpm run compat:report` uses both.
+package sizes with the base release; `pnpm run compat:report` uses both. See
+[the compatibility report](release/README.md#the-compatibility-report) in the release guide.

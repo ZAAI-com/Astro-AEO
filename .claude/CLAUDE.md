@@ -46,7 +46,7 @@ recipe turned into GitHub URLs), fails outside a clone and refuses a target fold
 | The feature list, entry files and zones | [`src/README.md`](../packages/astro-aeo/src/README.md) |
 | Build and request flows, the architecture guard | [`docs/docs/contributing/architecture.md`](../docs/docs/contributing/architecture.md) |
 | Running and placing tests, what CI runs | [`docs/docs/contributing/testing.md`](../docs/docs/contributing/testing.md), [`test/README.md`](../packages/astro-aeo/test/README.md) |
-| Changesets, release gates, the tag | [`docs/docs/contributing/releasing.md`](../docs/docs/contributing/releasing.md) |
+| Changesets, release gates, the tag | [`kit/scripts/release/README.md`](../packages/astro-aeo/kit/scripts/release/README.md) |
 | Tooling and every script | [`kit/README.md`](../packages/astro-aeo/kit/README.md), shared configs in [`kit/config/README.md`](../kit/config/README.md) |
 
 ## The working rule
@@ -116,7 +116,7 @@ Change none of these without an explicit owner decision; a removal also needs a 
 
 ## Package conventions
 
-One package is published: `astro-aeo`, from a numeric tag (`docs/docs/contributing/releasing.md`).
+One package is published: `astro-aeo`, from a numeric tag (`kit/scripts/release/README.md`).
 The starter `create-astro-aeo` and the recipes are private workspace members (version `0.0.0`),
 never versioned, tagged or published.
 
@@ -190,4 +190,4 @@ pnpm run release:check -- --quick        # the broad gate before handoff
 - Before handoff, run checks proportional to the change, then `pnpm run release:check -- --quick`.
   Never run two full release gates on one machine at once: they bind fixed loopback ports and
   build into the same fixture folders. Versioning, the full gate and publication are in
-  [`docs/docs/contributing/releasing.md`](../docs/docs/contributing/releasing.md).
+  [`kit/scripts/release/README.md`](../packages/astro-aeo/kit/scripts/release/README.md).

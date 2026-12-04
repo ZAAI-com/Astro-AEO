@@ -9,7 +9,7 @@ Paths below are relative to `packages/astro-aeo/`.
 | Folder | Holds |
 | --- | --- |
 | `config/` | `vitest.config.js`, the one Vitest config with its seven projects (see [`test/README.md`](../test/README.md)) |
-| [`scripts/`](scripts/README.md) | The release gate, schema generators, standalone checks and their shared helpers |
+| [`scripts/`](scripts/README.md) | The release gate (with the release guide, [`scripts/release/README.md`](scripts/release/README.md)), schema generators, standalone checks and their shared helpers |
 | [`benchmarks/`](benchmarks/README.md) | Performance harnesses, their thresholds and committed measurements |
 
 The configs shared by every package, the TypeScript and Biome bases, stay at the repository

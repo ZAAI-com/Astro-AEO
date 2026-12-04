@@ -9,7 +9,7 @@ projects in `recipes/` are members that link it from the working tree. Paths suc
 
 Start with the contributor pages: [architecture](../docs/docs/contributing/architecture.md) (how the
 features fit together), [testing](../docs/docs/contributing/testing.md) (running and placing tests) and
-[releasing](../docs/docs/contributing/releasing.md) (changesets and the release gates). The
+[releasing](../packages/astro-aeo/kit/scripts/release/README.md) (changesets and the release gates). The
 [source map](../packages/astro-aeo/src/README.md) lists every feature folder; read a folder's README before you
 change it.
 
