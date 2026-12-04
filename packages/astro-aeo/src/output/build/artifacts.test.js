@@ -1151,6 +1151,37 @@ describe('deferred ownership and transaction', () => {
     expect(JSON.stringify(diagnostics)).not.toContain('injected commit failure');
   });
 
+  test('a failed commit is final', () => {
+    // The first failure released the build's locks, and with validation off nothing else
+    // would stop a second commit from writing without them.
+    const path = join(dir, 'final.txt');
+    let applies = 0;
+    const writer = deferredWriter({
+      validationOnBuild: 'off',
+      failOn: 'off',
+      beforeApply() {
+        applies++;
+        if (applies === 1) throw new Error('apply failed once');
+      },
+    });
+    writer.write(artifact({ path, route: '/final.txt' }));
+
+    const caught = (/** @type {() => unknown} */ run) => {
+      try {
+        run();
+      } catch (error) {
+        return error;
+      }
+      return undefined;
+    };
+    const first = caught(() => writer.commit());
+    expect(first).toEqual(new Error('apply failed once'));
+    expect(caught(() => writer.commit())).toBe(first);
+    expect(caught(() => writer.report())).toBe(first);
+    expect(applies).toBe(1);
+    expect(existsSync(path)).toBe(false);
+  });
+
   test('repersists diagnostics discovered by a staged transform before commit failure', () => {
     const diagnostics = [];
     const snapshots = [];

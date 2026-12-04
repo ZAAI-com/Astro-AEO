@@ -74,6 +74,11 @@ export function createDeferredArtifactWriter(deps) {
   let resolution;
   let committed = false;
   let settled = false;
+  // A failed commit is final: settle already released the build's locks, so a
+  // later commit() or report() rethrows this value instead of running again.
+  let failed = false;
+  /** @type {unknown} */
+  let failure;
   const diagnosticStart = diagnostics.length;
   const reportedDiagnosticKeys = new Set();
 
@@ -223,6 +228,7 @@ export function createDeferredArtifactWriter(deps) {
 
   function commit() {
     if (committed) return ownershipReport();
+    if (failed) throw failure;
     let resolved;
     let recommendedDiagnostics = diagnostics;
     try {
@@ -422,13 +428,14 @@ export function createDeferredArtifactWriter(deps) {
         persistFailures.push(diagnosticError);
       }
     }
+    failed = true;
+    failure = error;
     if (redactionFailures.length || persistFailures.length) {
-      settle(false);
       const message = redactionFailures.length ? 'astro-aeo: the build failed and one or more mandatory marker redactions could not be completed.' : 'astro-aeo: the build failed and its diagnostics manifest could not be updated.';
-      throw new AggregateError([error, ...redactionFailures, ...persistFailures], message);
+      failure = new AggregateError([error, ...redactionFailures, ...persistFailures], message);
     }
     settle(false);
-    throw error;
+    throw failure;
   }
 
   /** @param {Map<string, any[]>} currentClaims */

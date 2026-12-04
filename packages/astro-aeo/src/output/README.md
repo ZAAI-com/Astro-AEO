@@ -70,6 +70,8 @@ an edge bundle pays for every file on each cold start. `artifact-path.js` import
 - `commitFileTransaction` stages every write fully before a destination is moved. Individual
   moves are atomic; a process kill between moves is outside this guarantee. On a caught error it
   rolls back, and the deferred writer keeps the last successful manifest.
+- A failed commit is final. The failure has already released the build's locks, so a later
+  `commit()` or `report()` rethrows the same error (or `AggregateError`) without running again.
 - Preserve destination overlap diagnostics and transaction safety when optimizing ancestry
   checks.
 - Output order (ownership manifest groups, owner counts, claimant order) uses the pinned English

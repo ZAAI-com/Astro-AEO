@@ -725,8 +725,8 @@ describe('onSettled fires exactly once on every exit path', () => {
         },
       },
       arrange: (writer) => writer.write(write('/a.txt')),
-      // The retry is blocked by the first attempt's artifact-commit-failed finding.
-      errors: ['Error', 'ArtifactValidationError'],
+      // The retry rethrows the first failure without running again.
+      errors: ['Error', 'Error'],
       committed: false,
     },
   ])('$name', ({ options, arrange, errors, committed }) => {
