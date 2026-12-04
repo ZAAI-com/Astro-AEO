@@ -40,18 +40,19 @@ export function importCatalogModule(specifier) {
  * @returns {string}
  */
 export function resolveCatalogSpecifier(specifier, projectRoot) {
-  if (FILE_URL.test(specifier)) {
+  const value = specifier.trim();
+  if (FILE_URL.test(value)) {
     try {
-      return new URL(specifier).href;
+      return new URL(value).href;
     } catch {
-      return specifier;
+      return value;
     }
   }
-  if (specifier.startsWith('.') || isAbsolute(specifier)) {
-    const { pathname, suffix } = splitSpecifierSuffix(specifier);
+  if (value.startsWith('.') || isAbsolute(value)) {
+    const { pathname, suffix } = splitSpecifierSuffix(value);
     return `${pathToFileURL(resolve(projectRoot, pathname)).href}${suffix}`;
   }
-  return specifier;
+  return value;
 }
 
 /**
@@ -106,7 +107,8 @@ export async function preloadCatalogModules(catalogs, projectRoot, logger, diagn
  * @returns {string | null}
  */
 function localCatalogExtension(module, specifier) {
-  if (!module.startsWith('.') && !isAbsolute(module) && !FILE_URL.test(module)) {
+  const value = module.trim();
+  if (!value.startsWith('.') && !isAbsolute(value) && !FILE_URL.test(value)) {
     return null;
   }
   try {

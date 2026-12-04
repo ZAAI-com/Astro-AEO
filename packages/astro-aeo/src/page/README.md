@@ -261,7 +261,8 @@ in the Node zone and is the only part that may read the filesystem, run git, imp
   discover routes.
 - Build and runtime key catalog pages with the same `pageCatalogIdentity`, so a percent-encoded
   catalog path and Astro's decoded path are one page. `resolveCatalogSpecifier` resolves a catalog
-  the same way for preflight, build collection and runtime bundling.
+  the same way for preflight, build collection and runtime bundling, and trims surrounding
+  whitespace like the other module resolvers.
 - `build/catalogs.js` is deliberately not part of `astro-aeo/page`: that subpath stays
   `defineAeoPage` plus types. `src/content.js` imports nothing from `astro:content`, so a catalog
   built with it loads in Node before Vite exists.

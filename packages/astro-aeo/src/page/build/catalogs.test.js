@@ -62,6 +62,28 @@ describe('catalog module preflight', () => {
     ]);
   });
 
+  test('trims a padded local module before loading it', async () => {
+    const diagnostics = [];
+    const load = vi.fn(async () => ({ default: { listPages: () => [] } }));
+
+    const modules = await preloadCatalogModules([{ module: '  ./catalog.js  ' }], '/project', { warn() {} }, diagnostics, load);
+
+    expect(load).toHaveBeenCalledWith('file:///project/catalog.js');
+    expect(modules).toEqual([expect.objectContaining({ module: '  ./catalog.js  ', specifier: 'file:///project/catalog.js' })]);
+    expect(diagnostics).toEqual([]);
+  });
+
+  test('classifies a padded local TypeScript module by its extension', async () => {
+    const diagnostics = [];
+    const load = vi.fn();
+
+    const modules = await preloadCatalogModules([{ module: '  ./x.ts  ' }], '/project', { warn() {} }, diagnostics, load);
+
+    expect(modules).toEqual([]);
+    expect(load).not.toHaveBeenCalled();
+    expect(diagnostics).toEqual([expect.objectContaining({ code: 'catalog-unsupported-module-format', sourcePath: '  ./x.ts  ' })]);
+  });
+
   test('lets Node resolve a bare package subpath regardless of its spelling', async () => {
     const load = vi.fn(async () => ({ default: { listPages: () => [] } }));
 
@@ -301,7 +323,7 @@ describe('catalog overlay merging', () => {
 
 // Pins how a catalog module becomes an importable specifier, so sharing the specifier
 // kernel with the other build resolvers stays neutral. POSIX paths, like the tests above.
-// Catalogs neither trim, nor convert Windows paths, nor reject remote schemes.
+// Catalogs trim like the other resolvers, but neither convert Windows paths nor reject remote schemes.
 describe('catalog specifier resolution', () => {
   test.each([
     ['./catalog.js?x=1#h', 'file:///project/catalog.js?x=1#h'],
@@ -315,7 +337,7 @@ describe('catalog specifier resolution', () => {
     ['pkg/catalog', 'pkg/catalog'],
     ['https://example.test/catalog.js', 'https://example.test/catalog.js'],
     ['data:text/javascript,1', 'data:text/javascript,1'],
-    ['  ./catalog.js  ', '  ./catalog.js  '],
+    ['  ./catalog.js  ', 'file:///project/catalog.js'],
     ['', ''],
   ])('resolves %j to %j', (module, expected) => {
     expect(resolveCatalogSpecifier(module, '/project')).toBe(expected);
