@@ -1,0 +1,41 @@
+packages/create-astro-aeo/src/templates.test.js
+  s_6e417685d83f35::t_978efb2626cbe2 3,5,12,16-17,119-243
+AGENTS.md
+  s_6e417685d83f35::t_de89940c4ecc93 39-40
+recipes/emdash-cloudflare/README.md
+  s_6e417685d83f35::t_b41e8f14272ba1 39-40
+recipes/emdash/README.md
+  s_6e417685d83f35::t_b41e8f14272ba1 36-37
+recipes/emdash-portfolio/README.md
+  s_6e417685d83f35::t_b41e8f14272ba1 32-33
+recipes/emdash-blog/README.md
+  s_6e417685d83f35::t_b41e8f14272ba1 37-38
+recipes/emdash-starter/README.md
+  s_6e417685d83f35::t_b41e8f14272ba1 35-36
+packages/create-astro-aeo/src/cli.test.js
+  s_6e417685d83f35::t_978efb2626cbe2 177-178,180-182
+packages/create-astro-aeo/src/templates.js
+  s_6e417685d83f35::t_129a90d2e63ca5 268
+  s_6e417685d83f35::t_44e9091d719f42 7-8,19,106-228,263-265,269-284,290-305
+  s_6e417685d83f35::t_f83cd3f41f4565 306
+recipes/emdash-marketing/README.md
+  s_6e417685d83f35::t_b41e8f14272ba1 31-32
+docs/contributing/releasing.md
+  s_6e417685d83f35::t_de89940c4ecc93 202-204
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6f11deb720d019d0c35f3cbac363d604949b27e2",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
