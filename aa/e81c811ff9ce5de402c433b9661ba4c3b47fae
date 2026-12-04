@@ -1,0 +1,35 @@
+docs/docs/contributing/architecture.md
+  s_6e417685d83f35::t_f2a4ba7223f590 6
+docs/docs/README.md
+  s_6e417685d83f35::t_f2a4ba7223f590 16
+.github/CONTRIBUTING.md
+  s_6e417685d83f35::t_f2a4ba7223f590 12
+packages/astro-aeo/kit/scripts/release/README.md
+  s_6e417685d83f35::t_d5967f677d2e86 6-9
+  s_6e417685d83f35::t_97c101b682f00a 190-198
+  s_6e417685d83f35::t_d421fa2fa7a9b0 1-5,10-189,199-285
+.claude/CLAUDE.md
+  s_6e417685d83f35::t_f2a4ba7223f590 49,119,193
+docs/docs/contributing/testing.md
+  s_6e417685d83f35::t_f2a4ba7223f590 7,63,123,172,235
+packages/astro-aeo/kit/README.md
+  s_6e417685d83f35::t_d80000e4d0e2d9 12
+packages/astro-aeo/kit/scripts/README.md
+  s_6e417685d83f35::t_eaab24c3708391 8-10,63-64,77-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "aae81c811ff9ce5de402c433b9661ba4c3b47fae",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
