@@ -95,6 +95,7 @@ const VALIDATION = (count) => ({
   message: `astro-aeo: artifact validation failed with ${count} blocking diagnostic(s).`,
 });
 const AGGREGATE = 'astro-aeo: the build failed and one or more mandatory marker redactions could not be completed.';
+const AGGREGATE_MANIFEST = 'astro-aeo: the build failed and its diagnostics manifest could not be updated.';
 const COMMIT_FAILED = 'astro-aeo: the artifact transaction failed and was rolled back.';
 const CONFLICT = (claimants, label) => `astro-aeo: generated artifact claims from ${claimants} conflict at ${label}; no claimant was emitted. Change one claimant's exact output pathname.`;
 
@@ -395,7 +396,7 @@ describe('artifact writer messages', () => {
         settled: [{ committed: false }],
         error: {
           type: 'AggregateError',
-          message: AGGREGATE,
+          message: AGGREGATE_MANIFEST,
           errors: [
             { type: 'Error', message: 'apply failed' },
             { type: 'Error', message: 'persist failed' },

@@ -409,20 +409,23 @@ export function createDeferredArtifactWriter(deps) {
    * @returns {never}
    */
   function throwAfterRedactions(error, persistDiagnostics = false) {
-    const failures = applyEmergencyRedactions();
-    if (failures.length) {
-      reportDiagnostic('artifact-redaction-failed', 'error', `astro-aeo: ${failures.length} mandatory marker redaction(s) failed while aborting the build.`);
+    const redactionFailures = applyEmergencyRedactions();
+    if (redactionFailures.length) {
+      reportDiagnostic('artifact-redaction-failed', 'error', `astro-aeo: ${redactionFailures.length} mandatory marker redaction(s) failed while aborting the build.`);
     }
+    /** @type {unknown[]} */
+    const persistFailures = [];
     if (persistDiagnostics) {
       try {
         onDiagnostics?.();
       } catch (diagnosticError) {
-        failures.push(diagnosticError);
+        persistFailures.push(diagnosticError);
       }
     }
-    if (failures.length) {
+    if (redactionFailures.length || persistFailures.length) {
       settle(false);
-      throw new AggregateError([error, ...failures], 'astro-aeo: the build failed and one or more mandatory marker redactions could not be completed.');
+      const message = redactionFailures.length ? 'astro-aeo: the build failed and one or more mandatory marker redactions could not be completed.' : 'astro-aeo: the build failed and its diagnostics manifest could not be updated.';
+      throw new AggregateError([error, ...redactionFailures, ...persistFailures], message);
     }
     settle(false);
     throw error;

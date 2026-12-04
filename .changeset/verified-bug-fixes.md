@@ -14,3 +14,4 @@ Bug fixes:
 - When the schema corpus fails because two pages disagree about the same entity, the finding now names the page and keeps its JSON pointer.
 - The order of entries in the schema graph, the schema map and the build's ownership records no longer depends on the language setting of the machine that builds or serves the site.
 - An artifact commit error now names the transform that returned a non-string value, not the first transform of the page.
+- A failed build whose diagnostics manifest could not be updated now says so, instead of reporting a marker cleanup failure.
