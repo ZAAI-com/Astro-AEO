@@ -17,7 +17,7 @@ the npm registry, or with pnpm use `pnpm add "github:ZAAI-com/Astro-AEO#path:/pa
 Benchmark regression explanation: the release benchmark compares against the published 1.6.0
 baseline, so it still reports the Cloudflare bundle growth that 2.0.0 explained (`linkedom`
 0.18.15's bundled worker). This release moves and splits source files and adds no runtime behavior.
-The package tarball is also larger than the baseline (593 kB packed and 2.2 MB unpacked, against
-495 kB and 1.9 MB in 1.6.0), for two reasons that never reach a consumer's bundle: the feature
-READMEs now ship with their reference and maintainer sections, and the source is formatted at 100
-columns. Both stay under the package size ceilings.
+The package tarball is also larger than the baseline (581 kB packed and 2.1 MB unpacked, against
+495 kB and 1.9 MB in 1.6.0). Part of that is code added in 2.0.0 and 2.0.1; the rest is the
+feature READMEs, which now ship with their reference and maintainer sections and never reach a
+consumer's bundle. Both sizes stay under the package size ceilings.

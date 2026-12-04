@@ -8,3 +8,6 @@
 
 # Format code with Biome for one house style
 d581b6d58a36d39666051c4a6c272e482adac274
+
+# Format code at 300 columns to keep lines whole
+13f722f379ebff7e3ba02bd20fb70ccb979640ce

@@ -239,9 +239,14 @@ and refuses a dirty checkout before the packed-tarball and provider gates run.
 ## Lint and format
 
 Biome 2.6.9 formats and lints the whole repository from its root: `.biome.json` extends
-`kit/config/biome.base.jsonc` (2-space indent, 100-column lines, single quotes, the
+`kit/config/biome.base.jsonc` (2-space indent, 300-column lines, single quotes, the
 `recommended` lint preset). The package's fixtures and `schema/`, recipe seed data, Markdown,
 `.astro` and YAML files are not touched.
+
+The width is deliberately wide: a statement stays on one line and the editor's soft wrap does the
+rest. Two things keep 100 columns: the recipes, which users copy and the starter ships as
+templates, and JSON configuration files, whose lists read better one entry per line. Markdown is
+not formatted by Biome; wrap prose at 100 by hand.
 
 ```bash
 pnpm run format  # biome format --write: rewrite files in place
@@ -259,6 +264,6 @@ that does not fit the codebase at all is switched off in `biome.base.jsonc` with
 [`kit/config/README.md`](../../kit/config/README.md) lists the conventions, including how to
 write a JSDoc type so that Biome does not report its import as unused.
 
-The commit that first formatted the whole tree is listed in `.git-blame-ignore-revs`, so
-`git blame` skips it. GitHub reads that file by itself; locally, run
+The two commits that formatted the whole tree (first at 100 columns, then at 300) are listed in
+`.git-blame-ignore-revs`, so `git blame` skips them. GitHub reads that file by itself; locally, run
 `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.

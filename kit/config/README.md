@@ -21,6 +21,11 @@ Markdown and YAML (`files.includes` in `biome.base.jsonc`). It also skips everyt
 `packages/create-astro-aeo/templates/`, which may or may not exist locally. `src/tsconfig.json`
 is excluded from the tarball and from the Changeset patterns.
 
+Code is formatted at 300 columns, so a statement stays on one line and the editor's soft wrap
+does the rest. Two `biome.base.jsonc` entries keep 100 columns: an override for `recipes/**`
+(example projects that users copy) and the JSON formatter (configuration lists stay one entry per
+line).
+
 Lint runs the `recommended` preset. A rule that is switched off is listed in `biome.base.jsonc`
 with its reason on the line above, which is why that file is JSON with comments. A single
 deliberate exception in the code takes a `// biome-ignore lint/<group>/<rule>: <reason>` comment
