@@ -1,0 +1,27 @@
+.github/workflows/W2-Release.yml
+  s_6e417685d83f35::t_be1feeb489b74b 14
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_be1feeb489b74b 265
+packages/astro-aeo/kit/scripts/README.md
+  s_6e417685d83f35::t_be1feeb489b74b 38
+docs/contributing/testing.md
+  s_6e417685d83f35::t_be1feeb489b74b 213
+docs/contributing/releasing.md
+  s_6e417685d83f35::t_be1feeb489b74b 269
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d7e1b5e0437c104ffa6d374e04dfe887b8053462",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
