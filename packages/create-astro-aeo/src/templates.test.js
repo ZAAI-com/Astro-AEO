@@ -1,17 +1,20 @@
 // @ts-check
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, describe, test } from 'node:test';
 import {
   findRepository,
   known,
   openTemplates,
+  outsideLinkTarget,
   pinAstroAeo,
   readRecipeIndex,
   recipeDescriptions,
+  repositoryWebUrl,
+  rewriteMarkdownLinks,
   templatePath,
 } from './templates.js';
 
@@ -111,5 +114,130 @@ describe('the repository source', () => {
       assert.throws(() => known(source.entries, name), /unknown template/, name);
       await assert.rejects(source.files(name), /unknown template/, name);
     }
+  });
+});
+
+describe('links that leave the recipe', () => {
+  const repository = 'https://github.com/ZAAI-com/Astro-AEO';
+  const directories = new Set(['recipes/emdash', 'docs']);
+  const context = {
+    from: 'recipes/emdash-blog',
+    recipe: 'recipes/emdash-blog',
+    repository,
+    isDirectory: (/** @type {string} */ path) => directories.has(path),
+  };
+  /** @param {string} markdown */
+  const rewrite = (markdown) =>
+    rewriteMarkdownLinks(markdown, (target) => outsideLinkTarget(target, context));
+
+  test('the repository address comes from package.json repository.url', async () => {
+    assert.equal(repositoryWebUrl('git+https://github.com/ZAAI-com/Astro-AEO.git'), repository);
+    const pkg = JSON.parse(await readFile(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
+    assert.equal(repositoryWebUrl(pkg.repository.url), repository);
+  });
+
+  test('stay as written when they stay inside the recipe', () => {
+    for (const target of ['seed/seed.json', './src/pages/', 'README.md#run-it', '.']) {
+      assert.equal(outsideLinkTarget(target, context), target);
+    }
+    const nested = { ...context, from: 'recipes/emdash-blog/src/content' };
+    assert.equal(outsideLinkTarget('../../seed/seed.json', nested), '../../seed/seed.json');
+  });
+
+  test('keep absolute URLs, root-absolute paths and pure anchors', () => {
+    for (const target of [
+      'https://emdashcms.com/',
+      'mailto:a@example.com',
+      '/guides/',
+      '#run-it',
+    ]) {
+      assert.equal(outsideLinkTarget(target, context), target);
+    }
+  });
+
+  test('point a sibling folder at tree/main and a file at blob/main', () => {
+    assert.equal(
+      outsideLinkTarget('../emdash/', context),
+      `${repository}/tree/main/recipes/emdash`,
+    );
+    assert.equal(outsideLinkTarget('../emdash', context), `${repository}/tree/main/recipes/emdash`);
+    assert.equal(outsideLinkTarget('../../docs', context), `${repository}/tree/main/docs`);
+    assert.equal(
+      outsideLinkTarget('../README.md', context),
+      `${repository}/blob/main/recipes/README.md`,
+    );
+    assert.equal(outsideLinkTarget('../..', context), `${repository}/tree/main`);
+  });
+
+  test('keep the fragment and the query string', () => {
+    assert.equal(
+      outsideLinkTarget('../emdash/README.md#run-it', context),
+      `${repository}/blob/main/recipes/emdash/README.md#run-it`,
+    );
+    assert.equal(
+      outsideLinkTarget('../../docs/rules.md?plain=1#rule-ids', context),
+      `${repository}/blob/main/docs/rules.md?plain=1#rule-ids`,
+    );
+  });
+
+  test('refuse a link that leaves the repository', () => {
+    assert.throws(() => outsideLinkTarget('../../../x.md', context), /leaves the repository/);
+  });
+
+  test('rewrite inline links, images, definitions and HTML, but never code', () => {
+    const source = [
+      'The [emdash](../emdash/) recipe and [seed](seed/seed.json) and [top](#top).',
+      '![shot](../emdash/shot.png) <a href="../README.md">index</a>',
+      'Use `[x](../emdash/)` literally, and [angle](<../emdash/>).',
+      '[ref]: ../README.md#recipes',
+      '```md',
+      '[fenced](../emdash/)',
+      '```',
+    ].join('\n');
+    assert.equal(
+      rewrite(source),
+      [
+        `The [emdash](${repository}/tree/main/recipes/emdash) recipe and [seed](seed/seed.json) and [top](#top).`,
+        `![shot](${repository}/blob/main/recipes/emdash/shot.png) <a href="${repository}/blob/main/recipes/README.md">index</a>`,
+        `Use \`[x](../emdash/)\` literally, and [angle](<${repository}/tree/main/recipes/emdash>).`,
+        `[ref]: ${repository}/blob/main/recipes/README.md#recipes`,
+        '```md',
+        '[fenced](../emdash/)',
+        '```',
+      ].join('\n'),
+    );
+  });
+});
+
+describe('every real template', () => {
+  test('has no Markdown link that leaves it and no README that says cd recipes/', async () => {
+    const source = await openTemplates(PACKAGE_ROOT);
+    assert.equal(source.entries.length, 14);
+    let rewritten = 0;
+    for (const entry of source.entries) {
+      for (const file of await source.files(entry.name)) {
+        if (!/\.mdx?$/.test(file.path)) continue;
+        const text = String(file.data);
+        if (posix.basename(file.path) === 'README.md') {
+          assert.doesNotMatch(text, /cd recipes\//, `${entry.name}/${file.path}`);
+        }
+        const from = posix.join('template', posix.dirname(file.path));
+        rewriteMarkdownLinks(text, (target) => {
+          if (/^[a-z][a-z0-9+.-]*:/i.test(target) || /^[/#]/.test(target)) {
+            if (target.startsWith('https://github.com/ZAAI-com/Astro-AEO/')) rewritten++;
+            return target;
+          }
+          const path = target.split(/[?#]/)[0];
+          const resolved = posix.normalize(posix.join(from, path));
+          assert.ok(
+            resolved === 'template' || resolved.startsWith('template/'),
+            `${entry.name}/${file.path} links to ${target}, outside the template`,
+          );
+          return target;
+        });
+      }
+    }
+    // The EmDash READMEs link to each other: 2 in each of four, 1 in emdash-cloudflare, 5 in emdash.
+    assert.equal(rewritten, 14);
   });
 });

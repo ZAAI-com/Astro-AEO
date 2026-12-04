@@ -4,6 +4,8 @@
 // never `node_modules`, `dist`, `.astro` or other build output), every `.gitignore` renamed to
 // `_gitignore` (npm drops `.gitignore` files from a tarball), and the `astro-aeo` dependency
 // pinned to `^<version of packages/astro-aeo>`. Scaffolding renames `_gitignore` back.
+// In the template's Markdown files, a relative link that leaves the recipe folder (to a sibling
+// recipe, say) becomes an absolute URL on GitHub, because a scaffolded copy has no siblings.
 //
 // A template's one-line description is its row in the table of `recipes/README.md`
 // (`| [name](name/) | description |`), the index a reader of the repository already sees.
@@ -14,7 +16,7 @@
 // `templates/manifest.json` lists them. Without that folder (inside the repository, before a
 // pack) the CLI reads `recipes/` through the same `recipeTemplate`.
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, posix, relative, sep } from 'node:path';
 
@@ -102,6 +104,129 @@ export function pinAstroAeo(source, version) {
 }
 
 /**
+ * The repository's web address from a `package.json` `repository.url`, such as
+ * `git+https://github.com/ZAAI-com/Astro-AEO.git`.
+ *
+ * @param {string} url
+ * @returns {string} For example `https://github.com/ZAAI-com/Astro-AEO`.
+ */
+export function repositoryWebUrl(url) {
+  return url
+    .replace(/^git\+/, '')
+    .replace(/\.git$/, '')
+    .replace(/\/+$/, '');
+}
+
+/** @type {string | undefined} */
+let ownRepository;
+
+/** The web address of this package's repository, from its own `package.json`. */
+function ownRepositoryUrl() {
+  if (ownRepository === undefined) {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    ownRepository = repositoryWebUrl(String(pkg.repository?.url ?? pkg.repository ?? ''));
+    if (!/^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(ownRepository)) {
+      throw new Error(
+        `create-astro-aeo's repository.url is not a GitHub repository: ${ownRepository}`,
+      );
+    }
+  }
+  return ownRepository;
+}
+
+/**
+ * Applies `change` to every link destination in prose: inline links and images, reference
+ * definitions, and `href`/`src` attributes of inline HTML. Fenced code and inline code spans
+ * stay as written. (The same scan as the astro-aeo package's README sync, which this
+ * dependency-free package cannot import.)
+ *
+ * @param {string} markdown
+ * @param {(target: string) => string} change
+ * @returns {string}
+ */
+export function rewriteMarkdownLinks(markdown, change) {
+  /** @type {string | null} */
+  let fence = null;
+  return markdown
+    .split('\n')
+    .map((line) => {
+      if (fence) {
+        const close = /^\s{0,3}(`{3,}|~{3,})\s*$/.exec(line);
+        if (close && close[1][0] === fence[0] && close[1].length >= fence.length) fence = null;
+        return line;
+      }
+      const open = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
+      if (open) {
+        fence = open[1];
+        return line;
+      }
+      const definition = /^(\s{0,3}\[[^\]]+\]:\s+)(<[^>]*>|\S+)(.*)$/.exec(line);
+      if (definition) {
+        const [, head, raw, tail] = definition;
+        return `${head}${rewrap(raw, change)}${tail}`;
+      }
+      return line
+        .split(/((`+)(?:(?!\2)[\s\S])*?\2)/)
+        .map((part, index) => {
+          // split() with two groups yields text, span, inner backticks, text, ...
+          if (index % 3 !== 0) return index % 3 === 1 ? part : '';
+          return part
+            .replace(
+              /(\]\(\s*)(<[^>]*>|[^)\s]+)/g,
+              (_match, head, raw) => `${head}${rewrap(raw, change)}`,
+            )
+            .replace(
+              /(\b(?:href|src)=")([^"]*)(")/g,
+              (_match, head, target, tail) => `${head}${change(target)}${tail}`,
+            );
+        })
+        .join('');
+    })
+    .join('\n');
+}
+
+/**
+ * @param {string} raw
+ * @param {(target: string) => string} change
+ */
+function rewrap(raw, change) {
+  return raw.startsWith('<') && raw.endsWith('>') ? `<${change(raw.slice(1, -1))}>` : change(raw);
+}
+
+/**
+ * A link target as a scaffolded copy needs it: unchanged when it stays inside the recipe (or
+ * is an absolute URL, a root-absolute path or a pure `#anchor`), otherwise the repository path
+ * it names as a GitHub URL, `tree/main` for a folder and `blob/main` for a file, keeping the
+ * query string and fragment.
+ *
+ * @param {string} target The destination as written.
+ * @param {{
+ *   from: string,
+ *   recipe: string,
+ *   repository: string,
+ *   isDirectory: (path: string) => boolean,
+ * }} context `from` is the repository-relative folder of the Markdown file, `recipe` the
+ *   repository-relative recipe folder (`recipes/emdash-blog`), `repository` the web address.
+ * @returns {string}
+ */
+export function outsideLinkTarget(target, { from, recipe, repository, isDirectory }) {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/') || target.startsWith('#')) {
+    return target;
+  }
+  const split = target.search(/[?#]/);
+  const path = split < 0 ? target : target.slice(0, split);
+  const rest = split < 0 ? '' : target.slice(split);
+  if (path === '') return target;
+  const resolved = posix.normalize(posix.join(from, path)).replace(/\/$/, '');
+  if (resolved === recipe || resolved.startsWith(`${recipe}/`)) return target;
+  if (resolved === '..' || resolved.startsWith('../')) {
+    throw new Error(`the link ${target} in ${from} leaves the repository`);
+  }
+  const kind = path.endsWith('/') || resolved === '.' || isDirectory(resolved) ? 'tree' : 'blob';
+  return `${repository}/${kind}/main${resolved === '.' ? '' : `/${resolved}`}${rest}`;
+}
+
+/**
  * The files git tracks below a recipe folder, recipe-relative and sorted.
  *
  * @param {string} recipeDir
@@ -135,16 +260,48 @@ export function trackedRecipeFiles(recipeDir) {
 export async function recipeTemplate(recipeDir, astroAeoVersion) {
   const files = trackedRecipeFiles(recipeDir);
   if (!files.includes('package.json')) throw new Error(`${recipeDir} has no package.json`);
+  const recipe = git(recipeDir, ['rev-parse', '--show-prefix']).trim().replace(/\/$/, '');
+  /** @param {string} path Repository-relative. */
+  const isDirectory = (path) => git(recipeDir, ['ls-files', '-z', '--', `:/${path}/`]) !== '';
   const template = await Promise.all(
     files.map(async (path) => {
-      const data = await readFile(join(recipeDir, path));
-      return {
-        path: templatePath(path),
-        data: path === 'package.json' ? pinAstroAeo(data, astroAeoVersion) : data,
-      };
+      /** @type {Buffer} */
+      let data = await readFile(join(recipeDir, path));
+      if (path === 'package.json') data = pinAstroAeo(data, astroAeoVersion);
+      else if (/\.mdx?$/.test(path)) {
+        const context = {
+          from: posix.join(recipe, posix.dirname(path)),
+          recipe,
+          repository: ownRepositoryUrl(),
+          isDirectory,
+        };
+        const text = String(data);
+        const rewritten = rewriteMarkdownLinks(text, (target) =>
+          outsideLinkTarget(target, context),
+        );
+        if (rewritten !== text) data = Buffer.from(rewritten);
+      }
+      return { path: templatePath(path), data };
     }),
   );
   return template.sort(byPath);
+}
+
+/**
+ * Runs git in `cwd` and returns its output.
+ *
+ * @param {string} cwd
+ * @param {string[]} args
+ * @returns {string}
+ */
+function git(cwd, args) {
+  const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
+  if (result.error || result.status !== 0) {
+    throw new Error(
+      `git ${args.join(' ')} failed in ${cwd}: ${result.error?.message ?? result.stderr.trim()}`,
+    );
+  }
+  return result.stdout;
 }
 
 /**

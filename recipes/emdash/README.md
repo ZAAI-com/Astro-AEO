@@ -33,8 +33,9 @@ Node 22.23.4 or newer (Astro 7.4's requirement). Request-time corpora need Astro
 
 ## Run it
 
+Run these in the folder that holds this README:
+
 ```bash
-cd recipes/emdash
 npm run db:setup   # creates data.db from seed/seed.json (emdash seed)
 npm run dev        # http://localhost:4321, admin at /_emdash/admin
 ```

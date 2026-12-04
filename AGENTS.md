@@ -36,7 +36,8 @@ packages, and `action.yml` the GitHub Action.
 The starter, `packages/create-astro-aeo/`, is the command `npm create astro-aeo@latest` runs: it
 scaffolds a new project from one of the recipes. `src/` holds the CLI and its colocated tests.
 `templates/` is generated: the package's `prepack` writes every recipe there (the files git
-tracks, `.gitignore` renamed to `_gitignore`, `astro-aeo` pinned to the current version) and
+tracks, `.gitignore` renamed to `_gitignore`, `astro-aeo` pinned to the current version,
+Markdown links that leave the recipe turned into GitHub URLs) and
 `postpack` removes it. It is git-ignored and never committed; without it, inside the repository,
 the CLI reads `recipes/` directly through the same function.
 [Its README](packages/create-astro-aeo/README.md) is the user documentation.

@@ -174,11 +174,12 @@ describe('scaffolding', () => {
       const recipe = join(repository.recipesDir, entry.name);
       const tracked = gitTracked(recipe);
       assert.deepEqual(await filesBelow(target), tracked);
+      // Byte for byte, except package.json (below) and Markdown whose links leave the recipe:
+      // those links become GitHub URLs (templates.test.js), so only the path is compared there.
       for (const file of tracked.filter((path) => path !== 'package.json')) {
-        assert.ok(
-          (await readFile(join(target, file))).equals(await readFile(join(recipe, file))),
-          file,
-        );
+        const original = await readFile(join(recipe, file));
+        if (/\.mdx?$/.test(file) && /\]\(\.\.\//.test(String(original))) continue;
+        assert.ok((await readFile(join(target, file))).equals(original), file);
       }
       const original = JSON.parse(await readFile(join(recipe, 'package.json'), 'utf8'));
       const scaffolded = JSON.parse(await readFile(join(target, 'package.json'), 'utf8'));

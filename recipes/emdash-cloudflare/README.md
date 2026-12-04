@@ -36,8 +36,9 @@ integrations: [
 `astro preview` runs the built Worker in workerd, with D1 and R2 simulated by Miniflare under
 `.wrangler/`. No Cloudflare account is needed.
 
+Run these in the folder that holds this README:
+
 ```bash
-cd recipes/emdash-cloudflare
 npm run build
 npm run preview    # http://localhost:4321; the first request creates and migrates the local D1
 ```

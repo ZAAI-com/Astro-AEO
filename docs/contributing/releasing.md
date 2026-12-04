@@ -199,7 +199,9 @@ without the network. The templates are not committed: the package's `prepack` sc
 (`packages/create-astro-aeo/src/pack-templates.js`) writes them into
 `packages/create-astro-aeo/templates/` from the files git tracks under `recipes/`, renames each
 `.gitignore` to `_gitignore` (npm never packs a file named `.gitignore`), pins every template's
-`astro-aeo` dependency to `^<version of packages/astro-aeo>`, and writes `templates/manifest.json`
+`astro-aeo` dependency to `^<version of packages/astro-aeo>`, turns every relative Markdown link
+that leaves the recipe (to a sibling recipe, say) into a `github.com/.../tree/main/...` or
+`.../blob/main/...` URL taken from the starter's `repository.url`, and writes `templates/manifest.json`
 (name, one-line description from the `recipes/README.md` table, and whether the template needs the
 EmDash database step). `postpack` removes the folder again. It is listed in the root `.gitignore`,
 so the checkout stays clean even when a pack is interrupted, and Biome, which reads `.gitignore`,

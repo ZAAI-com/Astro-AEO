@@ -29,8 +29,9 @@ No options are needed.
 
 ## Run it
 
+Run these in the folder that holds this README:
+
 ```bash
-cd recipes/emdash-portfolio
 npm run db:setup   # creates data.db from seed/seed.json (emdash seed)
 npm run dev        # http://localhost:4321, admin at /_emdash/admin
 npm run build && npm start
