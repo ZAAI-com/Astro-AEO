@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, describe, test } from 'node:test';
-import { findRepository, known, openTemplates, outsideLinkTarget, pinAstroAeo, readRecipeIndex, recipeDescriptions, repositoryWebUrl, rewriteMarkdownLinks, templatePath } from './templates.js';
+import { findRepository, known, openTemplates, outsideLinkTarget, pinAstroAeo, readRecipeIndex, recipeDescriptions, repositoryWebUrl, rewriteMarkdownLinks } from './templates.js';
 
 const PACKAGE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const repository = await findRepository(PACKAGE_ROOT);
@@ -13,13 +13,6 @@ const scratch = await mkdtemp(join(tmpdir(), 'create-astro-aeo-templates-'));
 after(() => rm(scratch, { recursive: true, force: true }));
 
 describe('template transforms', () => {
-  test('rename .gitignore at any depth and nothing else', () => {
-    assert.equal(templatePath('.gitignore'), '_gitignore');
-    assert.equal(templatePath('seed/.gitignore'), 'seed/_gitignore');
-    assert.equal(templatePath('.gitignore.bak'), '.gitignore.bak');
-    assert.equal(templatePath('src/pages/index.astro'), 'src/pages/index.astro');
-  });
-
   test('pin astro-aeo and keep every other byte of package.json', () => {
     const source = `${JSON.stringify(
       {
@@ -81,9 +74,9 @@ describe('the repository source', () => {
     await assert.rejects(findRepository(scratch), /runs only inside a clone of the Astro-AEO repository/);
   });
 
-  test('is used when the package has no templates/ folder', async () => {
+  test('lists the recipes of the clone', async () => {
     const source = await openTemplates(PACKAGE_ROOT);
-    assert.equal(source.origin, 'repository');
+    assert.deepEqual(source.entries, await readRecipeIndex(repository.recipesDir));
     assert.equal(source.entries.length, 14);
   });
 

@@ -81,10 +81,6 @@ jobs:
         run: pnpm run typecheck:starter
       - name: Starter CLI and scaffolding tests
         run: pnpm run test:starter
-      # Packs the starter (prepack writes templates/ from recipes/, postpack removes it) and
-      # checks that the tarball holds every recipe as a template and nothing else.
-      - name: Starter tarball contents
-        run: node packages/astro-aeo/kit/scripts/release/starter-smoke.mjs --inspect-only
 
   test:
     name: test (astro ${{ matrix.astro }})

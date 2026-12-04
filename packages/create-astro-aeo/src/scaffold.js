@@ -1,7 +1,6 @@
 // @ts-check
 import { lstat, mkdir, readdir, realpath, writeFile } from 'node:fs/promises';
-import { dirname, isAbsolute, posix, relative, resolve, sep } from 'node:path';
-import { GITIGNORE_STANDIN } from './templates.js';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 /** The name a project gets when its folder name has nothing usable in it. */
 export const FALLBACK_NAME = 'astro-aeo-site';
@@ -47,8 +46,8 @@ export async function inspectTarget(target) {
 }
 
 /**
- * The project files a template produces: `_gitignore` back to `.gitignore`, and the
- * `package.json` name set to `name`. Every other byte stays as the template has it.
+ * The project files a template produces: the `package.json` name set to `name`. Every other
+ * byte stays as the template has it.
  *
  * @param {import('./templates.js').TemplateFile[]} files
  * @param {{ name: string }} options
@@ -57,9 +56,6 @@ export async function inspectTarget(target) {
 export function projectFiles(files, { name }) {
   return files.map(({ path, data }) => {
     assertSafePath(path);
-    if (posix.basename(path) === GITIGNORE_STANDIN) {
-      return { path: posix.join(posix.dirname(path), '.gitignore'), data };
-    }
     if (path === 'package.json') {
       const manifest = JSON.parse(String(data));
       manifest.name = name;

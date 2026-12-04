@@ -1,49 +1,35 @@
 // @ts-check
-// Templates are the example projects in the repository's `recipes/` folder. One function,
-// `recipeTemplate`, turns a recipe folder into a template: the files git tracks there (so
-// never `node_modules`, `dist`, `.astro` or other build output), every `.gitignore` renamed to
-// `_gitignore` (npm drops `.gitignore` files from a tarball), and the `astro-aeo` dependency
-// pinned to `^<version of packages/astro-aeo>`. Scaffolding renames `_gitignore` back.
-// In the template's Markdown files, a relative link that leaves the recipe folder (to a sibling
-// recipe, say) becomes an absolute URL on GitHub, because a scaffolded copy has no siblings.
+// Templates are the example projects in the `recipes/` folder of the repository clone this tool
+// runs in; there is no other source. `recipeTemplate` turns a recipe folder into a template: the
+// files git tracks there (so never `node_modules`, `dist`, `.astro` or other build output), with
+// the `astro-aeo` dependency pinned to `^<version of packages/astro-aeo>`. In the template's
+// Markdown files, a relative link that leaves the recipe folder (to a sibling recipe, say)
+// becomes an absolute URL on GitHub, because a scaffolded copy has no siblings.
 //
 // A template's one-line description is its row in the table of `recipes/README.md`
 // (`| [name](name/) | description |`), the index a reader of the repository already sees.
 // A recipe folder without a row there is an error, not a template without a description.
-//
-// The package's `prepack` script writes every template into `templates/` with
-// `writeTemplates`, so the published package scaffolds without the network or the repository.
-// `templates/manifest.json` lists them. Without that folder (inside the repository, before a
-// pack) the CLI reads `recipes/` through the same `recipeTemplate`.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { dirname, join, posix, relative, sep } from 'node:path';
+import { readFile, readdir } from 'node:fs/promises';
+import { dirname, join, posix } from 'node:path';
 
 /**
  * One file of a template, by its template-relative POSIX path.
  *
  * @typedef {object} TemplateFile
- * @property {string} path For example `src/pages/index.astro` or `_gitignore`.
+ * @property {string} path For example `src/pages/index.astro` or `.gitignore`.
  * @property {Buffer} data
  */
 
 /**
- * One template as `--list` and the manifest show it.
+ * One template as `--list` shows it.
  *
  * @typedef {object} TemplateEntry
  * @property {string} name The recipe folder name, for example `blog`.
  * @property {string} description One line, plain text.
  * @property {boolean} database Whether the project keeps its content in an EmDash database
  *   that has to be created before the site shows anything.
- */
-
-/**
- * `templates/manifest.json`, written at pack time.
- *
- * @typedef {object} TemplateManifest
- * @property {string} astroAeo The `astro-aeo` range every template's `package.json` declares.
- * @property {TemplateEntry[]} templates
  */
 
 /**
@@ -58,33 +44,18 @@ import { dirname, join, posix, relative, sep } from 'node:path';
  */
 
 /**
- * Where scaffolding reads its templates from.
+ * The templates of one repository clone.
  *
  * @typedef {object} TemplateSource
- * @property {'packed' | 'repository'} origin `packed` reads `templates/`, `repository` reads
- *   `recipes/`.
  * @property {TemplateEntry[]} entries In the order `--list` prints them.
  * @property {(name: string) => Promise<TemplateFile[]>} files The files of one entry.
  */
 
-/** The template file name that stands for `.gitignore`. */
-export const GITIGNORE_STANDIN = '_gitignore';
-
 /**
  * Path segments that only build output, installs or local state produce. Git never tracks
- * them in a recipe; a template that would contain one is refused instead of shipped.
+ * them in a recipe; a template that would contain one is refused instead of scaffolded.
  */
 const GENERATED = new Set(['node_modules', 'dist', '.astro', '.wrangler', '.vercel', '.netlify', '.emdash']);
-
-/**
- * The template path of a recipe file: `.gitignore` at any depth becomes `_gitignore`.
- *
- * @param {string} path Recipe-relative POSIX path.
- * @returns {string}
- */
-export function templatePath(path) {
-  return posix.basename(path) === '.gitignore' ? posix.join(posix.dirname(path), GITIGNORE_STANDIN) : path;
-}
 
 /**
  * A recipe's `package.json` with its `astro-aeo` dependency set to `^<version>`. Everything
@@ -223,7 +194,7 @@ export function trackedRecipeFiles(recipeDir) {
 }
 
 /**
- * Turns a recipe folder into a template.
+ * Turns a recipe folder into a template, its files in path order.
  *
  * @param {string} recipeDir Absolute path of `recipes/<name>`.
  * @param {Repository} repository
@@ -235,7 +206,7 @@ export async function recipeTemplate(recipeDir, repository) {
   const recipe = git(recipeDir, ['rev-parse', '--show-prefix']).trim().replace(/\/$/, '');
   /** @param {string} path Repository-relative. */
   const isDirectory = (path) => git(recipeDir, ['ls-files', '-z', '--', `:/${path}/`]) !== '';
-  const template = await Promise.all(
+  return Promise.all(
     files.map(async (path) => {
       /** @type {Buffer} */
       let data = await readFile(join(recipeDir, path));
@@ -251,10 +222,9 @@ export async function recipeTemplate(recipeDir, repository) {
         const rewritten = rewriteMarkdownLinks(text, (target) => outsideLinkTarget(target, context));
         if (rewritten !== text) data = Buffer.from(rewritten);
       }
-      return { path: templatePath(path), data };
+      return { path, data };
     }),
   );
-  return template.sort(byPath);
 }
 
 /**
@@ -270,16 +240,6 @@ function git(cwd, args) {
     throw new Error(`git ${args.join(' ')} failed in ${cwd}: ${result.error?.message ?? result.stderr.trim()}`);
   }
   return result.stdout;
-}
-
-/**
- * Orders template files by path, by UTF-16 code unit, the same for every source.
- *
- * @param {TemplateFile} a
- * @param {TemplateFile} b
- */
-function byPath(a, b) {
-  return a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
 }
 
 /**
@@ -361,75 +321,15 @@ export async function findRepository(packageRoot) {
 }
 
 /**
- * Writes every recipe as a template below `outDir`, then `manifest.json`. The manifest comes
- * last, so a folder left half-written by a failed run is never taken for a complete one.
+ * The templates this tool scaffolds from: the recipes of the repository clone it sits in.
  *
- * @param {Repository} repository
- * @param {string} outDir Replaced entirely.
- * @returns {Promise<TemplateManifest>}
- */
-export async function writeTemplates(repository, outDir) {
-  const { recipesDir, astroAeoVersion } = repository;
-  const entries = await readRecipeIndex(recipesDir);
-  await rm(outDir, { recursive: true, force: true });
-  for (const entry of entries) {
-    for (const file of await recipeTemplate(join(recipesDir, entry.name), repository)) {
-      const destination = join(outDir, entry.name, ...file.path.split('/'));
-      await mkdir(dirname(destination), { recursive: true });
-      await writeFile(destination, file.data);
-    }
-  }
-  /** @type {TemplateManifest} */
-  const manifest = { astroAeo: `^${astroAeoVersion}`, templates: entries };
-  await writeFile(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-  return manifest;
-}
-
-/**
- * The files of one packed template, by template-relative POSIX path.
- *
- * @param {string} directory
- * @returns {Promise<TemplateFile[]>}
- */
-async function readTemplateTree(directory) {
-  const entries = await readdir(directory, { recursive: true, withFileTypes: true });
-  const files = [];
-  for (const entry of entries) {
-    if (entry.isDirectory()) continue;
-    const absolute = join(entry.parentPath, entry.name);
-    const path = relative(directory, absolute).split(sep).join('/');
-    if (!entry.isFile()) throw new Error(`template file ${path} is not a regular file`);
-    files.push({ path, data: await readFile(absolute) });
-  }
-  return files.sort(byPath);
-}
-
-/**
- * The templates this copy of the package scaffolds from: the packed `templates/` when it has
- * a manifest, otherwise the repository's `recipes/`.
- *
- * @param {string} packageRoot The folder holding this package's `package.json`.
+ * @param {string} packageRoot The folder holding this tool's `package.json`.
  * @returns {Promise<TemplateSource>}
  */
 export async function openTemplates(packageRoot) {
-  const packed = join(packageRoot, 'templates');
-  if (existsSync(join(packed, 'manifest.json'))) {
-    /** @type {TemplateManifest} */
-    const manifest = JSON.parse(await readFile(join(packed, 'manifest.json'), 'utf8'));
-    const entries = manifest.templates;
-    if (!Array.isArray(entries) || entries.some((entry) => !/^[a-z0-9-]+$/.test(entry?.name))) {
-      throw new Error(`${join(packed, 'manifest.json')} is not a template manifest`);
-    }
-    return {
-      origin: 'packed',
-      entries,
-      files: async (name) => readTemplateTree(join(packed, known(entries, name))),
-    };
-  }
   const repository = await findRepository(packageRoot);
   const entries = await readRecipeIndex(repository.recipesDir);
   return {
-    origin: 'repository',
     entries,
     files: async (name) => recipeTemplate(join(repository.recipesDir, known(entries, name)), repository),
   };

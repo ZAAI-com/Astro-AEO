@@ -1,9 +1,7 @@
 #!/usr/bin/env node
 // @ts-check
 // Writes the package's README.md and LICENSE from the repository root's, or with
-// --check fails when the committed copies differ. The starter package,
-// packages/create-astro-aeo/, ships a byte copy of the root LICENSE too, checked and written
-// the same way; its README is its own text, not a copy.
+// --check fails when the committed copies differ.
 //
 // The root README is canonical: GitHub shows it, and a published error message links to
 // its "Migrating to 2.0" anchor. npm shows the README inside the published folder,
@@ -20,9 +18,6 @@ import { PACKAGE_ROOT, REPO_ROOT } from '../lib/paths.mjs';
 
 /** Files the package ships as copies of the repository root's. */
 export const SYNCED = /** @type {const} */ (['README.md', 'LICENSE']);
-
-/** Other workspace packages, repository-relative, that ship a byte copy of the root LICENSE. */
-export const LICENSE_COPIES = /** @type {const} */ (['packages/create-astro-aeo']);
 
 /**
  * One relative link target re-based from the repository root to the package folder.
@@ -137,62 +132,22 @@ export function staleCopies(repoRoot = REPO_ROOT, packageRoot = PACKAGE_ROOT) {
     .map(({ file }) => file);
 }
 
-/**
- * The LICENSE copies of the other packages in `LICENSE_COPIES`.
- *
- * @param {string} [repoRoot]
- * @returns {Array<{ file: string, expected: string, path: string }>} `file` is repository-relative.
- */
-export function licenseCopies(repoRoot = REPO_ROOT) {
-  const expected = readFileSync(join(repoRoot, 'LICENSE'), 'utf8');
-  return LICENSE_COPIES.map((folder) => ({
-    file: `${folder}/LICENSE`,
-    expected,
-    path: join(repoRoot, ...folder.split('/'), 'LICENSE'),
-  }));
-}
-
-/**
- * Every committed copy, of the package and of the other packages, that differs from the root.
- *
- * @param {string} [repoRoot]
- * @param {string} [packageRoot]
- * @returns {string[]} Repository-relative file names.
- */
-export function staleRepositoryCopies(repoRoot = REPO_ROOT, packageRoot = PACKAGE_ROOT) {
-  const folder = relative(repoRoot, packageRoot).split(sep).join('/');
-  const stale = staleCopies(repoRoot, packageRoot).map((file) => `${folder}/${file}`);
-  for (const { file, expected, path } of licenseCopies(repoRoot)) {
-    let current = null;
-    try {
-      current = readFileSync(path, 'utf8');
-    } catch {}
-    if (current !== expected) stale.push(file);
-  }
-  return stale;
-}
-
 if (isEntryPoint(import.meta.url)) {
   const folder = relative(REPO_ROOT, PACKAGE_ROOT).split(sep).join('/');
   if (process.argv.includes('--check')) {
-    const stale = staleRepositoryCopies();
+    const stale = staleCopies();
     if (stale.length > 0) {
       for (const file of stale) {
-        console.error(`${file} differs from the root ${file.split('/').pop()}.`);
+        console.error(`${folder}/${file} differs from the root ${file}.`);
       }
       console.error('Run `pnpm run readme:sync` and commit the result.');
       process.exit(1);
     }
-    const copies = [...SYNCED.map((file) => `${folder}/${file}`), ...LICENSE_COPIES.map((other) => `${other}/LICENSE`)];
-    console.log(`${copies.slice(0, -1).join(', ')} and ${copies.at(-1)} match the repository root.`);
+    console.log(`${folder}/${SYNCED.join(' and ')} match the repository root.`);
   } else {
     for (const { file, expected, path } of expectedCopies()) {
       writeFileSync(path, expected);
       console.log(`Wrote ${folder}/${file}.`);
-    }
-    for (const { file, expected, path } of licenseCopies()) {
-      writeFileSync(path, expected);
-      console.log(`Wrote ${file}.`);
     }
   }
 }

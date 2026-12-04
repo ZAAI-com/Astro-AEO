@@ -71,7 +71,7 @@ if (!quick) {
     ['Adapter bundle baselines', 'node', ['kit/scripts/release/build-benchmark-baselines.mjs']],
     ['Packed tarball install and Astro build', 'node', ['kit/scripts/release/package-smoke.mjs']],
     ['Git dependency install and Astro build', 'node', ['kit/scripts/release/package-smoke.mjs', '--git']],
-    ['Starter tarball scaffolds, builds and audits', 'node', ['kit/scripts/release/starter-smoke.mjs']],
+    ['Starter scaffolds, builds and audits', 'node', ['kit/scripts/release/starter-smoke.mjs']],
     ['IndexNow live transport smoke', 'node', ['kit/scripts/checks/indexnow-network-smoke.mjs']],
   );
   if (!skipPerformance) {
@@ -79,7 +79,7 @@ if (!quick) {
     steps.push(['Performance safety ceilings', 'node', ['kit/scripts/release/run-release-benchmark.mjs']]);
   }
 } else {
-  steps.push(['Packed tarball contents', 'node', ['kit/scripts/release/package-smoke.mjs', '--inspect-only']], ['Starter tarball contents', 'node', ['kit/scripts/release/starter-smoke.mjs', '--inspect-only']]);
+  steps.push(['Packed tarball contents', 'node', ['kit/scripts/release/package-smoke.mjs', '--inspect-only']]);
 }
 steps.push(['Compatibility report against the previous release', 'node', ['kit/scripts/release/compatibility-report.mjs', ...(writeCompatReport ? ['--sizes'] : ['--check'])]]);
 

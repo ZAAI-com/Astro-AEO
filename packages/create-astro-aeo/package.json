@@ -8,15 +8,6 @@
   "bin": {
     "create-astro-aeo": "./src/create-astro-aeo.js"
   },
-  "files": [
-    "src",
-    "templates",
-    "./README.md",
-    "./LICENSE",
-    "!**/*.test.js",
-    "!src/tsconfig.json",
-    "!src/pack-templates.js"
-  ],
   "engines": {
     "node": ">=22.22.1"
   },
@@ -26,8 +17,6 @@
   },
   "scripts": {
     "test": "node --test \"src/**/*.test.js\"",
-    "typecheck": "tsc --noEmit -p src",
-    "prepack": "node src/pack-templates.js",
-    "postpack": "node src/pack-templates.js --clean"
+    "typecheck": "tsc --noEmit -p src"
   }
 }

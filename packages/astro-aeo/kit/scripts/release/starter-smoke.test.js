@@ -1,72 +1,35 @@
 // @ts-check
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { derivePackRequirements } from './package-smoke.mjs';
-import { STARTER_ROOT, checkStarterPack } from './starter-smoke.mjs';
+import { REPO_ROOT } from '../lib/paths.mjs';
+import { SMOKE_TEMPLATES, STARTER_COMMAND, withTarball } from './starter-smoke.mjs';
 
-const required = new Map([
-  ['package.json', 'always shipped'],
-  ['README.md', 'always shipped'],
-  ['LICENSE', 'always shipped'],
-  ['src/create-astro-aeo.js', 'bin "create-astro-aeo"'],
-]);
-const recipes = new Map([
-  ['blog', ['README.md', 'package.json', 'src/pages/index.astro']],
-  ['emdash', ['.gitignore', 'package.json', 'seed/seed.json']],
-]);
-const complete = [...required.keys(), 'src/cli.js', 'templates/manifest.json', 'templates/blog/README.md', 'templates/blog/package.json', 'templates/blog/src/pages/index.astro', 'templates/emdash/_gitignore', 'templates/emdash/package.json', 'templates/emdash/seed/seed.json'];
+const scaffolded = `${JSON.stringify({ name: 'blog-site', private: true, scripts: { build: 'astro build' }, dependencies: { astro: '^7.4.13', 'astro-aeo': '^2.1.0' } }, null, 2)}\n`;
 
-/** @param {string[]} files */
-const check = (files) => checkStarterPack({ files, required, shipped: ['src/cli.js'], recipes });
-
-describe('checkStarterPack', () => {
-  test('accepts the command, its modules and every recipe as a template', () => {
-    expect(check(complete)).toEqual([]);
+describe('withTarball', () => {
+  test('swaps the pinned astro-aeo for the tarball and keeps every other byte', () => {
+    expect(withTarball(scaffolded, { version: '2.1.0', tarball: '/tmp/pack/astro-aeo-2.1.0.tgz' })).toBe(scaffolded.replace('"^2.1.0"', '"file:/tmp/pack/astro-aeo-2.1.0.tgz"'));
   });
 
-  test('requires every tracked recipe file, renamed, and the manifest', () => {
-    expect(check(complete.filter((path) => path !== 'templates/emdash/_gitignore' && path !== 'templates/manifest.json'))).toEqual([
-      'required starter file is absent: templates/manifest.json (the template manifest)',
-      'required starter file is absent: templates/emdash/_gitignore (tracked in recipes/emdash)',
-    ]);
-  });
-
-  test('rejects tests, build output, a .gitignore and anything else', () => {
-    expect(check([...complete, 'src/cli.test.js', 'templates/blog/node_modules/astro/package.json', 'templates/blog/dist/index.html', 'templates/emdash/.gitignore', 'src/tsconfig.json'])).toEqual([
-      'unexpected file in the starter tarball: src/cli.test.js',
-      'forbidden starter file is present: src/cli.test.js (a test file)',
-      'unexpected file in the starter tarball: templates/blog/node_modules/astro/package.json',
-      'build output is in the starter tarball: templates/blog/node_modules/astro/package.json',
-      'unexpected file in the starter tarball: templates/blog/dist/index.html',
-      'build output is in the starter tarball: templates/blog/dist/index.html',
-      'unexpected file in the starter tarball: templates/emdash/.gitignore',
-      'a .gitignore is in the starter tarball (npm would drop it): templates/emdash/.gitignore',
-      'unexpected file in the starter tarball: src/tsconfig.json',
-      'forbidden starter file is present: src/tsconfig.json (a TypeScript project file)',
-    ]);
-  });
-
-  test('fails when there are no recipes to compare with', () => {
-    expect(checkStarterPack({ files: [...required.keys()], required, shipped: [], recipes: new Map() })).toEqual(['no recipes found to compare the templates with', 'required starter file is absent: templates/manifest.json (the template manifest)']);
+  test('fails unless the starter pinned ^<version of packages/astro-aeo>', () => {
+    expect(() => withTarball(scaffolded, { version: '2.2.0', tarball: '/tmp/x.tgz' })).toThrow('the scaffolded project declares astro-aeo ^2.1.0, not ^2.2.0');
+    expect(() => withTarball('{"dependencies":{}}', { version: '2.1.0', tarball: '/tmp/x.tgz' })).toThrow('declares astro-aeo undefined');
   });
 });
 
-describe('the starter package', () => {
-  test('its bin reaches only its own modules', () => {
-    const pkg = JSON.parse(readFileSync(join(STARTER_ROOT, 'package.json'), 'utf8'));
-    const requirements = derivePackRequirements(pkg, STARTER_ROOT);
-    expect(requirements.problems).toEqual([]);
-    expect([...requirements.required.keys()].sort()).toEqual(['LICENSE', 'README.md', 'package.json', 'src/args.js', 'src/cli.js', 'src/create-astro-aeo.js', 'src/package-manager.js', 'src/scaffold.js', 'src/templates.js']);
+describe('the starter it runs', () => {
+  test('is the bin of packages/create-astro-aeo, run from the working tree', () => {
+    const root = join(REPO_ROOT, 'packages', 'create-astro-aeo');
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    expect(pkg.private).toBe(true);
+    expect(resolve(root, pkg.bin['create-astro-aeo'])).toBe(STARTER_COMMAND);
+    expect(existsSync(STARTER_COMMAND)).toBe(true);
   });
 
-  // npm reads lifecycle scripts by name: prepack writes templates/, postpack removes it.
-  test('packs templates/ at pack time and never ships the pack script', () => {
-    const pkg = JSON.parse(readFileSync(join(STARTER_ROOT, 'package.json'), 'utf8'));
-    expect(pkg.scripts.prepack).toBe('node src/pack-templates.js');
-    expect(pkg.scripts.postpack).toBe('node src/pack-templates.js --clean');
-    expect(pkg.files).toContain('templates');
-    expect(pkg.files).toContain('!src/pack-templates.js');
-    expect(pkg.dependencies).toBeUndefined();
+  test('scaffolds templates that are recipes of this repository', () => {
+    for (const template of SMOKE_TEMPLATES) {
+      expect(existsSync(join(REPO_ROOT, 'recipes', template, 'package.json'))).toBe(true);
+    }
   });
 });

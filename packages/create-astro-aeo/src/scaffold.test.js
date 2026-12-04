@@ -56,8 +56,7 @@ describe('inspectTarget', () => {
 
 describe('projectFiles', () => {
   const template = [
-    { path: '_gitignore', data: Buffer.from('dist/\n') },
-    { path: 'nested/_gitignore', data: Buffer.from('x\n') },
+    { path: '.gitignore', data: Buffer.from('dist/\n') },
     { path: 'README.md', data: Buffer.from('# Recipe\n') },
     {
       path: 'package.json',
@@ -65,15 +64,15 @@ describe('projectFiles', () => {
     },
   ];
 
-  test('renames _gitignore back and names the package, leaving the rest alone', () => {
+  test('names the package, leaving every other file alone', () => {
     const files = projectFiles(template, { name: 'my-site' });
     assert.deepEqual(
       files.map((file) => file.path),
-      ['.gitignore', 'nested/.gitignore', 'README.md', 'package.json'],
+      ['.gitignore', 'README.md', 'package.json'],
     );
-    assert.equal(String(files[0].data), 'dist/\n');
-    assert.equal(files[2].data, template[2].data);
-    assert.deepEqual(JSON.parse(String(files[3].data)), {
+    assert.equal(files[0].data, template[0].data);
+    assert.equal(files[1].data, template[1].data);
+    assert.deepEqual(JSON.parse(String(files[2].data)), {
       name: 'my-site',
       private: true,
       dependencies: { 'astro-aeo': '^2.0.1' },

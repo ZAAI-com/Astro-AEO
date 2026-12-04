@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { LICENSE_COPIES, expectedCopies, rebaseMarkdownLinks, rebaseTarget, staleCopies, staleRepositoryCopies } from './sync-package-readme.mjs';
+import { expectedCopies, rebaseMarkdownLinks, rebaseTarget, staleCopies } from './sync-package-readme.mjs';
 
 const FOLDER = 'packages/astro-aeo';
 
@@ -75,25 +75,10 @@ describe('copies in a scratch repository', () => {
     writeFileSync(join(packageRoot, 'LICENSE'), 'MIT, edited\n');
     expect(staleCopies(root, packageRoot)).toEqual(['LICENSE']);
   });
-
-  test("reports the starter's LICENSE when it is missing or differs from the root", () => {
-    writeFileSync(join(packageRoot, 'LICENSE'), 'MIT\n');
-    expect(staleRepositoryCopies(root, packageRoot)).toEqual(['packages/create-astro-aeo/LICENSE']);
-    mkdirSync(join(root, 'packages/create-astro-aeo'), { recursive: true });
-    writeFileSync(join(root, 'packages/create-astro-aeo/LICENSE'), 'MIT, edited\n');
-    expect(staleRepositoryCopies(root, packageRoot)).toEqual(['packages/create-astro-aeo/LICENSE']);
-    writeFileSync(join(root, 'packages/create-astro-aeo/LICENSE'), 'MIT\n');
-    expect(staleRepositoryCopies(root, packageRoot)).toEqual([]);
-  });
 });
 
 describe('this repository', () => {
   test('the committed package README and LICENSE match the root', () => {
     expect(staleCopies()).toEqual([]);
-  });
-
-  test('the starter ships a byte copy of the root LICENSE', () => {
-    expect(LICENSE_COPIES).toEqual(['packages/create-astro-aeo']);
-    expect(staleRepositoryCopies()).toEqual([]);
   });
 });
