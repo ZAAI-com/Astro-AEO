@@ -1,0 +1,51 @@
+packages/astro-aeo/test/repo/paths.test.js
+  s_6e417685d83f35::t_e7472e1a520eae 334,336,391-395,416-419
+  s_6e417685d83f35::t_57d29cb51cc987 286-292,294,296,298-304
+  s_6e417685d83f35::t_ca3e28a493b61e 293,295,297
+  s_6e417685d83f35::t_58c2cf20db3869 7-10,13,56-58,65-67,202,205,208-209,213,223,251-258,271-273
+  s_6e417685d83f35::t_0ca578958a6887 280-285,305,321-333,335,337-345
+packages/astro-aeo/test/repo/roots.test.js
+  s_6e417685d83f35::t_3b64c6a28851d0 3,24-26
+packages/astro-aeo/README.md
+  s_6e417685d83f35::t_3b64c6a28851d0 1-294
+CHANGELOG.md
+  s_6e417685d83f35::t_cd566305ed4ec2 1-2,5
+  s_6e417685d83f35::t_4dacec702ad1ca 3-4
+packages/astro-aeo/kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_b4ada9c1658e2c 6,26-32,34,45-46,50,52-68,71,74-89,96,98,170-172,193
+pnpm-workspace.yaml
+  s_6e417685d83f35::t_4424ac1a914927 1-13
+.gitattributes
+  s_6e417685d83f35::t_002e831c450060 4-10,13,17-18,20
+kit/config/biome.base.jsonc
+  s_6e417685d83f35::t_002e831c450060 12-13,16-17,88
+packages/astro-aeo/LICENSE
+  s_6e417685d83f35::t_cd566305ed4ec2 1-21
+packages/astro-aeo/src/tsconfig.json
+  s_6e417685d83f35::t_cfb7e12891c05c 2
+package.json
+  s_6e417685d83f35::t_b3689e0420a91e 1-50
+packages/astro-aeo/test/repo/docs-links.test.js
+  s_6e417685d83f35::t_90d8879d23f80c 17,20,26,305
+  s_6e417685d83f35::t_ea00cbe03dd517 31-34,37-114
+.changeset/config.json
+  s_6e417685d83f35::t_e89b4be7eaacf1 11
+pnpm-lock.yaml
+  s_6e417685d83f35::t_d9e70ba7d079b0 10-18,7021,7057
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "66b4a5a1b156f3591336e34e0bb195bee5c7f938",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
