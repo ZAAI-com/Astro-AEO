@@ -1362,6 +1362,22 @@ describe('lock release after the artifact transaction', () => {
     expect(JSON.stringify(manifest)).not.toContain('private filesystem details');
   });
 
+  test('records a redaction failure after a validation failure in the diagnostics manifest', async () => {
+    const files = fixture('<html><body><main>Public</main><script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>{"markdown":"# Private"}</script></body></html>');
+    const env = environment(files.root, undefined, []);
+    // Without a site the schema corpus reports an error, so the commit fails validation.
+    env.siteUrl = '';
+    const writer = await onBuildDone(config({ schema: { corpus: { enabled: true } } }), { dir: files.dir, pages: [{ pathname: '/' }], logger }, env);
+    // The emergency redaction cannot read a page that became a directory.
+    const page = join(files.dist, 'index.html');
+    rmSync(page);
+    mkdirSync(page);
+
+    expect(() => writer.commit()).toThrow(/mandatory marker redactions could not be completed/u);
+    const manifest = JSON.parse(readFileSync(join(files.root, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'));
+    expect(manifest.diagnostics.map(({ code }) => code)).toEqual(expect.arrayContaining(['schema-corpus-canonical-missing', 'artifact-redaction-failed']));
+  });
+
   test('a normal build writes the manifest once in the transaction and not again at release', async () => {
     const files = fixture(html);
     const writes = vi.spyOn(diagnosticsManifest, 'writeDiagnosticsManifest');

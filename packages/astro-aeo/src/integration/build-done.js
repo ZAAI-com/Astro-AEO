@@ -80,26 +80,29 @@ export async function onBuildDone(config, options, env) {
   /** Pages the last diagnostics manifest of this build described; null until one is written. */
   /** @type {import('../page/page-model.js').BuildPage[] | null} */
   let manifestPages = null;
+  /** How many diagnostics the last diagnostics manifest of this build recorded. */
+  let manifestCount = 0;
   /** @param {import('../page/page-model.js').BuildPage[]} pages */
   const writeManifest = (pages) => {
     writeDiagnosticsManifest(env.projectRoot, pages, buildDiagnostics);
     manifestPages = pages;
+    manifestCount = buildDiagnostics.length;
   };
 
   let locksReleased = false;
   const releaseLocks = () => {
     if (locksReleased) return;
     locksReleased = true;
-    const reported = buildDiagnostics.length;
     processingCache.close();
     indexNowPrivate?.close();
-    // Release runs after the artifact transaction committed the manifest, so a
-    // lock-release failure would otherwise reach only the logger.
-    if (manifestPages && buildDiagnostics.length > reported) {
+    // Release runs after the last manifest write, so a diagnostic added since then
+    // (a lock-release failure, or a marker redaction failure while a validation
+    // failure aborts the commit) would otherwise reach only the logger.
+    if (manifestPages && buildDiagnostics.length > manifestCount) {
       try {
-        writeDiagnosticsManifest(env.projectRoot, manifestPages, buildDiagnostics);
+        writeManifest(manifestPages);
       } catch (error) {
-        logger.warn('astro-aeo: the diagnostics manifest could not record the lock-release failure ' + `(${/** @type {any} */ (error)?.code ?? 'unknown error'}).`);
+        logger.warn(`astro-aeo: the diagnostics manifest could not record diagnostics added after it was written (${/** @type {any} */ (error)?.code ?? 'unknown error'}).`);
       }
     }
   };

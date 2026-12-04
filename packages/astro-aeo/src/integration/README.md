@@ -147,7 +147,10 @@ Build orchestration (`build-done.js` and `build-stages/`):
   it as `state.artifactWriter`, and the sitemap finalizer commits it with `writer.report()` in its
   own `astro:build:done`.
 - When setup or a stage throws, `onBuildDone` releases the processing cache and IndexNow locks
-  before it rethrows; otherwise the writer's `onSettled` releases them after the commit.
+  before it rethrows; otherwise the writer's `onSettled` releases them after the commit. Release
+  rewrites the diagnostics manifest when diagnostics were added after its last write (a
+  lock-release failure, or a marker redaction failure while a validation failure stops the
+  commit), so the manifest on disk is whole.
 - When the inventory is incomplete (a catalog failed or a descriptor was refused, a page's HTML was
   unreadable, or a plugin lost a page), the writer withholds stale deletion and the processing
   cache does not sweep.
