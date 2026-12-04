@@ -80,6 +80,22 @@ const UNSHIPPED = [
   'recipes/blog/src/pages/index.astro',
 ];
 
+// The starter is a second published member. The same patterns apply to it, relative to its
+// own folder: its code, manifest, README and LICENSE count; its tests and changelog do not.
+const STARTER_DIR = 'packages/create-astro-aeo';
+const STARTER_SHIPPED = [
+  `${STARTER_DIR}/package.json`,
+  `${STARTER_DIR}/README.md`,
+  `${STARTER_DIR}/LICENSE`,
+  `${STARTER_DIR}/src/cli.js`,
+  `${STARTER_DIR}/src/templates.js`,
+];
+const STARTER_UNSHIPPED = [
+  `${STARTER_DIR}/src/cli.test.js`,
+  `${STARTER_DIR}/src/tsconfig.json`,
+  `${STARTER_DIR}/CHANGELOG.md`,
+];
+
 /**
  * File contents in the throwaway repository: valid manifests, plain text otherwise.
  *
@@ -89,6 +105,9 @@ const UNSHIPPED = [
 function contents(path, edited) {
   if (path === `${PACKAGE_DIR}/package.json`) {
     return `{"name":"fixture","version":"${edited ? '1.0.1' : '1.0.0'}"}\n`;
+  }
+  if (path === `${STARTER_DIR}/package.json`) {
+    return `{"name":"create-astro-aeo","version":"${edited ? '1.0.1' : '1.0.0'}"}\n`;
   }
   if (path === 'recipes/blog/package.json') {
     return `{"name":"recipe","version":"0.0.0","private":true,"description":"${edited ? 'edited' : 'base'}"}\n`;
@@ -103,13 +122,19 @@ let repo = '';
 
 beforeAll(async () => {
   repo = await mkdtemp(join(tmpdir(), 'astro-aeo-changesets-'));
-  for (const path of [...SHIPPED, ...COLOCATED_TESTS, ...UNSHIPPED]) {
+  for (const path of [
+    ...SHIPPED,
+    ...COLOCATED_TESTS,
+    ...UNSHIPPED,
+    ...STARTER_SHIPPED,
+    ...STARTER_UNSHIPPED,
+  ]) {
     await mkdir(dirname(join(repo, path)), { recursive: true });
     await writeFile(join(repo, path), contents(path, false));
   }
   await writeFile(
     join(repo, 'pnpm-workspace.yaml'),
-    `packages:\n  - '${PACKAGE_DIR}'\n  - 'recipes/*'\n`,
+    `packages:\n  - '${PACKAGE_DIR}'\n  - '${STARTER_DIR}'\n  - 'recipes/*'\n`,
   );
   git('init', '--quiet');
   git('add', '--all');
@@ -185,6 +210,26 @@ describe('changeset changedFilePatterns', () => {
   test('skip private workspace members such as recipes', async () => {
     expect(resolvedConfig.privatePackages).toEqual({ version: false, tag: false });
     expect(await changedWith(['recipes/blog/src/pages/index.astro'])).toBe(false);
+  });
+
+  test("count a change to the starter's code, manifest, README or LICENSE", async () => {
+    expect(await changedEach(STARTER_SHIPPED)).toEqual(
+      Object.fromEntries(STARTER_SHIPPED.map((path) => [path, true])),
+    );
+  });
+
+  test("ignore the starter's tests, tsconfig and changelog", async () => {
+    expect(await changedEach(STARTER_UNSHIPPED)).toEqual(
+      Object.fromEntries(STARTER_UNSHIPPED.map((path) => [path, false])),
+    );
+  });
+
+  // The starter's templates are generated from recipes/ at pack time and never committed, so
+  // no pattern sees a recipe change: one that should reach starter users needs a changeset
+  // written by hand (releasing.md says so).
+  test('version both packages together as one fixed group', () => {
+    expect(writtenConfig.fixed).toEqual([['astro-aeo', 'create-astro-aeo']]);
+    expect(resolvedConfig.fixed).toEqual([['astro-aeo', 'create-astro-aeo']]);
   });
 
   test('a shipped file still counts when it changes alongside unshipped ones', async () => {

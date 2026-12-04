@@ -57,3 +57,13 @@ jobs:
       - name: Publish to npm with OIDC and provenance
         working-directory: packages/astro-aeo
         run: npm publish --provenance --access public
+      # The starter shares the version and this tag (a Changesets fixed group). npm runs its
+      # prepack, which writes templates/ from recipes/, so never pass --ignore-scripts here.
+      # npm attaches a Trusted Publisher only to a package that already exists, so the owner
+      # publishes create-astro-aeo once by hand, adds this workflow as its Trusted Publisher and
+      # then sets the repository variable PUBLISH_CREATE_ASTRO_AEO to 'true'. Until then this
+      # step is skipped and the release stays green (docs/contributing/releasing.md).
+      - name: Publish create-astro-aeo to npm with OIDC and provenance
+        if: ${{ vars.PUBLISH_CREATE_ASTRO_AEO == 'true' }}
+        working-directory: packages/create-astro-aeo
+        run: npm publish --provenance --access public

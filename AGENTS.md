@@ -116,7 +116,8 @@ Change none of these without an explicit owner decision; a removal also needs a 
 
 ## Package conventions
 
-Two packages are published: `astro-aeo` and `create-astro-aeo`.
+Two packages are published: `astro-aeo` and `create-astro-aeo`. A Changesets fixed group gives
+them one version, and one tag publishes both (`docs/contributing/releasing.md`).
 
 - Plain ESM JavaScript with `// @ts-check` and JSDoc. Every shipped file runs as published, with
   no build step. Users install from the npm registry; because the package sits in a workspace
@@ -182,7 +183,9 @@ pnpm run release:check -- --quick        # the broad gate before handoff
   feature README under `src/` ships, so editing it counts, and so does the root `README.md`,
   whose synced copy ships. `src/README.md`, `src/output/README.md` and `src/shared/README.md`
   are maintainer notes that `files` excludes. Changesets lives at the root; the root manifest
-  and the recipes are private members that are never versioned or tagged.
+  and the recipes are private members that are never versioned or tagged. A recipe change that
+  should reach starter users needs a hand-written `create-astro-aeo` changeset, because the
+  templates are generated and no pattern sees it.
 - Before handoff, run checks proportional to the change, then `pnpm run release:check -- --quick`.
   Never run two full release gates on one machine at once: they bind fixed loopback ports and
   build into the same fixture folders. Versioning, the full gate and publication are in

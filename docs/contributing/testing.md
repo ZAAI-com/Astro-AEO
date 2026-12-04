@@ -233,8 +233,8 @@ bundle baselines, the packed-tarball and git-dependency installs, the starter's 
 and audit from its tarball, the IndexNow network smoke test and both performance benchmarks. See [releasing](releasing.md#the-release-check).
 
 Tag publication ([`W2-Release.yml`](../../.github/workflows/W2-Release.yml)) adds
-`--require-clean`, checks that the numeric tag equals the package and changelog version, and
-refuses a dirty checkout before the packed-tarball and provider gates run.
+`--require-clean`, checks that the numeric tag equals the version and changelog of both packages,
+and refuses a dirty checkout before the packed-tarball and provider gates run.
 
 ## Lint and format
 

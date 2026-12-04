@@ -2,7 +2,8 @@
 
 How a change becomes an npm release today: changesets, the release check, the compatibility
 report, the tarball check, the benchmarks, the release evidence record, and the tag that
-publishes. For the test suites themselves see [testing](testing.md).
+publishes. Two packages are released from one tag: `astro-aeo` and the starter
+`create-astro-aeo`. For the test suites themselves see [testing](testing.md).
 
 ## Roles
 
@@ -30,7 +31,10 @@ A change needs a changeset when it touches a file that ships. `changedFilePatter
 | `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, the three maintainer notes (`src/README.md`, `src/output/README.md`, `src/shared/README.md`), and everything outside those paths (`test/`, `kit/`, `CHANGELOG.md` in the package; `docs/`, `recipes/`, `.github/` and every other file outside the package) |
 
 Changesets matches the patterns against paths relative to each workspace member, so `src/**`
-covers `packages/astro-aeo/src/**`. The root manifest and the recipes are private members:
+covers `packages/astro-aeo/src/**` and `packages/create-astro-aeo/src/**` alike: a change to the
+starter's code, `package.json`, `README.md` or `LICENSE` needs a changeset too, and its tests do
+not. `kit/scripts/release/check-changesets.test.js` proves both with the Changesets tooling. The
+root manifest and the recipes are private members:
 `privatePackages` keeps Changesets from versioning or tagging them, and their changes never need
 a changeset. A feature README under `src/` ships in the tarball, so editing one counts. So does
 an edit of the root `README.md` or `LICENSE`, because `pnpm run readme:sync` must copy it into the
@@ -38,8 +42,18 @@ package and the release gate fails until it does. The three maintainer notes do 
 not count. Documentation, tests and internal maintenance may use an empty
 changeset (`pnpm changeset --empty`) only when CI explicitly requires one.
 
-The patterns mirror `files` in `package.json`, and `kit/scripts/release/check-changesets.test.js`
-fails when the two lists disagree.
+The patterns mirror `files` in `packages/astro-aeo/package.json`, and
+`kit/scripts/release/check-changesets.test.js` fails when the two lists disagree.
+
+**Recipes and the starter.** The starter ships every recipe as a template, but the templates are
+generated at pack time and never committed, so no pattern sees a recipe change. When a recipe
+change should reach people who scaffold with `npm create astro-aeo@latest`, add a changeset by hand
+(`pnpm changeset`, choose `create-astro-aeo`) that says what changed in the template.
+
+**One version for both packages.** `fixed: [["astro-aeo", "create-astro-aeo"]]` in
+`.changeset/config.json` makes the two packages one fixed group: a changeset for either bumps both
+to the same version, and `changeset version` writes both changelogs. The release metadata check
+fails when the two `package.json` versions differ.
 
 `kit/scripts/release/check-changesets.mjs --since <ref>` (also `pnpm run changeset:check`, against
 `origin/main`) passes when `changeset status` finds every counted change covered. When it does
@@ -74,7 +88,7 @@ Both modes start with these steps:
 | Recipes link the working tree | `kit/scripts/checks/check-recipe-links.mjs` | Every folder under `recipes/` is a workspace member whose plain `astro-aeo` range resolves to `packages/astro-aeo` in the lockfile and in its `node_modules`, so `test:recipes` never tests a registry copy. |
 | Package README and LICENSE match the root | `kit/scripts/release/sync-package-readme.mjs --check` | `packages/astro-aeo/README.md` is the root README with its relative links re-based, and `LICENSE` a byte copy. `packages/create-astro-aeo/LICENSE` is a byte copy too (the starter's README is its own text). Fix with `pnpm run readme:sync`. |
 | Changeset coverage | `check-changesets.mjs --since origin/main` | See [changesets](#changesets). Skipped with `--require-tag`. |
-| Release metadata | `kit/scripts/release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version, `CHANGELOG.md` has an exact `## <version>` heading, and a given tag equals the version. |
+| Release metadata | `kit/scripts/release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version, `CHANGELOG.md` has an exact `## <version>` heading, a given tag equals the version, and `packages/create-astro-aeo/package.json` has the same version. |
 | Current TypeScript declarations | `pnpm run typecheck` | JSDoc types across `src/` |
 | Oldest supported TypeScript consumer | `pnpm run test:types` | The declarations on TypeScript 5.5 |
 | JavaScript/JSDoc consumer | `pnpm run test:types:js` | The declarations from checked JavaScript |
@@ -249,6 +263,7 @@ Each release has records under [`docs/release-evidence/`](../release-evidence/RE
 `--require-tag`, the release metadata check also requires:
 
 - no pending changeset files (every changeset consumed by `changeset version`);
+- an exact `## <version>` heading in `packages/create-astro-aeo/CHANGELOG.md` too;
 - `docs/release-evidence/<version>-semantic-validation.md`, containing:
   - the line `# Astro-AEO <version> semantic validation evidence`;
   - the table row ``| Release | `<version>` |``;
@@ -263,9 +278,10 @@ describes. The compatibility report files for the version are written by the rep
 ## Versioning and the tag
 
 1. Run `pnpm changeset version` at the repository root. It consumes the pending changesets, bumps
-   the version in `packages/astro-aeo/package.json` and writes the `## <version>` section of
-   `packages/astro-aeo/CHANGELOG.md` (the root `CHANGELOG.md` only points there). The private
-   root and recipes are never versioned.
+   the version in `packages/astro-aeo/package.json` and `packages/create-astro-aeo/package.json`
+   (one fixed group, so always to the same version) and writes the `## <version>` section of both
+   packages' `CHANGELOG.md` (the root `CHANGELOG.md` only points to the `astro-aeo` one). The
+   private root and recipes are never versioned.
 2. Write `docs/release-evidence/<version>-semantic-validation.md` and complete its sign-off.
    Optionally write the compatibility report with `pnpm run compat:report` or
    `pnpm run release:check -- --compat-report`.
@@ -287,7 +303,42 @@ The tag triggers [`W2-Release.yml`](../../.github/workflows/W2-Release.yml) (tag
    adapter runtimes selected.
 3. It then runs `npm publish --provenance --access public` in `packages/astro-aeo/`, so only the
    package is published, never the private workspace root.
+4. When the repository variable `PUBLISH_CREATE_ASTRO_AEO` is `true`, it runs the same command in
+   `packages/create-astro-aeo/`. npm runs the starter's `prepack` there, which bundles the recipes
+   as templates (see [the starter tarball](#the-starter-tarball)); never add `--ignore-scripts`.
+   Without the variable the step is skipped and the release still succeeds.
 
 The workflow holds no npm token. It has `id-token: write` and publishes through npm Trusted
 Publishing over OIDC, with provenance. The trusted publisher configured on npm is bound to this
 workflow's file name, so renaming `W2-Release.yml` stops publication until npm is updated.
+
+If the `astro-aeo` publish succeeds and the starter's then fails, rerunning the workflow cannot
+help, because `astro-aeo` at that version already exists. Publish the starter by hand from the
+tagged commit instead (steps 2 to 4 below).
+
+### Before the starter's first release (owner, once)
+
+npm attaches a Trusted Publisher only to a package that already exists, so the first
+`create-astro-aeo` release is published by hand. Until the variable is set, tagged releases publish
+`astro-aeo` alone and stay green.
+
+1. Release as usual. The tag publishes `astro-aeo`; the starter's step is skipped.
+2. On a machine logged in to npm (`npm whoami`) as an owner, check out the tag, install, and
+   publish the starter from its folder:
+
+   ```bash
+   git checkout <version>
+   pnpm install --frozen-lockfile
+   cd packages/create-astro-aeo
+   npm publish --access public
+   ```
+
+   `prepack` writes `templates/` from `recipes/` and `postpack` removes it; this one manual
+   publish has no provenance.
+3. On npmjs.com, open `create-astro-aeo`, Settings, Trusted Publisher, and add a GitHub Actions
+   publisher: organization or user `ZAAI-com`, repository `Astro-AEO`, workflow filename
+   `W2-Release.yml`, no environment. Use the same values as the `astro-aeo` package's publisher.
+4. In the GitHub repository, Settings, Secrets and variables, Actions, Variables, add the
+   repository variable `PUBLISH_CREATE_ASTRO_AEO` with the value `true`.
+
+From the next tag on, `W2-Release.yml` publishes both packages with provenance.
