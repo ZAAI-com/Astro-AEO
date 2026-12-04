@@ -13,9 +13,9 @@
     "@changesets/cli": "^3.1.0"
   },
   "scripts": {
-    "lint": "biome lint",
-    "format": "biome format --write",
-    "check": "biome ci --error-on-warnings",
+    "lint": "biome lint --config-path kit/config/biome.base.jsonc",
+    "format": "biome format --write --config-path kit/config/biome.base.jsonc",
+    "check": "biome ci --error-on-warnings --config-path kit/config/biome.base.jsonc",
     "changeset": "changeset",
     "create": "node packages/create-astro-aeo/src/create-astro-aeo.js",
     "test": "pnpm --filter astro-aeo run test",

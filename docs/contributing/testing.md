@@ -232,10 +232,12 @@ refuses a dirty checkout before the packed-tarball and provider gates run.
 
 ## Lint and format
 
-Biome 2.6.9 formats and lints the whole repository from its root: `.biome.json` extends
+Biome 2.6.9 formats and lints the whole repository from its root with the configuration in
 `kit/config/biome.base.jsonc` (2-space indent, 300-column lines, single quotes, the
-`recommended` lint preset). The package's fixtures and `schema/`, recipe seed data, Markdown,
-`.astro` and YAML files are not touched.
+`recommended` lint preset), which the root scripts pass as `--config-path`. The root holds no
+Biome configuration, so an editor's Biome extension has to be pointed at that file (in VS Code,
+the `biome.configurationPath` setting). The package's fixtures and `schema/`, recipe seed data,
+Markdown, `.astro` and YAML files are not touched.
 
 The width is deliberately wide: a statement stays on one line and the editor's soft wrap does the
 rest. Two things keep 100 columns: the recipes, which users copy and the starter scaffolds

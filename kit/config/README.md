@@ -1,12 +1,13 @@
 # Tool configuration
 
 The configuration for the repository's tools lives here, so the repository root holds no tool
-configuration of its own. Where an editor or a tool looks for a config by walking up from a
-file, a small stub at that place extends the file here, so editors keep working without setup.
+configuration of its own. TypeScript looks for a config by walking up from a file, so a small
+stub in each package's `src/` extends the file here. Biome has no stub: its scripts name the
+file here directly.
 
 | File | Tool | Read by | Stub |
 | --- | --- | --- | --- |
-| `biome.base.jsonc` | Biome (lint and format) | `pnpm run lint`, `format`, `check` at the repository root, and editor Biome extensions | `.biome.json` at the root: `"extends": ["./kit/config/biome.base.jsonc"]` |
+| `biome.base.jsonc` | Biome (lint and format) | `pnpm run lint`, `format`, `check` at the repository root, which pass `--config-path kit/config/biome.base.jsonc`, and editor Biome extensions pointed at it | None |
 | `tsconfig.base.json` | TypeScript compiler options | `pnpm run typecheck` (`tsc --noEmit -p src` in `packages/astro-aeo/`), `pnpm run typecheck:starter` (the same in `packages/create-astro-aeo/`) and editors opening a file in a package's `src/` | `packages/astro-aeo/src/tsconfig.json` and `packages/create-astro-aeo/src/tsconfig.json`: each extends it and declares its program (every `.js`, and in `astro-aeo` every `.d.ts`, under `src/` except tests) |
 
 Only configs shared by every package of the workspace live here. A config that belongs to one
@@ -16,8 +17,14 @@ package stays with it: the Vitest config, with its seven projects, is
 
 Biome checks the whole repository from its root. It skips the package's fixtures, generated
 schemas and benchmark data, the rule docs, release evidence, recipe seed data, `.astro` files,
-Markdown and YAML (`files.includes` in `biome.base.jsonc`). `src/tsconfig.json` is excluded from
-the tarball and from the Changeset patterns.
+Markdown and YAML (`files.includes` in `biome.base.jsonc`), and what `.gitignore` lists.
+`src/tsconfig.json` is excluded from the tarball and from the Changeset patterns.
+
+No `biome.json` sits at the root, so an editor's Biome extension finds no configuration by
+itself: point it at `kit/config/biome.base.jsonc` (in VS Code, the `biome.configurationPath`
+setting), or it formats with Biome's defaults. Keep the file's name: a config named `biome.json`
+or `biome.jsonc` in a subfolder is one Biome finds by itself as a second root configuration, and
+it then stops.
 
 Code is formatted at 300 columns, so a statement stays on one line and the editor's soft wrap
 does the rest. Two `biome.base.jsonc` entries keep 100 columns: an override for `recipes/**`
