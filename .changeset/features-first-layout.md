@@ -7,8 +7,11 @@ command, the GitHub Action and all generated output are unchanged.
 
 The documentation moved with the code. The repository README, now `docs/README.md`, is a short
 landing page, and each feature has its own reference in `src/<feature>/README.md`, which ships in
-the package. The pages under `docs/` that earlier READMEs linked to remain as short pointers to
-the new places.
+the package. The setup prompt, the standards and compatibility page and the upgrade notes for 1.2
+to 1.4 moved to `packages/astro-aeo/docs/`. The guides that earlier READMEs linked to as separate
+pages (content optimization, doctor, Google schema profiles, RAG ingestion and reports) are now
+sections of the audit, doctor, schema, RAG and reports READMEs; their old GitHub addresses, linked
+from the READMEs of earlier releases, no longer resolve.
 
 The package now lives in the `packages/astro-aeo/` folder of the repository, beside the example
 recipes. Installing from npm is unchanged. A git dependency on the repository root

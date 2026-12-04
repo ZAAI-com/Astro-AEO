@@ -31,7 +31,7 @@ A change needs a changeset when it touches a file that ships. `changedFilePatter
 
 | Counts | Does not count |
 | --- | --- |
-| `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, the three maintainer notes (`src/README.md`, `src/output/README.md`, `src/shared/README.md`), and everything outside those paths (`test/`, `kit/`, `CHANGELOG.md` in the package; `docs/`, `recipes/`, `.github/` and every other file outside the package) |
+| `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, the three maintainer notes (`src/README.md`, `src/output/README.md`, `src/shared/README.md`), and everything outside those paths (`test/`, `kit/`, `docs/`, `CHANGELOG.md` in the package; the root `docs/`, `recipes/`, `.github/` and every other file outside the package) |
 
 Changesets matches the patterns against paths relative to each workspace member, so `src/**`
 covers `packages/astro-aeo/src/**`. The root manifest, the starter and the recipes are private
