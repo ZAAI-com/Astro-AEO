@@ -1,7 +1,8 @@
 # Astro-AEO release benchmarks
 
 The benchmark harness records extraction time, retained heap, package size, runtime corpus fan-out,
-optional request latency, and optional adapter bundle sizes as JSON.
+optional request latency, and optional adapter bundle sizes as JSON. Run the commands on this page
+in the package folder, `packages/astro-aeo/`; `.context/` is the repository root's scratch folder.
 
 ```bash
 node --expose-gc kit/benchmarks/run.mjs
@@ -148,8 +149,8 @@ against `baseline-postfix-29729bb.json`, a reconstructed post-fix snapshot rathe
 1,530,000-byte unpacked ceiling by 283 bytes. Do not label a diagnostic overage run a passing release gate.
 
 ```bash
-node kit/benchmarks/projects.mjs --baseline-root .context/baseline-1.6.0 \
-  --samples 3 --counts 10,1000,10000 --output .context/batch12-projects.json --enforce
+node kit/benchmarks/projects.mjs --baseline-root ../../.context/baseline-1.6.0 \
+  --samples 3 --counts 10,1000,10000 --output ../../.context/batch12-projects.json --enforce
 ```
 
 The baseline must be a clean detached checkout of the `1.6.0` tag with dependencies installed. The

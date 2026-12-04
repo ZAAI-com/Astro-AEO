@@ -5,6 +5,13 @@ but not this codebase. Each of the 23 feature folders under `src/` has its own R
 detail of that feature; [`src/README.md`](../../packages/astro-aeo/src/README.md) lists them. Testing and releasing
 have their own pages: [testing](testing.md) and [releasing](releasing.md).
 
+The repository is a pnpm workspace. The published package lives in `packages/astro-aeo/`, and
+the example projects in `recipes/` are workspace members that link it from the working tree.
+**Paths on this page and in the other contributor pages that start with `src/`, `schema/`,
+`test/` or `kit/scripts/` (and `kit/benchmarks/`) are relative to `packages/astro-aeo/`.**
+`docs/`, `recipes/`, `.github/`, `.changeset/`, `action.yml` and the shared `kit/config/` bases
+are at the repository root.
+
 ## What the package does
 
 At build time, Astro-AEO reads the HTML Astro rendered and turns eligible pages into Markdown

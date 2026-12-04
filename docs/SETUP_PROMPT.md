@@ -13,7 +13,7 @@ You are setting up the `astro-aeo` integration in this Astro project. Do the fol
    - npm: `npm install astro-aeo`
    - pnpm: `pnpm add astro-aeo`
    - yarn: `yarn add astro-aeo`
-   If the project prefers a git dependency, add `"astro-aeo": "github:ZAAI-com/Astro-AEO"` to `dependencies` and install.
+   Prefer the npm registry. If a pnpm project insists on a git dependency, run `pnpm add "github:ZAAI-com/Astro-AEO#path:/packages/astro-aeo"` (the package lives in that folder of the repository); npm, yarn and Bun cannot install from a git subfolder.
 
    **EmDash sites.** If `astro.config` registers `emdash()` from `emdash/astro` (an [EmDash CMS](https://emdashcms.com/) site), do not add `aeo()`. Add `emdashAeo()` after `emdash()` instead, and skip step 4:
    ```js

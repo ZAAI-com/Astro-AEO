@@ -48,14 +48,13 @@ bun add astro-aeo
 # npm install astro-aeo
 ```
 
-Astro-AEO requires Astro 6 or newer and Node 22.22.1+ (Astro 5 and Node 20 projects can stay on 1.6.x). It ships as plain ESM with no build step, so it also works as a git dependency:
+Astro-AEO requires Astro 6 or newer and Node 22.22.1+ (Astro 5 and Node 20 projects can stay on 1.6.x). Install it from the npm registry as shown above. It ships as plain ESM with no build step, so pnpm can also install it straight from git. The package lives in the repository's `packages/astro-aeo` folder, which pnpm selects with `path:` (add a branch, tag or commit before it, as in `#main&path:/packages/astro-aeo`):
 
-```jsonc
-// package.json
-"dependencies": {
-  "astro-aeo": "github:ZAAI-com/Astro-AEO"
-}
+```bash
+pnpm add "github:ZAAI-com/Astro-AEO#path:/packages/astro-aeo"
 ```
+
+npm, yarn and Bun cannot install a package from a folder inside a git repository, so use the registry with them.
 
 Prefer an AI-assisted install? Paste [`docs/SETUP_PROMPT.md`](../../docs/SETUP_PROMPT.md) into Claude Code, Cursor, or a similar assistant pointed at your Astro project and it will install and configure Astro-AEO for you. It detects Starlight and EmDash sites and sets them up with `starlightAeo()` or `emdashAeo()`.
 

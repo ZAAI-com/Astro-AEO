@@ -14,10 +14,23 @@ artifacts, and owns the corpus paths when a project page renders on demand.
 
 ## Where things are
 
-`src/` is the shipped code, one folder per feature. `schema/` holds generated JSON schemas (also
-shipped). `kit/` is maintainer tooling, `test/` the whole-package suites, repository checks and
-fixtures, `docs/` the contributor pages and release evidence, `recipes/` complete example
-projects, and `action.yml` the GitHub Action. Only `src`, `schema`, `README.md` and `LICENSE` ship.
+The repository is a pnpm workspace. Its root is a private manifest that holds the shared tooling
+(Biome, Changesets) and delegates every other script to the package. The members are the
+published package, `packages/astro-aeo/`, and the 14 example projects in `recipes/`, which link
+the package from the working tree.
+
+**Paths in this file and in the feature, kit and test READMEs that start with `src/`, `schema/`,
+`test/` or `kit/scripts/` (and `kit/benchmarks/`, `kit/config/vitest.config.js`) are relative to
+`packages/astro-aeo/`.** Everything else (`docs/`, `recipes/`, `.github/`, `.changeset/`,
+`action.yml`, the shared `kit/config/` bases) is at the repository root.
+
+In the package: `src/` is the shipped code, one folder per feature, and `schema/` holds generated
+JSON schemas (also shipped). `kit/` is maintainer tooling and `test/` the whole-package suites,
+repository checks and fixtures. Only `src`, `schema`, `README.md` and `LICENSE` ship; the
+package's `README.md` and `LICENSE` are generated copies of the root files
+(`pnpm run readme:sync`). At the root: `docs/` holds the contributor pages and release evidence,
+`recipes/` complete example projects, `kit/config/` the TypeScript and Biome bases shared by
+packages, and `action.yml` the GitHub Action.
 
 | To learn | Read |
 | --- | --- |
@@ -25,7 +38,7 @@ projects, and `action.yml` the GitHub Action. Only `src`, `schema`, `README.md` 
 | Build and request flows, the architecture guard | [`docs/contributing/architecture.md`](docs/contributing/architecture.md) |
 | Running and placing tests, what CI runs | [`docs/contributing/testing.md`](docs/contributing/testing.md), [`test/README.md`](packages/astro-aeo/test/README.md) |
 | Changesets, release gates, the tag | [`docs/contributing/releasing.md`](docs/contributing/releasing.md) |
-| Tooling and every script | [`kit/README.md`](packages/astro-aeo/kit/README.md) |
+| Tooling and every script | [`kit/README.md`](packages/astro-aeo/kit/README.md), shared configs in [`kit/config/README.md`](kit/config/README.md) |
 
 ## The working rule
 
@@ -94,8 +107,11 @@ Change none of these without an explicit owner decision; a removal also needs a 
 
 ## Package conventions
 
-- Plain ESM JavaScript with `// @ts-check` and JSDoc. Every shipped file runs as published and
-  installs from a git dependency.
+- Plain ESM JavaScript with `// @ts-check` and JSDoc. Every shipped file runs as published, with
+  no build step. Users install from the npm registry; because the package sits in a workspace
+  folder, a git install works only with pnpm's subdirectory selector
+  (`pnpm add "github:ZAAI-com/Astro-AEO#path:/packages/astro-aeo"`), which the full release
+  gate exercises (`package-smoke.mjs --git`).
 - Public declarations are hand-written in 15 files: twelve `src/*.d.ts` and
   `src/edge/{cloudflare,netlify,vercel}.d.ts`. A provider subpath declares only the runtime
   exports it provides. Update declarations and consumer type tests with their code.
@@ -120,7 +136,9 @@ Change none of these without an explicit owner decision; a removal also needs a 
 
 ## Commands
 
-The ones an agent needs; [`kit/README.md`](packages/astro-aeo/kit/README.md) lists every script.
+The ones an agent needs, run from the repository root (each delegates to the package with
+`pnpm --filter astro-aeo run <script>`, and works the same inside `packages/astro-aeo/`);
+[`kit/README.md`](packages/astro-aeo/kit/README.md) lists every script.
 
 ```bash
 pnpm install
@@ -128,7 +146,8 @@ pnpm test                                # the unit project
 pnpm test src/page/content.test.js       # one file; add -t "name" for one test
 pnpm run typecheck                       # JSDoc types across src/
 pnpm run test:types                      # declarations on TypeScript 5.5 (also test:types:js)
-pnpm run format                          # Biome, in place; `pnpm run check` is what CI runs
+pnpm run format                          # Biome over the whole repository; `pnpm run check` is what CI runs
+pnpm run readme:sync                     # after editing the root README.md or LICENSE
 pnpm run schema:generate                 # after a configuration or report contract change
 pnpm run release:check -- --quick        # the broad gate before handoff
 ```
@@ -142,8 +161,10 @@ pnpm run release:check -- --quick        # the broad gate before handoff
   never hand-edit `schema/astro-aeo.schema.json` or anything else in `schema/`.
 - Published behavior, configuration, types, generated output or runtime compatibility changes
   need `pnpm changeset`. Docs, tests and maintenance use an empty one only when CI requires it. A
-  feature README under `src/` ships, so editing it counts. `src/README.md`,
-  `src/output/README.md` and `src/shared/README.md` are maintainer notes that `files` excludes.
+  feature README under `src/` ships, so editing it counts, and so does the root `README.md`,
+  whose synced copy ships. `src/README.md`, `src/output/README.md` and `src/shared/README.md`
+  are maintainer notes that `files` excludes. Changesets lives at the root; the root manifest
+  and the recipes are private members that are never versioned or tagged.
 - Before handoff, run checks proportional to the change, then `pnpm run release:check -- --quick`.
   Never run two full release gates on one machine at once: they bind fixed loopback ports and
   build into the same fixture folders. Versioning, the full gate and publication are in

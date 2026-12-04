@@ -1,14 +1,19 @@
 # Kit: maintainer tooling
 
-`kit/` is everything a maintainer runs and nothing a user receives. The package's `files` list
+`packages/astro-aeo/kit/` is everything a maintainer runs against the package and nothing a user
+receives: whatever imports or measures the package's source lives here. The package's `files` list
 ships only `src`, `schema`, `README.md` and `LICENSE`, and the tarball check in
 `kit/scripts/release/package-smoke.mjs` fails if repository tooling reaches the packed package.
+Paths below are relative to `packages/astro-aeo/`.
 
 | Folder | Holds |
 | --- | --- |
-| [`config/`](../../../kit/config/README.md) | Biome, TypeScript and Vitest configuration |
+| `config/` | `vitest.config.js`, the one Vitest config with its seven projects (see [`test/README.md`](../test/README.md)) |
 | [`scripts/`](scripts/README.md) | The release gate, schema generators, standalone checks and their shared helpers |
 | [`benchmarks/`](benchmarks/README.md) | Performance harnesses, their thresholds and committed measurements |
+
+The configs shared by every package, the TypeScript and Biome bases, stay at the repository
+root in [`kit/config/`](../../../kit/config/README.md).
 
 ## Finding the roots
 
@@ -21,8 +26,8 @@ marker file:
 | `PACKAGE_ROOT` | nearest `package.json` | The published package: `src`, `schema`, `package.json`, `CHANGELOG.md` |
 | `REPO_ROOT` | nearest `pnpm-workspace.yaml` | The repository: `.changeset`, `.github`, `action.yml`, `docs`, `recipes`, `.tool-versions` |
 
-The two are the same directory today. They differ once the package moves into a workspace
-folder, and then no tool needs an edit. Tests take the same roots through
+`PACKAGE_ROOT` is `packages/astro-aeo/` and `REPO_ROOT` the workspace root two levels above it
+(`test/repo/roots.test.js` pins that). Tests take the same roots through
 [`test/setup/paths.js`](../test/setup/paths.js).
 
 Only `paths.mjs` may find a root from its own location. No other file under `kit/scripts/` or
@@ -31,6 +36,10 @@ line that does. (Imports such as `'../../../src/config/config.js'` are ordinary 
 and are allowed.)
 
 ## Common commands
+
+Run them from the repository root, where each script delegates to the package with
+`pnpm --filter astro-aeo run <script>`, or inside `packages/astro-aeo/`. The Biome and
+Changesets commands exist only at the root, because they cover the whole repository.
 
 | Command | Does |
 | --- | --- |
@@ -46,7 +55,8 @@ and are allowed.)
 | `pnpm run typecheck` | `tsc` over the source JSDoc (`src/tsconfig.json`) |
 | `pnpm run test:types` | Public declarations on TypeScript 5.5 (`test/fixtures/consumers/types-consumer`) |
 | `pnpm run test:types:js` | The same for a JavaScript consumer (`test/fixtures/consumers/js-consumer`) |
-| `pnpm run format` / `lint` / `check` | Biome: format in place, report lint violations, and the check CI enforces (formatting, lint errors and warnings) |
+| `pnpm run format` / `lint` / `check` | Biome over the whole repository (root only): format in place, report lint violations, and the check CI enforces (formatting, lint errors and warnings) |
+| `pnpm run readme:sync` | Writes the package's `README.md` and `LICENSE` from the root files; the release gate checks them |
 | `pnpm run schema:generate` | Regenerates the JSON schemas in `schema/` |
 | `pnpm run schema:check` | Fails if a committed schema is stale |
 | `pnpm run changeset:check` | Changeset coverage since `origin/main` |

@@ -1,7 +1,11 @@
 # Contributing to Astro-AEO
 
 Thank you for helping improve Astro-AEO. The package is published as plain ESM without a build
-step, so changes must work directly from a git dependency as well as from the npm tarball.
+step, so changes must work directly from the source files as well as from the npm tarball.
+
+The repository is a pnpm workspace: the package lives in `packages/astro-aeo/`, and the example
+projects in `recipes/` are members that link it from the working tree. Paths such as `src/`,
+`test/` or `kit/scripts/` in the contributor pages are relative to `packages/astro-aeo/`.
 
 Start with the contributor pages: [architecture](../docs/contributing/architecture.md) (how the
 features fit together), [testing](../docs/contributing/testing.md) (running and placing tests) and
@@ -14,6 +18,8 @@ change it.
 The published package supports Node 22.22.1 or newer. Contributors need Node 22.23.4 or
 newer, because the locked Astro 7.4 development dependency requires it (pnpm 11 alone needs
 22.13); Node 24 is recommended and matches the primary CI environment.
+
+Run these from the repository root; each delegates to the package:
 
 ```bash
 pnpm install

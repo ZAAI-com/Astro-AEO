@@ -9,6 +9,11 @@ The documentation moved with the code. The root README is now a short landing pa
 feature has its own reference in `src/<feature>/README.md`, which ships in the package. The pages
 under `docs/` that earlier READMEs linked to remain as short pointers to the new places.
 
+The package now lives in the `packages/astro-aeo/` folder of the repository, beside the example
+recipes. Installing from npm is unchanged. A git dependency on the repository root
+(`"astro-aeo": "github:ZAAI-com/Astro-AEO"`) no longer works with npm, yarn or Bun; install from
+the npm registry, or with pnpm use `pnpm add "github:ZAAI-com/Astro-AEO#path:/packages/astro-aeo"`.
+
 Benchmark regression explanation: the release benchmark compares against the published 1.6.0
 baseline, so it still reports the Cloudflare bundle growth that 2.0.0 explained (`linkedom`
 0.18.15's bundled worker). This release moves and splits source files and adds no runtime behavior.

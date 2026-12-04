@@ -2,13 +2,19 @@
 
 How to run, write and place tests in this repository, and what continuous integration (CI) runs.
 The package is authored as plain ESM JavaScript with JSDoc types and hand-written declaration
-files (`src/index.d.ts` and the other public `.d.ts` files), so it needs no build step and installs
-cleanly as a git dependency. Tests therefore run against the working tree as it would ship. For
-the module layout see [architecture](architecture.md); for the release gate see
-[releasing](releasing.md).
+files (`src/index.d.ts` and the other public `.d.ts` files), so it needs no build step. Tests
+therefore run against the working tree as it would ship. For the module layout see
+[architecture](architecture.md); for the release gate see [releasing](releasing.md).
+
+The package lives in `packages/astro-aeo/` of a pnpm workspace, and paths on this page that start
+with `src/`, `schema/`, `test/` or `kit/` (other than the shared `kit/config/` bases) are relative
+to it. Run the commands below from the repository root: each delegates to the package with
+`pnpm --filter astro-aeo run <script>`. They also work inside `packages/astro-aeo/`, except the
+Biome and Changesets commands, which exist only at the root.
 
 Working on this repo with an AI agent? See [`AGENTS.md`](../../AGENTS.md) for the rules that span
-features. Notable changes are tracked in [`CHANGELOG.md`](../../CHANGELOG.md).
+features. Notable changes are tracked in
+[`packages/astro-aeo/CHANGELOG.md`](../../packages/astro-aeo/CHANGELOG.md).
 
 ## Quick start
 
@@ -42,9 +48,11 @@ pnpm run test:dev src/serving/middleware.dev.test.js
 ```
 
 Calling Vitest directly needs both flags, because the config lives outside the working directory
-and, without `--project`, Vitest would run every project including the slow ones:
+and, without `--project`, Vitest would run every project including the slow ones. Run it in the
+package folder:
 
 ```bash
+cd packages/astro-aeo
 pnpm exec vitest run --config kit/config/vitest.config.js --project unit src/page
 ```
 
@@ -147,7 +155,7 @@ changeset. Keep `config-compat`'s two configurations (`astro.legacy.config.mjs` 
 
 | Script | Compiler | What it checks |
 | --- | --- | --- |
-| `typecheck` | Current TypeScript (`tsc --noEmit -p src`) | JSDoc types in every `src/**/*.js` and the `.d.ts` files, tests excluded. Options come from `kit/config/tsconfig.base.json` (`checkJs`, `strict`). |
+| `typecheck` | Current TypeScript (`tsc --noEmit -p src`) | JSDoc types in every `src/**/*.js` and the `.d.ts` files, tests excluded. Options come from the shared base at the repository root, `kit/config/tsconfig.base.json` (`checkJs`, `strict`). |
 | `test:types` | TypeScript 5.5.4 (the `typescript-floor` dependency) | The published declarations as a TypeScript project sees them, through `test/fixtures/consumers/types-consumer/consumer.ts` |
 | `test:types:js` | TypeScript 5.5.4 | The same declarations from a checked JavaScript consumer, `test/fixtures/consumers/js-consumer/consumer.js` |
 
@@ -169,12 +177,12 @@ push to `main`:
 | Job | What it runs |
 | --- | --- |
 | `lint` | `pnpm run check`: Biome formatting and lint, warnings included |
-| `test` (Astro 6 and Astro 7 legs) | On pull requests, Astro 7 leg only: `kit/scripts/release/check-changesets.mjs`. Both legs: `typecheck`, `test:types`, `test:types:js`, `pnpm test`, `test:dev`. Astro 7 leg only: `test:ssr`, `test:adapters:build`. The Astro 6 leg pins `astro@6` with `vite@7`. |
+| `test` (Astro 6 and Astro 7 legs) | On pull requests, Astro 7 leg only: `kit/scripts/release/check-changesets.mjs`. Both legs: `typecheck`, `test:types`, `test:types:js`, `pnpm test`, `test:dev`. Astro 7 leg only: `test:ssr`, `test:adapters:build`. The Astro 6 leg pins `astro@6` with `vite@7` in the package (`pnpm --filter astro-aeo add -D`). |
 | `adapter-runtime` | `test:adapters:runtime` with all four runtimes selected |
 | `edge-runtime` | `test:edge` |
-| `action-smoke` | The repository's audit action on a valid and a broken prebuilt build, without SARIF upload |
+| `action-smoke` | The repository's audit action (`uses: ./`) on a valid and a broken prebuilt build, without SARIF upload, with `working-directory: packages/astro-aeo` so it runs the package's own CLI |
 | `astro-node-runtime` | [`W-Node-Compat.yml`](../../.github/workflows/W-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
-| `node-compat` (Node 22.22.1, 24, 26) | Installs with the `.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks and the CLI. The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
+| `node-compat` (Node 22.22.1, 24, 26) | Runs in `packages/astro-aeo/`. Installs with the `.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks and the CLI. The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
 
 A manual dispatch of W1-Test runs all of the above plus two jobs that pull requests never run:
 `release-readiness` (the full `release:check -- --require-clean`) and `action-upload` (a real
@@ -184,7 +192,7 @@ Pull requests and tagged publication therefore both run real pinned Node servers
 6.3 and 7. The following run only in the full release gate, which a W1-Test dispatch, the tag
 workflow, or a local `pnpm run release:check` runs: the complete schema freshness check (`pnpm
 test` covers only `schema/astro-aeo.schema.json`), the migration-docs check, the release metadata
-check, the compatibility report, `test:trailing`, `test:recipes`, `benchmark:audit`, the adapter
+check, the recipe link check, the package README sync check, the compatibility report, `test:trailing`, `test:recipes`, `benchmark:audit`, the adapter
 bundle baselines, the packed-tarball and git-dependency installs, the IndexNow network smoke test
 and both performance benchmarks. See [releasing](releasing.md#the-release-check).
 
@@ -194,9 +202,10 @@ refuses a dirty checkout before the packed-tarball and provider gates run.
 
 ## Lint and format
 
-Biome 2.6.9 formats and lints the code: `.biome.json` extends `kit/config/biome.base.jsonc`
-(2-space indent, 100-column lines, single quotes, the `recommended` lint preset). Fixtures,
-`schema/`, recipe seed data, Markdown, `.astro` and YAML files are not touched.
+Biome 2.6.9 formats and lints the whole repository from its root: `.biome.json` extends
+`kit/config/biome.base.jsonc` (2-space indent, 100-column lines, single quotes, the
+`recommended` lint preset). The package's fixtures and `schema/`, recipe seed data, Markdown,
+`.astro` and YAML files are not touched.
 
 ```bash
 pnpm run format  # biome format --write: rewrite files in place

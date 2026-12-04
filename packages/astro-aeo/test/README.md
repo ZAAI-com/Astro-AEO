@@ -2,13 +2,17 @@
 
 Most tests sit beside the code they cover, as `*.test.js` under `src/` and `kit/`. This folder
 holds the suites that cover the whole package or the repository, the pieces tests share, and
-the fixtures. Development commands are also listed in
+the fixtures. Paths here are relative to `packages/astro-aeo/`, except `recipes/`, which is at
+the repository root. Development commands are also listed in
 [docs/contributing/testing.md](../../../docs/contributing/testing.md).
 
 ## Vitest projects
 
 One config, [`kit/config/vitest.config.js`](../kit/config/vitest.config.js), defines seven
-projects. Always run them through the package scripts, which pass `--config` and `--project`.
+projects. Always run them through the package scripts, which pass `--config` and `--project`
+(from the repository root or from `packages/astro-aeo/`). With `projects` set, a bare
+`vitest run` would run every suite, and Vitest does not discover a config outside its working
+directory, so a caller that bypasses the scripts must pass both.
 
 | Project | Contains | Files | Run |
 | --- | --- | --- | --- |
@@ -20,7 +24,11 @@ projects. Always run them through the package scripts, which pass `--config` and
 | `edge` | The Cloudflare edge handler in real workerd | `test/edge/` | `pnpm run test:edge` |
 | `recipes` | Builds and audits every project in `recipes/` | `test/recipes/` | `pnpm run test:recipes` |
 
-`pnpm run test:adapters` runs both adapter projects. Only `unit` runs in `pnpm test`; the others
+The adapter, edge and recipe projects run one file at a time with longer timeouts.
+`ASTRO_AEO_ADAPTER_RUNTIMES` (default `node,cloudflare,deno,bun`) selects the runtimes
+`adapters-runtime` exercises. The recipes are workspace members: each is built with the Astro
+it installs, after `recipes.test.js` checks that its `astro-aeo` links this working tree
+(`kit/scripts/checks/check-recipe-links.mjs`). `pnpm run test:adapters` runs both adapter projects. Only `unit` runs in `pnpm test`; the others
 are opt-in because they build or boot real servers. `pnpm run release:check` runs all of them
 (see [kit/scripts/README.md](../kit/scripts/README.md#the-release-gate)).
 
@@ -61,6 +69,7 @@ workflows) goes in `test/repo/`. A test that spawns a build must own its fixture
 | `FIXTURES` | `test/fixtures` |
 | `fixture(...segments)` | A path inside it, for example `fixture('sites', 'demo')` |
 | `ASTRO_BIN` | The Astro CLI entry, to spawn with `process.execPath` |
+| `installedBin(root, name, command?)` | A package's CLI entry as installed for the project at `root`, for example a recipe's own Astro |
 | `CLI_BIN` | The `astro-aeo` CLI entry, read from `package.json` `bin` |
 
 Tests do not compute the repository root or a fixture path themselves (no per-file `REPO`

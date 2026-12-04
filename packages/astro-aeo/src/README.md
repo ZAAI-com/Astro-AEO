@@ -4,7 +4,8 @@
 `package.json` exports (plus this README and `tsconfig.json`). The layout is data in
 [`test/repo/architecture.config.js`](../test/repo/architecture.config.js), and
 [`test/repo/architecture.test.js`](../test/repo/architecture.test.js) enforces every rule on
-this page. User documentation starts at the [root README](../README.md).
+this page. Paths on this page are relative to the package folder, `packages/astro-aeo/`. User
+documentation starts at the [root README](../../../README.md).
 
 ## Entry files
 
