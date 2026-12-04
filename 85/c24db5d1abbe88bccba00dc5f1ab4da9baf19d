@@ -1,0 +1,52 @@
+packages/astro-aeo/src/README.md
+  s_6e417685d83f35::t_5c48a1fc092b43 8
+packages/astro-aeo/kit/README.md
+  s_6e417685d83f35::t_0f4ceb13c3dc5f 61
+.claude/CLAUDE.md
+  s_6e417685d83f35::t_5c48a1fc092b43 4,31-33,111,171,185-186
+packages/create-astro-aeo/README.md
+  s_6e417685d83f35::t_f8171ca1d7ccb6 3
+  s_6e417685d83f35::t_add9b4e510b0d4 6-7
+packages/astro-aeo/kit/scripts/release/sync-package-readme.mjs
+  s_6e417685d83f35::t_563c1dc961783a 3-4,6-13,19-23,26,30,33,44,50-52,56,59-61,80,88,106,110,115-117,120-121,152,157
+packages/astro-aeo/kit/scripts/release/release-check.mjs
+  s_6e417685d83f35::t_5c48a1fc092b43 43
+packages/astro-aeo/src/config/README.md
+  s_6e417685d83f35::t_5c48a1fc092b43 222
+docs/README.md
+  s_6e417685d83f35::t_f8171ca1d7ccb6 1-297
+.changeset/features-first-layout.md
+  s_6e417685d83f35::t_5c48a1fc092b43 8
+  s_6e417685d83f35::t_add9b4e510b0d4 9-11
+docs/docs/README.md
+  s_6e417685d83f35::t_d1c608134a095c 46
+  s_6e417685d83f35::t_c797f30144a1ab 5,7-9,13,15
+packages/astro-aeo/kit/scripts/release/sync-package-readme.test.js
+  s_6e417685d83f35::t_012a7a0fa7d643 6,29-50,77-101,108-109,119,129-133
+packages/astro-aeo/kit/scripts/README.md
+  s_6e417685d83f35::t_5c48a1fc092b43 15
+docs/docs/contributing/releasing.md
+  s_6e417685d83f35::t_5c48a1fc092b43 38-42,78,80
+packages/astro-aeo/kit/scripts/checks/check-migration-docs.mjs
+  s_6e417685d83f35::t_7a680ac24df5dc 7,14,37
+packages/astro-aeo/kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_1473b2a6b482f1 36,39
+packages/astro-aeo/test/repo/docs-links.test.js
+  s_6e417685d83f35::t_06f080e1295956 195
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "85c24db5d1abbe88bccba00dc5f1ab4da9baf19d",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
