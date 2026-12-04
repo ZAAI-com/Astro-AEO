@@ -2,8 +2,7 @@
 
 Inputs and frozen expectations for the tests, grouped by kind as `test/fixtures/<kind>/<name>`.
 Tests reach them through `fixture(kind, name)` from [`test/setup/paths.js`](../setup/paths.js).
-Biome, Vitest's file search and `.editorconfig` all leave this folder alone, so no tool rewrites
-its bytes.
+Biome and Vitest's file search both leave this folder alone, so neither tool rewrites its bytes.
 
 ## Kinds
 
