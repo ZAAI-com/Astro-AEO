@@ -1,0 +1,61 @@
+packages/astro-aeo/kit/scripts/release/release-evidence.test.js
+  s_6e417685d83f35::t_3e342f53a3ba0a 1-2,4,31-36
+  s_6e417685d83f35::t_5a2678654cb2c0 37-38
+packages/astro-aeo/kit/release-evidence/README.md
+  s_6e417685d83f35::t_fb3d16e72aeea2 1-33
+packages/astro-aeo/.gitattributes
+  s_6e417685d83f35::t_37827404308b16 16
+packages/astro-aeo/kit/benchmarks/README.md
+  s_6e417685d83f35::t_34cd3cb3eb906e 200
+kit/config/biome.base.jsonc
+  s_6e417685d83f35::t_431477864177bc 14
+docs/README.md
+  s_6e417685d83f35::t_34cd3cb3eb906e 295
+packages/astro-aeo/kit/README.md
+  s_6e417685d83f35::t_fb3d16e72aeea2 14
+  s_6e417685d83f35::t_34cd3cb3eb906e 70
+.claude/CLAUDE.md
+  s_6e417685d83f35::t_076d07ca925ccb 23,29
+  s_6e417685d83f35::t_9eacdce13f1c6a 24-26,30-35
+packages/astro-aeo/kit/scripts/release/release-evidence.mjs
+  s_6e417685d83f35::t_3e342f53a3ba0a 1-9
+packages/astro-aeo/kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_3e342f53a3ba0a 25,832
+.gitignore
+  s_6e417685d83f35::t_34cd3cb3eb906e 26-27
+docs/docs/README.md
+  s_6e417685d83f35::t_34cd3cb3eb906e 20
+docs/docs/contributing/testing.md
+  s_6e417685d83f35::t_34cd3cb3eb906e 172
+packages/astro-aeo/README.md
+  s_6e417685d83f35::t_f004a70a444998 295
+packages/astro-aeo/kit/scripts/release/README.md
+  s_6e417685d83f35::t_34cd3cb3eb906e 143,240,244,261
+packages/astro-aeo/kit/scripts/release/check-release-metadata.mjs
+  s_6e417685d83f35::t_3e342f53a3ba0a 4,34
+packages/astro-aeo/kit/scripts/release/release-check.mjs
+  s_6e417685d83f35::t_431477864177bc 15
+packages/astro-aeo/test/repo/docs-links.test.js
+  s_6e417685d83f35::t_431477864177bc 16,19
+.github/SECURITY.md
+  s_6e417685d83f35::t_34cd3cb3eb906e 52
+packages/astro-aeo/kit/scripts/README.md
+  s_6e417685d83f35::t_fb3d16e72aeea2 19,68-75
+  s_6e417685d83f35::t_02b5fff3ccb84b 76-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "45e40ce3d7b40beeece0d79cb17371e09bdbafbb",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
