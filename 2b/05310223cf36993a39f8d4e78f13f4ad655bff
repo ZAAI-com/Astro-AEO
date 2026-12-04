@@ -1,0 +1,29 @@
+packages/astro-aeo/docs/migrating.md
+  s_6e417685d83f35::t_0dd30ca774c5b3 1-76
+docs/README.md
+  s_6e417685d83f35::t_9891fd7ceacb2c 59
+  s_6e417685d83f35::t_f632d004e683cd 133-135,203,293
+packages/astro-aeo/README.md
+  s_6e417685d83f35::t_f632d004e683cd 133-135,203,293
+  s_6e417685d83f35::t_9891fd7ceacb2c 59
+.claude/CLAUDE.md
+  s_6e417685d83f35::t_ca7725fe3dad08 31-37
+docs/docs/README.md
+  s_6e417685d83f35::t_f632d004e683cd 15,17-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2b05310223cf36993a39f8d4e78f13f4ad655bff",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
