@@ -13,14 +13,7 @@ import { REPO_ROOT } from '../setup/paths.js';
  * Files whose own links are not checked: history, generated output, and the content pages
  * of recipe sites, whose links are URLs of the built site rather than repository paths.
  */
-const SKIP_SOURCES = [
-  /^packages\/astro-aeo\/CHANGELOG\.md$/,
-  /^docs\/release-evidence\//,
-  /^docs\/rules\.md$/,
-  /^packages\/astro-aeo\/test\/fixtures\//,
-  /^recipes\/[^/]+\/src\//,
-  /(^|\/)node_modules\//,
-];
+const SKIP_SOURCES = [/^packages\/astro-aeo\/CHANGELOG\.md$/, /^docs\/release-evidence\//, /^docs\/rules\.md$/, /^packages\/astro-aeo\/test\/fixtures\//, /^recipes\/[^/]+\/src\//, /(^|\/)node_modules\//];
 
 /** Targets whose anchors are not checked (existence still is): frozen history. */
 const HISTORY_TARGETS = [/^packages\/astro-aeo\/CHANGELOG\.md$/, /^docs\/release-evidence\//];
@@ -111,8 +104,7 @@ function linksOf(text) {
   /** @type {string[]} */
   const targets = [];
   for (const line of proseLines(text)) {
-    for (const match of line.matchAll(/\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+"[^"]*")?\s*\)/g))
-      targets.push(match[1].replace(/^<|>$/g, ''));
+    for (const match of line.matchAll(/\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+"[^"]*")?\s*\)/g)) targets.push(match[1].replace(/^<|>$/g, ''));
     const definition = /^\s{0,3}\[[^\]]+\]:\s+(<[^>]*>|\S+)/.exec(line);
     if (definition) targets.push(definition[1].replace(/^<|>$/g, ''));
   }
@@ -150,29 +142,19 @@ function scan() {
       if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('//')) continue; // absolute URL
       links++;
       const hash = target.indexOf('#');
-      const pathPart = decodeURIComponent(hash < 0 ? target : target.slice(0, hash)).replace(
-        /\?.*$/,
-        '',
-      );
+      const pathPart = decodeURIComponent(hash < 0 ? target : target.slice(0, hash)).replace(/\?.*$/, '');
       const anchor = hash < 0 ? '' : decodeURIComponent(target.slice(hash + 1));
       const resolved =
         pathPart === ''
           ? source
-          : normalize(
-              pathPart.startsWith('/') ? pathPart.slice(1) : join(dirname(source), pathPart),
-            )
+          : normalize(pathPart.startsWith('/') ? pathPart.slice(1) : join(dirname(source), pathPart))
               .replace(/\\/g, '/')
               .replace(/\/$/, '');
       if (resolved.startsWith('..') || !existsSync(join(REPO_ROOT, resolved))) {
         broken.push(`${source} -> ${target}`);
         continue;
       }
-      if (
-        !anchor ||
-        !trackedSet.has(resolved) ||
-        HISTORY_TARGETS.some((pattern) => pattern.test(resolved))
-      )
-        continue;
+      if (!anchor || !trackedSet.has(resolved) || HISTORY_TARGETS.some((pattern) => pattern.test(resolved))) continue;
       anchors++;
       if (!anchorsFor(resolved).has(anchor)) broken.push(`${source} -> ${target}`);
     }
@@ -184,25 +166,17 @@ describe('headingAnchor', () => {
   test('follows GitHub: lower case, punctuation dropped, spaces to hyphens', () => {
     expect(headingAnchor('Migrating to 2.0')).toBe('migrating-to-20');
     expect(headingAnchor('Serving .md companions')).toBe('serving-md-companions');
-    expect(headingAnchor('Small corpora, chunks, manifests, and gzip')).toBe(
-      'small-corpora-chunks-manifests-and-gzip',
-    );
+    expect(headingAnchor('Small corpora, chunks, manifests, and gzip')).toBe('small-corpora-chunks-manifests-and-gzip');
     expect(headingAnchor('The universal robots.txt group')).toBe('the-universal-robotstxt-group');
-    expect(headingAnchor('Corpus: llms.txt, chunks and manifests')).toBe(
-      'corpus-llmstxt-chunks-and-manifests',
-    );
+    expect(headingAnchor('Corpus: llms.txt, chunks and manifests')).toBe('corpus-llmstxt-chunks-and-manifests');
     expect(headingAnchor('Read `llms.txt` [here](x.md)')).toBe('read-llmstxt-here');
-    expect(headingAnchor('Wie veröffentliche ich die Website?')).toBe(
-      'wie-veröffentliche-ich-die-website',
-    );
+    expect(headingAnchor('Wie veröffentliche ich die Website?')).toBe('wie-veröffentliche-ich-die-website');
     expect(headingAnchor('snake_case and kebab-case')).toBe('snake_case-and-kebab-case');
   });
 
   test('numbers repeated headings from -1', () => {
     const seen = new Map();
-    expect(
-      ['Options', 'Options', 'Options'].map((heading) => headingAnchor(heading, seen)),
-    ).toEqual(['options', 'options-1', 'options-2']);
+    expect(['Options', 'Options', 'Options'].map((heading) => headingAnchor(heading, seen))).toEqual(['options', 'options-1', 'options-2']);
   });
 
   test('ignores headings inside fenced code', () => {
@@ -215,9 +189,7 @@ describe('Markdown links', () => {
   const result = scan();
 
   test('the scan covers the documentation', () => {
-    console.log(
-      `docs-links: ${sources.length} files, ${result.links} relative links, ${result.anchors} anchors`,
-    );
+    console.log(`docs-links: ${sources.length} files, ${result.links} relative links, ${result.anchors} anchors`);
     // Floors: an empty or broken scan must not pass silently.
     expect(sources.length).toBeGreaterThanOrEqual(40);
     expect(sources).toContain('README.md');

@@ -50,13 +50,7 @@ describe('the real 1.2 representation fixture', () => {
 
     const rawDiagnostics = readFileSync(DIAGNOSTICS, 'utf8');
     const manifest = JSON.parse(rawDiagnostics);
-    expect(
-      manifest.pages.find((page) => page.pathname === '/renderer-failure')?.diagnostics,
-    ).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ code: 'markdown-renderer-threw', severity: 'warning' }),
-      ]),
-    );
+    expect(manifest.pages.find((page) => page.pathname === '/renderer-failure')?.diagnostics).toEqual(expect.arrayContaining([expect.objectContaining({ code: 'markdown-renderer-threw', severity: 'warning' })]));
     expect(rawDiagnostics).not.toContain('SECRET RENDERER PAYLOAD');
   });
 
@@ -64,9 +58,7 @@ describe('the real 1.2 representation fixture', () => {
     const markdown = read('rich.md');
     expect(markdown).toContain('_Quarterly totals_\n\n| Quarter | Total |');
     expect(markdown).toContain('_Accessible media caption_');
-    expect(markdown).toContain(
-      '![Quarterly chart](https://representations.example.com/media/chart.png)',
-    );
+    expect(markdown).toContain('![Quarterly chart](https://representations.example.com/media/chart.png)');
     expect(markdown).toContain('src="https://representations.example.com/media/demo.mp4"');
     expect(markdown).toContain('poster="https://representations.example.com/media/poster.jpg"');
     expect(markdown).toContain('src="https://representations.example.com/media/narration.mp3"');

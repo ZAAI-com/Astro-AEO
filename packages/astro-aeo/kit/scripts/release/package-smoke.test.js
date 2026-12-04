@@ -4,12 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { PACKAGE_ROOT } from '../lib/paths.mjs';
-import {
-  checkPackContents,
-  derivePackRequirements,
-  gitDependency,
-  packageEntries,
-} from './package-smoke.mjs';
+import { checkPackContents, derivePackRequirements, gitDependency, packageEntries } from './package-smoke.mjs';
 
 // Spelled in two parts so this file never shows the repository tripwire a line that
 // counts `..` from its own location.
@@ -24,14 +19,7 @@ describe('package contents derived from this repository', () => {
   test('derives a complete, resolvable requirement set', () => {
     expect(requirements.problems).toEqual([]);
     expect(requirements.required.size).toBeGreaterThan(200);
-    for (const path of [
-      'package.json',
-      'README.md',
-      'LICENSE',
-      'src/cli/astro-aeo.js',
-      'src/config/config.js',
-      'src/doctor/doctor.js',
-    ]) {
+    for (const path of ['package.json', 'README.md', 'LICENSE', 'src/cli/astro-aeo.js', 'src/config/config.js', 'src/doctor/doctor.js']) {
       expect(requirements.required.has(path), path).toBe(true);
     }
     // Reached without an import statement: a literal URL and the analytics `local()` helper.
@@ -48,9 +36,7 @@ describe('package contents derived from this repository', () => {
       requirements,
     });
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatch(
-      /^required package file is absent: src\/config\/config\.js \(static reference '.+' in src\/.+, from export "[^"]+" \(default\)\)$/,
-    );
+    expect(errors[0]).toMatch(/^required package file is absent: src\/config\/config\.js \(static reference '.+' in src\/.+, from export "[^"]+" \(default\)\)$/);
   });
 
   test('fails when an export target itself is missing', () => {
@@ -59,18 +45,11 @@ describe('package contents derived from this repository', () => {
       tracked: files,
       requirements,
     });
-    expect(errors).toEqual([
-      'required package file is absent: src/edge.d.ts (export "./edge" (types))',
-    ]);
+    expect(errors).toEqual(['required package file is absent: src/edge.d.ts (export "./edge" (types))']);
   });
 
   test('fails when a test file, a tsconfig.json or repository tooling is present', () => {
-    const extra = [
-      'src/page/page-model.test.js',
-      'src/tsconfig.json',
-      'kit/scripts/lib/paths.mjs',
-      'docs/guide.md',
-    ];
+    const extra = ['src/page/page-model.test.js', 'src/tsconfig.json', 'kit/scripts/lib/paths.mjs', 'docs/guide.md'];
     const errors = checkPackContents({
       files: [...files, ...extra],
       tracked: [...files, ...extra],
@@ -88,35 +67,24 @@ describe('package contents derived from this repository', () => {
   // name at any depth, and that rule wins over an exclusion such as "!src/README.md". A
   // leading "./" anchors the entry at the package root, so the exclusions hold.
   test('package.json anchors the root files it lists', () => {
-    const listed = /** @type {string[]} */ (pkg.files).filter(
-      (entry) => !entry.startsWith('!') && statSync(join(PACKAGE_ROOT, entry)).isFile(),
-    );
+    const listed = /** @type {string[]} */ (pkg.files).filter((entry) => !entry.startsWith('!') && statSync(join(PACKAGE_ROOT, entry)).isFile());
     expect(listed).toEqual(['./README.md', './LICENSE']);
   });
 
   test('fails when a maintainer note is present, and lets a feature README ship', () => {
     const notes = ['src/README.md', 'src/output/README.md', 'src/shared/README.md'];
-    const shipped = [
-      'README.md',
-      'src/corpus/README.md',
-      'src/corpus/rag/README.md',
-      'src/integration/README.md',
-    ];
+    const shipped = ['README.md', 'src/corpus/README.md', 'src/corpus/rag/README.md', 'src/integration/README.md'];
     const errors = checkPackContents({
       files: [...new Set([...files, ...shipped, ...notes])],
       tracked: [...new Set([...files, ...shipped, ...notes])],
       requirements,
     });
-    expect(errors).toEqual(
-      notes.map((path) => `forbidden package file is present: ${path} (a maintainer note)`),
-    );
+    expect(errors).toEqual(notes.map((path) => `forbidden package file is present: ${path} (a maintainer note)`));
   });
 
   test('fails when an untracked file is present, unless there is no checkout', () => {
     const packed = [...files, 'src/stray.js'];
-    expect(checkPackContents({ files: packed, tracked: files, requirements })).toEqual([
-      'untracked file is in the tarball: src/stray.js (git does not track it)',
-    ]);
+    expect(checkPackContents({ files: packed, tracked: files, requirements })).toEqual(['untracked file is in the tarball: src/stray.js (git does not track it)']);
     expect(checkPackContents({ files: packed, tracked: null, requirements })).toEqual([]);
   });
 
@@ -124,9 +92,7 @@ describe('package contents derived from this repository', () => {
     const tracked = [...files, 'schema/extra-v1.schema.json'];
     const errors = checkPackContents({ files, tracked, requirements });
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatch(
-      /^required package file is absent: schema\/extra-v1\.schema\.json \(matches schema\/\*\.schema\.json: urlPattern reference .+ from bin "astro-aeo"\)$/,
-    );
+    expect(errors[0]).toMatch(/^required package file is absent: schema\/extra-v1\.schema\.json \(matches schema\/\*\.schema\.json: urlPattern reference .+ from bin "astro-aeo"\)$/);
   });
 });
 
@@ -162,19 +128,11 @@ describe('derivePackRequirements', () => {
 
   test('reports references it cannot accept instead of dropping them', () => {
     tree({
-      'index.js': [
-        "import './missing.js';",
-        `export const file = new URL(process.env.NAME ?? 'x', ${META});`,
-      ].join('\n'),
+      'index.js': ["import './missing.js';", `export const file = new URL(process.env.NAME ?? 'x', ${META});`].join('\n'),
     });
     const requirements = derivePackRequirements({ name: 'demo', exports: './index.js' }, root);
 
-    expect([...requirements.required.keys()]).toEqual([
-      'package.json',
-      'README.md',
-      'LICENSE',
-      'index.js',
-    ]);
+    expect([...requirements.required.keys()]).toEqual(['package.json', 'README.md', 'LICENSE', 'index.js']);
     expect(requirements.problems).toEqual([
       `relative reference does not resolve to a file: static reference './missing.js' in index.js, from export "."`,
       `file reference cannot be derived: new URL(process.env.NAME ?? 'x', import.meta.url) in index.js, from export "."; start it with a literal path`,
@@ -184,9 +142,7 @@ describe('derivePackRequirements', () => {
 
 describe('git dependency specifier', () => {
   test("selects the package folder of a workspace with pnpm's path selector", () => {
-    expect(gitDependency('abc123', '/repo', '/repo/packages/astro-aeo')).toBe(
-      'git+file:///repo#abc123&path:/packages/astro-aeo',
-    );
+    expect(gitDependency('abc123', '/repo', '/repo/packages/astro-aeo')).toBe('git+file:///repo#abc123&path:/packages/astro-aeo');
   });
 
   test('names no folder when the package is the repository', () => {

@@ -77,77 +77,43 @@ function scripts(directory, skip) {
 
 describe('tool roots', () => {
   test('the detector recognizes both ways of counting up', () => {
-    expect(
-      countsUpFromItself(
-        "const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');",
-      ),
-    ).toBe(true);
-    expect(
-      countsUpFromItself("const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');"),
-    ).toBe(true);
-    expect(
-      countsUpFromItself(
-        "readFileSync(new URL('../../../.tool-versions', import.meta.url), 'utf8');",
-      ),
-    ).toBe(true);
-    expect(
-      countsUpFromItself("createRequire(import.meta.url).resolve('@changesets/cli/package.json')"),
-    ).toBe(false);
-    expect(
-      countsUpFromItself(
-        'if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();',
-      ),
-    ).toBe(false);
+    expect(countsUpFromItself("const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');")).toBe(true);
+    expect(countsUpFromItself("const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');")).toBe(true);
+    expect(countsUpFromItself("readFileSync(new URL('../../../.tool-versions', import.meta.url), 'utf8');")).toBe(true);
+    expect(countsUpFromItself("createRequire(import.meta.url).resolve('@changesets/cli/package.json')")).toBe(false);
+    expect(countsUpFromItself('if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();')).toBe(false);
   });
 
   // Only the helper may find a root from its own location; every other tool imports it,
   // so the roots stay right when a tool moves or the package moves into a workspace.
   test('kit scripts and benchmarks take their roots from kit/scripts/lib/paths.mjs', () => {
     const helper = join(PACKAGE_ROOT, 'kit/scripts/lib/paths.mjs');
-    const files = [
-      ...scripts(join(PACKAGE_ROOT, 'kit/scripts')),
-      ...scripts(join(PACKAGE_ROOT, 'kit/benchmarks')),
-    ].filter((file) => file !== helper);
+    const files = [...scripts(join(PACKAGE_ROOT, 'kit/scripts')), ...scripts(join(PACKAGE_ROOT, 'kit/benchmarks'))].filter((file) => file !== helper);
     expect(files.length).toBeGreaterThan(30);
     const offenders = files.flatMap((file) =>
       readFileSync(file, 'utf8')
         .split('\n')
-        .flatMap((line, index) =>
-          countsUpFromItself(line) ? [`${relative(PACKAGE_ROOT, file)}:${index + 1}`] : [],
-        ),
+        .flatMap((line, index) => (countsUpFromItself(line) ? [`${relative(PACKAGE_ROOT, file)}:${index + 1}`] : [])),
     );
     expect(offenders).toEqual([]);
   });
 
   test('the folder detector spares a sibling file', () => {
-    expect(climbsToAFolder("const ROOT = fileURLToPath(new URL('../../', import.meta.url));")).toBe(
-      true,
-    );
-    expect(
-      climbsToAFolder("const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');"),
-    ).toBe(true);
-    expect(
-      climbsToAFolder(
-        "const FALLBACK = fileURLToPath(new URL('../serving/fallback.js', import.meta.url));",
-      ),
-    ).toBe(false);
+    expect(climbsToAFolder("const ROOT = fileURLToPath(new URL('../../', import.meta.url));")).toBe(true);
+    expect(climbsToAFolder("const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');")).toBe(true);
+    expect(climbsToAFolder("const FALLBACK = fileURLToPath(new URL('../serving/fallback.js', import.meta.url));")).toBe(false);
   });
 
   // Tests take the roots from test/setup/paths.js, so a moved test keeps finding the package.
   test('tests take their roots from test/setup/paths.js', () => {
     const self = join(PACKAGE_ROOT, 'test/repo/roots.test.js');
     const fixtures = join(PACKAGE_ROOT, 'test/fixtures');
-    const files = [
-      ...scripts(join(PACKAGE_ROOT, 'src')).filter((file) => file.endsWith('.test.js')),
-      ...scripts(join(PACKAGE_ROOT, 'test'), fixtures),
-    ].filter((file) => file !== self);
+    const files = [...scripts(join(PACKAGE_ROOT, 'src')).filter((file) => file.endsWith('.test.js')), ...scripts(join(PACKAGE_ROOT, 'test'), fixtures)].filter((file) => file !== self);
     expect(files.length).toBeGreaterThan(150);
     const offenders = files.flatMap((file) =>
       readFileSync(file, 'utf8')
         .split('\n')
-        .flatMap((line, index) =>
-          climbsToAFolder(line) ? [`${relative(PACKAGE_ROOT, file)}:${index + 1}`] : [],
-        ),
+        .flatMap((line, index) => (climbsToAFolder(line) ? [`${relative(PACKAGE_ROOT, file)}:${index + 1}`] : [])),
     );
     expect(offenders).toEqual([]);
   });

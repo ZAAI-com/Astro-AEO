@@ -2,18 +2,7 @@
 
 export const MARKDOWN_CONTENT_TYPE = 'text/markdown; charset=utf-8';
 
-const REPRESENTATION_METADATA = [
-  'content-type',
-  'content-length',
-  'content-encoding',
-  'content-range',
-  'accept-ranges',
-  'etag',
-  'content-digest',
-  'repr-digest',
-  'digest',
-  'content-md5',
-];
+const REPRESENTATION_METADATA = ['content-type', 'content-length', 'content-encoding', 'content-range', 'accept-ranges', 'etag', 'content-digest', 'repr-digest', 'digest', 'content-md5'];
 
 /**
  * @param {Response} response
@@ -148,26 +137,14 @@ export function isNotModified(request, etag) {
  * @param {boolean} [input.requestHeadersAvailable]  False on prerendered routes, whose blanked headers must never be read for conditional negotiation.
  * @returns {Promise<Response>}
  */
-export async function textResponse({
-  body,
-  contentType,
-  request,
-  status = 200,
-  headers = {},
-  requestHeadersAvailable = true,
-}) {
+export async function textResponse({ body, contentType, request, status = 200, headers = {}, requestHeadersAvailable = true }) {
   const etag = await etagFor(body);
   const effectiveStatus = generatedStatus(status);
   const base = stripRepresentationMetadata(new Headers(headers));
   base.set('content-type', contentType);
   base.set('etag', etag);
 
-  if (
-    requestHeadersAvailable &&
-    effectiveStatus >= 200 &&
-    effectiveStatus < 300 &&
-    isNotModified(request, etag)
-  ) {
+  if (requestHeadersAvailable && effectiveStatus >= 200 && effectiveStatus < 300 && isNotModified(request, etag)) {
     const revalidation = new Headers(base);
     revalidation.delete('content-type');
     return new Response(null, { status: 304, headers: revalidation });

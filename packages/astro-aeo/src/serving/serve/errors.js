@@ -4,9 +4,7 @@
 export class RuntimeCorpusLimitError extends Error {
   /** @param {number} pages @param {number} limit */
   constructor(pages, limit) {
-    super(
-      `astro-aeo: request-time corpus contains ${pages} pages, exceeding corpus.runtime.maxPages (${limit}).`,
-    );
+    super(`astro-aeo: request-time corpus contains ${pages} pages, exceeding corpus.runtime.maxPages (${limit}).`);
     this.name = 'RuntimeCorpusLimitError';
     this.pages = pages;
     this.limit = limit;

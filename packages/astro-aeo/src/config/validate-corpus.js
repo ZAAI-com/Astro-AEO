@@ -3,13 +3,7 @@
 // the runtime page limit.
 import { isPlainObject } from '../shared/object-path.js';
 import { AeoConfigError } from '../shared/errors.js';
-import {
-  assertOptionObject,
-  cloneConfigJson,
-  isModuleReference,
-  resolveBoolean,
-  resolvePositiveSafeInteger,
-} from './primitives.js';
+import { assertOptionObject, cloneConfigJson, isModuleReference, resolveBoolean, resolvePositiveSafeInteger } from './primitives.js';
 
 /**
  * @param {import('../index.js').CorpusSmallOptions | undefined} input
@@ -34,11 +28,7 @@ export function validateCorpusChunkOptions(input = {}) {
   }
   return {
     enabled: resolveBoolean(input.enabled, 'corpus.chunks.enabled', false),
-    maxTokensPerFile: resolvePositiveSafeInteger(
-      input.maxTokensPerFile,
-      'corpus.chunks.maxTokensPerFile',
-      100_000,
-    ),
+    maxTokensPerFile: resolvePositiveSafeInteger(input.maxTokensPerFile, 'corpus.chunks.maxTokensPerFile', 100_000),
     by: 'section',
   };
 }
@@ -59,30 +49,18 @@ export function validateCorpusManifestOptions(input = {}) {
 export function validateCorpusTokenizer(input) {
   if (input === undefined) return undefined;
   if (!isPlainObject(input) || !isModuleReference(input.module)) {
-    throw new AeoConfigError(
-      'astro-aeo: corpus.tokenizer.module must be a non-empty local module specifier or file URL.',
-    );
+    throw new AeoConfigError('astro-aeo: corpus.tokenizer.module must be a non-empty local module specifier or file URL.');
   }
   const module = input.module;
   if (module instanceof URL && module.protocol !== 'file:') {
-    throw new AeoConfigError(
-      'astro-aeo: corpus.tokenizer.module must be local; remote URL modules are not supported.',
-    );
+    throw new AeoConfigError('astro-aeo: corpus.tokenizer.module must be local; remote URL modules are not supported.');
   }
-  if (
-    typeof module === 'string' &&
-    /^[a-z][a-z\d+.-]*:/i.test(module.trim()) &&
-    !/^file:/i.test(module.trim())
-  ) {
-    throw new AeoConfigError(
-      'astro-aeo: corpus.tokenizer.module must be local; remote URL modules are not supported.',
-    );
+  if (typeof module === 'string' && /^[a-z][a-z\d+.-]*:/i.test(module.trim()) && !/^file:/i.test(module.trim())) {
+    throw new AeoConfigError('astro-aeo: corpus.tokenizer.module must be local; remote URL modules are not supported.');
   }
   return {
     module: typeof module === 'string' ? module.trim() : module,
-    ...(input.options === undefined
-      ? {}
-      : { options: cloneConfigJson(input.options, 'corpus.tokenizer.options') }),
+    ...(input.options === undefined ? {} : { options: cloneConfigJson(input.options, 'corpus.tokenizer.options') }),
   };
 }
 
@@ -103,7 +81,5 @@ export function resolveRuntimeMaxPages(value) {
   if (value === undefined) return 50;
   if (value === 'unlimited') return value;
   if (Number.isInteger(value) && value > 0) return value;
-  throw new AeoConfigError(
-    'astro-aeo: corpus.runtime.maxPages must be a positive integer or "unlimited".',
-  );
+  throw new AeoConfigError('astro-aeo: corpus.runtime.maxPages must be a positive integer or "unlimited".');
 }

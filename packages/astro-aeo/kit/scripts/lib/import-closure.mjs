@@ -45,9 +45,7 @@ function astroFrontmatter(text) {
  * @returns {string | undefined}
  */
 function literalText(node) {
-  return ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)
-    ? node.text
-    : undefined;
+  return ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) ? node.text : undefined;
 }
 
 /**
@@ -65,9 +63,7 @@ function edgeLiteral(node, side) {
     return literalText(operand) ?? edgeLiteral(operand, side);
   }
   if (ts.isTemplateExpression(node)) {
-    return side === 0
-      ? node.head.text
-      : node.templateSpans[node.templateSpans.length - 1].literal.text;
+    return side === 0 ? node.head.text : node.templateSpans[node.templateSpans.length - 1].literal.text;
   }
   return undefined;
 }
@@ -78,13 +74,7 @@ function edgeLiteral(node, side) {
  * @param {ts.Node | undefined} node
  */
 function isImportMetaUrl(node) {
-  return (
-    node !== undefined &&
-    ts.isPropertyAccessExpression(node) &&
-    node.name.text === 'url' &&
-    ts.isMetaProperty(node.expression) &&
-    node.expression.keywordToken === ts.SyntaxKind.ImportKeyword
-  );
+  return node !== undefined && ts.isPropertyAccessExpression(node) && node.name.text === 'url' && ts.isMetaProperty(node.expression) && node.expression.keywordToken === ts.SyntaxKind.ImportKeyword;
 }
 
 /**
@@ -97,15 +87,11 @@ function isImportMetaUrl(node) {
 function helperName(identifier) {
   for (let node = identifier.parent; node; node = node.parent) {
     if (!ts.isFunctionLike(node)) continue;
-    const isParameter = node.parameters.some(
-      (parameter) => ts.isIdentifier(parameter.name) && parameter.name.text === identifier.text,
-    );
+    const isParameter = node.parameters.some((parameter) => ts.isIdentifier(parameter.name) && parameter.name.text === identifier.text);
     if (!isParameter) return undefined;
-    if ((ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) && node.name)
-      return node.name.text;
+    if ((ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) && node.name) return node.name.text;
     const holder = node.parent;
-    if (holder && ts.isVariableDeclaration(holder) && ts.isIdentifier(holder.name))
-      return holder.name.text;
+    if (holder && ts.isVariableDeclaration(holder) && ts.isIdentifier(holder.name)) return holder.name.text;
     return undefined;
   }
   return undefined;
@@ -122,13 +108,7 @@ function helperName(identifier) {
 export function sourceSpecifiers(fileName, text) {
   const astro = fileName.endsWith('.astro');
   const typescript = astro || /\.[cm]?ts$/.test(fileName);
-  const source = ts.createSourceFile(
-    astro ? `${fileName}.ts` : fileName,
-    astro ? astroFrontmatter(text) : text,
-    ts.ScriptTarget.Latest,
-    true,
-    typescript ? ts.ScriptKind.TS : ts.ScriptKind.JS,
-  );
+  const source = ts.createSourceFile(astro ? `${fileName}.ts` : fileName, astro ? astroFrontmatter(text) : text, ts.ScriptTarget.Latest, true, typescript ? ts.ScriptKind.TS : ts.ScriptKind.JS);
   /** @type {FileSpecifiers} */
   const found = { static: [], dynamic: [], typeOnly: [], url: [], urlPattern: [], urlComputed: [] };
   /** @type {Set<string>} */
@@ -140,9 +120,7 @@ export function sourceSpecifiers(fileName, text) {
   function visit(node) {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
       const specifier = node.moduleSpecifier && literalText(node.moduleSpecifier);
-      const typeOnly = ts.isImportDeclaration(node)
-        ? node.importClause?.isTypeOnly
-        : node.isTypeOnly;
+      const typeOnly = ts.isImportDeclaration(node) ? node.importClause?.isTypeOnly : node.isTypeOnly;
       if (specifier !== undefined) (typeOnly ? found.typeOnly : found.static).push(specifier);
     } else if (ts.isImportTypeNode(node)) {
       const argument = node.argument;
@@ -158,19 +136,14 @@ export function sourceSpecifiers(fileName, text) {
       } else if (specifier !== undefined && ts.isIdentifier(node.expression)) {
         literalCalls.push([node.expression.text, specifier]);
       }
-    } else if (
-      ts.isNewExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === 'URL'
-    ) {
+    } else if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'URL') {
       const [first, base] = node.arguments ?? [];
       if (first && isImportMetaUrl(base)) {
         const literal = literalText(first);
         const prefix = literal === undefined ? edgeLiteral(first, 0) : undefined;
         const helper = ts.isIdentifier(first) ? helperName(first) : undefined;
         if (literal !== undefined) found.url.push(literal);
-        else if (prefix !== undefined)
-          found.urlPattern.push(`${prefix}*${edgeLiteral(first, 1) ?? ''}`);
+        else if (prefix !== undefined) found.urlPattern.push(`${prefix}*${edgeLiteral(first, 1) ?? ''}`);
         else if (helper !== undefined) helpers.add(helper);
         else found.urlComputed.push(first.getText(source));
       }
@@ -181,12 +154,9 @@ export function sourceSpecifiers(fileName, text) {
     ts.forEachChild(node, visit);
   }
   visit(source);
-  for (const [callee, specifier] of literalCalls)
-    if (helpers.has(callee)) found.url.push(specifier);
+  for (const [callee, specifier] of literalCalls) if (helpers.has(callee)) found.url.push(specifier);
 
-  return /** @type {FileSpecifiers} */ (
-    Object.fromEntries(Object.entries(found).map(([kind, list]) => [kind, [...new Set(list)]]))
-  );
+  return /** @type {FileSpecifiers} */ (Object.fromEntries(Object.entries(found).map(([kind, list]) => [kind, [...new Set(list)]])));
 }
 
 /**
@@ -305,9 +275,7 @@ export function relativeImportClosure(entries, options = {}) {
     for (const specifier of specifiers.urlPattern) {
       if (!isRelativeUrl(specifier)) continue;
       const cut = specifier.lastIndexOf('/', specifier.indexOf('*')) + 1;
-      const directory = fileURLToPath(
-        new URL(specifier.slice(0, cut) || './', pathToFileURL(from)),
-      );
+      const directory = fileURLToPath(new URL(specifier.slice(0, cut) || './', pathToFileURL(from)));
       const escaped = specifier.slice(cut).replace(/[.+?^${}()|[\]\\]/g, '\\$&');
       const name = new RegExp(`^${escaped.replace('*', '.*')}$`);
       closure.patterns.push({ entry, from, kind: 'urlPattern', specifier, directory, name });

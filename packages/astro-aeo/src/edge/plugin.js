@@ -30,9 +30,7 @@ export function edgeProviderOf(plugins) {
     return provider === undefined ? [] : [provider];
   });
   if (providers.length === 0) return null;
-  if (providers.length > 1)
-    throw new TypeError('astro-aeo: configure at most one static edge provider.');
-  if (!EDGE_PROVIDERS.includes(providers[0]))
-    throw new TypeError('astro-aeo: unknown static edge provider.');
+  if (providers.length > 1) throw new TypeError('astro-aeo: configure at most one static edge provider.');
+  if (!EDGE_PROVIDERS.includes(providers[0])) throw new TypeError('astro-aeo: unknown static edge provider.');
   return providers[0];
 }

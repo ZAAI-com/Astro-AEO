@@ -18,9 +18,7 @@ export function assertExactPathname(path, label = 'pathname') {
     return code < 32 || code === 127;
   });
   if (hasControl || /[\\?#*{}[\]]/.test(path) || path.endsWith('/') || path.includes('//')) {
-    throw new TypeError(
-      `${label} must be normalized and contain no query, fragment, glob, or trailing slash.`,
-    );
+    throw new TypeError(`${label} must be normalized and contain no query, fragment, glob, or trailing slash.`);
   }
   if (/%(?:2f|5c)/i.test(path)) {
     throw new TypeError(`${label} must not contain encoded path separators.`);
@@ -49,8 +47,7 @@ export function assertExactPathname(path, label = 'pathname') {
 export function exactPathnameIdentity(value, label = 'pathname') {
   const pathname = assertExactPathname(value, label);
   const inspected = inspectRootPathname(pathname);
-  if (!inspected)
-    throw new TypeError(`${label} must be an exact absolute served pathname below root.`);
+  if (!inspected) throw new TypeError(`${label} must be an exact absolute served pathname below root.`);
   return { pathname, key: inspected.decoded };
 }
 

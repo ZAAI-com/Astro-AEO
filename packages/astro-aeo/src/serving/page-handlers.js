@@ -1,44 +1,18 @@
 // @ts-check
 // Page requests: a direct `.md` companion, and content negotiation with
 // semantic enrichment for every other page.
-import {
-  RUNTIME,
-  RUNTIME_CATALOG_LOADERS,
-  RUNTIME_MARKDOWN_RENDERER_LOADERS,
-  RUNTIME_PLUGIN_LOADERS,
-} from './runtime-config.js';
+import { RUNTIME, RUNTIME_CATALOG_LOADERS, RUNTIME_MARKDOWN_RENDERER_LOADERS, RUNTIME_PLUGIN_LOADERS } from './runtime-config.js';
 import { mdPathnameFor, basePrefix } from '../page/page-model.js';
 import { normalizePath } from '../shared/match.js';
 import { stripMarkersFromHtml } from '../page/page-marker.js';
 import { stripAeoHeadMarkers } from '../semantic/head.js';
 import { withMarkdownAlternateLink } from '../markdown/alternate-link.js';
 import { prefersMarkdown } from '../shared/http/negotiate.js';
-import {
-  cancelResponseBody,
-  MARKDOWN_CONTENT_TYPE,
-  isHtmlResponse,
-  isIdentityEncoded,
-  isNullBodyStatus,
-  isUtf8HtmlResponse,
-  textResponse,
-} from '../shared/http/respond.js';
-import {
-  catalogRuntimePath,
-  enrichRuntimePageGraph,
-  pageFromHtml,
-  runtimeCatalogPagesFor,
-  serveMarkdown,
-} from './serve.js';
+import { cancelResponseBody, MARKDOWN_CONTENT_TYPE, isHtmlResponse, isIdentityEncoded, isNullBodyStatus, isUtf8HtmlResponse, textResponse } from '../shared/http/respond.js';
+import { catalogRuntimePath, enrichRuntimePageGraph, pageFromHtml, runtimeCatalogPagesFor, serveMarkdown } from './serve.js';
 import { companionRewriteWarning, warnDevCompanionRewriteFailure } from './rewrite-diagnostics.js';
 import { htmlFetcher } from './html-fetcher.js';
-import {
-  forwardSourceResponse,
-  htmlResponse,
-  isMarkdownEligible,
-  isSemanticEligible,
-  redactAeoHeadMarkers,
-  representationHeaders,
-} from './html-response.js';
+import { forwardSourceResponse, htmlResponse, isMarkdownEligible, isSemanticEligible, redactAeoHeadMarkers, representationHeaders } from './html-response.js';
 
 /**
  * A direct `.md` request for an eligible page, answered from the page itself
@@ -52,13 +26,7 @@ export async function serveCompanion(req, context, next) {
   if (req.companionAvailable) {
     const { body, source } = await req.resolveMarkdownCompanion(context, next);
     if (body === null) {
-      if (
-        source &&
-        source.status !== 206 &&
-        (isNullBodyStatus(source.status) ||
-          !isHtmlResponse(source) ||
-          (source.status >= 300 && source.status < 400))
-      ) {
+      if (source && source.status !== 206 && (isNullBodyStatus(source.status) || !isHtmlResponse(source) || (source.status >= 300 && source.status < 400))) {
         return forwardSourceResponse(
           source,
           {
@@ -95,12 +63,7 @@ export async function serveCompanion(req, context, next) {
       request: context.request,
       requestHeadersAvailable: req.requestHeadersAvailable,
       status: source?.status ?? 200,
-      headers: representationHeaders(
-        source,
-        req.encodedMdPagePath ?? req.mdPagePath,
-        context,
-        false,
-      ),
+      headers: representationHeaders(source, req.encodedMdPagePath ?? req.mdPagePath, context, false),
     });
   }
   return null;
@@ -116,10 +79,7 @@ export async function serveCompanion(req, context, next) {
  */
 export async function negotiateHtml(req, context, next) {
   const negotiation = RUNTIME.config.markdown.enabled ? RUNTIME.config.markdown.negotiation : 'off';
-  const wantsMarkdown =
-    req.requestHeadersAvailable &&
-    negotiation !== 'off' &&
-    prefersMarkdown(context.request.headers.get('accept'));
+  const wantsMarkdown = req.requestHeadersAvailable && negotiation !== 'off' && prefersMarkdown(context.request.headers.get('accept'));
   const pagePath = normalizePath(req.pathname);
   const encodedPagePath = normalizePath(req.encodedPathname);
   const response = await next();
@@ -158,16 +118,9 @@ export async function negotiateHtml(req, context, next) {
   }
   const cleanHtml = stripMarkersFromHtml(html);
   const semanticEligible = isSemanticEligible(pagePath, cleanHtml);
-  const catalogDescriptors = semanticEligible
-    ? await runtimeCatalogPagesFor(RUNTIME_CATALOG_LOADERS, RUNTIME, context.url.origin)
-    : [];
-  const descriptor = catalogDescriptors.find(
-    (candidate) => catalogRuntimePath(candidate.pathname).canonical === pagePath,
-  );
-  const eligible =
-    RUNTIME.config.markdown.enabled &&
-    isMarkdownEligible(pagePath, cleanHtml) &&
-    descriptor?.directives?.generateMarkdown !== false;
+  const catalogDescriptors = semanticEligible ? await runtimeCatalogPagesFor(RUNTIME_CATALOG_LOADERS, RUNTIME, context.url.origin) : [];
+  const descriptor = catalogDescriptors.find((candidate) => catalogRuntimePath(candidate.pathname).canonical === pagePath);
+  const eligible = RUNTIME.config.markdown.enabled && isMarkdownEligible(pagePath, cleanHtml) && descriptor?.directives?.generateMarkdown !== false;
   const vary = req.requestHeadersAvailable && negotiation !== 'off';
 
   if (wantsMarkdown && eligible && negotiation === 'redirect') {
@@ -177,10 +130,7 @@ export async function negotiateHtml(req, context, next) {
     const pagePolicy = decisionResponse?.headers.get('cache-control');
     if (pagePolicy) headers.set('cache-control', pagePolicy);
     else headers.delete('cache-control');
-    headers.set(
-      'location',
-      `${basePrefix(RUNTIME.site.base)}${mdPathnameFor(encodedPagePath)}${context.url.search}`,
-    );
+    headers.set('location', `${basePrefix(RUNTIME.site.base)}${mdPathnameFor(encodedPagePath)}${context.url.search}`);
     cancelResponseBody(response);
     return new Response(null, {
       status: 303,
@@ -220,8 +170,7 @@ export async function negotiateHtml(req, context, next) {
 
   const mode = RUNTIME.config.markdown.enabled ? RUNTIME.config.markdown.alternateLink : 'never';
   const href = `${basePrefix(RUNTIME.site.base)}${mdPathnameFor(encodedPagePath)}`;
-  let output =
-    eligible && mode !== 'never' ? withMarkdownAlternateLink(cleanHtml, href, mode) : cleanHtml;
+  let output = eligible && mode !== 'never' ? withMarkdownAlternateLink(cleanHtml, href, mode) : cleanHtml;
 
   if (semanticEligible) {
     try {

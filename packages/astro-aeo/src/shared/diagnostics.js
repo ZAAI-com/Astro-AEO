@@ -12,15 +12,7 @@
 export function uniqueDiagnostics(diagnostics, options = {}) {
   const seen = new Set();
   return diagnostics.filter((diagnostic) => {
-    const key = JSON.stringify([
-      diagnostic.version,
-      diagnostic.code,
-      diagnostic.severity,
-      diagnostic.message,
-      diagnostic.pathname ?? null,
-      diagnostic.sourcePath ?? null,
-      ...(options.details ? [diagnostic.details ?? null] : []),
-    ]);
+    const key = JSON.stringify([diagnostic.version, diagnostic.code, diagnostic.severity, diagnostic.message, diagnostic.pathname ?? null, diagnostic.sourcePath ?? null, ...(options.details ? [diagnostic.details ?? null] : [])]);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

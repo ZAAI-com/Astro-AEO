@@ -45,35 +45,19 @@ function page(locale, path, title, markdown) {
     language: locale,
     locale,
     aeoTokens: [],
-    directives: {
-      index: true,
-      includeInLlms: true,
-      includeInLlmsFull: true,
-      generateMarkdown: true,
-    },
+    directives: { index: true, includeInLlms: true, includeInLlmsFull: true, generateMarkdown: true },
     source: { kind: 'rendered', strategy: 'rendered' },
   };
 }
 
 /** @param {string} locale */
 function localePages(locale) {
-  return [
-    page(locale, '/', `Home ${locale}`, `# Home ${locale}\n\nWelcome to the ${locale} site.`),
-    page(
-      locale,
-      '/guide',
-      `Guide ${locale}`,
-      [`# Guide ${locale}`, ...GUIDE.map((line) => `${line} (${locale})`)].join('\n\n'),
-    ),
-  ];
+  return [page(locale, '/', `Home ${locale}`, `# Home ${locale}\n\nWelcome to the ${locale} site.`), page(locale, '/guide', `Guide ${locale}`, [`# Guide ${locale}`, ...GUIDE.map((line) => `${line} (${locale})`)].join('\n\n'))];
 }
 
 /** @param {string[]} locales */
 function i18nFor(locales) {
-  return createLocaleSnapshot(
-    { locales, defaultLocale: 'en', routing: { prefixDefaultLocale: true } },
-    ORIGIN,
-  );
+  return createLocaleSnapshot({ locales, defaultLocale: 'en', routing: { prefixDefaultLocale: true } }, ORIGIN);
 }
 
 const MODES = /** @type {const} */ (['auto', 'global', 'locale', 'both']);
@@ -84,10 +68,7 @@ const LOCALE_SETS = /** @type {const} */ ([
 const FAMILIES = /** @type {const} */ ([
   ['index-full', {}],
   ['plus-small', { small: { enabled: true, maxTokens: 120 } }],
-  [
-    'plus-chunks',
-    { small: { enabled: true, maxTokens: 120 }, chunks: { enabled: true, maxTokensPerFile: 60 } },
-  ],
+  ['plus-chunks', { small: { enabled: true, maxTokens: 120 }, chunks: { enabled: true, maxTokensPerFile: 60 } }],
   [
     'plus-rag',
     {
@@ -105,10 +86,7 @@ const FAMILIES = /** @type {const} */ ([
  */
 function matrixInput(mode, locales, corpus) {
   return {
-    config: resolveConfig({
-      corpus: { ...corpus, manifest: { enabled: true } },
-      i18n: { indexes: /** @type {any} */ (mode) },
-    }),
+    config: resolveConfig({ corpus: { ...corpus, manifest: { enabled: true } }, i18n: { indexes: /** @type {any} */ (mode) } }),
     pages: locales.flatMap(localePages),
     siteMeta,
     origin: ORIGIN,
@@ -147,21 +125,11 @@ function describePlan(/** @type {any} */ plan) {
   }
   lines.push('# diagnostics');
   for (const diagnostic of plan.diagnostics) {
-    lines.push(
-      [
-        diagnostic.code,
-        diagnostic.severity,
-        `pathname=${show(diagnostic.pathname)}`,
-        `details=${show(diagnostic.details)}`,
-        `message=${diagnostic.message}`,
-      ].join(' '),
-    );
+    lines.push([diagnostic.code, diagnostic.severity, `pathname=${show(diagnostic.pathname)}`, `details=${show(diagnostic.details)}`, `message=${diagnostic.message}`].join(' '));
   }
   lines.push('# rag records');
   for (const record of plan.ragRecords ?? []) {
-    lines.push(
-      `${record.id} ${record.kind} tokens=${record.tokenCount} fallback=${show(record.tokenizerFallback)}`,
-    );
+    lines.push(`${record.id} ${record.kind} tokens=${record.tokenCount} fallback=${show(record.tokenizerFallback)}`);
   }
   lines.push(`# tokenizer ${show(plan.tokenizer)}`);
   lines.push('# manifest');
@@ -178,38 +146,22 @@ function recordingHooks() {
     hooks: {
       /** @param {any} identity @param {() => string} produce */
       cachedText: async (identity, produce) => {
-        calls.push({
-          hook: 'cachedText',
-          identity,
-          label: `${identity.kind} ${identity.pathname}`,
-        });
+        calls.push({ hook: 'cachedText', identity, label: `${identity.kind} ${identity.pathname}` });
         return produce();
       },
       /** @param {any} identity @param {() => any} produce */
       cachedChunks: (identity, produce) => {
-        calls.push({
-          hook: 'cachedChunks',
-          identity,
-          label: `pages=${identity.pages.map((/** @type {any} */ item) => item.id).join(',')}`,
-        });
+        calls.push({ hook: 'cachedChunks', identity, label: `pages=${identity.pages.map((/** @type {any} */ item) => item.id).join(',')}` });
         return produce();
       },
       /** @param {any} identity @param {() => any} produce */
       cachedRag: (identity, produce) => {
-        calls.push({
-          hook: 'cachedRag',
-          identity,
-          label: `pages=${identity.pages.map((/** @type {any} */ item) => item.pathname).join(',')}`,
-        });
+        calls.push({ hook: 'cachedRag', identity, label: `pages=${identity.pages.map((/** @type {any} */ item) => item.pathname).join(',')}` });
         return produce();
       },
       /** @param {any} tokenizer @param {string} text @param {unknown} options @param {() => Promise<number>} count */
       cachedCount: (tokenizer, text, options, count) => {
-        calls.push({
-          hook: 'cachedCount',
-          identity: { tokenizer, options },
-          label: `${tokenizer.name} ${digest(text)}`,
-        });
+        calls.push({ hook: 'cachedCount', identity: { tokenizer, options }, label: `${tokenizer.name} ${digest(text)}` });
         return count();
       },
     },
@@ -266,17 +218,8 @@ describe('unversioned corpus plan restart', () => {
     };
     const recorded = recordingHooks();
     const plan = await planCorpusArtifacts({ ...base(), ...recorded.hooks, tokenizer });
-    const byName = (/** @type {string} */ name) =>
-      recorded.calls.filter(
-        (call) => call.hook === 'cachedCount' && call.label.startsWith(`${name} `),
-      ).length;
-    return {
-      plan,
-      calls,
-      failingText: texts[failAt - 1],
-      custom: byName('custom'),
-      builtin: byName('astro-aeo-approx'),
-    };
+    const byName = (/** @type {string} */ name) => recorded.calls.filter((call) => call.hook === 'cachedCount' && call.label.startsWith(`${name} `)).length;
+    return { plan, calls, failingText: texts[failAt - 1], custom: byName('custom'), builtin: byName('astro-aeo-approx') };
   }
 
   test('the reference plan makes a fixed number of count calls', async () => {
@@ -293,43 +236,26 @@ describe('unversioned corpus plan restart', () => {
     ['in companions', 77, '# Guide fr\n\nInstall the package'],
     // Inside the RAG records.
     ['in rag', 100, 'Builds and request-time middleware'],
-  ])(
-    'restarts with the built-in tokenizer when count fails %s (call %i)',
-    async (_name, failAt, prefix) => {
-      const { plan: expected, counts } = await reference();
-      const failed = await failingPlan(failAt);
-      expect(failed.failingText.startsWith(prefix)).toBe(true);
-      expect({
-        failedAttempt: failed.calls,
-        custom: failed.custom,
-        builtin: failed.builtin,
-      }).toEqual({ failedAttempt: failAt, custom: failAt, builtin: counts });
-      expect(failed.plan.artifacts).toEqual(expected.artifacts);
-      expect(failed.plan.diagnostics).toEqual(expected.diagnostics);
-      expect(
-        failed.plan.diagnostics.filter(
-          (diagnostic) => diagnostic.code === 'corpus-tokenizer-fallback',
-        ),
-      ).toEqual([
-        {
-          code: 'corpus-tokenizer-fallback',
-          severity: 'warning',
-          message:
-            'The configured tokenizer failed; the complete corpus plan was restarted with astro-aeo-approx@1.',
-        },
-      ]);
-      expect(failed.plan.manifestText).toBe(expected.manifestText);
-      expect(failed.plan.tokenizer).toEqual({
-        name: 'astro-aeo-approx',
-        version: '1',
-        approximate: true,
-      });
-      expect(failed.plan.ragRecords?.length).toBeGreaterThan(0);
-      for (const record of failed.plan.ragRecords ?? [])
-        expect(record.tokenizerFallback).toEqual({ reason: 'count' });
-      expect(failed.plan.ragRecords).toEqual(expected.ragRecords);
-    },
-  );
+  ])('restarts with the built-in tokenizer when count fails %s (call %i)', async (_name, failAt, prefix) => {
+    const { plan: expected, counts } = await reference();
+    const failed = await failingPlan(failAt);
+    expect(failed.failingText.startsWith(prefix)).toBe(true);
+    expect({ failedAttempt: failed.calls, custom: failed.custom, builtin: failed.builtin }).toEqual({ failedAttempt: failAt, custom: failAt, builtin: counts });
+    expect(failed.plan.artifacts).toEqual(expected.artifacts);
+    expect(failed.plan.diagnostics).toEqual(expected.diagnostics);
+    expect(failed.plan.diagnostics.filter((diagnostic) => diagnostic.code === 'corpus-tokenizer-fallback')).toEqual([
+      {
+        code: 'corpus-tokenizer-fallback',
+        severity: 'warning',
+        message: 'The configured tokenizer failed; the complete corpus plan was restarted with astro-aeo-approx@1.',
+      },
+    ]);
+    expect(failed.plan.manifestText).toBe(expected.manifestText);
+    expect(failed.plan.tokenizer).toEqual({ name: 'astro-aeo-approx', version: '1', approximate: true });
+    expect(failed.plan.ragRecords?.length).toBeGreaterThan(0);
+    for (const record of failed.plan.ragRecords ?? []) expect(record.tokenizerFallback).toEqual({ reason: 'count' });
+    expect(failed.plan.ragRecords).toEqual(expected.ragRecords);
+  });
 });
 
 describe('unversioned corpus plan cache hooks', () => {
@@ -337,27 +263,15 @@ describe('unversioned corpus plan cache hooks', () => {
     test(`calls the cache hooks in a fixed order (${mode}, two locales)`, async () => {
       const { calls, hooks } = recordingHooks();
       const plain = await planCorpusArtifacts(matrixInput(mode, ['en', 'fr'], FAMILIES[3][1]));
-      const plan = await planCorpusArtifacts({
-        ...matrixInput(mode, ['en', 'fr'], FAMILIES[3][1]),
-        ...hooks,
-      });
+      const plan = await planCorpusArtifacts({ ...matrixInput(mode, ['en', 'fr'], FAMILIES[3][1]), ...hooks });
       expect(plan).toEqual(plain);
-      await expect(
-        `${calls.map((call) => `${call.hook} ${call.label}`).join('\n')}\n`,
-      ).toMatchFileSnapshot(`${SNAPSHOTS}/hooks-${mode}-sequence.txt`);
+      await expect(`${calls.map((call) => `${call.hook} ${call.label}`).join('\n')}\n`).toMatchFileSnapshot(`${SNAPSHOTS}/hooks-${mode}-sequence.txt`);
       const text = calls.filter((call) => call.hook === 'cachedText');
       const index = text.find((call) => call.label === 'index /en/llms.txt');
       const directory = text.find((call) => call.label === 'index /llms.txt');
       const chunk = calls.find((call) => call.hook === 'cachedChunks');
       const rag = calls.find((call) => call.hook === 'cachedRag');
-      await expect(
-        stableJson({
-          index: index?.identity,
-          directory: directory?.identity,
-          chunk: chunk?.identity,
-          rag: rag?.identity,
-        }),
-      ).toMatchFileSnapshot(`${SNAPSHOTS}/hooks-${mode}-identities.txt`);
+      await expect(stableJson({ index: index?.identity, directory: directory?.identity, chunk: chunk?.identity, rag: rag?.identity })).toMatchFileSnapshot(`${SNAPSHOTS}/hooks-${mode}-identities.txt`);
     });
   }
 });
@@ -382,10 +296,7 @@ describe('unversioned corpus plan edges', () => {
 
   test('reports a manifest without a site origin', async () => {
     const plan = await planCorpusArtifacts({ ...matrixInput('auto', ['en'], {}), origin: '' });
-    expect(plan.artifacts.map((artifact) => artifact.pathname)).toEqual([
-      '/llms.txt',
-      '/llms-full.txt',
-    ]);
+    expect(plan.artifacts.map((artifact) => artifact.pathname)).toEqual(['/llms.txt', '/llms-full.txt']);
     expect(plan.manifest).toBeUndefined();
     expect(plan.diagnostics).toEqual([
       {
@@ -413,14 +324,8 @@ describe('unversioned corpus plan edges', () => {
   test('reports a manifest when an active locale has no canonical artifact', async () => {
     // A topology narrower than this host's locales puts both on the legacy root,
     // which claims only the first locale.
-    const plan = await planCorpusArtifacts({
-      ...matrixInput('global', ['en', 'fr'], {}),
-      topologyLocaleCount: 1,
-    });
-    expect(plan.artifacts.map((artifact) => `${artifact.pathname} ${artifact.locale}`)).toEqual([
-      '/llms.txt en',
-      '/llms-full.txt en',
-    ]);
+    const plan = await planCorpusArtifacts({ ...matrixInput('global', ['en', 'fr'], {}), topologyLocaleCount: 1 });
+    expect(plan.artifacts.map((artifact) => `${artifact.pathname} ${artifact.locale}`)).toEqual(['/llms.txt en', '/llms-full.txt en']);
     expect(plan.manifest).toBeUndefined();
     expect(plan.diagnostics).toEqual([
       {

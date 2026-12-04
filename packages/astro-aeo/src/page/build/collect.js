@@ -98,16 +98,7 @@ export async function collectPages(rawPages, config, ctx) {
       defaultLocale: config.site.defaultLocale,
       renderers: rendererIdentities,
     };
-    const cacheable = Boolean(
-      cache &&
-        !hasFunction(inputs) &&
-        (ctx.renderers ?? []).every(
-          (renderer) =>
-            !renderer.inline &&
-            renderer.cache?.pure === true &&
-            typeof renderer.cache.version === 'string',
-        ),
-    );
+    const cacheable = Boolean(cache && !hasFunction(inputs) && (ctx.renderers ?? []).every((renderer) => !renderer.inline && renderer.cache?.pure === true && typeof renderer.cache.version === 'string'));
     const cacheKey = cacheable ? cache?.key('normalization-v4', inputs) : undefined;
     const cached = cacheKey ? cache?.get(cacheKey) : undefined;
     const reusable = validCachedPageResult(cached);
@@ -173,10 +164,7 @@ export async function collectPages(rawPages, config, ctx) {
       );
     }
 
-    const lastModified =
-      result.page.lastModified ??
-      toIsoTimestamp(raw.lastModified) ??
-      gitLastModified(pathname, config, ctx);
+    const lastModified = result.page.lastModified ?? toIsoTimestamp(raw.lastModified) ?? gitLastModified(pathname, config, ctx);
 
     const page = {
       ...result.page,
@@ -210,14 +198,7 @@ function validCachedPageResult(value) {
   if (typeof candidate.skip === 'string') {
     return ['excluded', 'redirect', 'noindex', 'skip-token'].includes(candidate.skip);
   }
-  return Boolean(
-    candidate.page &&
-      typeof candidate.page === 'object' &&
-      typeof candidate.page.id === 'string' &&
-      typeof candidate.page.pathname === 'string' &&
-      candidate.page.representations &&
-      typeof candidate.page.representations.markdown === 'string',
-  );
+  return Boolean(candidate.page && typeof candidate.page === 'object' && typeof candidate.page.id === 'string' && typeof candidate.page.pathname === 'string' && candidate.page.representations && typeof candidate.page.representations.markdown === 'string');
 }
 
 /**
@@ -227,16 +208,8 @@ function validCachedPageResult(value) {
  * @returns {{ markdown?: string; body?: string; title?: string; description?: string; image?: string; language?: string; version?: string; versionGroup?: string; alternates?: import('../../index.js').PageAlternate[]; published?: string; lastModified?: string; authors?: unknown[]; entities?: unknown[]; directives?: Partial<Record<'index'|'includeInLlms'|'includeInLlmsFull'|'generateMarkdown', boolean>>; kind?: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; path?: string; hash?: string; strategy?: 'markdown-route'|'catalog'; extraction?: import('../../extract/extractor.js').ExtractionDiagnostics } | undefined}
  */
 function authoredSource(descriptor, pathname, ctx) {
-  const catalogMarkdown =
-    typeof descriptor.markdown === 'string'
-      ? descriptor.markdown
-      : descriptor.source?.kind === 'markdown' && typeof descriptor.source.body === 'string'
-        ? descriptor.source.body
-        : undefined;
-  const catalogBody =
-    catalogMarkdown === undefined && typeof descriptor.source?.body === 'string'
-      ? descriptor.source.body
-      : undefined;
+  const catalogMarkdown = typeof descriptor.markdown === 'string' ? descriptor.markdown : descriptor.source?.kind === 'markdown' && typeof descriptor.source.body === 'string' ? descriptor.source.body : undefined;
+  const catalogBody = catalogMarkdown === undefined && typeof descriptor.source?.body === 'string' ? descriptor.source.body : undefined;
   const catalogSelected = catalogMarkdown !== undefined || catalogBody !== undefined;
   const entrypoint = ctx.routeEntrypoints.get(pathname);
   let routeBody;
@@ -244,18 +217,12 @@ function authoredSource(descriptor, pathname, ctx) {
   let routeKind;
   if (entrypoint && /\.mdx?$/.test(entrypoint.replace(/[?#].*$/, ''))) {
     const cleaned = entrypoint.replace(/[?#].*$/, '');
-    const path = cleaned.startsWith('file:')
-      ? fileURLToPath(cleaned)
-      : isAbsolute(cleaned)
-        ? cleaned
-        : resolve(ctx.projectRoot, cleaned);
+    const path = cleaned.startsWith('file:') ? fileURLToPath(cleaned) : isAbsolute(cleaned) ? cleaned : resolve(ctx.projectRoot, cleaned);
     try {
       routeBody = stripLeadingFrontmatter(readFileSync(path, 'utf8'));
       routeKind = cleaned.endsWith('.mdx') ? 'mdx' : 'markdown';
     } catch {
-      ctx.logger.warn(
-        `astro-aeo: could not read Markdown source for ${pathname}; rendered extraction was used.`,
-      );
+      ctx.logger.warn(`astro-aeo: could not read Markdown source for ${pathname}; rendered extraction was used.`);
     }
   }
 
@@ -281,23 +248,11 @@ function authoredSource(descriptor, pathname, ctx) {
     descriptor.extraction !== undefined;
   if (!hasCatalogFacts && routeBody === undefined) return undefined;
 
-  const selectedKind = catalogSelected
-    ? (descriptor.source?.kind ?? (catalogMarkdown !== undefined ? 'markdown' : undefined))
-    : routeBody !== undefined
-      ? routeKind
-      : descriptor.source?.kind;
+  const selectedKind = catalogSelected ? (descriptor.source?.kind ?? (catalogMarkdown !== undefined ? 'markdown' : undefined)) : routeBody !== undefined ? routeKind : descriptor.source?.kind;
 
   return {
-    ...(catalogMarkdown !== undefined
-      ? { markdown: catalogMarkdown }
-      : catalogBody === undefined && routeKind === 'markdown' && routeBody !== undefined
-        ? { markdown: routeBody }
-        : {}),
-    ...(catalogBody !== undefined
-      ? { body: catalogBody }
-      : catalogMarkdown === undefined && routeKind === 'mdx' && routeBody !== undefined
-        ? { body: routeBody }
-        : {}),
+    ...(catalogMarkdown !== undefined ? { markdown: catalogMarkdown } : catalogBody === undefined && routeKind === 'markdown' && routeBody !== undefined ? { markdown: routeBody } : {}),
+    ...(catalogBody !== undefined ? { body: catalogBody } : catalogMarkdown === undefined && routeKind === 'mdx' && routeBody !== undefined ? { body: routeBody } : {}),
     ...(descriptor.title !== undefined ? { title: descriptor.title } : {}),
     ...(descriptor.description !== undefined ? { description: descriptor.description } : {}),
     ...(descriptor.image !== undefined ? { image: descriptor.image } : {}),
@@ -306,16 +261,12 @@ function authoredSource(descriptor, pathname, ctx) {
     ...(descriptor.versionGroup !== undefined ? { versionGroup: descriptor.versionGroup } : {}),
     ...(descriptor.alternates !== undefined ? { alternates: descriptor.alternates } : {}),
     ...(descriptor.dates?.published !== undefined ? { published: descriptor.dates.published } : {}),
-    ...(descriptor.dates?.modified !== undefined || descriptor.lastModified !== undefined
-      ? { lastModified: descriptor.dates?.modified ?? descriptor.lastModified }
-      : {}),
+    ...(descriptor.dates?.modified !== undefined || descriptor.lastModified !== undefined ? { lastModified: descriptor.dates?.modified ?? descriptor.lastModified } : {}),
     ...(descriptor.authors ? { authors: descriptor.authors } : {}),
     ...(descriptor.entities ? { entities: descriptor.entities } : {}),
     ...(descriptor.directives ? { directives: descriptor.directives } : {}),
     ...(selectedKind ? { kind: selectedKind } : {}),
-    ...(descriptor.sourcePath || descriptor.source?.path || entrypoint
-      ? { path: descriptor.sourcePath ?? descriptor.source?.path ?? entrypoint }
-      : {}),
+    ...(descriptor.sourcePath || descriptor.source?.path || entrypoint ? { path: descriptor.sourcePath ?? descriptor.source?.path ?? entrypoint } : {}),
     ...(typeof descriptor.source?.hash === 'string' ? { hash: descriptor.source.hash } : {}),
     ...(descriptor.extraction ? { extraction: descriptor.extraction } : {}),
     strategy: catalogSelected ? 'catalog' : routeBody !== undefined ? 'markdown-route' : 'catalog',
@@ -331,19 +282,13 @@ export function stripLeadingFrontmatter(markdown) {
 /** @param {import('../../page.js').PageDescriptor} descriptor @returns {string} */
 function descriptorDocument(descriptor) {
   const title = escapeHtml(descriptor.title ?? descriptor.pathname);
-  const description = descriptor.description
-    ? `<meta name="description" content="${escapeHtml(descriptor.description)}">`
-    : '';
+  const description = descriptor.description ? `<meta name="description" content="${escapeHtml(descriptor.description)}">` : '';
   return `<!doctype html><html><head><title>${title}</title>${description}</head><body><main></main></body></html>`;
 }
 
 /** @param {string} value @returns {string} */
 function escapeHtml(value) {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 /**

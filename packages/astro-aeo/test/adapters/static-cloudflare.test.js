@@ -1,13 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import {
-  ASTRO_BIN,
-  buildAdapter,
-  fetchWithHost,
-  fixture,
-  startProcess,
-  stopProcess,
-  waitForReady,
-} from './helpers.js';
+import { ASTRO_BIN, buildAdapter, fetchWithHost, fixture, startProcess, stopProcess, waitForReady } from './helpers.js';
 
 // Issue #8 was reported against @astrojs/cloudflare, and its author could not confirm
 // whether /llms-full.txt ever reached the worker. `astro preview` on this adapter runs
@@ -29,21 +21,7 @@ let server;
 
 beforeAll(async () => {
   buildAdapter('static-cloudflare');
-  server = startProcess(
-    process.execPath,
-    [
-      ASTRO_BIN,
-      'preview',
-      '--ignore-lock',
-      '--root',
-      fixture('static-cloudflare'),
-      '--host',
-      '127.0.0.1',
-      '--port',
-      '4574',
-    ],
-    { env: { ASTRO_PREVIEW_BACKGROUND: '1' } },
-  );
+  server = startProcess(process.execPath, [ASTRO_BIN, 'preview', '--ignore-lock', '--root', fixture('static-cloudflare'), '--host', '127.0.0.1', '--port', '4574'], { env: { ASTRO_PREVIEW_BACKGROUND: '1' } });
   await waitForReady(ORIGIN, server);
 }, 180000);
 

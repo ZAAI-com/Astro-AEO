@@ -6,9 +6,7 @@ import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../test/setup/paths.js';
 
 const FIXTURE = fixture('sites', 'starlight-static');
 const DIST = join(FIXTURE, 'dist');
-const astroPackage = JSON.parse(
-  readFileSync(join(PACKAGE_ROOT, 'node_modules', 'astro', 'package.json'), 'utf8'),
-);
+const astroPackage = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules', 'astro', 'package.json'), 'utf8'));
 // The pinned Starlight needs Astro 7, so the Astro 6 matrix job skips this file.
 const SUPPORTED = Number(astroPackage.version.split('.')[0]) >= 7;
 const read = (file) => readFileSync(join(DIST, file), 'utf8');
@@ -54,9 +52,7 @@ describe.skipIf(!SUPPORTED)('Starlight plugin build', () => {
   test('appends pagination by default and the edit link when asked', () => {
     const markdown = read('guides/install.md');
     expect(markdown).toContain('- Next: [Package managers](/guides/tabs/)');
-    expect(markdown).toContain(
-      '- Edit this page: <https://example.com/edit/src/content/docs/guides/install.md>',
-    );
+    expect(markdown).toContain('- Edit this page: <https://example.com/edit/src/content/docs/guides/install.md>');
   });
 
   test('falls back to the rendered content for MDX it cannot convert, and records why', () => {
@@ -65,13 +61,9 @@ describe.skipIf(!SUPPORTED)('Starlight plugin build', () => {
     expect(markdown).not.toContain('export const');
     // Extraction is scoped to the content region, so the sidebar is not part of the companion.
     expect(markdown).not.toContain('Package managers');
-    const manifest = JSON.parse(
-      readFileSync(join(FIXTURE, '.astro', 'aeo-cache', 'diagnostics-v1.json'), 'utf8'),
-    );
+    const manifest = JSON.parse(readFileSync(join(FIXTURE, '.astro', 'aeo-cache', 'diagnostics-v1.json'), 'utf8'));
     const page = manifest.pages.find((entry) => entry.pathname === '/guides/dynamic');
-    expect(page.diagnostics).toEqual([
-      expect.objectContaining({ code: 'authored-source-fallback', severity: 'info' }),
-    ]);
+    expect(page.diagnostics).toEqual([expect.objectContaining({ code: 'authored-source-fallback', severity: 'info' })]);
   });
 
   test('an explicit AeoPage wins over the inferred marker', () => {

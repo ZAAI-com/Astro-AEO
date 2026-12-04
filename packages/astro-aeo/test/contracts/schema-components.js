@@ -2,40 +2,11 @@ import { expect } from 'vitest';
 import { checkGoogleSchema } from '../../src/schema/schema-google.js';
 
 export function verifySchemaComponents(html) {
-  const bodies = [
-    ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
-  ].map((match) => match[1]);
+  const bodies = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   const entities = bodies.map((body) => JSON.parse(body));
-  expect(entities.map((entity) => entity['@type'])).toEqual([
-    'Article',
-    'BlogPosting',
-    'TechArticle',
-    'Product',
-    'SoftwareApplication',
-    'Review',
-    'ItemList',
-    'Dataset',
-    'ProfilePage',
-    'Service',
-    'LocalBusiness',
-    'FAQPage',
-    'HowTo',
-    'BreadcrumbList',
-    'Organization',
-    'WebPage',
-    undefined,
-    'Article',
-  ]);
-  expect(bodies[0]).toBe(
-    '{"@context":"https://schema.org","@type":"Article","headline":"Legacy","image":"https://example.com/cover.jpg","mainEntityOfPage":"https://example.com/","author":{"@type":"Person","name":"Ada","url":"https://example.com/ada"}}',
-  );
-  expect(entities[1]).toMatchObject({
-    publisher: { '@type': 'Organization', name: 'Publisher' },
-    author: [{ '@type': 'Organization', name: 'Editors' }, { '@id': '#ada' }],
-    image: ['https://example.com/cover.jpg'],
-    keywords: ['astro', 'schema'],
-    inLanguage: 'de-DE',
-  });
+  expect(entities.map((entity) => entity['@type'])).toEqual(['Article', 'BlogPosting', 'TechArticle', 'Product', 'SoftwareApplication', 'Review', 'ItemList', 'Dataset', 'ProfilePage', 'Service', 'LocalBusiness', 'FAQPage', 'HowTo', 'BreadcrumbList', 'Organization', 'WebPage', undefined, 'Article']);
+  expect(bodies[0]).toBe('{"@context":"https://schema.org","@type":"Article","headline":"Legacy","image":"https://example.com/cover.jpg","mainEntityOfPage":"https://example.com/","author":{"@type":"Person","name":"Ada","url":"https://example.com/ada"}}');
+  expect(entities[1]).toMatchObject({ publisher: { '@type': 'Organization', name: 'Publisher' }, author: [{ '@type': 'Organization', name: 'Editors' }, { '@id': '#ada' }], image: ['https://example.com/cover.jpg'], keywords: ['astro', 'schema'], inLanguage: 'de-DE' });
   expect(entities[2].author).toEqual({ '@type': 'Person', name: 'Field Notes' });
   expect(bodies[3]).not.toContain('</script>');
   expect(bodies[3]).toContain('\\u003c');
@@ -47,7 +18,5 @@ export function verifySchemaComponents(html) {
   expect(entities[17]).not.toHaveProperty('author');
   const findings = checkGoogleSchema(entities, { documentUrl: 'https://example.com/' });
   expect(findings.filter((finding) => finding.severity === 'warning')).toEqual([]);
-  expect(findings).toContainEqual(
-    expect.objectContaining({ ruleId: 'google-schema-recommended', severity: 'info' }),
-  );
+  expect(findings).toContainEqual(expect.objectContaining({ ruleId: 'google-schema-recommended', severity: 'info' }));
 }

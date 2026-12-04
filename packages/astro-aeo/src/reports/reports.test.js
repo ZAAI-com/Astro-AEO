@@ -1,15 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import {
-  mkdtemp,
-  mkdir,
-  writeFile,
-  readFile,
-  rm,
-  symlink,
-  stat,
-  readdir,
-  link,
-} from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm, symlink, stat, readdir, link } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -66,17 +56,14 @@ const sourcePage = (over = {}) => ({
   version: 'v2',
   ...over,
 });
-const snapshot = (pages = [sourcePage()], ownership = [], complete = true) =>
-  createPageSnapshot(pages, ownership, complete);
+const snapshot = (pages = [sourcePage()], ownership = [], complete = true) => createPageSnapshot(pages, ownership, complete);
 async function seed(file, value) {
   await mkdir(join(root, '.astro', 'aeo-cache'), { recursive: true });
   await writeFile(join(root, '.astro', 'aeo-cache', file), JSON.stringify(value));
 }
 function cspHashes(html) {
   const { document } = parseHTML(html);
-  const policy = document
-    .querySelector('meta[http-equiv="Content-Security-Policy"]')
-    .getAttribute('content');
+  const policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   for (const node of document.querySelectorAll('style,script')) {
     const hash = createHash('sha256').update(node.textContent).digest('base64');
     expect(policy).toContain("'sha256-" + hash + "'");
@@ -84,9 +71,7 @@ function cspHashes(html) {
   expect(policy).not.toContain('unsafe-inline');
   expect(policy).toContain("default-src 'none'");
   expect(policy).toContain("connect-src 'none'");
-  expect(
-    document.querySelectorAll('[onclick],[onerror],script[src],link[href],img[src]'),
-  ).toHaveLength(0);
+  expect(document.querySelectorAll('[onclick],[onerror],script[src],link[href],img[src]')).toHaveLength(0);
   return document;
 }
 
@@ -100,8 +85,7 @@ describe('frozen validator formatter relocation', () => {
       artifactsChecked: 3,
       sitemapsChecked: 4,
     };
-    const summary =
-      'astro-aeo validate: 0 error(s), 1 warning(s) across 2 page(s), 3 artifact(s), 4 sitemap document(s)';
+    const summary = 'astro-aeo validate: 0 error(s), 1 warning(s) across 2 page(s), 3 artifact(s), 4 sitemap document(s)';
     expect(formatReport(value)).toBe('  ! [x] message\n\n' + summary + ' - PASS');
     expect(formatReport(value, { strict: true })).toBe('  ! [x] message\n\n' + summary + ' - FAIL');
     expect(formatReport(value, { quiet: true })).toBe('\n' + summary + ' - PASS');
@@ -111,16 +95,7 @@ describe('frozen validator formatter relocation', () => {
 
 describe('bounded privacy-fixed traffic inputs', () => {
   it('reports observed counts, UTC buckets, claimed identity and optional inverse sampling estimates', () => {
-    const report = trafficReport(
-      [
-        event(),
-        event({ timestamp: '2026-10-04T00:00:00.000Z', sampleRate: 1 }),
-        event({ status: 304 }),
-      ]
-        .map(JSON.stringify)
-        .join('\n'),
-      { weighted: true, from: '2026-10-03', to: '2026-10-04' },
-    );
+    const report = trafficReport([event(), event({ timestamp: '2026-10-04T00:00:00.000Z', sampleRate: 1 }), event({ status: 304 })].map(JSON.stringify).join('\n'), { weighted: true, from: '2026-10-03', to: '2026-10-04' });
     expect(report.observed).toBe(2);
     expect(report.estimated).toBe(4);
     expect(report.buckets).toEqual([{ key: '2026-10-03', observed: 2, estimated: 4 }]);
@@ -134,8 +109,7 @@ describe('bounded privacy-fixed traffic inputs', () => {
     expect(trafficReport(JSON.stringify(event())).estimated).toBeUndefined();
   });
   it('accepts marked console input or bounded injected stdin, never treats chatter as events', async () => {
-    const input =
-      'server listening\nastro-aeo:analytics-v1 ' + JSON.stringify(event()) + '\nnot data\n';
+    const input = 'server listening\nastro-aeo:analytics-v1 ' + JSON.stringify(event()) + '\nnot data\n';
     const report = trafficReport(input, { bucket: 'minute' });
     expect(report.buckets[0].key).toBe('2026-10-03T10:20:00.000Z');
     const result = await runReport(['traffic', '-', '--format', 'json'], {
@@ -168,19 +142,14 @@ describe('bounded privacy-fixed traffic inputs', () => {
       expect(error.message).not.toContain('secret');
     }
   });
-  it.each(['2026-02-31', '2026-10-03T12:00:00+02:00', 'tomorrow'])(
-    'rejects non-UTC or invalid filter %s',
-    (from) => {
-      expect(() => trafficReport('', { from })).toThrow();
-    },
-  );
+  it.each(['2026-02-31', '2026-10-03T12:00:00+02:00', 'tomorrow'])('rejects non-UTC or invalid filter %s', (from) => {
+    expect(() => trafficReport('', { from })).toThrow();
+  });
   it('rejects reversed filters, overlong lines, oversized input and nonfinite weights', async () => {
     expect(() => trafficReport('', { from: '2026-10-04', to: '2026-10-03' })).toThrow('precede');
     expect(() => trafficReport('x'.repeat(65537))).toThrow('line limit');
     expect(() => trafficReport('x'.repeat(MAX_BYTES + 1))).toThrow('byte limit');
-    expect(() =>
-      trafficReport(JSON.stringify(event({ sampleRate: Number.MIN_VALUE })), { weighted: true }),
-    ).toThrow('finite');
+    expect(() => trafficReport(JSON.stringify(event({ sampleRate: Number.MIN_VALUE })), { weighted: true })).toThrow('finite');
     await expect(
       readStream(
         (async function* () {
@@ -190,20 +159,17 @@ describe('bounded privacy-fixed traffic inputs', () => {
       ),
     ).rejects.toThrow('byte limit');
   });
-  it.each(['terminal', 'json', 'markdown', 'html'])(
-    'renders traffic %s with disclosures',
-    async (format) => {
-      const result = await runReport(['traffic', '-', '--format', format], {
-        cwd: root,
-        stdin: (async function* () {
-          yield JSON.stringify(event());
-        })(),
-      });
-      expect(result.output).toContain('observable-only');
-      expect(result.exitCode).toBe(0);
-      if (format === 'html') cspHashes(result.output);
-    },
-  );
+  it.each(['terminal', 'json', 'markdown', 'html'])('renders traffic %s with disclosures', async (format) => {
+    const result = await runReport(['traffic', '-', '--format', format], {
+      cwd: root,
+      stdin: (async function* () {
+        yield JSON.stringify(event());
+      })(),
+    });
+    expect(result.output).toContain('observable-only');
+    expect(result.exitCode).toBe(0);
+    if (format === 'html') cspHashes(result.output);
+  });
 });
 
 describe('component and ownership changes', () => {
@@ -237,9 +203,7 @@ describe('component and ownership changes', () => {
     expect(changesFail(report, 'changed')).toBe(true);
     await writeFile(join(root, 'old.json'), JSON.stringify(old));
     await writeFile(join(root, 'now.json'), JSON.stringify(now));
-    expect(
-      (await runReport(['changes', 'now.json', '--baseline', 'old.json'], { cwd: root })).exitCode,
-    ).toBe(0);
+    expect((await runReport(['changes', 'now.json', '--baseline', 'old.json'], { cwd: root })).exitCode).toBe(0);
     expect(
       (
         await runReport(['changes', 'now.json', '--baseline', 'old.json', '--fail-on', 'changed'], {
@@ -259,9 +223,7 @@ describe('component and ownership changes', () => {
       expect(changesFail(report, 'removed')).toBe(false);
       expect(report.warnings.join(' ')).toMatch(/cannot confirm removals/);
     }
-    expect(changesReport(snapshot([], [], false), old).pages[0].status).toBe(
-      'unconfirmed-addition',
-    );
+    expect(changesReport(snapshot([], [], false), old).pages[0].status).toBe('unconfirmed-addition');
     expect(changesReport(old, snapshot([])).pages[0].status).toBe('removed');
   });
   it('rejects forged evidence fields, traversal and duplicate identities', () => {
@@ -272,9 +234,7 @@ describe('component and ownership changes', () => {
         pages: [{ ...snapshot().pages[0], pathname: '/%252e%252e/private' }],
       }),
     ).toThrow('unsafe');
-    expect(() =>
-      assertSnapshot({ ...snapshot(), pages: [snapshot().pages[0], snapshot().pages[0]] }),
-    ).toThrow('duplicate');
+    expect(() => assertSnapshot({ ...snapshot(), pages: [snapshot().pages[0], snapshot().pages[0]] })).toThrow('duplicate');
   });
   it('bounds URL baselines, rejects redirects and credentials, catches transport errors without leaking URLs', async () => {
     const fetcher = vi.fn(async (_url, options) => {
@@ -283,26 +243,14 @@ describe('component and ownership changes', () => {
       return new Response(JSON.stringify(snapshot()));
     });
     expect(await readBaseline('https://example.test/pages.json', fetcher)).toEqual(snapshot());
-    await expect(readBaseline('https://secret@example.test/pages.json', fetcher)).rejects.toThrow(
-      'credentials',
-    );
-    await expect(
-      readBaseline(
-        'https://example.test/pages.json',
-        async () => new Response('', { status: 302 }),
-      ),
-    ).rejects.toThrow('usable');
+    await expect(readBaseline('https://secret@example.test/pages.json', fetcher)).rejects.toThrow('credentials');
+    await expect(readBaseline('https://example.test/pages.json', async () => new Response('', { status: 302 }))).rejects.toThrow('usable');
     await expect(
       readBaseline('https://example.test/pages.json', async () => {
         throw new Error('secret');
       }),
     ).rejects.toThrow('Cannot fetch');
-    await expect(
-      readBaseline(
-        'https://example.test/pages.json',
-        async () => new Response('{}', { headers: { 'content-length': String(MAX_BYTES + 1) } }),
-      ),
-    ).rejects.toThrow('byte limit');
+    await expect(readBaseline('https://example.test/pages.json', async () => new Response('{}', { headers: { 'content-length': String(MAX_BYTES + 1) } }))).rejects.toThrow('byte limit');
   });
 });
 
@@ -362,23 +310,16 @@ describe('private inspection and safe exports', () => {
       cacheReasons: {},
     };
     await seed('trace-v1.json', trace);
-    const result = await runReport(
-      ['inspect', '--manifest', 'manifest.json', '--page', '/guide', '--format', 'json'],
-      { cwd: root },
-    );
+    const result = await runReport(['inspect', '--manifest', 'manifest.json', '--page', '/guide', '--format', 'json'], { cwd: root });
     expect(result.report.pages[0]).toMatchObject({
       snapshot: { pathname: '/guide' },
       trace: { graphEntities: 2 },
       companions: [{ pathname: '/docs/guide.md', tokenCount: 5 }],
     });
     expect(result.warnings).toEqual([]);
-    expect((await runReport(['inspect', '--page', '/other'], { cwd: root })).report.pages).toEqual(
-      [],
-    );
+    expect((await runReport(['inspect', '--page', '/other'], { cwd: root })).report.pages).toEqual([]);
     await seed('trace-v1.json', { ...trace, buildDigest: 'sha256:' + 'b'.repeat(64) });
-    expect((await runReport(['inspect'], { cwd: root })).warnings).toContain(
-      'Trace and snapshot digest mismatch.',
-    );
+    expect((await runReport(['inspect'], { cwd: root })).warnings).toContain('Trace and snapshot digest mismatch.');
   });
   it('refuses linked cache parents, linked input/output and oversized files', async () => {
     await writeFile(join(root, 'input'), '{}');
@@ -399,34 +340,24 @@ describe('private inspection and safe exports', () => {
       }),
     ).rejects.toThrow('symlink');
   });
-  it.runIf(process.platform === 'darwin')(
-    'writes through the macOS /tmp alias but not a linked output parent',
-    async () => {
-      const file = `/tmp/aeo-report-${process.pid}-${Date.now()}.json`;
-      try {
-        await writeOutput(file, '{}');
-        expect(await readFile(file, 'utf8')).toBe('{}');
-      } finally {
-        await rm(file, { force: true });
-      }
-      await mkdir(join(root, 'real'));
-      await symlink(join(root, 'real'), join(root, 'linked-out'));
-      await expect(writeOutput(join(root, 'linked-out', 'report.json'), '{}')).rejects.toThrow(
-        'symlink',
-      );
-      await symlink(join(root, 'absent'), join(root, 'dangling'));
-      await expect(writeOutput(join(root, 'dangling', 'report.json'), '{}')).rejects.toThrow(
-        'symlink',
-      );
-    },
-  );
+  it.runIf(process.platform === 'darwin')('writes through the macOS /tmp alias but not a linked output parent', async () => {
+    const file = `/tmp/aeo-report-${process.pid}-${Date.now()}.json`;
+    try {
+      await writeOutput(file, '{}');
+      expect(await readFile(file, 'utf8')).toBe('{}');
+    } finally {
+      await rm(file, { force: true });
+    }
+    await mkdir(join(root, 'real'));
+    await symlink(join(root, 'real'), join(root, 'linked-out'));
+    await expect(writeOutput(join(root, 'linked-out', 'report.json'), '{}')).rejects.toThrow('symlink');
+    await symlink(join(root, 'absent'), join(root, 'dangling'));
+    await expect(writeOutput(join(root, 'dangling', 'report.json'), '{}')).rejects.toThrow('symlink');
+  });
   it('writes only explicit outputs atomically at 0600, preserving inputs', async () => {
     const input = JSON.stringify(event());
     await writeFile(join(root, 'events'), input);
-    const result = await runReport(
-      ['traffic', 'events', '--format', 'json', '--output', 'reports/traffic.json'],
-      { cwd: root },
-    );
+    const result = await runReport(['traffic', 'events', '--format', 'json', '--output', 'reports/traffic.json'], { cwd: root });
     expect(result.output).toBe('');
     expect((await stat(join(root, 'reports/traffic.json'))).mode & 0o777).toBe(0o600);
     expect(await readFile(join(root, 'events'), 'utf8')).toBe(input);
@@ -452,17 +383,12 @@ describe('offline graph HTML', () => {
   it('extracts deterministic nodes and references without resolving remote contexts', () => {
     const report = graphReport(graph);
     expect(report.nodes).toHaveLength(3);
-    expect(report.edges).toEqual([
-      { from: 'https://example.test/a', to: 'https://example.test/b', property: 'author' },
-    ]);
+    expect(report.edges).toEqual([{ from: 'https://example.test/a', to: 'https://example.test/b', property: 'author' }]);
     expect(graphReport(graph, { node: 'https://example.test/a', depth: 1 }).nodes).toHaveLength(2);
     expect(graphReport(graph, { type: 'Person' }).nodes).toHaveLength(1);
     expect(() => graphReport(graph, { node: 'missing' })).toThrow('absent');
     assertContract(report, 'graph-report-v1');
-    for (const scheme of ['HTTPS', 'Http'])
-      expect(() =>
-        graphReport({ '@graph': [{ '@id': `${scheme}://user:secret@example.test/a?token=x` }] }),
-      ).toThrow('must not contain credentials');
+    for (const scheme of ['HTTPS', 'Http']) expect(() => graphReport({ '@graph': [{ '@id': `${scheme}://user:secret@example.test/a?token=x` }] })).toThrow('must not contain credentials');
   });
   it('keeps nested anonymous entities as their own nodes instead of relabeling the parent', () => {
     const report = graphReport({
@@ -526,9 +452,7 @@ describe('offline graph HTML', () => {
     expect(document.querySelectorAll('#graph-nodes tbody tr')).toHaveLength(3);
     expect(document.querySelector('#graph-data').textContent).not.toContain('<');
     expect(document.querySelector('noscript').textContent).toContain('all selected nodes');
-    expect(JSON.parse(document.querySelector('#graph-data').textContent).nodes[0].label).toBe(
-      hostile,
-    );
+    expect(JSON.parse(document.querySelector('#graph-data').textContent).nodes[0].label).toBe(hostile);
   });
   it('filters and explores neighborhoods with safe DOM operations and no remote assets', () => {
     const document = cspHashes(renderDataReport(graphReport(graph), 'html'));
@@ -558,9 +482,7 @@ describe('offline graph HTML', () => {
       findings: [],
     });
     const document = cspHashes(renderHtml(audit));
-    expect(document.querySelector('meta[http-equiv]').getAttribute('content')).toContain(
-      "script-src 'none'",
-    );
+    expect(document.querySelector('meta[http-equiv]').getAttribute('content')).toContain("script-src 'none'");
   });
 });
 
@@ -606,13 +528,7 @@ describe('RAG export without configuration execution', () => {
     const dist = join(root, 'dist');
     await mkdir(dist);
     const page = sourcePage({ pathname: '/guide', url: 'https://example.test/docs/guide' });
-    await writeFile(
-      join(dist, 'guide.md'),
-      renderMarkdownDocument(
-        { ...page, description: '' },
-        resolveConfig({ markdown: { frontmatter: true } }),
-      ),
-    );
+    await writeFile(join(dist, 'guide.md'), renderMarkdownDocument({ ...page, description: '' }, resolveConfig({ markdown: { frontmatter: true } })));
     await writeFile(join(root, 'astro.config.mjs'), 'throw new Error("MUST NOT EXECUTE")');
     const result = await runReport(['rag', '--max-tokens', '4', '--format', 'json'], { cwd: root });
     expect(result.report.source).toBe('companions');
@@ -623,9 +539,7 @@ describe('RAG export without configuration execution', () => {
       tokenizer: BUILTIN_TOKENIZER_IDENTITY,
     });
     expect(result.report.records.some((record) => record.kind === 'chunk')).toBe(true);
-    expect((await runReport(['rag', '--max-tokens', '4'], { cwd: root })).output).toBe(
-      serializeRagRecords(result.report.records),
-    );
+    expect((await runReport(['rag', '--max-tokens', '4'], { cwd: root })).output).toBe(serializeRagRecords(result.report.records));
   });
   it('uses manifest base/locale/version topology and reports missing runtime companions', async () => {
     await mkdir(join(root, 'dist', 'en'), { recursive: true });
@@ -670,9 +584,7 @@ describe('RAG export without configuration execution', () => {
       contentVersion: 'v2',
       versionGroup: 'guide',
     });
-    expect(result.warnings).toContain(
-      'Some manifest companions are unavailable in the build output.',
-    );
+    expect(result.warnings).toContain('Some manifest companions are unavailable in the build output.');
     expect(result.warnings).not.toContain('A companion differs from its manifest content hash.');
   });
   it('discloses an incomplete snapshot inventory and keeps llms-prefixed companions', async () => {
@@ -717,13 +629,8 @@ describe('RAG export without configuration execution', () => {
     expect(owned.report.inventoryComplete).toBe(false);
     expect(complete.report.records[0].metadata.pathname).toBe('/en/llms-guide');
     await rm(join(root, 'manifest.json'));
-    const discovered = await runReport(
-      ['rag', '--origin', 'https://example.test', '--base', '/docs', '--format', 'json'],
-      { cwd: root },
-    );
-    expect(discovered.report.records.map((record) => record.metadata.pathname)).toContain(
-      '/en/llms-guide',
-    );
+    const discovered = await runReport(['rag', '--origin', 'https://example.test', '--base', '/docs', '--format', 'json'], { cwd: root });
+    expect(discovered.report.records.map((record) => record.metadata.pathname)).toContain('/en/llms-guide');
   });
   it('requires known URLs for unwrapped Markdown, refuses linked companions and malformed private records', async () => {
     await mkdir(join(root, 'dist'));
@@ -737,20 +644,11 @@ describe('RAG export without configuration execution', () => {
       ).report.records[0].metadata.url,
     ).toBe('https://example.test/docs/guide');
     await symlink(join(root, 'dist', 'guide.md'), join(root, 'dist', 'linked.md'));
-    await expect(
-      runReport(['rag', '--origin', 'https://example.test'], { cwd: root }),
-    ).rejects.toThrow('symlink');
+    await expect(runReport(['rag', '--origin', 'https://example.test'], { cwd: root })).rejects.toThrow('symlink');
   });
 });
 
-it.each([
-  ['other'],
-  ['traffic', '--format', 'sarif'],
-  ['changes'],
-  ['graph', '--depth', '4'],
-  ['rag', '--max-tokens', '0'],
-  ['inspect', 'one', 'two'],
-])('rejects unsupported report invocation %j', async (...args) => {
+it.each([['other'], ['traffic', '--format', 'sarif'], ['changes'], ['graph', '--depth', '4'], ['rag', '--max-tokens', '0'], ['inspect', 'one', 'two']])('rejects unsupported report invocation %j', async (...args) => {
   await expect(runReport(args, { cwd: root })).rejects.toThrow();
 });
 
@@ -775,13 +673,7 @@ describe('report identities and malformed contracts', () => {
     });
     await seed('deployment-v1.json', { version: 1, ownershipDigest: 'sha256:' + 'e'.repeat(64) });
     const result = await runReport(['inspect', '--format', 'json'], { cwd: root });
-    expect(result.warnings).toEqual(
-      expect.arrayContaining([
-        'Ownership and selected build output digest mismatch.',
-        'Deployment and ownership digest mismatch.',
-        'Snapshot and ownership artifact evidence mismatch.',
-      ]),
-    );
+    expect(result.warnings).toEqual(expect.arrayContaining(['Ownership and selected build output digest mismatch.', 'Deployment and ownership digest mismatch.', 'Snapshot and ownership artifact evidence mismatch.']));
     expect(result.output).not.toContain(root);
     expect(result.output).not.toContain('outputRootId');
   });
@@ -803,12 +695,8 @@ describe('report identities and malformed contracts', () => {
     };
     const mismatch = 'Snapshot and ownership artifact evidence mismatch.';
     expect(await inspect([owned])).not.toContain(mismatch);
-    expect(await inspect([owned, { pathname: '/extra.md', status: 'emitted' }])).toContain(
-      mismatch,
-    );
-    expect(
-      await inspect([{ ...owned, representation: { ...owned.representation, byteLength: 6 } }]),
-    ).toContain(mismatch);
+    expect(await inspect([owned, { pathname: '/extra.md', status: 'emitted' }])).toContain(mismatch);
+    expect(await inspect([{ ...owned, representation: { ...owned.representation, byteLength: 6 } }])).toContain(mismatch);
   });
   it('refuses arbitrary linked ancestors and invalid UTF-8 before parsing', async () => {
     await mkdir(join(root, 'real'));
@@ -833,29 +721,16 @@ describe('report identities and malformed contracts', () => {
   });
   it('accepts a real project reached through a linked folder above its root', async () => {
     await mkdir(join(root, 'real', 'proj', '.astro', 'aeo-cache'), { recursive: true });
-    await writeFile(
-      join(root, 'real', 'proj', '.astro', 'aeo-cache', 'pages-v1.json'),
-      JSON.stringify(snapshot()),
-    );
+    await writeFile(join(root, 'real', 'proj', '.astro', 'aeo-cache', 'pages-v1.json'), JSON.stringify(snapshot()));
     await symlink(join(root, 'real'), join(root, 'link'));
     const project = join(root, 'link', 'proj');
-    expect(
-      (await runReport(['inspect', '--format', 'json'], { cwd: project })).report.pages,
-    ).toHaveLength(1);
-    const written = await runReport(
-      ['inspect', '--format', 'json', '--output', 'reports/inspect.json'],
-      { cwd: project },
-    );
+    expect((await runReport(['inspect', '--format', 'json'], { cwd: project })).report.pages).toHaveLength(1);
+    const written = await runReport(['inspect', '--format', 'json', '--output', 'reports/inspect.json'], { cwd: project });
     expect(written.written).toBe('reports/inspect.json');
-    expect(
-      JSON.parse(await readFile(join(root, 'real', 'proj', 'reports', 'inspect.json'), 'utf8'))
-        .type,
-    ).toBe('inspect');
+    expect(JSON.parse(await readFile(join(root, 'real', 'proj', 'reports', 'inspect.json'), 'utf8')).type).toBe('inspect');
     // The root itself remains part of the checked path.
     await writeFile(join(root, 'real', 'in.json'), '{}');
-    await expect(safeFile(join(root, 'link', 'in.json'), join(root, 'link'))).rejects.toThrow(
-      'symlink',
-    );
+    await expect(safeFile(join(root, 'link', 'in.json'), join(root, 'link'))).rejects.toThrow('symlink');
   });
   it('rejects malformed trace contracts and refuses credentialed graph URLs', async () => {
     await seed('pages-v1.json', snapshot());
@@ -871,12 +746,8 @@ describe('report identities and malformed contracts', () => {
       rawDiagnostics: 'secret',
     });
     await expect(runReport(['inspect'], { cwd: root })).rejects.toThrow('processing-trace');
-    expect(() =>
-      graphReport({ '@graph': [{ '@id': 'https://secret@example.test/x', '@type': 'Article' }] }),
-    ).toThrow('credentials');
-    expect(() =>
-      graphReport({ '@graph': [{ '@id': 'https://example.test/x?secret=1', '@type': 'Article' }] }),
-    ).toThrow('query');
+    expect(() => graphReport({ '@graph': [{ '@id': 'https://secret@example.test/x', '@type': 'Article' }] })).toThrow('credentials');
+    expect(() => graphReport({ '@graph': [{ '@id': 'https://example.test/x?secret=1', '@type': 'Article' }] })).toThrow('query');
     expect(() => graphReport({ '@graph': [{ '@id': 4 }] })).toThrow('identity');
   });
   it('rejects private RAG index traversal and rehashed malformed records', async () => {
@@ -952,28 +823,17 @@ it('caps streaming remote baselines even when Content-Length is absent', async (
       },
     }),
   );
-  await expect(readBaseline('https://example.test/data', async () => response)).rejects.toThrow(
-    'byte limit',
-  );
+  await expect(readBaseline('https://example.test/data', async () => response)).rejects.toThrow('byte limit');
 });
 
 it('refuses exports over consumed inputs and private build evidence', async () => {
   const text = JSON.stringify(event());
   await writeFile(join(root, 'events'), text);
-  await expect(
-    runReport(['traffic', 'events', '--output', 'events'], { cwd: root }),
-  ).rejects.toThrow('must not overwrite input');
-  await expect(
-    runReport(['traffic', 'events', '--output', '.astro/aeo-cache/export.json'], { cwd: root }),
-  ).rejects.toThrow('private build evidence');
+  await expect(runReport(['traffic', 'events', '--output', 'events'], { cwd: root })).rejects.toThrow('must not overwrite input');
+  await expect(runReport(['traffic', 'events', '--output', '.astro/aeo-cache/export.json'], { cwd: root })).rejects.toThrow('private build evidence');
   await link(join(root, 'events'), join(root, 'events-link'));
-  await expect(
-    runReport(['traffic', 'events', '--output', 'events-link'], { cwd: root }),
-  ).rejects.toThrow('must not overwrite input');
-  if (['darwin', 'win32'].includes(process.platform))
-    await expect(
-      runReport(['traffic', 'events', '--output', 'EVENTS'], { cwd: root }),
-    ).rejects.toThrow('must not overwrite input');
+  await expect(runReport(['traffic', 'events', '--output', 'events-link'], { cwd: root })).rejects.toThrow('must not overwrite input');
+  if (['darwin', 'win32'].includes(process.platform)) await expect(runReport(['traffic', 'events', '--output', 'EVENTS'], { cwd: root })).rejects.toThrow('must not overwrite input');
   expect(await readFile(join(root, 'events'), 'utf8')).toBe(text);
 });
 
@@ -1012,31 +872,14 @@ it('preserves valid flat plugin metadata in private RAG exports', async () => {
 describe('published report contracts match their producers', () => {
   it('encodes analytics event pairings and safe traffic path keys', () => {
     expect(() => assertContract(event(), 'analytics-event-v1')).not.toThrow();
-    expect(() =>
-      assertContract(event({ path: '(unlisted)', pathKind: 'unlisted' }), 'analytics-event-v1'),
-    ).not.toThrow();
+    expect(() => assertContract(event({ path: '(unlisted)', pathKind: 'unlisted' }), 'analytics-event-v1')).not.toThrow();
     expect(() => assertContract(event({ path: '(unlisted)' }), 'analytics-event-v1')).toThrow();
     expect(() => assertContract(event({ pathKind: 'unlisted' }), 'analytics-event-v1')).toThrow();
-    expect(() =>
-      assertContract(
-        event({ crawler: { identity: 'GPTBot', classification: 'unclassified' } }),
-        'analytics-event-v1',
-      ),
-    ).toThrow();
-    expect(() =>
-      assertContract(
-        event({ crawler: { identity: 'unknown', classification: 'claimed' } }),
-        'analytics-event-v1',
-      ),
-    ).toThrow();
+    expect(() => assertContract(event({ crawler: { identity: 'GPTBot', classification: 'unclassified' } }), 'analytics-event-v1')).toThrow();
+    expect(() => assertContract(event({ crawler: { identity: 'unknown', classification: 'claimed' } }), 'analytics-event-v1')).toThrow();
     const report = trafficReport(JSON.stringify(event()));
     expect(() => assertContract(report, 'analytics-report-v1')).not.toThrow();
-    expect(() =>
-      assertContract(
-        { ...report, paths: [{ key: '/guide?token=x', observed: 1 }] },
-        'analytics-report-v1',
-      ),
-    ).toThrow();
+    expect(() => assertContract({ ...report, paths: [{ key: '/guide?token=x', observed: 1 }] }, 'analytics-report-v1')).toThrow();
   });
   it('rejects kind-inconsistent RAG ids, unsafe pathnames and non-HTTP URLs', async () => {
     const { records } = await planRagRecords([sourcePage()], {
@@ -1058,26 +901,9 @@ describe('published report contracts match their producers', () => {
     });
     expect(() => assertContract(report([page, chunk]), 'rag-report-v1')).not.toThrow();
     expect(() => assertContract(report([{ ...page, id: chunk.id }]), 'rag-report-v1')).toThrow();
-    expect(() =>
-      assertContract(report([{ ...chunk, id: chunk.pageId }]), 'rag-report-v1'),
-    ).toThrow();
-    for (const pathname of [
-      '//host',
-      '/../secret',
-      '/a\\b',
-      '/a\u2028/../secret',
-      '/' + 'a'.repeat(2048),
-    ])
-      expect(() =>
-        assertContract(
-          report([{ ...page, metadata: { ...page.metadata, pathname } }]),
-          'rag-report-v1',
-        ),
-      ).toThrow();
-    for (const url of ['file:///etc/passwd', 'https://user:secret@example.test/'])
-      expect(() =>
-        assertContract(report([{ ...page, metadata: { ...page.metadata, url } }]), 'rag-report-v1'),
-      ).toThrow();
+    expect(() => assertContract(report([{ ...chunk, id: chunk.pageId }]), 'rag-report-v1')).toThrow();
+    for (const pathname of ['//host', '/../secret', '/a\\b', '/a\u2028/../secret', '/' + 'a'.repeat(2048)]) expect(() => assertContract(report([{ ...page, metadata: { ...page.metadata, pathname } }]), 'rag-report-v1')).toThrow();
+    for (const url of ['file:///etc/passwd', 'https://user:secret@example.test/']) expect(() => assertContract(report([{ ...page, metadata: { ...page.metadata, url } }]), 'rag-report-v1')).toThrow();
   });
   it('accepts a processing trace with more than 100,000 stages', () => {
     const stages = Array.from({ length: 100001 }, () => ({

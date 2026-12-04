@@ -21,9 +21,7 @@ describe('corpus tokenizer specifier resolution', () => {
   });
 
   test('resolves a local URL instance to its href', () => {
-    expect(resolveCorpusTokenizerSpecifier(new URL('file:///p/tokenizer.js?x'), '/project')).toBe(
-      'file:///p/tokenizer.js?x',
-    );
+    expect(resolveCorpusTokenizerSpecifier(new URL('file:///p/tokenizer.js?x'), '/project')).toBe('file:///p/tokenizer.js?x');
   });
 
   test.each([

@@ -98,21 +98,12 @@ describe('runtime plugin module resolution', () => {
 
   test('retains bare package imports and rejects every remote URL scheme', () => {
     expect(resolveRuntimePluginSpecifier('pkg/runtime', '/project')).toBe('pkg/runtime');
-    expect(() =>
-      resolveRuntimePluginSpecifier('https://example.com/plugin.js', '/project'),
-    ).toThrow(/remote modules are not supported/);
-    expect(() =>
-      resolveRuntimePluginSpecifier('data:text/javascript,export default {}', '/project'),
-    ).toThrow(/remote modules are not supported/);
+    expect(() => resolveRuntimePluginSpecifier('https://example.com/plugin.js', '/project')).toThrow(/remote modules are not supported/);
+    expect(() => resolveRuntimePluginSpecifier('data:text/javascript,export default {}', '/project')).toThrow(/remote modules are not supported/);
   });
 
   test('recognizes Windows drive paths before URL-scheme rejection', () => {
-    expect(
-      resolveRuntimePluginSpecifier(
-        String.raw`C:\project files\plugin.js?mode=runtime`,
-        '/project',
-      ),
-    ).toBe('file:///C:/project%20files/plugin.js?mode=runtime');
+    expect(resolveRuntimePluginSpecifier(String.raw`C:\project files\plugin.js?mode=runtime`, '/project')).toBe('file:///C:/project%20files/plugin.js?mode=runtime');
   });
 });
 
@@ -135,8 +126,6 @@ describe('runtime plugin specifier resolution', () => {
   });
 
   test('rejects an invalid file URL', () => {
-    expect(() => resolveRuntimePluginSpecifier('file://exa mple/', '/project')).toThrow(
-      'astro-aeo: runtime plugin entrypoint "file://exa mple/" must be a valid local file URL.',
-    );
+    expect(() => resolveRuntimePluginSpecifier('file://exa mple/', '/project')).toThrow('astro-aeo: runtime plugin entrypoint "file://exa mple/" must be a valid local file URL.');
   });
 });

@@ -20,18 +20,10 @@ function fixture(count = 1) {
   roots.push(root);
   const pages = Array.from({ length: count }, (_, index) => ({ pathname: `/p${index}` }));
   mkdirSync(join(root, 'dist'));
-  for (const page of pages)
-    writeFileSync(
-      join(root, 'dist', `${page.pathname.slice(1)}.html`),
-      `<html><head><title>${page.pathname}</title></head><body><main>Body ${page.pathname}</main></body></html>`,
-    );
+  for (const page of pages) writeFileSync(join(root, 'dist', `${page.pathname.slice(1)}.html`), `<html><head><title>${page.pathname}</title></head><body><main>Body ${page.pathname}</main></body></html>`);
   const { key } = openProcessingCache(root, { enabled: false });
   const values = new Map();
-  const cache = {
-    key,
-    get: (key) => values.get(key),
-    put: (key, value) => values.set(key, JSON.parse(JSON.stringify(value))),
-  };
+  const cache = { key, get: (key) => values.get(key), put: (key, value) => values.set(key, JSON.parse(JSON.stringify(value))) };
   const collect = (config = resolveConfig(), renderers = []) =>
     collectPages(pages, config, {
       distDir: pathToFileURL(`${root}/dist/`),
@@ -52,9 +44,7 @@ test('10,000 warm pages perform zero extraction or renderer calls; one edit reco
   const { root, collect } = fixture(10_000);
   const convert = vi.spyOn(extraction, 'extractMarkdown');
   const render = vi.fn(() => ({ status: 'decline' }));
-  const renderers = [
-    { name: 'declared', module: 'declared-renderer', cache: { pure: true, version: '1' }, render },
-  ];
+  const renderers = [{ name: 'declared', module: 'declared-renderer', cache: { pure: true, version: '1' }, render }];
   const cold = await collect(undefined, renderers);
   expect(convert).toHaveBeenCalledTimes(10_000);
   expect(render).toHaveBeenCalledTimes(10_000);
@@ -63,10 +53,7 @@ test('10,000 warm pages perform zero extraction or renderer calls; one edit reco
   expect(await collect(undefined, renderers)).toEqual(cold);
   expect(convert).not.toHaveBeenCalled();
   expect(render).not.toHaveBeenCalled();
-  writeFileSync(
-    join(root, 'dist', 'p42.html'),
-    '<html><head><title>/p42</title></head><body><main>Edited</main></body></html>',
-  );
+  writeFileSync(join(root, 'dist', 'p42.html'), '<html><head><title>/p42</title></head><body><main>Edited</main></body></html>');
   const edited = await collect(undefined, renderers);
   expect(convert).toHaveBeenCalledTimes(1);
   expect(render).toHaveBeenCalledTimes(1);
@@ -75,17 +62,11 @@ test('10,000 warm pages perform zero extraction or renderer calls; one edit reco
 
 test('unsafe renderers retry while unchanged fallback extraction and unrelated HTTP settings stay warm', async () => {
   const { root, collect } = fixture();
-  writeFileSync(
-    join(root, 'dist', 'p0.html'),
-    '<html><head><title>Page</title></head><body><main>Body<nav>Remove navigation</nav><footer>Remove footer</footer></main></body></html>',
-  );
+  writeFileSync(join(root, 'dist', 'p0.html'), '<html><head><title>Page</title></head><body><main>Body<nav>Remove navigation</nav><footer>Remove footer</footer></main></body></html>');
   const convert = vi.spyOn(extraction, 'extractMarkdown');
   const render = vi.fn(() => ({ status: 'decline' }));
   const cold = await collect(undefined, [{ name: 'unsafe', inline: true, render }]);
-  const warm = await collect(
-    resolveConfig({ markdown: { cacheControl: 'private', frontmatter: true } }),
-    [{ name: 'unsafe', inline: true, render }],
-  );
+  const warm = await collect(resolveConfig({ markdown: { cacheControl: 'private', frontmatter: true } }), [{ name: 'unsafe', inline: true, render }]);
   expect(warm).toEqual(cold);
   expect(render).toHaveBeenCalledTimes(2);
   expect(convert).toHaveBeenCalledTimes(1);
@@ -97,10 +78,7 @@ test('unsafe renderers retry while unchanged fallback extraction and unrelated H
 
 test('hook versions invalidate their own stage and unsafe hooks do not disable pure downstream reuse', async () => {
   const { cache } = fixture();
-  const transform = vi.fn(({ value }) => ({
-    action: 'replace',
-    value: { ...value, transformed: true },
-  }));
+  const transform = vi.fn(({ value }) => ({ action: 'replace', value: { ...value, transformed: true } }));
   const unsafe = vi.fn();
   const dispatcher = (version) =>
     createPluginDispatcher({
@@ -149,8 +127,7 @@ test('declared plugin runtime options are part of a pure hook cache identity', a
         },
       ],
     });
-  const run = async (options) =>
-    runCachedPluginStage(await dispatcher(options), cache, 'page:metadata', { title: 'Page' }, {});
+  const run = async (options) => runCachedPluginStage(await dispatcher(options), cache, 'page:metadata', { title: 'Page' }, {});
   await run({ prefix: 'A' });
   await run({ prefix: 'A' });
   expect(metadata).toHaveBeenCalledTimes(1);

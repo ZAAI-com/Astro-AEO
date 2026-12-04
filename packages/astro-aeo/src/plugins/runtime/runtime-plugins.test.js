@@ -1,10 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import {
-  createRuntimePluginPageHandles,
-  loadRuntimePlugins,
-  runtimePluginArtifactFor,
-  serveRuntimePluginArtifact,
-} from './runtime-plugins.js';
+import { createRuntimePluginPageHandles, loadRuntimePlugins, runtimePluginArtifactFor, serveRuntimePluginArtifact } from './runtime-plugins.js';
 
 function loader(overrides = {}) {
   const claim = { id: 'feed', pathname: '/feed.txt' };
@@ -46,9 +41,7 @@ describe('runtime plugin artifacts', () => {
     expect(runtimePluginArtifactFor('/feed.txt', [ordinary], { projectOwned: true })).toBeNull();
 
     const replacing = loader({ claims: [{ id: 'feed', pathname: '/feed.txt', replace: true }] });
-    expect(
-      runtimePluginArtifactFor('/feed.txt', [replacing], { projectOwned: true }),
-    ).toMatchObject({ plugin: 'feed', claim: { replace: true }, conflict: false });
+    expect(runtimePluginArtifactFor('/feed.txt', [replacing], { projectOwned: true })).toMatchObject({ plugin: 'feed', claim: { replace: true }, conflict: false });
   });
 
   test('preserves replacement authorization through both artifact hooks', async () => {
@@ -78,11 +71,7 @@ describe('runtime plugin artifacts', () => {
       }),
     });
     const target = runtimePluginArtifactFor('/feed.txt', [replacing]);
-    const response = await serveRuntimePluginArtifact(
-      target,
-      new Request('https://example.com/feed.txt'),
-      [replacing],
-    );
+    const response = await serveRuntimePluginArtifact(target, new Request('https://example.com/feed.txt'), [replacing]);
 
     expect(response.status).toBe(200);
     expect(observed).toEqual([
@@ -96,29 +85,21 @@ describe('runtime plugin artifacts', () => {
       claims: [{ id: 'feed', pathname: '/caf%C3%A9%25.txt', replace: true }],
     });
 
-    expect(runtimePluginArtifactFor('/café%.txt', [encoded], { projectOwned: true })).toMatchObject(
-      {
-        pathname: '/caf%C3%A9%25.txt',
-        plugin: 'feed',
-        claim: { pathname: '/caf%C3%A9%25.txt' },
-      },
-    );
+    expect(runtimePluginArtifactFor('/café%.txt', [encoded], { projectOwned: true })).toMatchObject({
+      pathname: '/caf%C3%A9%25.txt',
+      plugin: 'feed',
+      claim: { pathname: '/caf%C3%A9%25.txt' },
+    });
   });
 
   test('fails duplicate generated claims closed regardless of owner or replacement', async () => {
     const target = runtimePluginArtifactFor('/feed.txt', [loader(), loader({ name: 'other' })]);
     expect(target).toMatchObject({ conflict: true });
-    const response = await serveRuntimePluginArtifact(
-      target,
-      new Request('https://example.com/feed.txt'),
-      [],
-    );
+    const response = await serveRuntimePluginArtifact(target, new Request('https://example.com/feed.txt'), []);
     expect(response.status).toBe(500);
     expect(await response.text()).toBe('Internal Server Error\n');
 
-    expect(runtimePluginArtifactFor('/feed.txt', [loader()], { coreOwned: true })).toMatchObject({
-      conflict: true,
-    });
+    expect(runtimePluginArtifactFor('/feed.txt', [loader()], { coreOwned: true })).toMatchObject({ conflict: true });
   });
 
   test('provides frozen lazy page access and core GET, HEAD, ETag, and 304 behavior', async () => {
@@ -154,23 +135,13 @@ describe('runtime plugin artifacts', () => {
 
     const configured = loader();
     const target = runtimePluginArtifactFor('/feed.txt', [configured]);
-    const get = await serveRuntimePluginArtifact(
-      target,
-      new Request('https://example.com/feed.txt'),
-      [configured],
-      pages,
-    );
+    const get = await serveRuntimePluginArtifact(target, new Request('https://example.com/feed.txt'), [configured], pages);
     expect(get.status).toBe(200);
     expect(await get.text()).toBe('Answers: Guide\n');
     expect(get.headers.get('content-type')).toBe('text/plain; charset=utf-8');
     expect(get.headers.get('etag')).toMatch(/^"[a-f\d]{64}"$/);
 
-    const head = await serveRuntimePluginArtifact(
-      target,
-      new Request('https://example.com/feed.txt', { method: 'HEAD' }),
-      [configured],
-      pages,
-    );
+    const head = await serveRuntimePluginArtifact(target, new Request('https://example.com/feed.txt', { method: 'HEAD' }), [configured], pages);
     expect(head.status).toBe(200);
     expect(await head.text()).toBe('');
     expect(head.headers.get('etag')).toBe(get.headers.get('etag'));
@@ -229,10 +200,7 @@ describe('runtime plugin artifacts', () => {
   });
 
   test('freezes exposed alternates metadata against hook tampering', () => {
-    const pages = createRuntimePluginPageHandles(
-      [{ pathname: '/guide', alternates: [{ language: 'en', url: 'https://example.com/guide/' }] }],
-      async () => null,
-    );
+    const pages = createRuntimePluginPageHandles([{ pathname: '/guide', alternates: [{ language: 'en', url: 'https://example.com/guide/' }] }], async () => null);
 
     expect(Object.isFrozen(pages[0].alternates)).toBe(true);
     expect(Object.isFrozen(pages[0].alternates[0])).toBe(true);
@@ -255,17 +223,11 @@ describe('runtime plugin artifacts', () => {
     expect(await pages[0].read()).toMatchObject({ pathname: '/', metadata: { title: 'Home' } });
   });
 
-  test.each(['/%2e%2e/secret', '/safe%2Fsecret', '/%252e%252e/secret', '/safe%252Fsecret'])(
-    'rejects unsafe encoded runtime page handle %s',
-    (pathname) => {
-      const pages = createRuntimePluginPageHandles(
-        [{ pathname: '/' }, { pathname }, { pathname: '/guide' }],
-        async () => null,
-      );
+  test.each(['/%2e%2e/secret', '/safe%2Fsecret', '/%252e%252e/secret', '/safe%252Fsecret'])('rejects unsafe encoded runtime page handle %s', (pathname) => {
+    const pages = createRuntimePluginPageHandles([{ pathname: '/' }, { pathname }, { pathname: '/guide' }], async () => null);
 
-      expect(pages.map((page) => page.pathname)).toEqual(['/', '/guide']);
-    },
-  );
+    expect(pages.map((page) => page.pathname)).toEqual(['/', '/guide']);
+  });
 
   test('compares runtime module names using configured trimming', async () => {
     let seenOptions;
@@ -313,11 +275,7 @@ describe('runtime plugin artifacts', () => {
     const invalid = loader({
       load: async () => ({ name: 'wrong', apiVersion: 1, setup() {} }),
     });
-    const invalidResponse = await serveRuntimePluginArtifact(
-      runtimePluginArtifactFor('/feed.txt', [invalid]),
-      new Request('https://example.com/feed.txt'),
-      [invalid],
-    );
+    const invalidResponse = await serveRuntimePluginArtifact(runtimePluginArtifactFor('/feed.txt', [invalid]), new Request('https://example.com/feed.txt'), [invalid]);
     expect(invalidResponse.status).toBe(500);
     expect(invalidResponse.headers.get('cache-control')).toBe('no-store');
     expect(await invalidResponse.text()).toBe('Internal Server Error\n');
@@ -334,11 +292,7 @@ describe('runtime plugin artifacts', () => {
         },
       }),
     });
-    const brokenResponse = await serveRuntimePluginArtifact(
-      runtimePluginArtifactFor('/feed.txt', [broken]),
-      new Request('https://example.com/feed.txt'),
-      [broken],
-    );
+    const brokenResponse = await serveRuntimePluginArtifact(runtimePluginArtifactFor('/feed.txt', [broken]), new Request('https://example.com/feed.txt'), [broken]);
     expect(brokenResponse.status).toBe(500);
     expect(await brokenResponse.text()).not.toContain('SECRET');
   });
@@ -355,11 +309,7 @@ describe('runtime plugin artifacts', () => {
         },
       }),
     });
-    const response = await serveRuntimePluginArtifact(
-      runtimePluginArtifactFor('/feed.txt', [mismatched]),
-      new Request('https://example.com/feed.txt'),
-      [mismatched],
-    );
+    const response = await serveRuntimePluginArtifact(runtimePluginArtifactFor('/feed.txt', [mismatched]), new Request('https://example.com/feed.txt'), [mismatched]);
     expect(response.status).toBe(500);
     expect(await response.text()).toBe('Internal Server Error\n');
 
@@ -373,11 +323,7 @@ describe('runtime plugin artifacts', () => {
         },
       }),
     });
-    const omittedResponse = await serveRuntimePluginArtifact(
-      runtimePluginArtifactFor('/feed.txt', [omitted]),
-      new Request('https://example.com/feed.txt'),
-      [omitted],
-    );
+    const omittedResponse = await serveRuntimePluginArtifact(runtimePluginArtifactFor('/feed.txt', [omitted]), new Request('https://example.com/feed.txt'), [omitted]);
     expect(omittedResponse.status).toBe(500);
   });
 
@@ -395,11 +341,7 @@ describe('runtime plugin artifacts', () => {
         },
       }),
     });
-    const response = await serveRuntimePluginArtifact(
-      runtimePluginArtifactFor('/feed.txt', [malformed]),
-      new Request('https://example.com/feed.txt'),
-      [malformed],
-    );
+    const response = await serveRuntimePluginArtifact(runtimePluginArtifactFor('/feed.txt', [malformed]), new Request('https://example.com/feed.txt'), [malformed]);
     expect(response.status).toBe(500);
     expect(await response.text()).toBe('Internal Server Error\n');
   });
@@ -445,11 +387,7 @@ describe('runtime plugin artifacts', () => {
 
   test('does not handle methods outside the shared GET and HEAD contract', async () => {
     const configured = loader();
-    const response = await serveRuntimePluginArtifact(
-      runtimePluginArtifactFor('/feed.txt', [configured]),
-      new Request('https://example.com/feed.txt', { method: 'POST' }),
-      [configured],
-    );
+    const response = await serveRuntimePluginArtifact(runtimePluginArtifactFor('/feed.txt', [configured]), new Request('https://example.com/feed.txt', { method: 'POST' }), [configured]);
     expect(response).toBeNull();
   });
 
@@ -479,27 +417,9 @@ describe('runtime plugin artifacts', () => {
     const loaders = [commandLoader];
     const target = runtimePluginArtifactFor('/feed.txt', loaders);
 
-    const preview = await serveRuntimePluginArtifact(
-      target,
-      new Request('https://example.com/feed.txt'),
-      loaders,
-      [],
-      'preview',
-    );
-    const repeatedPreview = await serveRuntimePluginArtifact(
-      target,
-      new Request('https://example.com/feed.txt'),
-      loaders,
-      [],
-      'preview',
-    );
-    const development = await serveRuntimePluginArtifact(
-      target,
-      new Request('https://example.com/feed.txt'),
-      loaders,
-      [],
-      'dev',
-    );
+    const preview = await serveRuntimePluginArtifact(target, new Request('https://example.com/feed.txt'), loaders, [], 'preview');
+    const repeatedPreview = await serveRuntimePluginArtifact(target, new Request('https://example.com/feed.txt'), loaders, [], 'preview');
+    const development = await serveRuntimePluginArtifact(target, new Request('https://example.com/feed.txt'), loaders, [], 'dev');
 
     expect(await preview.text()).toBe('preview\n');
     expect(await repeatedPreview.text()).toBe('preview\n');
@@ -515,14 +435,7 @@ describe('runtime plugin diagnostic sanitizing', () => {
   const reported = [
     { code: 'Bad Code!', severity: 'info', message: 'SECRET' },
     { code: 'x'.repeat(90), message: 'payload' },
-    {
-      code: '***',
-      severity: 'error',
-      message: 'payload',
-      pathname: '/ignored',
-      sourcePath: '/ignored',
-      details: { leak: 1 },
-    },
+    { code: '***', severity: 'error', message: 'payload', pathname: '/ignored', sourcePath: '/ignored', details: { leak: 1 } },
   ];
 
   /** @param {string} name @param {(api: any) => void} setup */
@@ -550,30 +463,9 @@ describe('runtime plugin diagnostic sanitizing', () => {
     const long = 'x'.repeat(80);
     expect(JSON.stringify(result.diagnostics)).toBe(
       JSON.stringify([
-        {
-          version: 1,
-          code: 'bad-code-',
-          severity: 'info',
-          message: `Plugin "${shown}" reported bad-code- during page:metadata.`,
-          pathname: '/one',
-          details,
-        },
-        {
-          version: 1,
-          code: long,
-          severity: 'warning',
-          message: `Plugin "${shown}" reported ${long} during page:metadata.`,
-          pathname: '/one',
-          details,
-        },
-        {
-          version: 1,
-          code: '---',
-          severity: 'error',
-          message: `Plugin "${shown}" reported --- during page:metadata.`,
-          pathname: '/one',
-          details,
-        },
+        { version: 1, code: 'bad-code-', severity: 'info', message: `Plugin "${shown}" reported bad-code- during page:metadata.`, pathname: '/one', details },
+        { version: 1, code: long, severity: 'warning', message: `Plugin "${shown}" reported ${long} during page:metadata.`, pathname: '/one', details },
+        { version: 1, code: '---', severity: 'error', message: `Plugin "${shown}" reported --- during page:metadata.`, pathname: '/one', details },
       ]),
     );
   });
@@ -588,17 +480,11 @@ describe('runtime plugin diagnostic sanitizing', () => {
         });
       }),
     ]);
-    await runtime.run(
-      'page:metadata',
-      { a: 1, b: undefined, c: [1, undefined] },
-      { pathname: '/' },
-    );
+    await runtime.run('page:metadata', { a: 1, b: undefined, c: [1, undefined] }, { pathname: '/' });
     expect(seen).toEqual([{ a: 1, c: [1, null] }, true]);
     expect(Object.keys(/** @type {object} */ (seen[0]))).toEqual(['a', 'c']);
     for (const input of [{ n: 1n }, undefined, () => 1]) {
-      await expect(runtime.run('page:metadata', input, { pathname: '/' })).rejects.toThrow(
-        new TypeError('page:metadata runtime input must be serializable.'),
-      );
+      await expect(runtime.run('page:metadata', input, { pathname: '/' })).rejects.toThrow(new TypeError('page:metadata runtime input must be serializable.'));
     }
   });
 });

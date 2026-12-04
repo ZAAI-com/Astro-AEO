@@ -18,25 +18,11 @@ describe('release semantic validation evidence', () => {
   });
 
   test('rejects pending values and incomplete sign-off', () => {
-    const pending = passed
-      .replace('**Passed**', '**Pending: required before the tag**')
-      .replace('External validation is complete.', 'External validation: Pending.')
-      .replace('- [X]', '- [ ]');
-    expect(releaseEvidenceErrors(pending, '1.2.0')).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining('not Passed'),
-        expect.stringContaining('Pending'),
-        expect.stringContaining('incomplete'),
-      ]),
-    );
+    const pending = passed.replace('**Passed**', '**Pending: required before the tag**').replace('External validation is complete.', 'External validation: Pending.').replace('- [X]', '- [ ]');
+    expect(releaseEvidenceErrors(pending, '1.2.0')).toEqual(expect.arrayContaining([expect.stringContaining('not Passed'), expect.stringContaining('Pending'), expect.stringContaining('incomplete')]));
   });
 
   test('rejects a record for a different package version', () => {
-    expect(releaseEvidenceErrors(passed, '1.2.1')).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining('heading'),
-        expect.stringContaining('release'),
-      ]),
-    );
+    expect(releaseEvidenceErrors(passed, '1.2.1')).toEqual(expect.arrayContaining([expect.stringContaining('heading'), expect.stringContaining('release')]));
   });
 });

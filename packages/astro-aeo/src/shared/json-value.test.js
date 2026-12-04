@@ -10,12 +10,9 @@ describe('strict JSON values', () => {
   });
 
   // biome-ignore lint/suspicious/noSparseArray: a sparse array is one of the rejected inputs
-  test.each([undefined, () => {}, Number.NaN, Infinity, new Date(), new Map(), [, 'sparse']])(
-    'rejects non-JSON input %#',
-    (value) => {
-      expect(() => cloneJsonValue(value)).toThrow(TypeError);
-    },
-  );
+  test.each([undefined, () => {}, Number.NaN, Infinity, new Date(), new Map(), [, 'sparse']])('rejects non-JSON input %#', (value) => {
+    expect(() => cloneJsonValue(value)).toThrow(TypeError);
+  });
 
   test('rejects cycles, accessors, and prototype-sensitive keys', () => {
     const cyclic = {};

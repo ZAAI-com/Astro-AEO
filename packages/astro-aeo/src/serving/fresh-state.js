@@ -10,9 +10,7 @@ import { bodylessResponse, isTransformableInternalResponse } from './response-is
 // The probe can only observe the request state's shape, never the installed Astro
 // version, so this must not assert which version the caller is running.
 export const UNRECOGNIZED_CORPUS_STATE =
-  'astro-aeo: the Astro request state was not recognized, so request-time corpora cannot render ' +
-  'each page in a disposable state. Astro 6.0-6.2 does not expose one and should use ' +
-  'build output; on Astro 6.3 or newer this is an astro-aeo compatibility gap.\n';
+  'astro-aeo: the Astro request state was not recognized, so request-time corpora cannot render ' + 'each page in a disposable state. Astro 6.0-6.2 does not expose one and should use ' + 'build output; on Astro 6.3 or newer this is an astro-aeo compatibility gap.\n';
 
 /**
  * Astro 6.3 and newer expose their request state on the API context. Corpus
@@ -25,13 +23,7 @@ export const UNRECOGNIZED_CORPUS_STATE =
  * @param {string} [sourcePathname]
  * @returns {Promise<Awaited<ReturnType<import('./serve.js').HtmlFetcher>>>}
  */
-export async function renderFreshCorpusState(
-  outerState,
-  request,
-  collect,
-  failures,
-  sourcePathname,
-) {
+export async function renderFreshCorpusState(outerState, request, collect, failures, sourcePathname) {
   const pathname = sourcePathname ?? new URL(request.url).pathname;
   const pipeline = outerState.pipeline;
   const manifest = outerState.manifest;
@@ -138,10 +130,7 @@ export async function provideFreshCache(outerState, freshState) {
     } else {
       const providerModule = await outerState.manifest?.cacheProvider?.();
       const createProvider = providerModule?.default;
-      provider =
-        typeof createProvider === 'function'
-          ? await createProvider(outerState.manifest.cacheConfig?.options)
-          : undefined;
+      provider = typeof createProvider === 'function' ? await createProvider(outerState.manifest.cacheConfig?.options) : undefined;
     }
   } else {
     provider = outerState.pipeline?.logger ?? outerState.logger;
@@ -166,9 +155,7 @@ export async function provideFreshSession(outerState, freshState) {
   }
   const outerSession = outerState.resolve('session');
   const Session = outerSession?.constructor;
-  const driverFactory = pipeline
-    ? await pipeline.getSessionDriver?.()
-    : (await manifest.sessionDriver?.())?.default;
+  const driverFactory = pipeline ? await pipeline.getSessionDriver?.() : (await manifest.sessionDriver?.())?.default;
   if (typeof Session !== 'function' || !driverFactory) {
     throw new Error('Astro session isolation is unavailable');
   }
@@ -177,8 +164,7 @@ export async function provideFreshSession(outerState, freshState) {
       new Session({
         cookies: freshState.cookies,
         config,
-        runtimeMode:
-          pipeline?.runtimeMode ?? (RUNTIME.command === 'dev' ? 'development' : 'production'),
+        runtimeMode: pipeline?.runtimeMode ?? (RUNTIME.command === 'dev' ? 'development' : 'production'),
         driverFactory,
         mockStorage: null,
         logger: freshState.logger ?? outerState.logger ?? pipeline?.logger,
@@ -260,9 +246,5 @@ export function legacyPipelineFor(context) {
  */
 export function disposableCorpusStateFor(context) {
   const state = /** @type {any} */ (context)[ASTRO_FETCH_STATE];
-  return (state?.pipeline || state?.manifest) &&
-    typeof state.constructor === 'function' &&
-    typeof state.constructor.prototype?.rewrite === 'function'
-    ? state
-    : null;
+  return (state?.pipeline || state?.manifest) && typeof state.constructor === 'function' && typeof state.constructor.prototype?.rewrite === 'function' ? state : null;
 }

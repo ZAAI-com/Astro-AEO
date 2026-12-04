@@ -19,20 +19,17 @@ describe('parseOptions', () => {
   });
 
   test('reads the folder, the template and every flag', () => {
-    assert.deepEqual(
-      parseOptions(['my-site', '--template', 'blog', '--install', '--yes', '--dry-run', '--force']),
-      {
-        target: 'my-site',
-        template: 'blog',
-        install: true,
-        yes: true,
-        list: false,
-        dryRun: true,
-        force: true,
-        help: false,
-        version: false,
-      },
-    );
+    assert.deepEqual(parseOptions(['my-site', '--template', 'blog', '--install', '--yes', '--dry-run', '--force']), {
+      target: 'my-site',
+      template: 'blog',
+      install: true,
+      yes: true,
+      list: false,
+      dryRun: true,
+      force: true,
+      help: false,
+      version: false,
+    });
     assert.equal(parseOptions(['--template=starlight']).template, 'starlight');
     assert.equal(parseOptions(['--no-install']).install, false);
     assert.equal(parseOptions(['-y']).yes, true);
@@ -42,14 +39,7 @@ describe('parseOptions', () => {
   });
 
   test('rejects unknown options, extra folders and contradictions as usage errors', () => {
-    for (const argv of [
-      ['--templates', 'blog'],
-      ['--template'],
-      ['one', 'two'],
-      ['--install', '--no-install'],
-      [''],
-      ['--template', ' '],
-    ]) {
+    for (const argv of [['--templates', 'blog'], ['--template'], ['one', 'two'], ['--install', '--no-install'], [''], ['--template', ' ']]) {
       assert.throws(() => parseOptions(argv), UsageError, JSON.stringify(argv));
     }
   });
@@ -57,17 +47,7 @@ describe('parseOptions', () => {
 
 test('the usage text names every option and the default template', () => {
   assert.match(USAGE, /^Usage:\n/);
-  for (const option of [
-    '--template',
-    '--install',
-    '--no-install',
-    '--yes',
-    '--list',
-    '--dry-run',
-    '--force',
-    '--help',
-    '--version',
-  ]) {
+  for (const option of ['--template', '--install', '--no-install', '--yes', '--list', '--dry-run', '--force', '--help', '--version']) {
     assert.ok(USAGE.includes(option), option);
   }
   assert.ok(USAGE.includes(`Default: ${DEFAULT_TEMPLATE}`));

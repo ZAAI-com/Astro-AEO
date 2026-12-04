@@ -21,16 +21,8 @@ describe('catalog import failures', () => {
   });
 
   test('are retained as one diagnostic per failed module', () => {
-    const manifest = JSON.parse(
-      readFileSync(join(FIXTURE, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'),
-    );
-    const failures = manifest.diagnostics.filter(
-      (diagnostic) => diagnostic.code === 'catalog-load-failed',
-    );
-    expect(failures.map((failure) => failure.sourcePath).sort()).toEqual([
-      './src/missing-catalog.js',
-      './src/syntax-catalog.js',
-      './src/throwing-catalog.js',
-    ]);
+    const manifest = JSON.parse(readFileSync(join(FIXTURE, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'));
+    const failures = manifest.diagnostics.filter((diagnostic) => diagnostic.code === 'catalog-load-failed');
+    expect(failures.map((failure) => failure.sourcePath).sort()).toEqual(['./src/missing-catalog.js', './src/syntax-catalog.js', './src/throwing-catalog.js']);
   });
 });

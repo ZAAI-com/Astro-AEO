@@ -28,25 +28,13 @@ export function rootLlmsAvailable(config) {
  * @param {boolean} [llmsAvailable] Whether an accepted root llms.txt claim exists.
  * @returns {string}
  */
-export function buildRobotsTxt(
-  config,
-  siteUrl,
-  base = '',
-  sitemapAvailable = true,
-  llmsAvailable = rootLlmsAvailable(config),
-) {
+export function buildRobotsTxt(config, siteUrl, base = '', sitemapAvailable = true, llmsAvailable = rootLlmsAvailable(config)) {
   const robots = config.discovery.robots;
   const policy = robots.policy ?? 'custom';
   if (policy === 'custom') {
-    return injectContentSignals(
-      buildCustomRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvailable),
-      robots.contentSignals,
-    );
+    return injectContentSignals(buildCustomRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvailable), robots.contentSignals);
   }
-  return injectContentSignals(
-    buildPresetRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvailable, policy),
-    robots.contentSignals,
-  );
+  return injectContentSignals(buildPresetRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvailable, policy), robots.contentSignals);
 }
 
 /**
@@ -59,32 +47,20 @@ export function buildRobotsTxt(
  * @param {boolean} llmsAvailable
  */
 function buildCustomRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvailable) {
-  const {
-    universalAllow,
-    allow,
-    disallow,
-    includeSitemap,
-    sitemapPath,
-    includeLlmsTxt,
-    extraLines,
-  } = config.discovery.robots;
+  const { universalAllow, allow, disallow, includeSitemap, sitemapPath, includeLlmsTxt, extraLines } = config.discovery.robots;
   const b = base && base !== '/' ? base.replace(/\/$/, '') : '';
   const lines = [];
 
   // Lead with an explicit open policy for unlisted crawlers, unless the user
   // opted out or already declared a "*" group in allow/disallow/extraLines
   // (which would duplicate it).
-  const hasWildcard =
-    allow.includes('*') ||
-    disallow.includes('*') ||
-    extraLines.some((line) => /^user-agent:\s*\*(?:\s|$)/i.test(line.trim()));
+  const hasWildcard = allow.includes('*') || disallow.includes('*') || extraLines.some((line) => /^user-agent:\s*\*(?:\s|$)/i.test(line.trim()));
   if (universalAllow && !hasWildcard) lines.push('User-agent: *', 'Allow: /', '');
 
   for (const bot of allow) lines.push(`User-agent: ${bot}`, 'Allow: /', '');
   for (const bot of disallow) lines.push(`User-agent: ${bot}`, 'Disallow: /', '');
 
-  if (includeSitemap && sitemapAvailable && siteUrl)
-    lines.push(`Sitemap: ${siteUrl}${b}${sitemapPath}`);
+  if (includeSitemap && sitemapAvailable && siteUrl) lines.push(`Sitemap: ${siteUrl}${b}${sitemapPath}`);
   if (includeLlmsTxt && llmsAvailable && siteUrl) {
     // Not a standard robots directive; emitted as a comment as a hint for
     // humans and crawlers. Primary discovery is the per-page alternate link.
@@ -122,9 +98,7 @@ function buildPresetRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvail
   const wildcardOverride = allow.has('*') ? 'allow' : disallow.has('*') ? 'disallow' : undefined;
   allow.delete('*');
   disallow.delete('*');
-  const wildcardAction =
-    wildcardOverride ??
-    (policy === 'open' || policy === 'search-open-training-closed' ? 'allow' : 'disallow');
+  const wildcardAction = wildcardOverride ?? (policy === 'open' || policy === 'search-open-training-closed' ? 'allow' : 'disallow');
   const lines = ['User-agent: *', wildcardAction === 'allow' ? 'Allow: /' : 'Disallow: /', ''];
 
   const knownKeys = new Set(CRAWLER_REGISTRY.map((value) => value.token.toLowerCase()));
@@ -141,11 +115,7 @@ function buildPresetRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvail
     .map(([key, token]) => ({ key, token, action: allow.has(key) ? 'allow' : 'disallow' }))
     .sort((a, b) => compareCodeUnits(a.token, b.token));
   for (const item of unknown) {
-    lines.push(
-      `User-agent: ${item.token}`,
-      item.action === 'allow' ? 'Allow: /' : 'Disallow: /',
-      '',
-    );
+    lines.push(`User-agent: ${item.token}`, item.action === 'allow' ? 'Allow: /' : 'Disallow: /', '');
   }
 
   const b = base && base !== '/' ? base.replace(/\/$/, '') : '';
@@ -167,11 +137,7 @@ function buildPresetRobotsTxt(config, siteUrl, base, sitemapAvailable, llmsAvail
  */
 function presetException(policy, purposes) {
   if (policy === 'search-open-training-closed' && purposes.includes('training')) return 'disallow';
-  if (
-    policy === 'retrieval-only' &&
-    !purposes.includes('training') &&
-    (purposes.includes('search') || purposes.includes('user-retrieval'))
-  ) {
+  if (policy === 'retrieval-only' && !purposes.includes('training') && (purposes.includes('search') || purposes.includes('user-retrieval'))) {
     return 'allow';
   }
   return undefined;
@@ -200,18 +166,10 @@ function normalizeOverrides(values, name) {
  * @param {{ search?: boolean; aiInput?: boolean; aiTrain?: boolean } | undefined} signals
  */
 function injectContentSignals(body, signals) {
-  if (
-    !signals ||
-    typeof signals.search !== 'boolean' ||
-    typeof signals.aiInput !== 'boolean' ||
-    typeof signals.aiTrain !== 'boolean'
-  ) {
+  if (!signals || typeof signals.search !== 'boolean' || typeof signals.aiInput !== 'boolean' || typeof signals.aiTrain !== 'boolean') {
     return body;
   }
-  const signalLines = [
-    '# Experimental Content Signals, not part of RFC 9309',
-    `Content-Signal: search=${signals.search ? 'yes' : 'no'}, ai-input=${signals.aiInput ? 'yes' : 'no'}, ai-train=${signals.aiTrain ? 'yes' : 'no'}`,
-  ];
+  const signalLines = ['# Experimental Content Signals, not part of RFC 9309', `Content-Signal: search=${signals.search ? 'yes' : 'no'}, ai-input=${signals.aiInput ? 'yes' : 'no'}, ai-train=${signals.aiTrain ? 'yes' : 'no'}`];
   const trimmed = body.endsWith('\n') ? body.slice(0, -1) : body;
   const lines = trimmed.length === 0 ? [] : trimmed.split('\n');
   const hasUserAgent = lines.some((line) => /^user-agent:\s*\S/i.test(line.trim()));

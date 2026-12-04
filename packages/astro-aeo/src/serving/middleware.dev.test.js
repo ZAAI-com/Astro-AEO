@@ -63,9 +63,7 @@ function assertServerRunning(label) {
     throw new Error(`${label}: ${serverStartError.message}${serverDiagnostics()}`);
   }
   if (server.exitCode !== null || server.signalCode !== null) {
-    throw new Error(
-      `${label}: dev server exited with code ${server.exitCode ?? 'null'} and signal ${server.signalCode ?? 'null'}.${serverDiagnostics()}`,
-    );
+    throw new Error(`${label}: dev server exited with code ${server.exitCode ?? 'null'} and signal ${server.signalCode ?? 'null'}.${serverDiagnostics()}`);
   }
 }
 
@@ -84,9 +82,7 @@ async function waitForReady(timeoutMs = 30000) {
     }
     await new Promise((res) => setTimeout(res, 300));
   }
-  throw new Error(
-    `Dev server did not become ready in ${timeoutMs}ms: ${lastFailure}.${serverDiagnostics()}`,
-  );
+  throw new Error(`Dev server did not become ready in ${timeoutMs}ms: ${lastFailure}.${serverDiagnostics()}`);
 }
 
 /** @param {RegExp} pattern @param {number} startAt @param {number} [timeoutMs] */
@@ -98,9 +94,7 @@ async function waitForServerOutput(pattern, startAt, timeoutMs = 5000) {
     if (pattern.test(output)) return output;
     await new Promise((resolve) => setTimeout(resolve, 25));
   }
-  throw new Error(
-    `Timed out waiting for dev server output matching ${pattern}.${serverDiagnostics()}`,
-  );
+  throw new Error(`Timed out waiting for dev server output matching ${pattern}.${serverDiagnostics()}`);
 }
 
 async function waitForServerOutputToDrain(quietMs = 200, timeoutMs = 5000) {
@@ -145,15 +139,11 @@ beforeAll(async () => {
   // keeps Astro 7's dev server in the foreground so we can tear it down in afterAll.
   // Astro's route manifest is built at startup, so the control page below has to
   // exist before the server spawns.
-  writeFileSync(
-    PROBE_PAGE,
-    "---\nconst accept = Astro.request.headers.get('accept');\n---\n<html><body><p>{accept}</p></body></html>\n",
-  );
+  writeFileSync(PROBE_PAGE, "---\nconst accept = Astro.request.headers.get('accept');\n---\n<html><body><p>{accept}</p></body></html>\n");
   const childEnv = { ...process.env, ASTRO_DEV_BACKGROUND: '1' };
   delete childEnv.NODE_OPTIONS;
   for (const key of Object.keys(childEnv)) {
-    if (key.startsWith('VITEST') || key.startsWith('__VITEST') || key.startsWith('TINYPOOL'))
-      delete childEnv[key];
+    if (key.startsWith('VITEST') || key.startsWith('__VITEST') || key.startsWith('TINYPOOL')) delete childEnv[key];
   }
   server = spawn(
     'node',

@@ -16,9 +16,7 @@ function option(name, fallback) {
 // The published release every 1.6.x project build is compared against.
 const BASELINE_TAG = '1.6.0';
 const baselineRef = `refs/tags/${BASELINE_TAG}^{commit}`;
-const baseline = resolve(
-  option('--baseline-root', join(REPO_ROOT, `.context/baseline-${BASELINE_TAG}`)),
-);
+const baseline = resolve(option('--baseline-root', join(REPO_ROOT, `.context/baseline-${BASELINE_TAG}`)));
 let createdBaseline = false;
 /** @type {string | undefined} */
 let temporary;
@@ -35,11 +33,7 @@ try {
         cwd: REPO_ROOT,
         stdio: 'inherit',
       });
-      await symlink(
-        join(PACKAGE_ROOT, 'node_modules'),
-        join(await packageFolder(baseline), 'node_modules'),
-        'dir',
-      );
+      await symlink(join(PACKAGE_ROOT, 'node_modules'), join(await packageFolder(baseline), 'node_modules'), 'dir');
       createdBaseline = true;
     }
   }
@@ -64,13 +58,7 @@ try {
   const samples = Number(option('--samples', '3'));
   const baselineProjectMax = Number(option('--baseline-project-max-pages', '1000'));
   const counts = option('--counts', '10,1000,10000').split(',').map(Number);
-  if (
-    !Number.isSafeInteger(baselineProjectMax) ||
-    baselineProjectMax < 0 ||
-    !Number.isSafeInteger(samples) ||
-    samples < 2 ||
-    counts.some((n) => !Number.isSafeInteger(n) || n < 1)
-  ) {
+  if (!Number.isSafeInteger(baselineProjectMax) || baselineProjectMax < 0 || !Number.isSafeInteger(samples) || samples < 2 || counts.some((n) => !Number.isSafeInteger(n) || n < 1)) {
     throw new Error('Projects require at least two samples and positive integer page counts.');
   }
   // Fixed-input public output contracts, not a timing or historical extrapolation.
@@ -78,9 +66,7 @@ try {
   const outputCeilings = { 10: 12856, 1000: 1245586, 10000: 12648586 };
   const output = resolve(option('--output', join(REPO_ROOT, '.context/batch12-projects.json')));
   temporary = await mkdtemp(join(tmpdir(), 'aeo-project-benchmark-'));
-  const packed = JSON.parse(
-    execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: PACKAGE_ROOT, encoding: 'utf8' }),
-  )[0];
+  const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: PACKAGE_ROOT, encoding: 'utf8' }))[0];
   const report = {
     version: 1,
     package: { packedBytes: packed.size, unpackedBytes: packed.unpackedSize },
@@ -94,14 +80,11 @@ try {
       node: process.version,
       platform: process.platform,
       architecture: process.arch,
-      astro: JSON.parse(
-        await readFile(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'),
-      ).version,
+      astro: JSON.parse(await readFile(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8')).version,
       runnerClass: process.env.ASTRO_AEO_BENCHMARK_RUNNER ?? null,
     },
     samples,
-    timingPolicy:
-      'Descriptive unless the declared reference runner matches; p95 uses nearest rank and small-sample uncertainty is disclosed.',
+    timingPolicy: 'Descriptive unless the declared reference runner matches; p95 uses nearest rank and small-sample uncertainty is disclosed.',
     outputByteCeilings: outputCeilings,
     baselineProjectMaxPages: baselineProjectMax,
     baselineCoverage: `Complete microbenchmark baseline is archived separately; published ${BASELINE_TAG} real-project timings above this bound are not claimed.`,
@@ -109,10 +92,8 @@ try {
     failures: [],
   };
   if (args.includes('--enforce')) {
-    if (packed.size > RELEASE_THRESHOLDS.packagePackedBytes)
-      report.failures.push('Packed package exceeds the release ceiling.');
-    if (packed.unpackedSize > RELEASE_THRESHOLDS.packageUnpackedBytes)
-      report.failures.push('Unpacked package exceeds the release ceiling.');
+    if (packed.size > RELEASE_THRESHOLDS.packagePackedBytes) report.failures.push('Packed package exceeds the release ceiling.');
+    if (packed.unpackedSize > RELEASE_THRESHOLDS.packageUnpackedBytes) report.failures.push('Unpacked package exceeds the release ceiling.');
   }
   function summary(values) {
     if (!values.length) return { median: null, p95: null, samples: [] };
@@ -127,15 +108,11 @@ try {
   async function run(project, edit = false) {
     const destination = join(project, 'measurement.json');
     await new Promise((accept, reject) => {
-      const child = spawn(
-        process.execPath,
-        [join(PACKAGE_ROOT, 'kit/benchmarks/project-worker.mjs'), project, destination],
-        {
-          cwd: PACKAGE_ROOT,
-          env: { ...process.env, AEO_BENCH_EDIT: edit ? '1' : '0' },
-          stdio: ['ignore', 'pipe', 'pipe'],
-        },
-      );
+      const child = spawn(process.execPath, [join(PACKAGE_ROOT, 'kit/benchmarks/project-worker.mjs'), project, destination], {
+        cwd: PACKAGE_ROOT,
+        env: { ...process.env, AEO_BENCH_EDIT: edit ? '1' : '0' },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
       let diagnostic = '';
       child.stdout.on('data', (data) => {
         diagnostic = (diagnostic + data).slice(-8000);
@@ -144,9 +121,7 @@ try {
         diagnostic = (diagnostic + data).slice(-8000);
       });
       child.on('error', reject);
-      child.on('exit', (code) =>
-        code === 0 ? accept() : reject(new Error(`Astro project failed (${code}): ${diagnostic}`)),
-      );
+      child.on('exit', (code) => (code === 0 ? accept() : reject(new Error(`Astro project failed (${code}): ${diagnostic}`))));
     });
     return JSON.parse(await readFile(destination, 'utf8'));
   }
@@ -154,21 +129,15 @@ try {
     const measurements = { control: [], baseline: [], current: [], warm: [], edited: [] };
     for (let pair = 0; pair < samples; pair++) {
       // Alternate pair order to avoid consistently charging the first build's OS cache to one side.
-      const order =
-        pair % 2 ? ['current', 'baseline', 'control'] : ['control', 'baseline', 'current'];
+      const order = pair % 2 ? ['current', 'baseline', 'control'] : ['control', 'baseline', 'current'];
       for (const variant of order) {
         if (variant === 'baseline' && count > baselineProjectMax) continue;
         const project = join(temporary, `${count}-${pair}-${variant}`);
         await mkdir(join(project, 'src/pages'), { recursive: true });
         await symlink(join(PACKAGE_ROOT, 'node_modules'), join(project, 'node_modules'), 'dir');
         await writeFile(join(project, 'package.json'), '{"type":"module"}\n');
-        const integration = pathToFileURL(
-          variant === 'baseline' ? baselineEntry : currentEntry,
-        ).href;
-        await writeFile(
-          join(project, 'astro.config.mjs'),
-          `import aeo from ${JSON.stringify(integration)};\nexport default { site:'https://benchmark.example.test', integrations:${variant === 'control' ? '[]' : '[aeo()]'} };\n`,
-        );
+        const integration = pathToFileURL(variant === 'baseline' ? baselineEntry : currentEntry).href;
+        await writeFile(join(project, 'astro.config.mjs'), `import aeo from ${JSON.stringify(integration)};\nexport default { site:'https://benchmark.example.test', integrations:${variant === 'control' ? '[]' : '[aeo()]'} };\n`);
         await writeFile(
           join(project, 'src/pages/[slug].astro'),
           `---\nexport function getStaticPaths() { return Array.from({length:${count}}, (_,index)=>({params:{slug:'p'+index},props:{index}})); }\nconst {index}=Astro.props;\nconst edit=process.env.AEO_BENCH_EDIT==='1' && index===0;\n---\n<html><head><title>Page {index}</title><meta name="description" content={'Deterministic page '+index} /></head><body><main><h1>Page {index}</h1><h2>Guide</h2><p>{edit ? 'Edited body' : 'Deterministic body'} {index}. Each page includes repeatable prose and a stable heading.</p><pre><code class="language-js">const value = 42;</code></pre></main></body></html>\n`,
@@ -187,18 +156,11 @@ try {
             report.failures.push(`${count} pages: unchanged public output bytes differ.`);
           }
           if (measurements.current[0].outputBytes !== coldOutput) {
-            report.failures.push(
-              `${count} pages: paired public output bytes are not deterministic.`,
-            );
+            report.failures.push(`${count} pages: paired public output bytes are not deterministic.`);
           }
           for (const variant of ['current', 'warm', 'edited']) {
-            if (
-              outputCeilings[count] === undefined ||
-              measurements[variant].at(-1).outputBytes > outputCeilings[count]
-            ) {
-              report.failures.push(
-                `${count} pages: ${variant} public output exceeds the fixed-input byte contract or lacks a reviewed contract.`,
-              );
+            if (outputCeilings[count] === undefined || measurements[variant].at(-1).outputBytes > outputCeilings[count]) {
+              report.failures.push(`${count} pages: ${variant} public output exceeds the fixed-input byte contract or lacks a reviewed contract.`);
             }
           }
           const warmWork = measurements.warm.at(-1).work;
@@ -206,32 +168,17 @@ try {
           if (warmWork['normalization:hit'] !== count || warmWork['normalization:miss']) {
             report.failures.push(`${count} pages: warm normalization performs work.`);
           }
-          if (
-            editedWork['normalization:miss'] !== 1 ||
-            (editedWork['normalization:hit'] ?? 0) !== count - 1
-          ) {
+          if (editedWork['normalization:miss'] !== 1 || (editedWork['normalization:hit'] ?? 0) !== count - 1) {
             report.failures.push(`${count} pages: one edit does not invalidate exactly one page.`);
           }
         }
-        console.log(
-          `${count} pages, pair ${pair + 1}/${samples}, ${variant}: ${measurements[variant].at(-1).durationMs.toFixed(1)} ms`,
-        );
+        console.log(`${count} pages, pair ${pair + 1}/${samples}, ${variant}: ${measurements[variant].at(-1).durationMs.toFixed(1)} ms`);
       }
     }
     report.projects.push({
       count,
       measurements,
-      summaries: Object.fromEntries(
-        Object.entries(measurements).map(([variant, runs]) => [
-          variant,
-          Object.fromEntries(
-            ['durationMs', 'peakRssBytes', 'heapUsedBytes', 'outputBytes'].map((key) => [
-              key,
-              summary(runs.map((run) => run[key])),
-            ]),
-          ),
-        ]),
-      ),
+      summaries: Object.fromEntries(Object.entries(measurements).map(([variant, runs]) => [variant, Object.fromEntries(['durationMs', 'peakRssBytes', 'heapUsedBytes', 'outputBytes'].map((key) => [key, summary(runs.map((run) => run[key]))]))])),
     });
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, JSON.stringify(report, null, 2) + '\n', { mode: 0o600 });

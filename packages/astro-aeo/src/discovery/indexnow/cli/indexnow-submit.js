@@ -4,26 +4,10 @@ import { existsSync, readFileSync, unlinkSync } from 'node:fs';
 import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
-import {
-  INDEXNOW_ACK_FILENAME,
-  acknowledgeIndexNowOperations,
-  parseIndexNowAcknowledgment,
-  parseIndexNowQueue,
-  parseIndexNowStateManifest,
-  serializeIndexNowAcknowledgment,
-  serializeIndexNowQueue,
-  validateRootPath,
-} from '../build/indexnow-state.js';
+import { INDEXNOW_ACK_FILENAME, acknowledgeIndexNowOperations, parseIndexNowAcknowledgment, parseIndexNowQueue, parseIndexNowStateManifest, serializeIndexNowAcknowledgment, serializeIndexNowQueue, validateRootPath } from '../build/indexnow-state.js';
 import { acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../build/indexnow.js';
 import { isPublicIp } from '../../../shared/node/public-ip.js';
-import {
-  IndexNowInvocationError,
-  IndexNowRemoteError,
-  attachWarnings,
-  errorMessage,
-  readJsonFile,
-  writePrivateFile,
-} from './indexnow-io.js';
+import { IndexNowInvocationError, IndexNowRemoteError, attachWarnings, errorMessage, readJsonFile, writePrivateFile } from './indexnow-io.js';
 
 export { isPublicIp };
 
@@ -65,8 +49,7 @@ export async function submitIndexNow(queueFile, options = {}) {
     throw new IndexNowInvocationError('IndexNow notification state is locked or unsafe');
   }
   /** @param {unknown[]} errors */
-  const lockWarnings = (errors) =>
-    errors.map((error) => indexNowLockReleaseDiagnostic(error).message);
+  const lockWarnings = (errors) => errors.map((error) => indexNowLockReleaseDiagnostic(error).message);
   let result;
   try {
     result = await submitIndexNowLocked(queuePath, root, options);
@@ -84,10 +67,7 @@ export async function submitIndexNow(queueFile, options = {}) {
 
 /** @param {string} queuePath @param {string} root @param {SubmitOptions} options */
 async function submitIndexNowLocked(queuePath, root, options) {
-  const ackPath = resolve(
-    options.acknowledgmentFile ??
-      join(root, '.astro', 'aeo-cache', 'indexnow', INDEXNOW_ACK_FILENAME),
-  );
+  const ackPath = resolve(options.acknowledgmentFile ?? join(root, '.astro', 'aeo-cache', 'indexnow', INDEXNOW_ACK_FILENAME));
   const progressPath = join(dirname(queuePath), 'progress-v1.json');
   recoverProgress(progressPath, queuePath, ackPath, root);
   let queue;
@@ -100,8 +80,7 @@ async function submitIndexNowLocked(queuePath, root, options) {
   const acknowledgment = readAcknowledgment(ackPath, root);
   const transport = options.transport ?? createSafeHttpsTransport();
   const env = options.env ?? process.env;
-  const sleep =
-    options.sleep ?? ((milliseconds) => new Promise((done) => setTimeout(done, milliseconds)));
+  const sleep = options.sleep ?? ((milliseconds) => new Promise((done) => setTimeout(done, milliseconds)));
   const now = options.now ?? Date.now;
 
   // Resolve every credential and validate every explicit location before the
@@ -111,18 +90,13 @@ async function submitIndexNowLocked(queuePath, root, options) {
     .filter((originQueue) => originQueue.operations.length > 0)
     .map((originQueue) => {
       const key = resolveKey(originQueue.key, root, env);
-      const keyLocation =
-        originQueue.keyLocation === undefined
-          ? `/${key}.txt`
-          : validateRootPath(originQueue.keyLocation, 'keyLocation');
+      const keyLocation = originQueue.keyLocation === undefined ? `/${key}.txt` : validateRootPath(originQueue.keyLocation, 'keyLocation');
       assertUrlsUnderKeyLocation(originQueue.operations, keyLocation, originQueue.origin);
       return { originQueue, key, keyLocation };
     });
 
   /** @type {Map<string, import('../build/indexnow-state.js').UrlFingerprint[]>} */
-  const ackByOrigin = new Map(
-    acknowledgment.origins.map((item) => [item.origin, item.acknowledged]),
-  );
+  const ackByOrigin = new Map(acknowledgment.origins.map((item) => [item.origin, item.acknowledged]));
   /** @type {string[]} */
   const warnings = [];
   let submitted = 0;
@@ -136,38 +110,26 @@ async function submitIndexNowLocked(queuePath, root, options) {
     const { originQueue, key, keyLocation } = item;
     try {
       if (originQueue.mode === 'public') {
-        if (!originQueue.stateUrl)
-          throw new IndexNowInvocationError(
-            `public IndexNow queue for ${originQueue.origin} has no state URL`,
-          );
+        if (!originQueue.stateUrl) throw new IndexNowInvocationError(`public IndexNow queue for ${originQueue.origin} has no state URL`);
         const stateResponse = await transport.request(originQueue.stateUrl, {
           headers: { accept: 'application/json' },
           maxBytes: MAX_STATE_RESPONSE,
         });
-        if (stateResponse.status !== 200)
-          throw new IndexNowRemoteError(
-            `deployed state for ${originQueue.origin} returned HTTP ${stateResponse.status}`,
-          );
+        if (stateResponse.status !== 200) throw new IndexNowRemoteError(`deployed state for ${originQueue.origin} returned HTTP ${stateResponse.status}`);
         let state;
         try {
           state = parseIndexNowStateManifest(JSON.parse(stateResponse.body), originQueue.origin);
         } catch (error) {
-          throw new IndexNowRemoteError(
-            `deployed state for ${originQueue.origin} is invalid: ${errorMessage(error)}`,
-          );
+          throw new IndexNowRemoteError(`deployed state for ${originQueue.origin} is invalid: ${errorMessage(error)}`);
         }
         if (state.digest !== originQueue.targetDigest) {
-          throw new IndexNowRemoteError(
-            `deployed state digest for ${originQueue.origin} does not match the pending queue`,
-          );
+          throw new IndexNowRemoteError(`deployed state digest for ${originQueue.origin} does not match the pending queue`);
         }
       }
       const keyUrl = new URL(keyLocation, `${originQueue.origin}/`).href;
       const response = await transport.request(keyUrl, { maxBytes: MAX_KEY_RESPONSE });
       if (response.status !== 200 || response.body.trim() !== key) {
-        throw new IndexNowInvocationError(
-          `IndexNow key verification failed for ${originQueue.origin}`,
-        );
+        throw new IndexNowInvocationError(`IndexNow key verification failed for ${originQueue.origin}`);
       }
       verified.push(item);
     } catch (error) {
@@ -185,37 +147,22 @@ async function submitIndexNowLocked(queuePath, root, options) {
       const batch = originQueue.operations.slice(0, MAX_BATCH);
       let response;
       try {
-        response = await postBatchWithRetry(
-          transport,
-          originQueue.origin,
-          key,
-          keyLocation,
-          batch,
-          sleep,
-          now,
-        );
+        response = await postBatchWithRetry(transport, originQueue.origin, key, keyLocation, batch, sleep, now);
       } catch (error) {
         if (error instanceof IndexNowInvocationError) throw error;
-        warnings.push(
-          `IndexNow submission failed for ${originQueue.origin}: ${safeRemoteMessage(error)}`,
-        );
+        warnings.push(`IndexNow submission failed for ${originQueue.origin}: ${safeRemoteMessage(error)}`);
         if (originQueue.strict) strictFailure = true;
         break;
       }
       if (response.status !== 200 && response.status !== 202) {
-        warnings.push(
-          `IndexNow submission failed for ${originQueue.origin}: HTTP ${response.status}`,
-        );
+        warnings.push(`IndexNow submission failed for ${originQueue.origin}: HTTP ${response.status}`);
         if (originQueue.strict) strictFailure = true;
         stopOrigin = true;
         continue;
       }
 
       const currentAck = ackByOrigin.get(originQueue.origin) ?? [];
-      ackByOrigin.set(
-        originQueue.origin,
-        acknowledgeIndexNowOperations(currentAck, batch, originQueue.origin),
-      );
+      ackByOrigin.set(originQueue.origin, acknowledgeIndexNowOperations(currentAck, batch, originQueue.origin));
       originQueue.operations = originQueue.operations.slice(batch.length);
       submitted += batch.length;
       persistProgress(progressPath, queuePath, ackPath, queue, ackByOrigin, root);
@@ -245,17 +192,10 @@ export function createSafeHttpsTransport(dependencies = {}) {
   return {
     async request(value, options) {
       const url = validateRemoteUrl(value);
-      const hostname =
-        url.hostname.startsWith('[') && url.hostname.endsWith(']')
-          ? url.hostname.slice(1, -1)
-          : url.hostname;
-      const addresses = isIP(hostname)
-        ? [{ address: hostname, family: isIP(hostname) }]
-        : await lookupImpl(url.hostname, { all: true, verbatim: true });
+      const hostname = url.hostname.startsWith('[') && url.hostname.endsWith(']') ? url.hostname.slice(1, -1) : url.hostname;
+      const addresses = isIP(hostname) ? [{ address: hostname, family: isIP(hostname) }] : await lookupImpl(url.hostname, { all: true, verbatim: true });
       if (addresses.length === 0 || addresses.some((item) => !isPublicIp(item.address))) {
-        throw new IndexNowInvocationError(
-          'IndexNow remote host does not resolve exclusively to public addresses',
-        );
+        throw new IndexNowInvocationError('IndexNow remote host does not resolve exclusively to public addresses');
       }
       const pinned = addresses[0];
       return new Promise((resolvePromise, reject) => {
@@ -308,9 +248,7 @@ export function createSafeHttpsTransport(dependencies = {}) {
               }),
             );
             response.on('error', (error) => fail(error));
-            response.on('aborted', () =>
-              fail(new IndexNowRemoteError('IndexNow response was aborted')),
-            );
+            response.on('aborted', () => fail(new IndexNowRemoteError('IndexNow response was aborted')));
             response.on('close', () => {
               if (!settled && !response.complete) {
                 fail(new IndexNowRemoteError('IndexNow response closed prematurely'));
@@ -348,9 +286,7 @@ function assertUrlsUnderKeyLocation(operations, keyLocation, origin) {
     try {
       const url = new URL(operation.url);
       if (url.origin !== origin) {
-        throw new IndexNowInvocationError(
-          `IndexNow URL ${operation.url} is outside origin ${origin}`,
-        );
+        throw new IndexNowInvocationError(`IndexNow URL ${operation.url} is outside origin ${origin}`);
       }
       pathname = canonicalQueuePathname(url.pathname, operation.url);
     } catch (error) {
@@ -359,9 +295,7 @@ function assertUrlsUnderKeyLocation(operations, keyLocation, origin) {
     }
     if (prefix === '/') continue;
     if (pathname !== keyDirectory && !pathname.startsWith(prefix)) {
-      throw new IndexNowInvocationError(
-        `IndexNow URL ${operation.url} is not under the keyLocation prefix ${keyDirectory}`,
-      );
+      throw new IndexNowInvocationError(`IndexNow URL ${operation.url} is not under the keyLocation prefix ${keyDirectory}`);
     }
   }
 }
@@ -372,9 +306,7 @@ function assertUrlsUnderKeyLocation(operations, keyLocation, origin) {
  */
 function canonicalQueuePathname(rawPathname, original) {
   if (/%2f/i.test(rawPathname) || /%5c/i.test(rawPathname)) {
-    throw new IndexNowInvocationError(
-      `IndexNow URL ${original} contains an encoded path separator`,
-    );
+    throw new IndexNowInvocationError(`IndexNow URL ${original} contains an encoded path separator`);
   }
   let decoded;
   try {
@@ -474,9 +406,7 @@ function readAcknowledgment(path, root) {
   try {
     return parseIndexNowAcknowledgment(readJsonFile(path, root));
   } catch (error) {
-    throw new IndexNowInvocationError(
-      `invalid IndexNow acknowledgment ledger: ${errorMessage(error)}`,
-    );
+    throw new IndexNowInvocationError(`invalid IndexNow acknowledgment ledger: ${errorMessage(error)}`);
   }
 }
 
@@ -492,9 +422,7 @@ function persistProgress(progressPath, queuePath, ackPath, queue, ackByOrigin, r
   /** @type {import('../build/indexnow-state.js').IndexNowAcknowledgmentV1} */
   const acknowledgment = {
     version: 1,
-    origins: [...ackByOrigin.entries()]
-      .map(([origin, acknowledged]) => ({ origin, acknowledged }))
-      .sort((a, b) => (a.origin < b.origin ? -1 : a.origin > b.origin ? 1 : 0)),
+    origins: [...ackByOrigin.entries()].map(([origin, acknowledged]) => ({ origin, acknowledged })).sort((a, b) => (a.origin < b.origin ? -1 : a.origin > b.origin ? 1 : 0)),
   };
   // The journal makes the pair crash-consistent: it is the atomic commit record,
   // and the next submit finishes both idempotent projections before reading.
@@ -554,9 +482,7 @@ function validateRemoteUrl(value) {
     throw new IndexNowInvocationError('IndexNow remote URL is invalid');
   }
   if (url.protocol !== 'https:' || url.username || url.password || url.port || url.hash) {
-    throw new IndexNowInvocationError(
-      'IndexNow remote URL must use credential-free HTTPS on port 443',
-    );
+    throw new IndexNowInvocationError('IndexNow remote URL must use credential-free HTTPS on port 443');
   }
   return url;
 }
@@ -566,15 +492,13 @@ function normalizeHeaders(headers) {
   /** @type {Record<string, string>} */
   const output = {};
   for (const [key, value] of Object.entries(headers)) {
-    if (value !== undefined)
-      output[key.toLowerCase()] = Array.isArray(value) ? value.join(', ') : value;
+    if (value !== undefined) output[key.toLowerCase()] = Array.isArray(value) ? value.join(', ') : value;
   }
   return output;
 }
 
 /** @param {unknown} error */
 function safeRemoteMessage(error) {
-  if (error instanceof IndexNowRemoteError || error instanceof IndexNowInvocationError)
-    return error.message;
+  if (error instanceof IndexNowRemoteError || error instanceof IndexNowInvocationError) return error.message;
   return 'remote request failed';
 }

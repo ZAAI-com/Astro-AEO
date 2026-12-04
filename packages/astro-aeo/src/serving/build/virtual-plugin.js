@@ -8,8 +8,7 @@ export const DEV_LOOPBACK_ID = 'astro-aeo:dev-loopback';
 // Asserted absent from built server and adapter bundles. The loopback transport
 // opens a socket, so it must never leave development.
 export const DEVELOPMENT_LOOPBACK_SENTINEL = 'astro-aeo:development-loopback-transport';
-export const DEVELOPMENT_DYNAMIC_ROUTE_LOADER_SENTINEL =
-  'astro-aeo:development-dynamic-route-loader';
+export const DEVELOPMENT_DYNAMIC_ROUTE_LOADER_SENTINEL = 'astro-aeo:development-dynamic-route-loader';
 // Registered symbol key: the hot loader warns once per development process, even
 // when a page-file change makes Vite re-execute the module.
 export const DEV_ON_DEMAND_WARNING_KEY = 'astro-aeo:development-on-demand-warning';
@@ -46,16 +45,7 @@ const RESOLVED_DEV_LOOPBACK_ID = `\0${DEV_LOOPBACK_ID}`;
  * @param {() => { origin: string; nonce: string } | null} [getDevLoopback]
  * @returns {{ name: string; enforce: 'pre'; resolveId(id: string): string | undefined; load(id: string): string | undefined }}
  */
-export function aeoRuntimeConfigPlugin(
-  getSnapshot,
-  getCatalogModules = () => [],
-  getMarkdownSources = () => [],
-  getMarkdownRenderers = () => [],
-  getRuntimePlugins = () => [],
-  getCorpusTokenizer = () => undefined,
-  getDynamicRoutes = () => null,
-  getDevLoopback = () => null,
-) {
+export function aeoRuntimeConfigPlugin(getSnapshot, getCatalogModules = () => [], getMarkdownSources = () => [], getMarkdownRenderers = () => [], getRuntimePlugins = () => [], getCorpusTokenizer = () => undefined, getDynamicRoutes = () => null, getDevLoopback = () => null) {
   return {
     name: 'astro-aeo:runtime-config',
     enforce: 'pre',
@@ -79,12 +69,7 @@ export function aeoRuntimeConfigPlugin(
       }
       if (id !== RESOLVED_RUNTIME_CONFIG_ID) return undefined;
       const catalogLoaders = getCatalogModules()
-        .map(
-          ({ module, specifier, revalidate }) =>
-            `{ module: ${JSON.stringify(module)}, ` +
-            `${revalidate === undefined ? '' : `revalidate: ${JSON.stringify(revalidate)}, `}` +
-            `load: () => import(${JSON.stringify(specifier)}).then((namespace) => namespace.default ?? namespace) }`,
-        )
+        .map(({ module, specifier, revalidate }) => `{ module: ${JSON.stringify(module)}, ` + `${revalidate === undefined ? '' : `revalidate: ${JSON.stringify(revalidate)}, `}` + `load: () => import(${JSON.stringify(specifier)}).then((namespace) => namespace.default ?? namespace) }`)
         .join(', ');
       const markdownRendererLoaders = getMarkdownRenderers()
         .map(
@@ -115,26 +100,15 @@ export function aeoRuntimeConfigPlugin(
         : 'undefined';
       const sources = getMarkdownSources();
       const dynamicRoutes = getDynamicRoutes();
-      const dynamicRouteSource = dynamicRoutes
-        ? `{ mode: ${JSON.stringify(dynamicRoutes.mode)}, load: () => import(${JSON.stringify(DYNAMIC_ROUTES_ID)}) }`
-        : 'null';
+      const dynamicRouteSource = dynamicRoutes ? `{ mode: ${JSON.stringify(dynamicRoutes.mode)}, load: () => import(${JSON.stringify(DYNAMIC_ROUTES_ID)}) }` : 'null';
       // The `import()` is emitted only in development, so a production or
       // adapter bundle has no reference to the loopback module at all.
-      const devLoopbackSource = getDevLoopback()
-        ? `{ load: () => import(${JSON.stringify(DEV_LOOPBACK_ID)}) }`
-        : 'null';
-      const sourceImports = sources
-        .map(
-          ({ specifier }, index) =>
-            `import __astroAeoMarkdown${index} from ${JSON.stringify(`${specifier}?raw`)};`,
-        )
-        .join('\n');
+      const devLoopbackSource = getDevLoopback() ? `{ load: () => import(${JSON.stringify(DEV_LOOPBACK_ID)}) }` : 'null';
+      const sourceImports = sources.map(({ specifier }, index) => `import __astroAeoMarkdown${index} from ${JSON.stringify(`${specifier}?raw`)};`).join('\n');
       const sourceRegistry = sources
         .map(
           ({ pathname, path, kind = 'markdown' }, index) =>
-            `${JSON.stringify(pathname)}: { kind: ${JSON.stringify(kind)}, body: __astroAeoStripFrontmatter(__astroAeoMarkdown${index}), ` +
-            `${kind === 'markdown' ? `markdown: __astroAeoStripFrontmatter(__astroAeoMarkdown${index}), ` : ''}` +
-            `path: ${JSON.stringify(path)} }`,
+            `${JSON.stringify(pathname)}: { kind: ${JSON.stringify(kind)}, body: __astroAeoStripFrontmatter(__astroAeoMarkdown${index}), ` + `${kind === 'markdown' ? `markdown: __astroAeoStripFrontmatter(__astroAeoMarkdown${index}), ` : ''}` + `path: ${JSON.stringify(path)} }`,
         )
         .join(', ');
       const imports = [sourceImports].filter(Boolean).join('\n');
@@ -181,25 +155,14 @@ function devLoopbackModuleSource(loopback) {
 function dynamicRoutesModuleSource(config) {
   if (!config) return 'export const list = () => [];\n';
   if (config.mode === 'startup') {
-    const routes = config.routes
-      .map(
-        (route) =>
-          `{ entrypoint: ${JSON.stringify(route.entrypoint)}, pattern: ${JSON.stringify(route.pattern)}, ` +
-          `params: ${toSource(route.params)}, segments: ${toSource(route.segments)}, ` +
-          `load: () => import(${JSON.stringify(route.specifier)}) }`,
-      )
-      .join(', ');
+    const routes = config.routes.map((route) => `{ entrypoint: ${JSON.stringify(route.entrypoint)}, pattern: ${JSON.stringify(route.pattern)}, ` + `params: ${toSource(route.params)}, segments: ${toSource(route.segments)}, ` + `load: () => import(${JSON.stringify(route.specifier)}) }`).join(', ');
     return markDevelopmentDynamicRouteLoader(`const list = () => [${routes}];\n`);
   }
 
   const pagesGlob = config.pagesGlob;
   const projectRoot = config.projectRoot;
   if (!pagesGlob || !pagesGlob.startsWith('/') || !projectRoot) {
-    return markDevelopmentDynamicRouteLoader(
-      `export const list = () => { ` +
-        `throw new Error("astro-aeo-hot-routes-unavailable"); ` +
-        `};\n`,
-    );
+    return markDevelopmentDynamicRouteLoader(`export const list = () => { ` + `throw new Error("astro-aeo-hot-routes-unavailable"); ` + `};\n`);
   }
   return hotDynamicRoutesModuleSource(projectRoot, pagesGlob, config.warnOnDemand === true);
 }
@@ -290,11 +253,7 @@ function hotDynamicRoutesModuleSource(projectRoot, pagesGlob, warnOnDemand) {
  */
 function markDevelopmentDynamicRouteLoader(source) {
   const declaration = source.replace('export const list', 'const list');
-  return (
-    declaration +
-    `Object.defineProperty(list, ${JSON.stringify(DEVELOPMENT_DYNAMIC_ROUTE_LOADER_SENTINEL)}, { value: true });\n` +
-    `export { list };\n`
-  );
+  return declaration + `Object.defineProperty(list, ${JSON.stringify(DEVELOPMENT_DYNAMIC_ROUTE_LOADER_SENTINEL)}, { value: true });\n` + `export { list };\n`;
 }
 
 /** @param {string} value */

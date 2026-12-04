@@ -43,18 +43,8 @@ describe('listEmDashPages', () => {
         ],
         entries: {
           legal: [entry({ slug: 'terms' })],
-          posts: [
-            entry({
-              id: 'p1',
-              slug: 'hello',
-              data: { title: 'Hello', excerpt: 'Short' },
-              publishedAt: '2026-01-02 03:04:05',
-              updatedAt: '2026-02-01T00:00:00Z',
-            }),
-          ],
-          projects: [
-            entry({ id: 'w1', slug: 'acme', data: { title: 'Acme', summary: 'Rebrand' } }),
-          ],
+          posts: [entry({ id: 'p1', slug: 'hello', data: { title: 'Hello', excerpt: 'Short' }, publishedAt: '2026-01-02 03:04:05', updatedAt: '2026-02-01T00:00:00Z' })],
+          projects: [entry({ id: 'w1', slug: 'acme', data: { title: 'Acme', summary: 'Rebrand' } })],
           pages: [entry({ slug: 'home' })],
           sections: [entry({ slug: 'hero' })],
         },
@@ -70,13 +60,7 @@ describe('listEmDashPages', () => {
         description: 'Short',
         dates: { published: '2026-01-02 03:04:05', modified: '2026-02-01T00:00:00Z' },
       },
-      {
-        id: 'projects/w1',
-        pathname: '/work/acme',
-        rendering: 'on-demand',
-        title: 'Acme',
-        description: 'Rebrand',
-      },
+      { id: 'projects/w1', pathname: '/work/acme', rendering: 'on-demand', title: 'Acme', description: 'Rebrand' },
     ]);
   });
 
@@ -89,73 +73,35 @@ describe('listEmDashPages', () => {
             entry({ id: 'a', slug: '  ', data: { title: 'Blank slug' } }),
             entry({ id: 'b', slug: null, data: { title: 'No slug' } }),
             entry({ id: 'c', slug: 'hidden', seo: { noIndex: true }, data: { title: 'Hidden' } }),
-            entry({
-              id: 'd',
-              slug: 'seo',
-              seo: { title: 'SEO title', description: 'SEO description' },
-              data: { title: 'Body title', excerpt: 'Excerpt' },
-            }),
+            entry({ id: 'd', slug: 'seo', seo: { title: 'SEO title', description: 'SEO description' }, data: { title: 'Body title', excerpt: 'Excerpt' } }),
           ],
         },
       }),
     );
-    expect(pages).toEqual([
-      {
-        id: 'posts/d',
-        pathname: '/posts/seo',
-        rendering: 'on-demand',
-        title: 'SEO title',
-        description: 'SEO description',
-      },
-    ]);
+    expect(pages).toEqual([{ id: 'posts/d', pathname: '/posts/seo', rendering: 'on-demand', title: 'SEO title', description: 'SEO description' }]);
   });
 
   test('uses the collection title field and drops entries whose date tokens cannot resolve', async () => {
     const pages = await listEmDashPages(
       reader({
-        collections: [
-          {
-            slug: 'news',
-            urlPattern: '/news/{year}/{slug}',
-            routable: true,
-            titleField: 'headline',
-          },
-        ],
+        collections: [{ slug: 'news', urlPattern: '/news/{year}/{slug}', routable: true, titleField: 'headline' }],
         entries: {
-          news: [
-            entry({
-              id: 'n1',
-              slug: 'dated',
-              data: { headline: 'Headline', title: 'Ignored' },
-              publishedAt: '2025-07-04T12:00:00Z',
-            }),
-            entry({ id: 'n2', slug: 'undated', data: { headline: 'Undated' }, publishedAt: null }),
-          ],
+          news: [entry({ id: 'n1', slug: 'dated', data: { headline: 'Headline', title: 'Ignored' }, publishedAt: '2025-07-04T12:00:00Z' }), entry({ id: 'n2', slug: 'undated', data: { headline: 'Undated' }, publishedAt: null })],
         },
       }),
     );
-    expect(pages.map((page) => [page.pathname, page.title])).toEqual([
-      ['/news/2025/dated', 'Headline'],
-    ]);
+    expect(pages.map((page) => [page.pathname, page.title])).toEqual([['/news/2025/dated', 'Headline']]);
   });
 
   test('skips collections turned off and pages through every cursor', async () => {
-    const many = Array.from({ length: 5 }, (_, index) =>
-      entry({ id: `p${index}`, slug: `p${index}` }),
-    );
+    const many = Array.from({ length: 5 }, (_, index) => entry({ id: `p${index}`, slug: `p${index}` }));
     const source = reader({
       collections: [posts, { slug: 'legal', urlPattern: '/legal/{slug}', routable: true }],
       entries: { posts: many, legal: [entry({ slug: 'terms' })] },
       pageSize: 2,
     });
     const pages = await listEmDashPages(source, { collections: { legal: false, posts: {} } });
-    expect(pages.map((page) => page.pathname)).toEqual([
-      '/posts/p0',
-      '/posts/p1',
-      '/posts/p2',
-      '/posts/p3',
-      '/posts/p4',
-    ]);
+    expect(pages.map((page) => page.pathname)).toEqual(['/posts/p0', '/posts/p1', '/posts/p2', '/posts/p3', '/posts/p4']);
     expect(source.listEntries).toHaveBeenCalledTimes(3);
     expect(source.listEntries).not.toHaveBeenCalledWith('legal', expect.anything());
   });
@@ -163,16 +109,9 @@ describe('listEmDashPages', () => {
   test('stops at maxEntries and warns', async () => {
     const source = reader({
       collections: [posts],
-      entries: {
-        posts: Array.from({ length: 5 }, (_, index) =>
-          entry({ id: `p${index}`, slug: `p${index}` }),
-        ),
-      },
+      entries: { posts: Array.from({ length: 5 }, (_, index) => entry({ id: `p${index}`, slug: `p${index}` })) },
     });
-    const pages = await listEmDashPages(source, {
-      maxEntries: 3,
-      taxonomies: { tag: '/tag/{slug}' },
-    });
+    const pages = await listEmDashPages(source, { maxEntries: 3, taxonomies: { tag: '/tag/{slug}' } });
     expect(pages).toHaveLength(3);
     expect(source.warn).toHaveBeenCalledWith(expect.stringContaining('maxEntries (3)'));
     expect(source.getTerms).not.toHaveBeenCalled();
@@ -184,12 +123,7 @@ describe('listEmDashPages', () => {
         collections: [],
         terms: {
           category: [
-            {
-              slug: 'news',
-              label: 'News',
-              count: 2,
-              children: [{ slug: 'local', label: 'Local', count: 1, children: [] }],
-            },
+            { slug: 'news', label: 'News', count: 2, children: [{ slug: 'local', label: 'Local', count: 1, children: [] }] },
             { slug: 'empty', label: 'Empty', count: 0, children: [] },
           ],
         },
@@ -197,18 +131,8 @@ describe('listEmDashPages', () => {
       { taxonomies: { category: '/category/{slug}' } },
     );
     expect(pages).toEqual([
-      {
-        id: 'taxonomy/category/news',
-        pathname: '/category/news',
-        rendering: 'on-demand',
-        title: 'News',
-      },
-      {
-        id: 'taxonomy/category/local',
-        pathname: '/category/local',
-        rendering: 'on-demand',
-        title: 'Local',
-      },
+      { id: 'taxonomy/category/news', pathname: '/category/news', rendering: 'on-demand', title: 'News' },
+      { id: 'taxonomy/category/local', pathname: '/category/local', rendering: 'on-demand', title: 'Local' },
     ]);
   });
 
@@ -216,40 +140,23 @@ describe('listEmDashPages', () => {
     const collections = [posts];
     const entries = { posts: [entry({ id: 'p', slug: 'hola' })] };
     const unprefixed = reader({ collections, entries, i18n: { defaultLocale: 'es' } });
-    expect((await listEmDashPages(unprefixed)).map((page) => page.pathname)).toEqual([
-      '/posts/hola',
-    ]);
-    expect(unprefixed.listEntries).toHaveBeenCalledWith(
-      'posts',
-      expect.objectContaining({ locale: 'es' }),
-    );
-    const prefixed = reader({
-      collections,
-      entries,
-      i18n: { defaultLocale: 'es', prefixDefaultLocale: true },
-    });
-    expect((await listEmDashPages(prefixed)).map((page) => page.pathname)).toEqual([
-      '/es/posts/hola',
-    ]);
+    expect((await listEmDashPages(unprefixed)).map((page) => page.pathname)).toEqual(['/posts/hola']);
+    expect(unprefixed.listEntries).toHaveBeenCalledWith('posts', expect.objectContaining({ locale: 'es' }));
+    const prefixed = reader({ collections, entries, i18n: { defaultLocale: 'es', prefixDefaultLocale: true } });
+    expect((await listEmDashPages(prefixed)).map((page) => page.pathname)).toEqual(['/es/posts/hola']);
   });
 });
 
 describe('the EmDash catalog module', () => {
   test('lists nothing in the native build pass, where Node cannot load the Vite bridge', () => {
-    const script =
-      `import catalog from ${JSON.stringify(new URL('./catalog.js', import.meta.url).href)};\n` +
-      "console.log(catalog.name, JSON.stringify(await catalog.listPages({ command: 'build', siteUrl: 'https://example.com', base: '/', trailingSlash: 'ignore' })));";
-    const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
-      encoding: 'utf8',
-    });
+    const script = `import catalog from ${JSON.stringify(new URL('./catalog.js', import.meta.url).href)};\n` + "console.log(catalog.name, JSON.stringify(await catalog.listPages({ command: 'build', siteUrl: 'https://example.com', base: '/', trailingSlash: 'ignore' })));";
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' });
     expect(result.stderr).toBe('');
     expect(result.stdout.trim()).toBe('emdash []');
   });
 
   test('throws any other bridge failure so the runtime warns and retries', async () => {
-    const failure = Object.assign(new Error('does not provide an export named getDb'), {
-      code: 'ERR_SYNTAX',
-    });
+    const failure = Object.assign(new Error('does not provide an export named getDb'), { code: 'ERR_SYNTAX' });
     await expect(
       listEmDashCatalogPages(async () => {
         throw failure;
@@ -258,10 +165,7 @@ describe('the EmDash catalog module', () => {
   });
 
   test('lists published entries through the bridge', async () => {
-    const list = vi.fn(async () => ({
-      items: [entry({ slug: 'hello', data: { title: 'Hello' } })],
-      cursor: null,
-    }));
+    const list = vi.fn(async () => ({ items: [entry({ slug: 'hello', data: { title: 'Hello' } })], cursor: null }));
     const bridge = {
       options: {},
       getDb: async () => ({}),
@@ -272,9 +176,6 @@ describe('the EmDash catalog module', () => {
     };
     const pages = await listEmDashCatalogPages(async () => bridge);
     expect(pages.map((page) => page.pathname)).toEqual(['/posts/hello']);
-    expect(list).toHaveBeenCalledWith(
-      'posts',
-      expect.objectContaining({ where: { status: 'published' } }),
-    );
+    expect(list).toHaveBeenCalledWith('posts', expect.objectContaining({ where: { status: 'published' } }));
   });
 });

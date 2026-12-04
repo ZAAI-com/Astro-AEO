@@ -1,16 +1,10 @@
 // @ts-check
 import { isAbsolute, resolve, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import {
-  corpusTokenizerOptions,
-  probeCorpusTokenizer,
-  validateCorpusTokenizerModule,
-} from '../corpus-tokenizer.js';
+import { corpusTokenizerOptions, probeCorpusTokenizer, validateCorpusTokenizerModule } from '../corpus-tokenizer.js';
 import { FILE_URL, URL_SCHEME, splitSpecifierSuffix } from '../../shared/node/module-specifier.js';
 
-const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (
-  new Function('specifier', 'return import(specifier)')
-);
+const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (new Function('specifier', 'return import(specifier)'));
 
 /**
  * @typedef {{ module: string; specifier: string; options?: import('../../index.js').JsonValue; implementation: ReturnType<typeof validateCorpusTokenizerModule> }} LoadedCorpusTokenizer
@@ -24,13 +18,7 @@ const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (
  * @param {(specifier: string) => Promise<any>} [load]
  * @returns {Promise<LoadedCorpusTokenizer | undefined>}
  */
-export async function preloadCorpusTokenizer(
-  configured,
-  projectRoot,
-  logger,
-  diagnostics = [],
-  load = nativeImport,
-) {
+export async function preloadCorpusTokenizer(configured, projectRoot, logger, diagnostics = [], load = nativeImport) {
   if (!configured) return undefined;
   const module = configured.module instanceof URL ? configured.module.href : configured.module;
   try {
@@ -71,8 +59,7 @@ export function resolveCorpusTokenizerSpecifier(module, projectRoot) {
     const { pathname, suffix } = splitSpecifierSuffix(value);
     return `${pathToFileURL(resolve(projectRoot, pathname)).href}${suffix}`;
   }
-  if (URL_SCHEME.test(value))
-    throw new TypeError('Remote corpus tokenizer modules are not supported.');
+  if (URL_SCHEME.test(value)) throw new TypeError('Remote corpus tokenizer modules are not supported.');
   return value;
 }
 

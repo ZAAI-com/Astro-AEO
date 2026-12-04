@@ -16,16 +16,13 @@ import { isPlainObject } from '../../shared/object.js';
  * @param {{ maxTokens: number; tokenizer: RagRecord['tokenizer']; count: (text: string) => Promise<number> }} input
  */
 export async function planRagRecords(pages, input) {
-  if (!Number.isSafeInteger(input.maxTokens) || input.maxTokens < 1)
-    throw new RangeError('RAG token budget must be positive.');
+  if (!Number.isSafeInteger(input.maxTokens) || input.maxTokens < 1) throw new RangeError('RAG token budget must be positive.');
   /** @type {RagRecord[]} */
   const records = [];
   /** @type {Array<{code: string; severity: 'warning'; message: string; pathname: string}>} */
   const diagnostics = [];
   const identities = new Set();
-  for (const page of [...pages]
-    .filter(isRagEligible)
-    .sort((a, b) => compareCodeUnits(canonicalJson(identity(a)), canonicalJson(identity(b))))) {
+  for (const page of [...pages].filter(isRagEligible).sort((a, b) => compareCodeUnits(canonicalJson(identity(a)), canonicalJson(identity(b))))) {
     const key = canonicalJson(identity(page));
     if (identities.has(key)) throw new TypeError('Duplicate RAG page identity.');
     identities.add(key);
@@ -75,23 +72,13 @@ export async function planRagRecords(pages, input) {
     let activeHeadings = [];
     /** @type {string[]} */
     let chunkHeadings = [];
-    const joined = (/** @type {typeof units} */ items) =>
-      items.map((unit) => unit.text).join('\n\n');
+    const joined = (/** @type {typeof units} */ items) => items.map((unit) => unit.text).join('\n\n');
     const flush = async () => {
       if (!pending.length) return;
       const value = joined(pending);
       const oversized = (await input.count(value)) > input.maxTokens;
-      records.push(
-        await record('chunk', value, ++chunkIndex, [...new Set(chunkHeadings)], oversized),
-      );
-      if (oversized)
-        diagnostics.push({
-          code: 'rag-chunk-over-budget',
-          severity: 'warning',
-          pathname: page.pathname,
-          message:
-            'An indivisible Markdown unit exceeds the RAG token budget and was retained whole.',
-        });
+      records.push(await record('chunk', value, ++chunkIndex, [...new Set(chunkHeadings)], oversized));
+      if (oversized) diagnostics.push({ code: 'rag-chunk-over-budget', severity: 'warning', pathname: page.pathname, message: 'An indivisible Markdown unit exceeds the RAG token budget and was retained whole.' });
       pending = [];
       chunkHeadings = [];
     };
@@ -101,18 +88,11 @@ export async function planRagRecords(pages, input) {
         let end = index + 1;
         while (end < units.length && !units[end].sectionStart) end++;
         const section = units.slice(index, end);
-        if (
-          (await input.count(joined(section))) <= input.maxTokens &&
-          (await input.count(joined([...pending, ...section]))) > input.maxTokens
-        )
-          await flush();
+        if ((await input.count(joined(section))) <= input.maxTokens && (await input.count(joined([...pending, ...section]))) > input.maxTokens) await flush();
       }
-      if (pending.length && (await input.count(joined([...pending, unit]))) > input.maxTokens)
-        await flush();
+      if (pending.length && (await input.count(joined([...pending, unit]))) > input.maxTokens) await flush();
       for (const heading of unit.headings) {
-        const level =
-          /^ {0,3}(#{1,6})(?:[ \t]|$)/.exec(heading)?.[1].length ??
-          (/\n {0,3}=+/.test(heading) ? 1 : 2);
+        const level = /^ {0,3}(#{1,6})(?:[ \t]|$)/.exec(heading)?.[1].length ?? (/\n {0,3}=+/.test(heading) ? 1 : 2);
         activeHeadings = activeHeadings.filter((entry) => entry.level < level);
         activeHeadings.push({ level, text: heading });
       }
@@ -135,47 +115,22 @@ export function validateRagReplacement(value, original) {
   if (!isRagRecord(value)) return false;
   const { metadata: _old, ...protectedFields } = original;
   const { metadata: _new, ...replacement } = value;
-  return (
-    canonicalJson(protectedFields) === canonicalJson(replacement) &&
-    ['url', 'pathname', 'locale', 'language', 'contentVersion', 'versionGroup'].every(
-      (key) => value.metadata[key] === original.metadata[key],
-    )
-  );
+  return canonicalJson(protectedFields) === canonicalJson(replacement) && ['url', 'pathname', 'locale', 'language', 'contentVersion', 'versionGroup'].every((key) => value.metadata[key] === original.metadata[key]);
 }
 
 /** @param {unknown} value @returns {value is RagRecord} */
 export function isRagRecord(value) {
   if (!isPlainObject(value)) return false;
   const item = /** @type {any} */ (value);
-  const fields = [
-    'version',
-    'kind',
-    'id',
-    'pageId',
-    'chunkIndex',
-    'text',
-    'tokenCount',
-    'tokenizer',
-    'hash',
-    'pageHash',
-    'headings',
-    'oversized',
-    'metadata',
-  ];
+  const fields = ['version', 'kind', 'id', 'pageId', 'chunkIndex', 'text', 'tokenCount', 'tokenizer', 'hash', 'pageHash', 'headings', 'oversized', 'metadata'];
   return (
-    Object.keys(item).length ===
-      fields.length + (Object.hasOwn(item, 'tokenizerFallback') ? 1 : 0) &&
+    Object.keys(item).length === fields.length + (Object.hasOwn(item, 'tokenizerFallback') ? 1 : 0) &&
     fields.every((key) => Object.hasOwn(item, key)) &&
     item.version === 1 &&
     ['page', 'chunk'].includes(item.kind) &&
     /^page:[a-f\d]{64}$/.test(item.pageId) &&
-    item.id ===
-      (item.kind === 'page'
-        ? item.pageId
-        : `${item.pageId}:chunk:${String(item.chunkIndex).padStart(4, '0')}`) &&
-    (item.kind === 'page'
-      ? item.chunkIndex === null
-      : Number.isSafeInteger(item.chunkIndex) && item.chunkIndex > 0) &&
+    item.id === (item.kind === 'page' ? item.pageId : `${item.pageId}:chunk:${String(item.chunkIndex).padStart(4, '0')}`) &&
+    (item.kind === 'page' ? item.chunkIndex === null : Number.isSafeInteger(item.chunkIndex) && item.chunkIndex > 0) &&
     typeof item.text === 'string' &&
     !item.text.includes('\r') &&
     Number.isSafeInteger(item.tokenCount) &&
@@ -192,36 +147,15 @@ export function isRagRecord(value) {
     Array.isArray(item.headings) &&
     item.headings.every((/** @type {unknown} */ heading) => typeof heading === 'string') &&
     typeof item.oversized === 'boolean' &&
-    (item.tokenizerFallback === undefined ||
-      (isPlainObject(item.tokenizerFallback) &&
-        Object.keys(item.tokenizerFallback).length === 1 &&
-        ['preflight', 'count'].includes(item.tokenizerFallback.reason))) &&
+    (item.tokenizerFallback === undefined || (isPlainObject(item.tokenizerFallback) && Object.keys(item.tokenizerFallback).length === 1 && ['preflight', 'count'].includes(item.tokenizerFallback.reason))) &&
     isPlainObject(item.metadata) &&
-    [
-      'url',
-      'pathname',
-      'title',
-      'locale',
-      'language',
-      'contentVersion',
-      'versionGroup',
-      'section',
-    ].every((key) => Object.hasOwn(item.metadata, key)) &&
+    ['url', 'pathname', 'title', 'locale', 'language', 'contentVersion', 'versionGroup', 'section'].every((key) => Object.hasOwn(item.metadata, key)) &&
     typeof item.metadata.url === 'string' &&
     typeof item.metadata.title === 'string' &&
     typeof item.metadata.pathname === 'string' &&
     inspectRootPathname(item.metadata.pathname) !== null &&
-    ['locale', 'language', 'contentVersion', 'versionGroup', 'section'].every(
-      (key) => item.metadata[key] === null || typeof item.metadata[key] === 'string',
-    ) &&
-    Object.entries(item.metadata).every(
-      ([key, entry]) =>
-        /^[A-Za-z][A-Za-z\d_]{0,63}$/.test(key) &&
-        (entry === null ||
-          typeof entry === 'string' ||
-          typeof entry === 'boolean' ||
-          (typeof entry === 'number' && Number.isFinite(entry))),
-    )
+    ['locale', 'language', 'contentVersion', 'versionGroup', 'section'].every((key) => item.metadata[key] === null || typeof item.metadata[key] === 'string') &&
+    Object.entries(item.metadata).every(([key, entry]) => /^[A-Za-z][A-Za-z\d_]{0,63}$/.test(key) && (entry === null || typeof entry === 'string' || typeof entry === 'boolean' || (typeof entry === 'number' && Number.isFinite(entry))))
   );
 }
 
@@ -232,33 +166,19 @@ export function serializeRagRecords(records) {
 
 /** @param {any} page */
 function identity(page) {
-  return {
-    url: safeUrl(page.canonicalUrl ?? page.url),
-    pathname: inspectRootPathname(page.pathname)?.decoded ?? page.pathname,
-    locale: page.locale ?? null,
-    version: page.version ?? null,
-  };
+  return { url: safeUrl(page.canonicalUrl ?? page.url), pathname: inspectRootPathname(page.pathname)?.decoded ?? page.pathname, locale: page.locale ?? null, version: page.version ?? null };
 }
 /** Only public canonical URL components enter metadata; no credentials/query/fragment.
  * @param {unknown} raw */
 function safeUrl(raw) {
   if (typeof raw !== 'string') throw new TypeError('RAG records require a canonical URL.');
   const url = new URL(raw);
-  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password)
-    throw new TypeError('RAG canonical URL must be public HTTP(S).');
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new TypeError('RAG canonical URL must be public HTTP(S).');
   url.search = '';
   url.hash = '';
   return url.href;
 }
 /** @param {any} page */
 export function isRagEligible(page) {
-  return (
-    !page.corpusExcluded &&
-    page.directives?.index !== false &&
-    page.directives?.includeInLlms !== false &&
-    page.directives?.includeInLlmsFull !== false &&
-    !(page.aeoTokens ?? []).some((/** @type {string} */ token) =>
-      ['noindex', 'no-llms', 'no-llms-full'].includes(token),
-    )
-  );
+  return !page.corpusExcluded && page.directives?.index !== false && page.directives?.includeInLlms !== false && page.directives?.includeInLlmsFull !== false && !(page.aeoTokens ?? []).some((/** @type {string} */ token) => ['noindex', 'no-llms', 'no-llms-full'].includes(token));
 }

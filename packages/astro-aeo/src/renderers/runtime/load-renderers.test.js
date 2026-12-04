@@ -37,9 +37,7 @@ describe('runtime Markdown renderer loading', () => {
       status: 'continue',
       diagnostics: [{ code: 'markdown-renderer-runtime-load-failed', severity: 'warning' }],
     });
-    expect(console.warn).toHaveBeenCalledWith(
-      expect.stringContaining('rendered HTML extraction was retained'),
-    );
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('rendered HTML extraction was retained'));
     expect(console.warn).not.toHaveBeenCalledWith(expect.stringContaining('preflight name'));
   });
 
@@ -50,12 +48,7 @@ describe('runtime Markdown renderer loading', () => {
         name: 'pure',
         module: './pure.js',
         cache: { pure: true, version: '1' },
-        load: async () => ({
-          name: 'pure',
-          apiVersion: 1,
-          render,
-          cache: { pure: true, version: '1' },
-        }),
+        load: async () => ({ name: 'pure', apiVersion: 1, render, cache: { pure: true, version: '1' } }),
       },
     ];
     const [renderer] = await loadRuntimeMarkdownRenderers(loaders);
@@ -64,21 +57,9 @@ describe('runtime Markdown renderer loading', () => {
   });
 
   test.each([
-    [
-      'version drift',
-      { pure: true, version: '1' },
-      { name: 'pure', apiVersion: 1, render() {}, cache: { pure: true, version: '2' } },
-    ],
-    [
-      'a declaration the preflight did not see',
-      undefined,
-      { name: 'pure', apiVersion: 1, render() {}, cache: { pure: true, version: '1' } },
-    ],
-    [
-      'a declaration dropped since the preflight',
-      { pure: true, version: '1' },
-      { name: 'pure', apiVersion: 1, render() {} },
-    ],
+    ['version drift', { pure: true, version: '1' }, { name: 'pure', apiVersion: 1, render() {}, cache: { pure: true, version: '2' } }],
+    ['a declaration the preflight did not see', undefined, { name: 'pure', apiVersion: 1, render() {}, cache: { pure: true, version: '1' } }],
+    ['a declaration dropped since the preflight', { pure: true, version: '1' }, { name: 'pure', apiVersion: 1, render() {} }],
   ])('isolates the renderer on %s', async (_label, declared, exported) => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const loaders = [
@@ -95,11 +76,7 @@ describe('runtime Markdown renderer loading', () => {
       status: 'continue',
       diagnostics: [{ code: 'markdown-renderer-runtime-load-failed', severity: 'warning' }],
     });
-    expect(console.warn).toHaveBeenCalledWith(
-      expect.stringContaining('rendered HTML extraction was retained'),
-    );
-    expect(console.warn).not.toHaveBeenCalledWith(
-      expect.stringContaining('cache declaration changed'),
-    );
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('rendered HTML extraction was retained'));
+    expect(console.warn).not.toHaveBeenCalledWith(expect.stringContaining('cache declaration changed'));
   });
 });

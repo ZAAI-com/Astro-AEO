@@ -47,8 +47,7 @@ import { pageId } from './plan-helpers.js';
  * @param {(text: string) => Promise<number>} count
  */
 export function createTextAdder(scope, artifacts, count) {
-  const { input, origin, mode, allLocales, locales, participatingPages, topologyLocaleCount } =
-    scope;
+  const { input, origin, mode, allLocales, locales, participatingPages, topologyLocaleCount } = scope;
   /**
    * @param {string} pathname
    * @param {CorpusTextArtifact['kind']} kind
@@ -59,27 +58,12 @@ export function createTextAdder(scope, artifacts, count) {
    * @param {string|null} [sourcePathname]
    * @param {string[]} [pageIds]
    */
-  const addText = async (
-    pathname,
-    kind,
-    locale,
-    section,
-    part,
-    contents,
-    sourcePathname = null,
-    pageIds,
-  ) => {
+  const addText = async (pathname, kind, locale, section, part, contents, sourcePathname = null, pageIds) => {
     const produce = typeof contents === 'function' ? contents : () => contents;
     let text;
     if (typeof contents === 'function' && input.cachedText) {
-      const directory =
-        (mode === 'both' || (mode === 'auto' && topologyLocaleCount > 1)) &&
-        pathname === '/llms.txt';
-      const relevantPages = directory
-        ? []
-        : locale === null
-          ? participatingPages
-          : (locales.find((group) => group.locale === locale)?.pages ?? []);
+      const directory = (mode === 'both' || (mode === 'auto' && topologyLocaleCount > 1)) && pathname === '/llms.txt';
+      const relevantPages = directory ? [] : locale === null ? participatingPages : (locales.find((group) => group.locale === locale)?.pages ?? []);
       const identity = {
         pathname,
         kind,
@@ -100,13 +84,8 @@ export function createTextAdder(scope, artifacts, count) {
               })),
             }
           : {}),
-        family: directory
-          ? undefined
-          : kind === 'index'
-            ? input.config.corpus.index
-            : { mode: input.config.corpus.full.mode },
-        markdown:
-          kind === 'index' && !directory ? { enabled: input.config.markdown.enabled } : undefined,
+        family: directory ? undefined : kind === 'index' ? input.config.corpus.index : { mode: input.config.corpus.full.mode },
+        markdown: kind === 'index' && !directory ? { enabled: input.config.markdown.enabled } : undefined,
         pages: relevantPages.map((page) => ({
           pathname: page.pathname,
           url: page.url,
@@ -120,20 +99,9 @@ export function createTextAdder(scope, artifacts, count) {
           aeoTokens: page.aeoTokens,
           rendering: page.rendering,
           ...(kind === 'index' ? {} : { markdown: pageMarkdown(page) }),
-          ...(kind === 'index' && input.config.corpus.index.showLastModified
-            ? { lastModified: page.lastModified }
-            : {}),
+          ...(kind === 'index' && input.config.corpus.index.showLastModified ? { lastModified: page.lastModified } : {}),
         })),
-        ...(directory
-          ? {
-              directory: allLocales.map((group) => ({
-                locale: group.locale,
-                language: group.language,
-                origin: group.origin,
-                origins: [...new Set(group.pages.map((page) => page.origin))].sort(),
-              })),
-            }
-          : {}),
+        ...(directory ? { directory: allLocales.map((group) => ({ locale: group.locale, language: group.language, origin: group.origin, origins: [...new Set(group.pages.map((page) => page.origin))].sort() })) } : {}),
       };
       text = await input.cachedText(identity, produce);
     } else text = produce();

@@ -11,23 +11,11 @@ import { PLUGIN_STAGES } from '../stages.js';
  * as opposed to `plugin-scope-isolated`, which is a plugin deliberately excluding one.
  * Consumers that reason about inventory completeness read this rather than restating it.
  */
-export const PLUGIN_PAGE_LOSS_CODES = Object.freeze([
-  'plugin-hook-failed',
-  'plugin-invalid-result',
-  'plugin-invalid-replacement',
-  'plugin-invalid-diagnostics',
-]);
+export const PLUGIN_PAGE_LOSS_CODES = Object.freeze(['plugin-hook-failed', 'plugin-invalid-result', 'plugin-invalid-replacement', 'plugin-invalid-diagnostics']);
 
 const STAGE_SET = new Set(PLUGIN_STAGES);
 // Edit together with the `on()` overload's stage union in src/index.d.ts.
-const CACHEABLE_STAGES = new Set([
-  'rag:record',
-  'page:discovered',
-  'page:extract',
-  'page:transform',
-  'page:metadata',
-  'graph:build',
-]);
+const CACHEABLE_STAGES = new Set(['rag:record', 'page:discovered', 'page:extract', 'page:transform', 'page:metadata', 'graph:build']);
 
 /**
  * Set up the internal and public plugins once, preserving registration order.
@@ -51,10 +39,7 @@ export async function createPluginDispatcher({ plugins = [], internalPlugins = [
   const names = new Set();
   const userHookStages = new Set();
 
-  for (const entry of [
-    ...internalPlugins.map((plugin) => ({ plugin, internal: true })),
-    ...plugins.map((plugin) => ({ plugin, internal: false })),
-  ]) {
+  for (const entry of [...internalPlugins.map((plugin) => ({ plugin, internal: true })), ...plugins.map((plugin) => ({ plugin, internal: false }))]) {
     const { plugin, internal } = entry;
     validateDefinition(plugin, internal, names);
     names.add(plugin.name);
@@ -64,20 +49,13 @@ export async function createPluginDispatcher({ plugins = [], internalPlugins = [
       command,
       /** @param {import('../../index.js').AstroAeoPluginStage} stage @param {import('../../index.js').AstroAeoPluginHook<any>} hook @param {{ cache?: import('../../index.js').CacheDeclaration; recoverable?: boolean }} [options] */
       on(stage, hook, options = {}) {
-        if (!active)
-          throw new AeoConfigError(
-            `astro-aeo: plugin "${plugin.name}" registered a hook after setup completed.`,
-          );
+        if (!active) throw new AeoConfigError(`astro-aeo: plugin "${plugin.name}" registered a hook after setup completed.`);
         if (!STAGE_SET.has(stage) || typeof hook !== 'function') {
-          throw new AeoConfigError(
-            `astro-aeo: plugin "${plugin.name}" registered an invalid ${String(stage)} hook.`,
-          );
+          throw new AeoConfigError(`astro-aeo: plugin "${plugin.name}" registered an invalid ${String(stage)} hook.`);
         }
         const cache = validateCacheDeclaration(plugin.name, stage, options.cache);
         if (options.recoverable !== undefined && typeof options.recoverable !== 'boolean') {
-          throw new AeoConfigError(
-            `astro-aeo: plugin "${plugin.name}" hook recoverable must be a boolean.`,
-          );
+          throw new AeoConfigError(`astro-aeo: plugin "${plugin.name}" hook recoverable must be a boolean.`);
         }
         const registrations = hooks.get(stage) ?? [];
         registrations.push({
@@ -92,15 +70,10 @@ export async function createPluginDispatcher({ plugins = [], internalPlugins = [
       },
       /** @param {import('../../index.js').PluginArtifactClaim} claim */
       claimArtifact(claim) {
-        if (!active)
-          throw new AeoConfigError(
-            `astro-aeo: plugin "${plugin.name}" claimed an artifact after setup completed.`,
-          );
+        if (!active) throw new AeoConfigError(`astro-aeo: plugin "${plugin.name}" claimed an artifact after setup completed.`);
         const normalized = validateClaim(plugin.name, claim);
         if (claimIds.has(normalized.id)) {
-          throw new AeoConfigError(
-            `astro-aeo: plugin "${plugin.name}" declared duplicate artifact id "${normalized.id}".`,
-          );
+          throw new AeoConfigError(`astro-aeo: plugin "${plugin.name}" declared duplicate artifact id "${normalized.id}".`);
         }
         claimIds.add(normalized.id);
         claims.push({ ...normalized, plugin: plugin.name });
@@ -119,22 +92,14 @@ export async function createPluginDispatcher({ plugins = [], internalPlugins = [
     }
 
     if (plugin.runtime) {
-      const options =
-        plugin.runtime.options === undefined
-          ? undefined
-          : cloneJsonValue(plugin.runtime.options, `plugin ${plugin.name} runtime options`);
+      const options = plugin.runtime.options === undefined ? undefined : cloneJsonValue(plugin.runtime.options, `plugin ${plugin.name} runtime options`);
       if (options !== undefined) runtimeOptions.set(plugin.name, options);
       runtime.push({
         name: plugin.name,
         apiVersion: 1,
-        entrypoint:
-          plugin.runtime.entrypoint instanceof URL
-            ? plugin.runtime.entrypoint.href
-            : plugin.runtime.entrypoint,
+        entrypoint: plugin.runtime.entrypoint instanceof URL ? plugin.runtime.entrypoint.href : plugin.runtime.entrypoint,
         ...(options === undefined ? {} : { options }),
-        stages: PLUGIN_STAGES.filter((stage) =>
-          hooks.get(stage)?.some((item) => item.plugin === plugin.name),
-        ),
+        stages: PLUGIN_STAGES.filter((stage) => hooks.get(stage)?.some((item) => item.plugin === plugin.name)),
         hookManifest: PLUGIN_STAGES.flatMap((stage) =>
           (hooks.get(stage) ?? [])
             .filter((item) => item.plugin === plugin.name)
@@ -145,9 +110,7 @@ export async function createPluginDispatcher({ plugins = [], internalPlugins = [
               ...(item.recoverable ? { recoverable: true } : {}),
             })),
         ),
-        claims: claims
-          .filter((claim) => claim.plugin === plugin.name)
-          .map(({ plugin: _plugin, ...claim }) => claim),
+        claims: claims.filter((claim) => claim.plugin === plugin.name).map(({ plugin: _plugin, ...claim }) => claim),
       });
     }
   }
@@ -199,9 +162,7 @@ export async function createPluginDispatcher({ plugins = [], internalPlugins = [
             diagnostics.push(recoveredHookDiagnostic(registration.plugin, stage, context.pathname));
             continue;
           }
-          diagnostics.push(
-            failure(registration.plugin, stage, context.pathname, 'plugin-hook-failed'),
-          );
+          diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-hook-failed'));
           return { value, diagnostics, isolated: true };
         }
 
@@ -209,36 +170,26 @@ export async function createPluginDispatcher({ plugins = [], internalPlugins = [
         try {
           normalized = normalizeResult(result, registration.plugin, stage, context.pathname);
         } catch {
-          diagnostics.push(
-            failure(registration.plugin, stage, context.pathname, 'plugin-invalid-result'),
-          );
+          diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-invalid-result'));
           return { value, diagnostics, isolated: true };
         }
         diagnostics.push(...normalized.diagnostics);
-        if (!normalized.invalid && normalized.action === 'drop')
-          return { value, diagnostics, isolated: false, dropped: true };
+        if (!normalized.invalid && normalized.action === 'drop') return { value, diagnostics, isolated: false, dropped: true };
         if (normalized.invalid || normalized.action === 'isolate') {
           if (normalized.action === 'isolate' && normalized.diagnostics.length === 0) {
-            diagnostics.push(
-              failure(registration.plugin, stage, context.pathname, 'plugin-scope-isolated'),
-            );
+            diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-scope-isolated'));
           }
           return { value, diagnostics, isolated: true };
         }
         if (normalized.action === 'replace') {
           try {
-            const replacement = immutableJsonValue(
-              normalized.value,
-              `${registration.plugin} ${stage} replacement`,
-            );
+            const replacement = immutableJsonValue(normalized.value, `${registration.plugin} ${stage} replacement`);
             if (context.validate && !context.validate(replacement)) {
               throw new TypeError('invalid plugin replacement');
             }
             value = /** @type {T} */ (replacement);
           } catch {
-            diagnostics.push(
-              failure(registration.plugin, stage, context.pathname, 'plugin-invalid-replacement'),
-            );
+            diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-invalid-replacement'));
             return { value, diagnostics, isolated: true };
           }
         }
@@ -252,21 +203,10 @@ export async function createPluginDispatcher({ plugins = [], internalPlugins = [
 function validateCacheDeclaration(plugin, stage, value) {
   if (value === undefined) return undefined;
   if (!CACHEABLE_STAGES.has(stage)) {
-    throw new AeoConfigError(
-      `astro-aeo: plugin "${plugin}" cannot declare cache behavior for ${stage}.`,
-    );
+    throw new AeoConfigError(`astro-aeo: plugin "${plugin}" cannot declare cache behavior for ${stage}.`);
   }
-  if (
-    !value ||
-    typeof value !== 'object' ||
-    Array.isArray(value) ||
-    /** @type {any} */ (value).pure !== true ||
-    typeof (/** @type {any} */ (value).version) !== 'string' ||
-    !(/** @type {any} */ (value).version.trim())
-  ) {
-    throw new AeoConfigError(
-      `astro-aeo: plugin "${plugin}" registered an invalid cache declaration for ${stage}.`,
-    );
+  if (!value || typeof value !== 'object' || Array.isArray(value) || /** @type {any} */ (value).pure !== true || typeof (/** @type {any} */ (value).version) !== 'string' || !(/** @type {any} */ (value).version.trim())) {
+    throw new AeoConfigError(`astro-aeo: plugin "${plugin}" registered an invalid cache declaration for ${stage}.`);
   }
   return Object.freeze({
     pure: /** @type {const} */ (true),
@@ -276,44 +216,30 @@ function validateCacheDeclaration(plugin, stage, value) {
 
 /** @param {import('../../index.js').AstroAeoPlugin} plugin @param {boolean} internal @param {Set<string>} names */
 function validateDefinition(plugin, internal, names) {
-  if (
-    !plugin ||
-    typeof plugin !== 'object' ||
-    typeof plugin.name !== 'string' ||
-    !plugin.name.trim()
-  ) {
+  if (!plugin || typeof plugin !== 'object' || typeof plugin.name !== 'string' || !plugin.name.trim()) {
     throw new AeoConfigError('astro-aeo: every plugin must have a non-empty name.');
   }
   if (!internal && plugin.name.startsWith('astro-aeo:')) {
     throw new AeoConfigError(`astro-aeo: plugin name "${plugin.name}" uses a reserved prefix.`);
   }
-  if (names.has(plugin.name))
-    throw new AeoConfigError(`astro-aeo: duplicate plugin name "${plugin.name}".`);
+  if (names.has(plugin.name)) throw new AeoConfigError(`astro-aeo: duplicate plugin name "${plugin.name}".`);
   if (plugin.apiVersion !== 1 || typeof plugin.setup !== 'function') {
-    throw new AeoConfigError(
-      `astro-aeo: plugin "${plugin.name}" must implement API version 1 setup.`,
-    );
+    throw new AeoConfigError(`astro-aeo: plugin "${plugin.name}" must implement API version 1 setup.`);
   }
 }
 
 /** @param {string} plugin @param {import('../../index.js').PluginArtifactClaim} claim */
 function validateClaim(plugin, claim) {
   if (!claim || typeof claim !== 'object' || typeof claim.id !== 'string' || !claim.id.trim()) {
-    throw new AeoConfigError(
-      `astro-aeo: plugin "${plugin}" artifact claims require a non-empty id.`,
-    );
+    throw new AeoConfigError(`astro-aeo: plugin "${plugin}" artifact claims require a non-empty id.`);
   }
   try {
     assertExactPathname(claim.pathname, 'artifact pathname');
   } catch {
-    throw new AeoConfigError(
-      `astro-aeo: plugin "${plugin}" artifact "${claim.id}" must claim one exact app-relative pathname.`,
-    );
+    throw new AeoConfigError(`astro-aeo: plugin "${plugin}" artifact "${claim.id}" must claim one exact app-relative pathname.`);
   }
   if (claim.replace !== undefined && typeof claim.replace !== 'boolean') {
-    throw new AeoConfigError(
-      `astro-aeo: plugin "${plugin}" artifact "${claim.id}" replace must be boolean.`,
-    );
+    throw new AeoConfigError(`astro-aeo: plugin "${plugin}" artifact "${claim.id}" replace must be boolean.`);
   }
   return { id: claim.id, pathname: claim.pathname, ...(claim.replace ? { replace: true } : {}) };
 }
@@ -326,13 +252,7 @@ function validateClaim(plugin, claim) {
  */
 function normalizeResult(result, plugin, stage, pathname) {
   if (result === undefined) return { action: 'keep', diagnostics: [] };
-  if (
-    !result ||
-    typeof result !== 'object' ||
-    !['keep', 'replace', 'isolate', ...(stage === 'rag:record' ? ['drop'] : [])].includes(
-      /** @type {any} */ (result).action,
-    )
-  ) {
+  if (!result || typeof result !== 'object' || !['keep', 'replace', 'isolate', ...(stage === 'rag:record' ? ['drop'] : [])].includes(/** @type {any} */ (result).action)) {
     return {
       action: 'isolate',
       diagnostics: [failure(plugin, stage, pathname, 'plugin-invalid-result')],
@@ -340,12 +260,7 @@ function normalizeResult(result, plugin, stage, pathname) {
     };
   }
   const action = /** @type {any} */ (result).action;
-  const diagnostics = sanitizeDiagnostics(
-    /** @type {any} */ (result).diagnostics,
-    plugin,
-    stage,
-    pathname,
-  );
+  const diagnostics = sanitizeDiagnostics(/** @type {any} */ (result).diagnostics, plugin, stage, pathname);
   if (diagnostics === null) {
     return {
       action: 'isolate',

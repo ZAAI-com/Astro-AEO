@@ -1,25 +1,12 @@
 // @ts-check
 import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import {
-  companionRewriteWarning,
-  corpusRewriteWarning,
-  createFetchFailureSink,
-  isForbiddenPrerenderedRewriteError,
-  isNoMatchingStaticPathError,
-  resetRewriteWarningsForTest,
-  rewriteFailureCause,
-  warnDevCompanionRewriteFailure,
-  warnDevCorpusRewriteFailure,
-} from './rewrite-diagnostics.js';
+import { companionRewriteWarning, corpusRewriteWarning, createFetchFailureSink, isForbiddenPrerenderedRewriteError, isNoMatchingStaticPathError, resetRewriteWarningsForTest, rewriteFailureCause, warnDevCompanionRewriteFailure, warnDevCorpusRewriteFailure } from './rewrite-diagnostics.js';
 import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
 /** The shape Astro throws: an AstroError carrying a stable `title`. */
 function noMatchingStaticPath(pathname = '/alpha/') {
-  const error = new Error(
-    'A `getStaticPaths()` route pattern was matched, but no matching static path ' +
-      `was found for requested path \`${pathname}\`.`,
-  );
+  const error = new Error('A `getStaticPaths()` route pattern was matched, but no matching static path ' + `was found for requested path \`${pathname}\`.`);
   error.name = 'NoMatchingStaticPathFound';
   // @ts-expect-error AstroError carries a title; plain Errors do not.
   error.title = 'No static path found for requested path.';
@@ -28,11 +15,7 @@ function noMatchingStaticPath(pathname = '/alpha/') {
 
 /** The shape Astro throws when an on-demand route rewrites to a prerendered one. */
 function forbiddenRewrite(pathname = '/about/') {
-  const error = new Error(
-    `You tried to rewrite the on-demand route '/about.md' with the static route ` +
-      `'${pathname}', when using the 'server' output. The component ` +
-      "'src/pages/about.astro' is marked as prerendered.",
-  );
+  const error = new Error(`You tried to rewrite the on-demand route '/about.md' with the static route ` + `'${pathname}', when using the 'server' output. The component ` + "'src/pages/about.astro' is marked as prerendered.");
   error.name = 'ForbiddenRewrite';
   // @ts-expect-error AstroError carries a title; plain Errors do not.
   error.title = 'Forbidden rewrite to a static route.';
@@ -86,9 +69,7 @@ describe('isNoMatchingStaticPathError', () => {
   test('recognizes the error by title, by name, and by message', () => {
     expect(isNoMatchingStaticPathError(noMatchingStaticPath())).toBe(true);
     expect(isNoMatchingStaticPathError({ name: 'NoMatchingStaticPathFound' })).toBe(true);
-    expect(
-      isNoMatchingStaticPathError({ message: 'no matching static path was found for /x/' }),
-    ).toBe(true);
+    expect(isNoMatchingStaticPathError({ message: 'no matching static path was found for /x/' })).toBe(true);
   });
 
   test('does not claim unrelated failures', () => {
@@ -109,13 +90,7 @@ describe('isForbiddenPrerenderedRewriteError', () => {
     const { existsSync } = await import('node:fs');
     const { pathToFileURL } = await import('node:url');
     const legacy = join(PACKAGE_ROOT, 'node_modules/astro/dist/core/errors/errors-data.js');
-    const errorsUrl = existsSync(legacy)
-      ? pathToFileURL(legacy)
-      : pathToFileURL(
-          createRequire(createRequire(import.meta.url).resolve('astro/package.json')).resolve(
-            '@astrojs/runtime/_internal/core/errors/errors-data.js',
-          ),
-        );
+    const errorsUrl = existsSync(legacy) ? pathToFileURL(legacy) : pathToFileURL(createRequire(createRequire(import.meta.url).resolve('astro/package.json')).resolve('@astrojs/runtime/_internal/core/errors/errors-data.js'));
     const errorsData = readFileSync(errorsUrl, 'utf8');
     expect(errorsData).toContain('name: "ForbiddenRewrite"');
     expect(errorsData).toContain('title: "Forbidden rewrite to a static route."');
@@ -123,19 +98,13 @@ describe('isForbiddenPrerenderedRewriteError', () => {
     // definition on every supported major.
     const { ForbiddenRewrite } = await import(errorsUrl.href);
 
-    const error = new Error(
-      "You tried to rewrite the on-demand route '/about.md' with the static route " +
-        "'/about/', when using the 'server' output. The component 'src/pages/about.astro' " +
-        'is marked as prerendered.',
-    );
+    const error = new Error("You tried to rewrite the on-demand route '/about.md' with the static route " + "'/about/', when using the 'server' output. The component 'src/pages/about.astro' " + 'is marked as prerendered.');
     error.name = 'ForbiddenRewrite';
     // @ts-expect-error AstroError carries a title; plain Errors do not.
     error.title = 'Forbidden rewrite to a static route.';
     expect(isForbiddenPrerenderedRewriteError(error)).toBe(true);
     expect(isForbiddenPrerenderedRewriteError({ name: 'ForbiddenRewrite' })).toBe(true);
-    expect(
-      isForbiddenPrerenderedRewriteError({ title: 'Forbidden rewrite to a static route.' }),
-    ).toBe(true);
+    expect(isForbiddenPrerenderedRewriteError({ title: 'Forbidden rewrite to a static route.' })).toBe(true);
     // The message fallback needs the whole sentence, so it cannot be satisfied by
     // the prerendered phrase alone. Pin the two other parts against the installed
     // Astro, because a release that rewords them turns this branch off.
@@ -148,11 +117,7 @@ describe('isForbiddenPrerenderedRewriteError', () => {
   // A true answer here sends the request to the anonymous development loopback, so
   // an application error that happens to mention prerendering must not reach it.
   test('does not claim an application error that merely says prerendered', () => {
-    expect(
-      isForbiddenPrerenderedRewriteError(
-        new Error("the cache entry for '/a.astro' is marked as prerendered"),
-      ),
-    ).toBe(false);
+    expect(isForbiddenPrerenderedRewriteError(new Error("the cache entry for '/a.astro' is marked as prerendered"))).toBe(false);
     expect(isForbiddenPrerenderedRewriteError({ message: 'is marked as prerendered' })).toBe(false);
   });
 
@@ -165,16 +130,13 @@ describe('isForbiddenPrerenderedRewriteError', () => {
   // branch stops being equivalent and this fails instead of leaking headers.
   test('is thrown only for a prerendered target, whose render Astro makes anonymous', async () => {
     const { readFileSync } = await import('node:fs');
-    const read = (/** @type {string} */ relative) =>
-      readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/dist/core', relative), 'utf8');
+    const read = (/** @type {string} */ relative) => readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/dist/core', relative), 'utf8');
 
     // The throw site: guarded by the target route's own `prerender` flag.
     expect(read('middleware/sequence.js')).toContain('routeData.prerender === true');
 
     // The request that target would have received: headers replaced wholesale.
-    expect(read('routing/rewrite.js')).toContain(
-      'headers: isPrerendered ? {} : oldRequest.headers',
-    );
+    expect(read('routing/rewrite.js')).toContain('headers: isPrerendered ? {} : oldRequest.headers');
 
     // And the query string dropped, so the loopback's preserved query cannot make
     // the loopback render see more than the in-process render would have.
@@ -199,9 +161,7 @@ describe('rewriteFailureCause', () => {
   });
 
   test('falls back to the underlying message for anything else', () => {
-    expect(rewriteFailureCause(new Error('session provider exploded'))).toBe(
-      'session provider exploded',
-    );
+    expect(rewriteFailureCause(new Error('session provider exploded'))).toBe('session provider exploded');
   });
 });
 
@@ -262,17 +222,13 @@ describe('message builders', () => {
   test('name the forbidden-rewrite cause when the loopback never rescued the page', () => {
     const sink = createFetchFailureSink();
     sink.record('/about/', forbiddenRewrite());
-    expect(companionRewriteWarning('/about.md', sink)).toContain(
-      'the Markdown companion for /about.md could not be rendered',
-    );
+    expect(companionRewriteWarning('/about.md', sink)).toContain('the Markdown companion for /about.md could not be rendered');
     expect(companionRewriteWarning('/about.md', sink)).toContain('is marked as prerendered');
   });
 
   test('describe a failure with no error object without throwing', () => {
     const sink = createFetchFailureSink();
     sink.record('/odd/', undefined);
-    expect(companionRewriteWarning('/odd/', sink)).toContain(
-      'the rewrite failed without an error message.',
-    );
+    expect(companionRewriteWarning('/odd/', sink)).toContain('the rewrite failed without an error message.');
   });
 });

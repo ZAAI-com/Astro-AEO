@@ -58,10 +58,7 @@ describe('request-level corpus loop and limit guards', () => {
 
   test('a matching conditional tag cannot replace the required 503 status', async () => {
     const first = await onRequest(context(), vi.fn());
-    const response = await onRequest(
-      context({ 'if-none-match': first.headers.get('etag') }),
-      vi.fn(),
-    );
+    const response = await onRequest(context({ 'if-none-match': first.headers.get('etag') }), vi.fn());
     expect(response.status).toBe(503);
     expect(response.headers.get('cache-control')).toBe('no-store');
   });

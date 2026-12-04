@@ -12,8 +12,7 @@ const LEVELS = Object.freeze({ error: 'error', warning: 'warning', info: 'note' 
 export function renderSarif(report) {
   /** @type {Map<string, import('../../../index.js').Finding>} */
   const rules = new Map();
-  for (const finding of report.findings)
-    if (!rules.has(finding.ruleId)) rules.set(finding.ruleId, finding);
+  for (const finding of report.findings) if (!rules.has(finding.ruleId)) rules.set(finding.ruleId, finding);
   const ruleIds = [...rules.keys()];
   const sarif = {
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
@@ -44,23 +43,14 @@ export function renderSarif(report) {
                 locations: [
                   {
                     physicalLocation: {
-                      artifactLocation: {
-                        uri: encodeURI(finding.file.replace(/^\//, '')),
-                        uriBaseId: 'AUDITROOT',
-                      },
+                      artifactLocation: { uri: encodeURI(finding.file.replace(/^\//, '')), uriBaseId: 'AUDITROOT' },
                       ...(validLocation(finding.location) && finding.location
                         ? {
                             region: {
                               startLine: finding.location.line,
-                              ...(finding.location.column
-                                ? { startColumn: finding.location.column }
-                                : {}),
-                              ...(finding.location.endLine
-                                ? { endLine: finding.location.endLine }
-                                : {}),
-                              ...(finding.location.endColumn
-                                ? { endColumn: finding.location.endColumn }
-                                : {}),
+                              ...(finding.location.column ? { startColumn: finding.location.column } : {}),
+                              ...(finding.location.endLine ? { endLine: finding.location.endLine } : {}),
+                              ...(finding.location.endColumn ? { endColumn: finding.location.endColumn } : {}),
                             },
                           }
                         : {}),
@@ -73,9 +63,7 @@ export function renderSarif(report) {
             category: finding.category,
             ...(finding.url ? { url: finding.url } : {}),
             ...(finding.locationSource ? { locationSource: finding.locationSource } : {}),
-            ...(!finding.file && validLocation(finding.location)
-              ? { auditedRegion: finding.location }
-              : {}),
+            ...(!finding.file && validLocation(finding.location) ? { auditedRegion: finding.location } : {}),
             ...(finding.evidence ? { evidence: finding.evidence } : {}),
           },
         })),

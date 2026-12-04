@@ -35,27 +35,10 @@ function page(pathname, language, locale = language, origin = 'https://example.t
 
 describe('logical corpus artifact planner', () => {
   test('discloses sanitized preflight and count fallback identically for build and runtime plans', async () => {
-    const config = resolveConfig({
-      corpus: {
-        manifest: { enabled: true },
-        tokenizer: { module: './private-tokenizer.js', options: { secret: 'never publish' } },
-      },
-    });
-    const input = {
-      config,
-      pages: [page('/guide', 'en')],
-      siteMeta,
-      origin: 'https://example.test',
-      base: '',
-    };
+    const config = resolveConfig({ corpus: { manifest: { enabled: true }, tokenizer: { module: './private-tokenizer.js', options: { secret: 'never publish' } } } });
+    const input = { config, pages: [page('/guide', 'en')], siteMeta, origin: 'https://example.test', base: '' };
     const build = await planCorpusArtifacts(input);
-    const runtime = await planCorpusArtifacts({
-      ...input,
-      requestTime: true,
-      tokenizer: BUILTIN_CORPUS_TOKENIZER,
-      tokenizerFallback: 'preflight',
-      tokenizerProbed: true,
-    });
+    const runtime = await planCorpusArtifacts({ ...input, requestTime: true, tokenizer: BUILTIN_CORPUS_TOKENIZER, tokenizerFallback: 'preflight', tokenizerProbed: true });
     expect(build.manifest.tokenizerFallback).toEqual({ reason: 'preflight' });
     expect(runtime.manifest.tokenizerFallback).toEqual(build.manifest.tokenizerFallback);
     expect(runtime.manifest).toEqual(build.manifest);
@@ -77,10 +60,7 @@ describe('logical corpus artifact planner', () => {
     expect(failed.manifest.tokenizer).toEqual(build.manifest.tokenizer);
     expect(failed.manifestText).toBe(build.manifestText.replace('"preflight"', '"count"'));
     expect(failed.manifestText).not.toMatch(/private|secret|never publish/);
-    const normal = await planCorpusArtifacts({
-      ...input,
-      config: resolveConfig({ corpus: { manifest: { enabled: true } } }),
-    });
+    const normal = await planCorpusArtifacts({ ...input, config: resolveConfig({ corpus: { manifest: { enabled: true } } }) });
     expect(normal.manifest).not.toHaveProperty('tokenizerFallback');
   });
 
@@ -89,22 +69,9 @@ describe('logical corpus artifact planner', () => {
     ['versioned', { versions: { current: 'v2' } }],
   ])('skips %s RAG with one diagnostic when no site origin exists', async (_name, corpus) => {
     const config = resolveConfig({ corpus: { ...corpus, rag: { enabled: true, publish: true } } });
-    const {
-      canonicalUrl: _canonical,
-      markdownUrl: _markdown,
-      origin: _origin,
-      ...rest
-    } = page('/guide', 'en');
-    const plan = await planCorpusArtifacts({
-      config,
-      pages: [{ ...rest, url: '/guide/' }],
-      siteMeta,
-      origin: '',
-      base: '',
-    });
-    expect(
-      plan.diagnostics.filter((diagnostic) => diagnostic.code === 'corpus-rag-origin-missing'),
-    ).toEqual([expect.objectContaining({ severity: 'error' })]);
+    const { canonicalUrl: _canonical, markdownUrl: _markdown, origin: _origin, ...rest } = page('/guide', 'en');
+    const plan = await planCorpusArtifacts({ config, pages: [{ ...rest, url: '/guide/' }], siteMeta, origin: '', base: '' });
+    expect(plan.diagnostics.filter((diagnostic) => diagnostic.code === 'corpus-rag-origin-missing')).toEqual([expect.objectContaining({ severity: 'error' })]);
     expect(plan.ragRecords).toBeUndefined();
     expect(plan.artifacts.some((artifact) => artifact.kind === 'rag')).toBe(false);
     expect(plan.artifacts.map((artifact) => artifact.pathname)).toContain('/llms.txt');
@@ -121,12 +88,8 @@ describe('logical corpus artifact planner', () => {
       base: '',
     });
 
-    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms.txt')?.contents).toBe(
-      renderLlmsTxt(pages, config, siteMeta),
-    );
-    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms-full.txt')?.contents).toBe(
-      renderLlmsFullTxt(pages, config, siteMeta),
-    );
+    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms.txt')?.contents).toBe(renderLlmsTxt(pages, config, siteMeta));
+    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms-full.txt')?.contents).toBe(renderLlmsFullTxt(pages, config, siteMeta));
   });
 
   test('rejects an unresolved locale group beside concrete locales in auto mode', async () => {
@@ -141,9 +104,7 @@ describe('logical corpus artifact planner', () => {
 
     expect(plan.artifacts).toEqual([]);
     expect(plan.manifest).toBeUndefined();
-    expect(plan.diagnostics).toEqual([
-      expect.objectContaining({ code: 'corpus-locale-required', severity: 'error' }),
-    ]);
+    expect(plan.diagnostics).toEqual([expect.objectContaining({ code: 'corpus-locale-required', severity: 'error' })]);
   });
 
   test('rejects an unresolved group when another origin supplies the second locale', async () => {
@@ -161,9 +122,7 @@ describe('logical corpus artifact planner', () => {
 
     expect(plan.artifacts.map(({ pathname }) => pathname)).not.toContain('/null/llms.txt');
     expect(plan.artifacts).toEqual([]);
-    expect(plan.diagnostics).toEqual([
-      expect.objectContaining({ code: 'corpus-locale-required', severity: 'error' }),
-    ]);
+    expect(plan.diagnostics).toEqual([expect.objectContaining({ code: 'corpus-locale-required', severity: 'error' })]);
   });
 
   test('plans locale families, chunks, small corpora, and a host-local manifest', async () => {
@@ -198,9 +157,7 @@ describe('logical corpus artifact planner', () => {
     expect(paths).toContain('/fr/llms-full.txt');
     expect(paths).toContain('/en/llms-small.txt');
     expect(paths.some((pathname) => pathname.startsWith('/fr/llms/pages-'))).toBe(true);
-    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms.txt')?.contents).toContain(
-      '## Languages',
-    );
+    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms.txt')?.contents).toContain('## Languages');
     expect(plan.manifest).toMatchObject({
       version: 1,
       origin: 'https://example.test',
@@ -239,8 +196,7 @@ describe('logical corpus artifact planner', () => {
 
   test('records a page version in the manifest and leaves unversioned bytes untouched', async () => {
     const config = resolveConfig({ corpus: { manifest: { enabled: true } } });
-    const plan = (/** @type {any[]} */ pages) =>
-      planCorpusArtifacts({ pages, config, siteMeta, origin: 'https://example.test', base: '' });
+    const plan = (/** @type {any[]} */ pages) => planCorpusArtifacts({ pages, config, siteMeta, origin: 'https://example.test', base: '' });
 
     const plain = await plan([page('/guide', 'en')]);
     expect(plain.manifestText).not.toContain('"version":"');
@@ -271,12 +227,8 @@ describe('logical corpus artifact planner', () => {
       base: '',
     });
 
-    const englishChunks = plan.artifacts
-      .filter(({ kind, locale }) => kind === 'chunk' && locale === 'en')
-      .map(({ pathname }) => pathname);
-    const frenchChunks = plan.artifacts
-      .filter(({ kind, locale }) => kind === 'chunk' && locale === 'fr')
-      .map(({ pathname }) => pathname);
+    const englishChunks = plan.artifacts.filter(({ kind, locale }) => kind === 'chunk' && locale === 'en').map(({ pathname }) => pathname);
+    const frenchChunks = plan.artifacts.filter(({ kind, locale }) => kind === 'chunk' && locale === 'fr').map(({ pathname }) => pathname);
     const english = plan.manifest.pages.find((entry) => entry.locale === 'en');
     const french = plan.manifest.pages.find((entry) => entry.locale === 'fr');
 
@@ -304,9 +256,7 @@ describe('logical corpus artifact planner', () => {
     });
 
     // Cutting a page's later blocks is how a budgeted corpus works; losing its first block is not.
-    expect(
-      plan.diagnostics.map(({ code, severity, pathname }) => ({ code, severity, pathname })),
-    ).toEqual(
+    expect(plan.diagnostics.map(({ code, severity, pathname }) => ({ code, severity, pathname }))).toEqual(
       expect.arrayContaining([
         { code: 'small-corpus-truncated', severity: 'info', pathname: '/guide' },
         { code: 'small-corpus-first-block-omitted', severity: 'warning', pathname: '/huge' },
@@ -409,14 +359,8 @@ describe('logical corpus artifact planner', () => {
       i18n,
     });
 
-    expect(plan.artifacts.map(({ pathname }) => pathname)).toEqual([
-      '/fr/llms.txt',
-      '/fr/llms-full.txt',
-      '/llms.txt',
-    ]);
-    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms.txt')?.contents).toContain(
-      'https://example.test/en/llms.txt',
-    );
+    expect(plan.artifacts.map(({ pathname }) => pathname)).toEqual(['/fr/llms.txt', '/fr/llms-full.txt', '/llms.txt']);
+    expect(plan.artifacts.find(({ pathname }) => pathname === '/llms.txt')?.contents).toContain('https://example.test/en/llms.txt');
     expect(plan.manifest.pages).toHaveLength(1);
     expect(plan.manifest.pages[0].origin).toBe('https://fr.example.test');
   });
@@ -452,9 +396,7 @@ describe('logical corpus artifact planner', () => {
     });
 
     expect(plan.diagnostics).toEqual([]);
-    expect(plan.manifest.locales).toEqual([
-      expect.objectContaining({ locale: 'fr', canonicalArtifact: '/llms.txt' }),
-    ]);
+    expect(plan.manifest.locales).toEqual([expect.objectContaining({ locale: 'fr', canonicalArtifact: '/llms.txt' })]);
   });
 
   test('keeps per-locale token counts when two locales share a page id', async () => {
@@ -474,9 +416,7 @@ describe('logical corpus artifact planner', () => {
       base: '',
     });
 
-    const counts = Object.fromEntries(
-      plan.manifest.pages.map((entry) => [entry.locale, entry.tokenCount]),
-    );
+    const counts = Object.fromEntries(plan.manifest.pages.map((entry) => [entry.locale, entry.tokenCount]));
     expect(counts.en).toBe(countApproximateTokens(renderMarkdownDocument(english, config)));
     expect(counts.fr).toBe(countApproximateTokens(renderMarkdownDocument(french, config)));
     expect(counts.en).not.toBe(counts.fr);
@@ -485,9 +425,7 @@ describe('logical corpus artifact planner', () => {
   test('hashes published companion Markdown and nulls companion-less pages', async () => {
     const { renderMarkdownDocument } = await import('../markdown/markdown-doc.js');
     const { sha256Digest } = await import('../shared/hash.js');
-    const { normalizePublishedText, countApproximateTokens } = await import(
-      './corpus-tokenizer.js'
-    );
+    const { normalizePublishedText, countApproximateTokens } = await import('./corpus-tokenizer.js');
     const config = resolveConfig({
       corpus: { manifest: { enabled: true }, index: { includeHtmlOnly: true } },
       markdown: { includeLastModified: true },

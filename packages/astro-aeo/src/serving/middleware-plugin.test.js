@@ -67,16 +67,12 @@ vi.mock('./runtime-config.js', async () => {
               };
             });
             api.on('graph:build', ({ value }) => {
-              if (!value.graph?.entries?.length)
-                throw new Error('internal semantic plugin did not run first');
+              if (!value.graph?.entries?.length) throw new Error('internal semantic plugin did not run first');
               return {
                 action: 'replace',
                 value: {
                   ...value,
-                  html: value.html.replace(
-                    '</head>',
-                    '<meta name="runtime-plugin" content="preview"></head>',
-                  ),
+                  html: value.html.replace('</head>', '<meta name="runtime-plugin" content="preview"></head>'),
                 },
               };
             });
@@ -217,15 +213,7 @@ describe('runtime plugin middleware integration', () => {
   });
 
   test('fails a plugin claim closed when an eligible Markdown companion owns the path', async () => {
-    const harness = disposableContext(
-      '/page.md',
-      {},
-      async () =>
-        new Response(
-          '<!doctype html><html><head><title>Page</title></head><body><main>Page</main></body></html>',
-          { headers: { 'content-type': 'text/html; charset=utf-8' } },
-        ),
-    );
+    const harness = disposableContext('/page.md', {}, async () => new Response('<!doctype html><html><head><title>Page</title></head><body><main>Page</main></body></html>', { headers: { 'content-type': 'text/html; charset=utf-8' } }));
 
     const response = await onRequest(harness.context, vi.fn());
 
@@ -236,15 +224,7 @@ describe('runtime plugin middleware integration', () => {
   });
 
   test('fails a plugin claim closed when companion lifecycle enrichment is isolated', async () => {
-    const harness = disposableContext(
-      '/isolated.md',
-      {},
-      async () =>
-        new Response(
-          '<!doctype html><html><head><title>Isolated</title></head><body><main>Isolated</main></body></html>',
-          { headers: { 'content-type': 'text/html; charset=utf-8' } },
-        ),
-    );
+    const harness = disposableContext('/isolated.md', {}, async () => new Response('<!doctype html><html><head><title>Isolated</title></head><body><main>Isolated</main></body></html>', { headers: { 'content-type': 'text/html; charset=utf-8' } }));
 
     const response = await onRequest(harness.context, vi.fn());
 
@@ -256,24 +236,8 @@ describe('runtime plugin middleware integration', () => {
 
   test.each([
     ['missing', '/missing.md', () => new Response(null, { status: 404 })],
-    [
-      'HTML 404',
-      '/missing.md',
-      () =>
-        new Response(
-          '<!doctype html><html><head><title>Missing</title></head><body><main>Missing</main></body></html>',
-          { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } },
-        ),
-    ],
-    [
-      'opted-out',
-      '/disabled.md',
-      () =>
-        new Response(
-          '<!doctype html><html><head><title>Disabled</title><meta name="aeo" content="no-dotmd"></head><body><main>Disabled</main></body></html>',
-          { headers: { 'content-type': 'text/html; charset=utf-8' } },
-        ),
-    ],
+    ['HTML 404', '/missing.md', () => new Response('<!doctype html><html><head><title>Missing</title></head><body><main>Missing</main></body></html>', { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } })],
+    ['opted-out', '/disabled.md', () => new Response('<!doctype html><html><head><title>Disabled</title><meta name="aeo" content="no-dotmd"></head><body><main>Disabled</main></body></html>', { headers: { 'content-type': 'text/html; charset=utf-8' } })],
   ])('allows a plugin claim when its source page is %s', async (_case, pathname, render) => {
     const harness = disposableContext(pathname, {}, render);
 
@@ -301,10 +265,7 @@ describe('runtime plugin middleware integration', () => {
         expect(target.headers.get('cookie')).toBeNull();
         expect(target.headers.get('cache-control')).toBe('no-store');
         expect(target.headers.get('x-astro-aeo-internal-purpose')).toBe('corpus');
-        return new Response(
-          '<!doctype html><html><head><title>Rendered title</title></head><body><main>Rendered body</main></body></html>',
-          { headers: { 'content-type': 'text/html; charset=utf-8' } },
-        );
+        return new Response('<!doctype html><html><head><title>Rendered title</title></head><body><main>Rendered body</main></body></html>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
       },
     );
 
@@ -324,8 +285,7 @@ describe('runtime plugin middleware integration', () => {
   });
 
   test('runs runtime page hooks after internal semantic graph enrichment', async () => {
-    const source =
-      '<!doctype html><html><head><title>Original</title></head><body><main><h1>Page</h1></main></body></html>';
+    const source = '<!doctype html><html><head><title>Original</title></head><body><main><h1>Page</h1></main></body></html>';
     const next = vi.fn(
       async () =>
         new Response(source, {
@@ -343,8 +303,7 @@ describe('runtime plugin middleware integration', () => {
   });
 
   test('uses the matching catalog descriptor for ordinary runtime HTML enrichment', async () => {
-    const source =
-      '<!doctype html><html><head><title>Rendered title</title></head><body><main>Rendered body</main></body></html>';
+    const source = '<!doctype html><html><head><title>Rendered title</title></head><body><main>Rendered body</main></body></html>';
     const next = vi.fn(
       async () =>
         new Response(source, {

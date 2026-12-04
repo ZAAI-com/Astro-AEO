@@ -14,20 +14,7 @@ const manifest = {
   tokenizer: { name: 'astro-aeo-approx', version: '1', approximate: true },
   locales: [{ origin, locale: null, language: null, canonicalArtifact: '/docs/llms-full.txt' }],
   pages: [],
-  artifacts: [
-    {
-      origin,
-      pathname: '/docs/llms-full.txt',
-      kind: 'full',
-      locale: null,
-      section: null,
-      part: null,
-      hash,
-      tokenCount: countApproximateTokens(text),
-      encoding: 'identity',
-      sourcePathname: null,
-    },
-  ],
+  artifacts: [{ origin, pathname: '/docs/llms-full.txt', kind: 'full', locale: null, section: null, part: null, hash, tokenCount: countApproximateTokens(text), encoding: 'identity', sourcePathname: null }],
 };
 describe('opt-in bounded live discovery', () => {
   it('leaves default crawling unchanged and rejects credentialed links', async () => {
@@ -36,10 +23,7 @@ describe('opt-in bounded live discovery', () => {
       async (url, init) => {
         calls.push(String(url));
         expect(init?.credentials).toBe('omit');
-        return new Response(
-          '<html lang="en"><a href="https://user:secret@example.test/private">bad</a></html>',
-          { headers: { 'content-type': 'text/html' } },
-        );
+        return new Response('<html lang="en"><a href="https://user:secret@example.test/private">bad</a></html>', { headers: { 'content-type': 'text/html' } });
       }
     );
     const report = await auditLive(origin, { fetch });
@@ -54,13 +38,7 @@ describe('opt-in bounded live discovery', () => {
       return {
         status: 200,
         url,
-        body: url.endsWith('manifest.json')
-          ? JSON.stringify(manifest)
-          : url.endsWith('domain-profile.json')
-            ? JSON.stringify({ url: origin + '/docs/' })
-            : url.endsWith('robots.txt')
-              ? 'User-agent: *\n'
-              : text,
+        body: url.endsWith('manifest.json') ? JSON.stringify(manifest) : url.endsWith('domain-profile.json') ? JSON.stringify({ url: origin + '/docs/' }) : url.endsWith('robots.txt') ? 'User-agent: *\n' : text,
         contentType: url.endsWith('.json') ? 'application/json' : 'text/plain',
       };
     };
@@ -70,9 +48,7 @@ describe('opt-in bounded live discovery', () => {
     manifest.artifacts[0].hash = 'sha256:' + '0'.repeat(64);
     manifest.artifacts[0].tokenCount = 1;
     const bad = await auditLiveDiscovery(origin, '/docs', request, []);
-    expect(bad.findings.map((item) => item.ruleId)).toEqual(
-      expect.arrayContaining(['live-corpus-hash', 'live-corpus-tokens']),
-    );
+    expect(bad.findings.map((item) => item.ruleId)).toEqual(expect.arrayContaining(['live-corpus-hash', 'live-corpus-tokens']));
     manifest.artifacts[0].hash = hash;
     manifest.artifacts[0].tokenCount = countApproximateTokens(text);
   });
@@ -87,12 +63,7 @@ describe('opt-in bounded live discovery', () => {
         body: url.endsWith('robots.txt')
           ? 'Sitemap: https://secret:pw@example.test/private.xml\nSitemap: https://example.test/out.xml\nSitemap: https://example.test/docs/0.xml'
           : url.endsWith('.xml')
-            ? '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-              Array.from(
-                { length: 150 },
-                (_, i) => '<sitemap><loc>' + origin + '/docs/' + (i + 1) + '.xml</loc></sitemap>',
-              ).join('') +
-              '</sitemapindex>'
+            ? '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Array.from({ length: 150 }, (_, i) => '<sitemap><loc>' + origin + '/docs/' + (i + 1) + '.xml</loc></sitemap>').join('') + '</sitemapindex>'
             : url.endsWith('manifest.json')
               ? '{}'
               : url.endsWith('domain-profile.json')
@@ -113,22 +84,12 @@ describe('opt-in bounded live discovery', () => {
     const request = async (/** @type {string} */ url) => {
       calls.push(url);
       clock += 40_000;
-      return {
-        status: 200,
-        url,
-        contentType: 'text/plain',
-        body: url.endsWith('robots.txt') ? 'User-agent: *\n' : text,
-      };
+      return { status: 200, url, contentType: 'text/plain', body: url.endsWith('robots.txt') ? 'User-agent: *\n' : text };
     };
-    const result = await auditLiveDiscovery(origin, '/docs', request, [], {
-      deadlineMs: 60_000,
-      now: () => clock,
-    });
+    const result = await auditLiveDiscovery(origin, '/docs', request, [], { deadlineMs: 60_000, now: () => clock });
     expect(calls).toHaveLength(2);
     expect(result.complete).toBe(false);
-    expect(result.findings.filter((item) => item.ruleId === 'live-discovery-limit')).toHaveLength(
-      1,
-    );
+    expect(result.findings.filter((item) => item.ruleId === 'live-discovery-limit')).toHaveLength(1);
   });
   it('rejects DTD XML and reports only sanitized parser evidence', async () => {
     const request = async (/** @type {string} */ url) => ({
@@ -155,12 +116,7 @@ it('normalizes decoded Unicode deployment bases before comparing HTTP paths', as
   const calls = [];
   const request = async (/** @type {string} */ url) => {
     calls.push(url);
-    return {
-      status: url.endsWith('.json') ? 404 : 200,
-      url,
-      contentType: 'text/plain',
-      body: url.endsWith('robots.txt') ? 'User-agent: *' : text,
-    };
+    return { status: url.endsWith('.json') ? 404 : 200, url, contentType: 'text/plain', body: url.endsWith('robots.txt') ? 'User-agent: *' : text };
   };
   const result = await auditLiveDiscovery(origin, '/café', request, []);
   expect(calls.every((url) => url.startsWith(origin + '/caf%C3%A9/'))).toBe(true);
@@ -171,13 +127,7 @@ it('checks artifact wire hashes without normalizing away newline mutations', asy
   const request = async (/** @type {string} */ url) => ({
     status: 200,
     url,
-    body: url.endsWith('manifest.json')
-      ? JSON.stringify(manifest)
-      : url.endsWith('domain-profile.json')
-        ? JSON.stringify({ url: origin + '/docs/' })
-        : url.endsWith('robots.txt')
-          ? 'User-agent: *'
-          : text.replaceAll('\n', '\r\n'),
+    body: url.endsWith('manifest.json') ? JSON.stringify(manifest) : url.endsWith('domain-profile.json') ? JSON.stringify({ url: origin + '/docs/' }) : url.endsWith('robots.txt') ? 'User-agent: *' : text.replaceAll('\n', '\r\n'),
     contentType: url.endsWith('.json') ? 'application/json' : 'text/plain',
   });
   const result = await auditLiveDiscovery(origin, '/docs', request, []);
@@ -189,27 +139,12 @@ it('accepts a domain profile that names the site origin above the deployment bas
   const request = async (/** @type {string} */ url) => ({
     status: 200,
     url,
-    body: url.endsWith('manifest.json')
-      ? JSON.stringify(manifest)
-      : url.endsWith('domain-profile.json')
-        ? JSON.stringify({ url: origin })
-        : url.endsWith('robots.txt')
-          ? 'User-agent: *\n'
-          : text,
+    body: url.endsWith('manifest.json') ? JSON.stringify(manifest) : url.endsWith('domain-profile.json') ? JSON.stringify({ url: origin }) : url.endsWith('robots.txt') ? 'User-agent: *\n' : text,
     contentType: url.endsWith('.json') ? 'application/json' : 'text/plain',
   });
   expect((await auditLiveDiscovery(origin, '/docs', request, [])).findings).toEqual([]);
-  const credentialed = async (/** @type {string} */ url) => ({
-    ...(await request(url)),
-    ...(url.endsWith('domain-profile.json')
-      ? { body: JSON.stringify({ url: 'https://u:p@example.test/' }) }
-      : {}),
-  });
-  expect(
-    (await auditLiveDiscovery(origin, '/docs', credentialed, [])).findings.map(
-      (item) => item.ruleId,
-    ),
-  ).toContain('live-discovery-invalid');
+  const credentialed = async (/** @type {string} */ url) => ({ ...(await request(url)), ...(url.endsWith('domain-profile.json') ? { body: JSON.stringify({ url: 'https://u:p@example.test/' }) } : {}) });
+  expect((await auditLiveDiscovery(origin, '/docs', credentialed, [])).findings.map((item) => item.ruleId)).toContain('live-discovery-invalid');
 });
 
 it('resolves a relative page canonical before comparing it with the sitemap URL', async () => {
@@ -218,22 +153,11 @@ it('resolves a relative page canonical before comparing it with the sitemap URL'
     status: url.endsWith('.json') ? 404 : 200,
     url,
     contentType: url.endsWith('.xml') ? 'application/xml' : 'text/plain',
-    body: url.endsWith('robots.txt')
-      ? 'Sitemap: ' + origin + '/docs/sitemap.xml'
-      : url.endsWith('.xml')
-        ? '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' +
-          page +
-          '</loc></url></urlset>'
-        : text,
+    body: url.endsWith('robots.txt') ? 'Sitemap: ' + origin + '/docs/sitemap.xml' : url.endsWith('.xml') ? '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + page + '</loc></url></urlset>' : text,
   });
   const facts = /** @type {any} */ ([{ url: page, canonical: '/docs/guide/' }]);
   const result = await auditLiveDiscovery(origin, '/docs', request, facts);
   expect(result.findings.filter((item) => item.ruleId === 'live-sitemap-invalid')).toEqual([]);
-  const wrong = await auditLiveDiscovery(
-    origin,
-    '/docs',
-    request,
-    /** @type {any} */ ([{ url: page, canonical: '/docs/other/' }]),
-  );
+  const wrong = await auditLiveDiscovery(origin, '/docs', request, /** @type {any} */ ([{ url: page, canonical: '/docs/other/' }]));
   expect(wrong.findings.map((item) => item.ruleId)).toContain('live-sitemap-invalid');
 });

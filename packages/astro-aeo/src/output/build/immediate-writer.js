@@ -5,25 +5,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizePath } from '../../shared/match.js';
 import { OWNER_ORDER } from './writer-content.js';
-import {
-  displayPath,
-  isAlreadyExistsError,
-  pathEntryExists,
-  pathWithin,
-  patternMatches,
-} from './writer-paths.js';
+import { displayPath, isAlreadyExistsError, pathEntryExists, pathWithin, patternMatches } from './writer-paths.js';
 
 /** @typedef {import('./artifacts.js').Artifact} Artifact */
 /** @typedef {import('./artifacts.js').ArtifactOwner} ArtifactOwner */
 
 /** @param {Parameters<typeof import('./artifacts.js').createArtifactWriter>[0]} deps */
-export function createImmediateArtifactWriter({
-  distDir,
-  logger,
-  routePaths,
-  routeMatchers,
-  publicDir,
-}) {
+export function createImmediateArtifactWriter({ distDir, logger, routePaths, routeMatchers, publicDir }) {
   const root = fileURLToPath(distDir);
   const routes = routePaths ? new Set([...routePaths].map(normalizePath)) : undefined;
   const matchers = routeMatchers ?? [];
@@ -46,83 +34,42 @@ export function createImmediateArtifactWriter({
     const priorOwner = claimed.get(path);
     const destinationExists = pathEntryExists(path);
     const normalizedRoute = route ? normalizePath(route) : undefined;
-    const onDemandRouteCollision = Boolean(
-      normalizedRoute &&
-        matchers.some(
-          ({ pattern, prerendered }) => !prerendered && patternMatches(pattern, normalizedRoute),
-        ),
-    );
-    const prerenderedRouteCollision = Boolean(
-      normalizedRoute &&
-        matchers.some(
-          ({ pattern, prerendered }) => prerendered && patternMatches(pattern, normalizedRoute),
-        ),
-    );
+    const onDemandRouteCollision = Boolean(normalizedRoute && matchers.some(({ pattern, prerendered }) => !prerendered && patternMatches(pattern, normalizedRoute)));
+    const prerenderedRouteCollision = Boolean(normalizedRoute && matchers.some(({ pattern, prerendered }) => prerendered && patternMatches(pattern, normalizedRoute)));
     if (!priorOwner && destinationExists && prerenderedRouteCollision) {
       prerenderedRouteDestinations.add(path);
     }
-    const projectRouteCollision = Boolean(
-      normalizedRoute &&
-        (routes?.has(normalizedRoute) ||
-          onDemandRouteCollision ||
-          prerenderedRouteDestinations.has(path)),
-    );
+    const projectRouteCollision = Boolean(normalizedRoute && (routes?.has(normalizedRoute) || onDemandRouteCollision || prerenderedRouteDestinations.has(path)));
     const publicRoot = publicDir ? fileURLToPath(publicDir) : undefined;
-    const publicFile = publicRoot
-      ? route
-        ? join(publicRoot, route.replace(/^\/+/, ''))
-        : pathWithin(publicRoot, path)
-          ? path
-          : undefined
-      : undefined;
+    const publicFile = publicRoot ? (route ? join(publicRoot, route.replace(/^\/+/, '')) : pathWithin(publicRoot, path) ? path : undefined) : undefined;
     const publicCollision = Boolean(publicFile && pathEntryExists(publicFile));
 
-    const skipCollision =
-      onConflict === 'skip' &&
-      Boolean(destinationExists || priorOwner || projectRouteCollision || publicCollision);
+    const skipCollision = onConflict === 'skip' && Boolean(destinationExists || priorOwner || projectRouteCollision || publicCollision);
 
     if (skipCollision) {
       if (destinationExists && conflictMessage) logger.warn(conflictMessage);
       if (priorOwner && priorOwner !== ownerKey) {
-        logger.warn(
-          `astro-aeo: ${ownerKey} and ${priorOwner} both claim ${displayPath(root, path)}. ` +
-            `The existing ${priorOwner} output was retained by the skip policy.`,
-        );
+        logger.warn(`astro-aeo: ${ownerKey} and ${priorOwner} both claim ${displayPath(root, path)}. ` + `The existing ${priorOwner} output was retained by the skip policy.`);
       }
       if (projectRouteCollision) {
-        logger.warn(
-          `astro-aeo: ${displayPath(root, path)} is also produced by a route in this project. ` +
-            `The project route output was retained; turn off the ${ownerKey} output to remove this collision.`,
-        );
+        logger.warn(`astro-aeo: ${displayPath(root, path)} is also produced by a route in this project. ` + `The project route output was retained; turn off the ${ownerKey} output to remove this collision.`);
       }
       if (publicCollision) {
-        logger.warn(
-          `astro-aeo: ${displayPath(root, path)} also exists in public/. ` +
-            `The copied public file was retained; turn off the ${ownerKey} output to remove this collision.`,
-        );
+        logger.warn(`astro-aeo: ${displayPath(root, path)} also exists in public/. ` + `The copied public file was retained; turn off the ${ownerKey} output to remove this collision.`);
       }
       return false;
     }
 
     if (priorOwner && priorOwner !== ownerKey) {
-      logger.warn(
-        `astro-aeo: ${ownerKey} and ${priorOwner} both write ${displayPath(root, path)}. ` +
-          'Change one of their output paths; the later write wins and the earlier output is lost.',
-      );
+      logger.warn(`astro-aeo: ${ownerKey} and ${priorOwner} both write ${displayPath(root, path)}. ` + 'Change one of their output paths; the later write wins and the earlier output is lost.');
     }
 
     if (projectRouteCollision) {
-      logger.warn(
-        `astro-aeo: ${displayPath(root, path)} is also produced by a route in this project. ` +
-          `Astro-AEO overwrote it; remove the route, or turn off the ${ownerKey} output.`,
-      );
+      logger.warn(`astro-aeo: ${displayPath(root, path)} is also produced by a route in this project. ` + `Astro-AEO overwrote it; remove the route, or turn off the ${ownerKey} output.`);
     }
 
     if (publicCollision) {
-      logger.warn(
-        `astro-aeo: ${displayPath(root, path)} also exists in public/. ` +
-          `Astro-AEO overwrote the copied file; remove it, or turn off the ${ownerKey} output.`,
-      );
+      logger.warn(`astro-aeo: ${displayPath(root, path)} also exists in public/. ` + `Astro-AEO overwrote the copied file; remove it, or turn off the ${ownerKey} output.`);
     }
 
     if (destinationExists) {
@@ -201,13 +148,8 @@ export function createImmediateArtifactWriter({
     report() {
       const value = ownershipReport();
 
-      const details = OWNER_ORDER.flatMap((owner) =>
-        value.byOwner[owner] ? [`${owner}=${value.byOwner[owner]}`] : [],
-      ).join(', ');
-      logger.info(
-        `astro-aeo: artifact registry wrote ${value.total} artifact(s)` +
-          (details ? `: ${details}` : ''),
-      );
+      const details = OWNER_ORDER.flatMap((owner) => (value.byOwner[owner] ? [`${owner}=${value.byOwner[owner]}`] : [])).join(', ');
+      logger.info(`astro-aeo: artifact registry wrote ${value.total} artifact(s)` + (details ? `: ${details}` : ''));
       return value;
     },
     commit() {

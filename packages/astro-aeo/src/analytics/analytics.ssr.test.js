@@ -8,22 +8,10 @@ import { join } from 'node:path';
 import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../test/setup/paths.js';
 const root = fixture('sites', 'analytics-node');
 function files(dir, prefix = '') {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory()
-      ? files(join(dir, entry.name), `${prefix}${entry.name}/`)
-      : [[`${prefix}${entry.name}`, readFileSync(join(dir, entry.name), 'utf8')]],
-  );
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? files(join(dir, entry.name), `${prefix}${entry.name}/`) : [[`${prefix}${entry.name}`, readFileSync(join(dir, entry.name), 'utf8')]]));
 }
 function build(mode) {
-  const output = execFileSync(process.execPath, [ASTRO_BIN, 'build', '--root', root], {
-    cwd: PACKAGE_ROOT,
-    env: {
-      ...process.env,
-      AEO_ANALYTICS_MODE: mode,
-      ASTRO_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
-    },
-    stdio: 'pipe',
-  }).toString();
+  const output = execFileSync(process.execPath, [ASTRO_BIN, 'build', '--root', root], { cwd: PACKAGE_ROOT, env: { ...process.env, AEO_ANALYTICS_MODE: mode, ASTRO_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }, stdio: 'pipe' }).toString();
   expect(output).not.toContain('astro-aeo:analytics-v1 '); // Prerender collection never records events.
   return files(join(root, 'dist/server'));
 }
@@ -37,11 +25,7 @@ async function runServer(callback, extraEnv = {}) {
   const env = { ...process.env, HOST: '127.0.0.1', PORT: String(port), ...extraEnv };
   delete env.NODE_OPTIONS;
   for (const key of Object.keys(env)) if (/^(VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
-  const server = spawn(process.execPath, [join(root, 'dist/server/entry.mjs')], {
-    cwd: root,
-    env,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
+  const server = spawn(process.execPath, [join(root, 'dist/server/entry.mjs')], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stdout.on('data', (data) => {
     output += data;
   });
@@ -50,22 +34,11 @@ async function runServer(callback, extraEnv = {}) {
   });
   const get = (path, method = 'GET', headers = {}) =>
     new Promise((resolve, reject) => {
-      const request = httpRequest(
-        `http://127.0.0.1:${port}/docs${path}`,
-        { method, headers: { host: 'analytics.example.test', ...headers } },
-        (response) => {
-          const chunks = [];
-          response.on('data', (chunk) => chunks.push(chunk));
-          response.on('end', () =>
-            resolve(
-              new Response(Buffer.concat(chunks), {
-                status: response.statusCode,
-                headers: response.headers,
-              }),
-            ),
-          );
-        },
-      );
+      const request = httpRequest(`http://127.0.0.1:${port}/docs${path}`, { method, headers: { host: 'analytics.example.test', ...headers } }, (response) => {
+        const chunks = [];
+        response.on('data', (chunk) => chunks.push(chunk));
+        response.on('end', () => resolve(new Response(Buffer.concat(chunks), { status: response.statusCode, headers: response.headers })));
+      });
       request.on('error', reject);
       request.end();
     });
@@ -103,9 +76,7 @@ test('absent and disabled server bundles are byte-identical and analytics-free, 
   const absent = build('absent');
   const disabled = build('disabled');
   expect(disabled).toEqual(absent);
-  expect(absent.map(([, source]) => source).join('\n')).not.toMatch(
-    /enabled-request-observation|analytics-v1|astro_aeo\.requests/,
-  );
+  expect(absent.map(([, source]) => source).join('\n')).not.toMatch(/enabled-request-observation|analytics-v1|astro_aeo\.requests/);
   const enabled = build('console');
   const source = enabled.map(([, source]) => source).join('\n');
   expect(source).toContain('enabled-request-observation-v1');
@@ -121,23 +92,13 @@ test('absent and disabled server bundles are byte-identical and analytics-free, 
 test('real middleware records bounded public observations once, excludes fan-out and keeps HTTP behavior', async () => {
   await runServer(async ({ get, output }) => {
     let start = events(output()).length;
-    const dynamic = await get('/users/private-user?private-query=never', 'GET', {
-      'user-agent': 'GPTBot private-suffix',
-      cookie: 'private-cookie',
-      authorization: 'private-auth',
-      referer: 'https://private-referrer.test',
-    });
+    const dynamic = await get('/users/private-user?private-query=never', 'GET', { 'user-agent': 'GPTBot private-suffix', cookie: 'private-cookie', authorization: 'private-auth', referer: 'https://private-referrer.test' });
     expect(dynamic.status).toBe(200);
     await until(() => events(output()).length > start);
     await delay();
     const observed = events(output()).slice(start);
     expect(observed).toHaveLength(1);
-    expect(observed[0]).toMatchObject({
-      path: '/docs/users/[id]',
-      crawler: { identity: 'GPTBot' },
-      representation: 'html',
-      surface: 'node',
-    });
+    expect(observed[0]).toMatchObject({ path: '/docs/users/[id]', crawler: { identity: 'GPTBot' }, representation: 'html', surface: 'node' });
     expect(JSON.stringify(observed)).not.toContain('private-');
     start = events(output()).length;
     const md = await get('/index.md');

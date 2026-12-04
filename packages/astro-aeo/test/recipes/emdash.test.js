@@ -40,15 +40,7 @@ const SUPPORTED = major > 22 || (major === 22 && minor >= 16);
 const CASES = [
   {
     name: 'emdash-blog',
-    listed: [
-      '(/index.md)',
-      '(/posts.md)',
-      '(/posts/the-case-for-static.md)',
-      '(/posts/notes-on-simplicity.md)',
-      '(/pages/about.md)',
-      '(/category/development.md)',
-      '(/tag/webdev.md)',
-    ],
+    listed: ['(/index.md)', '(/posts.md)', '(/posts/the-case-for-static.md)', '(/posts/notes-on-simplicity.md)', '(/pages/about.md)', '(/category/development.md)', '(/tag/webdev.md)'],
     absent: ['/search', 'work-in-progress', '_emdash', '/404', 'rss.xml'],
     companion: { path: '/posts/the-case-for-static.md', heading: '# The Case for Static' },
     negotiate: '/posts/learning-in-public',
@@ -67,14 +59,7 @@ const CASES = [
   },
   {
     name: 'emdash-portfolio',
-    listed: [
-      '(/index.md)',
-      '(/work.md)',
-      '(/work/meridian-brand.md)',
-      '(/work/coastal-photo.md)',
-      '(/about.md)',
-      '(/contact.md)',
-    ],
+    listed: ['(/index.md)', '(/work.md)', '(/work/meridian-brand.md)', '(/work/coastal-photo.md)', '(/about.md)', '(/contact.md)'],
     absent: ['_emdash', '/404', 'rss.xml'],
     companion: { path: '/work/volta-web.md', heading: '# Volta' },
     negotiate: '/about',
@@ -82,14 +67,7 @@ const CASES = [
   },
   {
     name: 'emdash-starter',
-    listed: [
-      '(/index.md)',
-      '(/posts.md)',
-      '(/posts/welcome.md)',
-      '(/about.md)',
-      '(/category/general.md)',
-      '(/tag/starter.md)',
-    ],
+    listed: ['(/index.md)', '(/posts.md)', '(/posts/welcome.md)', '(/about.md)', '(/category/general.md)', '(/tag/starter.md)'],
     absent: ['_emdash', '/404'],
     companion: { path: '/about.md', heading: '# About' },
     negotiate: '/posts/welcome',
@@ -167,9 +145,7 @@ function resetDatabase(root) {
  */
 function localD1File(root) {
   const directory = join(root, '.wrangler/state/v3/d1/miniflare-D1DatabaseObject');
-  const [file] = readdirSync(directory).filter(
-    (name) => name.endsWith('.sqlite') && name !== 'metadata.sqlite',
-  );
+  const [file] = readdirSync(directory).filter((name) => name.endsWith('.sqlite') && name !== 'metadata.sqlite');
   expect(file, 'local D1 database').toBeTruthy();
   return join(directory, file);
 }
@@ -244,12 +220,7 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
     base = `http://127.0.0.1:${port}`;
     // A Cloudflare build runs in real workerd through `astro preview`, with the
     // D1 and R2 bindings simulated locally by Miniflare.
-    const [args, env] = cloudflare
-      ? [
-          [astroBin, 'preview', '--ignore-lock', '--host', '127.0.0.1', '--port', String(port)],
-          { ASTRO_PREVIEW_BACKGROUND: '1' },
-        ]
-      : [['dist/server/entry.mjs'], { HOST: '127.0.0.1', PORT: String(port) }];
+    const [args, env] = cloudflare ? [[astroBin, 'preview', '--ignore-lock', '--host', '127.0.0.1', '--port', String(port)], { ASTRO_PREVIEW_BACKGROUND: '1' }] : [['dist/server/entry.mjs'], { HOST: '127.0.0.1', PORT: String(port) }];
     server = spawnProcessTree(process.execPath, args, {
       cwd: root,
       env: { ...cleanEnvironment(), ...env },
@@ -275,14 +246,8 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name recipe', (recipe) => {
 
   test('audits with no errors beyond the absent build HTML', () => {
     const { findings } = auditDist(join(root, 'dist/client'), { projectRoot: root });
-    const errors = findings.filter(
-      (finding) => finding.severity === 'error' && finding.ruleId !== 'no-html',
-    );
-    expect(
-      errors.map(
-        (finding) => `${finding.ruleId} ${finding.url ?? finding.file ?? ''}: ${finding.message}`,
-      ),
-    ).toEqual([]);
+    const errors = findings.filter((finding) => finding.severity === 'error' && finding.ruleId !== 'no-html');
+    expect(errors.map((finding) => `${finding.ruleId} ${finding.url ?? finding.file ?? ''}: ${finding.message}`)).toEqual([]);
   });
 
   test('llms.txt lists every published page with a public URL and nothing else', async () => {

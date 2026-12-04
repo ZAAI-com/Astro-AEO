@@ -5,11 +5,7 @@ import { pageMarkdown } from '../page-markdown.js';
 import { hasMarkdownCompanion } from '../markdown-companion.js';
 import { mdPathnameFor } from '../../page/page-model.js';
 import { normalizeOrigin } from '../../shared/locale.js';
-import {
-  hasMarkdownAlternateLink,
-  matchMarkdownAlternateLinks,
-  withMarkdownAlternateLink,
-} from '../alternate-link.js';
+import { hasMarkdownAlternateLink, matchMarkdownAlternateLinks, withMarkdownAlternateLink } from '../alternate-link.js';
 
 export { hasMarkdownAlternateLink, matchMarkdownAlternateLinks };
 
@@ -43,9 +39,7 @@ export function emitDotMd(pages, config, writer, options = {}) {
         version: 1,
         code: 'catalog-foreign-origin-companion',
         severity: 'warning',
-        message:
-          `Catalog page ${page.pathname} is published on ${page.origin}, so no .md companion was ` +
-          "written into this origin's output.",
+        message: `Catalog page ${page.pathname} is published on ${page.origin}, so no .md companion was ` + "written into this origin's output.",
         pathname: page.pathname,
       });
       continue;
@@ -89,9 +83,7 @@ export function emitDotMd(pages, config, writer, options = {}) {
  */
 function injectAlternateLink(page, mode, writer) {
   if (writer.isDeferred) {
-    writer.stageTransform(page.htmlPath, 'markdown-alternate', (html) =>
-      withMarkdownAlternateLink(html, page.mdHref, mode),
-    );
+    writer.stageTransform(page.htmlPath, 'markdown-alternate', (html) => withMarkdownAlternateLink(html, page.mdHref, mode));
     return;
   }
   let html;

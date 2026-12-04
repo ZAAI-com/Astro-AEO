@@ -15,11 +15,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 // runtime.test.js does its own per-runtime skipping. The static Cloudflare file has a
 // single runtime, so it is selected here rather than booting workerd for an environment
 // that never asked for it.
-const selected = new Set(
-  (process.env.ASTRO_AEO_ADAPTER_RUNTIMES ?? 'node,cloudflare,deno,bun')
-    .split(',')
-    .map((name) => name.trim()),
-);
+const selected = new Set((process.env.ASTRO_AEO_ADAPTER_RUNTIMES ?? 'node,cloudflare,deno,bun').split(',').map((name) => name.trim()));
 
 /**
  * One file at a time, with a longer timeout, for suites that run real builds or runtimes.
@@ -69,19 +65,12 @@ export default defineConfig({
       {
         // Every adapter owns its fixture root and output directories. The five builds
         // can therefore be release-gated without racing another Astro invocation.
-        test: {
-          name: 'adapters-build',
-          include: ['test/adapters/build.test.js'],
-          ...serial(180000),
-        },
+        test: { name: 'adapters-build', include: ['test/adapters/build.test.js'], ...serial(180000) },
       },
       {
         test: {
           name: 'adapters-runtime',
-          include: [
-            'test/adapters/runtime.test.js',
-            ...(selected.has('cloudflare') ? ['test/adapters/static-cloudflare.test.js'] : []),
-          ],
+          include: ['test/adapters/runtime.test.js', ...(selected.has('cloudflare') ? ['test/adapters/static-cloudflare.test.js'] : [])],
           ...serial(180000),
         },
       },

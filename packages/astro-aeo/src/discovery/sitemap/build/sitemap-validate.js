@@ -40,10 +40,7 @@ export function validateLocalSitemap(input) {
   const findings = [];
   /** @type {Map<string, { canonical?: string; route: string }>} */
   const staticPages = discoverStaticPages(root, expectedOrigin, base);
-  const routePaths = new Set([
-    ...staticPages.keys(),
-    ...[...(input.routePaths ?? [])].map((route) => normalizeRoute(withBase(route, base))),
-  ]);
+  const routePaths = new Set([...staticPages.keys(), ...[...(input.routePaths ?? [])].map((route) => normalizeRoute(withBase(route, base)))]);
   const runtimeUrls = new Set(
     [...(input.runtimeUrls ?? [])].flatMap((value) => {
       const url = safeHttpUrl(value);
@@ -59,75 +56,29 @@ export function validateLocalSitemap(input) {
 
   const entryFile = resolveRootPath(root, input.entryPath, '');
   if (!entryFile) {
-    findings.push(
-      finding(
-        'sitemap-path-invalid',
-        'error',
-        `Sitemap path is not a confined root-relative path: ${input.entryPath}`,
-        input.entryPath,
-      ),
-    );
+    findings.push(finding('sitemap-path-invalid', 'error', `Sitemap path is not a confined root-relative path: ${input.entryPath}`, input.entryPath));
     return finish();
   }
 
   visit(entryFile, normalizeServedPath(input.entryPath));
 
   const knownUrls = new Map(entries.map((entry) => [entry.loc, entry]));
-  const defaults = new Map(
-    entries.map((entry) => [
-      entry.loc,
-      entry.alternates.find((alternate) => alternate.language === 'x-default')?.url,
-    ]),
-  );
+  const defaults = new Map(entries.map((entry) => [entry.loc, entry.alternates.find((alternate) => alternate.language === 'x-default')?.url]));
   for (const entry of entries) {
     for (const alternate of entry.alternates) {
       const target = knownUrls.get(alternate.url);
       if (!target) {
         const alternateUrl = safeHttpUrl(alternate.url);
-        if (
-          alternateUrl &&
-          documentOrigin &&
-          alternateUrl.origin === documentOrigin &&
-          routePaths.has(normalizeRoute(alternateUrl.pathname))
-        ) {
-          findings.push(
-            finding(
-              'sitemap-hreflang-not-reciprocal',
-              'error',
-              `Alternate ${alternate.url} is a known local page but has no reciprocal sitemap entry for ${entry.loc}.`,
-              undefined,
-              entry.sourcePath,
-            ),
-          );
+        if (alternateUrl && documentOrigin && alternateUrl.origin === documentOrigin && routePaths.has(normalizeRoute(alternateUrl.pathname))) {
+          findings.push(finding('sitemap-hreflang-not-reciprocal', 'error', `Alternate ${alternate.url} is a known local page but has no reciprocal sitemap entry for ${entry.loc}.`, undefined, entry.sourcePath));
         }
         continue;
       }
       if (!target.alternates.some((candidate) => candidate.url === entry.loc)) {
-        findings.push(
-          finding(
-            'sitemap-hreflang-not-reciprocal',
-            'error',
-            `Alternate ${alternate.url} does not link back to ${entry.loc}.`,
-            undefined,
-            entry.sourcePath,
-          ),
-        );
+        findings.push(finding('sitemap-hreflang-not-reciprocal', 'error', `Alternate ${alternate.url} does not link back to ${entry.loc}.`, undefined, entry.sourcePath));
       }
-      if (
-        alternate.language !== 'x-default' &&
-        defaults.get(entry.loc) &&
-        defaults.get(target.loc) &&
-        defaults.get(entry.loc) !== defaults.get(target.loc)
-      ) {
-        findings.push(
-          finding(
-            'sitemap-hreflang-x-default-conflict',
-            'error',
-            'Known sitemap alternate pages disagree on their x-default target.',
-            undefined,
-            entry.sourcePath,
-          ),
-        );
+      if (alternate.language !== 'x-default' && defaults.get(entry.loc) && defaults.get(target.loc) && defaults.get(entry.loc) !== defaults.get(target.loc)) {
+        findings.push(finding('sitemap-hreflang-x-default-conflict', 'error', 'Known sitemap alternate pages disagree on their x-default target.', undefined, entry.sourcePath));
       }
     }
   }
@@ -138,25 +89,11 @@ export function validateLocalSitemap(input) {
   function visit(file, servedPath) {
     const key = resolve(file);
     if (seenDocuments.has(key)) {
-      findings.push(
-        finding(
-          'sitemap-index-cycle',
-          'error',
-          `Sitemap index cycle detected at ${servedPath}.`,
-          servedPath,
-        ),
-      );
+      findings.push(finding('sitemap-index-cycle', 'error', `Sitemap index cycle detected at ${servedPath}.`, servedPath));
       return;
     }
     if (!confinedRegularFile(root, file)) {
-      findings.push(
-        finding(
-          'sitemap-reference-missing',
-          'error',
-          `Sitemap file is missing or is not a regular non-symlink file: ${servedPath}`,
-          servedPath,
-        ),
-      );
+      findings.push(finding('sitemap-reference-missing', 'error', `Sitemap file is missing or is not a regular non-symlink file: ${servedPath}`, servedPath));
       return;
     }
     seenDocuments.add(key);
@@ -164,14 +101,7 @@ export function validateLocalSitemap(input) {
     try {
       source = readFileSync(file, 'utf8');
     } catch (error) {
-      findings.push(
-        finding(
-          'sitemap-read-failed',
-          'error',
-          `Could not read ${servedPath}: ${errorMessage(error)}`,
-          servedPath,
-        ),
-      );
+      findings.push(finding('sitemap-read-failed', 'error', `Could not read ${servedPath}: ${errorMessage(error)}`, servedPath));
       return;
     }
     const parsed = parseSitemapXml(source);
@@ -184,38 +114,17 @@ export function validateLocalSitemap(input) {
         if (!documentOrigin && candidate) documentOrigin = candidate.origin;
         const url = localReference(location, documentOrigin, base);
         if (!url) {
-          findings.push(
-            finding(
-              'sitemap-reference-not-local',
-              'error',
-              `Sitemap index reference is not a confined same-origin URL: ${redactUrl(location)}`,
-              servedPath,
-            ),
-          );
+          findings.push(finding('sitemap-reference-not-local', 'error', `Sitemap index reference is not a confined same-origin URL: ${redactUrl(location)}`, servedPath));
           continue;
         }
         if (seenLocations.has(url.href)) {
-          findings.push(
-            finding(
-              'sitemap-reference-duplicate',
-              'error',
-              `Duplicate sitemap index reference: ${url.href}`,
-              servedPath,
-            ),
-          );
+          findings.push(finding('sitemap-reference-duplicate', 'error', `Duplicate sitemap index reference: ${url.href}`, servedPath));
           continue;
         }
         seenLocations.add(url.href);
         const child = resolveRootPath(root, url.pathname, base);
         if (!child) {
-          findings.push(
-            finding(
-              'sitemap-reference-escape',
-              'error',
-              `Sitemap reference escapes the build output: ${url.pathname}`,
-              servedPath,
-            ),
-          );
+          findings.push(finding('sitemap-reference-escape', 'error', `Sitemap reference escapes the build output: ${url.pathname}`, servedPath));
           continue;
         }
         visit(child, url.pathname);
@@ -227,37 +136,16 @@ export function validateLocalSitemap(input) {
     for (const entry of parsed.urls) {
       const canonical = safeHttpUrl(entry.loc);
       if (!canonical || canonical.username || canonical.password || canonical.hash) {
-        findings.push(
-          finding(
-            'sitemap-url-invalid',
-            'error',
-            `Invalid canonical sitemap URL: ${redactUrl(entry.loc)}`,
-            servedPath,
-          ),
-        );
+        findings.push(finding('sitemap-url-invalid', 'error', `Invalid canonical sitemap URL: ${redactUrl(entry.loc)}`, servedPath));
         continue;
       }
       if (!documentOrigin) documentOrigin = canonical.origin;
       if (documentOrigin && canonical.origin !== documentOrigin) {
-        findings.push(
-          finding(
-            'sitemap-url-origin',
-            'error',
-            `Sitemap URL uses an unexpected origin: ${canonical.origin}`,
-            servedPath,
-          ),
-        );
+        findings.push(finding('sitemap-url-origin', 'error', `Sitemap URL uses an unexpected origin: ${canonical.origin}`, servedPath));
         continue;
       }
       if (seenUrls.has(canonical.href)) {
-        findings.push(
-          finding(
-            'sitemap-url-duplicate',
-            'error',
-            `Duplicate sitemap URL: ${canonical.href}`,
-            servedPath,
-          ),
-        );
+        findings.push(finding('sitemap-url-duplicate', 'error', `Duplicate sitemap URL: ${canonical.href}`, servedPath));
         continue;
       }
       seenUrls.add(canonical.href);
@@ -268,40 +156,16 @@ export function validateLocalSitemap(input) {
       const routeKey = `${canonical.origin}\0${route}\0${canonical.search}`;
       const routeAlias = seenRouteUrls.get(routeKey);
       if (routeAlias && routeAlias !== canonical.href) {
-        findings.push(
-          finding(
-            'sitemap-url-alias',
-            'error',
-            `Sitemap contains non-canonical aliases for one route: ${routeAlias} and ${canonical.href}`,
-            canonical.pathname,
-            servedPath,
-          ),
-        );
+        findings.push(finding('sitemap-url-alias', 'error', `Sitemap contains non-canonical aliases for one route: ${routeAlias} and ${canonical.href}`, canonical.pathname, servedPath));
         continue;
       }
       seenRouteUrls.set(routeKey, canonical.href);
       const page = staticPages.get(route);
       if (page?.canonical && page.canonical !== canonical.href) {
-        findings.push(
-          finding(
-            'sitemap-canonical-mismatch',
-            'error',
-            `Sitemap URL ${canonical.href} disagrees with the page canonical ${page.canonical}.`,
-            canonical.pathname,
-            servedPath,
-          ),
-        );
+        findings.push(finding('sitemap-canonical-mismatch', 'error', `Sitemap URL ${canonical.href} disagrees with the page canonical ${page.canonical}.`, canonical.pathname, servedPath));
       }
       if (routePaths.size > 0 && !routePaths.has(route) && !runtimeUrls.has(canonical.href)) {
-        findings.push(
-          finding(
-            'sitemap-route-missing',
-            'error',
-            `Sitemap URL does not match a resolved or rendered page: ${canonical.href}`,
-            canonical.pathname,
-            servedPath,
-          ),
-        );
+        findings.push(finding('sitemap-route-missing', 'error', `Sitemap URL does not match a resolved or rendered page: ${canonical.href}`, canonical.pathname, servedPath));
       }
 
       /** @type {{ language: string; url: string }[]} */
@@ -312,49 +176,19 @@ export function validateLocalSitemap(input) {
       const localHttp = isLocalDevelopmentHostname(canonical.hostname);
       for (const alternate of entry.alternates) {
         const url = safeHttpUrl(alternate.url);
-        if (
-          !url ||
-          url.username ||
-          url.password ||
-          url.hash ||
-          (url.protocol !== 'https:' && !(localHttp && isLocalDevelopmentHostname(url.hostname)))
-        ) {
-          findings.push(
-            finding(
-              'sitemap-hreflang-url-invalid',
-              'error',
-              `Invalid hreflang URL: ${redactUrl(alternate.url)}`,
-              canonical.pathname,
-              servedPath,
-            ),
-          );
+        if (!url || url.username || url.password || url.hash || (url.protocol !== 'https:' && !(localHttp && isLocalDevelopmentHostname(url.hostname)))) {
+          findings.push(finding('sitemap-hreflang-url-invalid', 'error', `Invalid hreflang URL: ${redactUrl(alternate.url)}`, canonical.pathname, servedPath));
           continue;
         }
         if (documentOrigin && url.origin === documentOrigin) {
           const targetRoute = normalizeRoute(url.pathname);
           const target = staticPages.get(targetRoute);
           if (target?.canonical && target.canonical !== url.href) {
-            findings.push(
-              finding(
-                'sitemap-hreflang-canonical-mismatch',
-                'error',
-                `Hreflang target is not canonical: ${url.href}`,
-                canonical.pathname,
-                servedPath,
-              ),
-            );
+            findings.push(finding('sitemap-hreflang-canonical-mismatch', 'error', `Hreflang target is not canonical: ${url.href}`, canonical.pathname, servedPath));
             continue;
           }
           if (routePaths.size > 0 && !routePaths.has(targetRoute) && !runtimeUrls.has(url.href)) {
-            findings.push(
-              finding(
-                'sitemap-hreflang-target-missing',
-                'error',
-                `Hreflang target is not a known page: ${url.href}`,
-                canonical.pathname,
-                servedPath,
-              ),
-            );
+            findings.push(finding('sitemap-hreflang-target-missing', 'error', `Hreflang target is not a known page: ${url.href}`, canonical.pathname, servedPath));
             continue;
           }
         }
@@ -397,12 +231,7 @@ function discoverStaticPages(root, origin, base) {
       if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
       const pathParts = [...parts, entry.name];
       const filePath = pathParts.join('/');
-      const appRoute =
-        filePath === 'index.html'
-          ? '/'
-          : filePath.endsWith('/index.html')
-            ? `/${filePath.slice(0, -'index.html'.length)}`
-            : `/${filePath.slice(0, -'.html'.length)}`;
+      const appRoute = filePath === 'index.html' ? '/' : filePath.endsWith('/index.html') ? `/${filePath.slice(0, -'index.html'.length)}` : `/${filePath.slice(0, -'.html'.length)}`;
       const route = normalizeRoute(withBase(appRoute, base));
       let canonical;
       try {
@@ -431,8 +260,7 @@ function localReference(value, origin, base) {
 
 /** @param {string} root @param {string} pathname @param {string} base */
 function resolveRootPath(root, pathname, base) {
-  if (typeof pathname !== 'string' || !pathname.startsWith('/') || /[?#]/.test(pathname))
-    return null;
+  if (typeof pathname !== 'string' || !pathname.startsWith('/') || /[?#]/.test(pathname)) return null;
   if (/%(?:2e|2f|5c)/i.test(pathname)) return null;
   let decoded;
   try {
@@ -444,9 +272,7 @@ function resolveRootPath(root, pathname, base) {
   if (relativePath === null || !relativePath) return null;
   const candidate = resolve(root, relativePath);
   const fromRoot = relative(root, candidate);
-  return fromRoot === '..' || fromRoot.startsWith(`..${sep}`) || isAbsolute(fromRoot)
-    ? null
-    : candidate;
+  return fromRoot === '..' || fromRoot.startsWith(`..${sep}`) || isAbsolute(fromRoot) ? null : candidate;
 }
 
 /** @param {string} path */
@@ -462,8 +288,7 @@ function regularNonSymlink(path) {
 /** @param {string} root @param {string} path */
 function confinedRegularFile(root, path) {
   const fromRoot = relative(root, path);
-  if (!fromRoot || fromRoot === '..' || fromRoot.startsWith(`..${sep}`) || isAbsolute(fromRoot))
-    return false;
+  if (!fromRoot || fromRoot === '..' || fromRoot.startsWith(`..${sep}`) || isAbsolute(fromRoot)) return false;
   let current = root;
   for (const part of fromRoot.split(sep)) {
     current = join(current, part);
@@ -541,13 +366,7 @@ function redactUrl(value) {
 
 /** @param {string} code @param {'warning'|'error'} severity @param {string} message @param {string} [pathname] @param {string} [sourcePath] */
 function finding(code, severity, message, pathname, sourcePath) {
-  return {
-    code,
-    severity,
-    message,
-    ...(pathname ? { pathname } : {}),
-    ...(sourcePath ? { sourcePath } : {}),
-  };
+  return { code, severity, message, ...(pathname ? { pathname } : {}), ...(sourcePath ? { sourcePath } : {}) };
 }
 
 /** @param {unknown} error */

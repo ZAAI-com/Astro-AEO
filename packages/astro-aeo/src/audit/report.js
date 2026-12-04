@@ -52,26 +52,10 @@ export function compareFindings(left, right) {
  * @returns {AuditReportV1}
  */
 export function createAuditReport(input) {
-  const sorted = input.findings
-    .map((finding) => ({
-      ...finding,
-      message: redactCredentialUrls(finding.message),
-      ...(finding.url ? { url: redactCredentialUrls(finding.url) } : {}),
-      ...(finding.evidence ? { evidence: redactCredentialUrls(finding.evidence) } : {}),
-    }))
-    .sort(compareFindings);
-  const scored =
-    input.score === false
-      ? null
-      : scoreFindings(sorted, {
-          languageCount: input.languageCount,
-          applicability: input.applicability,
-        });
-  const findings = scored
-    ? scored.findings
-    : sorted.map(({ deduction: _deduction, ...finding }) => finding);
-  const count = (/** @type {Finding['severity']} */ severity) =>
-    findings.filter((finding) => finding.severity === severity).length;
+  const sorted = input.findings.map((finding) => ({ ...finding, message: redactCredentialUrls(finding.message), ...(finding.url ? { url: redactCredentialUrls(finding.url) } : {}), ...(finding.evidence ? { evidence: redactCredentialUrls(finding.evidence) } : {}) })).sort(compareFindings);
+  const scored = input.score === false ? null : scoreFindings(sorted, { languageCount: input.languageCount, applicability: input.applicability });
+  const findings = scored ? scored.findings : sorted.map(({ deduction: _deduction, ...finding }) => finding);
+  const count = (/** @type {Finding['severity']} */ severity) => findings.filter((finding) => finding.severity === severity).length;
   return {
     version: 1,
     tool: { name: 'astro-aeo', version: input.toolVersion },
@@ -113,8 +97,7 @@ function redactCredentialUrls(text) {
   return text.replace(/https?:\/\/[^\s"'<>]+/gi, (candidate) => {
     try {
       const url = new URL(candidate);
-      if (!url.username && !url.password && !embedsCredentials(url.search + url.hash))
-        return candidate;
+      if (!url.username && !url.password && !embedsCredentials(url.search + url.hash)) return candidate;
       url.username = '';
       url.password = '';
       url.search = '';

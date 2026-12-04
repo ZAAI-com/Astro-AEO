@@ -123,11 +123,7 @@ function resolveBase(output, fallback) {
 async function startServer(root) {
   const port = await freePort();
   let output = '';
-  const child = spawn(
-    'node',
-    [ASTRO_BIN, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)],
-    { cwd: PACKAGE_ROOT, env: childEnv(), stdio: ['ignore', 'pipe', 'pipe'] },
-  );
+  const child = spawn('node', [ASTRO_BIN, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)], { cwd: PACKAGE_ROOT, env: childEnv(), stdio: ['ignore', 'pipe', 'pipe'] });
   servers.add(child);
   child.stdout.on('data', (chunk) => {
     output += String(chunk).replace(ANSI, '');
@@ -197,9 +193,7 @@ afterAll(async () => {
   for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 
-describe('development rewrite fallback for overlapping dynamic routes', {
-  concurrent: false,
-}, () => {
+describe('development rewrite fallback for overlapping dynamic routes', { concurrent: false }, () => {
   test('aggregate corpora and companions still cover the shadowed routes', async () => {
     const root = createFixture();
     const running = await startServer(root);

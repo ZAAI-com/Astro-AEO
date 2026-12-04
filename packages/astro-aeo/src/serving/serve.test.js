@@ -22,8 +22,7 @@ import mdxRenderer from '../mdx.js';
 import { createGraph } from '../schema.js';
 import { createLocaleSnapshot } from '../shared/locale.js';
 
-const html = (title = 'Page') =>
-  `<!doctype html><html><head><title>${title}</title></head><body><main><h1>${title}</h1></main></body></html>`;
+const html = (title = 'Page') => `<!doctype html><html><head><title>${title}</title></head><body><main><h1>${title}</h1></main></body></html>`;
 
 const runtime = (staticPaths = [], maxPages = 50) => ({
   command: 'dev',
@@ -41,14 +40,7 @@ const loaded = (body = html()) => ({
 
 test('serves versioned live corpora and archive manifests from the complete known inventory', async () => {
   const rt = runtime(['/guide', '/v1/guide']);
-  rt.config = resolveConfig({
-    site: { defaultLocale: 'en' },
-    corpus: {
-      versions: { current: 'v2', order: ['v1'] },
-      manifest: { enabled: true },
-      chunks: { enabled: true },
-    },
-  });
+  rt.config = resolveConfig({ site: { defaultLocale: 'en' }, corpus: { versions: { current: 'v2', order: ['v1'] }, manifest: { enabled: true }, chunks: { enabled: true } } });
   const descriptors = [
     { pathname: '/guide', versionGroup: 'guide', markdown: '# Current' },
     { pathname: '/v1/guide', version: 'v1', versionGroup: 'guide', markdown: '# Archive' },
@@ -61,12 +53,8 @@ test('serves versioned live corpora and archive manifests from the complete know
   const archive = await serveCorpusArtifact('/v1/llms-full.txt', rt, fetch, opts);
   expect(archive.body).toContain('# Archive');
   expect(archive.body).not.toContain('# Current');
-  const aggregate = JSON.parse(
-    (await serveCorpusArtifact('/llms/manifest.json', rt, fetch, opts)).body,
-  );
-  const scoped = JSON.parse(
-    (await serveCorpusArtifact('/v1/llms/manifest.json', rt, fetch, opts)).body,
-  );
+  const aggregate = JSON.parse((await serveCorpusArtifact('/llms/manifest.json', rt, fetch, opts)).body);
+  const scoped = JSON.parse((await serveCorpusArtifact('/v1/llms/manifest.json', rt, fetch, opts)).body);
   expect(aggregate.pages).toHaveLength(2);
   expect(scoped.pages.every((page) => page.version === 'v1')).toBe(true);
   expect(aggregate.pages.every((page) => page.versionAlternates.length === 1)).toBe(true);
@@ -74,10 +62,7 @@ test('serves versioned live corpora and archive manifests from the complete know
 
 test('collects private marker versions before running each runtime page and graph hook once', async () => {
   const rt = runtime(['/guide', '/v1/guide']);
-  rt.config = resolveConfig({
-    site: { defaultLocale: 'en' },
-    corpus: { versions: { current: 'v2' }, manifest: { enabled: true } },
-  });
+  rt.config = resolveConfig({ site: { defaultLocale: 'en' }, corpus: { versions: { current: 'v2' }, manifest: { enabled: true } } });
   const observed = [];
   const pluginLoaders = [
     {
@@ -104,12 +89,7 @@ test('collects private marker versions before running each runtime page and grap
   const fetch = async (pathname) => {
     const version = pathname.startsWith('/v1/') ? 'v1' : 'v2';
     const marker = { version, versionGroup: 'guide', markdown: `# ${version}` };
-    return loaded(
-      html(version).replace(
-        '</head>',
-        `<script data-astro-aeo-marker type="application/vnd.astro-aeo+json">${JSON.stringify(marker)}</script></head>`,
-      ),
-    );
+    return loaded(html(version).replace('</head>', `<script data-astro-aeo-marker type="application/vnd.astro-aeo+json">${JSON.stringify(marker)}</script></head>`));
   };
   const result = await serveCorpusArtifact('/llms/manifest.json', rt, fetch, { pluginLoaders });
   expect(JSON.parse(result.body).pages).toHaveLength(2);
@@ -119,9 +99,7 @@ test('collects private marker versions before running each runtime page and grap
     ['transform', 'v1'],
     ['graph', 'v1'],
   ]);
-  expect(observed.every((entry) => entry[2].length === 1 && entry[2][0].kind === 'version')).toBe(
-    true,
-  );
+  expect(observed.every((entry) => entry[2].length === 1 && entry[2][0].kind === 'version')).toBe(true);
 });
 
 /** Let a background catalog refresh settle and merge. */
@@ -245,12 +223,7 @@ describe('request-time catalog breadcrumb ancestry', () => {
   test('uses the same catalog ancestry while collecting the runtime schema corpus', async () => {
     const corpusRuntime = runtime();
     corpusRuntime.config = resolveConfig({ schema: { corpus: { enabled: true } } });
-    const result = await serveSchemaCorpus(
-      'schema-graph',
-      corpusRuntime,
-      async (pathname) => loaded(html(pathname)),
-      { catalogLoaders: [catalogLoader(catalog)] },
-    );
+    const result = await serveSchemaCorpus('schema-graph', corpusRuntime, async (pathname) => loaded(html(pathname)), { catalogLoaders: [catalogLoader(catalog)] });
 
     expect(result.body).toContain('BreadcrumbList');
     expect(result.body).toContain('"name":"Catalog home"');
@@ -308,13 +281,7 @@ describe('request-time plugin page lifecycle', () => {
       {
         name: 'runtime-pages',
         module: './runtime-pages.js',
-        stages: [
-          'page:discovered',
-          'page:extract',
-          'page:transform',
-          'page:metadata',
-          'graph:build',
-        ],
+        stages: ['page:discovered', 'page:extract', 'page:transform', 'page:metadata', 'graph:build'],
         claims: [],
         load: async () => ({
           name: 'runtime-pages',
@@ -361,10 +328,7 @@ describe('request-time plugin page lifecycle', () => {
               expect(value.graph.entries.length).toBeGreaterThan(0);
               return {
                 action: 'replace',
-                value: {
-                  ...value,
-                  html: value.html.replace('</head>', '<meta name="plugin" content="yes"></head>'),
-                },
+                value: { ...value, html: value.html.replace('</head>', '<meta name="plugin" content="yes"></head>') },
               };
             });
           },
@@ -372,9 +336,7 @@ describe('request-time plugin page lifecycle', () => {
       },
     ];
     const pageRuntime = runtime();
-    const page = await pageFromHtml('/plugin-page', html('Rendered'), pageRuntime, {
-      pluginLoaders,
-    });
+    const page = await pageFromHtml('/plugin-page', html('Rendered'), pageRuntime, { pluginLoaders });
 
     expect(page.title).toBe('Metadata');
     expect(page.markdown).toBe('# Extracted');
@@ -386,18 +348,10 @@ describe('request-time plugin page lifecycle', () => {
       }),
     );
 
-    const enriched = await enrichRuntimePageGraph(html('Rendered'), page, pageRuntime, {
-      pluginLoaders,
-    });
+    const enriched = await enrichRuntimePageGraph(html('Rendered'), page, pageRuntime, { pluginLoaders });
     expect(enriched.isolated).toBe(false);
     expect(enriched.html).toContain('<meta name="plugin" content="yes">');
-    expect(stages).toEqual([
-      'page:discovered',
-      'page:extract',
-      'page:transform',
-      'page:metadata',
-      'graph:build',
-    ]);
+    expect(stages).toEqual(['page:discovered', 'page:extract', 'page:transform', 'page:metadata', 'graph:build']);
   });
 
   test('isolates invalid page replacements and graph failures without exposing thrown values', async () => {
@@ -419,9 +373,7 @@ describe('request-time plugin page lifecycle', () => {
         }),
       },
     ];
-    await expect(
-      pageFromHtml('/page', html(), runtime(), { pluginLoaders: invalidPageLoaders }),
-    ).resolves.toBeNull();
+    await expect(pageFromHtml('/page', html(), runtime(), { pluginLoaders: invalidPageLoaders })).resolves.toBeNull();
 
     const invalidRepresentationsLoaders = [
       {
@@ -470,9 +422,7 @@ describe('request-time plugin page lifecycle', () => {
     ];
     const graphRuntime = runtime();
     const page = await pageFromHtml('/page', html(), graphRuntime, { pluginLoaders: graphLoaders });
-    const enriched = await enrichRuntimePageGraph(html(), page, graphRuntime, {
-      pluginLoaders: graphLoaders,
-    });
+    const enriched = await enrichRuntimePageGraph(html(), page, graphRuntime, { pluginLoaders: graphLoaders });
     expect(enriched.isolated).toBe(true);
     expect(enriched.html).toBe(html());
     expect(enriched.html).not.toContain('SECRET GRAPH PAYLOAD');
@@ -513,28 +463,13 @@ describe('request-time plugin page lifecycle', () => {
     expect(enriched.isolated).toBe(false);
     const message = 'Plugin "twin-one" reported twin during graph:build.';
     expect(enriched.diagnostics.filter(({ code }) => code === 'twin')).toEqual([
-      {
-        version: 1,
-        code: 'twin',
-        severity: 'info',
-        message,
-        pathname: '/page',
-        details: { plugin: 'twin one', stage: 'graph:build' },
-      },
-      {
-        version: 1,
-        code: 'twin',
-        severity: 'info',
-        message,
-        pathname: '/page',
-        details: { plugin: 'twin-one', stage: 'graph:build' },
-      },
+      { version: 1, code: 'twin', severity: 'info', message, pathname: '/page', details: { plugin: 'twin one', stage: 'graph:build' } },
+      { version: 1, code: 'twin', severity: 'info', message, pathname: '/page', details: { plugin: 'twin-one', stage: 'graph:build' } },
     ]);
   });
 
   test('reconciles graph-only runtime replacements and preserves authored JSON-LD', async () => {
-    const authoredScript =
-      '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","@id":"#author","name":"Authored"}</script>';
+    const authoredScript = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","@id":"#author","name":"Authored"}</script>';
     const source = `<!doctype html><html><head><title>Page</title>${authoredScript}</head><body><main>Page</main></body></html>`;
     const pluginLoaders = [
       {
@@ -609,9 +544,7 @@ describe('request-time plugin page lifecycle', () => {
 
     expect(enriched.isolated).toBe(false);
     expect(enriched.html).toContain('Runtime normalized replacement');
-    expect(
-      enriched.graph.entries.some(({ entity }) => entity.name === 'Runtime normalized replacement'),
-    ).toBe(true);
+    expect(enriched.graph.entries.some(({ entity }) => entity.name === 'Runtime normalized replacement')).toBe(true);
   });
 
   test('isolates inconsistent runtime graph replacements without exposing values', async () => {
@@ -686,23 +619,15 @@ describe('request-time plugin page lifecycle', () => {
     pageRuntime.config = resolveConfig({
       schema: { autoInject: false, corpus: { enabled: false } },
     });
-    const source =
-      '<!doctype html><html><head>' +
-      '<title>Page</title><title>Page</title>' +
-      '<script type="application/ld+json">{"@type":"Thing",}</script>' +
-      '</head><body><main>Page</main></body></html>';
+    const source = '<!doctype html><html><head>' + '<title>Page</title><title>Page</title>' + '<script type="application/ld+json">{"@type":"Thing",}</script>' + '</head><body><main>Page</main></body></html>';
     const page = await pageFromHtml('/page', source, pageRuntime, { pluginLoaders });
 
     const enriched = await enrichRuntimePageGraph(source, page, pageRuntime, { pluginLoaders });
 
     expect(enriched.isolated).toBe(false);
     expect(enriched.graph).toBeNull();
-    expect(
-      enriched.diagnostics.filter(({ code }) => code === 'authored-jsonld-malformed'),
-    ).toHaveLength(1);
-    expect(enriched.diagnostics.filter(({ code }) => code === 'metadata-duplicate')).toHaveLength(
-      1,
-    );
+    expect(enriched.diagnostics.filter(({ code }) => code === 'authored-jsonld-malformed')).toHaveLength(1);
+    expect(enriched.diagnostics.filter(({ code }) => code === 'metadata-duplicate')).toHaveLength(1);
   });
 });
 
@@ -737,9 +662,7 @@ describe('request-time corpus limits', () => {
 
   test('owned artifacts are removed before the limit is applied', async () => {
     const fetcher = vi.fn(async () => loaded(''));
-    await expect(serveLlmsIndex('llms', runtime(['/llms.txt'], 1), fetcher)).resolves.toContain(
-      '# example.com',
-    );
+    await expect(serveLlmsIndex('llms', runtime(['/llms.txt'], 1), fetcher)).resolves.toContain('# example.com');
     expect(fetcher).not.toHaveBeenCalled();
   });
 
@@ -801,9 +724,7 @@ describe('request-time corpus limits', () => {
         },
       ],
     };
-    const body = await serveLlmsIndex('llms-full', runtime(['/sale-100%'], 50), fetcher, {
-      catalogLoaders: [catalogLoader(catalog)],
-    });
+    const body = await serveLlmsIndex('llms-full', runtime(['/sale-100%'], 50), fetcher, { catalogLoaders: [catalogLoader(catalog)] });
 
     expect(fetcher).toHaveBeenCalledOnce();
     expect(fetcher).toHaveBeenCalledWith('/sale-100%25');
@@ -823,9 +744,7 @@ describe('request-time corpus limits', () => {
         },
       ],
     };
-    const body = await serveLlmsIndex('llms-full', runtime(['/escaped%20name'], 50), fetcher, {
-      catalogLoaders: [catalogLoader(catalog)],
-    });
+    const body = await serveLlmsIndex('llms-full', runtime(['/escaped%20name'], 50), fetcher, { catalogLoaders: [catalogLoader(catalog)] });
 
     expect(fetcher).toHaveBeenCalledOnce();
     expect(fetcher).toHaveBeenCalledWith('/escaped%2520name');
@@ -878,18 +797,15 @@ describe('request-time corpus limits', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  test.each(['/../secret', '/%2e%2e/secret', '/safe\\..\\secret'])(
-    'an unsafe runtime catalog path is ignored: %s',
-    async (pathname) => {
-      const fetcher = vi.fn(async () => loaded());
-      const catalog = { listPages: () => [{ pathname, markdown: '# Secret' }] };
-      const body = await serveLlmsIndex('llms-full', runtime([], 1), fetcher, {
-        catalogLoaders: [catalogLoader(catalog)],
-      });
-      expect(body).not.toContain('Secret');
-      expect(fetcher).not.toHaveBeenCalled();
-    },
-  );
+  test.each(['/../secret', '/%2e%2e/secret', '/safe\\..\\secret'])('an unsafe runtime catalog path is ignored: %s', async (pathname) => {
+    const fetcher = vi.fn(async () => loaded());
+    const catalog = { listPages: () => [{ pathname, markdown: '# Secret' }] };
+    const body = await serveLlmsIndex('llms-full', runtime([], 1), fetcher, {
+      catalogLoaders: [catalogLoader(catalog)],
+    });
+    expect(body).not.toContain('Secret');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
 });
 
 describe('production corpus collection completeness', () => {
@@ -906,140 +822,50 @@ describe('production corpus collection completeness', () => {
       },
     ],
     ['null transport', () => null],
-    [
-      'HTML server error',
-      () => ({
-        html: html('SECRET error'),
-        response: new Response('SECRET', { status: 500, headers: { 'content-type': 'text/html' } }),
-      }),
-    ],
-    [
-      'non-HTML server error',
-      () => ({ html: null, response: new Response('SECRET', { status: 503 }) }),
-    ],
+    ['HTML server error', () => ({ html: html('SECRET error'), response: new Response('SECRET', { status: 500, headers: { 'content-type': 'text/html' } }) })],
+    ['non-HTML server error', () => ({ html: null, response: new Response('SECRET', { status: 503 }) })],
     ['not-modified source', () => ({ html: null, response: new Response(null, { status: 304 }) })],
-    [
-      'partial HTML',
-      () => ({
-        html: html('SECRET partial'),
-        response: new Response('SECRET', { status: 206, headers: { 'content-type': 'text/html' } }),
-      }),
-    ],
-    [
-      'encoded HTML',
-      () => ({
-        html: null,
-        response: new Response('SECRET', {
-          headers: { 'content-type': 'text/html', 'content-encoding': 'gzip' },
-        }),
-      }),
-    ],
-    [
-      'unsupported charset',
-      () => ({
-        html: html('SECRET legacy'),
-        response: new Response('SECRET', {
-          headers: { 'content-type': 'text/html; charset=windows-1252' },
-        }),
-      }),
-    ],
-    [
-      'malformed charset',
-      () => ({
-        html: null,
-        response: new Response('SECRET', { headers: { 'content-type': 'text/html; charset=' } }),
-      }),
-    ],
-    [
-      'malformed duplicate charset',
-      () => ({
-        html: html(),
-        response: new Response('SECRET', {
-          headers: { 'content-type': 'text/html; charset=utf-8; charset=' },
-        }),
-      }),
-    ],
-    [
-      'malformed quoted charset',
-      () => ({
-        html: html(),
-        response: new Response('SECRET', {
-          headers: { 'content-type': 'text/html; charset="utf-8"junk' },
-        }),
-      }),
-    ],
-    [
-      'missing HTML',
-      () => ({
-        html: null,
-        response: new Response('SECRET', { headers: { 'content-type': 'text/html' } }),
-      }),
-    ],
-    [
-      'empty HTML',
-      () => ({
-        html: '',
-        response: new Response(null, { headers: { 'content-type': 'text/html' } }),
-      }),
-    ],
-    [
-      'blank HTML',
-      () => ({
-        html: ' \n\t',
-        response: new Response(' \n\t', { headers: { 'content-type': 'text/html' } }),
-      }),
-    ],
+    ['partial HTML', () => ({ html: html('SECRET partial'), response: new Response('SECRET', { status: 206, headers: { 'content-type': 'text/html' } }) })],
+    ['encoded HTML', () => ({ html: null, response: new Response('SECRET', { headers: { 'content-type': 'text/html', 'content-encoding': 'gzip' } }) })],
+    ['unsupported charset', () => ({ html: html('SECRET legacy'), response: new Response('SECRET', { headers: { 'content-type': 'text/html; charset=windows-1252' } }) })],
+    ['malformed charset', () => ({ html: null, response: new Response('SECRET', { headers: { 'content-type': 'text/html; charset=' } }) })],
+    ['malformed duplicate charset', () => ({ html: html(), response: new Response('SECRET', { headers: { 'content-type': 'text/html; charset=utf-8; charset=' } }) })],
+    ['malformed quoted charset', () => ({ html: html(), response: new Response('SECRET', { headers: { 'content-type': 'text/html; charset="utf-8"junk' } }) })],
+    ['missing HTML', () => ({ html: null, response: new Response('SECRET', { headers: { 'content-type': 'text/html' } }) })],
+    ['empty HTML', () => ({ html: '', response: new Response(null, { headers: { 'content-type': 'text/html' } }) })],
+    ['blank HTML', () => ({ html: ' \n\t', response: new Response(' \n\t', { headers: { 'content-type': 'text/html' } }) })],
   ];
 
   for (const command of ['build', 'preview']) {
     describe.each(collectors)(`${command} %s collection`, (_kind, collect) => {
       test.each(unavailable)('rejects %s after a healthy page', async (_label, fail) => {
         const state = { ...runtime(['/a-healthy', '/z-failing']), command };
-        const fetcher = vi.fn(async (pathname) =>
-          pathname === '/a-healthy' ? loaded(html('Healthy page')) : fail(),
-        );
+        const fetcher = vi.fn(async (pathname) => (pathname === '/a-healthy' ? loaded(html('Healthy page')) : fail()));
         await expect(collect(state, fetcher)).rejects.toMatchObject({
           name: 'RuntimeCorpusCollectionError',
           message: 'astro-aeo: runtime corpus collection is incomplete.',
         });
-        expect(fetcher.mock.calls.map(([pathname]) => pathname)).toEqual([
-          '/a-healthy',
-          '/z-failing',
-        ]);
+        expect(fetcher.mock.calls.map(([pathname]) => pathname)).toEqual(['/a-healthy', '/z-failing']);
       });
 
-      test.each([200, 204, 205, 206, 301, 302, 307, 308, 400, 401, 403, 404, 410, 429])(
-        'keeps intentional status %s exclusions',
-        async (status) => {
-          const body = [204, 205].includes(status) ? null : 'Excluded page';
-          const response = new Response(body, {
-            status,
-            headers: status >= 300 && status < 400 ? { location: '/login' } : {},
-          });
-          const state = { ...runtime(['/a-healthy', '/z-excluded']), command };
-          const result = await collect(state, async (pathname) =>
-            pathname === '/a-healthy' ? loaded(html('Healthy page')) : { html: null, response },
-          );
-          expect(result.body).toContain('a-healthy');
-          expect(result.body).not.toContain('z-excluded');
-        },
-      );
+      test.each([200, 204, 205, 206, 301, 302, 307, 308, 400, 401, 403, 404, 410, 429])('keeps intentional status %s exclusions', async (status) => {
+        const body = [204, 205].includes(status) ? null : 'Excluded page';
+        const response = new Response(body, {
+          status,
+          headers: status >= 300 && status < 400 ? { location: '/login' } : {},
+        });
+        const state = { ...runtime(['/a-healthy', '/z-excluded']), command };
+        const result = await collect(state, async (pathname) => (pathname === '/a-healthy' ? loaded(html('Healthy page')) : { html: null, response }));
+        expect(result.body).toContain('a-healthy');
+        expect(result.body).not.toContain('z-excluded');
+      });
 
-      test.each(['<meta name="robots" content="noindex">', '<meta name="aeo" content="skip">'])(
-        'preserves successful page exclusions: %s',
-        async (marker) => {
-          const state = { ...runtime(['/a-healthy', '/z-excluded']), command };
-          const result = await collect(state, async (pathname) =>
-            loaded(
-              pathname === '/a-healthy'
-                ? html('Healthy page')
-                : html('Excluded page').replace('</head>', `${marker}</head>`),
-            ),
-          );
-          expect(result.body).toContain('a-healthy');
-          expect(result.body).not.toContain('z-excluded');
-        },
-      );
+      test.each(['<meta name="robots" content="noindex">', '<meta name="aeo" content="skip">'])('preserves successful page exclusions: %s', async (marker) => {
+        const state = { ...runtime(['/a-healthy', '/z-excluded']), command };
+        const result = await collect(state, async (pathname) => loaded(pathname === '/a-healthy' ? html('Healthy page') : html('Excluded page').replace('</head>', `${marker}</head>`)));
+        expect(result.body).toContain('a-healthy');
+        expect(result.body).not.toContain('z-excluded');
+      });
     });
   }
 
@@ -1048,19 +874,12 @@ describe('production corpus collection completeness', () => {
       headers: { 'content-type': 'text/html', 'content-encoding': 'gzip' },
     });
     const cancel = vi.spyOn(response.body, 'cancel').mockResolvedValue();
-    await expect(
-      serveCorpusArtifact('/llms.txt', { ...runtime(['/page']), command: 'build' }, async () => ({
-        html: null,
-        response,
-      })),
-    ).rejects.toBeInstanceOf(RuntimeCorpusCollectionError);
+    await expect(serveCorpusArtifact('/llms.txt', { ...runtime(['/page']), command: 'build' }, async () => ({ html: null, response }))).rejects.toBeInstanceOf(RuntimeCorpusCollectionError);
     expect(cancel).toHaveBeenCalledOnce();
   });
 
   test('retains development null-render exclusions and thrown transport errors', async () => {
-    expect(
-      (await serveCorpusArtifact('/llms-full.txt', runtime(['/page']), async () => null)).body,
-    ).toBe('# example.com\n\n---\n');
+    expect((await serveCorpusArtifact('/llms-full.txt', runtime(['/page']), async () => null)).body).toBe('# example.com\n\n---\n');
     const failure = new Error('development transport error');
     await expect(
       serveCorpusArtifact('/llms-full.txt', runtime(['/page']), async () => {
@@ -1069,56 +888,35 @@ describe('production corpus collection completeness', () => {
     ).rejects.toBe(failure);
   });
 
-  test.each(collectors)(
-    'uses the catalog lifecycle spelling for %s configuration exclusions',
-    async (_kind, collect) => {
-      const state = { ...runtime(['/sale 100%']), command: 'build' };
-      state.config = resolveConfig({ pages: { exclude: ['/sale%20100%25'] } });
-      const fetcher = vi.fn(async () => {
-        throw new Error('Excluded page must not render');
-      });
-      const options = {
-        catalogLoaders: [
-          catalogLoader({
-            listPages: () => [{ pathname: '/sale%20100%25', markdown: '# Exact source' }],
-          }),
-        ],
-      };
-      if (_kind === 'text') await serveCorpusArtifact('/llms-full.txt', state, fetcher, options);
-      else
-        await serveSchemaCorpus(
-          _kind === 'graph' ? 'schema-graph' : 'schema-map',
-          state,
-          fetcher,
-          options,
-        );
-      expect(fetcher).not.toHaveBeenCalled();
-    },
-  );
+  test.each(collectors)('uses the catalog lifecycle spelling for %s configuration exclusions', async (_kind, collect) => {
+    const state = { ...runtime(['/sale 100%']), command: 'build' };
+    state.config = resolveConfig({ pages: { exclude: ['/sale%20100%25'] } });
+    const fetcher = vi.fn(async () => {
+      throw new Error('Excluded page must not render');
+    });
+    const options = {
+      catalogLoaders: [
+        catalogLoader({
+          listPages: () => [{ pathname: '/sale%20100%25', markdown: '# Exact source' }],
+        }),
+      ],
+    };
+    if (_kind === 'text') await serveCorpusArtifact('/llms-full.txt', state, fetcher, options);
+    else await serveSchemaCorpus(_kind === 'graph' ? 'schema-graph' : 'schema-map', state, fetcher, options);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
 
-  test.each(['build', 'preview'])(
-    'rejects an incomplete %s corpus after a healthy page',
-    async (command) => {
-      const requestRuntime = { ...runtime(['/a-healthy', '/z-failing']), command };
-      await expect(
-        serveCorpusArtifact('/llms-full.txt', requestRuntime, async (pathname) =>
-          pathname === '/a-healthy' ? loaded(html('Healthy page')) : null,
-        ),
-      ).rejects.toMatchObject({ name: 'RuntimeCorpusCollectionError' });
-    },
-  );
+  test.each(['build', 'preview'])('rejects an incomplete %s corpus after a healthy page', async (command) => {
+    const requestRuntime = { ...runtime(['/a-healthy', '/z-failing']), command };
+    await expect(serveCorpusArtifact('/llms-full.txt', requestRuntime, async (pathname) => (pathname === '/a-healthy' ? loaded(html('Healthy page')) : null))).rejects.toMatchObject({ name: 'RuntimeCorpusCollectionError' });
+  });
 });
 
 describe('request-time corpus manifest', () => {
   test('lists the .md companion, token count and hash the middleware serves', async () => {
     const requestRuntime = runtime(['/guide', '/private']);
     requestRuntime.config = resolveConfig({ corpus: { manifest: { enabled: true } } });
-    const fetcher = async (pathname) =>
-      loaded(
-        pathname === '/private'
-          ? html('Private').replace('</head>', '<meta name="aeo" content="no-dotmd"></head>')
-          : html('Guide'),
-      );
+    const fetcher = async (pathname) => loaded(pathname === '/private' ? html('Private').replace('</head>', '<meta name="aeo" content="no-dotmd"></head>') : html('Guide'));
 
     const manifest = await serveCorpusArtifact('/llms/manifest.json', requestRuntime, fetcher);
     const pages = JSON.parse(manifest.body).pages;
@@ -1151,13 +949,7 @@ describe('locale-aware request-time corpus planning', () => {
       },
       requestRuntime.site.siteUrl,
     );
-    const fetcher = async (pathname) =>
-      loaded(
-        html(pathname).replace(
-          '<html>',
-          `<html lang="${pathname.startsWith('/fr') ? 'fr' : 'en'}">`,
-        ),
-      );
+    const fetcher = async (pathname) => loaded(html(pathname).replace('<html>', `<html lang="${pathname.startsWith('/fr') ? 'fr' : 'en'}">`));
 
     const root = await serveCorpusArtifact('/llms.txt', requestRuntime, fetcher);
     const french = await serveCorpusArtifact('/fr/llms-full.txt', requestRuntime, fetcher);
@@ -1183,31 +975,15 @@ describe('locale-aware request-time corpus planning', () => {
       requestRuntime.site.siteUrl,
     );
 
-    expect(runtimeArtifactOrigin(requestRuntime, 'https://example.com')).toBe(
-      'https://example.com',
-    );
-    expect(runtimeArtifactOrigin(requestRuntime, 'https://fr.example.com')).toBe(
-      'https://fr.example.com',
-    );
+    expect(runtimeArtifactOrigin(requestRuntime, 'https://example.com')).toBe('https://example.com');
+    expect(runtimeArtifactOrigin(requestRuntime, 'https://fr.example.com')).toBe('https://fr.example.com');
     expect(runtimeArtifactOrigin(requestRuntime, 'https://unknown.example')).toBeNull();
-    expect(
-      runtimeArtifactOrigin({ ...requestRuntime, command: 'dev' }, 'http://localhost:4321'),
-    ).toBe('https://example.com');
-    expect(
-      runtimeArtifactOrigin({ ...requestRuntime, command: 'preview' }, 'http://127.0.0.1:4321'),
-    ).toBe('https://example.com');
-    expect(runtimeArtifactOrigin({ ...requestRuntime, command: 'dev' }, 'http://[::1]:4321')).toBe(
-      'https://example.com',
-    );
-    expect(
-      runtimeArtifactOrigin({ ...requestRuntime, command: 'dev' }, 'http://app.localhost:4321'),
-    ).toBeNull();
-    expect(
-      runtimeArtifactOrigin({ ...requestRuntime, command: 'build' }, 'http://localhost:4321'),
-    ).toBeNull();
-    expect(
-      runtimeArtifactOrigin({ ...requestRuntime, command: 'build' }, 'http://example.com'),
-    ).toBe('https://example.com');
+    expect(runtimeArtifactOrigin({ ...requestRuntime, command: 'dev' }, 'http://localhost:4321')).toBe('https://example.com');
+    expect(runtimeArtifactOrigin({ ...requestRuntime, command: 'preview' }, 'http://127.0.0.1:4321')).toBe('https://example.com');
+    expect(runtimeArtifactOrigin({ ...requestRuntime, command: 'dev' }, 'http://[::1]:4321')).toBe('https://example.com');
+    expect(runtimeArtifactOrigin({ ...requestRuntime, command: 'dev' }, 'http://app.localhost:4321')).toBeNull();
+    expect(runtimeArtifactOrigin({ ...requestRuntime, command: 'build' }, 'http://localhost:4321')).toBeNull();
+    expect(runtimeArtifactOrigin({ ...requestRuntime, command: 'build' }, 'http://example.com')).toBe('https://example.com');
   });
 
   test('lets the Astro route locale outrank site.defaultLocale', async () => {
@@ -1225,9 +1001,7 @@ describe('locale-aware request-time corpus planning', () => {
       requestRuntime.site.siteUrl,
     );
 
-    const manifest = await serveCorpusArtifact('/llms/manifest.json', requestRuntime, async () =>
-      loaded(html('French guide')),
-    );
+    const manifest = await serveCorpusArtifact('/llms/manifest.json', requestRuntime, async () => loaded(html('French guide')));
 
     expect(JSON.parse(manifest.body).locales).toMatchObject([{ locale: 'fr', language: 'fr' }]);
   });
@@ -1265,14 +1039,9 @@ describe('locale-aware request-time corpus planning', () => {
     const fetcher = async () => loaded(html('Guide'));
 
     for (const command of ['dev', 'preview']) {
-      const artifact = await serveCorpusArtifact(
-        '/llms.txt',
-        { ...runtime(['/guide'], 50), command },
-        fetcher,
-        {
-          catalogLoaders: [catalogLoader(catalog, `./catalog-${command}.js`)],
-        },
-      );
+      const artifact = await serveCorpusArtifact('/llms.txt', { ...runtime(['/guide'], 50), command }, fetcher, {
+        catalogLoaders: [catalogLoader(catalog, `./catalog-${command}.js`)],
+      });
       expect(artifact.body).toContain('Guide');
     }
     await expect(
@@ -1305,11 +1074,7 @@ describe('locale-aware request-time corpus planning', () => {
       },
     ];
 
-    await expect(
-      serveCorpusArtifact('/llms-full.txt', requestRuntime, async () => loaded(), {
-        pluginLoaders,
-      }),
-    ).rejects.toBeInstanceOf(RuntimeCorpusPlanError);
+    await expect(serveCorpusArtifact('/llms-full.txt', requestRuntime, async () => loaded(), { pluginLoaders })).rejects.toBeInstanceOf(RuntimeCorpusPlanError);
   });
 });
 
@@ -1325,9 +1090,7 @@ describe('request-time schema corpus', () => {
     expect(fetcher).toHaveBeenCalledTimes(4);
     expect(graph.contentType).toBe('application/ld+json; charset=utf-8');
     expect(graph.body).toContain('"@id":"https://example.com/alpha/#webpage"');
-    expect(graph.body.indexOf('/alpha/#webpage')).toBeLessThan(
-      graph.body.indexOf('/zeta/#webpage'),
-    );
+    expect(graph.body.indexOf('/alpha/#webpage')).toBeLessThan(graph.body.indexOf('/zeta/#webpage'));
     expect(map.contentType).toBe('application/xml; charset=utf-8');
     expect(map.body).toContain('xmlns="https://zaai.com/astro-aeo/schema-map/1"');
     expect(map.body).toContain('graph="https://example.com/schema/graph.jsonld"');
@@ -1360,16 +1123,7 @@ describe('request-time schema corpus', () => {
     const schemaRuntime = runtime(['/page']);
     schemaRuntime.config = resolveConfig({ schema: { corpus: { enabled: true } } });
 
-    await expect(
-      serveSchemaCorpus('schema-graph', schemaRuntime, async () =>
-        loaded(
-          html('Page').replace(
-            '</head>',
-            '<script type="application/ld+json">{"@type":"Thing",}</script></head>',
-          ),
-        ),
-      ),
-    ).rejects.toBeInstanceOf(RuntimeSchemaCorpusError);
+    await expect(serveSchemaCorpus('schema-graph', schemaRuntime, async () => loaded(html('Page').replace('</head>', '<script type="application/ld+json">{"@type":"Thing",}</script></head>')))).rejects.toBeInstanceOf(RuntimeSchemaCorpusError);
   });
 
   test('fails closed when a page lifecycle hook throws during collection', async () => {
@@ -1393,9 +1147,7 @@ describe('request-time schema corpus', () => {
       },
     ];
 
-    await expect(
-      serveSchemaCorpus('schema-graph', schemaRuntime, async () => loaded(), { pluginLoaders }),
-    ).rejects.toBeInstanceOf(RuntimeSchemaCorpusError);
+    await expect(serveSchemaCorpus('schema-graph', schemaRuntime, async () => loaded(), { pluginLoaders })).rejects.toBeInstanceOf(RuntimeSchemaCorpusError);
   });
 
   test('keeps lifecycle warnings non-fatal during collection', async () => {
@@ -1426,9 +1178,7 @@ describe('request-time schema corpus', () => {
       },
     ];
 
-    const result = await serveSchemaCorpus('schema-graph', schemaRuntime, async () => loaded(), {
-      pluginLoaders,
-    });
+    const result = await serveSchemaCorpus('schema-graph', schemaRuntime, async () => loaded(), { pluginLoaders });
 
     expect(result.body).toContain('https://example.com/page/#webpage');
   });
@@ -1488,9 +1238,7 @@ describe('serveMarkdown', () => {
   test('uses a matching catalog descriptor only after the application route succeeds', async () => {
     const fetcher = vi.fn(async () => loaded(html('Rendered Dynamic')));
     const catalog = {
-      listPages: () => [
-        { pathname: '/dynamic', title: 'Catalog Dynamic', markdown: '# Exact source' },
-      ],
+      listPages: () => [{ pathname: '/dynamic', title: 'Catalog Dynamic', markdown: '# Exact source' }],
     };
     const result = await serveMarkdown('/dynamic.md', runtime(), fetcher, {
       catalogLoaders: [catalogLoader(catalog)],
@@ -1506,22 +1254,14 @@ describe('serveMarkdown', () => {
       headers: { 'content-type': 'text/html' },
     });
     const catalog = { listPages: () => [{ pathname: '/private', markdown: '# Protected source' }] };
-    const result = await serveMarkdown(
-      '/private.md',
-      runtime(),
-      async () => ({ html: await denied.clone().text(), response: denied }),
-      { catalogLoaders: [catalogLoader(catalog)] },
-    );
+    const result = await serveMarkdown('/private.md', runtime(), async () => ({ html: await denied.clone().text(), response: denied }), { catalogLoaders: [catalogLoader(catalog)] });
     expect(result.source?.status).toBe(401);
     expect(result.body).toContain('# Denied');
     expect(result.body).not.toContain('Protected source');
   });
 
   test('does not expose standalone or marker source through an HTML error', async () => {
-    const deniedHtml = html('Denied').replace(
-      '<main>',
-      '<main><script data-astro-aeo-marker type="application/vnd.astro-aeo+json">{"markdown":"# Marker secret"}</script>',
-    );
+    const deniedHtml = html('Denied').replace('<main>', '<main><script data-astro-aeo-marker type="application/vnd.astro-aeo+json">{"markdown":"# Marker secret"}</script>');
     const denied = new Response(deniedHtml, {
       status: 401,
       headers: { 'content-type': 'text/html' },
@@ -1531,10 +1271,7 @@ describe('serveMarkdown', () => {
       markdown: '# Standalone secret',
       path: 'src/pages/private.md',
     };
-    const result = await serveMarkdown('/private.md', protectedRuntime, async () => ({
-      html: deniedHtml,
-      response: denied,
-    }));
+    const result = await serveMarkdown('/private.md', protectedRuntime, async () => ({ html: deniedHtml, response: denied }));
     expect(result.source?.status).toBe(401);
     expect(result.body).toContain('# Denied');
     expect(result.body).not.toMatch(/Marker secret|Standalone secret/);
@@ -1654,16 +1391,10 @@ describe('serveMarkdown', () => {
     let revision = 0;
     const listPages = vi.fn(() => [{ pathname: `/entry-${revision}` }]);
     const staticList = vi.fn(() => [{ pathname: '/static' }]);
-    const loaders = [
-      { ...catalogLoader({ listPages }, './cms.js'), revalidate: 10 },
-      catalogLoader({ listPages: staticList }, './static.js'),
-    ];
+    const loaders = [{ ...catalogLoader({ listPages }, './cms.js'), revalidate: 10 }, catalogLoader({ listPages: staticList }, './static.js')];
     let clock = 1_000;
     const now = () => clock;
-    const paths = async () =>
-      (await runtimeCatalogPagesFor(loaders, requestRuntime, undefined, now)).map(
-        (page) => page.pathname,
-      );
+    const paths = async () => (await runtimeCatalogPagesFor(loaders, requestRuntime, undefined, now)).map((page) => page.pathname);
 
     expect(await paths()).toEqual(['/entry-0', '/static']);
     revision = 1;
@@ -1685,10 +1416,7 @@ describe('serveMarkdown', () => {
     const listPages = vi.fn(async () => [{ pathname: '/live' }]);
     const loaders = [{ ...catalogLoader({ listPages }), revalidate: 0 }];
 
-    await Promise.all([
-      runtimeCatalogPagesFor(loaders, requestRuntime),
-      runtimeCatalogPagesFor(loaders, requestRuntime),
-    ]);
+    await Promise.all([runtimeCatalogPagesFor(loaders, requestRuntime), runtimeCatalogPagesFor(loaders, requestRuntime)]);
     expect(listPages).toHaveBeenCalledOnce();
     await runtimeCatalogPagesFor(loaders, requestRuntime);
     await settle();
@@ -1721,9 +1449,7 @@ describe('serveMarkdown', () => {
     try {
       expect(await runtimeCatalogPagesFor(loaders, requestRuntime)).toEqual([]);
       fail = false;
-      expect(
-        (await runtimeCatalogPagesFor(loaders, requestRuntime)).map((page) => page.pathname),
-      ).toEqual(['/recovered']);
+      expect((await runtimeCatalogPagesFor(loaders, requestRuntime)).map((page) => page.pathname)).toEqual(['/recovered']);
       expect(warning).toHaveBeenCalledOnce();
     } finally {
       warning.mockRestore();
@@ -1737,10 +1463,7 @@ describe('serveMarkdown', () => {
     const listPages = vi.fn(() => result());
     const loaders = [{ ...catalogLoader({ listPages }), revalidate: 10 }];
     let clock = 0;
-    const paths = async () =>
-      (await runtimeCatalogPagesFor(loaders, requestRuntime, undefined, () => clock)).map(
-        (page) => page.pathname,
-      );
+    const paths = async () => (await runtimeCatalogPagesFor(loaders, requestRuntime, undefined, () => clock)).map((page) => page.pathname);
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
       expect(await paths()).toEqual(['/first']);
@@ -1782,10 +1505,7 @@ describe('serveMarkdown', () => {
     );
     const loaders = [{ ...catalogLoader({ listPages }), revalidate: 10 }];
     let clock = 0;
-    const paths = async () =>
-      (await runtimeCatalogPagesFor(loaders, requestRuntime, undefined, () => clock)).map(
-        (page) => page.pathname,
-      );
+    const paths = async () => (await runtimeCatalogPagesFor(loaders, requestRuntime, undefined, () => clock)).map((page) => page.pathname);
 
     expect(await paths()).toEqual(['/old']);
     clock = 10_000;
@@ -1917,16 +1637,9 @@ describe('runtime page inventory', () => {
             entrypoint: 'src/pages/products/[slug].astro',
             pattern: '/products/[slug]',
             params: ['slug'],
-            segments: [
-              [{ content: 'products', dynamic: false, spread: false }],
-              [{ content: 'slug', dynamic: true, spread: false }],
-            ],
+            segments: [[{ content: 'products', dynamic: false, spread: false }], [{ content: 'slug', dynamic: true, spread: false }]],
             load: async () => ({
-              getStaticPaths: () => [
-                { params: { slug: 'automatic' } },
-                { params: { slug: 'catalog' } },
-                { params: { slug: 'why?' } },
-              ],
+              getStaticPaths: () => [{ params: { slug: 'automatic' } }, { params: { slug: 'catalog' } }, { params: { slug: 'why?' } }],
             }),
           },
         ],
@@ -1946,13 +1659,7 @@ describe('runtime page inventory', () => {
       dynamicRouteSource,
     });
 
-    expect(inventory.targets.map((target) => target.pathname)).toEqual([
-      '/static',
-      '/products/catalog',
-      '/products/automatic',
-      '/products/why%3F',
-      '/catalog-only',
-    ]);
+    expect(inventory.targets.map((target) => target.pathname)).toEqual(['/static', '/products/catalog', '/products/automatic', '/products/why%3F', '/catalog-only']);
     expect(inventory.targets[1].descriptor).toMatchObject({ title: 'Catalog title' });
     expect(inventory.targets[3].publicPathname).toBe('/products/why%3F');
   });

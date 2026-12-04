@@ -9,32 +9,22 @@ import { emitDotMd, hasMarkdownAlternateLink, matchMarkdownAlternateLinks } from
 
 describe('hasMarkdownAlternateLink', () => {
   test('detects rel-before-type ordering', () => {
-    expect(
-      hasMarkdownAlternateLink('<link rel="alternate" type="text/markdown" href="/x.md">'),
-    ).toBe(true);
+    expect(hasMarkdownAlternateLink('<link rel="alternate" type="text/markdown" href="/x.md">')).toBe(true);
   });
 
   test('detects type-before-rel ordering', () => {
-    expect(
-      hasMarkdownAlternateLink('<link type="text/markdown" rel="alternate" href="/x.md">'),
-    ).toBe(true);
+    expect(hasMarkdownAlternateLink('<link type="text/markdown" rel="alternate" href="/x.md">')).toBe(true);
   });
 
   test('false when there is no markdown alternate link', () => {
     expect(hasMarkdownAlternateLink('<link rel="stylesheet" href="/x.css">')).toBe(false);
-    expect(
-      hasMarkdownAlternateLink(
-        '<link rel="alternate" type="application/rss+xml" href="/feed.xml">',
-      ),
-    ).toBe(false);
+    expect(hasMarkdownAlternateLink('<link rel="alternate" type="application/rss+xml" href="/feed.xml">')).toBe(false);
   });
 });
 
 describe('matchMarkdownAlternateLinks', () => {
   test('counts each markdown alternate link, either attribute order', () => {
-    const html =
-      '<link rel="alternate" type="text/markdown" href="/a.md">' +
-      '<link type="text/markdown" rel="alternate" href="/b.md">';
+    const html = '<link rel="alternate" type="text/markdown" href="/a.md">' + '<link type="text/markdown" rel="alternate" href="/b.md">';
     expect(matchMarkdownAlternateLinks(html)).toHaveLength(2);
   });
 
@@ -51,11 +41,7 @@ describe('matchMarkdownAlternateLinks', () => {
 describe('emitDotMd', () => {
   test('invalidates only a companion whose opt-in version footer changed', () => {
     const entries = new Map();
-    const cache = {
-      key: (stage, input) => `${stage}:${JSON.stringify(input)}`,
-      get: (key) => entries.get(key),
-      put: (key, value) => entries.set(key, value),
-    };
+    const cache = { key: (stage, input) => `${stage}:${JSON.stringify(input)}`, get: (key) => entries.get(key), put: (key, value) => entries.set(key, value) };
     const config = resolveConfig({ markdown: { alternateLink: 'never' } });
     const writes = [];
     const writer = {
@@ -64,20 +50,7 @@ describe('emitDotMd', () => {
         return true;
       },
     };
-    const page = {
-      pathname: '/guide',
-      mdPath: '/ignored/guide.md',
-      mdHref: '/guide.md',
-      url: 'https://example.test/guide/',
-      title: 'Guide',
-      description: '',
-      markdown: '# Guide\n',
-      rendering: 'prerendered',
-      aeoTokens: [],
-      source: { strategy: 'marker' },
-      diagnostics: [],
-      versionLinks: true,
-    };
+    const page = { pathname: '/guide', mdPath: '/ignored/guide.md', mdHref: '/guide.md', url: 'https://example.test/guide/', title: 'Guide', description: '', markdown: '# Guide\n', rendering: 'prerendered', aeoTokens: [], source: { strategy: 'marker' }, diagnostics: [], versionLinks: true };
     const withPeer = (url) => ({ ...page, alternates: [{ kind: 'version', version: 'v1', url }] });
     emitDotMd([withPeer('https://example.test/v1/guide/')], config, writer, { cache });
     emitDotMd([withPeer('https://example.test/v1/guide/')], config, writer, { cache });
@@ -127,9 +100,7 @@ describe('emitDotMd', () => {
       mdPath: join(root, 'dist', 'about.md'),
     };
 
-    expect(emitDotMd([page], resolveConfig({ markdown: { alternateLink: 'never' } }), writer)).toBe(
-      1,
-    );
+    expect(emitDotMd([page], resolveConfig({ markdown: { alternateLink: 'never' } }), writer)).toBe(1);
     expect(warnings.some((message) => message.includes('produced by a route'))).toBe(true);
     expect(warnings.some((message) => message.includes('also exists in public/'))).toBe(true);
   });
@@ -149,19 +120,12 @@ describe('emitDotMd', () => {
       markdown: '# Private source',
       rendering: 'prerendered',
       aeoTokens: [],
-      directives: {
-        index: true,
-        includeInLlms: true,
-        includeInLlmsFull: true,
-        generateMarkdown: false,
-      },
+      directives: { index: true, includeInLlms: true, includeInLlmsFull: true, generateMarkdown: false },
       htmlPath: '',
       mdPath: join(root, 'dist', 'private-source.md'),
     };
 
-    expect(emitDotMd([page], resolveConfig({ markdown: { alternateLink: 'never' } }), writer)).toBe(
-      0,
-    );
+    expect(emitDotMd([page], resolveConfig({ markdown: { alternateLink: 'never' } }), writer)).toBe(0);
   });
 
   test('does not stage an HTML transform for a catalog-only page', () => {
@@ -240,9 +204,7 @@ describe('emitDotMd', () => {
         version: 1,
         code: 'catalog-foreign-origin-companion',
         severity: 'warning',
-        message:
-          'Catalog page /shared is published on https://other.example.test, so no .md companion ' +
-          "was written into this origin's output.",
+        message: 'Catalog page /shared is published on https://other.example.test, so no .md companion ' + "was written into this origin's output.",
         pathname: '/shared',
       },
     ]);

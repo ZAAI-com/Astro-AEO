@@ -24,11 +24,7 @@ export function versionPageIdentity(page, site = {}) {
       path = path.slice(locale.length + 1) || '/';
       localeRemoved = true;
     }
-    if (
-      isPageVersion(page.version) &&
-      !versionRemoved &&
-      (path === `/${page.version}` || path.startsWith(`/${page.version}/`))
-    ) {
+    if (isPageVersion(page.version) && !versionRemoved && (path === `/${page.version}` || path.startsWith(`/${page.version}/`))) {
       path = path.slice(page.version.length + 1) || '/';
       versionRemoved = true;
     }
@@ -46,18 +42,7 @@ export function versionPageIdentity(page, site = {}) {
  */
 export function normalizeVersionPages(input, versions, site = {}) {
   if (!versions) return { pages: input, diagnostics: [] };
-  if (!isPageVersion(versions.current))
-    return {
-      pages: input,
-      diagnostics: [
-        {
-          version: 1,
-          code: 'corpus-version-current-required',
-          severity: 'error',
-          message: 'Versioned corpora require a valid current version.',
-        },
-      ],
-    };
+  if (!isPageVersion(versions.current)) return { pages: input, diagnostics: [{ version: 1, code: 'corpus-version-current-required', severity: 'error', message: 'Versioned corpora require a valid current version.' }] };
   /** @type {import('../../index.js').Diagnostic[]} */
   const diagnostics = [];
   /** @type {Map<string, Map<string, any[]>>} */
@@ -88,14 +73,7 @@ export function normalizeVersionPages(input, versions, site = {}) {
     const ambiguous = [...group.values()].some((members) => members.length > 1);
     for (const members of group.values())
       for (const page of members) {
-        const authored = (page.alternates ?? []).filter(
-          (/** @type {any} */ alternate) =>
-            alternate?.kind === 'version' &&
-            !(page._generatedVersionAlternates ?? []).some(
-              (/** @type {any} */ generated) =>
-                generated.version === alternate.version && generated.url === alternate.url,
-            ),
-        );
+        const authored = (page.alternates ?? []).filter((/** @type {any} */ alternate) => alternate?.kind === 'version' && !(page._generatedVersionAlternates ?? []).some((/** @type {any} */ generated) => generated.version === alternate.version && generated.url === alternate.url));
         const expected = ambiguous
           ? []
           : order.flatMap((version) => {
@@ -106,22 +84,12 @@ export function normalizeVersionPages(input, versions, site = {}) {
             });
         if (ambiguous) report('version-group-ambiguous', page);
         for (const alternate of authored) {
-          if (
-            !expected.some(
-              (candidate) =>
-                candidate.version === alternate.version && candidate.url === alternate.url,
-            )
-          ) {
+          if (!expected.some((candidate) => candidate.version === alternate.version && candidate.url === alternate.url)) {
             report('version-alternate-conflict', page);
           }
         }
         page._generatedVersionAlternates = expected;
-        page.alternates = [
-          ...(page.alternates ?? []).filter(
-            (/** @type {any} */ alternate) => alternate?.kind !== 'version',
-          ),
-          ...expected,
-        ];
+        page.alternates = [...(page.alternates ?? []).filter((/** @type {any} */ alternate) => alternate?.kind !== 'version'), ...expected];
       }
   }
   return { pages: /** @type {T[]} */ (pages), diagnostics };
@@ -148,13 +116,7 @@ function safeUrl(value) {
   try {
     if (typeof value !== 'string') return null;
     const url = new URL(value);
-    return ['https:', 'http:'].includes(url.protocol) &&
-      !url.username &&
-      !url.password &&
-      !url.search &&
-      !url.hash
-      ? url.href
-      : null;
+    return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password && !url.search && !url.hash ? url.href : null;
   } catch {
     return null;
   }

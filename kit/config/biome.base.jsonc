@@ -26,7 +26,7 @@
     "enabled": true,
     "indentStyle": "space",
     "indentWidth": 2,
-    "lineWidth": 100,
+    "lineWidth": 300,
     "lineEnding": "lf"
   },
   "javascript": {
@@ -35,6 +35,12 @@
       "semicolons": "always",
       "trailingCommas": "all",
       "arrowParentheses": "always"
+    }
+  },
+  // Configuration files keep one entry per line: their lists are read and diffed as lists.
+  "json": {
+    "formatter": {
+      "lineWidth": 100
     }
   },
   "assist": {
@@ -76,6 +82,12 @@
     }
   },
   "overrides": [
+    {
+      // Recipes are example projects that users copy and that the starter ships as
+      // templates, so they keep a conventional width.
+      "includes": ["recipes/**"],
+      "formatter": { "lineWidth": 100 }
+    },
     {
       // Public declarations say `void` and `any` where the API means them.
       "includes": ["**/*.d.ts"],

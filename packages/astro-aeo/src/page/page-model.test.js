@@ -1,13 +1,5 @@
 import { test, expect, describe, vi } from 'vitest';
-import {
-  absoluteUrl,
-  basePrefix,
-  buildPage,
-  mdHrefFor,
-  mdPathnameFor,
-  pagePathForMdPath,
-  urlPath,
-} from './page-model.js';
+import { absoluteUrl, basePrefix, buildPage, mdHrefFor, mdPathnameFor, pagePathForMdPath, urlPath } from './page-model.js';
 import { resolveConfig } from '../config/config.js';
 import { defineAeoPage } from '../page.js';
 import { serializeJsonLd } from '../schema/serialize-jsonld.js';
@@ -15,15 +7,12 @@ import mdxRenderer from '../mdx.js';
 import { sha256Digest } from '../shared/hash.js';
 
 const site = { siteUrl: 'https://x.com', base: '', trailingSlash: 'always' };
-const page = (body, head = '') =>
-  `<!doctype html><html><head><title>T</title>${head}</head><body><main>${body}</main></body></html>`;
+const page = (body, head = '') => `<!doctype html><html><head><title>T</title>${head}</head><body><main>${body}</main></body></html>`;
 
 test('an inferred converted source keeps its original body hash without publishing raw MDX', async () => {
   const body = 'import Private from "private";\n<Private />';
   const marker = { markdown: '# Converted\n', sourceBody: body, sourceKind: 'mdx' };
-  const html = page(
-    `<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker="inferred">${serializeJsonLd(marker)}</script>`,
-  );
+  const html = page(`<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker="inferred">${serializeJsonLd(marker)}</script>`);
   const result = await buildPage({ pathname: '/source', html, config: resolveConfig({}), site });
   expect(result.page.source).toMatchObject({ body, hash: await sha256Digest(body) });
   expect(result.page.markdown).toBe('# Converted\n');
@@ -32,13 +21,7 @@ test('an inferred converted source keeps its original body hash without publishi
 
 test('held source bodies have content-derived hashes, not catalog claims', async () => {
   const body = '# Exact source';
-  const result = await buildPage({
-    pathname: '/source',
-    html: page('<p>Rendered</p>'),
-    config: resolveConfig({}),
-    site,
-    authored: { markdown: body, kind: 'markdown', hash: 'untrusted' },
-  });
+  const result = await buildPage({ pathname: '/source', html: page('<p>Rendered</p>'), config: resolveConfig({}), site, authored: { markdown: body, kind: 'markdown', hash: 'untrusted' } });
   expect(result.page.source).toMatchObject({ body, hash: await sha256Digest(body) });
 });
 
@@ -53,14 +36,7 @@ test('MDX source is retained privately and hashed without publishing it', async 
       return { status: 'decline' };
     },
   };
-  const result = await buildPage({
-    pathname: '/source',
-    html: page('<p>Rendered</p>'),
-    config: resolveConfig({}),
-    site,
-    authored: { body, kind: 'mdx', hash: 'untrusted' },
-    renderers: [renderer],
-  });
+  const result = await buildPage({ pathname: '/source', html: page('<p>Rendered</p>'), config: resolveConfig({}), site, authored: { body, kind: 'mdx', hash: 'untrusted' }, renderers: [renderer] });
   expect(result.page.source).toMatchObject({ body, hash: await sha256Digest(body) });
   expect(result.page.markdown).toBe('Rendered');
 });
@@ -108,16 +84,10 @@ describe('buildPage', () => {
   const config = resolveConfig();
 
   test('retained inactive panels do not expose collection markers', async () => {
-    const marker =
-      '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' +
-      '{"sourcePath":"private-panel-source.md","title":"Panel title"}</script>';
+    const marker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' + '{"sourcePath":"private-panel-source.md","title":"Panel title"}</script>';
     const result = await buildPage({
       pathname: '/tabs/',
-      html: page(
-        '<section role="tabpanel" hidden><h1>Inactive panel</h1>' +
-          marker +
-          '<p>Panel instructions.</p></section>',
-      ),
+      html: page('<section role="tabpanel" hidden><h1>Inactive panel</h1>' + marker + '<p>Panel instructions.</p></section>'),
       config,
       site,
     });
@@ -128,20 +98,10 @@ describe('buildPage', () => {
   });
 
   test('carries a valid version from the authored input and omits the field otherwise', async () => {
-    const build = (/** @type {any} */ authored) =>
-      buildPage({
-        pathname: '/docs/',
-        html: page('<h1>Docs</h1><p>Body.</p>'),
-        config,
-        site,
-        authored,
-      });
+    const build = (/** @type {any} */ authored) => buildPage({ pathname: '/docs/', html: page('<h1>Docs</h1><p>Body.</p>'), config, site, authored });
     const versioned = await build({ version: 'v2' });
     expect('page' in versioned && versioned.page.version).toBe('v2');
-    const grouped = await build({
-      versionGroup: 'logical-doc',
-      alternates: [{ kind: 'version', version: 'v1', url: 'https://example.com/v1/doc/' }],
-    });
+    const grouped = await build({ versionGroup: 'logical-doc', alternates: [{ kind: 'version', version: 'v1', url: 'https://example.com/v1/doc/' }] });
     expect(grouped.page.versionGroup).toBe('logical-doc');
     expect(grouped.page.alternates[0].kind).toBe('version');
     expect((await build({ versionGroup: '\u0000invalid' })).page.versionGroup).toBeUndefined();
@@ -154,10 +114,7 @@ describe('buildPage', () => {
   test('produces a normalized record from rendered HTML', async () => {
     const result = await buildPage({
       pathname: '/about/',
-      html: page(
-        '<h1>About</h1><p>Body.</p>',
-        '<meta name="description" content="Desc."><meta name="aeo" content="no-dotmd, no-llms">',
-      ),
+      html: page('<h1>About</h1><p>Body.</p>', '<meta name="description" content="Desc."><meta name="aeo" content="no-dotmd, no-llms">'),
       config,
       site,
     });
@@ -195,15 +152,7 @@ describe('buildPage', () => {
   test('omits non-content element text from the plain-text representation', async () => {
     const result = await buildPage({
       pathname: '/plain-text',
-      html: page(
-        '<h1>Visible</h1>' +
-          '<script>SECRET_SCRIPT</script>' +
-          '<style>SECRET_STYLE</style>' +
-          '<noscript>SECRET_NOSCRIPT</noscript>' +
-          '<template>SECRET_TEMPLATE</template>' +
-          '<iframe>SECRET_FRAME</iframe>' +
-          '<p>Body.</p>',
-      ),
+      html: page('<h1>Visible</h1>' + '<script>SECRET_SCRIPT</script>' + '<style>SECRET_STYLE</style>' + '<noscript>SECRET_NOSCRIPT</noscript>' + '<template>SECRET_TEMPLATE</template>' + '<iframe>SECRET_FRAME</iframe>' + '<p>Body.</p>'),
       config,
       site,
     });
@@ -280,10 +229,7 @@ describe('buildPage', () => {
 
   test('uses authored Markdown without initializing Turndown', async () => {
     let loads = 0;
-    const marker =
-      '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' +
-      '{"markdown":"# Authored\\n\\nExact source.","sourcePath":"src/content/authored.md"}' +
-      '</script>';
+    const marker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' + '{"markdown":"# Authored\\n\\nExact source.","sourcePath":"src/content/authored.md"}' + '</script>';
     const result = await buildPage({
       pathname: '/authored',
       html: page(`${marker}<h1>Rendered</h1>`),
@@ -312,20 +258,14 @@ describe('buildPage', () => {
       body: "import Callout from '../../components/Callout.astro';\n\n# Guide\n\n<Callout>Read this first.</Callout>\n",
       data: { title: 'Guide' },
     };
-    const marker =
-      '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' +
-      `${serializeJsonLd(defineAeoPage({ source: entry }))}</script>`;
+    const marker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' + `${serializeJsonLd(defineAeoPage({ source: entry }))}</script>`;
     const html = page(`${marker}<h1>Guide</h1><p>Read this first.</p>`);
 
     const extracted = await buildPage({ pathname: '/guide', html, config, site });
     expect(extracted.page.markdown).not.toContain('import ');
     expect(extracted.page.markdown).not.toContain('<Callout');
     expect(extracted.page.markdown).toContain('Read this first.');
-    expect(extracted.page.source).toMatchObject({
-      kind: 'mdx',
-      strategy: 'rendered',
-      path: entry.filePath,
-    });
+    expect(extracted.page.source).toMatchObject({ kind: 'mdx', strategy: 'rendered', path: entry.filePath });
 
     const rendered = await buildPage({
       pathname: '/guide',
@@ -345,11 +285,7 @@ describe('buildPage', () => {
     expect(rendered.page.markdown).not.toContain('import ');
     expect(rendered.page.markdown).not.toContain('<Callout');
     expect(rendered.page.extraction).toMatchObject({ strategy: 'renderer:astro-aeo/mdx' });
-    expect(rendered.page.source).toMatchObject({
-      kind: 'mdx',
-      strategy: 'marker',
-      path: entry.filePath,
-    });
+    expect(rendered.page.source).toMatchObject({ kind: 'mdx', strategy: 'marker', path: entry.filePath });
   });
 
   test('preserves explicitly empty authored Markdown without initializing Turndown', async () => {
@@ -372,10 +308,7 @@ describe('buildPage', () => {
   });
 
   test('an explicitly empty marker owns provenance over a catalog source', async () => {
-    const marker =
-      '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' +
-      '{"markdown":"","sourcePath":"marker-empty.md"}' +
-      '</script>';
+    const marker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' + '{"markdown":"","sourcePath":"marker-empty.md"}' + '</script>';
     const extraction = {
       strategy: 'cms',
       selectedNodes: 1,
@@ -397,11 +330,7 @@ describe('buildPage', () => {
     });
 
     expect(result.page.markdown).toBe('');
-    expect(result.page.source).toMatchObject({
-      kind: 'markdown',
-      strategy: 'marker',
-      path: 'marker-empty.md',
-    });
+    expect(result.page.source).toMatchObject({ kind: 'markdown', strategy: 'marker', path: 'marker-empty.md' });
     expect(result.page.extraction).toBeUndefined();
   });
 
@@ -414,10 +343,7 @@ describe('buildPage', () => {
       outputCharacters: 12,
       fallbackReason: undefined,
     };
-    const marker =
-      '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' +
-      '{"sourcePath":"cms:marker-only"}' +
-      '</script>';
+    const marker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' + '{"sourcePath":"cms:marker-only"}' + '</script>';
     const result = await buildPage({
       pathname: '/catalog',
       html: page(`${marker}<h1>Rendered</h1>`),
@@ -427,18 +353,11 @@ describe('buildPage', () => {
     });
     expect(result.page.markdown).toBe('\n# Exact source\n');
     expect(result.page.extraction).toEqual(extraction);
-    expect(result.page.source).toMatchObject({
-      kind: 'cms',
-      strategy: 'catalog',
-      path: 'cms:marker-only',
-    });
+    expect(result.page.source).toMatchObject({ kind: 'cms', strategy: 'catalog', path: 'cms:marker-only' });
   });
 
   test('an explicit page marker wins over catalog or standalone source', async () => {
-    const marker =
-      '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' +
-      '{"markdown":"# Marker","title":"Marker title","sourcePath":"marker.md"}' +
-      '</script>';
+    const marker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>' + '{"markdown":"# Marker","title":"Marker title","sourcePath":"marker.md"}' + '</script>';
     const result = await buildPage({
       pathname: '/authored',
       html: page(`${marker}<h1>Rendered</h1>`),
@@ -527,9 +446,7 @@ describe('buildPage', () => {
       ],
     });
     expect(result.page.markdown).toBe('# Rendered fallback\n\nBody.');
-    expect(result.page.diagnostics).toEqual([
-      expect.objectContaining({ code: 'unsupported-source', pathname: '/fallback' }),
-    ]);
+    expect(result.page.diagnostics).toEqual([expect.objectContaining({ code: 'unsupported-source', pathname: '/fallback' })]);
     expect(result.page.extraction?.strategy).toBe('main');
   });
 });

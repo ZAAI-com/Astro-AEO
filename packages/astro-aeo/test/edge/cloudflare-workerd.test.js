@@ -12,27 +12,9 @@ const ORIGIN = 'http://127.0.0.1:4584';
 let server;
 
 beforeAll(async () => {
-  const build = spawnSync(process.execPath, [ASTRO_BIN, 'build', '--root', FIXTURE], {
-    cwd: PACKAGE_ROOT,
-    encoding: 'utf8',
-  });
+  const build = spawnSync(process.execPath, [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: PACKAGE_ROOT, encoding: 'utf8' });
   if (build.status !== 0) throw new Error(`${build.stdout}${build.stderr}`);
-  server = startProcess(
-    join(PACKAGE_ROOT, 'node_modules/.bin/wrangler'),
-    [
-      'dev',
-      '--config',
-      join(FIXTURE, 'wrangler.jsonc'),
-      '--ip',
-      '127.0.0.1',
-      '--port',
-      '4584',
-      '--inspector-port',
-      '0',
-      '--local',
-    ],
-    { env: { WRANGLER_SEND_METRICS: 'false', CI: '1' } },
-  );
+  server = startProcess(join(PACKAGE_ROOT, 'node_modules/.bin/wrangler'), ['dev', '--config', join(FIXTURE, 'wrangler.jsonc'), '--ip', '127.0.0.1', '--port', '4584', '--inspector-port', '0', '--local'], { env: { WRANGLER_SEND_METRICS: 'false', CI: '1' } });
   await waitForReady(ORIGIN, server);
 }, 180000);
 
@@ -41,16 +23,13 @@ afterAll(async () => {
 });
 
 /** @param {string} path @param {Record<string, string>} [headers] @param {string} [method] */
-const get = (path, headers = {}, method = 'GET') =>
-  fetch(`${ORIGIN}${path}`, { method, headers, redirect: 'manual' });
+const get = (path, headers = {}, method = 'GET') => fetch(`${ORIGIN}${path}`, { method, headers, redirect: 'manual' });
 
 describe('Cloudflare edge handler in workerd', () => {
   test.each(ACCEPT_CONTRACT)('Accept contract: $name', async ({ accept, markdown }) => {
     const response = await get('/guide/', accept === null ? {} : { accept });
     expect(response.status).toBe(200);
-    expect(response.headers.get('content-type') ?? '').toMatch(
-      markdown ? /^text\/markdown/ : /^text\/html/,
-    );
+    expect(response.headers.get('content-type') ?? '').toMatch(markdown ? /^text\/markdown/ : /^text\/html/);
     expect((response.headers.get('vary') ?? '').toLowerCase()).toContain('accept');
     await response.arrayBuffer();
   });

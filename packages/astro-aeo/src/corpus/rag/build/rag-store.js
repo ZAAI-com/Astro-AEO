@@ -28,17 +28,8 @@ export function stagePrivateRag(input) {
     .map(([key, group]) => {
       const file = `${key}.jsonl`;
       const body = serializeRagRecords(group.records);
-      input.writer.stagePrivateWrite(join(directory, file), body, {
-        mode: 0o600,
-        confineTo: input.projectRoot,
-      });
-      return {
-        file,
-        locale: group.locale,
-        contentVersion: group.contentVersion,
-        records: group.records.length,
-        hash: evidenceHash(body),
-      };
+      input.writer.stagePrivateWrite(join(directory, file), body, { mode: 0o600, confineTo: input.projectRoot });
+      return { file, locale: group.locale, contentVersion: group.contentVersion, records: group.records.length, hash: evidenceHash(body) };
     });
   input.writer.stagePrivateWrite(
     join(directory, 'index-v1.json'),

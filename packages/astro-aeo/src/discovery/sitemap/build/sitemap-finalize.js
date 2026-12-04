@@ -27,33 +27,14 @@ import { rootLlmsAvailable } from '../../render-robots-txt.js';
  * @param {{ info: (m: string) => void; warn: (m: string) => void }} options.logger
  * @returns {{ aliasEmitted: boolean; sitemapAdvertised: boolean }}
  */
-export function finalizeSitemapOutputs(
-  distDir,
-  config,
-  {
-    siteUrl,
-    base,
-    sitemapExpected,
-    logger,
-    routePaths,
-    routeMatchers,
-    publicDir,
-    runtimeUrls,
-    onDiagnostic,
-    writer,
-  },
-) {
+export function finalizeSitemapOutputs(distDir, config, { siteUrl, base, sitemapExpected, logger, routePaths, routeMatchers, publicDir, runtimeUrls, onDiagnostic, writer }) {
   // Direct generator tests and third-party callers may not have a main build
   // phase, but the integration retains and supplies its writer so claims made
   // before @astrojs/sitemap remain visible here.
-  const activeWriter =
-    writer ?? createArtifactWriter({ distDir, logger, routePaths, routeMatchers, publicDir });
+  const activeWriter = writer ?? createArtifactWriter({ distDir, logger, routePaths, routeMatchers, publicDir });
   // @astrojs/sitemap `customPages` are legitimate sitemap entries without
   // project routes; the validator accepts them alongside runtime URLs.
-  const acceptedUrls = [
-    ...(runtimeUrls ?? []),
-    ...customPageUrls(config.discovery.sitemap.options?.customPages, siteUrl),
-  ];
+  const acceptedUrls = [...(runtimeUrls ?? []), ...customPageUrls(config.discovery.sitemap.options?.customPages, siteUrl)];
   // Resolved from the optional `includeSitemap` tri-state in resolveConfig, so the
   // omitted-versus-false distinction never has to be recovered from raw user input.
   const sitemapPolicy = config.discovery.robots.sitemapPolicy;
@@ -71,54 +52,26 @@ export function finalizeSitemapOutputs(
   // A matching source is sufficient to support a manual or third-party sitemap,
   // even when astro-aeo did not register or recognize its generator.
   const sourceValid = sourceExists && validate(sourcePath);
-  if (
-    config.discovery.sitemap.mode !== 'disabled' &&
-    config.discovery.sitemap.alias.enabled &&
-    sourceValid
-  ) {
+  if (config.discovery.sitemap.mode !== 'disabled' && config.discovery.sitemap.alias.enabled && sourceValid) {
     aliasEmitted = emitSitemapAlias(distDir, config, logger, activeWriter);
     if (aliasEmitted) {
       logger.info(`astro-aeo: emitted /${config.discovery.sitemap.alias.outputFilename}`);
     }
   }
 
-  const advertisedPathExists =
-    sitemapPathExists(distDir, config.discovery.robots.sitemapPath) &&
-    !activeWriter.isPlannedStaleDeletion?.(config.discovery.robots.sitemapPath);
-  const advertisedAliasClaimed =
-    aliasEmitted &&
-    config.discovery.robots.sitemapPath === `/${config.discovery.sitemap.alias.outputFilename}`;
-  const advertisedPathValid = advertisedPathExists
-    ? validate(config.discovery.robots.sitemapPath)
-    : false;
+  const advertisedPathExists = sitemapPathExists(distDir, config.discovery.robots.sitemapPath) && !activeWriter.isPlannedStaleDeletion?.(config.discovery.robots.sitemapPath);
+  const advertisedAliasClaimed = aliasEmitted && config.discovery.robots.sitemapPath === `/${config.discovery.sitemap.alias.outputFilename}`;
+  const advertisedPathValid = advertisedPathExists ? validate(config.discovery.robots.sitemapPath) : false;
   // `always` can advertise a runtime sitemap for which no static file exists.
   // A local file is stronger evidence, however, and malformed local XML must
   // never be hidden behind the runtime override.
-  const sitemapAvailable =
-    sitemapPolicy === 'always'
-      ? advertisedPathExists
-        ? advertisedPathValid
-        : true
-      : sitemapPolicy === 'auto' && (advertisedPathValid || advertisedAliasClaimed);
+  const sitemapAvailable = sitemapPolicy === 'always' ? (advertisedPathExists ? advertisedPathValid : true) : sitemapPolicy === 'auto' && (advertisedPathValid || advertisedAliasClaimed);
 
   const llmsAvailable = acceptedRootLlms(activeWriter, base, rootLlmsAvailable(config));
-  emitRobotsTxt(
-    distDir,
-    config,
-    siteUrl,
-    logger,
-    base,
-    sitemapAvailable,
-    activeWriter,
-    llmsAvailable,
-  );
+  emitRobotsTxt(distDir, config, siteUrl, logger, base, sitemapAvailable, activeWriter, llmsAvailable);
   if (config.discovery.robots.enabled) logger.info('astro-aeo: emitted /robots.txt');
 
-  const sitemapAdvertised =
-    config.discovery.robots.enabled &&
-    config.discovery.robots.includeSitemap &&
-    Boolean(siteUrl) &&
-    sitemapAvailable;
+  const sitemapAdvertised = config.discovery.robots.enabled && config.discovery.robots.includeSitemap && Boolean(siteUrl) && sitemapAvailable;
   return { aliasEmitted, sitemapAdvertised };
 
   /** @param {string} pathname */
@@ -181,15 +134,9 @@ function customPageUrls(value, siteUrl) {
  * @param {boolean} fallback
  */
 function acceptedRootLlms(writer, base, fallback) {
-  if (!writer.isDeferred || typeof (/** @type {any} */ (writer).preview) !== 'function')
-    return fallback;
+  if (!writer.isDeferred || typeof (/** @type {any} */ (writer).preview) !== 'function') return fallback;
   const b = base && base !== '/' ? `/${base.replace(/^\/+|\/+$/g, '')}` : '';
   const pathname = `${b}/llms.txt`;
   const preview = /** @type {any} */ (writer).preview();
-  return Boolean(
-    preview.manifestEntries?.some(
-      (/** @type {any} */ entry) =>
-        entry.pathname === pathname && (entry.status === 'emitted' || entry.status === 'runtime'),
-    ),
-  );
+  return Boolean(preview.manifestEntries?.some((/** @type {any} */ entry) => entry.pathname === pathname && (entry.status === 'emitted' || entry.status === 'runtime')));
 }

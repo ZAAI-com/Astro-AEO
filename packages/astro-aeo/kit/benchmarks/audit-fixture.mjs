@@ -19,19 +19,9 @@ export function generateAuditFixture(root, count) {
     const slug = `page-${String(index).padStart(5, '0')}`;
     const directory = join(root, 'section', String(index % 100), slug);
     mkdirSync(directory, { recursive: true });
-    const href = (/** @type {number} */ target) =>
-      `/section/${((target + count) % count) % 100}/page-${String((target + count) % count).padStart(5, '0')}/`;
-    const title =
-      index % 10 === 0
-        ? 'A Deliberately Shared Benchmark Page Title'
-        : `Benchmark Page Number ${index} of the Synthetic Site`;
-    const links = [
-      href(index - 1),
-      `${href(index + 1)}#top`,
-      ...(index % 100 === 0 ? ['/missing/'] : []),
-    ]
-      .map((target) => `<a href="${target}">link</a>`)
-      .join('');
+    const href = (/** @type {number} */ target) => `/section/${((target + count) % count) % 100}/page-${String((target + count) % count).padStart(5, '0')}/`;
+    const title = index % 10 === 0 ? 'A Deliberately Shared Benchmark Page Title' : `Benchmark Page Number ${index} of the Synthetic Site`;
+    const links = [href(index - 1), `${href(index + 1)}#top`, ...(index % 100 === 0 ? ['/missing/'] : [])].map((target) => `<a href="${target}">link</a>`).join('');
     writeFileSync(
       join(directory, 'index.html'),
       `<!doctype html><html lang="en"><head><title>${title}</title>` +
@@ -39,10 +29,7 @@ export function generateAuditFixture(root, count) {
         `<link rel="alternate" type="text/markdown" href="/section/${index % 100}/${slug}.md"></head>` +
         `<body><main><h1 id="top">${title}</h1><p>${WORDS}</p>${links}</main></body></html>`,
     );
-    writeFileSync(
-      join(root, 'section', String(index % 100), `${slug}.md`),
-      `# ${title}\n\n${WORDS}\n`,
-    );
+    writeFileSync(join(root, 'section', String(index % 100), `${slug}.md`), `# ${title}\n\n${WORDS}\n`);
     entries.push(`- [${title}](/section/${index % 100}/${slug}.md)`);
   }
   writeFileSync(join(root, 'llms.txt'), `# Benchmark\n\n## Pages\n\n${entries.join('\n')}\n`);

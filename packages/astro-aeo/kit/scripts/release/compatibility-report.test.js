@@ -31,41 +31,8 @@ import { PACKAGE_ROOT } from '../lib/paths.mjs';
  * release. Declarations are re-spelled from `src/index.d.ts#Name` to the subpath keys.
  */
 const REMOVALS_2_0_0 = {
-  declarations: [
-    '.#DotmdOptions',
-    '.#LlmsTxtOptions',
-    '.#LlmsFullTxtOptions',
-    '.#UrlMapOptions',
-    '.#RobotsTxtOptions',
-    '.#SitemapOptions',
-    '.#SitemapAliasOptions',
-    '.#DomainProfileOptions',
-    '.#LegacyAeoConfig',
-    '.#ResolvedAeoConfig',
-    './page#CatalogPage',
-  ],
-  schema: [
-    'include',
-    'exclude',
-    'respectNoindex',
-    'stripTitleSuffix',
-    'dotmd',
-    'dotmd.*',
-    'llmsTxt',
-    'llmsTxt.*',
-    'llmsFullTxt',
-    'llmsFullTxt.*',
-    'urlMap',
-    'urlMap.*',
-    'sitemap',
-    'sitemap.*',
-    'sitemapAlias',
-    'sitemapAlias.*',
-    'robotsTxt',
-    'robotsTxt.*',
-    'domainProfile',
-    'domainProfile.*',
-  ],
+  declarations: ['.#DotmdOptions', '.#LlmsTxtOptions', '.#LlmsFullTxtOptions', '.#UrlMapOptions', '.#RobotsTxtOptions', '.#SitemapOptions', '.#SitemapAliasOptions', '.#DomainProfileOptions', '.#LegacyAeoConfig', '.#ResolvedAeoConfig', './page#CatalogPage'],
+  schema: ['include', 'exclude', 'respectNoindex', 'stripTitleSuffix', 'dotmd', 'dotmd.*', 'llmsTxt', 'llmsTxt.*', 'llmsFullTxt', 'llmsFullTxt.*', 'urlMap', 'urlMap.*', 'sitemap', 'sitemap.*', 'sitemapAlias', 'sitemapAlias.*', 'robotsTxt', 'robotsTxt.*', 'domainProfile', 'domainProfile.*'],
 };
 const CHANGES_2_0_0 = {
   peerDependencies: ['astro: >=5.0.0 -> >=6.0.0'],
@@ -89,34 +56,20 @@ const BASE = tree({
     peerDependencies: { astro: '>=5.0.0' },
     engines: { node: '>=20.19.5' },
   }),
-  'src/index.d.ts':
-    'export interface Kept {}\nexport interface Dropped {}\nexport default function aeo(): void;\n',
-  'src/page.d.ts':
-    'export type CatalogPage = PageDescriptor;\nexport { a as b, type C } from "./x";\n',
+  'src/index.d.ts': 'export interface Kept {}\nexport interface Dropped {}\nexport default function aeo(): void;\n',
+  'src/page.d.ts': 'export type CatalogPage = PageDescriptor;\nexport { a as b, type C } from "./x";\n',
   'schema/astro-aeo.schema.json': JSON.stringify({
     properties: { pages: { properties: { exclude: {} } }, dotmd: { properties: { enabled: {} } } },
   }),
-  'bin/astro-aeo.js':
-    'const HELP = `x\n\nUsage:\n  astro-aeo validate [distDir]  V\n  astro-aeo report traffic|changes [input]\n  astro-aeo indexnow prepare [d]  P\n  astro-aeo --help  H\n\nOptions`;',
-  'src/audit/rules.js':
-    "...rules('metadata', 'error', ['build'], [\n  'aeo-head-invalid', 'aeo-head-multiple',\n]),",
-  'src/build/artifacts.js':
-    "/** @type {ArtifactOwner[]} */\nconst OWNER_ORDER = [\n  'llmsTxt',\n];\n",
+  'bin/astro-aeo.js': 'const HELP = `x\n\nUsage:\n  astro-aeo validate [distDir]  V\n  astro-aeo report traffic|changes [input]\n  astro-aeo indexnow prepare [d]  P\n  astro-aeo --help  H\n\nOptions`;',
+  'src/audit/rules.js': "...rules('metadata', 'error', ['build'], [\n  'aeo-head-invalid', 'aeo-head-multiple',\n]),",
+  'src/build/artifacts.js': "/** @type {ArtifactOwner[]} */\nconst OWNER_ORDER = [\n  'llmsTxt',\n];\n",
 });
 
 describe('surface collection', () => {
   test('reads every published surface from a tree', () => {
     const surfaces = collectSurfaces(BASE.read, BASE.files);
-    expect(surfaces.exports.list).toEqual([
-      '.',
-      '. (order)',
-      '. [default]',
-      '. [types]',
-      './page',
-      './page (order)',
-      './page [default]',
-      './page [types]',
-    ]);
+    expect(surfaces.exports.list).toEqual(['.', '. (order)', '. [default]', '. [types]', './page', './page (order)', './page [default]', './page [types]']);
     expect(surfaces.exports.values).toEqual({
       '. (order)': '[types] > [default]',
       '. [default]': './src/index.js',
@@ -127,45 +80,19 @@ describe('surface collection', () => {
     });
     expect(surfaces.bin.values).toEqual({ 'astro-aeo': './bin/astro-aeo.js' });
     expect(surfaces.engines.values).toEqual({ node: '>=20.19.5' });
-    expect(surfaces.declarations.list).toEqual([
-      '.#Dropped',
-      '.#Kept',
-      '.#default',
-      './page#C',
-      './page#CatalogPage',
-      './page#b',
-    ]);
+    expect(surfaces.declarations.list).toEqual(['.#Dropped', '.#Kept', '.#default', './page#C', './page#CatalogPage', './page#b']);
     expect(surfaces.schema.list).toEqual(['dotmd', 'dotmd.enabled', 'pages', 'pages.exclude']);
-    expect(surfaces.cli.list).toEqual([
-      'indexnow prepare',
-      'report changes',
-      'report traffic',
-      'validate',
-    ]);
+    expect(surfaces.cli.list).toEqual(['indexnow prepare', 'report changes', 'report traffic', 'validate']);
     expect(surfaces.auditRules.list).toEqual(['aeo-head-invalid', 'aeo-head-multiple']);
     expect(surfaces.artifactOwners.list).toEqual(['llmsTxt']);
   });
 
   test('parses the declaration, schema, CLI and rule shapes it relies on', () => {
-    expect(declarationNames('export declare const x: 1;\nexport * from "./y";')).toEqual([
-      'x',
-      '* from ./y',
-    ]);
-    expect(
-      declarationNames(
-        'export * as ns from "./y";\ndeclare module "z" {\n  export const inner: 1;\n}',
-      ),
-    ).toEqual(['ns']);
+    expect(declarationNames('export declare const x: 1;\nexport * from "./y";')).toEqual(['x', '* from ./y']);
+    expect(declarationNames('export * as ns from "./y";\ndeclare module "z" {\n  export const inner: 1;\n}')).toEqual(['ns']);
     expect(schemaPaths({ properties: { a: { properties: { b: {} } } } })).toEqual(['a', 'a.b']);
-    expect(
-      cliCommands('Usage:\n  astro-aeo report traffic|changes|inspect|graph|rag [input]\n\n'),
-    ).toEqual(['report traffic', 'report changes', 'report inspect', 'report graph', 'report rag']);
-    expect(cliCommands('Usage:\n  astro-aeo a|b c|d e [x]\n\n')).toEqual([
-      'a c e',
-      'a d e',
-      'b c e',
-      'b d e',
-    ]);
+    expect(cliCommands('Usage:\n  astro-aeo report traffic|changes|inspect|graph|rag [input]\n\n')).toEqual(['report traffic', 'report changes', 'report inspect', 'report graph', 'report rag']);
+    expect(cliCommands('Usage:\n  astro-aeo a|b c|d e [x]\n\n')).toEqual(['a c e', 'a d e', 'b c e', 'b d e']);
     expect(auditRuleIds("rules('a', 'warning', [], ['x'])")).toEqual(['x']);
   });
 
@@ -181,26 +108,13 @@ describe('surface collection', () => {
       './x (order)': '[node.import] > [node.require] > [default]',
     });
     expect(exportSurface('./index.js').list).toEqual(['.', '. (order)', '. [default]']);
-    expect(exportSurface({ import: './i.js', types: './i.d.ts' }).list).toEqual([
-      '.',
-      '. (order)',
-      '. [import]',
-      '. [types]',
-    ]);
+    expect(exportSurface({ import: './i.js', types: './i.d.ts' }).list).toEqual(['.', '. (order)', '. [import]', '. [types]']);
     expect(exportSurface({}).list).toEqual([]);
   });
 
   test('keeps a dotted condition name apart from nested conditions', () => {
-    expect(exportSurface({ './x': { 'a.b': './1.js' } }).list).toEqual([
-      './x',
-      './x (order)',
-      './x ["a.b"]',
-    ]);
-    expect(exportSurface({ './x': { a: { b: './1.js' } } }).list).toEqual([
-      './x',
-      './x (order)',
-      './x [a.b]',
-    ]);
+    expect(exportSurface({ './x': { 'a.b': './1.js' } }).list).toEqual(['./x', './x (order)', './x ["a.b"]']);
+    expect(exportSurface({ './x': { a: { b: './1.js' } } }).list).toEqual(['./x', './x (order)', './x [a.b]']);
   });
 
   test('records every member of a fallback array, conditions included', () => {
@@ -211,10 +125,7 @@ describe('surface collection', () => {
   });
 
   test('a string bin names the package', () => {
-    const surfaces = collectSurfaces(
-      tree({ 'package.json': JSON.stringify({ name: 'x', bin: './cli.js' }) }).read,
-      [],
-    );
+    const surfaces = collectSurfaces(tree({ 'package.json': JSON.stringify({ name: 'x', bin: './cli.js' }) }).read, []);
     expect(surfaces.bin.values).toEqual({ x: './cli.js' });
   });
 });
@@ -240,12 +151,7 @@ describe('comparison', () => {
       properties: { pages: { properties: { exclude: {} } } },
     }),
   });
-  const diff = (/** @type {any} */ expected) =>
-    compareSurfaces(
-      collectSurfaces(BASE.read, BASE.files),
-      collectSurfaces(current.read, current.files),
-      expected,
-    );
+  const diff = (/** @type {any} */ expected) => compareSurfaces(collectSurfaces(BASE.read, BASE.files), collectSurfaces(current.read, current.files), expected);
 
   test('lists removals, additions and changes', () => {
     const result = diff({});
@@ -257,10 +163,7 @@ describe('comparison', () => {
 
   test('fails every removal or change that is not expected', () => {
     const result = diff({});
-    expect(result.declarations.unexpected).toEqual([
-      'removed .#Dropped',
-      'removed ./page#CatalogPage',
-    ]);
+    expect(result.declarations.unexpected).toEqual(['removed .#Dropped', 'removed ./page#CatalogPage']);
     expect(result.engines.unexpected).toEqual(['changed node: >=20.19.5 -> >=22.22.1']);
     expect(result.exports.unexpected).toEqual([]);
   });
@@ -308,14 +211,8 @@ describe('comparison', () => {
         expect(existsSync(join(PACKAGE_ROOT, to)), entry).toBe(true);
       }
     }
-    const result = compareSurfaces(
-      collectSurfaces(BASE.read, BASE.files),
-      collectSurfaces(current.read, current.files),
-    );
-    expect(result.declarations.unexpected).toEqual([
-      'removed .#Dropped',
-      'removed ./page#CatalogPage',
-    ]);
+    const result = compareSurfaces(collectSurfaces(BASE.read, BASE.files), collectSurfaces(current.read, current.files));
+    expect(result.declarations.unexpected).toEqual(['removed .#Dropped', 'removed ./page#CatalogPage']);
     expect(result.schema.unexpected).toEqual(['removed dotmd', 'removed dotmd.enabled']);
     expect(result.peerDependencies.unexpected).toEqual(['changed astro: >=5.0.0 -> >=6.0.0']);
     expect(result.engines.unexpected).toEqual(['changed node: >=20.19.5 -> >=22.22.1']);
@@ -330,11 +227,7 @@ describe('comparison', () => {
       ...files,
       'package.json': JSON.stringify(pkg),
     });
-    return compareSurfaces(
-      collectSurfaces(BASE.read, BASE.files),
-      collectSurfaces(next.read, next.files),
-      {},
-    );
+    return compareSurfaces(collectSurfaces(BASE.read, BASE.files), collectSurfaces(next.read, next.files), {});
   };
 
   test('a dropped export condition is an unexpected removal', () => {
@@ -348,31 +241,21 @@ describe('comparison', () => {
     const result = edited((pkg) => {
       pkg.exports['./page'].default = './src/page-v2.js';
     });
-    expect(result.exports.unexpected).toEqual([
-      'changed ./page [default]: ./src/page.js -> ./src/page-v2.js',
-    ]);
+    expect(result.exports.unexpected).toEqual(['changed ./page [default]: ./src/page.js -> ./src/page-v2.js']);
   });
 
   test('reordering export conditions is an unexpected change', () => {
     const result = edited((pkg) => {
       pkg.exports['./page'] = { default: './src/page.js', types: './src/page.d.ts' };
     });
-    expect(result.exports.unexpected).toEqual([
-      'changed ./page (order): [types] > [default] -> [default] > [types]',
-    ]);
+    expect(result.exports.unexpected).toEqual(['changed ./page (order): [types] > [default] -> [default] > [types]']);
   });
 
   test('retargeting a fallback array member is an unexpected change', () => {
     const before = { './x': [{ node: './n.js' }, './d.js'] };
     const after = { './x': [{ node: './other.js' }, './d.js'] };
-    const result = compareSurfaces(
-      { exports: exportSurface(before) },
-      { exports: exportSurface(after) },
-      {},
-    );
-    expect(result.exports.unexpected).toEqual([
-      'changed ./x [default]: [{"node":"./n.js"},"./d.js"] -> [{"node":"./other.js"},"./d.js"]',
-    ]);
+    const result = compareSurfaces({ exports: exportSurface(before) }, { exports: exportSurface(after) }, {});
+    expect(result.exports.unexpected).toEqual(['changed ./x [default]: [{"node":"./n.js"},"./d.js"] -> [{"node":"./other.js"},"./d.js"]']);
   });
 
   test('a new export condition is only an addition', () => {
@@ -391,17 +274,12 @@ describe('comparison', () => {
     const result = edited((pkg) => {
       pkg.bin['astro-aeo'] = './bin/other.js';
     });
-    expect(result.bin.unexpected).toEqual([
-      'changed astro-aeo: ./bin/astro-aeo.js -> ./bin/other.js',
-    ]);
+    expect(result.bin.unexpected).toEqual(['changed astro-aeo: ./bin/astro-aeo.js -> ./bin/other.js']);
   });
 
   test('a dropped report mode is an unexpected removal', () => {
     const result = edited(() => {}, {
-      'bin/astro-aeo.js': /** @type {string} */ (BASE.read('bin/astro-aeo.js')).replace(
-        'traffic|changes',
-        'traffic',
-      ),
+      'bin/astro-aeo.js': /** @type {string} */ (BASE.read('bin/astro-aeo.js')).replace('traffic|changes', 'traffic'),
     });
     expect(result.cli.unexpected).toEqual(['removed report changes']);
   });
@@ -445,9 +323,7 @@ describe('comparison', () => {
       sizes: null,
       toolchain: {},
     });
-    expect(markdown).toContain(
-      'This release makes these on purpose:\n\n- `AeoHeadProps.author` (use `authors`)',
-    );
+    expect(markdown).toContain('This release makes these on purpose:\n\n- `AeoHeadProps.author` (use `authors`)');
     expect(markdown).toContain('| `a.test.js` | failed (no report) | 7 |');
   });
 
@@ -540,26 +416,17 @@ describe('byte parity', () => {
   });
 
   test('a test missing from the report did not run', () => {
-    const result = parityFromVitestJson(
-      report([{ name: '/repo/src/golden-output.e2e.test.js', status: 'passed' }]),
-      'unused',
-      '7',
-      true,
-      OLD,
-    );
+    const result = parityFromVitestJson(report([{ name: '/repo/src/golden-output.e2e.test.js', status: 'passed' }]), 'unused', '7', true, OLD);
     expect(result.map((entry) => entry.status)).toEqual(['passed', 'not run']);
   });
 
   test('resolves each parity test to its old location, its new one, or neither', () => {
-    const at = (/** @type {string[]} */ paths) =>
-      resolveParityTests((path) => paths.includes(path));
+    const at = (/** @type {string[]} */ paths) => resolveParityTests((path) => paths.includes(path));
     expect(at(['src/golden-output.e2e.test.js', 'src/config-compat.e2e.test.js'])).toEqual([
       { name: 'golden-output.e2e.test.js', path: 'src/golden-output.e2e.test.js' },
       { name: 'config-compat.e2e.test.js', path: 'src/config-compat.e2e.test.js' },
     ]);
-    expect(
-      at(['test/e2e/golden-output.e2e.test.js', 'test/e2e/config-compat.e2e.test.js']),
-    ).toEqual([
+    expect(at(['test/e2e/golden-output.e2e.test.js', 'test/e2e/config-compat.e2e.test.js'])).toEqual([
       { name: 'golden-output.e2e.test.js', path: 'test/e2e/golden-output.e2e.test.js' },
       { name: 'config-compat.e2e.test.js', path: 'test/e2e/config-compat.e2e.test.js' },
     ]);
@@ -621,12 +488,9 @@ const OLD_LAYOUT = {
     },
     bin: { 'astro-aeo': './bin/astro-aeo.js' },
   }),
-  'src/index.d.ts':
-    'export interface AstroAeoConfig {}\nexport interface PageDescriptor {}\nexport default function aeo(): void;\n',
-  'src/adapters.d.ts':
-    'declare const renderer: unknown;\nexport type MarkdownRenderer = unknown;\nexport default renderer;\n',
-  'components/index.d.ts':
-    'export interface AeoPageProps {}\nexport declare const AeoPage: unknown;\n',
+  'src/index.d.ts': 'export interface AstroAeoConfig {}\nexport interface PageDescriptor {}\nexport default function aeo(): void;\n',
+  'src/adapters.d.ts': 'declare const renderer: unknown;\nexport type MarkdownRenderer = unknown;\nexport default renderer;\n',
+  'components/index.d.ts': 'export interface AeoPageProps {}\nexport declare const AeoPage: unknown;\n',
   'src/runtime/middleware.d.ts': 'export declare const onRequest: unknown;\n',
   'bin/astro-aeo.js': BASE.read('bin/astro-aeo.js') ?? '',
   'cli/validate.js': 'export {};\n',
@@ -653,13 +517,11 @@ const NEW_LAYOUT = {
     },
     bin: { 'astro-aeo': './src/cli/astro-aeo.js' },
   }),
-  'src/index.d.ts':
-    'export * from "./config/types.js";\nexport * from "./page/types";\nexport default function aeo(): void;\n',
+  'src/index.d.ts': 'export * from "./config/types.js";\nexport * from "./page/types";\nexport default function aeo(): void;\n',
   'src/config/types.d.ts': 'export interface AstroAeoConfig {}\n',
   'src/page/types/index.d.ts': 'export interface PageDescriptor {}\n',
   'src/adapters.d.ts': OLD_LAYOUT['src/adapters.d.ts'],
-  'src/components.d.ts':
-    'export * from "./components/props.d.ts";\nexport declare const AeoPage: unknown;\n',
+  'src/components.d.ts': 'export * from "./components/props.d.ts";\nexport declare const AeoPage: unknown;\n',
   'src/components/props.d.ts': 'export interface AeoPageProps {}\nexport default {};\n',
   'src/middleware.d.ts': OLD_LAYOUT['src/runtime/middleware.d.ts'],
   'src/cli/astro-aeo.js': OLD_LAYOUT['bin/astro-aeo.js'],
@@ -688,18 +550,7 @@ describe('layout moves', () => {
     const after = tree(NEW_LAYOUT);
     const a = collectSurfaces(before.read, before.files);
     const b = collectSurfaces(after.read, after.files);
-    expect(a.declarations.list).toEqual([
-      '.#AstroAeoConfig',
-      '.#PageDescriptor',
-      '.#default',
-      './components#AeoPage',
-      './components#AeoPageProps',
-      './defuddle#MarkdownRenderer',
-      './defuddle#default',
-      './mdx#MarkdownRenderer',
-      './mdx#default',
-      './middleware#onRequest',
-    ]);
+    expect(a.declarations.list).toEqual(['.#AstroAeoConfig', '.#PageDescriptor', '.#default', './components#AeoPage', './components#AeoPageProps', './defuddle#MarkdownRenderer', './defuddle#default', './mdx#MarkdownRenderer', './mdx#default', './middleware#onRequest']);
     for (const name of ['declarations', 'cli', 'auditRules', 'schema', 'artifactOwners']) {
       expect(b[name].list, name).toEqual(a[name].list);
       expect(a[name].list.length, name).toBeGreaterThan(0);
@@ -708,9 +559,7 @@ describe('layout moves', () => {
 
   test('moving every file reports only the retargeted exports and bin, as changes', () => {
     const result = compare(OLD_LAYOUT, NEW_LAYOUT);
-    expect(Object.values(result).flatMap((entry) => [...entry.removed, ...entry.added])).toEqual(
-      [],
-    );
+    expect(Object.values(result).flatMap((entry) => [...entry.removed, ...entry.added])).toEqual([]);
     expect(
       Object.fromEntries(
         Object.entries(result)
@@ -719,11 +568,7 @@ describe('layout moves', () => {
       ),
     ).toEqual({
       bin: ['changed astro-aeo: ./bin/astro-aeo.js -> ./src/cli/astro-aeo.js'],
-      exports: [
-        'changed ./components [default]: ./components/index.js -> ./src/components/index.js',
-        'changed ./components [types]: ./components/index.d.ts -> ./src/components.d.ts',
-        'changed ./middleware [types]: ./src/runtime/middleware.d.ts -> ./src/middleware.d.ts',
-      ],
+      exports: ['changed ./components [default]: ./components/index.js -> ./src/components/index.js', 'changed ./components [types]: ./components/index.d.ts -> ./src/components.d.ts', 'changed ./middleware [types]: ./src/runtime/middleware.d.ts -> ./src/middleware.d.ts'],
     });
   });
 
@@ -734,16 +579,8 @@ describe('layout moves', () => {
         delete pkg.exports['./components'];
       }),
     );
-    expect(result.exports.unexpected.filter((line) => line.startsWith('removed'))).toEqual([
-      'removed ./components',
-      'removed ./components (order)',
-      'removed ./components [default]',
-      'removed ./components [types]',
-    ]);
-    expect(result.declarations.unexpected).toEqual([
-      'removed ./components#AeoPage',
-      'removed ./components#AeoPageProps',
-    ]);
+    expect(result.exports.unexpected.filter((line) => line.startsWith('removed'))).toEqual(['removed ./components', 'removed ./components (order)', 'removed ./components [default]', 'removed ./components [types]']);
+    expect(result.declarations.unexpected).toEqual(['removed ./components#AeoPage', 'removed ./components#AeoPageProps']);
   });
 
   test('a name removed from a re-exported file is reported under its subpath', () => {
@@ -754,8 +591,7 @@ describe('layout moves', () => {
   test('a name moved between re-exported files of one subpath is not reported', () => {
     const moved = {
       ...NEW_LAYOUT,
-      'src/components.d.ts':
-        'export * from "./components/props.d.ts";\nexport * from "./components/more.js";\nexport declare const AeoPage: unknown;\n',
+      'src/components.d.ts': 'export * from "./components/props.d.ts";\nexport * from "./components/more.js";\nexport declare const AeoPage: unknown;\n',
       'src/components/props.d.ts': 'export default {};\n',
       'src/components/more.d.ts': 'export interface AeoPageProps {}\n',
     };
@@ -765,13 +601,11 @@ describe('layout moves', () => {
 
   test('re-exports of packages, missing files and cycles stay bounded and visible', () => {
     const files = {
-      'src/index.d.ts':
-        'export * from "astro";\nexport * from "./gone.js";\nexport * from "./a.js";\nexport * as ns from "./a.js";\n',
+      'src/index.d.ts': 'export * from "astro";\nexport * from "./gone.js";\nexport * from "./a.js";\nexport * as ns from "./a.js";\n',
       'src/a.d.ts': 'export * from "./b.js";\nexport interface A {}\n',
       'src/b.d.ts': 'export * from "./a.js";\nexport interface B {}\n',
     };
-    const read = (/** @type {string} */ path) =>
-      files[/** @type {keyof typeof files} */ (path)] ?? null;
+    const read = (/** @type {string} */ path) => files[/** @type {keyof typeof files} */ (path)] ?? null;
     expect(
       declarationSurface(read, {
         exports: { '.': { types: './src/index.d.ts' }, './x/*': { types: './src/*.d.ts' } },
@@ -782,12 +616,7 @@ describe('layout moves', () => {
   test('walks only the folders a tree publishes, skipping missing ones', () => {
     const present = new Set(['src', 'schema', 'dist']);
     const isDirectory = (/** @type {string} */ dir) => present.has(dir);
-    expect(
-      publishedRoots(
-        { files: ['src', 'bin', 'cli', './schema/', 'README.md', '!**/*.test.js', 'dist/**/*.js'] },
-        isDirectory,
-      ),
-    ).toEqual(['dist', 'schema', 'src']);
+    expect(publishedRoots({ files: ['src', 'bin', 'cli', './schema/', 'README.md', '!**/*.test.js', 'dist/**/*.js'] }, isDirectory)).toEqual(['dist', 'schema', 'src']);
     expect(publishedRoots({}, isDirectory)).toEqual(['schema', 'src']);
   });
 
@@ -807,27 +636,16 @@ describe('layout moves', () => {
 });
 
 describe('artifact owners', () => {
-  const OWNERS = [
-    'dotmd',
-    'llmsTxt',
-    'llmsFullTxt',
-    'robotsTxt',
-    'domainProfile',
-    'urlMap',
-    'sitemapAlias',
-    'edgeManifest',
-  ];
+  const OWNERS = ['dotmd', 'llmsTxt', 'llmsFullTxt', 'robotsTxt', 'domainProfile', 'urlMap', 'sitemapAlias', 'edgeManifest'];
   /** The writer's table, laid out as `src/build/artifacts.js` declares it. */
   const TABLE = `/** @type {ArtifactOwner[]} */\nconst OWNER_ORDER = [\n${OWNERS.map((owner) => `  '${owner}',`).join('\n')}\n];\n`;
   /** A tree like 2.0.1: the table, live call sites in two shapes, and the dead llms generator. */
   const LIVE = {
     'package.json': JSON.stringify({ name: 'astro-aeo', files: ['src'] }),
     'src/build/artifacts.js': `${TABLE}for (const owner of OWNER_ORDER) {}\n`,
-    'src/build/corpus.js':
-      "return ({ index: 'llmsTxt', full: 'llmsFullTxt', small: 'llmsSmallTxt' })[kind];\n",
+    'src/build/corpus.js': "return ({ index: 'llmsTxt', full: 'llmsFullTxt', small: 'llmsSmallTxt' })[kind];\n",
     'src/generators/robots-txt.js': "writer.write({ owner: 'robotsTxt' });\n",
-    'src/generators/llms-txt.js':
-      "return { owner: 'llmsTxt' };\nreturn { owner: 'llmsFullTxt' };\n",
+    'src/generators/llms-txt.js': "return { owner: 'llmsTxt' };\nreturn { owner: 'llmsFullTxt' };\n",
   };
   /** @param {Record<string, string>} files */
   const owners = (files) => {
@@ -858,10 +676,7 @@ describe('artifact owners', () => {
     };
     const a = tree(LIVE);
     const b = tree(fewer);
-    expect(
-      compareSurfaces(collectSurfaces(a.read, a.files), collectSurfaces(b.read, b.files), {})
-        .artifactOwners.unexpected,
-    ).toEqual(['removed llmsFullTxt']);
+    expect(compareSurfaces(collectSurfaces(a.read, a.files), collectSurfaces(b.read, b.files), {}).artifactOwners.unexpected).toEqual(['removed llmsFullTxt']);
   });
 });
 
@@ -898,9 +713,7 @@ describe('--print-changes', () => {
         '',
       ].join('\n'),
     );
-    const parsed = new Function(
-      `const out = {};\n${text.replaceAll('export const ', 'out.')}\nreturn out;`,
-    )();
+    const parsed = new Function(`const out = {};\n${text.replaceAll('export const ', 'out.')}\nreturn out;`)();
     const accepted = compareSurfaces(base, current, {
       removals: parsed.EXPECTED_REMOVALS,
       changes: parsed.EXPECTED_CHANGES,
@@ -910,9 +723,7 @@ describe('--print-changes', () => {
 
   test('prints empty lists when nothing was removed or changed', () => {
     const surfaces = { exports: exportSurface({ './a': './a.js' }) };
-    expect(formatExpected(compareSurfaces(surfaces, surfaces, {}), '2.0.1')).toBe(
-      '// Removals and changes from 2.0.1.\nexport const EXPECTED_REMOVALS = {};\n\nexport const EXPECTED_CHANGES = {};\n',
-    );
+    expect(formatExpected(compareSurfaces(surfaces, surfaces, {}), '2.0.1')).toBe('// Removals and changes from 2.0.1.\nexport const EXPECTED_REMOVALS = {};\n\nexport const EXPECTED_CHANGES = {};\n');
   });
 });
 
@@ -938,12 +749,7 @@ describe('package folder in a release tree', () => {
   // At the root, the package's view is the whole tree; publishedRoots narrows it later.
   test.each([
     ['the root layout', rootLayout, '', ['docs/rules.md', 'package.json', 'src/index.js']],
-    [
-      'the workspace layout',
-      workspaceLayout,
-      'packages/astro-aeo/',
-      ['package.json', 'src/index.js'],
-    ],
+    ['the workspace layout', workspaceLayout, 'packages/astro-aeo/', ['package.json', 'src/index.js']],
   ])('finds the package in %s', (_label, tree, prefix, expected) => {
     const files = Object.keys(tree);
     expect(packagePrefixIn(files, reader(tree), 'astro-aeo', 'packages/astro-aeo')).toBe(prefix);
@@ -955,8 +761,6 @@ describe('package folder in a release tree', () => {
 
   test('a root manifest of another name is not the package', () => {
     const tree = { 'package.json': JSON.stringify({ name: 'astro-aeo-workspace' }) };
-    expect(() =>
-      packagePrefixIn(Object.keys(tree), reader(tree), 'astro-aeo', 'packages/astro-aeo'),
-    ).toThrow('no package.json for astro-aeo at packages/astro-aeo/ or the root');
+    expect(() => packagePrefixIn(Object.keys(tree), reader(tree), 'astro-aeo', 'packages/astro-aeo')).toThrow('no package.json for astro-aeo at packages/astro-aeo/ or the root');
   });
 });

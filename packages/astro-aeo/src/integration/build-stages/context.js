@@ -55,28 +55,10 @@ export function createStageRunner(options) {
   /** @template T @param {import('../../index.js').AstroAeoPluginStage} stage @param {T} initial
    * @param {{ pathname?: string; mode?: 'build'|'runtime'; validate?: (value: unknown) => boolean }} context */
   const runStage = async (stage, initial, context) => {
-    const result = await runCachedPluginStage(
-      /** @type {NonNullable<BuildEnv['pluginDispatcher']>} */ (env.pluginDispatcher),
-      processingCache,
-      stage,
-      initial,
-      context,
-      stage === 'graph:build'
-        ? { schema: config.schema, site: config.site, metadata: config.metadata }
-        : undefined,
-      (outcome) => observe(context.pathname ?? '/', stage, outcome),
+    const result = await runCachedPluginStage(/** @type {NonNullable<BuildEnv['pluginDispatcher']>} */ (env.pluginDispatcher), processingCache, stage, initial, context, stage === 'graph:build' ? { schema: config.schema, site: config.site, metadata: config.metadata } : undefined, (outcome) =>
+      observe(context.pathname ?? '/', stage, outcome),
     );
-    observe(
-      context.pathname ?? '/',
-      `${stage}:action`,
-      result.isolated
-        ? 'isolated'
-        : result.dropped
-          ? 'dropped'
-          : JSON.stringify(result.value) === JSON.stringify(initial)
-            ? 'kept'
-            : 'replaced',
-    );
+    observe(context.pathname ?? '/', `${stage}:action`, result.isolated ? 'isolated' : result.dropped ? 'dropped' : JSON.stringify(result.value) === JSON.stringify(initial) ? 'kept' : 'replaced');
     return result;
   };
   return runStage;

@@ -34,9 +34,7 @@ export function onRoutesResolved(state, { routes }) {
   for (const route of routes) {
     const pathname = /** @type {string | undefined} */ (route.pathname);
     const normalizedPathname = pathname ? normalize(pathname) : undefined;
-    const runtimePathname = normalizedPathname
-      ? canonicalRuntimePath(normalizedPathname)
-      : undefined;
+    const runtimePathname = normalizedPathname ? canonicalRuntimePath(normalizedPathname) : undefined;
     const entrypoint = /** @type {string | undefined} */ (route.entrypoint);
     if (entrypoint && isRuntimeFallbackEntrypoint(entrypoint, state.projectRoot)) continue;
     const type = /** @type {string | undefined} */ (route.type);
@@ -54,41 +52,22 @@ export function onRoutesResolved(state, { routes }) {
       state.routeEntrypoints.set(/** @type {string} */ (normalizedPathname), entrypoint);
     }
     if (ownedRoute && runtimePathname) state.runtimeProjectPaths.add(runtimePathname);
-    const pattern = /** @type {RegExp | undefined} */ (
-      route.patternRegex ?? (route.pattern instanceof RegExp ? route.pattern : undefined)
-    );
-    const routePattern = /** @type {string | undefined} */ (
-      typeof route.pattern === 'string' ? route.pattern : route.route
-    );
-    const relativePattern =
-      routePattern && state.base && routePattern.startsWith(`${state.base}/`)
-        ? routePattern.slice(state.base.length)
-        : routePattern;
-    const contentRoute =
-      projectRoute ||
-      (origin === 'external' &&
-        state.declaredContentRoutes.has(/** @type {string} */ (relativePattern)));
-    if (
-      contentRoute &&
-      type === 'page' &&
-      pattern instanceof RegExp &&
-      typeof routePattern === 'string'
-    ) {
+    const pattern = /** @type {RegExp | undefined} */ (route.patternRegex ?? (route.pattern instanceof RegExp ? route.pattern : undefined));
+    const routePattern = /** @type {string | undefined} */ (typeof route.pattern === 'string' ? route.pattern : route.route);
+    const relativePattern = routePattern && state.base && routePattern.startsWith(`${state.base}/`) ? routePattern.slice(state.base.length) : routePattern;
+    const contentRoute = projectRoute || (origin === 'external' && state.declaredContentRoutes.has(/** @type {string} */ (relativePattern)));
+    if (contentRoute && type === 'page' && pattern instanceof RegExp && typeof routePattern === 'string') {
       state.pageRoutePatterns.push({ pattern, routePattern });
     }
     const prerendered = /** @type {boolean | undefined} */ (route.isPrerendered ?? route.prerender);
-    if (ownedRoute && (type === 'page' || type === 'endpoint') && prerendered === false)
-      state.hasObservableRuntimeRoute = true;
+    if (ownedRoute && (type === 'page' || type === 'endpoint') && prerendered === false) state.hasObservableRuntimeRoute = true;
     const ownsExtensionPath =
       ownedRoute &&
       !normalizedPathname &&
       pattern instanceof RegExp &&
       // The dots of a rest parameter are not a file extension: `/[...slug]` is a
       // generic page like `/[slug]`, while `/[...slug].json` does claim one.
-      (type !== 'page' ||
-        Boolean(
-          routePattern && /\.[^/]+$/.test(routePattern.replace(/\[\.\.\.[^\]]*\]/g, '[rest]')),
-        ));
+      (type !== 'page' || Boolean(routePattern && /\.[^/]+$/.test(routePattern.replace(/\[\.\.\.[^\]]*\]/g, '[rest]'))));
     // A generic dynamic page such as /[slug] is not a literal artifact
     // claim. Treating it as one would suppress every one-segment .md or
     // text artifact even though Astro's static asset layer owns those
@@ -98,35 +77,20 @@ export function onRoutesResolved(state, { routes }) {
       state.resolvedRouteMatchers.push({ pattern, prerendered: prerendered !== false });
       state.runtimeProjectPatterns.push(pattern);
     }
-    if (
-      contentRoute &&
-      type === 'page' &&
-      runtimePathname &&
-      runtimePathname !== '/404' &&
-      runtimePathname !== '/500'
-    ) {
+    if (contentRoute && type === 'page' && runtimePathname && runtimePathname !== '/404' && runtimePathname !== '/500') {
       state.runtimePagePaths.add(runtimePathname);
     }
     if (contentRoute && type === 'page' && prerendered === false) {
       state.hasOnDemandProjectPage = true;
       if (state.edgeProvider) {
-        throw new Error(
-          `astro-aeo: the ${state.edgeProvider} static edge plugin requires every page to be prerendered, ` +
-            `but ${routePattern ?? pathname ?? 'a page route'} renders on demand.`,
-        );
+        throw new Error(`astro-aeo: the ${state.edgeProvider} static edge plugin requires every page to be prerendered, ` + `but ${routePattern ?? pathname ?? 'a page route'} renders on demand.`);
       }
     }
     const dynamicProjectPage = contentRoute && type === 'page' && pathname == null;
     if (dynamicProjectPage) {
       state.hasDynamicProjectPage = true;
       if (prerendered === false) state.hasOnDemandDynamicProjectPage = true;
-      if (
-        prerendered === true &&
-        typeof entrypoint === 'string' &&
-        typeof routePattern === 'string' &&
-        Array.isArray(route.params) &&
-        Array.isArray(route.segments)
-      ) {
+      if (prerendered === true && typeof entrypoint === 'string' && typeof routePattern === 'string' && Array.isArray(route.params) && Array.isArray(route.segments)) {
         currentDynamicRoutes.push({
           entrypoint,
           pattern: routePattern,
@@ -148,15 +112,8 @@ export function onRoutesResolved(state, { routes }) {
     }
   }
   warnMissingAllowedDomains(state);
-  if (
-    state.config.analytics.enabled &&
-    state.command !== 'dev' &&
-    !state.hasObservableRuntimeRoute &&
-    !state.edgeProvider
-  ) {
-    throw new AeoConfigError(
-      'astro-aeo: enabled analytics requires an observable on-demand route middleware or an explicitly declared static edge surface. Integration configuration does not install deployment handlers.',
-    );
+  if (state.config.analytics.enabled && state.command !== 'dev' && !state.hasObservableRuntimeRoute && !state.edgeProvider) {
+    throw new AeoConfigError('astro-aeo: enabled analytics requires an observable on-demand route middleware or an explicitly declared static edge surface. Integration configuration does not install deployment handlers.');
   }
   assertInlineMarkdownRenderersSupported(state.config.markdown.renderers ?? [], {
     command: state.command,
@@ -170,25 +127,13 @@ export function onRoutesResolved(state, { routes }) {
   if (state.astroLifecycleCommand === 'dev' && state.config.pages.catalogs.length === 0) {
     // Both conditions can hold at once, and they describe different gaps,
     // so neither message shadows the other.
-    if (
-      state.hasOnDemandDynamicProjectPage &&
-      state.config.pages.devDynamicDiscovery !== 'hot' &&
-      !state.developmentOnDemandWarningEmitted
-    ) {
+    if (state.hasOnDemandDynamicProjectPage && state.config.pages.devDynamicDiscovery !== 'hot' && !state.developmentOnDemandWarningEmitted) {
       state.developmentOnDemandWarningEmitted = true;
-      state.integrationLogger?.warn(
-        'astro-aeo: on-demand dynamic page routes require pages.catalogs for development corpus enumeration.',
-      );
+      state.integrationLogger?.warn('astro-aeo: on-demand dynamic page routes require pages.catalogs for development corpus enumeration.');
     }
-    if (
-      state.config.pages.devDynamicDiscovery === false &&
-      state.hasDynamicProjectPage &&
-      !state.developmentDiscoveryWarningEmitted
-    ) {
+    if (state.config.pages.devDynamicDiscovery === false && state.hasDynamicProjectPage && !state.developmentDiscoveryWarningEmitted) {
       state.developmentDiscoveryWarningEmitted = true;
-      state.integrationLogger?.warn(
-        'astro-aeo: the development corpus is incomplete because pages.devDynamicDiscovery is false and no pages.catalogs module is configured.',
-      );
+      state.integrationLogger?.warn('astro-aeo: the development corpus is incomplete because pages.devDynamicDiscovery is false and no pages.catalogs module is configured.');
     }
   }
 }

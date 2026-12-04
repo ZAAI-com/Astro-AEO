@@ -38,32 +38,10 @@ for (const event of trace?.stages ?? []) {
 let diagnosticCodes = [];
 let diagnosticMessages = [];
 try {
-  const manifest = JSON.parse(
-    await readFile(join(project, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'),
-  );
+  const manifest = JSON.parse(await readFile(join(project, '.astro/aeo-cache/diagnostics-v1.json'), 'utf8'));
   diagnosticCodes = [...new Set((manifest?.diagnostics ?? []).map((entry) => entry.code))].sort();
-  diagnosticMessages = [
-    ...new Set(
-      (manifest?.diagnostics ?? [])
-        .filter((entry) => entry.code.startsWith('processing-cache-'))
-        .map((entry) => entry.message),
-    ),
-  ].sort();
+  diagnosticMessages = [...new Set((manifest?.diagnostics ?? []).filter((entry) => entry.code.startsWith('processing-cache-')).map((entry) => entry.message))].sort();
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
 }
-await writeFile(
-  destination,
-  JSON.stringify({
-    durationMs,
-    peakRssBytes,
-    heapUsedBytes,
-    outputBytes: await bytes(join(project, 'dist')),
-    work,
-    buildDigest: trace?.buildDigest ?? null,
-    cacheReasons: trace?.cacheReasons ?? null,
-    diagnosticCodes,
-    diagnosticMessages,
-  }),
-  { mode: 0o600 },
-);
+await writeFile(destination, JSON.stringify({ durationMs, peakRssBytes, heapUsedBytes, outputBytes: await bytes(join(project, 'dist')), work, buildDigest: trace?.buildDigest ?? null, cacheReasons: trace?.cacheReasons ?? null, diagnosticCodes, diagnosticMessages }), { mode: 0o600 });

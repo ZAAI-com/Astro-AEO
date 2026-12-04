@@ -4,15 +4,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSyn
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { deploymentFactsPath } from '../cache/deployment-facts.js';
-import {
-  fileEtag,
-  isSafeOutputPath,
-  isUnlinkedDirectory,
-  matchesOutputRootId,
-  ownershipManifestPath,
-  readOwnershipManifest,
-  resolveRecordedOutputPath,
-} from '../output/build/ownership.js';
+import { fileEtag, isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest, resolveRecordedOutputPath } from '../output/build/ownership.js';
 import { extractPageFacts } from '../audit/facts.js';
 import { EDGE_MANIFEST_PATHNAME, readEdgeManifest } from '../edge/runtime/handler.js';
 import { ACCEPT_CONTRACT } from '../shared/http/accept-contract.js';
@@ -37,72 +29,24 @@ export class DoctorInvocationError extends Error {}
  */
 
 const ENTRY_FILES = Object.freeze({
-  cloudflare: [
-    'functions/_middleware.js',
-    'functions/_middleware.ts',
-    'worker.js',
-    'src/worker.js',
-    'src/index.js',
-    'src/worker.ts',
-    'src/index.ts',
-  ],
+  cloudflare: ['functions/_middleware.js', 'functions/_middleware.ts', 'worker.js', 'src/worker.js', 'src/index.js', 'src/worker.ts', 'src/index.ts'],
   netlify: ['netlify/edge-functions'],
-  vercel: [
-    'middleware.js',
-    'middleware.ts',
-    'middleware.mjs',
-    'src/middleware.js',
-    'src/middleware.ts',
-  ],
+  vercel: ['middleware.js', 'middleware.ts', 'middleware.mjs', 'src/middleware.js', 'src/middleware.ts'],
 });
 const PROBE_TIMEOUT = 10_000;
 const MAX_EVIDENCE_BYTES = 1024 * 1024;
-const CONFIG_FILES = [
-  'astro.config.mjs',
-  'astro.config.js',
-  'astro.config.ts',
-  'astro.config.mts',
-  'astro.config.cjs',
-  'astro.config.cts',
-];
+const CONFIG_FILES = ['astro.config.mjs', 'astro.config.js', 'astro.config.ts', 'astro.config.mts', 'astro.config.cjs', 'astro.config.cts'];
 const OVERLAPPING_PACKAGES = Object.freeze({
-  '@astrojs/sitemap': {
-    feature: 'sitemap',
-    advice:
-      'Astro-AEO detects an already registered sitemap integration. Keep its options; use discovery.sitemap.mode: "external" if another integration owns registration.',
-  },
-  '@astrojs/starlight': {
-    feature: 'sitemap',
-    advice:
-      'Use astro-aeo/starlight for Starlight defaults, including external sitemap registration. Do not register a second aeo() integration.',
-  },
-  'astro-robots-txt': {
-    feature: 'robots.txt',
-    advice:
-      'Choose one robots.txt producer. If the other integration owns it, disable discovery.robots.enabled in Astro-AEO after reviewing its existing policy.',
-  },
-  'astro-llms-txt': {
-    feature: 'llms.txt',
-    advice:
-      'Choose one llms.txt producer. If the other integration owns it, disable corpus.index.enabled in Astro-AEO after reviewing its output.',
-  },
+  '@astrojs/sitemap': { feature: 'sitemap', advice: 'Astro-AEO detects an already registered sitemap integration. Keep its options; use discovery.sitemap.mode: "external" if another integration owns registration.' },
+  '@astrojs/starlight': { feature: 'sitemap', advice: 'Use astro-aeo/starlight for Starlight defaults, including external sitemap registration. Do not register a second aeo() integration.' },
+  'astro-robots-txt': { feature: 'robots.txt', advice: 'Choose one robots.txt producer. If the other integration owns it, disable discovery.robots.enabled in Astro-AEO after reviewing its existing policy.' },
+  'astro-llms-txt': { feature: 'llms.txt', advice: 'Choose one llms.txt producer. If the other integration owns it, disable corpus.index.enabled in Astro-AEO after reviewing its output.' },
 });
 
 // 1.0 key names that no canonical option reuses, so a textual match is worth a hint.
 // Names the canonical config also uses (`include`, `exclude`, `sitemap`, `urlMap`)
 // cannot be told apart without evaluating the config, which doctor never does.
-const REMOVED_CONFIG_KEYS = Object.freeze([
-  'dotmd',
-  'dotmdMetadata',
-  'linkTag',
-  'llmsTxt',
-  'showLastmod',
-  'includeNoDotmd',
-  'llmsFullTxt',
-  'sitemapAlias',
-  'robotsTxt',
-  'domainProfile',
-]);
+const REMOVED_CONFIG_KEYS = Object.freeze(['dotmd', 'dotmdMetadata', 'linkTag', 'llmsTxt', 'showLastmod', 'includeNoDotmd', 'llmsFullTxt', 'sitemapAlias', 'robotsTxt', 'domainProfile']);
 
 /**
  * @param {string[]} args
@@ -126,8 +70,7 @@ export async function runDoctor(args, context = {}) {
   } catch (error) {
     throw new DoctorInvocationError(error instanceof Error ? error.message : String(error));
   }
-  if (parsed.positionals.length > 1)
-    throw new DoctorInvocationError('doctor accepts at most one projectDir');
+  if (parsed.positionals.length > 1) throw new DoctorInvocationError('doctor accepts at most one projectDir');
   const requested = resolve(context.cwd ?? process.cwd(), parsed.positionals[0] ?? '.');
   if (!existsSync(requested) || !statSync(requested).isDirectory()) {
     throw new DoctorInvocationError(`project directory not found: ${parsed.positionals[0]}`);
@@ -135,8 +78,7 @@ export async function runDoctor(args, context = {}) {
   // A linked project folder is refused. Linked folders above it, such as a
   // symlinked home directory or macOS /tmp, are the environment's choice: work
   // from the real location so every check below sees one unlinked spelling.
-  if (lstatSync(requested).isSymbolicLink())
-    throw new DoctorInvocationError('project directory is a symbolic link');
+  if (lstatSync(requested).isSymbolicLink()) throw new DoctorInvocationError('project directory is a symbolic link');
   const projectDir = realpathSync(requested);
   const linkedParent = projectDir !== requested;
 
@@ -144,24 +86,12 @@ export async function runDoctor(args, context = {}) {
   const typedDist = resolve(requested, parsed.values.dist ?? 'dist');
   // A build folder linked at or below the project keeps its typed path, so its
   // artifacts stay unread. Only linked folders above the project are resolved.
-  const distDir =
-    existsSync(typedDist) && !linkedBelow(requested, typedDist)
-      ? realpathSync(typedDist)
-      : typedDist;
+  const distDir = existsSync(typedDist) && !linkedBelow(requested, typedDist) ? realpathSync(typedDist) : typedDist;
   /** @type {DoctorCheck[]} */
   const checks = [
     facts
-      ? {
-          id: 'build-facts',
-          status: 'unverified',
-          message: `last local build: ${facts.output} output, ${facts.adapter ?? 'no adapter'}, negotiation ${facts.negotiation}`,
-        }
-      : {
-          id: 'build-facts',
-          status: 'missing',
-          message: 'no build facts found',
-          hint: 'run `astro build` with astro-aeo 1.4 or newer, then run doctor again',
-        },
+      ? { id: 'build-facts', status: 'unverified', message: `last local build: ${facts.output} output, ${facts.adapter ?? 'no adapter'}, negotiation ${facts.negotiation}` }
+      : { id: 'build-facts', status: 'missing', message: 'no build facts found', hint: 'run `astro build` with astro-aeo 1.4 or newer, then run doctor again' },
     await mimeCheck(projectDir, parsed.values['public-dir'] ?? 'public', linkedParent),
     negotiationCheck(projectDir, distDir, facts),
     ...providerEvidence(projectDir, facts),
@@ -171,11 +101,7 @@ export async function runDoctor(args, context = {}) {
   ];
 
   if (parsed.values.url) {
-    const probed = await probe(
-      parsed.values.url,
-      facts?.negotiation ?? 'off',
-      context.fetch ?? globalThis.fetch,
-    );
+    const probed = await probe(parsed.values.url, facts?.negotiation ?? 'off', context.fetch ?? globalThis.fetch);
     for (const result of probed) {
       const index = checks.findIndex((check) => check.id === result.id);
       // The deployment is the authority: a probe result replaces the local reading.
@@ -184,13 +110,9 @@ export async function runDoctor(args, context = {}) {
     }
   }
 
-  const failed = checks.some(
-    (check) => check.status === 'missing' || check.status === 'conflicting',
-  );
+  const failed = checks.some((check) => check.status === 'missing' || check.status === 'conflicting');
   const advice = parsed.values.print ? adviceFor(checks) : undefined;
-  const output = parsed.values.json
-    ? `${JSON.stringify({ version: 1, ...(parsed.values.url ? { url: parsed.values.url } : {}), checks, ...(advice ? { advice } : {}) }, null, 2)}\n`
-    : render(checks, Boolean(parsed.values.url)) + (advice ? renderAdvice(advice) : '');
+  const output = parsed.values.json ? `${JSON.stringify({ version: 1, ...(parsed.values.url ? { url: parsed.values.url } : {}), checks, ...(advice ? { advice } : {}) }, null, 2)}\n` : render(checks, Boolean(parsed.values.url)) + (advice ? renderAdvice(advice) : '');
   return { exitCode: failed ? 1 : 0, output, checks };
 }
 
@@ -201,8 +123,7 @@ function readFacts(projectDir) {
     return facts?.version === 1 &&
       ['static', 'server'].includes(facts.output) &&
       ['off', 'response', 'redirect'].includes(facts.negotiation) &&
-      (facts.adapter === null ||
-        (typeof facts.adapter === 'string' && /^[@a-z\d][a-z\d@/._-]*$/i.test(facts.adapter))) &&
+      (facts.adapter === null || (typeof facts.adapter === 'string' && /^[@a-z\d][a-z\d@/._-]*$/i.test(facts.adapter))) &&
       (facts.edgeProvider === null || Object.hasOwn(ENTRY_FILES, facts.edgeProvider)) &&
       typeof facts.base === 'string' &&
       /^\/(?!\/)/.test(facts.base) &&
@@ -221,8 +142,7 @@ function readFacts(projectDir) {
  */
 function linkedBelow(root, target) {
   const rel = relative(root, target);
-  const parts =
-    rel && rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel) ? rel.split(sep) : [];
+  const parts = rel && rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel) ? rel.split(sep) : [];
   let current = parts.length ? root : dirname(target);
   for (const part of parts.length ? parts : [basename(target)]) {
     current = join(current, part);
@@ -242,56 +162,23 @@ function linkedBelow(root, target) {
 async function mimeCheck(projectDir, publicDir, linkedParent = false) {
   const id = 'markdown-mime';
   const providers = detectProviders(projectDir);
-  const targets = new Set(
-    providers.map((provider) =>
-      provider === 'vercel'
-        ? 'vercel.json'
-        : provider === 'render'
-          ? 'render.yaml'
-          : join(publicDir, '_headers'),
-    ),
-  );
+  const targets = new Set(providers.map((provider) => (provider === 'vercel' ? 'vercel.json' : provider === 'render' ? 'render.yaml' : join(publicDir, '_headers'))));
   if (targets.size === 0) {
-    return {
-      id,
-      status: 'unverified',
-      message: 'no provider configuration found, so how .md files are served is unknown',
-      hint: 'pass --url to check the deployment, or see `astro-aeo fix --provider nginx|apache|node|workers|deno`',
-    };
+    return { id, status: 'unverified', message: 'no provider configuration found, so how .md files are served is unknown', hint: 'pass --url to check the deployment, or see `astro-aeo fix --provider nginx|apache|node|workers|deno`' };
   }
   if (targets.size > 1) {
-    return {
-      id,
-      status: 'conflicting',
-      message: `several providers are configured (${providers.join(', ')})`,
-      hint: 'run `astro-aeo fix --provider <name>` for the one you deploy to',
-    };
+    return { id, status: 'conflicting', message: `several providers are configured (${providers.join(', ')})`, hint: 'run `astro-aeo fix --provider <name>` for the one you deploy to' };
   }
   const target = [...targets][0];
   const path = join(projectDir, target);
   const text = readLocalText(projectDir, path);
   if (!isSafeOutputPath(projectDir, path) || (existsSync(path) && text === null)) {
-    return {
-      id,
-      status: 'conflicting',
-      message:
-        'the provider configuration is unreadable, too large, outside the project or reached through a symbolic link',
-    };
+    return { id, status: 'conflicting', message: 'the provider configuration is unreadable, too large, outside the project or reached through a symbolic link' };
   }
   try {
-    const result =
-      target === 'vercel.json'
-        ? fixVercelJson(text ?? '')
-        : target === 'render.yaml'
-          ? await fixRenderYaml(text ?? '')
-          : fixHeadersFile(text ?? '');
+    const result = target === 'vercel.json' ? fixVercelJson(text ?? '') : target === 'render.yaml' ? await fixRenderYaml(text ?? '') : fixHeadersFile(text ?? '');
     return result.status === 'unchanged'
-      ? {
-          id,
-          status: 'unverified',
-          message: `${target} serves .md as text/markdown`,
-          hint: 'local configuration only; pass --url to verify the deployment',
-        }
+      ? { id, status: 'unverified', message: `${target} serves .md as text/markdown`, hint: 'local configuration only; pass --url to verify the deployment' }
       : {
           id,
           status: 'missing',
@@ -310,64 +197,28 @@ async function mimeCheck(projectDir, publicDir, linkedParent = false) {
 /** @param {string} projectDir @param {string} distDir @param {Record<string, any> | null} facts @returns {DoctorCheck} */
 function negotiationCheck(projectDir, distDir, facts) {
   const id = 'negotiation';
-  if (!facts)
-    return { id, status: 'unverified', message: 'unknown until a build records its configuration' };
-  if (facts.negotiation === 'off')
-    return {
-      id,
-      status: 'unverified',
-      message: 'the local build disables markdown.negotiation',
-      hint: 'pass --url to verify that the deployment also leaves HTML requests unchanged',
-    };
+  if (!facts) return { id, status: 'unverified', message: 'unknown until a build records its configuration' };
+  if (facts.negotiation === 'off') return { id, status: 'unverified', message: 'the local build disables markdown.negotiation', hint: 'pass --url to verify that the deployment also leaves HTML requests unchanged' };
   if (facts.adapter) {
-    return {
-      id,
-      status: 'unverified',
-      message: `the Astro middleware negotiates on-demand routes through ${facts.adapter}`,
-      hint: 'prerendered routes cannot negotiate; pass --url to verify the deployment',
-    };
+    return { id, status: 'unverified', message: `the Astro middleware negotiates on-demand routes through ${facts.adapter}`, hint: 'prerendered routes cannot negotiate; pass --url to verify the deployment' };
   }
   /** @type {keyof typeof ENTRY_FILES | null} */
   const provider = facts.edgeProvider ?? null;
   if (!provider) {
-    return {
-      id,
-      status: 'missing',
-      message: `markdown.negotiation is "${facts.negotiation}" but this static site has nothing that can negotiate`,
-      hint: 'add a static edge plugin from astro-aeo/edge/cloudflare, /netlify or /vercel',
-    };
+    return { id, status: 'missing', message: `markdown.negotiation is "${facts.negotiation}" but this static site has nothing that can negotiate`, hint: 'add a static edge plugin from astro-aeo/edge/cloudflare, /netlify or /vercel' };
   }
-  const manifestPath = join(
-    distDir,
-    (facts.base === '/' ? '' : facts.base) + EDGE_MANIFEST_PATHNAME,
-  );
+  const manifestPath = join(distDir, (facts.base === '/' ? '' : facts.base) + EDGE_MANIFEST_PATHNAME);
   let manifest = null;
   try {
     manifest = readEdgeManifest(JSON.parse(readLocalText(distDir, manifestPath) ?? 'null'));
   } catch {
     // Reported below.
   }
-  if (!manifest)
-    return {
-      id,
-      status: 'missing',
-      message: 'the build output has no valid edge manifest',
-      hint: 'run `astro build` again and deploy its output',
-    };
+  if (!manifest) return { id, status: 'missing', message: 'the build output has no valid edge manifest', hint: 'run `astro build` again and deploy its output' };
   if (!hasHandler(projectDir, provider)) {
-    return {
-      id,
-      status: 'missing',
-      message: `no ${provider} handler entry imports astro-aeo/edge/${provider}`,
-      hint: `create one of: ${ENTRY_FILES[provider].join(', ')}`,
-    };
+    return { id, status: 'missing', message: `no ${provider} handler entry imports astro-aeo/edge/${provider}`, hint: `create one of: ${ENTRY_FILES[provider].join(', ')}` };
   }
-  return {
-    id,
-    status: 'unverified',
-    message: `${provider} edge handler and a manifest of ${manifest.routes.size} route(s) are in place`,
-    hint: 'local configuration only; pass --url to verify the deployment',
-  };
+  return { id, status: 'unverified', message: `${provider} edge handler and a manifest of ${manifest.routes.size} route(s) are in place`, hint: 'local configuration only; pass --url to verify the deployment' };
 }
 
 /** @param {string} projectDir @param {keyof typeof ENTRY_FILES} provider */
@@ -377,15 +228,8 @@ function hasHandler(projectDir, provider) {
   };
   return ENTRY_FILES[provider].some((entry) => {
     const path = join(projectDir, entry);
-    if (
-      !isSafeOutputPath(projectDir, path) ||
-      !existsSync(path) ||
-      lstatSync(path).isSymbolicLink()
-    )
-      return false;
-    return lstatSync(path).isDirectory()
-      ? readdirSync(path).some((name) => mentions(join(path, name)))
-      : mentions(path);
+    if (!isSafeOutputPath(projectDir, path) || !existsSync(path) || lstatSync(path).isSymbolicLink()) return false;
+    return lstatSync(path).isDirectory() ? readdirSync(path).some((name) => mentions(join(path, name))) : mentions(path);
   });
 }
 
@@ -419,33 +263,17 @@ function providerEvidence(projectDir, facts) {
   for (const [provider, files] of Object.entries(candidates)) {
     /** @type {DoctorEvidence[]} */
     const evidence = [];
-    const adapter =
-      provider === 'node' ? '@astrojs/node' : provider === 'deno' ? '@deno/astro-adapter' : null;
+    const adapter = provider === 'node' ? '@astrojs/node' : provider === 'deno' ? '@deno/astro-adapter' : null;
     if (adapter && facts?.adapter === adapter) {
-      evidence.push({
-        source: '.astro/aeo-cache/deployment-v1.json',
-        confidence: 'high',
-        detail: `the last build names ${adapter}`,
-      });
+      evidence.push({ source: '.astro/aeo-cache/deployment-v1.json', confidence: 'high', detail: `the last build names ${adapter}` });
     }
     for (const name of files) {
       const text = readLocalText(projectDir, join(projectDir, name));
       if (text === null) continue;
       // Generic server names alone do not identify Node or Deno.
       if (provider === 'node' && !/node:|express\s*[.(]|@astrojs\/node/.test(text)) continue;
-      if (
-        provider === 'deno' &&
-        !name.startsWith('deno.') &&
-        !/Deno\.|jsr:@std\/http|@deno\//.test(text)
-      )
-        continue;
-      evidence.push({
-        source: name,
-        confidence: 'medium',
-        detail: /text\/markdown/i.test(text)
-          ? 'local text mentions the Markdown MIME type; rule scope and deployment are unverified'
-          : 'local server configuration is present; Markdown MIME coverage is unverified',
-      });
+      if (provider === 'deno' && !name.startsWith('deno.') && !/Deno\.|jsr:@std\/http|@deno\//.test(text)) continue;
+      evidence.push({ source: name, confidence: 'medium', detail: /text\/markdown/i.test(text) ? 'local text mentions the Markdown MIME type; rule scope and deployment are unverified' : 'local server configuration is present; Markdown MIME coverage is unverified' });
     }
     if (evidence.length)
       checks.push({
@@ -472,25 +300,10 @@ function ownershipChecks(projectDir, distDir, facts, typedDist = distDir) {
     } catch {
       return [];
     }
-    return [
-      {
-        id: 'build-evidence',
-        status: 'conflicting',
-        message: 'the private ownership ledger is unsafe, unreadable or too large',
-        hint: 'rebuild before using this evidence; no artifact conclusions were drawn',
-      },
-    ];
+    return [{ id: 'build-evidence', status: 'conflicting', message: 'the private ownership ledger is unsafe, unreadable or too large', hint: 'rebuild before using this evidence; no artifact conclusions were drawn' }];
   }
   const ownership = readOwnershipManifest(projectDir);
-  if (!ownership)
-    return [
-      {
-        id: 'build-evidence',
-        status: 'conflicting',
-        message: 'the private ownership ledger is invalid',
-        hint: 'rebuild before using this evidence',
-      },
-    ];
+  if (!ownership) return [{ id: 'build-evidence', status: 'conflicting', message: 'the private ownership ledger is invalid', hint: 'rebuild before using this evidence' }];
   const digest = `sha256:${createHash('sha256')
     .update(
       ownership.artifacts
@@ -501,60 +314,25 @@ function ownershipChecks(projectDir, distDir, facts, typedDist = distDir) {
     .digest('hex')}`;
   // Astro hashes the output path it built with: usually the real path, but the
   // typed one when the build itself was given a path through a link.
-  const sameOutput =
-    matchesOutputRootId(ownership.outputRootId, distDir) ||
-    matchesOutputRootId(ownership.outputRootId, typedDist);
+  const sameOutput = matchesOutputRootId(ownership.outputRootId, distDir) || matchesOutputRootId(ownership.outputRootId, typedDist);
   if (!sameOutput || (facts?.ownershipDigest && facts.ownershipDigest !== digest)) {
-    return [
-      {
-        id: 'build-evidence',
-        status: 'conflicting',
-        message:
-          'the build output, deployment facts and ownership ledger do not identify the same build',
-        hint: 'use the matching --dist directory, or rebuild; no artifact conclusions were drawn from mismatched evidence',
-      },
-    ];
+    return [{ id: 'build-evidence', status: 'conflicting', message: 'the build output, deployment facts and ownership ledger do not identify the same build', hint: 'use the matching --dist directory, or rebuild; no artifact conclusions were drawn from mismatched evidence' }];
   }
   /** @type {DoctorCheck[]} */
-  const checks = [
-    {
-      id: 'build-evidence',
-      status: 'unverified',
-      message: facts?.ownershipDigest
-        ? 'local deployment and ownership evidence agree; deployed bytes remain unverified'
-        : 'the local ownership ledger matches the selected output; deployment identity remains unverified',
-    },
-  ];
-  const conflicts = ownership.artifacts.filter(
-    (/** @type {any} */ entry) => entry.status === 'conflict' || entry.status === 'group-skipped',
-  );
-  const preserved = ownership.artifacts.filter(
-    (/** @type {any} */ entry) => entry.status === 'preserved',
-  );
+  const checks = [{ id: 'build-evidence', status: 'unverified', message: facts?.ownershipDigest ? 'local deployment and ownership evidence agree; deployed bytes remain unverified' : 'the local ownership ledger matches the selected output; deployment identity remains unverified' }];
+  const conflicts = ownership.artifacts.filter((/** @type {any} */ entry) => entry.status === 'conflict' || entry.status === 'group-skipped');
+  const preserved = ownership.artifacts.filter((/** @type {any} */ entry) => entry.status === 'preserved');
   checks.push({
     id: 'artifact-ownership',
     status: conflicts.length ? 'conflicting' : 'unverified',
-    message: conflicts.length
-      ? `the build writer recorded ${conflicts.length} conflicting or skipped artifact claim(s)`
-      : `the build writer recorded no conflicting claims and preserved ${preserved.length} externally owned artifact(s)`,
-    ...(conflicts.length
-      ? {
-          hint: 'review the existing build arbitration diagnostics; doctor does not replace routes or other generators',
-        }
-      : {}),
+    message: conflicts.length ? `the build writer recorded ${conflicts.length} conflicting or skipped artifact claim(s)` : `the build writer recorded no conflicting claims and preserved ${preserved.length} externally owned artifact(s)`,
+    ...(conflicts.length ? { hint: 'review the existing build arbitration diagnostics; doctor does not replace routes or other generators' } : {}),
   });
-  const emitted = ownership.artifacts.filter(
-    (/** @type {any} */ entry) => entry.status === 'emitted',
-  );
+  const emitted = ownership.artifacts.filter((/** @type {any} */ entry) => entry.status === 'emitted');
   // A linked build folder is never read, so its artifacts are unknown, not missing.
   // An absent one falls through, so every emitted artifact is reported missing.
   if (emitted.length && existsSync(distDir) && !isUnlinkedDirectory(distDir)) {
-    checks.push({
-      id: 'emitted-artifacts',
-      status: 'unverified',
-      message: `${emitted.length} emitted artifact(s) not checked: the build folder is reached through a symbolic link`,
-      hint: 'pass the real build folder with --dist to check emitted artifacts',
-    });
+    checks.push({ id: 'emitted-artifacts', status: 'unverified', message: `${emitted.length} emitted artifact(s) not checked: the build folder is reached through a symbolic link`, hint: 'pass the real build folder with --dist to check emitted artifacts' });
     return checks;
   }
   let missing = 0;
@@ -587,36 +365,18 @@ function packageOverlapChecks(projectDir) {
     const pkg = JSON.parse(readLocalText(projectDir, join(projectDir, 'package.json')) ?? '{}');
     declared = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.optionalDependencies };
   } catch {
-    return [
-      {
-        id: 'package-evidence',
-        status: 'unverified',
-        message: 'package.json could not be read as JSON; no package overlap advice was inferred',
-      },
-    ];
+    return [{ id: 'package-evidence', status: 'unverified', message: 'package.json could not be read as JSON; no package overlap advice was inferred' }];
   }
-  const configs = CONFIG_FILES.map((name) => ({
-    name,
-    text: readLocalText(projectDir, join(projectDir, name)),
-  }));
+  const configs = CONFIG_FILES.map((name) => ({ name, text: readLocalText(projectDir, join(projectDir, name)) }));
   /** @type {DoctorCheck[]} */
   const checks = [];
   for (const [name, overlap] of Object.entries(OVERLAPPING_PACKAGES)) {
     /** @type {DoctorEvidence[]} */
     const evidence = [];
-    if (Object.hasOwn(declared, name))
-      evidence.push({
-        source: 'package.json',
-        confidence: 'low',
-        detail: `${name} is declared directly; installation does not prove use`,
-      });
+    if (Object.hasOwn(declared, name)) evidence.push({ source: 'package.json', confidence: 'low', detail: `${name} is declared directly; installation does not prove use` });
     for (const config of configs) {
       if (config.text?.includes(`'${name}'`) || config.text?.includes(`"${name}"`)) {
-        evidence.push({
-          source: config.name,
-          confidence: 'medium',
-          detail: `${name} appears as a quoted config reference; comments and inactive configuration may also match`,
-        });
+        evidence.push({ source: config.name, confidence: 'medium', detail: `${name} appears as a quoted config reference; comments and inactive configuration may also match` });
       }
     }
     if (evidence.length)
@@ -643,11 +403,7 @@ function removedConfigChecks(projectDir) {
     for (const key of REMOVED_CONFIG_KEYS) {
       if (!new RegExp(`(?:^|[\\s{,'"])${key}['"]?\\s*:`, 'm').test(text)) continue;
       const evidence = found.get(key) ?? [];
-      evidence.push({
-        source: name,
-        confidence: 'low',
-        detail: `${key} appears as an object key; comments and unrelated objects may also match`,
-      });
+      evidence.push({ source: name, confidence: 'low', detail: `${key} appears as an object key; comments and unrelated objects may also match` });
       found.set(key, evidence);
     }
   }
@@ -665,14 +421,7 @@ function adviceFor(checks) {
   return checks.flatMap((check) => {
     if (check.id.startsWith('provider-')) {
       const provider = check.id.slice('provider-'.length);
-      return [
-        {
-          id: check.id,
-          message:
-            'Review this example against the actual server configuration. It is not an automatic migration.',
-          snippet: SNIPPETS[/** @type {keyof typeof SNIPPETS} */ (provider)],
-        },
-      ];
+      return [{ id: check.id, message: 'Review this example against the actual server configuration. It is not an automatic migration.', snippet: SNIPPETS[/** @type {keyof typeof SNIPPETS} */ (provider)] }];
     }
     return check.hint ? [{ id: check.id, message: check.hint }] : [];
   });
@@ -680,17 +429,7 @@ function adviceFor(checks) {
 
 /** @param {DoctorAdvice[]} advice */
 function renderAdvice(advice) {
-  return (
-    '\nManual configuration advice (nothing executed or written):\n' +
-    (advice.length
-      ? advice
-          .map(
-            (entry) =>
-              `\n${entry.id}: ${entry.message}\n${entry.snippet ? `\n${entry.snippet}` : ''}`,
-          )
-          .join('')
-      : 'No additional advice from the available local evidence.\n')
-  );
+  return '\nManual configuration advice (nothing executed or written):\n' + (advice.length ? advice.map((entry) => `\n${entry.id}: ${entry.message}\n${entry.snippet ? `\n${entry.snippet}` : ''}`).join('') : 'No additional advice from the available local evidence.\n');
 }
 
 /**
@@ -733,36 +472,19 @@ async function probe(target, negotiation, fetchImpl) {
   const checks = [];
   const alternate = facts.markdownAlternates[0];
   if (!alternate) {
-    checks.push({
-      id: 'markdown-mime',
-      status: 'missing',
-      message: 'the page advertises no Markdown alternate link, so no companion could be checked',
-    });
+    checks.push({ id: 'markdown-mime', status: 'missing', message: 'the page advertises no Markdown alternate link, so no companion could be checked' });
   } else {
     const companionUrl = new URL(alternate, url);
     if (companionUrl.origin !== url.origin) {
-      checks.push({
-        id: 'markdown-mime',
-        status: 'conflicting',
-        message: 'the Markdown alternate link points at another origin',
-      });
+      checks.push({ id: 'markdown-mime', status: 'conflicting', message: 'the Markdown alternate link points at another origin' });
     } else {
       const companion = await request(companionUrl);
       const type = companion.headers.get('content-type') ?? '';
       await companion.body?.cancel();
       checks.push(
         companion.ok && /^text\/markdown\b/i.test(type)
-          ? {
-              id: 'markdown-mime',
-              status: 'configured',
-              message: `${companionUrl.pathname} is served as ${type}`,
-            }
-          : {
-              id: 'markdown-mime',
-              status: 'conflicting',
-              message: `${companionUrl.pathname} answered HTTP ${companion.status} as "${type || 'no content type'}"`,
-              hint: 'run `astro-aeo fix --write` and redeploy',
-            },
+          ? { id: 'markdown-mime', status: 'configured', message: `${companionUrl.pathname} is served as ${type}` }
+          : { id: 'markdown-mime', status: 'conflicting', message: `${companionUrl.pathname} answered HTTP ${companion.status} as "${type || 'no content type'}"`, hint: 'run `astro-aeo fix --write` and redeploy' },
       );
     }
   }
@@ -773,67 +495,40 @@ async function probe(target, negotiation, fetchImpl) {
     const response = await request(url, entry.accept === null ? {} : { accept: entry.accept });
     const type = response.headers.get('content-type') ?? '';
     await response.body?.cancel();
-    const gotMarkdown =
-      negotiation === 'redirect' ? response.status === 303 : /^text\/markdown\b/i.test(type);
-    if (gotMarkdown !== (negotiation !== 'off' && entry.markdown))
-      mismatches.push(`${entry.name} (Accept: ${entry.accept ?? 'none'})`);
-    if (
-      negotiation !== 'off' &&
-      !/(?:^|,)\s*accept\s*(?:,|$)/i.test(response.headers.get('vary') ?? '')
-    ) {
+    const gotMarkdown = negotiation === 'redirect' ? response.status === 303 : /^text\/markdown\b/i.test(type);
+    if (gotMarkdown !== (negotiation !== 'off' && entry.markdown)) mismatches.push(`${entry.name} (Accept: ${entry.accept ?? 'none'})`);
+    if (negotiation !== 'off' && !/(?:^|,)\s*accept\s*(?:,|$)/i.test(response.headers.get('vary') ?? '')) {
       mismatches.push(`${entry.name}: no Vary: Accept`);
     }
   }
   if (negotiation === 'response') {
     const head = await request(url, { accept: 'text/markdown' }, 'HEAD');
-    if (!/^text\/markdown\b/i.test(head.headers.get('content-type') ?? ''))
-      mismatches.push('HEAD does not negotiate');
+    if (!/^text\/markdown\b/i.test(head.headers.get('content-type') ?? '')) mismatches.push('HEAD does not negotiate');
     const etag = head.headers.get('etag');
     if (etag) {
       const conditional = await request(url, { accept: 'text/markdown', 'if-none-match': etag });
       await conditional.body?.cancel();
-      if (conditional.status !== 304)
-        mismatches.push(`If-None-Match answered ${conditional.status}, not 304`);
+      if (conditional.status !== 304) mismatches.push(`If-None-Match answered ${conditional.status}, not 304`);
     }
   }
   checks.push(
     mismatches.length === 0
-      ? {
-          id: 'negotiation',
-          status: 'configured',
-          message: `the deployment matches all ${ACCEPT_CONTRACT.length} Accept cases for negotiation "${negotiation}"`,
-        }
-      : {
-          id: 'negotiation',
-          status: 'conflicting',
-          message: `${mismatches.length} Accept check(s) disagree with negotiation "${negotiation}", first: ${mismatches[0]}`,
-        },
+      ? { id: 'negotiation', status: 'configured', message: `the deployment matches all ${ACCEPT_CONTRACT.length} Accept cases for negotiation "${negotiation}"` }
+      : { id: 'negotiation', status: 'conflicting', message: `${mismatches.length} Accept check(s) disagree with negotiation "${negotiation}", first: ${mismatches[0]}` },
   );
   return checks;
 }
 
-const MARKS = Object.freeze({
-  configured: 'ok',
-  unverified: '??',
-  missing: '--',
-  conflicting: '!!',
-});
+const MARKS = Object.freeze({ configured: 'ok', unverified: '??', missing: '--', conflicting: '!!' });
 
 /** @param {DoctorCheck[]} checks @param {boolean} probed */
 function render(checks, probed) {
   const lines = checks.flatMap((check) => [
     `  ${MARKS[check.status]} ${check.id.padEnd(14)} ${check.status.padEnd(12)} ${check.message}`,
-    ...(check.evidence ?? []).map(
-      (entry) => `     evidence (${entry.confidence}): ${entry.source}: ${entry.detail}`,
-    ),
+    ...(check.evidence ?? []).map((entry) => `     evidence (${entry.confidence}): ${entry.source}: ${entry.detail}`),
     ...(check.hint ? [`     ${' '.repeat(14)} ${' '.repeat(12)} ${check.hint}`] : []),
   ]);
   const unverified = checks.filter((check) => check.status === 'unverified').length;
-  lines.push(
-    '',
-    probed || unverified === 0
-      ? 'astro-aeo doctor: done'
-      : `astro-aeo doctor: ${unverified} check(s) rest on local files only. Pass --url <page> to verify the deployment.`,
-  );
+  lines.push('', probed || unverified === 0 ? 'astro-aeo doctor: done' : `astro-aeo doctor: ${unverified} check(s) rest on local files only. Pass --url <page> to verify the deployment.`);
   return `${lines.join('\n')}\n`;
 }

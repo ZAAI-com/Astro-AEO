@@ -23,13 +23,7 @@ export type {
 export type { CatalogContext, PageCatalog, PageDescriptor, PageSource } from './page.js';
 export type { ExtractedDocument } from './extract.js';
 
-export type JsonValue =
-  | null
-  | boolean
-  | number
-  | string
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
 export type PageAlternate = LanguagePageAlternate | VersionPageAlternate;
 
@@ -141,18 +135,7 @@ export interface AeoChangeV1 {
   locale: string | null;
   contentVersion: string | null;
   status: 'added' | 'changed' | 'removed' | 'unconfirmed-addition' | 'unconfirmed-removal';
-  components: (
-    | 'source'
-    | 'html'
-    | 'markdown'
-    | 'metadata'
-    | 'graph'
-    | 'directives'
-    | 'status'
-    | 'owner'
-    | 'etag'
-    | 'byteLength'
-  )[];
+  components: ('source' | 'html' | 'markdown' | 'metadata' | 'graph' | 'directives' | 'status' | 'owner' | 'etag' | 'byteLength')[];
 }
 export interface ChangesReportV1 {
   version: 1;
@@ -197,12 +180,7 @@ export interface RagReportV1 {
   buildTimeIncomplete: boolean;
   records: RagRecordV1[];
 }
-export type AeoDataReportV1 =
-  | AnalyticsReportV1
-  | ChangesReportV1
-  | InspectReportV1
-  | GraphReportV1
-  | RagReportV1;
+export type AeoDataReportV1 = AnalyticsReportV1 | ChangesReportV1 | InspectReportV1 | GraphReportV1 | RagReportV1;
 
 export interface CorpusTokenizerModule {
   apiVersion: 1;
@@ -294,15 +272,7 @@ export interface Diagnostic {
 }
 
 /** Report category. The order here is the order categories appear in a report. */
-export type AuditCategory =
-  | 'discovery'
-  | 'metadata'
-  | 'markdown'
-  | 'corpus'
-  | 'structured-data'
-  | 'internationalization'
-  | 'links'
-  | 'build';
+export type AuditCategory = 'discovery' | 'metadata' | 'markdown' | 'corpus' | 'structured-data' | 'internationalization' | 'links' | 'build';
 
 /** One-based position inside `Finding.file`. */
 export interface SourceLocation {
@@ -492,9 +462,7 @@ export type Artifact = ArtifactEnvelope;
 export type ArtifactClaim = PluginArtifactClaim;
 export type ArtifactRepresentation = Representation;
 
-export type GeneratedArtifactOwner =
-  | { readonly kind: 'core'; readonly name: string }
-  | { readonly kind: 'plugin'; readonly name: string; readonly claimId?: string };
+export type GeneratedArtifactOwner = { readonly kind: 'core'; readonly name: string } | { readonly kind: 'plugin'; readonly name: string; readonly claimId?: string };
 
 export type ExternalArtifactOwner =
   | {
@@ -589,16 +557,7 @@ export interface SectionRule {
   match: string | string[] | RegExp | ((page: SectionPage) => boolean);
 }
 
-export type EntityType =
-  | 'Organization'
-  | 'Person'
-  | 'Blog'
-  | 'NGO'
-  | 'Community'
-  | 'Project'
-  | 'CreativeWork'
-  | 'SoftwareApplication'
-  | 'Thing';
+export type EntityType = 'Organization' | 'Person' | 'Blog' | 'NGO' | 'Community' | 'Project' | 'CreativeWork' | 'SoftwareApplication' | 'Thing';
 
 export interface SitemapAliasCanonicalOptions {
   /**
@@ -957,15 +916,9 @@ export interface MarkdownRendererInput {
   readonly options?: JsonValue;
 }
 
-export type MarkdownRendererResult =
-  | { status: 'rendered'; markdown: string; diagnostics?: readonly RendererDiagnostic[] }
-  | { status: 'decline' }
-  | { status: 'continue'; diagnostics: readonly RendererDiagnostic[] }
-  | { status: 'fallback-to-html'; diagnostics?: readonly RendererDiagnostic[] };
+export type MarkdownRendererResult = { status: 'rendered'; markdown: string; diagnostics?: readonly RendererDiagnostic[] } | { status: 'decline' } | { status: 'continue'; diagnostics: readonly RendererDiagnostic[] } | { status: 'fallback-to-html'; diagnostics?: readonly RendererDiagnostic[] };
 
-export type MarkdownRenderer = (
-  input: Readonly<MarkdownRendererInput>,
-) => MarkdownRendererResult | Promise<MarkdownRendererResult>;
+export type MarkdownRenderer = (input: Readonly<MarkdownRendererInput>) => MarkdownRendererResult | Promise<MarkdownRendererResult>;
 
 export interface MarkdownRendererModule {
   readonly name: string;
@@ -1080,10 +1033,7 @@ export interface ProfileOptions {
   origins?: Record<string, DomainProfileOverride>;
 }
 
-export type DomainProfileOverride = Pick<
-  ProfileOptions,
-  'name' | 'description' | 'website' | 'email' | 'logo' | 'sameAs' | 'entityType'
->;
+export type DomainProfileOverride = Pick<ProfileOptions, 'name' | 'description' | 'website' | 'email' | 'logo' | 'sameAs' | 'entityType'>;
 
 export interface SiteOptions {
   /** Site name for llms.txt headers. Falls back to the profile name, then <title>, then hostname. */
@@ -1141,16 +1091,7 @@ export interface ValidationOptions {
   failOn?: 'error' | 'warning';
 }
 
-export type AstroAeoPluginStage =
-  | 'page:discovered'
-  | 'page:extract'
-  | 'page:transform'
-  | 'page:metadata'
-  | 'graph:build'
-  | 'rag:record'
-  | 'artifact:generate'
-  | 'artifact:validate'
-  | 'build:complete';
+export type AstroAeoPluginStage = 'page:discovered' | 'page:extract' | 'page:transform' | 'page:metadata' | 'graph:build' | 'rag:record' | 'artifact:generate' | 'artifact:validate' | 'build:complete';
 
 export interface PluginDiagnostic {
   code: string;
@@ -1168,13 +1109,7 @@ export type AstroAeoPluginHookResult<T> =
   | { action: 'isolate'; diagnostics?: readonly PluginDiagnostic[] };
 
 /** Recursive readonly view used for values crossing a plugin hook boundary. */
-export type ImmutablePluginValue<T> = T extends (...args: any[]) => unknown
-  ? T
-  : T extends readonly (infer Item)[]
-    ? readonly ImmutablePluginValue<Item>[]
-    : T extends object
-      ? { readonly [Key in keyof T]: ImmutablePluginValue<T[Key]> }
-      : T;
+export type ImmutablePluginValue<T> = T extends (...args: any[]) => unknown ? T : T extends readonly (infer Item)[] ? readonly ImmutablePluginValue<Item>[] : T extends object ? { readonly [Key in keyof T]: ImmutablePluginValue<T[Key]> } : T;
 
 /** Sanitized page data available through a runtime plugin's lazy page handle. */
 export interface RuntimePluginPageRecord {
@@ -1223,9 +1158,7 @@ export interface AstroAeoPluginHookInput<T> {
   readonly pages?: readonly RuntimePluginPageHandle[];
 }
 
-export type AstroAeoPluginHook<T = unknown> = (
-  input: Readonly<AstroAeoPluginHookInput<T>>,
-) => AstroAeoPluginHookResult<T> | Promise<AstroAeoPluginHookResult<T>>;
+export type AstroAeoPluginHook<T = unknown> = (input: Readonly<AstroAeoPluginHookInput<T>>) => AstroAeoPluginHookResult<T> | Promise<AstroAeoPluginHookResult<T>>;
 
 export interface PluginArtifactClaim {
   id: string;
@@ -1238,26 +1171,12 @@ export interface AstroAeoPluginApi {
   /** Present only in an importable runtime module, after strict JSON validation. */
   readonly options?: JsonValue;
   /** RAG replacements may enrich flat metadata; protected fields must stay unchanged. */
-  on(
-    stage: 'rag:record',
-    hook: AstroAeoPluginHook<RagRecordV1>,
-    options?: { cache?: CacheDeclaration; recoverable?: boolean },
-  ): void;
+  on(stage: 'rag:record', hook: AstroAeoPluginHook<RagRecordV1>, options?: { cache?: CacheDeclaration; recoverable?: boolean }): void;
   on<T>(stage: AstroAeoPluginStage, hook: AstroAeoPluginHook<T>): void;
-  on<T>(
-    stage: AstroAeoPluginStage,
-    hook: AstroAeoPluginHook<T>,
-    options: { recoverable?: boolean },
-  ): void;
+  on<T>(stage: AstroAeoPluginStage, hook: AstroAeoPluginHook<T>, options: { recoverable?: boolean }): void;
   on<T>(
     // Edit together with CACHEABLE_STAGES in src/plugins/build/dispatcher.js.
-    stage:
-      | 'page:discovered'
-      | 'page:extract'
-      | 'page:transform'
-      | 'page:metadata'
-      | 'graph:build'
-      | 'rag:record',
+    stage: 'page:discovered' | 'page:extract' | 'page:transform' | 'page:metadata' | 'graph:build' | 'rag:record',
     hook: AstroAeoPluginHook<T>,
     options: { cache?: CacheDeclaration; recoverable?: boolean },
   ): void;

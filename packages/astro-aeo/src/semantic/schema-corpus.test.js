@@ -2,11 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { resolveConfig } from '../config/config.js';
 import { createGraph } from '../schema.js';
 import { enrichHtmlHead } from './head.js';
-import {
-  renderSchemaCorpus,
-  SCHEMA_MAP_NAMESPACE,
-  validateCollectedSchemaGraphs,
-} from './schema-corpus.js';
+import { renderSchemaCorpus, SCHEMA_MAP_NAMESPACE, validateCollectedSchemaGraphs } from './schema-corpus.js';
 
 function page(pathname, canonicalUrl) {
   return {
@@ -24,12 +20,7 @@ function page(pathname, canonicalUrl) {
     representations: { markdown: '' },
     authors: [],
     entities: [],
-    directives: {
-      index: true,
-      includeInLlms: true,
-      includeInLlmsFull: true,
-      generateMarkdown: true,
-    },
+    directives: { index: true, includeInLlms: true, includeInLlmsFull: true, generateMarkdown: true },
     diagnostics: [],
   };
 }
@@ -38,32 +29,14 @@ describe('schema corpus', () => {
   test('sorts pages/entities and emits the versioned XML mapping', () => {
     const output = renderSchemaCorpus(
       [
-        {
-          page: page('/b', 'https://example.com/b'),
-          graph: createGraph({
-            '@id': 'https://example.com/b#webpage',
-            '@type': 'WebPage',
-            name: 'B',
-          }),
-        },
-        {
-          page: page('/a', 'https://example.com/a'),
-          graph: createGraph({
-            '@id': 'https://example.com/a#article',
-            '@type': 'Article',
-            headline: 'A',
-          }),
-        },
+        { page: page('/b', 'https://example.com/b'), graph: createGraph({ '@id': 'https://example.com/b#webpage', '@type': 'WebPage', name: 'B' }) },
+        { page: page('/a', 'https://example.com/a'), graph: createGraph({ '@id': 'https://example.com/a#article', '@type': 'Article', headline: 'A' }) },
       ],
       { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' },
     );
     expect(output.map.body).toContain(`xmlns="${SCHEMA_MAP_NAMESPACE}"`);
-    expect(output.map.body.indexOf('/a#article')).toBeLessThan(
-      output.map.body.indexOf('/b#webpage'),
-    );
-    expect(output.graph.body.indexOf('/a#article')).toBeLessThan(
-      output.graph.body.indexOf('/b#webpage'),
-    );
+    expect(output.map.body.indexOf('/a#article')).toBeLessThan(output.map.body.indexOf('/b#webpage'));
+    expect(output.graph.body.indexOf('/a#article')).toBeLessThan(output.graph.body.indexOf('/b#webpage'));
   });
 
   test('keeps distinct page-role entities from every collected document', () => {
@@ -94,20 +67,10 @@ describe('schema corpus', () => {
   });
 
   test('keeps anonymous entities in JSON-LD and diagnoses their omission from XML', () => {
-    const output = renderSchemaCorpus(
-      [
-        {
-          page: page('/a', 'https://example.com/a'),
-          graph: createGraph({ '@type': 'Thing', name: 'Anonymous' }),
-        },
-      ],
-      { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' },
-    );
+    const output = renderSchemaCorpus([{ page: page('/a', 'https://example.com/a'), graph: createGraph({ '@type': 'Thing', name: 'Anonymous' }) }], { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' });
     expect(output.graph.body).toContain('Anonymous');
     expect(output.map.body).not.toContain('Anonymous');
-    expect(output.diagnostics).toContainEqual(
-      expect.objectContaining({ code: 'schema-map-anonymous-entity' }),
-    );
+    expect(output.diagnostics).toContainEqual(expect.objectContaining({ code: 'schema-map-anonymous-entity' }));
   });
 
   test('removes characters forbidden by XML 1.0 while preserving valid Unicode', () => {
@@ -143,9 +106,7 @@ describe('schema corpus', () => {
       ],
       { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' },
     );
-    expect(resolved.diagnostics).not.toContainEqual(
-      expect.objectContaining({ code: 'schema.unresolved-reference' }),
-    );
+    expect(resolved.diagnostics).not.toContainEqual(expect.objectContaining({ code: 'schema.unresolved-reference' }));
 
     expect(() =>
       renderSchemaCorpus(
@@ -211,14 +172,11 @@ describe('schema corpus', () => {
         siteUrl: 'https://example.com/docs/',
       },
     );
-    expect(output.diagnostics).not.toContainEqual(
-      expect.objectContaining({ code: 'schema.unresolved-reference' }),
-    );
+    expect(output.diagnostics).not.toContainEqual(expect.objectContaining({ code: 'schema.unresolved-reference' }));
   });
 
   test('includes anonymous authored entities in the normalized corpus graph', () => {
-    const authored =
-      '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Thing","name":"Authored anonymous"}</script>';
+    const authored = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Thing","name":"Authored anonymous"}</script>';
     const a = page('/a', 'https://example.com/a');
     const enriched = enrichHtmlHead({
       html: `<!doctype html><html><head><title>A</title>${authored}</head><body>A</body></html>`,
@@ -228,26 +186,15 @@ describe('schema corpus', () => {
     });
     expect(enriched.html).toContain(authored);
     expect(enriched.normalizedGraph).not.toBeNull();
-    const output = renderSchemaCorpus(
-      [
-        {
-          page: a,
-          graph: /** @type {import('../schema.js').AeoGraph} */ (enriched.normalizedGraph),
-        },
-      ],
-      { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' },
-    );
+    const output = renderSchemaCorpus([{ page: a, graph: /** @type {import('../schema.js').AeoGraph} */ (enriched.normalizedGraph) }], { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' });
     expect(output.graph.body).toContain('Authored anonymous');
     expect(output.map.body).not.toContain('Authored anonymous');
-    expect(output.diagnostics).toContainEqual(
-      expect.objectContaining({ code: 'schema-map-anonymous-entity' }),
-    );
+    expect(output.diagnostics).toContainEqual(expect.objectContaining({ code: 'schema-map-anonymous-entity' }));
   });
 
   test('normalizes explicit fragment IDs before the page graph joins the corpus', () => {
     const a = page('/a', 'https://example.com/a');
-    const headMarker =
-      '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"infer":false,"graph":{"@id":"#article","@type":"Article","headline":"A","image":"cover.jpg"}}</script>';
+    const headMarker = '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"infer":false,"graph":{"@id":"#article","@type":"Article","headline":"A","image":"cover.jpg"}}</script>';
     const enriched = enrichHtmlHead({
       html: `<!doctype html><html><head><title>A</title>${headMarker}</head><body>A</body></html>`,
       page: a,
@@ -256,15 +203,7 @@ describe('schema corpus', () => {
     });
     expect(enriched.graph?.entries[0].entity['@id']).toBe('https://example.com/a#article');
     expect(enriched.graph?.entries[0].entity.image).toBe('https://example.com/cover.jpg');
-    const output = renderSchemaCorpus(
-      [
-        {
-          page: a,
-          graph: /** @type {import('../schema.js').AeoGraph} */ (enriched.normalizedGraph),
-        },
-      ],
-      { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' },
-    );
+    const output = renderSchemaCorpus([{ page: a, graph: /** @type {import('../schema.js').AeoGraph} */ (enriched.normalizedGraph) }], { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' });
     expect(output.graph.body).toContain('https://example.com/a#article');
     expect(output.graph.body).toContain('https://example.com/cover.jpg');
   });
@@ -285,9 +224,7 @@ describe('schema corpus', () => {
         severity: 'error',
       }),
     );
-    expect(result.normalizedGraph?.entries.some(({ entity }) => entity['@type'] === 'Thing')).toBe(
-      false,
-    );
+    expect(result.normalizedGraph?.entries.some(({ entity }) => entity['@type'] === 'Thing')).toBe(false);
   });
 
   test('does not infer a status-page graph solely because corpus output is enabled', () => {
@@ -305,10 +242,7 @@ describe('schema corpus', () => {
     expect(ordinary.normalizedGraph).toBeNull();
 
     const authored = enrichHtmlHead({
-      html:
-        '<!doctype html><html><head><title>Not found</title>' +
-        '<script type="application/ld+json">{"@type":"Thing","name":"Authored"}</script>' +
-        '</head><body>Not found</body></html>',
+      html: '<!doctype html><html><head><title>Not found</title>' + '<script type="application/ld+json">{"@type":"Thing","name":"Authored"}</script>' + '</head><body>Not found</body></html>',
       page: statusPage,
       config,
       site,
@@ -321,19 +255,13 @@ describe('schema corpus', () => {
     });
 
     const explicit = enrichHtmlHead({
-      html:
-        '<!doctype html><html><head><title>Not found</title>' +
-        '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"infer":false,"graph":{"@type":"Thing","name":"Explicit"}}</script>' +
-        '</head><body>Not found</body></html>',
+      html: '<!doctype html><html><head><title>Not found</title>' + '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"infer":false,"graph":{"@type":"Thing","name":"Explicit"}}</script>' + '</head><body>Not found</body></html>',
       page: statusPage,
       config,
       site,
       allowGlobal: false,
     });
     expect(explicit.normalizedGraph?.entries).toHaveLength(1);
-    expect(explicit.normalizedGraph?.entries[0].entity).toMatchObject({
-      '@type': 'Thing',
-      name: 'Explicit',
-    });
+    expect(explicit.normalizedGraph?.entries[0].entity).toMatchObject({ '@type': 'Thing', name: 'Explicit' });
   });
 });

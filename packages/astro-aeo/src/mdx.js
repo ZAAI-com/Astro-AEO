@@ -23,12 +23,7 @@ export default {
     } catch {
       return {
         status: 'continue',
-        diagnostics: [
-          diagnostic(
-            'mdx-invalid-component-mapping',
-            'The MDX renderer component mappings are invalid.',
-          ),
-        ],
+        diagnostics: [diagnostic('mdx-invalid-component-mapping', 'The MDX renderer component mappings are invalid.')],
       };
     }
 
@@ -41,12 +36,7 @@ export default {
     } catch {
       return {
         status: 'continue',
-        diagnostics: [
-          diagnostic(
-            'mdx-parse-failed',
-            'The authored MDX could not be parsed; rendered HTML extraction was retained.',
-          ),
-        ],
+        diagnostics: [diagnostic('mdx-parse-failed', 'The authored MDX could not be parsed; rendered HTML extraction was retained.')],
       };
     }
 
@@ -56,12 +46,7 @@ export default {
     if (unsupported) {
       return {
         status: 'fallback-to-html',
-        diagnostics: [
-          diagnostic(
-            'mdx-rendered-html-fallback',
-            `${unsupported}; the already-rendered HTML was used without evaluating MDX.`,
-          ),
-        ],
+        diagnostics: [diagnostic('mdx-rendered-html-fallback', `${unsupported}; the already-rendered HTML was used without evaluating MDX.`)],
       };
     }
 
@@ -144,13 +129,7 @@ function visit(node, source, components, edits) {
 
 /** @param {any[]} attributes */
 function literalAttributes(attributes) {
-  return attributes.every(
-    (attribute) =>
-      attribute?.type === 'mdxJsxAttribute' &&
-      (attribute.value === null ||
-        attribute.value === undefined ||
-        typeof attribute.value === 'string'),
-  );
+  return attributes.every((attribute) => attribute?.type === 'mdxJsxAttribute' && (attribute.value === null || attribute.value === undefined || typeof attribute.value === 'string'));
 }
 
 /**
@@ -223,13 +202,7 @@ function componentMappings(options) {
       mappings[component] = { action: mapping.action };
       continue;
     }
-    if (
-      mapping.action === 'element' &&
-      typeof mapping.name === 'string' &&
-      SAFE_ELEMENT.test(mapping.name) &&
-      !NEVER_ELEMENTS.has(mapping.name) &&
-      Object.keys(mapping).every((key) => key === 'action' || key === 'name')
-    ) {
+    if (mapping.action === 'element' && typeof mapping.name === 'string' && SAFE_ELEMENT.test(mapping.name) && !NEVER_ELEMENTS.has(mapping.name) && Object.keys(mapping).every((key) => key === 'action' || key === 'name')) {
       mappings[component] = { action: 'element', name: mapping.name };
       continue;
     }

@@ -1,12 +1,5 @@
 import { test, expect, describe } from 'vitest';
-import {
-  globToRegExp,
-  inspectRootPathname,
-  matchPath,
-  isIncluded,
-  normalizeCatalogPathname,
-  normalizePath,
-} from './match.js';
+import { globToRegExp, inspectRootPathname, matchPath, isIncluded, normalizeCatalogPathname, normalizePath } from './match.js';
 
 describe('normalizePath', () => {
   test('adds leading slash, drops trailing slash', () => {
@@ -25,17 +18,7 @@ describe('normalizeCatalogPathname', () => {
     expect(normalizeCatalogPathname('/sale-100%25')).toBe('/sale-100%25');
   });
 
-  test.each([
-    '/../llms.txt',
-    '/safe/./page',
-    '/%2e%2e/llms.txt',
-    '/%252e%252e/llms.txt',
-    '/safe%2f..%2fsecret',
-    '//attacker.example/secret',
-    '/%2f%2fattacker.example/secret',
-    '/safe\\..\\secret',
-    '/page?draft=true',
-  ])('rejects unsafe catalog path %s', (pathname) => {
+  test.each(['/../llms.txt', '/safe/./page', '/%2e%2e/llms.txt', '/%252e%252e/llms.txt', '/safe%2f..%2fsecret', '//attacker.example/secret', '/%2f%2fattacker.example/secret', '/safe\\..\\secret', '/page?draft=true'])('rejects unsafe catalog path %s', (pathname) => {
     expect(normalizeCatalogPathname(pathname)).toBeNull();
   });
 
@@ -53,12 +36,8 @@ describe('inspectRootPathname', () => {
 
   test('optionally preserves encoded question marks and fragments as path text', () => {
     expect(inspectRootPathname('/why%3Fnow%23yes')).toBeNull();
-    expect(inspectRootPathname('/why%3Fnow%23yes', { allowEncodedReserved: true })).toEqual({
-      decoded: '/why?now#yes',
-    });
-    expect(inspectRootPathname('/literal%253F', { allowEncodedReserved: true })).toEqual({
-      decoded: '/literal%3F',
-    });
+    expect(inspectRootPathname('/why%3Fnow%23yes', { allowEncodedReserved: true })).toEqual({ decoded: '/why?now#yes' });
+    expect(inspectRootPathname('/literal%253F', { allowEncodedReserved: true })).toEqual({ decoded: '/literal%3F' });
     expect(inspectRootPathname('/raw?query', { allowEncodedReserved: true })).toBeNull();
     expect(inspectRootPathname('/safe%2Fsecret', { allowEncodedReserved: true })).toBeNull();
     expect(inspectRootPathname('/%2E%2E/secret', { allowEncodedReserved: true })).toBeNull();

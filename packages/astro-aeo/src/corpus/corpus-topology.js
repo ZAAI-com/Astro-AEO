@@ -7,10 +7,7 @@ import { inspectRootPathname } from '../shared/match.js';
  */
 export function chunkTopology(mode, localeCount) {
   if (mode === 'locale' || mode === 'both') return { root: false, locale: true };
-  return {
-    root: localeCount === undefined || localeCount <= 1,
-    locale: localeCount === undefined || localeCount > 1,
-  };
+  return { root: localeCount === undefined || localeCount <= 1, locale: localeCount === undefined || localeCount > 1 };
 }
 
 /** Insert only an archive prefix, beneath an existing locale prefix.
@@ -34,10 +31,7 @@ export function corpusVersions(pages, versions) {
   const labels = new Set(pages.map((page) => page.version ?? versions.current));
   labels.add(versions.current);
   const ordered = [versions.current, ...versions.order.filter((version) => labels.has(version))];
-  return [
-    ...new Set(ordered),
-    ...[...labels].filter((version) => !ordered.includes(version)).sort(),
-  ];
+  return [...new Set(ordered), ...[...labels].filter((version) => !ordered.includes(version)).sort()];
 }
 
 /** Cheap candidate ownership, never authority over an actual project route.
@@ -49,9 +43,7 @@ export function isPotentialCorpusArtifactPath(pathname, config) {
   if (!inspected) return false;
   pathname = inspected.decoded;
   if (pathname.endsWith('.gz')) {
-    return (
-      config.corpus.compression.gzip && isPotentialCorpusArtifactPath(pathname.slice(0, -3), config)
-    );
+    return config.corpus.compression.gzip && isPotentialCorpusArtifactPath(pathname.slice(0, -3), config);
   }
   const versioned = config.corpus.versions;
   if (unversionedPath(pathname, config)) return true;
@@ -73,28 +65,16 @@ function unversionedPath(pathname, config) {
   const mode = config.i18n.indexes;
   const topology = chunkTopology(mode);
   if (pathname === '/llms/manifest.json') return config.corpus.manifest.enabled;
-  if (pathname === '/llms/rag.jsonl')
-    return config.corpus.rag.enabled && config.corpus.rag.publish && mode !== 'locale';
+  if (pathname === '/llms/rag.jsonl') return config.corpus.rag.enabled && config.corpus.rag.publish && mode !== 'locale';
   if (/^\/[^/]+\/llms\/rag\.jsonl$/.test(pathname)) {
     return config.corpus.rag.enabled && config.corpus.rag.publish && mode !== 'global';
   }
   const family = /^\/(llms(?:-full|-small)?)\.txt$/.exec(pathname);
   const localized = /^\/[^/]+\/(llms(?:-full|-small)?)\.txt$/.exec(pathname);
   const alias = /^\/(llms(?:-full|-small)?)-[^/]+\.txt$/.exec(pathname);
-  const match =
-    family && mode !== 'locale'
-      ? family
-      : localized && mode !== 'global'
-        ? localized
-        : alias && mode === 'both'
-          ? alias
-          : null;
+  const match = family && mode !== 'locale' ? family : localized && mode !== 'global' ? localized : alias && mode === 'both' ? alias : null;
   if (match) return enabledFamily(match[1], config);
-  return (
-    config.corpus.chunks.enabled &&
-    ((topology.root && /^\/llms\/[^/]+-\d{4,}\.txt$/.test(pathname)) ||
-      (topology.locale && /^\/[^/]+\/llms\/[^/]+-\d{4,}\.txt$/.test(pathname)))
-  );
+  return config.corpus.chunks.enabled && ((topology.root && /^\/llms\/[^/]+-\d{4,}\.txt$/.test(pathname)) || (topology.locale && /^\/[^/]+\/llms\/[^/]+-\d{4,}\.txt$/.test(pathname)));
 }
 
 /** One route-pattern plan consumed by integration injection.
@@ -110,17 +90,14 @@ export function corpusRoutePatterns(config) {
     ['llms-full', config.corpus.full.enabled],
     ['llms-small', config.corpus.small.enabled],
   ];
-  for (const [family, enabled] of families)
-    if (enabled && mode !== 'locale') patterns.add(`/${family}.txt`);
+  for (const [family, enabled] of families) if (enabled && mode !== 'locale') patterns.add(`/${family}.txt`);
   if (config.corpus.manifest.enabled) patterns.add('/llms/manifest.json');
-  for (const [family, enabled] of families)
-    if (enabled && mode !== 'global') patterns.add(`/[astroAeoLocale]/${family}.txt`);
+  for (const [family, enabled] of families) if (enabled && mode !== 'global') patterns.add(`/[astroAeoLocale]/${family}.txt`);
   if (config.corpus.chunks.enabled) {
     if (topology.root) patterns.add('/llms/[astroAeoChunk].txt');
     if (topology.locale) patterns.add('/[astroAeoLocale]/llms/[astroAeoChunk].txt');
   }
-  for (const [family, enabled] of families)
-    if (enabled && mode === 'both') patterns.add(`/${family}-[astroAeoAlias].txt`);
+  for (const [family, enabled] of families) if (enabled && mode === 'both') patterns.add(`/${family}-[astroAeoAlias].txt`);
   if (versioned) {
     for (const [family, enabled] of families) {
       if (!enabled) continue;
@@ -130,24 +107,18 @@ export function corpusRoutePatterns(config) {
     }
     if (config.corpus.chunks.enabled) {
       if (topology.root) patterns.add('/[astroAeoLocale]/llms/[astroAeoChunk].txt');
-      if (topology.locale)
-        patterns.add('/[astroAeoLocale]/[astroAeoVersion]/llms/[astroAeoChunk].txt');
+      if (topology.locale) patterns.add('/[astroAeoLocale]/[astroAeoVersion]/llms/[astroAeoChunk].txt');
     }
     if (config.corpus.manifest.enabled) patterns.add('/[astroAeoVersion]/llms/manifest.json');
   }
   if (config.corpus.rag.enabled && config.corpus.rag.publish) {
     if (mode !== 'locale') patterns.add('/llms/rag.jsonl');
     if (mode !== 'global' || versioned) patterns.add('/[astroAeoLocale]/llms/rag.jsonl');
-    if (versioned && mode !== 'global')
-      patterns.add('/[astroAeoLocale]/[astroAeoVersion]/llms/rag.jsonl');
+    if (versioned && mode !== 'global') patterns.add('/[astroAeoLocale]/[astroAeoVersion]/llms/rag.jsonl');
   }
   return [...patterns];
 }
 /** @param {string} family @param {import('../index.js').ResolvedAstroAeoConfig} config */
 function enabledFamily(family, config) {
-  return family === 'llms'
-    ? config.corpus.index.enabled
-    : family === 'llms-full'
-      ? config.corpus.full.enabled
-      : config.corpus.small.enabled;
+  return family === 'llms' ? config.corpus.index.enabled : family === 'llms-full' ? config.corpus.full.enabled : config.corpus.small.enabled;
 }

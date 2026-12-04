@@ -8,12 +8,7 @@
  * to extracting the rendered page. Nothing is evaluated.
  */
 
-const ASIDE_LABELS = Object.freeze({
-  note: 'Note',
-  tip: 'Tip',
-  caution: 'Caution',
-  danger: 'Danger',
-});
+const ASIDE_LABELS = Object.freeze({ note: 'Note', tip: 'Tip', caution: 'Caution', danger: 'Danger' });
 const FENCE = /^(\s*)(`{3,}|~{3,})/;
 
 /**
@@ -35,8 +30,7 @@ export function starlightMarkdown(source, options = {}) {
     const raw = lines[index];
     const fenceMatch = FENCE.exec(raw);
     if (fence !== null) {
-      if (fenceMatch && fenceMatch[2].startsWith(fence) && raw.trim() === fenceMatch[2])
-        fence = null;
+      if (fenceMatch && fenceMatch[2].startsWith(fence) && raw.trim() === fenceMatch[2]) fence = null;
       output.push(quote(raw, asides.length));
       continue;
     }
@@ -62,10 +56,7 @@ export function starlightMarkdown(source, options = {}) {
     const open = /^\s*:::(note|tip|caution|danger)(?:\[(.*)\])?\s*$/.exec(line);
     if (open) {
       const label = ASIDE_LABELS[/** @type {keyof typeof ASIDE_LABELS} */ (open[1])];
-      output.push(
-        quote(`**${open[2] ? `${label}: ${open[2]}` : label}**`, asides.length + 1),
-        quote('', asides.length + 1),
-      );
+      output.push(quote(`**${open[2] ? `${label}: ${open[2]}` : label}**`, asides.length + 1), quote('', asides.length + 1));
       asides.push({ quote: true });
       continue;
     }

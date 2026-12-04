@@ -32,9 +32,7 @@ vi.mock('./runtime-config.js', async () => {
       projectPatterns: [],
       standaloneSources: {},
     },
-    RUNTIME_CATALOG_LOADERS: [
-      { module: './cms.js', revalidate: 10, load: async () => ({ listPages: catalog.listPages }) },
-    ],
+    RUNTIME_CATALOG_LOADERS: [{ module: './cms.js', revalidate: 10, load: async () => ({ listPages: catalog.listPages }) }],
     RUNTIME_DYNAMIC_ROUTE_SOURCE: null,
     RUNTIME_MARKDOWN_RENDERER_LOADERS: [],
     RUNTIME_PLUGIN_LOADERS: [],
@@ -63,16 +61,12 @@ beforeEach(async () => {
   ({ onRequest, RUNTIME, pendingRuntimeCatalogRefresh } = await load());
 });
 
-const page =
-  '<!doctype html><html><head><title>Page</title></head><body><main><h1>Page</h1></main></body></html>';
+const page = '<!doctype html><html><head><title>Page</title></head><body><main><h1>Page</h1></main></body></html>';
 
 /** @param {Record<string, unknown>} locals */
 const requestPage = (locals) => {
   const url = new URL('/page', 'https://example.test');
-  return onRequest(
-    { request: new Request(url), url, locals, isPrerendered: false, rewrite: vi.fn() },
-    async () => new Response(page, { headers: { 'content-type': 'text/html' } }),
-  );
+  return onRequest({ request: new Request(url), url, locals, isPrerendered: false, rewrite: vi.fn() }, async () => new Response(page, { headers: { 'content-type': 'text/html' } }));
 };
 
 afterEach(() => {

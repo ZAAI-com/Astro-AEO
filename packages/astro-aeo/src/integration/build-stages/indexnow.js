@@ -1,19 +1,6 @@
 // @ts-check
-import {
-  INDEXNOW_PUBLIC_PATH,
-  collectIndexNowFingerprints,
-  eligibleIndexNowOrigins,
-  ensureIndexNowPrivateDirectory,
-  indexNowStatePathname,
-  normalizeIndexNowOrigin,
-} from '../../discovery/indexnow/build/indexnow.js';
-import {
-  prepareIndexNowQueue,
-  serializeIndexNowAcknowledgment,
-  serializeIndexNowPrepareInput,
-  serializeIndexNowQueue,
-  serializeIndexNowStateManifest,
-} from '../../discovery/indexnow/build/indexnow-state.js';
+import { INDEXNOW_PUBLIC_PATH, collectIndexNowFingerprints, eligibleIndexNowOrigins, ensureIndexNowPrivateDirectory, indexNowStatePathname, normalizeIndexNowOrigin } from '../../discovery/indexnow/build/indexnow.js';
+import { prepareIndexNowQueue, serializeIndexNowAcknowledgment, serializeIndexNowPrepareInput, serializeIndexNowQueue, serializeIndexNowStateManifest } from '../../discovery/indexnow/build/indexnow-state.js';
 
 /** @typedef {import('../build-done.js').BuildEnv} BuildEnv */
 
@@ -33,8 +20,7 @@ import {
  * }} options
  */
 export function stageIndexNowBuild(options) {
-  const { config, env, writer, privateState, processingReadOnly, inventoryComplete, diagnostics } =
-    options;
+  const { config, env, writer, privateState, processingReadOnly, inventoryComplete, diagnostics } = options;
   let primaryOrigin;
   try {
     primaryOrigin = normalizeIndexNowOrigin(env.siteUrl);
@@ -74,15 +60,8 @@ export function stageIndexNowBuild(options) {
           }
         })
       : options.pages;
-  const semanticGraphs = new Map(
-    options.semanticPages.map((entry) => [
-      `${entry.page.origin ?? primaryOrigin}\u0000${entry.page.id}`,
-      entry.graph,
-    ]),
-  );
-  const acknowledged = priorAck.origins
-    .filter((item) => configuredOrigins.has(item.origin))
-    .flatMap((item) => item.acknowledged);
+  const semanticGraphs = new Map(options.semanticPages.map((entry) => [`${entry.page.origin ?? primaryOrigin}\u0000${entry.page.id}`, entry.graph]));
+  const acknowledged = priorAck.origins.filter((item) => configuredOrigins.has(item.origin)).flatMap((item) => item.acknowledged);
   const fingerprints = collectIndexNowFingerprints(eligiblePages, {
     acknowledged,
     origins: configuredOrigins,
@@ -92,9 +71,7 @@ export function stageIndexNowBuild(options) {
   });
   diagnostics.push(...fingerprints.diagnostics);
 
-  const originOverrides = config.discovery.indexNow.origins
-    .filter((item) => stateMode !== 'public' || item.origin === primaryOrigin)
-    .map((item) => ({ ...item }));
+  const originOverrides = config.discovery.indexNow.origins.filter((item) => stateMode !== 'public' || item.origin === primaryOrigin).map((item) => ({ ...item }));
   if (!originOverrides.some((item) => item.origin === primaryOrigin)) {
     originOverrides.push({ origin: primaryOrigin });
   }
@@ -107,9 +84,7 @@ export function stageIndexNowBuild(options) {
     base: env.base,
     statePathname: indexNowStatePathname(env.base),
     key: config.discovery.indexNow.key,
-    ...(config.discovery.indexNow.keyLocation
-      ? { keyLocation: config.discovery.indexNow.keyLocation }
-      : {}),
+    ...(config.discovery.indexNow.keyLocation ? { keyLocation: config.discovery.indexNow.keyLocation } : {}),
     origins: originOverrides,
     // Every origin this build may notify, including Astro i18n domains that
     // carry no explicit override. The CLI scopes retained cache state against
@@ -141,8 +116,7 @@ export function stageIndexNowBuild(options) {
       version: 1,
       code: 'indexnow-inventory-incomplete',
       severity: 'warning',
-      message:
-        'This build could not see every page, so IndexNow withheld removals. New and changed pages were queued normally.',
+      message: 'This build could not see every page, so IndexNow withheld removals. New and changed pages were queued normally.',
     });
   }
 
@@ -181,18 +155,13 @@ export function stageIndexNowBuild(options) {
     });
     const deployedPath = indexNowStatePathname(env.base);
     const preview = /** @type {any} */ (writer).preview?.();
-    publicAccepted = Boolean(
-      preview?.manifestEntries?.some(
-        (/** @type {any} */ entry) => entry.pathname === deployedPath && entry.status === 'emitted',
-      ),
-    );
+    publicAccepted = Boolean(preview?.manifestEntries?.some((/** @type {any} */ entry) => entry.pathname === deployedPath && entry.status === 'emitted'));
     if (!publicAccepted) {
       diagnostics.push({
         version: 1,
         code: 'indexnow-state-unavailable',
         severity: 'error',
-        message:
-          'The public IndexNow state path is owned by the project or another artifact; notification state was not advanced.',
+        message: 'The public IndexNow state path is owned by the project or another artifact; notification state was not advanced.',
         pathname: deployedPath,
       });
     }
@@ -220,18 +189,7 @@ export function stageIndexNowBuild(options) {
     })),
   };
   const deferred = /** @type {any} */ (writer);
-  deferred.stagePrivateWrite(
-    privateState.paths.prepareInput,
-    serializeIndexNowPrepareInput(stagedInput),
-    { mode: 0o600, confineTo: env.projectRoot },
-  );
-  deferred.stagePrivateWrite(privateState.paths.pending, serializeIndexNowQueue(prepared.queue), {
-    mode: 0o600,
-    confineTo: env.projectRoot,
-  });
-  deferred.stagePrivateWrite(
-    privateState.paths.acknowledgment,
-    serializeIndexNowAcknowledgment(prepared.acknowledgment),
-    { mode: 0o600, confineTo: env.projectRoot },
-  );
+  deferred.stagePrivateWrite(privateState.paths.prepareInput, serializeIndexNowPrepareInput(stagedInput), { mode: 0o600, confineTo: env.projectRoot });
+  deferred.stagePrivateWrite(privateState.paths.pending, serializeIndexNowQueue(prepared.queue), { mode: 0o600, confineTo: env.projectRoot });
+  deferred.stagePrivateWrite(privateState.paths.acknowledgment, serializeIndexNowAcknowledgment(prepared.acknowledgment), { mode: 0o600, confineTo: env.projectRoot });
 }

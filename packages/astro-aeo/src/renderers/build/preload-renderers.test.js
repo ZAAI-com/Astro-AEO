@@ -1,11 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import {
-  assertInlineMarkdownRenderersSupported,
-  orderMarkdownRenderers,
-  preloadMarkdownRenderers,
-  resolveRendererSpecifier,
-  runtimeMarkdownRendererModules,
-} from './preload-renderers.js';
+import { assertInlineMarkdownRenderersSupported, orderMarkdownRenderers, preloadMarkdownRenderers, resolveRendererSpecifier, runtimeMarkdownRendererModules } from './preload-renderers.js';
 
 describe('Markdown renderer preflight', () => {
   test('promotes the explicit MDX adapter and otherwise preserves configuration order', () => {
@@ -31,13 +25,7 @@ describe('Markdown renderer preflight', () => {
       };
     });
 
-    const loaded = await preloadMarkdownRenderers(
-      [{ module: './bad-cache.js' }, { module: './import-failure.js' }],
-      '/project',
-      { warn: (message) => warnings.push(message) },
-      diagnostics,
-      load,
-    );
+    const loaded = await preloadMarkdownRenderers([{ module: './bad-cache.js' }, { module: './import-failure.js' }], '/project', { warn: (message) => warnings.push(message) }, diagnostics, load);
 
     expect(loaded).toEqual([]);
     expect(warnings[0]).toContain('has an invalid cache declaration');
@@ -56,18 +44,9 @@ describe('Markdown renderer preflight', () => {
       return { default: { name: 'custom', apiVersion: 1, render } };
     });
     const configuredOptions = { nested: { value: 1 } };
-    const loaded = await preloadMarkdownRenderers(
-      [{ module: './custom.js', options: configuredOptions }, { module: './broken.js' }],
-      '/project',
-      { warn: (message) => warnings.push(message) },
-      diagnostics,
-      load,
-    );
+    const loaded = await preloadMarkdownRenderers([{ module: './custom.js', options: configuredOptions }, { module: './broken.js' }], '/project', { warn: (message) => warnings.push(message) }, diagnostics, load);
 
-    expect(load.mock.calls.map(([specifier]) => specifier)).toEqual([
-      'file:///project/custom.js',
-      'file:///project/broken.js',
-    ]);
+    expect(load.mock.calls.map(([specifier]) => specifier)).toEqual(['file:///project/custom.js', 'file:///project/broken.js']);
     expect(loaded).toHaveLength(1);
     expect(loaded[0]).toMatchObject({
       name: 'custom',
@@ -92,41 +71,17 @@ describe('Markdown renderer preflight', () => {
   });
 
   test('rejects remote modules and duplicate preflight names', async () => {
-    await expect(
-      preloadMarkdownRenderers(
-        [{ module: 'https://example.test/renderer.js' }],
-        '/project',
-        { warn() {} },
-        [],
-        vi.fn(),
-      ),
-    ).rejects.toThrow(/remote modules are not supported/);
+    await expect(preloadMarkdownRenderers([{ module: 'https://example.test/renderer.js' }], '/project', { warn() {} }, [], vi.fn())).rejects.toThrow(/remote modules are not supported/);
 
     const diagnostics = [];
-    const loaded = await preloadMarkdownRenderers(
-      [{ module: './one.js' }, { module: './two.js' }],
-      '/project',
-      { warn() {} },
-      diagnostics,
-      async () => ({
-        default: { name: 'same', apiVersion: 1, render: () => ({ status: 'decline' }) },
-      }),
-    );
+    const loaded = await preloadMarkdownRenderers([{ module: './one.js' }, { module: './two.js' }], '/project', { warn() {} }, diagnostics, async () => ({ default: { name: 'same', apiVersion: 1, render: () => ({ status: 'decline' }) } }));
     expect(loaded).toHaveLength(1);
-    expect(diagnostics).toEqual([
-      expect.objectContaining({ code: 'markdown-renderer-duplicate-name', sourcePath: './two.js' }),
-    ]);
+    expect(diagnostics).toEqual([expect.objectContaining({ code: 'markdown-renderer-duplicate-name', sourcePath: './two.js' })]);
   });
 
   test('carries only importable literal module data into runtime bundles', async () => {
     const inline = () => ({ status: 'decline' });
-    const loaded = await preloadMarkdownRenderers(
-      [inline, { module: 'pkg/renderer', options: { locale: 'en' } }],
-      '/project',
-      { warn() {} },
-      [],
-      async () => ({ default: { name: 'package-renderer', apiVersion: 1, render: inline } }),
-    );
+    const loaded = await preloadMarkdownRenderers([inline, { module: 'pkg/renderer', options: { locale: 'en' } }], '/project', { warn() {} }, [], async () => ({ default: { name: 'package-renderer', apiVersion: 1, render: inline } }));
     expect(runtimeMarkdownRendererModules(loaded)).toEqual([
       {
         name: 'package-renderer',
@@ -155,26 +110,16 @@ describe('inline renderer compatibility', () => {
       { command: 'build', serverOutput: true, hasOnDemandPage: false },
       { command: 'build', serverOutput: false, hasOnDemandPage: true },
     ]) {
-      expect(() => assertInlineMarkdownRenderersSupported([inline], environment)).toThrow(
-        /only by fully prerendered builds/,
-      );
+      expect(() => assertInlineMarkdownRenderersSupported([inline], environment)).toThrow(/only by fully prerendered builds/);
     }
   });
 
   test('resolves project-relative files and preserves bare package imports', () => {
-    expect(resolveRendererSpecifier('./renderer.js', '/project')).toBe(
-      'file:///project/renderer.js',
-    );
+    expect(resolveRendererSpecifier('./renderer.js', '/project')).toBe('file:///project/renderer.js');
     expect(resolveRendererSpecifier('pkg/renderer', '/project')).toBe('pkg/renderer');
-    expect(resolveRendererSpecifier('C:\\project\\renderer.mjs', '/project')).toBe(
-      'file:///C:/project/renderer.mjs',
-    );
-    expect(resolveRendererSpecifier('C:\\project\\renderer.mjs?raw', '/project')).toBe(
-      'file:///C:/project/renderer.mjs?raw',
-    );
-    expect(resolveRendererSpecifier(String.raw`\\server\share\renderer.mjs`, '/project')).toBe(
-      'file://server/share/renderer.mjs',
-    );
+    expect(resolveRendererSpecifier('C:\\project\\renderer.mjs', '/project')).toBe('file:///C:/project/renderer.mjs');
+    expect(resolveRendererSpecifier('C:\\project\\renderer.mjs?raw', '/project')).toBe('file:///C:/project/renderer.mjs?raw');
+    expect(resolveRendererSpecifier(String.raw`\\server\share\renderer.mjs`, '/project')).toBe('file://server/share/renderer.mjs');
   });
 });
 
@@ -199,12 +144,7 @@ describe('Markdown renderer specifier resolution', () => {
     expect(resolveRendererSpecifier(module, '/project')).toBe(expected);
   });
 
-  test.each(['https://example.test/renderer.js', 'data:text/javascript,1'])(
-    'rejects the remote module %j',
-    (module) => {
-      expect(() => resolveRendererSpecifier(module, '/project')).toThrow(
-        `astro-aeo: Markdown renderer "${module}" must be a local file or package module; remote modules are not supported.`,
-      );
-    },
-  );
+  test.each(['https://example.test/renderer.js', 'data:text/javascript,1'])('rejects the remote module %j', (module) => {
+    expect(() => resolveRendererSpecifier(module, '/project')).toThrow(`astro-aeo: Markdown renderer "${module}" must be a local file or package module; remote modules are not supported.`);
+  });
 });

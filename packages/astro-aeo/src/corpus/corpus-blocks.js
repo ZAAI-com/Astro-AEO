@@ -51,13 +51,7 @@ export function scanMarkdownBlocks(markdown) {
     }
 
     index++;
-    while (
-      index < lines.length &&
-      lines[index].trim() !== '' &&
-      !isHeading(lines[index]) &&
-      !openingFence(lines[index]) &&
-      !isSetextUnderline(lines[index])
-    ) {
+    while (index < lines.length && lines[index].trim() !== '' && !isHeading(lines[index]) && !openingFence(lines[index]) && !isSetextUnderline(lines[index])) {
       index++;
     }
     // A setext underline after run content closes the run as a heading whose
@@ -120,13 +114,7 @@ export async function resolveSectionSlugs(rawTitles) {
       continue;
     }
 
-    const hashes = new Map(
-      await Promise.all(
-        titles.map(
-          async (title) => /** @type {[string, string]} */ ([title, await sha256Hex(title)]),
-        ),
-      ),
-    );
+    const hashes = new Map(await Promise.all(titles.map(async (title) => /** @type {[string, string]} */ ([title, await sha256Hex(title)]))));
     let length = 8;
     while (length < 64) {
       const prefixes = titles.map((title) => hashes.get(title)?.slice(0, length));
@@ -136,15 +124,10 @@ export async function resolveSectionSlugs(rawTitles) {
       length++;
     }
     const finalSlugs = titles.map((title) => `${base}-${hashes.get(title)?.slice(0, length)}`);
-    if (
-      new Set(finalSlugs).size !== finalSlugs.length ||
-      finalSlugs.some((slug) => reserved.has(slug))
-    ) {
+    if (new Set(finalSlugs).size !== finalSlugs.length || finalSlugs.some((slug) => reserved.has(slug))) {
       throw new Error(`SHA-256 could not disambiguate section slug "${base}".`);
     }
-    titles.forEach((title, index) =>
-      resolved.set(title, /** @type {string} */ (finalSlugs[index])),
-    );
+    titles.forEach((title, index) => resolved.set(title, /** @type {string} */ (finalSlugs[index])));
     for (const slug of finalSlugs) reserved.add(slug);
   }
 
@@ -153,8 +136,7 @@ export async function resolveSectionSlugs(rawTitles) {
 
 /** @param {number} part */
 export function formatChunkPart(part) {
-  if (!Number.isSafeInteger(part) || part < 1)
-    throw new RangeError('Chunk part must be a positive safe integer.');
+  if (!Number.isSafeInteger(part) || part < 1) throw new RangeError('Chunk part must be a positive safe integer.');
   return String(part).padStart(4, '0');
 }
 

@@ -51,10 +51,8 @@ afterEach(() => {
   delete RUNTIME.dynamicPagesUnreachable;
 });
 
-const html = (pathname) =>
-  `<!doctype html><html lang="${pathname.startsWith('/fr') ? 'fr' : 'en'}"><head><title>${pathname}</title></head><body><main><h1>${pathname}</h1><p>Complete public content.</p></main></body></html>`;
-const healthy = (pathname) =>
-  new Response(html(pathname), { headers: { 'content-type': 'text/html' } });
+const html = (pathname) => `<!doctype html><html lang="${pathname.startsWith('/fr') ? 'fr' : 'en'}"><head><title>${pathname}</title></head><body><main><h1>${pathname}</h1><p>Complete public content.</p></main></body></html>`;
+const healthy = (pathname) => new Response(html(pathname), { headers: { 'content-type': 'text/html' } });
 
 function requestCorpus(pathname, fail = null, init = {}, setup = null) {
   const url = new URL(pathname, RUNTIME.site.siteUrl);
@@ -80,10 +78,7 @@ function requestCorpus(pathname, fail = null, init = {}, setup = null) {
           rewrite: this.rewrite.bind(this),
           [FETCH_STATE]: this,
         },
-        async () =>
-          innerUrl.pathname.includes('z-failing') && fail
-            ? fail(target)
-            : healthy(innerUrl.pathname),
+        async () => (innerUrl.pathname.includes('z-failing') && fail ? fail(target) : healthy(innerUrl.pathname)),
       );
     }
   }
@@ -121,12 +116,7 @@ const families = [
   '/schema/schema-map.xml',
 ];
 
-const failingResponse = (
-  status = 200,
-  contentType = 'text/html',
-  extra = {},
-  body = 'SECRET UPSTREAM BODY',
-) =>
+const failingResponse = (status = 200, contentType = 'text/html', extra = {}, body = 'SECRET UPSTREAM BODY') =>
   new Response(body, {
     status,
     headers: {
@@ -183,42 +173,26 @@ describe('production aggregate HTTP completeness', () => {
   });
 
   describe.each(families)('%s', (pathname) => {
-    test.each(failures)(
-      'returns sanitized 503 for %s, never a partial artifact',
-      async (_label, fail) => {
-        const harness = requestCorpus(pathname, fail);
-        const response = await harness.response;
-        expect(response.status).toBe(503);
-        expect(response.headers.get('cache-control')).toBe('no-store');
-        expect(response.headers.get('set-cookie')).toBeNull();
-        expect(response.headers.get('x-upstream-secret')).toBeNull();
-        expect(response.headers.get('content-encoding')).toBeNull();
-        expect(await response.text()).toBe(
-          pathname.startsWith('/schema/')
-            ? 'astro-aeo: the semantic corpus is temporarily unavailable.\n'
-            : 'astro-aeo: the corpus is temporarily unavailable.\n',
-        );
-        expect(harness.rendered.slice(0, 2)).toEqual(['/en/a-healthy/', '/en/z-failing/']);
-        expect(harness.next).not.toHaveBeenCalled();
-        expect(harness.outer.locals).toEqual({ callerSecret: 'PRIVATE' });
-      },
-    );
+    test.each(failures)('returns sanitized 503 for %s, never a partial artifact', async (_label, fail) => {
+      const harness = requestCorpus(pathname, fail);
+      const response = await harness.response;
+      expect(response.status).toBe(503);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(response.headers.get('set-cookie')).toBeNull();
+      expect(response.headers.get('x-upstream-secret')).toBeNull();
+      expect(response.headers.get('content-encoding')).toBeNull();
+      expect(await response.text()).toBe(pathname.startsWith('/schema/') ? 'astro-aeo: the semantic corpus is temporarily unavailable.\n' : 'astro-aeo: the corpus is temporarily unavailable.\n');
+      expect(harness.rendered.slice(0, 2)).toEqual(['/en/a-healthy/', '/en/z-failing/']);
+      expect(harness.next).not.toHaveBeenCalled();
+      expect(harness.outer.locals).toEqual({ callerSecret: 'PRIVATE' });
+    });
   });
 
-  test.each([
-    '/llms-full.txt',
-    '/llms/manifest.json',
-    '/schema/graph.jsonld',
-    '/schema/schema-map.xml',
-  ])('keeps HEAD and conditional collection failures at 503 for %s', async (pathname) => {
+  test.each(['/llms-full.txt', '/llms/manifest.json', '/schema/graph.jsonld', '/schema/schema-map.xml'])('keeps HEAD and conditional collection failures at 503 for %s', async (pathname) => {
     const healthyResponse = await requestCorpus(pathname).response;
     const failedResponse = await requestCorpus(pathname, () => failingResponse(500)).response;
     for (const method of ['GET', 'HEAD']) {
-      for (const etag of [
-        '*',
-        healthyResponse.headers.get('etag'),
-        failedResponse.headers.get('etag'),
-      ]) {
+      for (const etag of ['*', healthyResponse.headers.get('etag'), failedResponse.headers.get('etag')]) {
         const response = await requestCorpus(pathname, () => failingResponse(500), {
           method,
           headers: { 'if-none-match': etag },
@@ -231,30 +205,27 @@ describe('production aggregate HTTP completeness', () => {
     }
   });
 
-  test.each(families)(
-    'returns 503 for disposable session/cache setup failures at %s',
-    async (pathname) => {
-      for (const setup of [
-        (outer) => {
-          outer.pipeline.manifest.sessionConfig = {};
-        },
-        (outer, State) => {
-          outer.resolve = () => {
-            throw new Error('SECRET CACHE SETUP');
-          };
-          State.prototype.provide = () => {};
-        },
-      ]) {
-        const harness = requestCorpus(pathname, null, {}, setup);
-        const response = await harness.response;
-        expect(response.status).toBe(503);
-        expect(response.headers.get('cache-control')).toBe('no-store');
-        expect(await response.text()).toContain('temporarily unavailable');
-        expect(harness.rendered).toEqual([]);
-        expect(harness.next).not.toHaveBeenCalled();
-      }
-    },
-  );
+  test.each(families)('returns 503 for disposable session/cache setup failures at %s', async (pathname) => {
+    for (const setup of [
+      (outer) => {
+        outer.pipeline.manifest.sessionConfig = {};
+      },
+      (outer, State) => {
+        outer.resolve = () => {
+          throw new Error('SECRET CACHE SETUP');
+        };
+        State.prototype.provide = () => {};
+      },
+    ]) {
+      const harness = requestCorpus(pathname, null, {}, setup);
+      const response = await harness.response;
+      expect(response.status).toBe(503);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(await response.text()).toContain('temporarily unavailable');
+      expect(harness.rendered).toEqual([]);
+      expect(harness.next).not.toHaveBeenCalled();
+    }
+  });
 
   test('does not fall through an unplanned chunk after a collection failure', async () => {
     const pathname = '/en/llms/missing-9999.txt';
@@ -266,99 +237,72 @@ describe('production aggregate HTTP completeness', () => {
     expect(failedRequest.next).not.toHaveBeenCalled();
   });
 
-  test.each(families)(
-    'keeps build ownership at %s without attempting live collection',
-    async (pathname) => {
-      RUNTIME.buildOwnsCorpora = true;
-      RUNTIME.dynamicPagesUnreachable = true;
-      const fail = vi.fn(() => {
-        throw new Error('Must not collect build-owned artifact');
-      });
-      const harness = requestCorpus(pathname, fail);
-      const response = await harness.response;
-      expect(response.status).toBe(404);
-      expect(await response.text()).toBe('PROJECT FALLTHROUGH');
-      expect(harness.rendered).toEqual([]);
-      expect(fail).not.toHaveBeenCalled();
-      expect(harness.next).toHaveBeenCalledOnce();
-    },
-  );
+  test.each(families)('keeps build ownership at %s without attempting live collection', async (pathname) => {
+    RUNTIME.buildOwnsCorpora = true;
+    RUNTIME.dynamicPagesUnreachable = true;
+    const fail = vi.fn(() => {
+      throw new Error('Must not collect build-owned artifact');
+    });
+    const harness = requestCorpus(pathname, fail);
+    const response = await harness.response;
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe('PROJECT FALLTHROUGH');
+    expect(harness.rendered).toEqual([]);
+    expect(fail).not.toHaveBeenCalled();
+    expect(harness.next).toHaveBeenCalledOnce();
+  });
 
-  test.each(['build', 'preview'])(
-    'isolates concurrent failure and recovers on the next %s request',
-    async (command) => {
-      RUNTIME.command = command;
-      let enterFailure;
-      let releaseFailure;
-      const entered = new Promise((resolve) => {
-        enterFailure = resolve;
-      });
-      const release = new Promise((resolve) => {
-        releaseFailure = resolve;
-      });
-      const failing = requestCorpus('/llms-full.txt', async () => {
-        enterFailure();
-        await release;
-        throw new Error('SECRET CONCURRENT FAILURE');
-      });
-      await entered;
-      const healthyRequest = requestCorpus('/llms-full.txt');
-      const healthyResponse = await healthyRequest.response;
-      releaseFailure();
-      const failedResponse = await failing.response;
-      expect(healthyResponse.status).toBe(200);
-      expect(await healthyResponse.text()).toContain('/en/z-failing/');
-      expect(failedResponse.status).toBe(503);
-      expect(await failedResponse.text()).not.toContain('SECRET');
-      const recovered = await requestCorpus('/llms-full.txt').response;
-      expect(recovered.status).toBe(200);
-      expect(await recovered.text()).toContain('/en/z-failing/');
-      expect(healthyRequest.outer.locals).toEqual({ callerSecret: 'PRIVATE' });
-    },
-  );
+  test.each(['build', 'preview'])('isolates concurrent failure and recovers on the next %s request', async (command) => {
+    RUNTIME.command = command;
+    let enterFailure;
+    let releaseFailure;
+    const entered = new Promise((resolve) => {
+      enterFailure = resolve;
+    });
+    const release = new Promise((resolve) => {
+      releaseFailure = resolve;
+    });
+    const failing = requestCorpus('/llms-full.txt', async () => {
+      enterFailure();
+      await release;
+      throw new Error('SECRET CONCURRENT FAILURE');
+    });
+    await entered;
+    const healthyRequest = requestCorpus('/llms-full.txt');
+    const healthyResponse = await healthyRequest.response;
+    releaseFailure();
+    const failedResponse = await failing.response;
+    expect(healthyResponse.status).toBe(200);
+    expect(await healthyResponse.text()).toContain('/en/z-failing/');
+    expect(failedResponse.status).toBe(503);
+    expect(await failedResponse.text()).not.toContain('SECRET');
+    const recovered = await requestCorpus('/llms-full.txt').response;
+    expect(recovered.status).toBe(200);
+    expect(await recovered.text()).toContain('/en/z-failing/');
+    expect(healthyRequest.outer.locals).toEqual({ callerSecret: 'PRIVATE' });
+  });
 
-  test.each([204, 205, 301, 302, 307, 308, 400, 401, 403, 404, 410, 429])(
-    'keeps intentional source status %s excluded without failing the aggregate',
-    async (status) => {
-      const response = await requestCorpus('/llms-full.txt', () =>
-        failingResponse(
-          status,
-          'text/html',
-          { location: '/login' },
-          [204, 205].includes(status) ? null : 'Private content',
-        ),
-      ).response;
-      expect(response.status).toBe(200);
-      const body = await response.text();
-      expect(body).toContain('/en/a-healthy/');
-      expect(body).not.toContain('/en/z-failing/');
-      expect(body).not.toContain('Private content');
-    },
-  );
+  test.each([204, 205, 301, 302, 307, 308, 400, 401, 403, 404, 410, 429])('keeps intentional source status %s excluded without failing the aggregate', async (status) => {
+    const response = await requestCorpus('/llms-full.txt', () => failingResponse(status, 'text/html', { location: '/login' }, [204, 205].includes(status) ? null : 'Private content')).response;
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    expect(body).toContain('/en/a-healthy/');
+    expect(body).not.toContain('/en/z-failing/');
+    expect(body).not.toContain('Private content');
+  });
 
-  test.each(['application/json', 'text/plain', 'application/octet-stream'])(
-    'excludes successful non-HTML %s responses',
-    async (contentType) => {
-      const response = await requestCorpus('/llms-full.txt', () =>
-        failingResponse(200, contentType),
-      ).response;
-      expect(response.status).toBe(200);
-      expect(await response.text()).not.toContain('SECRET');
-    },
-  );
+  test.each(['application/json', 'text/plain', 'application/octet-stream'])('excludes successful non-HTML %s responses', async (contentType) => {
+    const response = await requestCorpus('/llms-full.txt', () => failingResponse(200, contentType)).response;
+    expect(response.status).toBe(200);
+    expect(await response.text()).not.toContain('SECRET');
+  });
 
   test.each([
     ['noindex', '<meta name="robots" content="noindex">'],
     ['opt-out', '<meta name="aeo" content="skip">'],
     ['disabled generators', '<meta name="aeo" content="no-llms no-llms-full">'],
   ])('preserves %s page exclusions', async (_label, marker) => {
-    const response = await requestCorpus(
-      '/llms-full.txt',
-      () =>
-        new Response(html('/en/z-failing').replace('</head>', `${marker}</head>`), {
-          headers: { 'content-type': 'text/html' },
-        }),
-    ).response;
+    const response = await requestCorpus('/llms-full.txt', () => new Response(html('/en/z-failing').replace('</head>', `${marker}</head>`), { headers: { 'content-type': 'text/html' } })).response;
     expect(response.status).toBe(200);
     const body = await response.text();
     expect(body).toContain('/en/a-healthy/');
@@ -366,10 +310,7 @@ describe('production aggregate HTTP completeness', () => {
   });
 
   test('never renders configuration-excluded pages', async () => {
-    RUNTIME.config = {
-      ...originalConfig,
-      pages: { ...originalConfig.pages, exclude: ['/en/z-failing'] },
-    };
+    RUNTIME.config = { ...originalConfig, pages: { ...originalConfig.pages, exclude: ['/en/z-failing'] } };
     const fail = vi.fn(() => {
       throw new Error('Must not render an excluded page');
     });

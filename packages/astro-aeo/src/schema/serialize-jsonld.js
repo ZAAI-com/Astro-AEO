@@ -14,8 +14,5 @@ const PARA_SEP_RE = new RegExp(PARA_SEP, 'g');
  * @returns {string}
  */
 export function serializeJsonLd(value) {
-  return JSON.stringify(value)
-    .replace(/</g, '\\u003c')
-    .replace(LINE_SEP_RE, '\\u2028')
-    .replace(PARA_SEP_RE, '\\u2029');
+  return JSON.stringify(value).replace(/</g, '\\u003c').replace(LINE_SEP_RE, '\\u2028').replace(PARA_SEP_RE, '\\u2029');
 }

@@ -21,25 +21,17 @@ export function renderJunit(report, { failOn = 'error' } = {}) {
   /** @param {import('../../../index.js').Finding} finding */
   const fails = (finding) => failsGate(finding.severity, failOn);
   const failing = report.findings.filter(fails).length;
-  const lines = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    `<testsuites name="astro-aeo audit" tests="${report.findings.length}" failures="${failing}">`,
-  ];
+  const lines = ['<?xml version="1.0" encoding="UTF-8"?>', `<testsuites name="astro-aeo audit" tests="${report.findings.length}" failures="${failing}">`];
   for (const [category, findings] of suites) {
     const failures = findings.filter(fails).length;
-    lines.push(
-      `  <testsuite name="${escapeXml(category)}" tests="${findings.length}" failures="${failures}">`,
-    );
+    lines.push(`  <testsuite name="${escapeXml(category)}" tests="${findings.length}" failures="${failures}">`);
     for (const finding of findings) {
       const name = `${finding.ruleId} ${place(finding)}`.trim();
       const open = `    <testcase classname="astro-aeo.${escapeXml(category)}" name="${escapeXml(name)}"`;
       if (fails(finding)) {
-        lines.push(
-          `${open}><failure type="${finding.severity}" message="${escapeXml(finding.message)}"/></testcase>`,
-        );
+        lines.push(`${open}><failure type="${finding.severity}" message="${escapeXml(finding.message)}"/></testcase>`);
       } else {
-        const note =
-          finding.severity === 'info' ? finding.message : `${finding.severity}: ${finding.message}`;
+        const note = finding.severity === 'info' ? finding.message : `${finding.severity}: ${finding.message}`;
         lines.push(`${open}><system-out>${escapeXml(note)}</system-out></testcase>`);
       }
     }

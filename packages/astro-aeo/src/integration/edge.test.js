@@ -54,9 +54,7 @@ describe('static edge plugin', () => {
     expect(edgeProviderOf([])).toBeNull();
     expect(edgeProviderOf([{ name: 'other', apiVersion: 1, setup() {} }])).toBeNull();
     expect(() => edgeProviderOf([cloudflareEdge(), netlifyEdge()])).toThrow(/at most one/);
-    expect(() => edgeProviderOf([createEdgePlugin(/** @type {any} */ ('fastly'))])).toThrow(
-      /unknown/,
-    );
+    expect(() => edgeProviderOf([createEdgePlugin(/** @type {any} */ ('fastly'))])).toThrow(/unknown/);
   });
 
   test('replaces the no-adapter negotiation warning, which is exactly the case it serves', async () => {
@@ -67,9 +65,7 @@ describe('static edge plugin', () => {
   });
 
   test('is rejected when the project configures an adapter', async () => {
-    await expect(
-      setup({ ...NEGOTIATE, plugins: [netlifyEdge()] }, { adapter: { name: '@astrojs/netlify' } }),
-    ).rejects.toThrow(/for sites without an adapter/);
+    await expect(setup({ ...NEGOTIATE, plugins: [netlifyEdge()] }, { adapter: { name: '@astrojs/netlify' } })).rejects.toThrow(/for sites without an adapter/);
   });
 
   test('is rejected when negotiation is off', async () => {
@@ -87,9 +83,7 @@ describe('static edge plugin', () => {
       prerender,
     });
     expect(() => hooks['astro:routes:resolved']({ routes: [route(true)] })).not.toThrow();
-    expect(() => hooks['astro:routes:resolved']({ routes: [route(false)] })).toThrow(
-      /requires every page to be prerendered, but \/live/,
-    );
+    expect(() => hooks['astro:routes:resolved']({ routes: [route(false)] })).toThrow(/requires every page to be prerendered, but \/live/);
   });
 });
 
@@ -99,17 +93,10 @@ describe('edge manifest', () => {
     { url: 'https://example.com/docs/', mdHref: '/docs/index.md' },
     { url: 'https://example.com/docs/displaced/', mdHref: '/docs/displaced.md' },
   ];
-  const emitted = (/** @type {string} */ pathname, /** @type {string} */ owner) =>
-    owner === 'dotmd' && !pathname.includes('displaced');
+  const emitted = (/** @type {string} */ pathname, /** @type {string} */ owner) => owner === 'dotmd' && !pathname.includes('displaced');
 
   test('lists only emitted companions, sorted, and is readable by the handler', () => {
-    const text = serializeEdgeManifest({
-      pages,
-      provider: 'netlify',
-      mode: 'redirect',
-      base: '/docs',
-      emitted,
-    });
+    const text = serializeEdgeManifest({ pages, provider: 'netlify', mode: 'redirect', base: '/docs', emitted });
     expect(JSON.parse(text)).toEqual({
       version: 1,
       provider: 'netlify',
@@ -125,15 +112,8 @@ describe('edge manifest', () => {
   });
 
   test('is deterministic whatever order pages were collected in', () => {
-    const input = {
-      provider: 'vercel',
-      mode: /** @type {const} */ ('response'),
-      base: '',
-      emitted,
-    };
-    expect(serializeEdgeManifest({ ...input, pages: [...pages].reverse() })).toBe(
-      serializeEdgeManifest({ ...input, pages }),
-    );
+    const input = { provider: 'vercel', mode: /** @type {const} */ ('response'), base: '', emitted };
+    expect(serializeEdgeManifest({ ...input, pages: [...pages].reverse() })).toBe(serializeEdgeManifest({ ...input, pages }));
   });
 });
 
@@ -154,32 +134,10 @@ describe('deployment facts', () => {
 
   test('records names and modes only, with an order-independent ownership digest', () => {
     const parsed = JSON.parse(serializeDeploymentFacts(facts));
-    expect(Object.keys(parsed)).toEqual([
-      'version',
-      'output',
-      'adapter',
-      'base',
-      'buildFormat',
-      'trailingSlash',
-      'negotiation',
-      'edgeProvider',
-      'ownershipDigest',
-    ]);
-    expect(parsed).toMatchObject({
-      version: 1,
-      base: '/',
-      adapter: null,
-      edgeProvider: 'cloudflare',
-    });
+    expect(Object.keys(parsed)).toEqual(['version', 'output', 'adapter', 'base', 'buildFormat', 'trailingSlash', 'negotiation', 'edgeProvider', 'ownershipDigest']);
+    expect(parsed).toMatchObject({ version: 1, base: '/', adapter: null, edgeProvider: 'cloudflare' });
     expect(parsed.ownershipDigest).toMatch(/^sha256:[a-f\d]{64}$/);
-    expect(serializeDeploymentFacts({ ...facts, ownership: [...facts.ownership].reverse() })).toBe(
-      serializeDeploymentFacts(facts),
-    );
-    expect(
-      serializeDeploymentFacts({
-        ...facts,
-        ownership: [{ pathname: '/a.md', status: 'conflict' }],
-      }),
-    ).not.toBe(serializeDeploymentFacts(facts));
+    expect(serializeDeploymentFacts({ ...facts, ownership: [...facts.ownership].reverse() })).toBe(serializeDeploymentFacts(facts));
+    expect(serializeDeploymentFacts({ ...facts, ownership: [{ pathname: '/a.md', status: 'conflict' }] })).not.toBe(serializeDeploymentFacts(facts));
   });
 });

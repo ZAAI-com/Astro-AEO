@@ -82,16 +82,7 @@ export function rebaseMarkdownLinks(markdown, folder) {
         .map((part, index) => {
           // split() with two groups yields text, span, inner backticks, text, ...
           if (index % 3 !== 0) return index % 3 === 1 ? part : '';
-          return part
-            .replace(
-              /(\]\(\s*)(<[^>]*>|[^)\s]+)/g,
-              (_match, head, raw) =>
-                `${head}${rewrap(raw, (target) => rebaseTarget(target, folder))}`,
-            )
-            .replace(
-              /(\b(?:href|src)=")([^"]*)(")/g,
-              (_match, head, target, tail) => `${head}${rebaseTarget(target, folder)}${tail}`,
-            );
+          return part.replace(/(\]\(\s*)(<[^>]*>|[^)\s]+)/g, (_match, head, raw) => `${head}${rewrap(raw, (target) => rebaseTarget(target, folder))}`).replace(/(\b(?:href|src)=")([^"]*)(")/g, (_match, head, target, tail) => `${head}${rebaseTarget(target, folder)}${tail}`);
         })
         .join('');
     })
@@ -192,13 +183,8 @@ if (isEntryPoint(import.meta.url)) {
       console.error('Run `pnpm run readme:sync` and commit the result.');
       process.exit(1);
     }
-    const copies = [
-      ...SYNCED.map((file) => `${folder}/${file}`),
-      ...LICENSE_COPIES.map((other) => `${other}/LICENSE`),
-    ];
-    console.log(
-      `${copies.slice(0, -1).join(', ')} and ${copies.at(-1)} match the repository root.`,
-    );
+    const copies = [...SYNCED.map((file) => `${folder}/${file}`), ...LICENSE_COPIES.map((other) => `${other}/LICENSE`)];
+    console.log(`${copies.slice(0, -1).join(', ')} and ${copies.at(-1)} match the repository root.`);
   } else {
     for (const { file, expected, path } of expectedCopies()) {
       writeFileSync(path, expected);

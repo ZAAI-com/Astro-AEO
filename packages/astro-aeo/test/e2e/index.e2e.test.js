@@ -64,13 +64,7 @@ describe('demo build outputs', () => {
   });
 
   test('prerendered getStaticPaths routes require no catalog', () => {
-    for (const pathname of [
-      'dynamic/alpha',
-      'dynamic/beta',
-      'archive/2026/launch',
-      'paged',
-      'paged/2',
-    ]) {
+    for (const pathname of ['dynamic/alpha', 'dynamic/beta', 'archive/2026/launch', 'paged', 'paged/2']) {
       expect(existsSync(join(DIST, `${pathname}.md`))).toBe(true);
       expect(existsSync(join(DIST, pathname, 'index.html'))).toBe(true);
     }
@@ -89,12 +83,8 @@ describe('demo build outputs', () => {
     expect(urlMap).toContain('| /dynamic/alpha | /dynamic/alpha.md |');
     expect(urlMap).toContain('| /archive/2026/launch | /archive/2026/launch.md |');
 
-    const diagnostics = JSON.parse(
-      readFileSync(join(DEMO, '.astro', 'aeo-cache', 'diagnostics-v1.json'), 'utf8'),
-    );
-    expect(diagnostics.diagnostics.some(({ code }) => code === 'dynamic-routes-unindexed')).toBe(
-      false,
-    );
+    const diagnostics = JSON.parse(readFileSync(join(DEMO, '.astro', 'aeo-cache', 'diagnostics-v1.json'), 'utf8'));
+    expect(diagnostics.diagnostics.some(({ code }) => code === 'dynamic-routes-unindexed')).toBe(false);
     expect(buildOutput).not.toContain('request-time middleware owns the corpus');
   });
 

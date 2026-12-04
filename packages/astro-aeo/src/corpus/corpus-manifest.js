@@ -34,15 +34,7 @@ export function normalizeCorpusManifest(manifest) {
       ...(entry.modified === undefined ? {} : { modified: entry.modified }),
       ...(entry.version === undefined ? {} : { version: entry.version }),
       ...(entry.versionGroup === undefined ? {} : { versionGroup: entry.versionGroup }),
-      ...(entry.versionAlternates === undefined
-        ? {}
-        : {
-            versionAlternates: entry.versionAlternates.map((/** @type {any} */ alternate) => ({
-              kind: 'version',
-              version: alternate.version,
-              url: alternate.url,
-            })),
-          }),
+      ...(entry.versionAlternates === undefined ? {} : { versionAlternates: entry.versionAlternates.map((/** @type {any} */ alternate) => ({ kind: 'version', version: alternate.version, url: alternate.url })) }),
       chunks: [...entry.chunks].sort(compareChunkReferences),
     }))
     .sort(comparePageRecords);
@@ -72,12 +64,8 @@ export function normalizeCorpusManifest(manifest) {
       version: manifest.tokenizer.version,
       approximate: manifest.tokenizer.approximate,
     },
-    ...(manifest.tokenizerFallback
-      ? { tokenizerFallback: { reason: manifest.tokenizerFallback.reason } }
-      : {}),
-    ...(manifest.versions
-      ? { versions: { current: manifest.versions.current, order: [...manifest.versions.order] } }
-      : {}),
+    ...(manifest.tokenizerFallback ? { tokenizerFallback: { reason: manifest.tokenizerFallback.reason } } : {}),
+    ...(manifest.versions ? { versions: { current: manifest.versions.current, order: [...manifest.versions.order] } } : {}),
     locales,
     pages,
     artifacts,
@@ -132,54 +120,17 @@ export async function createCorpusManifest(input) {
 
 /** @param {any} left @param {any} right */
 function compareLocaleRecords(left, right) {
-  return compareTuple(
-    [
-      left.origin,
-      left.locale ?? '',
-      left.language ?? '',
-      left.version ?? '',
-      left.canonicalArtifact,
-    ],
-    [
-      right.origin,
-      right.locale ?? '',
-      right.language ?? '',
-      right.version ?? '',
-      right.canonicalArtifact,
-    ],
-  );
+  return compareTuple([left.origin, left.locale ?? '', left.language ?? '', left.version ?? '', left.canonicalArtifact], [right.origin, right.locale ?? '', right.language ?? '', right.version ?? '', right.canonicalArtifact]);
 }
 
 /** @param {any} left @param {any} right */
 function comparePageRecords(left, right) {
-  return compareTuple(
-    [left.origin, left.id, left.canonicalUrl, left.locale ?? '', left.section],
-    [right.origin, right.id, right.canonicalUrl, right.locale ?? '', right.section],
-  );
+  return compareTuple([left.origin, left.id, left.canonicalUrl, left.locale ?? '', left.section], [right.origin, right.id, right.canonicalUrl, right.locale ?? '', right.section]);
 }
 
 /** @param {any} left @param {any} right */
 function compareArtifactRecords(left, right) {
-  return compareTuple(
-    [
-      left.origin,
-      left.pathname,
-      left.encoding,
-      left.kind,
-      left.locale ?? '',
-      left.section ?? '',
-      String(left.part ?? ''),
-    ],
-    [
-      right.origin,
-      right.pathname,
-      right.encoding,
-      right.kind,
-      right.locale ?? '',
-      right.section ?? '',
-      String(right.part ?? ''),
-    ],
-  );
+  return compareTuple([left.origin, left.pathname, left.encoding, left.kind, left.locale ?? '', left.section ?? '', String(left.part ?? '')], [right.origin, right.pathname, right.encoding, right.kind, right.locale ?? '', right.section ?? '', String(right.part ?? '')]);
 }
 
 /** Sort chunk pathnames by path prefix, then by numeric part, then by spelling. */

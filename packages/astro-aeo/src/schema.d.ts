@@ -1,26 +1,4 @@
-import type {
-  Article,
-  BlogPosting,
-  BreadcrumbList,
-  Event,
-  FAQPage,
-  Graph as SchemaOrgGraph,
-  HowTo,
-  ImageObject,
-  JsonLdObject,
-  LocalBusiness,
-  Offer,
-  Organization,
-  Person,
-  Product,
-  Service,
-  SoftwareApplication,
-  TechArticle,
-  Thing,
-  VideoObject,
-  WebPage,
-  WebSite,
-} from 'schema-dts';
+import type { Article, BlogPosting, BreadcrumbList, Event, FAQPage, Graph as SchemaOrgGraph, HowTo, ImageObject, JsonLdObject, LocalBusiness, Offer, Organization, Person, Product, Service, SoftwareApplication, TechArticle, Thing, VideoObject, WebPage, WebSite } from 'schema-dts';
 
 export type {
   Article,
@@ -73,18 +51,10 @@ export interface EntityReference<T extends JsonLdObject = JsonLdObject> {
 }
 
 /** A schema-dts entity whose optional ID is structurally safe but may be relative. */
-export type SchemaEntity<T extends JsonLdObject = never> = [T] extends [never]
-  ? GenericSchemaEntity & { readonly '@id'?: string }
-  : T extends unknown
-    ? Omit<T, '@id'> & { readonly '@id'?: string; readonly [schemaEntityType]?: T }
-    : never;
+export type SchemaEntity<T extends JsonLdObject = never> = [T] extends [never] ? GenericSchemaEntity & { readonly '@id'?: string } : T extends unknown ? Omit<T, '@id'> & { readonly '@id'?: string; readonly [schemaEntityType]?: T } : never;
 
 /** Select the exact leaf from one of schema-dts's subtype unions. */
-export type ExactSchemaType<T, Name extends string> = T extends JsonLdObject
-  ? T extends { '@type': Name }
-    ? T
-    : never
-  : never;
+export type ExactSchemaType<T, Name extends string> = T extends JsonLdObject ? (T extends { '@type': Name } ? T : never) : never;
 
 /** Input for a builder that owns its entity's exact `@type`. */
 export type SchemaBuilderInput<T extends JsonLdObject> = T extends unknown
@@ -94,22 +64,9 @@ export type SchemaBuilderInput<T extends JsonLdObject> = T extends unknown
     }
   : never;
 
-export type GraphRole =
-  | 'site'
-  | 'page'
-  | 'breadcrumbs'
-  | 'mainEntity'
-  | 'author'
-  | 'publisher'
-  | 'supporting';
+export type GraphRole = 'site' | 'page' | 'breadcrumbs' | 'mainEntity' | 'author' | 'publisher' | 'supporting';
 
-export type GraphProvenanceSource =
-  | 'authored-jsonld'
-  | 'authored-head'
-  | 'configuration'
-  | 'inference'
-  | 'plugin'
-  | 'api';
+export type GraphProvenanceSource = 'authored-jsonld' | 'authored-head' | 'configuration' | 'inference' | 'plugin' | 'api';
 
 /** Provenance is retained beside the graph and never emitted as JSON-LD. */
 export interface GraphProvenance {
@@ -162,12 +119,7 @@ export interface AeoGraph {
   readonly conflicts: readonly GraphConflict[];
 }
 
-export type GraphInput =
-  | AeoGraph
-  | SchemaOrgGraph
-  | GenericSchemaEntity
-  | GraphEntryInput
-  | readonly (GenericSchemaEntity | GraphEntryInput)[];
+export type GraphInput = AeoGraph | SchemaOrgGraph | GenericSchemaEntity | GraphEntryInput | readonly (GenericSchemaEntity | GraphEntryInput)[];
 
 export interface GraphMergeOptions {
   /** How equal-ID scalar conflicts resolve. Default: `error`. */
@@ -200,18 +152,13 @@ export declare class SchemaGraphError extends Error {
 }
 
 /** Resolve an ID only against the explicit base, never a request host. */
-export declare function createId<T extends JsonLdObject = JsonLdObject>(
-  value: string | URL,
-  base?: string | URL,
-): SchemaId<T>;
+export declare function createId<T extends JsonLdObject = JsonLdObject>(value: string | URL, base?: string | URL): SchemaId<T>;
 
 /** Clone and structurally validate an entity. Relative IDs are resolved by validateGraph. */
 export declare function createEntity<const T extends JsonLdObject>(entity: T): SchemaEntity<T>;
 
 /** Create an ID-only reference. An entity without an ID throws at runtime. */
-export declare function ref<T extends JsonLdObject>(
-  target: string | EntityReference<T> | SchemaEntity<T>,
-): EntityReference<T>;
+export declare function ref<T extends JsonLdObject>(target: string | EntityReference<T> | SchemaEntity<T>): EntityReference<T>;
 
 export interface ConnectOptions {
   /** Append and deduplicate by default, or replace the relation. */
@@ -219,26 +166,15 @@ export interface ConnectOptions {
 }
 
 /** Immutably attach an ID reference to a schema-dts relation. */
-export declare function connect<Source extends JsonLdObject, Target extends JsonLdObject>(
-  source: SchemaEntity<Source>,
-  property: Exclude<Extract<keyof Source, string>, '@id' | '@type'>,
-  target: string | EntityReference<Target> | SchemaEntity<Target>,
-  options?: ConnectOptions,
-): SchemaEntity<Source>;
+export declare function connect<Source extends JsonLdObject, Target extends JsonLdObject>(source: SchemaEntity<Source>, property: Exclude<Extract<keyof Source, string>, '@id' | '@type'>, target: string | EntityReference<Target> | SchemaEntity<Target>, options?: ConnectOptions): SchemaEntity<Source>;
 
 export declare function createGraph(input: GraphInput, options?: GraphMergeOptions): AeoGraph;
 
-export declare function mergeGraph(
-  inputs: readonly GraphInput[],
-  options?: GraphMergeOptions,
-): AeoGraph;
+export declare function mergeGraph(inputs: readonly GraphInput[], options?: GraphMergeOptions): AeoGraph;
 
 export declare function deduplicateGraph(input: GraphInput, options?: GraphMergeOptions): AeoGraph;
 
-export declare function validateGraph(
-  input: GraphInput,
-  options?: GraphValidationOptions,
-): GraphValidationResult;
+export declare function validateGraph(input: GraphInput, options?: GraphValidationOptions): GraphValidationResult;
 
 /** Serialize a valid graph as deterministic, inline-script-safe JSON-LD. */
 export declare function serializeGraph(input: GraphInput, options?: GraphValidationOptions): string;
@@ -262,57 +198,21 @@ type HowToEntity = ExactSchemaType<HowTo, 'HowTo'>;
 type EventEntity = ExactSchemaType<Event, 'Event'>;
 type LocalBusinessEntity = ExactSchemaType<LocalBusiness, 'LocalBusiness'>;
 
-export declare function createWebSite(
-  input: SchemaBuilderInput<WebSiteEntity>,
-): SchemaEntity<WebSiteEntity>;
-export declare function createWebPage(
-  input: SchemaBuilderInput<WebPageEntity>,
-): SchemaEntity<WebPageEntity>;
-export declare function createPerson(
-  input: SchemaBuilderInput<PersonEntity>,
-): SchemaEntity<PersonEntity>;
-export declare function createOrganization(
-  input: SchemaBuilderInput<OrganizationEntity>,
-): SchemaEntity<OrganizationEntity>;
-export declare function createArticle(
-  input: SchemaBuilderInput<ArticleEntity>,
-): SchemaEntity<ArticleEntity>;
-export declare function createBlogPosting(
-  input: SchemaBuilderInput<BlogPostingEntity>,
-): SchemaEntity<BlogPostingEntity>;
-export declare function createTechArticle(
-  input: SchemaBuilderInput<TechArticleEntity>,
-): SchemaEntity<TechArticleEntity>;
-export declare function createBreadcrumbList(
-  input: SchemaBuilderInput<BreadcrumbListEntity>,
-): SchemaEntity<BreadcrumbListEntity>;
-export declare function createImageObject(
-  input: SchemaBuilderInput<ImageObjectEntity>,
-): SchemaEntity<ImageObjectEntity>;
-export declare function createVideoObject(
-  input: SchemaBuilderInput<VideoObjectEntity>,
-): SchemaEntity<VideoObjectEntity>;
-export declare function createProduct(
-  input: SchemaBuilderInput<ProductEntity>,
-): SchemaEntity<ProductEntity>;
-export declare function createSoftwareApplication(
-  input: SchemaBuilderInput<SoftwareApplicationEntity>,
-): SchemaEntity<SoftwareApplicationEntity>;
-export declare function createService(
-  input: SchemaBuilderInput<ServiceEntity>,
-): SchemaEntity<ServiceEntity>;
-export declare function createOffer(
-  input: SchemaBuilderInput<OfferEntity>,
-): SchemaEntity<OfferEntity>;
-export declare function createFAQPage(
-  input: SchemaBuilderInput<FAQPageEntity>,
-): SchemaEntity<FAQPageEntity>;
-export declare function createHowTo(
-  input: SchemaBuilderInput<HowToEntity>,
-): SchemaEntity<HowToEntity>;
-export declare function createEvent(
-  input: SchemaBuilderInput<EventEntity>,
-): SchemaEntity<EventEntity>;
-export declare function createLocalBusiness(
-  input: SchemaBuilderInput<LocalBusinessEntity>,
-): SchemaEntity<LocalBusinessEntity>;
+export declare function createWebSite(input: SchemaBuilderInput<WebSiteEntity>): SchemaEntity<WebSiteEntity>;
+export declare function createWebPage(input: SchemaBuilderInput<WebPageEntity>): SchemaEntity<WebPageEntity>;
+export declare function createPerson(input: SchemaBuilderInput<PersonEntity>): SchemaEntity<PersonEntity>;
+export declare function createOrganization(input: SchemaBuilderInput<OrganizationEntity>): SchemaEntity<OrganizationEntity>;
+export declare function createArticle(input: SchemaBuilderInput<ArticleEntity>): SchemaEntity<ArticleEntity>;
+export declare function createBlogPosting(input: SchemaBuilderInput<BlogPostingEntity>): SchemaEntity<BlogPostingEntity>;
+export declare function createTechArticle(input: SchemaBuilderInput<TechArticleEntity>): SchemaEntity<TechArticleEntity>;
+export declare function createBreadcrumbList(input: SchemaBuilderInput<BreadcrumbListEntity>): SchemaEntity<BreadcrumbListEntity>;
+export declare function createImageObject(input: SchemaBuilderInput<ImageObjectEntity>): SchemaEntity<ImageObjectEntity>;
+export declare function createVideoObject(input: SchemaBuilderInput<VideoObjectEntity>): SchemaEntity<VideoObjectEntity>;
+export declare function createProduct(input: SchemaBuilderInput<ProductEntity>): SchemaEntity<ProductEntity>;
+export declare function createSoftwareApplication(input: SchemaBuilderInput<SoftwareApplicationEntity>): SchemaEntity<SoftwareApplicationEntity>;
+export declare function createService(input: SchemaBuilderInput<ServiceEntity>): SchemaEntity<ServiceEntity>;
+export declare function createOffer(input: SchemaBuilderInput<OfferEntity>): SchemaEntity<OfferEntity>;
+export declare function createFAQPage(input: SchemaBuilderInput<FAQPageEntity>): SchemaEntity<FAQPageEntity>;
+export declare function createHowTo(input: SchemaBuilderInput<HowToEntity>): SchemaEntity<HowToEntity>;
+export declare function createEvent(input: SchemaBuilderInput<EventEntity>): SchemaEntity<EventEntity>;
+export declare function createLocalBusiness(input: SchemaBuilderInput<LocalBusinessEntity>): SchemaEntity<LocalBusinessEntity>;

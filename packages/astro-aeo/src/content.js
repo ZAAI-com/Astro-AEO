@@ -111,9 +111,7 @@ export function defineContentCatalog(options) {
  */
 export function defineCmsAdapter(adapter) {
   if (!adapter || typeof adapter.name !== 'string' || !/^[a-z\d][a-z\d-]*$/i.test(adapter.name)) {
-    throw new TypeError(
-      'astro-aeo: defineCmsAdapter() needs a name of letters, digits and hyphens',
-    );
+    throw new TypeError('astro-aeo: defineCmsAdapter() needs a name of letters, digits and hyphens');
   }
   if (typeof adapter.listPages !== 'function') {
     throw new TypeError('astro-aeo: defineCmsAdapter() needs listPages()');

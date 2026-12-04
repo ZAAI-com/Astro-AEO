@@ -1,12 +1,7 @@
 // @ts-check
 import { createGraph, serializeGraph, validateGraph } from '../schema.js';
 import { MANAGED_GRAPH_ATTRIBUTE } from './head.js';
-import {
-  htmlElementRanges,
-  htmlTagAttribute,
-  insertIntoHead,
-  removeHtmlElements,
-} from '../shared/html/html-head-ranges.js';
+import { htmlElementRanges, htmlTagAttribute, insertIntoHead, removeHtmlElements } from '../shared/html/html-head-ranges.js';
 import { isRecord } from '../shared/object.js';
 
 /**
@@ -22,13 +17,7 @@ import { isRecord } from '../shared/object.js';
  * @param {string} input.pathname
  * @returns {{ valid: true; value: { html: string; page: import('../index.js').AeoPageRecord; graph: import('../schema.js').AeoGraph | null; normalizedGraph: import('../schema.js').AeoGraph | null; [key: string]: any }; diagnostics: import('../index.js').Diagnostic[]; changes: { graph: boolean; normalizedGraph: boolean; managedPatch: SemanticGraphPatch } } | { valid: false; diagnostics: import('../index.js').Diagnostic[] }}
  */
-export function reconcileSemanticEnvelope({
-  baseline,
-  value,
-  siteUrl,
-  strictReferences,
-  pathname,
-}) {
+export function reconcileSemanticEnvelope({ baseline, value, siteUrl, strictReferences, pathname }) {
   if (!sameAuthoredJsonLd(baseline.html, value.html)) {
     return invalidResult(pathname, 'A graph plugin attempted to rewrite authored JSON-LD.');
   }
@@ -50,10 +39,7 @@ export function reconcileSemanticEnvelope({
         changes: { graph: false, normalizedGraph: false, managedPatch: { operations: [] } },
       };
     }
-    return invalidResult(
-      pathname,
-      'A graph plugin removed the page canonical required to reconcile semantic output.',
-    );
+    return invalidResult(pathname, 'A graph plugin removed the page canonical required to reconcile semantic output.');
   }
 
   const managedValidation = normalizePluginGraph(rawGraph, {
@@ -69,18 +55,12 @@ export function reconcileSemanticEnvelope({
   });
   if (!normalizedValidation.valid) return invalidGraphResult(pathname);
 
-  const diagnostics = validationDiagnostics(
-    [...managedValidation.findings, ...normalizedValidation.findings],
-    pathname,
-  );
+  const diagnostics = validationDiagnostics([...managedValidation.findings, ...normalizedValidation.findings], pathname);
   const suppliedGraph = managedValidation.graph;
   const suppliedNormalized = normalizedValidation.graph;
   const authoredGraph = baseline.authoredGraph ?? createGraph([]);
   const managedChanged = !sameSemanticGraph(suppliedGraph, graphOrNull(baseline.graph));
-  const normalizedChanged = !sameSemanticGraph(
-    suppliedNormalized,
-    graphOrNull(baseline.normalizedGraph),
-  );
+  const normalizedChanged = !sameSemanticGraph(suppliedNormalized, graphOrNull(baseline.normalizedGraph));
   let managedGraph = suppliedGraph;
   let normalizedGraph = suppliedNormalized;
 
@@ -103,10 +83,7 @@ export function reconcileSemanticEnvelope({
     if (!combined.valid) return invalidGraphResult(pathname);
     diagnostics.push(...validationDiagnostics(combined.findings, pathname));
     if (!sameSemanticGraph(normalizedGraph, graphOrNull(combined.graph))) {
-      return invalidResult(
-        pathname,
-        'A graph plugin supplied a normalized graph that cannot be represented without rewriting authored JSON-LD.',
-      );
+      return invalidResult(pathname, 'A graph plugin supplied a normalized graph that cannot be represented without rewriting authored JSON-LD.');
     }
     normalizedGraph = graphOrNull(combined.graph);
   } else if (managedChanged && normalizedChanged) {
@@ -118,10 +95,7 @@ export function reconcileSemanticEnvelope({
     if (!combined.valid) return invalidGraphResult(pathname);
     diagnostics.push(...validationDiagnostics(combined.findings, pathname));
     if (!sameSemanticGraph(normalizedGraph, graphOrNull(combined.graph))) {
-      return invalidResult(
-        pathname,
-        'A graph plugin supplied inconsistent managed and normalized graphs.',
-      );
+      return invalidResult(pathname, 'A graph plugin supplied inconsistent managed and normalized graphs.');
     }
     normalizedGraph = graphOrNull(combined.graph);
   }
@@ -132,10 +106,7 @@ export function reconcileSemanticEnvelope({
       siteUrl,
     });
     if (managedGraph && html === removeManagedGraph(value.html)) {
-      return invalidResult(
-        pathname,
-        'A graph plugin produced managed schema for a document without a writable head.',
-      );
+      return invalidResult(pathname, 'A graph plugin produced managed schema for a document without a writable head.');
     }
     return {
       valid: true,
@@ -152,10 +123,7 @@ export function reconcileSemanticEnvelope({
       },
     };
   } catch {
-    return invalidResult(
-      pathname,
-      'A graph plugin produced semantic output that could not be serialized.',
-    );
+    return invalidResult(pathname, 'A graph plugin produced semantic output that could not be serialized.');
   }
 }
 
@@ -192,10 +160,7 @@ export function applySemanticGraphPatch(baseline, patch) {
     for (const operation of patch.operations) {
       if (operation.kind === 'add') {
         const id = entryId(operation.after);
-        const index =
-          id === undefined
-            ? entries.findIndex((entry) => sameEntry(entry, operation.after))
-            : findEntry(entries, id);
+        const index = id === undefined ? entries.findIndex((entry) => sameEntry(entry, operation.after)) : findEntry(entries, id);
         if (index < 0) {
           entries.push(cloneEntry(operation.after));
           continue;
@@ -208,10 +173,7 @@ export function applySemanticGraphPatch(baseline, patch) {
 
       if (operation.kind === 'remove') {
         const id = entryId(operation.before);
-        const index =
-          id === undefined
-            ? entries.findIndex((entry) => sameEntry(entry, operation.before))
-            : findEntry(entries, id);
+        const index = id === undefined ? entries.findIndex((entry) => sameEntry(entry, operation.before)) : findEntry(entries, id);
         if (index < 0) continue;
         if (!sameEntry(entries[index], operation.before)) throw new SemanticPatchConflictError();
         entries.splice(index, 1);
@@ -222,13 +184,9 @@ export function applySemanticGraphPatch(baseline, patch) {
       if (index < 0) throw new SemanticPatchConflictError();
       const current = entries[index];
       entries[index] = {
-        entity: operation.entity
-          ? applyValuePatch(current.entity, operation.entity)
-          : current.entity,
+        entity: operation.entity ? applyValuePatch(current.entity, operation.entity) : current.entity,
         roles: operation.roles ? applyValuePatch(current.roles, operation.roles) : current.roles,
-        provenance: operation.provenance
-          ? applyValuePatch(current.provenance, operation.provenance)
-          : current.provenance,
+        provenance: operation.provenance ? applyValuePatch(current.provenance, operation.provenance) : current.provenance,
       };
     }
     return { valid: true, graph: graphOrNull(createGraph(entries)) };
@@ -250,12 +208,7 @@ function createSemanticGraphPatch(before, after) {
 
   for (const beforeEntry of original) {
     const id = entryId(beforeEntry);
-    const index =
-      id === undefined
-        ? desired.findIndex(
-            (entry, candidate) => !matched.has(candidate) && sameEntry(entry, beforeEntry),
-          )
-        : desired.findIndex((entry) => entryId(entry) === id);
+    const index = id === undefined ? desired.findIndex((entry, candidate) => !matched.has(candidate) && sameEntry(entry, beforeEntry)) : desired.findIndex((entry) => entryId(entry) === id);
     if (index < 0) {
       operations.push({ kind: /** @type {const} */ ('remove'), before: cloneEntry(beforeEntry) });
       continue;
@@ -292,21 +245,13 @@ function diffValue(before, after) {
     const removals = [];
     const updates = [];
     for (const item of before) {
-      let index = after.findIndex(
-        (candidate, candidateIndex) => !matched.has(candidateIndex) && sameEntity(candidate, item),
-      );
+      let index = after.findIndex((candidate, candidateIndex) => !matched.has(candidateIndex) && sameEntity(candidate, item));
       if (index >= 0) {
         matched.add(index);
         continue;
       }
       const id = valueId(item);
-      index =
-        id === undefined
-          ? -1
-          : after.findIndex(
-              (candidate, candidateIndex) =>
-                !matched.has(candidateIndex) && valueId(candidate) === id,
-            );
+      index = id === undefined ? -1 : after.findIndex((candidate, candidateIndex) => !matched.has(candidateIndex) && valueId(candidate) === id);
       if (index < 0) {
         removals.push(cloneValue(item));
         continue;
@@ -315,9 +260,7 @@ function diffValue(before, after) {
       const patch = diffValue(item, after[index]);
       if (patch) updates.push({ id, patch });
     }
-    const additions = after.flatMap((item, index) =>
-      matched.has(index) ? [] : [cloneValue(item)],
-    );
+    const additions = after.flatMap((item, index) => (matched.has(index) ? [] : [cloneValue(item)]));
     const granular = /** @type {ValuePatch} */ ({ kind: 'array', removals, additions, updates });
     try {
       // Arrays in Schema.org are ordered data. Keep the granular patch only
@@ -379,10 +322,7 @@ function applyValuePatch(current, patch) {
         output.splice(index, 1);
         continue;
       }
-      if (
-        valueId(removal) !== undefined &&
-        output.some((item) => valueId(item) === valueId(removal))
-      ) {
+      if (valueId(removal) !== undefined && output.some((item) => valueId(item) === valueId(removal))) {
         throw new SemanticPatchConflictError();
       }
     }
@@ -479,10 +419,7 @@ function cloneEntry(entry) {
 /** @param {unknown} value @returns {any} */
 function cloneValue(value) {
   if (Array.isArray(value)) return value.map(cloneValue);
-  if (isRecord(value))
-    return Object.fromEntries(
-      Object.entries(value).map(([key, child]) => [key, cloneValue(child)]),
-    );
+  if (isRecord(value)) return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, cloneValue(child)]));
   return value;
 }
 
@@ -531,21 +468,14 @@ function normalizePluginGraph(graph, options) {
  */
 function managedDelta(combinedGraph, authoredGraph) {
   if (!combinedGraph) return null;
-  const authoredById = new Map(
-    authoredGraph.entries.flatMap((entry) =>
-      typeof entry.entity['@id'] === 'string' ? [[entry.entity['@id'], entry]] : [],
-    ),
-  );
+  const authoredById = new Map(authoredGraph.entries.flatMap((entry) => (typeof entry.entity['@id'] === 'string' ? [[entry.entity['@id'], entry]] : [])));
   const anonymous = authoredGraph.entries.filter(({ entity }) => typeof entity['@id'] !== 'string');
   const usedAnonymous = new Set();
   const entries = combinedGraph.entries.flatMap((entry) => {
     const entity = entry.entity;
     const id = typeof entity['@id'] === 'string' ? entity['@id'] : undefined;
     if (!id) {
-      const index = anonymous.findIndex(
-        (candidate, candidateIndex) =>
-          !usedAnonymous.has(candidateIndex) && sameEntity(candidate.entity, entity),
-      );
+      const index = anonymous.findIndex((candidate, candidateIndex) => !usedAnonymous.has(candidateIndex) && sameEntity(candidate.entity, entity));
       if (index < 0) return [entry];
       usedAnonymous.add(index);
       if (!sameEntryMetadata(anonymous[index], entry)) return [entry];
@@ -584,21 +514,13 @@ function subtractValue(value, authored, entityRoot = false) {
     const used = new Set();
     const additions = [];
     for (const item of value) {
-      let index = authored.findIndex(
-        (candidate, candidateIndex) => !used.has(candidateIndex) && sameEntity(candidate, item),
-      );
+      let index = authored.findIndex((candidate, candidateIndex) => !used.has(candidateIndex) && sameEntity(candidate, item));
       if (index >= 0) {
         used.add(index);
         continue;
       }
       const itemId = isRecord(item) && typeof item['@id'] === 'string' ? item['@id'] : undefined;
-      index =
-        itemId === undefined
-          ? -1
-          : authored.findIndex(
-              (candidate, candidateIndex) =>
-                !used.has(candidateIndex) && isRecord(candidate) && candidate['@id'] === itemId,
-            );
+      index = itemId === undefined ? -1 : authored.findIndex((candidate, candidateIndex) => !used.has(candidateIndex) && isRecord(candidate) && candidate['@id'] === itemId);
       if (index < 0) {
         additions.push(item);
         continue;
@@ -686,19 +608,12 @@ function renderManagedGraph(html, graph, options) {
     siteUrl: options.siteUrl,
     strictReferences: false,
   });
-  return insertIntoHead(
-    output,
-    `<script type="application/ld+json" ${MANAGED_GRAPH_ATTRIBUTE}>${serialized}</script>`,
-  );
+  return insertIntoHead(output, `<script type="application/ld+json" ${MANAGED_GRAPH_ATTRIBUTE}>${serialized}</script>`);
 }
 
 /** @param {string} html */
 export function removeManagedGraph(html) {
-  return removeHtmlElements(
-    html,
-    'script',
-    ({ source }) => htmlTagAttribute(source, MANAGED_GRAPH_ATTRIBUTE) !== undefined,
-  );
+  return removeHtmlElements(html, 'script', ({ source }) => htmlTagAttribute(source, MANAGED_GRAPH_ATTRIBUTE) !== undefined);
 }
 
 /** @param {import('../schema.js').AeoGraph | null | undefined} graph */
@@ -728,8 +643,7 @@ export function sameSemanticGraph(left, right) {
 /** @param {import('../schema.js').AeoGraph | null} left @param {import('../schema.js').AeoGraph | null} right */
 export function sameSemanticEntities(left, right) {
   if (left === null || right === null) return left === right;
-  const signature = (/** @type {import('../schema.js').AeoGraph} */ graph) =>
-    stableJson(graph.entries.map((entry) => stableJson(entry.entity)).sort());
+  const signature = (/** @type {import('../schema.js').AeoGraph} */ graph) => stableJson(graph.entries.map((entry) => stableJson(entry.entity)).sort());
   return signature(left) === signature(right);
 }
 
@@ -740,18 +654,12 @@ function sameEntity(left, right) {
 
 /** @param {import('../schema.js').GraphEntry} left @param {import('../schema.js').GraphEntry} right */
 function sameEntryMetadata(left, right) {
-  return (
-    stableJson([...left.roles].sort()) === stableJson([...right.roles].sort()) &&
-    stableJson(left.provenance.map((item) => stableJson(item)).sort()) ===
-      stableJson(right.provenance.map((item) => stableJson(item)).sort())
-  );
+  return stableJson([...left.roles].sort()) === stableJson([...right.roles].sort()) && stableJson(left.provenance.map((item) => stableJson(item)).sort()) === stableJson(right.provenance.map((item) => stableJson(item)).sort());
 }
 
 /** @param {string} baseline @param {string} candidate */
 function sameAuthoredJsonLd(baseline, candidate) {
-  return (
-    stableJson(authoredJsonLdElements(baseline)) === stableJson(authoredJsonLdElements(candidate))
-  );
+  return stableJson(authoredJsonLdElements(baseline)) === stableJson(authoredJsonLdElements(candidate));
 }
 
 /** @param {string} html */
@@ -759,9 +667,7 @@ function authoredJsonLdElements(html) {
   return htmlElementRanges(html, 'script').flatMap((element) => {
     const type = htmlTagAttribute(element.source, 'type')?.trim().toLowerCase();
     const managed = htmlTagAttribute(element.source, MANAGED_GRAPH_ATTRIBUTE) !== undefined;
-    return type === 'application/ld+json' && !managed
-      ? [html.slice(element.start, element.end)]
-      : [];
+    return type === 'application/ld+json' && !managed ? [html.slice(element.start, element.end)] : [];
   });
 }
 

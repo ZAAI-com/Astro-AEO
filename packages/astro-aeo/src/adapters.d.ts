@@ -1,9 +1,6 @@
 import type { MarkdownRendererModule } from './index.js';
 
-export type MdxComponentMapping =
-  | { action: 'unwrap' }
-  | { action: 'omit' }
-  | { action: 'element'; name: string };
+export type MdxComponentMapping = { action: 'unwrap' } | { action: 'omit' } | { action: 'element'; name: string };
 
 export interface MdxRendererOptions {
   components?: Record<string, MdxComponentMapping>;

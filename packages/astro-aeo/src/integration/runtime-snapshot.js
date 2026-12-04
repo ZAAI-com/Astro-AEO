@@ -2,10 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isAbsolute, relative, resolve } from 'node:path';
-import {
-  sitemapPathExists,
-  sitemapPathMatchesRoute,
-} from '../discovery/sitemap/build/sitemap-plan.js';
+import { sitemapPathExists, sitemapPathMatchesRoute } from '../discovery/sitemap/build/sitemap-plan.js';
 import { runtimeConfigProjection } from '../serving/build/serialize.js';
 import { canonicalRuntimePath } from './route-paths.js';
 
@@ -50,11 +47,7 @@ export function runtimeMarkdownSourceEntries(routeEntrypoints, projectRoot) {
   for (const [pathname, entrypoint] of routeEntrypoints) {
     const cleaned = entrypoint.replace(/[?#].*$/, '');
     if (!/\.mdx?$/.test(cleaned)) continue;
-    const path = cleaned.startsWith('file:')
-      ? fileURLToPath(cleaned)
-      : isAbsolute(cleaned)
-        ? cleaned
-        : resolve(projectRoot, cleaned);
+    const path = cleaned.startsWith('file:') ? fileURLToPath(cleaned) : isAbsolute(cleaned) ? cleaned : resolve(projectRoot, cleaned);
     sources.push({
       pathname: canonicalRuntimePath(pathname),
       path: entrypoint,
@@ -93,19 +86,11 @@ export function escapeViteGlobPath(value) {
  */
 export function runtimeSnapshot(state) {
   const sitemapPath = state.config.discovery.robots.sitemapPath;
-  const sitemapAvailable =
-    Boolean(state.publicDir && sitemapPathExists(state.publicDir, sitemapPath)) ||
-    sitemapPathMatchesRoute(sitemapPath, [...state.resolvedRoutePaths]);
+  const sitemapAvailable = Boolean(state.publicDir && sitemapPathExists(state.publicDir, sitemapPath)) || sitemapPathMatchesRoute(sitemapPath, [...state.resolvedRoutePaths]);
   return {
     command: state.command,
     config: runtimeConfigProjection(state.config),
-    site: {
-      siteUrl: state.siteUrl,
-      base: state.base,
-      trailingSlash: state.trailingSlash,
-      buildFormat: state.buildFormat,
-      i18n: state.localeSnapshot,
-    },
+    site: { siteUrl: state.siteUrl, base: state.base, trailingSlash: state.trailingSlash, buildFormat: state.buildFormat, i18n: state.localeSnapshot },
     sitemapAvailable,
     // The build wrote real corpus bytes, so a live render would be a second and
     // worse answer. Astro exposes injectRoute only in config:setup and has no
@@ -114,10 +99,7 @@ export function runtimeSnapshot(state) {
     buildOwnsCorpora: state.command !== 'dev' && !state.hasOnDemandProjectPage,
     // The build writes gzip siblings only for a corpus it owns, so analytics lists
     // them from this one decision instead of re-deriving it.
-    buildGzipsCorpus:
-      state.command !== 'dev' &&
-      state.config.corpus.compression.gzip &&
-      !runtimeOwnsCorpus(state.hasOnDemandProjectPage, state.localeSnapshot),
+    buildGzipsCorpus: state.command !== 'dev' && state.config.corpus.compression.gzip && !runtimeOwnsCorpus(state.hasOnDemandProjectPage, state.localeSnapshot),
     // A dynamic route has no concrete pathname, so it never reaches staticPaths
     // and a live corpus would silently omit its getStaticPaths() results. Without
     // one, both answers agree and declining would only cost a working response.
@@ -147,21 +129,12 @@ export function devLoopbackConfig(state) {
  * @returns {import('../serving/build/virtual-plugin.js').DynamicRouteModuleConfig | null}
  */
 export function dynamicRouteModuleConfig(state) {
-  if (
-    state.astroLifecycleCommand !== 'dev' ||
-    !state.config ||
-    state.config.pages.devDynamicDiscovery === false
-  ) {
+  if (state.astroLifecycleCommand !== 'dev' || !state.config || state.config.pages.devDynamicDiscovery === false) {
     return null;
   }
   if (state.config.pages.devDynamicDiscovery === 'hot') {
-    const relativePagesDir =
-      state.projectRoot && state.pagesDir ? relative(state.projectRoot, state.pagesDir) : '..';
-    const safeRelative =
-      relativePagesDir &&
-      !isAbsolute(relativePagesDir) &&
-      relativePagesDir !== '..' &&
-      !/^\.\.(?:[\\/]|$)/.test(relativePagesDir);
+    const relativePagesDir = state.projectRoot && state.pagesDir ? relative(state.projectRoot, state.pagesDir) : '..';
+    const safeRelative = relativePagesDir && !isAbsolute(relativePagesDir) && relativePagesDir !== '..' && !/^\.\.(?:[\\/]|$)/.test(relativePagesDir);
     return {
       mode: 'hot',
       routes: [],

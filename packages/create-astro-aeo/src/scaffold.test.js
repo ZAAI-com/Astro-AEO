@@ -4,14 +4,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
-import {
-  FALLBACK_NAME,
-  assertSafePath,
-  inspectTarget,
-  projectFiles,
-  sanitizePackageName,
-  writeProject,
-} from './scaffold.js';
+import { FALLBACK_NAME, assertSafePath, inspectTarget, projectFiles, sanitizePackageName, writeProject } from './scaffold.js';
 
 const scratch = await mkdtemp(join(tmpdir(), 'create-astro-aeo-scaffold-'));
 after(() => rm(scratch, { recursive: true, force: true }));
@@ -68,9 +61,7 @@ describe('projectFiles', () => {
     { path: 'README.md', data: Buffer.from('# Recipe\n') },
     {
       path: 'package.json',
-      data: Buffer.from(
-        `${JSON.stringify({ name: 'astro-aeo-recipe-blog', private: true, dependencies: { 'astro-aeo': '^2.0.1' } }, null, 2)}\n`,
-      ),
+      data: Buffer.from(`${JSON.stringify({ name: 'astro-aeo-recipe-blog', private: true, dependencies: { 'astro-aeo': '^2.0.1' } }, null, 2)}\n`),
     },
   ];
 
@@ -104,12 +95,7 @@ describe('writeProject', () => {
       { path: 'a.txt', data: Buffer.from('a') },
       { path: 'src/pages/index.astro', data: Buffer.from('b') },
     ]);
-    assert.deepEqual((await readdir(target, { recursive: true })).sort(), [
-      'a.txt',
-      'src',
-      'src/pages',
-      'src/pages/index.astro',
-    ]);
+    assert.deepEqual((await readdir(target, { recursive: true })).sort(), ['a.txt', 'src', 'src/pages', 'src/pages/index.astro']);
     assert.equal(await readFile(join(target, 'src/pages/index.astro'), 'utf8'), 'b');
   });
 
@@ -119,16 +105,10 @@ describe('writeProject', () => {
     const target = join(scratch, 'linked');
     await mkdir(target);
     await symlink(outside, join(target, 'src'), 'dir');
-    await assert.rejects(
-      writeProject(target, [{ path: 'src/index.astro', data: Buffer.from('x') }]),
-      /leads outside/,
-    );
+    await assert.rejects(writeProject(target, [{ path: 'src/index.astro', data: Buffer.from('x') }]), /leads outside/);
     await writeFile(join(outside, 'victim.txt'), 'safe');
     await symlink(join(outside, 'victim.txt'), join(target, 'victim.txt'));
-    await assert.rejects(
-      writeProject(target, [{ path: 'victim.txt', data: Buffer.from('x') }]),
-      /other than a file/,
-    );
+    await assert.rejects(writeProject(target, [{ path: 'victim.txt', data: Buffer.from('x') }]), /other than a file/);
     assert.deepEqual(await readdir(outside), ['victim.txt']);
     assert.equal(await readFile(join(outside, 'victim.txt'), 'utf8'), 'safe');
   });

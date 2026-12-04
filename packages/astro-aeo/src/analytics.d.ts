@@ -1,14 +1,6 @@
 import type { AnalyticsOptions, AnalyticsRuntimeSecret, JsonValue } from './index.js';
 
-export type AnalyticsSurface =
-  | 'development'
-  | 'preview'
-  | 'node'
-  | 'deno'
-  | 'astro'
-  | 'cloudflare'
-  | 'netlify'
-  | 'vercel';
+export type AnalyticsSurface = 'development' | 'preview' | 'node' | 'deno' | 'astro' | 'cloudflare' | 'netlify' | 'vercel';
 /** A bounded observation, never a visitor identifier or proof of crawler identity. */
 export interface AnalyticsEventV1 {
   version: 1;
@@ -63,19 +55,10 @@ export declare const ANALYTICS_CONSOLE_MARKER: 'astro-aeo:analytics-v1 ';
 export declare function createAnalytics(options?: AnalyticsObserverOptions): AnalyticsObserver;
 export declare function classifyCrawler(userAgent: string | null): AnalyticsEventV1['crawler'];
 export declare function createConsoleSink(logger?: Pick<Console, 'log'>): AnalyticsSink;
-export declare function createWebhookSink(options: {
-  url: string;
-  headers?: Record<string, AnalyticsRuntimeSecret>;
-  secret?: (name: string) => string | undefined;
-  fetch?: typeof fetch;
-}): AnalyticsSink;
+export declare function createWebhookSink(options: { url: string; headers?: Record<string, AnalyticsRuntimeSecret>; secret?: (name: string) => string | undefined; fetch?: typeof fetch }): AnalyticsSink;
 /** An injected optional-peer Meter, or OTLP/HTTP JSON, never path attributes. */
 export declare function createOpenTelemetrySink(options: {
-  meter?: {
-    createCounter(name: string): {
-      add(value: number, attributes: Record<string, string | number>): void;
-    };
-  };
+  meter?: { createCounter(name: string): { add(value: number, attributes: Record<string, string | number>): void } };
   endpoint?: string;
   headers?: Record<string, AnalyticsRuntimeSecret>;
   secret?: (name: string) => string | undefined;

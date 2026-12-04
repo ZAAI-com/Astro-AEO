@@ -9,8 +9,4 @@ export interface ExtractedDocument {
 
 export declare const DEFAULT_EXTRACTION: Required<ExtractionOptions>;
 
-export declare function extractHtml(
-  html: string,
-  options?: ExtractionOptions,
-  context?: { baseUrl?: string },
-): Promise<ExtractedDocument>;
+export declare function extractHtml(html: string, options?: ExtractionOptions, context?: { baseUrl?: string }): Promise<ExtractedDocument>;

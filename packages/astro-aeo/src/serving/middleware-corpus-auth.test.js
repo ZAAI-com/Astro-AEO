@@ -84,10 +84,7 @@ describe('runtime corpus subrequests', () => {
     const fallback = new Response('project fallback', { status: 404 });
     const next = vi.fn(async () => fallback);
 
-    const response = await onRequest(
-      { request: new Request(url), url, locals: {}, isPrerendered: false },
-      next,
-    );
+    const response = await onRequest({ request: new Request(url), url, locals: {}, isPrerendered: false }, next);
 
     expect(response).toBe(fallback);
     expect(next).toHaveBeenCalledOnce();
@@ -144,18 +141,15 @@ describe('runtime corpus subrequests', () => {
               status: 403,
               headers: { 'content-type': 'text/plain' },
             })
-          : new Response(
-              '<html><head><title>Public</title></head><body><main><h1>Public</h1></main></body></html>',
-              {
-                headers: {
-                  'cache-control': 'public, max-age=3600',
-                  'content-type': 'text/html',
-                  vary: 'Accept-Encoding',
-                  'x-astro-aeo-internal': 'reflected-value',
-                  'x-astro-aeo-internal-purpose': 'corpus',
-                },
+          : new Response('<html><head><title>Public</title></head><body><main><h1>Public</h1></main></body></html>', {
+              headers: {
+                'cache-control': 'public, max-age=3600',
+                'content-type': 'text/html',
+                vary: 'Accept-Encoding',
+                'x-astro-aeo-internal': 'reflected-value',
+                'x-astro-aeo-internal-purpose': 'corpus',
               },
-            );
+            });
       },
     });
     const networkFetch = vi.fn();
@@ -240,19 +234,11 @@ describe('runtime corpus subrequests', () => {
               }),
               { headers: { 'content-type': 'text/event-stream' } },
             )
-          : new Response(
-              '<html><head><title>Public</title></head><body><main><h1>Public</h1></main></body></html>',
-              { headers: { 'content-type': 'text/html' } },
-            );
+          : new Response('<html><head><title>Public</title></head><body><main><h1>Public</h1></main></body></html>', { headers: { 'content-type': 'text/html' } });
       },
     });
 
-    const response = await Promise.race([
-      onRequest(harness.context, vi.fn()),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('cancel stalled corpus')), 1000),
-      ),
-    ]);
+    const response = await Promise.race([onRequest(harness.context, vi.fn()), new Promise((_, reject) => setTimeout(() => reject(new Error('cancel stalled corpus')), 1000))]);
     await cancellationObserved;
 
     expect(response.status).toBe(200);
@@ -273,19 +259,10 @@ describe('runtime corpus subrequests', () => {
       const innerUrl = new URL(target.url);
       return onRequest(
         { request: target, url: innerUrl, locals, isPrerendered: false, rewrite: vi.fn() },
-        vi.fn(
-          async () =>
-            new Response(
-              '<html><head><title>Page</title></head><body><main><h1>Page</h1></main></body></html>',
-              { headers: { 'cache-control': 'public, max-age=3600', 'content-type': 'text/html' } },
-            ),
-        ),
+        vi.fn(async () => new Response('<html><head><title>Page</title></head><body><main><h1>Page</h1></main></body></html>', { headers: { 'cache-control': 'public, max-age=3600', 'content-type': 'text/html' } })),
       );
     });
-    const response = await onRequest(
-      { request, url, locals, isPrerendered: false, rewrite },
-      vi.fn(),
-    );
+    const response = await onRequest({ request, url, locals, isPrerendered: false, rewrite }, vi.fn());
 
     expect(response.headers.get('cache-control')).toBe('public, max-age=3600');
     expect(response.headers.get('x-astro-aeo-internal')).toBeNull();
@@ -329,13 +306,7 @@ describe('runtime corpus subrequests', () => {
             rewrite: this.rewrite.bind(this),
             [fetchStateSymbol]: this,
           },
-          vi.fn(
-            async () =>
-              new Response(
-                `<html><head><title>${url.pathname}</title></head><body><main><h1>${url.pathname}</h1></main></body></html>`,
-                { headers: { 'content-type': 'text/html' } },
-              ),
-          ),
+          vi.fn(async () => new Response(`<html><head><title>${url.pathname}</title></head><body><main><h1>${url.pathname}</h1></main></body></html>`, { headers: { 'content-type': 'text/html' } })),
         );
       }
     }
@@ -401,13 +372,7 @@ describe('runtime corpus subrequests', () => {
             rewrite: this.rewrite.bind(this),
             [fetchStateSymbol]: this,
           },
-          vi.fn(
-            async () =>
-              new Response(
-                `<html><head><title>${url.pathname}</title></head><body><main><h1>${url.pathname}</h1></main></body></html>`,
-                { headers: { 'content-type': 'text/html' } },
-              ),
-          ),
+          vi.fn(async () => new Response(`<html><head><title>${url.pathname}</title></head><body><main><h1>${url.pathname}</h1></main></body></html>`, { headers: { 'content-type': 'text/html' } })),
         );
       }
     }
@@ -516,51 +481,48 @@ describe('runtime corpus subrequests', () => {
     expect(context.locals).toEqual({ callerUser: 'private' });
   });
 
-  test.each([['Astro 6.0-6.2', Symbol.for('astro.pipeline')]])(
-    'fails closed for %s before caller-bound state can render',
-    async (_version, pipelineSymbol) => {
-      const url = new URL('https://example.test/llms-full.txt');
-      const request = new Request(url, {
-        headers: {
-          authorization: 'Bearer caller-secret',
-          cookie: 'session=caller-secret',
-        },
-      });
-      const readCookie = vi.fn(() => ({ value: 'caller-secret' }));
-      let clientAddressReads = 0;
-      const context = {
-        request,
-        url,
-        locals: { callerUser: 'private' },
-        cookies: { get: readCookie },
-        session: { get: vi.fn(async () => 'caller-secret') },
-        isPrerendered: false,
-        rewrite: vi.fn(),
-        [pipelineSymbol]: { manifest: {} },
-      };
-      Object.defineProperty(context, 'clientAddress', {
-        configurable: true,
-        get() {
-          clientAddressReads++;
-          return '203.0.113.42';
-        },
-      });
-      const next = vi.fn();
+  test.each([['Astro 6.0-6.2', Symbol.for('astro.pipeline')]])('fails closed for %s before caller-bound state can render', async (_version, pipelineSymbol) => {
+    const url = new URL('https://example.test/llms-full.txt');
+    const request = new Request(url, {
+      headers: {
+        authorization: 'Bearer caller-secret',
+        cookie: 'session=caller-secret',
+      },
+    });
+    const readCookie = vi.fn(() => ({ value: 'caller-secret' }));
+    let clientAddressReads = 0;
+    const context = {
+      request,
+      url,
+      locals: { callerUser: 'private' },
+      cookies: { get: readCookie },
+      session: { get: vi.fn(async () => 'caller-secret') },
+      isPrerendered: false,
+      rewrite: vi.fn(),
+      [pipelineSymbol]: { manifest: {} },
+    };
+    Object.defineProperty(context, 'clientAddress', {
+      configurable: true,
+      get() {
+        clientAddressReads++;
+        return '203.0.113.42';
+      },
+    });
+    const next = vi.fn();
 
-      const response = await onRequest(context, next);
+    const response = await onRequest(context, next);
 
-      expect(response.status).toBe(503);
-      expect(response.headers.get('cache-control')).toBe('no-store');
-      expect(response.headers.get('set-cookie')).toBeNull();
-      expect(await response.text()).toContain('request state was not recognized');
-      expect(next).not.toHaveBeenCalled();
-      expect(context.rewrite).not.toHaveBeenCalled();
-      expect(readCookie).not.toHaveBeenCalled();
-      expect(context.session.get).not.toHaveBeenCalled();
-      expect(clientAddressReads).toBe(0);
-      expect(context.locals).toEqual({ callerUser: 'private' });
-    },
-  );
+    expect(response.status).toBe(503);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('set-cookie')).toBeNull();
+    expect(await response.text()).toContain('request state was not recognized');
+    expect(next).not.toHaveBeenCalled();
+    expect(context.rewrite).not.toHaveBeenCalled();
+    expect(readCookie).not.toHaveBeenCalled();
+    expect(context.session.get).not.toHaveBeenCalled();
+    expect(clientAddressReads).toBe(0);
+    expect(context.locals).toEqual({ callerUser: 'private' });
+  });
 
   test('keeps the isolation 503 for HEAD and matching conditional requests', async () => {
     const url = new URL('https://example.test/llms-full.txt');

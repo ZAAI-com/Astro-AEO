@@ -17,10 +17,7 @@ export function createSemanticPlugin(config) {
       api.on(
         'graph:build',
         ({ value }) => {
-          const input =
-            /** @type {{ html: string; page: import('../index.js').AeoPageRecord; site: {siteUrl: string; base: string; trailingSlash: 'always'|'never'|'ignore'}; allowGlobal?: boolean; breadcrumbTrail?: ReadonlyArray<{name: string; item: string}> | null }} */ (
-              value
-            );
+          const input = /** @type {{ html: string; page: import('../index.js').AeoPageRecord; site: {siteUrl: string; base: string; trailingSlash: 'always'|'never'|'ignore'}; allowGlobal?: boolean; breadcrumbTrail?: ReadonlyArray<{name: string; item: string}> | null }} */ (value);
           const result = enrichHtmlHead({
             html: input.html,
             page: input.page,
@@ -41,11 +38,7 @@ export function createSemanticPlugin(config) {
               ...(result.canonicalUrl ? { canonicalUrl: result.canonicalUrl } : {}),
               semanticDiagnostics: result.diagnostics,
             },
-            diagnostics: result.diagnostics.map(({ code, severity, message }) => ({
-              code,
-              severity,
-              message,
-            })),
+            diagnostics: result.diagnostics.map(({ code, severity, message }) => ({ code, severity, message })),
           };
         },
         { cache: { pure: true, version: '2' } },

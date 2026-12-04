@@ -117,15 +117,7 @@ export function openProcessingCache(projectRoot, options) {
      */
     key(stage, inputs) {
       // Only HTML extraction depends on parser/converter dependency versions.
-      const stageProducer = /^graph/.test(stage)
-        ? {
-            name: producer.name,
-            version: producer.version,
-            dependencies: { linkedom: producer.dependencies.linkedom },
-          }
-        : /^(extraction|normalization)/.test(stage)
-          ? producer
-          : { name: producer.name, version: producer.version };
+      const stageProducer = /^graph/.test(stage) ? { name: producer.name, version: producer.version, dependencies: { linkedom: producer.dependencies.linkedom } } : /^(extraction|normalization)/.test(stage) ? producer : { name: producer.name, version: producer.version };
       return `${stage}:${sha256(canonicalStringify({ stage, producer: stageProducer, inputs }))}`;
     },
 
@@ -168,12 +160,7 @@ export function openProcessingCache(projectRoot, options) {
       const bytes = Buffer.from(canonicalStringify(value), 'utf8');
       const blob = sha256(bytes);
       pendingBlobs.set(blob, bytes);
-      state.entries[key] = {
-        blob,
-        ...(dependencies.length
-          ? { dependencies: dependencies.filter((dependency) => dependency !== key) }
-          : {}),
-      };
+      state.entries[key] = { blob, ...(dependencies.length ? { dependencies: dependencies.filter((dependency) => dependency !== key) } : {}) };
       accessed(key);
       retain(key);
       stats.writes++;
@@ -191,24 +178,14 @@ export function openProcessingCache(projectRoot, options) {
      */
     stage(writer, { sweep = true } = {}) {
       if (!options.enabled || readOnly || !writer.stagePrivateWrite) return;
-      const entries = sweep
-        ? Object.fromEntries(
-            [...touchedKeys]
-              .filter((key) => state.entries[key])
-              .map((key) => [key, state.entries[key]]),
-          )
-        : state.entries;
+      const entries = sweep ? Object.fromEntries([...touchedKeys].filter((key) => state.entries[key]).map((key) => [key, state.entries[key]])) : state.entries;
       const retained = new Set(Object.values(entries).map((entry) => entry.blob));
       for (const [blob, bytes] of pendingBlobs) {
         const path = join(blobsRoot, blob);
         if (regularFileHash(path) === blob) continue;
         writer.stagePrivateWrite(path, bytes, { mode: 0o600, confineTo: root });
       }
-      writer.stagePrivateWrite(
-        statePath,
-        `${JSON.stringify({ version: 1, producer, entries }, null, 2)}\n`,
-        { mode: 0o600, confineTo: root },
-      );
+      writer.stagePrivateWrite(statePath, `${JSON.stringify({ version: 1, producer, entries }, null, 2)}\n`, { mode: 0o600, confineTo: root });
       if (writer.stagePrivateDelete) {
         for (const stale of staleBlobPaths(blobsRoot, retained)) {
           writer.stagePrivateDelete(stale, { confineTo: root });
@@ -249,10 +226,7 @@ export function openProcessingCache(projectRoot, options) {
       state = parsed;
     } catch {
       readOnly = true;
-      report(
-        'processing-cache-invalid',
-        'The processing cache state is invalid; this build is cold and grants no reusable-state authority.',
-      );
+      report('processing-cache-invalid', 'The processing cache state is invalid; this build is cold and grants no reusable-state authority.');
     }
     if (!readOnly) resetForOtherProducer();
   }
@@ -262,35 +236,18 @@ export function openProcessingCache(projectRoot, options) {
     const keys = Object.keys(state.entries);
     const from = readProducer(state.producer);
     if (keys.length === 0 || (from && sameProducer(from, producer))) return;
-    const affected =
-      !from || from.version !== producer.version
-        ? keys
-        : keys.filter(
-            (key) =>
-              /^(extraction|normalization)/.test(key) ||
-              (key.startsWith('graph') &&
-                from.dependencies.linkedom !== producer.dependencies.linkedom),
-          );
+    const affected = !from || from.version !== producer.version ? keys : keys.filter((key) => /^(extraction|normalization)/.test(key) || (key.startsWith('graph') && from.dependencies.linkedom !== producer.dependencies.linkedom));
     const dropped = affected.length;
     stats.invalidations['package-version'] = dropped;
     stats.reset = { from, to: producer, dropped };
     const removed = new Set(affected);
-    state = {
-      version: 1,
-      entries: Object.fromEntries(
-        Object.entries(state.entries).filter(([key]) => !removed.has(key)),
-      ),
-    };
+    state = { version: 1, entries: Object.fromEntries(Object.entries(state.entries).filter(([key]) => !removed.has(key))) };
   }
 
   /** Acquire or safely reclaim a same-host dead-process lock. */
   function acquireLock() {
     releaseLock = acquirePrivateLock(lockPath, LOCK_MESSAGES, (error) => {
-      report(
-        'processing-cache-lock-unavailable',
-        'The processing cache lock could not be released; a later build may be cold and read-only. ' +
-          `Cause: ${lockFailureCause(error, LOCK_MESSAGES)}.`,
-      );
+      report('processing-cache-lock-unavailable', 'The processing cache lock could not be released; a later build may be cold and read-only. ' + `Cause: ${lockFailureCause(error, LOCK_MESSAGES)}.`);
     });
     lockOwned = true;
   }
@@ -343,10 +300,7 @@ function readProducer(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const candidate = /** @type {any} */ (value);
   if (candidate.name !== 'astro-aeo' || typeof candidate.version !== 'string') return undefined;
-  const dependencies =
-    candidate.dependencies && typeof candidate.dependencies === 'object'
-      ? candidate.dependencies
-      : {};
+  const dependencies = candidate.dependencies && typeof candidate.dependencies === 'object' ? candidate.dependencies : {};
   return {
     name: 'astro-aeo',
     version: candidate.version,
@@ -359,11 +313,7 @@ function readProducer(value) {
 
 /** @param {CacheProducer} left @param {CacheProducer} right */
 function sameProducer(left, right) {
-  return (
-    left.version === right.version &&
-    left.dependencies.turndown === right.dependencies.turndown &&
-    left.dependencies.linkedom === right.dependencies.linkedom
-  );
+  return left.version === right.version && left.dependencies.turndown === right.dependencies.turndown && left.dependencies.linkedom === right.dependencies.linkedom;
 }
 
 /**
@@ -382,27 +332,16 @@ export function describeProcessingCacheReset(reset) {
   } else if (from.version !== to.version) {
     changes = [`astro-aeo ${from.version} -> ${to.version}`];
   } else {
-    changes = /** @type {const} */ (['turndown', 'linkedom'])
-      .filter((name) => from.dependencies[name] !== to.dependencies[name])
-      .map((name) => `${name} ${from.dependencies[name]} -> ${to.dependencies[name]}`);
+    changes = /** @type {const} */ (['turndown', 'linkedom']).filter((name) => from.dependencies[name] !== to.dependencies[name]).map((name) => `${name} ${from.dependencies[name]} -> ${to.dependencies[name]}`);
   }
-  return (
-    `astro-aeo: processing cache reset after an extractor change (${changes.join(', ')}); ` +
-    `${dropped} cached page(s) will be extracted again`
-  );
+  return `astro-aeo: processing cache reset after an extractor change (${changes.join(', ')}); ` + `${dropped} cached page(s) will be extracted again`;
 }
 
 /** @param {unknown} value @returns {value is CacheState} */
 function validState(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const candidate = /** @type {any} */ (value);
-  if (
-    candidate.version !== 1 ||
-    !candidate.entries ||
-    typeof candidate.entries !== 'object' ||
-    Array.isArray(candidate.entries)
-  )
-    return false;
+  if (candidate.version !== 1 || !candidate.entries || typeof candidate.entries !== 'object' || Array.isArray(candidate.entries)) return false;
   // `producer` is deliberately not validated: it only explains a reset, and a
   // missing or malformed one resets entries instead of making the cache read-only.
   // biome-ignore format: the formatter would move a JSDoc cast onto a wider expression

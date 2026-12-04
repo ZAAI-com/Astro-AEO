@@ -40,20 +40,8 @@ const steps = [
   ['Configuration schema freshness', 'node', ['kit/scripts/schema/check-schema.mjs']],
   ['Migration documentation freshness', 'node', ['kit/scripts/checks/check-migration-docs.mjs']],
   ['Recipes link the working tree', 'node', ['kit/scripts/checks/check-recipe-links.mjs']],
-  [
-    'Package README and LICENSE match the root',
-    'node',
-    ['kit/scripts/release/sync-package-readme.mjs', '--check'],
-  ],
-  ...(!requireTag
-    ? [
-        [
-          'Changeset coverage',
-          'node',
-          ['kit/scripts/release/check-changesets.mjs', '--since', 'origin/main'],
-        ],
-      ]
-    : []),
+  ['Package README and LICENSE match the root', 'node', ['kit/scripts/release/sync-package-readme.mjs', '--check']],
+  ...(!requireTag ? [['Changeset coverage', 'node', ['kit/scripts/release/check-changesets.mjs', '--since', 'origin/main']]] : []),
   ['Release metadata', 'node', metadataArgs],
   ['Current TypeScript declarations', 'pnpm', ['run', 'typecheck']],
   ['Oldest supported TypeScript consumer', 'pnpm', ['run', 'test:types']],
@@ -66,20 +54,9 @@ const steps = [
 ];
 
 if (!quick) {
-  for (const script of [
-    'test:dev',
-    'test:ssr',
-    'test:trailing',
-    'test:adapters:build',
-    'test:adapters:runtime',
-    'test:edge',
-    'test:recipes',
-    'benchmark:audit',
-  ]) {
+  for (const script of ['test:dev', 'test:ssr', 'test:trailing', 'test:adapters:build', 'test:adapters:runtime', 'test:edge', 'test:recipes', 'benchmark:audit']) {
     if (!pkg.scripts?.[script]) {
-      throw new Error(
-        `package.json must define ${JSON.stringify(script)} before release:check can pass`,
-      );
+      throw new Error(`package.json must define ${JSON.stringify(script)} before release:check can pass`);
     }
   }
   steps.push(
@@ -93,48 +70,18 @@ if (!quick) {
     ['Offline audit of 10,000 pages', 'pnpm', ['run', 'benchmark:audit']],
     ['Adapter bundle baselines', 'node', ['kit/scripts/release/build-benchmark-baselines.mjs']],
     ['Packed tarball install and Astro build', 'node', ['kit/scripts/release/package-smoke.mjs']],
-    [
-      'Git dependency install and Astro build',
-      'node',
-      ['kit/scripts/release/package-smoke.mjs', '--git'],
-    ],
-    [
-      'Starter tarball scaffolds, builds and audits',
-      'node',
-      ['kit/scripts/release/starter-smoke.mjs'],
-    ],
+    ['Git dependency install and Astro build', 'node', ['kit/scripts/release/package-smoke.mjs', '--git']],
+    ['Starter tarball scaffolds, builds and audits', 'node', ['kit/scripts/release/starter-smoke.mjs']],
     ['IndexNow live transport smoke', 'node', ['kit/scripts/checks/indexnow-network-smoke.mjs']],
   );
   if (!skipPerformance) {
     steps.push(['Paired project and warm-cache evidence', 'pnpm', ['run', 'benchmark:projects']]);
-    steps.push([
-      'Performance safety ceilings',
-      'node',
-      ['kit/scripts/release/run-release-benchmark.mjs'],
-    ]);
+    steps.push(['Performance safety ceilings', 'node', ['kit/scripts/release/run-release-benchmark.mjs']]);
   }
 } else {
-  steps.push(
-    [
-      'Packed tarball contents',
-      'node',
-      ['kit/scripts/release/package-smoke.mjs', '--inspect-only'],
-    ],
-    [
-      'Starter tarball contents',
-      'node',
-      ['kit/scripts/release/starter-smoke.mjs', '--inspect-only'],
-    ],
-  );
+  steps.push(['Packed tarball contents', 'node', ['kit/scripts/release/package-smoke.mjs', '--inspect-only']], ['Starter tarball contents', 'node', ['kit/scripts/release/starter-smoke.mjs', '--inspect-only']]);
 }
-steps.push([
-  'Compatibility report against the previous release',
-  'node',
-  [
-    'kit/scripts/release/compatibility-report.mjs',
-    ...(writeCompatReport ? ['--sizes'] : ['--check']),
-  ],
-]);
+steps.push(['Compatibility report against the previous release', 'node', ['kit/scripts/release/compatibility-report.mjs', ...(writeCompatReport ? ['--sizes'] : ['--check'])]]);
 
 const started = Date.now();
 /** @type {{ name: string; status: string }[]} */

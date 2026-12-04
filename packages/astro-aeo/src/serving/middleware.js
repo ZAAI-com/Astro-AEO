@@ -4,17 +4,8 @@ import { basePrefix } from '../page/page-model.js';
 import { inspectRootPathname } from '../shared/match.js';
 import { COLLECT_FLAG } from '../page/page-marker.js';
 import { pendingRuntimeCatalogRefresh } from './serve.js';
-import {
-  decodePathname,
-  INTERNAL_REWRITES,
-  LOOPBACK_COLLECT_PATHS,
-  withCollectionFlag,
-} from './internal-state.js';
-import {
-  bufferedInternalBody,
-  isolateCorpusResponse,
-  isolateInternalResponse,
-} from './response-isolation.js';
+import { decodePathname, INTERNAL_REWRITES, LOOPBACK_COLLECT_PATHS, withCollectionFlag } from './internal-state.js';
+import { bufferedInternalBody, isolateCorpusResponse, isolateInternalResponse } from './response-isolation.js';
 import { redactAeoHeadMarkers } from './html-response.js';
 import { createRequestFacts } from './request-facts.js';
 import { servePluginTarget, serveOwnedArtifact } from './artifact-handlers.js';
@@ -24,12 +15,7 @@ import { serveCompanion, negotiateHtml } from './page-handlers.js';
  * @param {import('astro').APIContext} context
  */
 export function isInternalAeoRequest(context) {
-  return (
-    INTERNAL_REWRITES.has(context.locals) ||
-    /** @type {Record<string, unknown>} */ (context.locals)[COLLECT_FLAG] === true ||
-    (RUNTIME.command === 'dev' &&
-      LOOPBACK_COLLECT_PATHS.has(decodePathname(context.url.pathname) ?? ''))
-  );
+  return INTERNAL_REWRITES.has(context.locals) || /** @type {Record<string, unknown>} */ (context.locals)[COLLECT_FLAG] === true || (RUNTIME.command === 'dev' && LOOPBACK_COLLECT_PATHS.has(decodePathname(context.url.pathname) ?? ''));
 }
 
 /**
@@ -57,9 +43,7 @@ export const onRequest = async (context, next) => {
 function keepCatalogRefreshAlive(context) {
   const pending = pendingRuntimeCatalogRefresh(RUNTIME);
   if (!pending) return;
-  const cfContext = /** @type {{ cfContext?: { waitUntil?: unknown } } | undefined} */ (
-    context.locals
-  )?.cfContext;
+  const cfContext = /** @type {{ cfContext?: { waitUntil?: unknown } } | undefined} */ (context.locals)?.cfContext;
   const waitUntil = cfContext?.waitUntil;
   if (typeof waitUntil !== 'function') return;
   try {
@@ -91,9 +75,7 @@ async function handleRequest(context, next) {
   if (internal) {
     return withCollectionFlag(context, internal.collect, async () => {
       const response = await next();
-      return internal.corpus
-        ? isolateCorpusResponse(response, context.request)
-        : isolateInternalResponse(response, context.request, internal.collect);
+      return internal.corpus ? isolateCorpusResponse(response, context.request) : isolateInternalResponse(response, context.request, internal.collect);
     });
   }
 
@@ -116,10 +98,5 @@ async function handleRequest(context, next) {
     return withCollectionFlag(context, true, () => next());
   }
   const req = createRequestFacts(context, decoded);
-  return (
-    (await servePluginTarget(req, context, next)) ??
-    (await serveOwnedArtifact(req, context, next)) ??
-    (await serveCompanion(req, context, next)) ??
-    negotiateHtml(req, context, next)
-  );
+  return (await servePluginTarget(req, context, next)) ?? (await serveOwnedArtifact(req, context, next)) ?? (await serveCompanion(req, context, next)) ?? negotiateHtml(req, context, next);
 }

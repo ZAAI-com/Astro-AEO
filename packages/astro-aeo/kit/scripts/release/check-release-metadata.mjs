@@ -27,9 +27,7 @@ export function starterMetadataErrors({ version, starter, starterChangelog, requ
     errors.push('packages/create-astro-aeo/package.json does not name create-astro-aeo');
   }
   if (starter.version !== version) {
-    errors.push(
-      `create-astro-aeo is ${JSON.stringify(starter.version)} but astro-aeo is ${JSON.stringify(version)}; both release with one version (the Changesets fixed group)`,
-    );
+    errors.push(`create-astro-aeo is ${JSON.stringify(starter.version)} but astro-aeo is ${JSON.stringify(version)}; both release with one version (the Changesets fixed group)`);
   }
   if (requireTag && !versionHeading(version).test(starterChangelog)) {
     errors.push(`packages/create-astro-aeo/CHANGELOG.md has no exact "## ${version}" heading`);
@@ -52,8 +50,7 @@ async function main() {
   const tagIndex = args.indexOf('--tag');
   const explicitTag = tagIndex >= 0 ? args[tagIndex + 1] : undefined;
   const requireTag = args.includes('--require-tag');
-  const environmentTag =
-    process.env.GITHUB_REF_TYPE === 'tag' ? process.env.GITHUB_REF_NAME : undefined;
+  const environmentTag = process.env.GITHUB_REF_TYPE === 'tag' ? process.env.GITHUB_REF_NAME : undefined;
   const tag = explicitTag ?? environmentTag;
 
   const errors = [];
@@ -73,25 +70,16 @@ async function main() {
   );
   if (requireTag && !tag) errors.push('release metadata check requires a numeric version tag');
   if (tag && tag !== pkg.version) {
-    errors.push(
-      `release tag ${JSON.stringify(tag)} does not match package version ${JSON.stringify(pkg.version)}`,
-    );
+    errors.push(`release tag ${JSON.stringify(tag)} does not match package version ${JSON.stringify(pkg.version)}`);
   }
 
   const changesetDir = resolve(REPO_ROOT, '.changeset');
-  const pending = (await readdir(changesetDir, { withFileTypes: true }).catch(() => []))
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md')
-    .map((entry) => basename(entry.name));
+  const pending = (await readdir(changesetDir, { withFileTypes: true }).catch(() => [])).filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md').map((entry) => basename(entry.name));
   if (requireTag && pending.length > 0) {
     errors.push(`unconsumed changesets remain: ${pending.join(', ')}`);
   }
   if (requireTag) {
-    const evidencePath = resolve(
-      REPO_ROOT,
-      'docs',
-      'release-evidence',
-      `${pkg.version}-semantic-validation.md`,
-    );
+    const evidencePath = resolve(REPO_ROOT, 'docs', 'release-evidence', `${pkg.version}-semantic-validation.md`);
     try {
       const evidence = await readFile(evidencePath, 'utf8');
       errors.push(...releaseEvidenceErrors(evidence, pkg.version));
@@ -104,8 +92,6 @@ async function main() {
     for (const error of errors) console.error(`release metadata: ${error}`);
     process.exitCode = 1;
   } else {
-    console.log(
-      `Release metadata agrees on ${pkg.version} for astro-aeo and create-astro-aeo${tag ? ` (tag ${tag})` : ''}.`,
-    );
+    console.log(`Release metadata agrees on ${pkg.version} for astro-aeo and create-astro-aeo${tag ? ` (tag ${tag})` : ''}.`);
   }
 }

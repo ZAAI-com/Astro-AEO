@@ -10,8 +10,7 @@ const HTML_OFFERS = [
   { type: 'application/xhtml+xml', parameters: [] },
   { type: 'application/xhtml+xml', parameters: [{ name: 'charset', value: 'utf-8' }] },
 ];
-const PARAM_RE =
-  /^([!#$%&'*+.^_`|~\w-]+)\s*=\s*([!#$%&'*+.^_`|~\w-]+|"(?:[\t !#-[\]-~\x80-\uFFFF]|\\[\t !-~\x80-\uFFFF])*")$/;
+const PARAM_RE = /^([!#$%&'*+.^_`|~\w-]+)\s*=\s*([!#$%&'*+.^_`|~\w-]+|"(?:[\t !#-[\]-~\x80-\uFFFF]|\\[\t !-~\x80-\uFFFF])*")$/;
 
 /**
  * @typedef {object} AcceptEntry
@@ -140,9 +139,7 @@ function matchesOffer(entry, offer) {
   return entry.parameters.every((required) => {
     const actual = offer.parameters.find((parameter) => parameter.name === required.name);
     if (!actual) return false;
-    return required.name === 'charset'
-      ? actual.value.toLowerCase() === required.value.toLowerCase()
-      : actual.value === required.value;
+    return required.name === 'charset' ? actual.value.toLowerCase() === required.value.toLowerCase() : actual.value === required.value;
   });
 }
 
@@ -156,12 +153,7 @@ function entrySpecificity(entry) {
 export function prefersMarkdown(header) {
   const entries = parseAccept(header);
   if (!entries) return false;
-  if (
-    !entries.some(
-      (entry) =>
-        entry.type === MARKDOWN_OFFER.type && entry.q > 0 && matchesOffer(entry, MARKDOWN_OFFER),
-    )
-  ) {
+  if (!entries.some((entry) => entry.type === MARKDOWN_OFFER.type && entry.q > 0 && matchesOffer(entry, MARKDOWN_OFFER))) {
     return false;
   }
   const markdown = scoreFor(entries, [MARKDOWN_OFFER]);

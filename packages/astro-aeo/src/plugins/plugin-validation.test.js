@@ -1,12 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { createGraph } from '../schema.js';
-import {
-  isExtractionEnvelope,
-  isGraphEnvelope,
-  isPageDescriptor,
-  isPageMetadata,
-  isPageRecord,
-} from './plugin-validation.js';
+import { isExtractionEnvelope, isGraphEnvelope, isPageDescriptor, isPageMetadata, isPageRecord } from './plugin-validation.js';
 
 function pageRecord() {
   return {
@@ -74,16 +68,8 @@ describe('build plugin replacement validation', () => {
     const page = pageRecord();
     expect(isPageRecord({ ...page, directives: { index: true } })).toBe(false);
     expect(isPageRecord({ ...page, representations: { markdown: 42 } })).toBe(false);
-    expect(
-      isPageRecord({
-        ...page,
-        metadata: { title: 'Home', canonicalSource: 'authored' },
-        canonicalUrl: undefined,
-      }),
-    ).toBe(false);
-    expect(
-      isPageRecord({ ...page, entities: [{ '@type': 'WebPage', url: 'javascript:alert(1)' }] }),
-    ).toBe(false);
+    expect(isPageRecord({ ...page, metadata: { title: 'Home', canonicalSource: 'authored' }, canonicalUrl: undefined })).toBe(false);
+    expect(isPageRecord({ ...page, entities: [{ '@type': 'WebPage', url: 'javascript:alert(1)' }] })).toBe(false);
     expect(
       isExtractionEnvelope({
         representations: page.representations,
@@ -91,26 +77,14 @@ describe('build plugin replacement validation', () => {
         source: page.source,
       }),
     ).toBe(false);
-    expect(isPageDescriptor({ pathname: '/guide/', dates: { published: 'not-a-date' } })).toBe(
-      false,
-    );
+    expect(isPageDescriptor({ pathname: '/guide/', dates: { published: 'not-a-date' } })).toBe(false);
   });
 
-  test.each(['2026-08-11', '2026-08-11T10:00:00Z', '2026-08-11t10:00:00.123+02:30'])(
-    'accepts an ISO catalog date: %s',
-    (published) => {
-      expect(isPageDescriptor({ pathname: '/guide', dates: { published } })).toBe(true);
-    },
-  );
+  test.each(['2026-08-11', '2026-08-11T10:00:00Z', '2026-08-11t10:00:00.123+02:30'])('accepts an ISO catalog date: %s', (published) => {
+    expect(isPageDescriptor({ pathname: '/guide', dates: { published } })).toBe(true);
+  });
 
-  test.each([
-    '2026-02-30',
-    '08/11/2026',
-    '2026-08-11 10:00:00Z',
-    '2026-08-11T10:00:00',
-    '2026-08-11T24:00:00Z',
-    '2026-08-11T10:00:00+24:00',
-  ])('rejects a non-ISO or impossible catalog date: %s', (published) => {
+  test.each(['2026-02-30', '08/11/2026', '2026-08-11 10:00:00Z', '2026-08-11T10:00:00', '2026-08-11T24:00:00Z', '2026-08-11T10:00:00+24:00'])('rejects a non-ISO or impossible catalog date: %s', (published) => {
     expect(isPageDescriptor({ pathname: '/guide', dates: { published } })).toBe(false);
   });
 
@@ -154,15 +128,8 @@ describe('build plugin replacement validation', () => {
     };
     const expected = { id: '/', pathname: '/', site };
     expect(isGraphEnvelope(envelope, expected)).toBe(true);
-    expect(isGraphEnvelope({ ...envelope, site: { ...site, base: '/other' } }, expected)).toBe(
-      false,
-    );
-    expect(
-      isGraphEnvelope(
-        { ...envelope, graph: { version: 1, entries: [{ entity: {} }], conflicts: [] } },
-        expected,
-      ),
-    ).toBe(false);
+    expect(isGraphEnvelope({ ...envelope, site: { ...site, base: '/other' } }, expected)).toBe(false);
+    expect(isGraphEnvelope({ ...envelope, graph: { version: 1, entries: [{ entity: {} }], conflicts: [] } }, expected)).toBe(false);
   });
 });
 
@@ -172,13 +139,7 @@ test('page records admit encoded reserved route characters, not unsafe path form
     expect(isPageRecord({ ...page, pathname, mdHref: `${pathname}.md` })).toBe(true);
     expect(isPageDescriptor({ pathname })).toBe(pathname === '/percent%25literal');
   }
-  for (const pathname of [
-    '/x%2Fy',
-    '/%2e%2e/secret',
-    '/%252e%252e/secret',
-    '/why?now',
-    '/why#now',
-  ]) {
+  for (const pathname of ['/x%2Fy', '/%2e%2e/secret', '/%252e%252e/secret', '/why?now', '/why#now']) {
     expect(isPageRecord({ ...page, pathname, mdHref: `${pathname}.md` })).toBe(false);
   }
 });

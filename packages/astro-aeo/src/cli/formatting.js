@@ -17,9 +17,7 @@ export function failsGate(severity, failOn) {
 
 /** Where a finding points, for a human reader. @param {Finding} finding */
 export function place(finding) {
-  const position = finding.location
-    ? `:${finding.location.line}${finding.location.column ? `:${finding.location.column}` : ''}`
-    : '';
+  const position = finding.location ? `:${finding.location.line}${finding.location.column ? `:${finding.location.column}` : ''}` : '';
   return finding.file ? `${finding.file}${position}` : (finding.url ?? '');
 }
 
@@ -49,10 +47,5 @@ export function printable(value) {
 
 /** @param {string} value */
 export function escapeXml(value) {
-  return printable(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  return printable(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }

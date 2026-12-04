@@ -67,12 +67,7 @@ export function sanitizeDiagnostics(diagnostics) {
   return diagnostics.flatMap((value) => {
     if (!value || typeof value !== 'object') return [];
     const diagnostic = /** @type {any} */ (value);
-    if (
-      diagnostic.version !== 1 ||
-      typeof diagnostic.code !== 'string' ||
-      !['info', 'warning', 'error'].includes(diagnostic.severity) ||
-      typeof diagnostic.message !== 'string'
-    ) {
+    if (diagnostic.version !== 1 || typeof diagnostic.code !== 'string' || !['info', 'warning', 'error'].includes(diagnostic.severity) || typeof diagnostic.message !== 'string') {
       return [];
     }
     return [
@@ -91,14 +86,10 @@ export function sanitizeDiagnostics(diagnostics) {
 /** @param {unknown} source @returns {string} */
 function sourceStrategy(source) {
   if (typeof source === 'string') return source;
-  return typeof (/** @type {any} */ (source)?.strategy) === 'string'
-    ? /** @type {any} */ (source).strategy
-    : 'rendered';
+  return typeof (/** @type {any} */ (source)?.strategy) === 'string' ? /** @type {any} */ (source).strategy : 'rendered';
 }
 
 /** @param {unknown} source @returns {string | undefined} */
 function sourcePath(source) {
-  return typeof (/** @type {any} */ (source)?.path) === 'string'
-    ? /** @type {any} */ (source).path
-    : undefined;
+  return typeof (/** @type {any} */ (source)?.path) === 'string' ? /** @type {any} */ (source).path : undefined;
 }

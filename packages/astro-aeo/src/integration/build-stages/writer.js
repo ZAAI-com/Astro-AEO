@@ -38,10 +38,7 @@ export function createBuildWriter(ctx, options) {
     failOn: config.validation?.failOn ?? 'error',
     validationOnBuild: config.validation?.onBuild ?? 'artifacts',
     // Pulled only under `validation.onBuild: 'recommended'`, after every page is final.
-    diagnosticsProvider: () => [
-      ...getPages().flatMap((page) => page.diagnostics),
-      ...recommendedAuditDiagnostics(getPages()),
-    ],
+    diagnosticsProvider: () => [...getPages().flatMap((page) => page.diagnostics), ...recommendedAuditDiagnostics(getPages())],
     onDiagnostics: () => writeManifest(getPages()),
     onSettled,
     staleDeletion,
@@ -58,18 +55,11 @@ export function createBuildWriter(ctx, options) {
           trailingSlash: env.trailingSlash,
           negotiation: config.markdown.enabled ? config.markdown.negotiation : 'off',
           edgeProvider: env.edgeProvider ?? null,
-          ownership:
-            /** @type {any} */ (writer).ledgerArtifacts?.() ??
-            /** @type {any} */ (writer).resolve?.().manifestEntries ??
-            [],
+          ownership: /** @type {any} */ (writer).ledgerArtifacts?.() ?? /** @type {any} */ (writer).resolve?.().manifestEntries ?? [],
         }),
       { mode: 0o600, confineTo: env.projectRoot },
     );
   }
-  /** @type {any} */ (writer).stagePrivateWrite?.(
-    diagnosticsManifestPath(env.projectRoot),
-    () => serializeDiagnosticsManifest(getPages(), ctx.diagnostics),
-    { mode: 0o600, confineTo: env.projectRoot },
-  );
+  /** @type {any} */ (writer).stagePrivateWrite?.(diagnosticsManifestPath(env.projectRoot), () => serializeDiagnosticsManifest(getPages(), ctx.diagnostics), { mode: 0o600, confineTo: env.projectRoot });
   return writer;
 }

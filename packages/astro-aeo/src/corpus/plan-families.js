@@ -10,25 +10,9 @@ import { allocateSmallCorpus, planSectionChunks } from './corpus-plan.js';
 import { chunkPathname, resolveSectionSlugs } from './corpus-blocks.js';
 import { corpusPageIdentity } from '../page/page-identity.js';
 import { renderMarkdownDocument } from '../markdown/markdown-doc.js';
-import {
-  renderGroupedLlmsFullTxt,
-  renderGroupedLlmsTxt,
-  renderLanguageDirectory,
-} from './render-corpus.js';
-import {
-  groupSections,
-  renderLlmsFullTxt,
-  renderLlmsTxt,
-  selectFullTxtPages,
-} from './render-llms-txt.js';
-import {
-  addPlannerDiagnostics,
-  fullSections,
-  localeOriginHref,
-  pageId,
-  planPage,
-  planSections,
-} from './plan-helpers.js';
+import { renderGroupedLlmsFullTxt, renderGroupedLlmsTxt, renderLanguageDirectory } from './render-corpus.js';
+import { groupSections, renderLlmsFullTxt, renderLlmsTxt, selectFullTxtPages } from './render-llms-txt.js';
+import { addPlannerDiagnostics, fullSections, localeOriginHref, pageId, planPage, planSections } from './plan-helpers.js';
 
 /** @typedef {import('./plan-text.js').CorpusScope} CorpusScope */
 /** @typedef {import('./plan-text.js').PlanRun} PlanRun */
@@ -47,32 +31,16 @@ export async function planIndexAndFull(scope, run) {
     const locale = locales[0];
     const pages = locale?.pages ?? [];
     if (input.config.corpus.index.enabled) {
-      await addText('/llms.txt', 'index', locale?.locale ?? null, null, null, () =>
-        renderLlmsTxt(pages, input.config, input.siteMeta, { note: input.note }),
-      );
+      await addText('/llms.txt', 'index', locale?.locale ?? null, null, null, () => renderLlmsTxt(pages, input.config, input.siteMeta, { note: input.note }));
     }
     if (input.config.corpus.full.enabled) {
       const selected = selectFullTxtPages(pages, input.config);
-      await addText(
-        '/llms-full.txt',
-        'full',
-        locale?.locale ?? null,
-        null,
-        null,
-        () => renderLlmsFullTxt(pages, input.config, input.siteMeta, { note: input.note }),
-        null,
-        selected.map(pageId),
-      );
+      await addText('/llms-full.txt', 'full', locale?.locale ?? null, null, null, () => renderLlmsFullTxt(pages, input.config, input.siteMeta, { note: input.note }), null, selected.map(pageId));
     }
   } else if (mode === 'global') {
-    const grouped = locales.map((locale) => ({
-      language: locale.language ?? 'und',
-      pages: locale.pages,
-    }));
+    const grouped = locales.map((locale) => ({ language: locale.language ?? 'und', pages: locale.pages }));
     if (input.config.corpus.index.enabled) {
-      await addText('/llms.txt', 'index', null, null, null, () =>
-        renderGroupedLlmsTxt(grouped, input.config, input.siteMeta, { note: input.note }),
-      );
+      await addText('/llms.txt', 'index', null, null, null, () => renderGroupedLlmsTxt(grouped, input.config, input.siteMeta, { note: input.note }));
     }
     if (input.config.corpus.full.enabled) {
       await addText(
@@ -92,22 +60,11 @@ export async function planIndexAndFull(scope, run) {
     for (const locale of locales) {
       const prefix = `/${encodeURIComponent(/** @type {string} */ (locale.locale))}`;
       if (input.config.corpus.index.enabled) {
-        await addText(`${prefix}/llms.txt`, 'index', locale.locale, null, null, () =>
-          renderLlmsTxt(locale.pages, input.config, input.siteMeta, { note: input.note }),
-        );
+        await addText(`${prefix}/llms.txt`, 'index', locale.locale, null, null, () => renderLlmsTxt(locale.pages, input.config, input.siteMeta, { note: input.note }));
       }
       if (input.config.corpus.full.enabled) {
         const selected = selectFullTxtPages(locale.pages, input.config);
-        await addText(
-          `${prefix}/llms-full.txt`,
-          'full',
-          locale.locale,
-          null,
-          null,
-          () => renderLlmsFullTxt(locale.pages, input.config, input.siteMeta, { note: input.note }),
-          null,
-          selected.map(pageId),
-        );
+        await addText(`${prefix}/llms-full.txt`, 'full', locale.locale, null, null, () => renderLlmsFullTxt(locale.pages, input.config, input.siteMeta, { note: input.note }), null, selected.map(pageId));
       }
     }
   }
@@ -118,25 +75,14 @@ export async function planIndexAndFull(scope, run) {
         input.siteMeta,
         allLocales.map((locale) => ({
           language: locale.language ?? 'und',
-          href: localeOriginHref(
-            locale,
-            origin,
-            input.base,
-            corpusPathname(
-              `/${encodeURIComponent(/** @type {string} */ (locale.locale))}/llms.txt`,
-              { locale: locale.locale, ...input.artifactVersion },
-            ),
-          ),
+          href: localeOriginHref(locale, origin, input.base, corpusPathname(`/${encodeURIComponent(/** @type {string} */ (locale.locale))}/llms.txt`, { locale: locale.locale, ...input.artifactVersion })),
         })),
         { note: input.note },
       ),
     );
   }
   if (mode === 'both' && input.config.corpus.full.enabled) {
-    const grouped = locales.map((locale) => ({
-      language: locale.language ?? 'und',
-      pages: locale.pages,
-    }));
+    const grouped = locales.map((locale) => ({ language: locale.language ?? 'und', pages: locale.pages }));
     await addText(
       '/llms-full.txt',
       'full',
@@ -263,17 +209,7 @@ export async function planChunks(scope, run, diagnostics) {
           count,
         };
         const produce = () => planSectionChunks(chunkInput);
-        const result = input.cachedChunks
-          ? await input.cachedChunks(
-              {
-                pages: chunkInput.pages,
-                maxTokens: chunkInput.maxTokens,
-                tokenizer,
-                options: input.tokenizerOptions,
-              },
-              produce,
-            )
-          : await produce();
+        const result = input.cachedChunks ? await input.cachedChunks({ pages: chunkInput.pages, maxTokens: chunkInput.maxTokens, tokenizer, options: input.tokenizerOptions }, produce) : await produce();
         addPlannerDiagnostics(diagnostics, result.diagnostics, locale.locale, section.title);
         const topology = chunkTopology(mode, topologyLocaleCount);
         for (const chunk of result.chunks) {
@@ -313,10 +249,7 @@ export function addLocaleAliases(scope, run) {
         ['full', 'llms-full', 'llms-full.txt'],
         ['small', 'llms-small', 'llms-small.txt'],
       ])) {
-        const source = artifacts.find(
-          (artifact) =>
-            artifact.pathname === `/${segment}/${family[2]}` && artifact.kind === family[0],
-        );
+        const source = artifacts.find((artifact) => artifact.pathname === `/${segment}/${family[2]}` && artifact.kind === family[0]);
         if (!source) continue;
         artifacts.push({
           ...source,
@@ -344,10 +277,7 @@ export async function countCompanionTokens(scope, run) {
     const published = renderMarkdownDocument(page, input.config);
     // Keyed by locale as well: two locales may share a page id on one
     // origin and each owns its companion token count.
-    pageTokenCounts.set(
-      `${corpusPageIdentity(page)}\0${page.locale ?? ''}`,
-      await count(published),
-    );
+    pageTokenCounts.set(`${corpusPageIdentity(page)}\0${page.locale ?? ''}`, await count(published));
   }
   return pageTokenCounts;
 }
@@ -362,15 +292,8 @@ export async function planRagFamily(scope, run, diagnostics) {
   const { input, mode, locales, participatingPages, topologyLocaleCount } = scope;
   const { addText, count, tokenizer } = run;
   /** @type {any[]} */
-  const ragPages = input.config.corpus.rag.enabled
-    ? groupSections(
-        participatingPages.filter(isRagEligible),
-        input.config.corpus.index.sections,
-        input.config.corpus.index.defaultSection,
-      ).flatMap((section) => section.pages.map((page) => ({ ...page, section: section.title })))
-    : [];
-  const produceRag = () =>
-    planRagRecords(ragPages, { maxTokens: input.config.corpus.rag.maxTokens, tokenizer, count });
+  const ragPages = input.config.corpus.rag.enabled ? groupSections(participatingPages.filter(isRagEligible), input.config.corpus.index.sections, input.config.corpus.index.defaultSection).flatMap((section) => section.pages.map((page) => ({ ...page, section: section.title }))) : [];
+  const produceRag = () => planRagRecords(ragPages, { maxTokens: input.config.corpus.rag.maxTokens, tokenizer, count });
   const rag = !input.config.corpus.rag.enabled
     ? undefined
     : input.cachedRag
@@ -379,17 +302,7 @@ export async function planRagFamily(scope, run, diagnostics) {
             maxTokens: input.config.corpus.rag.maxTokens,
             tokenizer,
             options: input.tokenizerOptions,
-            pages: ragPages.map((page) => ({
-              pathname: page.pathname,
-              canonicalUrl: page.canonicalUrl ?? page.url,
-              locale: page.locale,
-              language: page.language,
-              version: page.version,
-              versionGroup: page.versionGroup,
-              title: page.title,
-              section: page.section,
-              markdown: pageMarkdown(page),
-            })),
+            pages: ragPages.map((page) => ({ pathname: page.pathname, canonicalUrl: page.canonicalUrl ?? page.url, locale: page.locale, language: page.language, version: page.version, versionGroup: page.versionGroup, title: page.title, section: page.section, markdown: pageMarkdown(page) })),
           },
           produceRag,
         )
@@ -397,17 +310,8 @@ export async function planRagFamily(scope, run, diagnostics) {
   if (rag) {
     diagnostics.push(...rag.diagnostics);
     if (input.config.corpus.rag.publish) {
-      const addRag = async (
-        /** @type {string} */ pathname,
-        /** @type {string|null} */ locale,
-        /** @type {import('../index.js').RagRecordV1[]} */ records,
-      ) => addText(pathname, 'rag', locale, null, null, serializeRagRecords(records));
-      if (mode === 'global' || mode === 'both' || (mode === 'auto' && topologyLocaleCount <= 1))
-        await addRag(
-          '/llms/rag.jsonl',
-          topologyLocaleCount <= 1 ? (locales[0]?.locale ?? null) : null,
-          rag.records,
-        );
+      const addRag = async (/** @type {string} */ pathname, /** @type {string|null} */ locale, /** @type {import('../index.js').RagRecordV1[]} */ records) => addText(pathname, 'rag', locale, null, null, serializeRagRecords(records));
+      if (mode === 'global' || mode === 'both' || (mode === 'auto' && topologyLocaleCount <= 1)) await addRag('/llms/rag.jsonl', topologyLocaleCount <= 1 ? (locales[0]?.locale ?? null) : null, rag.records);
       if (mode === 'locale' || mode === 'both' || (mode === 'auto' && topologyLocaleCount > 1))
         for (const locale of locales)
           await addRag(

@@ -39,13 +39,7 @@ export function sanitizeDiagnostics(input, plugin, stage, pathname) {
   for (const diagnostic of input) {
     if (!diagnostic || typeof diagnostic !== 'object') return null;
     const item = /** @type {any} */ (diagnostic);
-    if (
-      typeof item.code !== 'string' ||
-      !item.code.trim() ||
-      typeof item.message !== 'string' ||
-      !item.message.trim() ||
-      (item.severity !== undefined && !['info', 'warning', 'error'].includes(item.severity))
-    ) {
+    if (typeof item.code !== 'string' || !item.code.trim() || typeof item.message !== 'string' || !item.message.trim() || (item.severity !== undefined && !['info', 'warning', 'error'].includes(item.severity))) {
       return null;
     }
     diagnostics.push({

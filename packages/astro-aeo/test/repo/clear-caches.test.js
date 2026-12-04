@@ -46,9 +46,7 @@ describe('processing cache cleanup', () => {
     expect(existsSync(processing(paths.tooDeep))).toBe(true);
     expect(existsSync(processing(paths.dependency))).toBe(true);
     // The rest of aeo-cache beside processing-v1 is never touched.
-    expect(existsSync(join(paths.shallow, '.astro', 'aeo-cache', 'other', 'entry.json'))).toBe(
-      true,
-    );
+    expect(existsSync(join(paths.shallow, '.astro', 'aeo-cache', 'other', 'entry.json'))).toBe(true);
   });
 
   test('treats a missing start folder as nothing to clear', () => {

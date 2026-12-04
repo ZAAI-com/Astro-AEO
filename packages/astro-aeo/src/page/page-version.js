@@ -15,11 +15,5 @@ export function isPageVersion(value) {
  * @param {unknown} value @returns {value is string}
  */
 export function isVersionGroup(value) {
-  return (
-    typeof value === 'string' &&
-    value.length > 0 &&
-    value.length <= 256 &&
-    value.trim() === value &&
-    !/[\u0000-\u001f\u007f]/.test(value)
-  );
+  return typeof value === 'string' && value.length > 0 && value.length <= 256 && value.trim() === value && !/[\u0000-\u001f\u007f]/.test(value);
 }

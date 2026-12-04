@@ -76,14 +76,7 @@ export function projectFiles(files, { name }) {
  */
 export function assertSafePath(path) {
   const segments = path.split('/');
-  if (
-    path === '' ||
-    path.includes('\\') ||
-    path.includes('\0') ||
-    isAbsolute(path) ||
-    /^[a-z]:/i.test(path) ||
-    segments.some((segment) => segment === '' || segment === '.' || segment === '..')
-  ) {
+  if (path === '' || path.includes('\\') || path.includes('\0') || isAbsolute(path) || /^[a-z]:/i.test(path) || segments.some((segment) => segment === '' || segment === '.' || segment === '..')) {
     throw new Error(`refusing a template path outside the project: ${JSON.stringify(path)}`);
   }
 }

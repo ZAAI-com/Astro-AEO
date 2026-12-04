@@ -3,25 +3,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import {
-  LICENSE_COPIES,
-  expectedCopies,
-  rebaseMarkdownLinks,
-  rebaseTarget,
-  staleCopies,
-  staleRepositoryCopies,
-} from './sync-package-readme.mjs';
+import { LICENSE_COPIES, expectedCopies, rebaseMarkdownLinks, rebaseTarget, staleCopies, staleRepositoryCopies } from './sync-package-readme.mjs';
 
 const FOLDER = 'packages/astro-aeo';
 
 describe('rebaseTarget', () => {
   test('drops the package folder from a link into it', () => {
-    expect(rebaseTarget('packages/astro-aeo/src/config/README.md', FOLDER)).toBe(
-      'src/config/README.md',
-    );
-    expect(rebaseTarget('packages/astro-aeo/src/schema/README.md#json-ld-components', FOLDER)).toBe(
-      'src/schema/README.md#json-ld-components',
-    );
+    expect(rebaseTarget('packages/astro-aeo/src/config/README.md', FOLDER)).toBe('src/config/README.md');
+    expect(rebaseTarget('packages/astro-aeo/src/schema/README.md#json-ld-components', FOLDER)).toBe('src/schema/README.md#json-ld-components');
     expect(rebaseTarget('./packages/astro-aeo/CHANGELOG.md', FOLDER)).toBe('CHANGELOG.md');
     expect(rebaseTarget('packages/astro-aeo/', FOLDER)).toBe('./');
   });
@@ -35,13 +24,7 @@ describe('rebaseTarget', () => {
   });
 
   test('keeps absolute URLs, root-absolute paths and pure anchors', () => {
-    for (const target of [
-      'https://llmstxt.org/',
-      'mailto:security@example.com',
-      '//example.com/x',
-      '/docs/rules.md',
-      '#migrating-to-20',
-    ]) {
+    for (const target of ['https://llmstxt.org/', 'mailto:security@example.com', '//example.com/x', '/docs/rules.md', '#migrating-to-20']) {
       expect(rebaseTarget(target, FOLDER)).toBe(target);
     }
   });
@@ -66,18 +49,8 @@ describe('rebaseMarkdownLinks', () => {
   });
 
   test('leaves fenced code and inline code spans alone', () => {
-    const source = [
-      'Use `[x](docs/a.md)` literally, then [y](docs/b.md).',
-      '```md',
-      '[z](docs/c.md)',
-      '```',
-      '~~~',
-      '<a href="docs/d.md">',
-      '~~~',
-    ].join('\n');
-    expect(rebaseMarkdownLinks(source, FOLDER)).toBe(
-      source.replace('[y](docs/b.md)', '[y](../../docs/b.md)'),
-    );
+    const source = ['Use `[x](docs/a.md)` literally, then [y](docs/b.md).', '```md', '[z](docs/c.md)', '```', '~~~', '<a href="docs/d.md">', '~~~'].join('\n');
+    expect(rebaseMarkdownLinks(source, FOLDER)).toBe(source.replace('[y](docs/b.md)', '[y](../../docs/b.md)'));
   });
 });
 
@@ -85,10 +58,7 @@ describe('copies in a scratch repository', () => {
   const root = mkdtempSync(join(tmpdir(), 'astro-aeo-readme-sync-'));
   const packageRoot = join(root, FOLDER);
   mkdirSync(packageRoot, { recursive: true });
-  writeFileSync(
-    join(root, 'README.md'),
-    '# Title\n\n[a](docs/a.md) [b](packages/astro-aeo/b.md)\n',
-  );
+  writeFileSync(join(root, 'README.md'), '# Title\n\n[a](docs/a.md) [b](packages/astro-aeo/b.md)\n');
   writeFileSync(join(root, 'LICENSE'), 'MIT\n');
   afterAll(() => rmSync(root, { recursive: true, force: true }));
 
@@ -98,9 +68,7 @@ describe('copies in a scratch repository', () => {
       writeFileSync(path, expected);
     }
     expect(staleCopies(root, packageRoot)).toEqual([]);
-    expect(expectedCopies(root, packageRoot)[0].expected).toBe(
-      '# Title\n\n[a](../../docs/a.md) [b](b.md)\n',
-    );
+    expect(expectedCopies(root, packageRoot)[0].expected).toBe('# Title\n\n[a](../../docs/a.md) [b](b.md)\n');
   });
 
   test('reports a copy edited by hand', () => {

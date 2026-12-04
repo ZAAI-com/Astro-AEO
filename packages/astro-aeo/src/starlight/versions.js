@@ -23,8 +23,5 @@ export function starlightVersion(route, versions) {
   if (archive) segments.shift();
   if (!localeRemoved && locale && segments[0] === locale) segments.shift();
   const group = `/${segments.join('/')}`;
-  return {
-    version: archive?.version ?? versions.current,
-    ...(isVersionGroup(group) ? { versionGroup: group } : {}),
-  };
+  return { version: archive?.version ?? versions.current, ...(isVersionGroup(group) ? { versionGroup: group } : {}) };
 }

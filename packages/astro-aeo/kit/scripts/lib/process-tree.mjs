@@ -61,10 +61,7 @@ function signalTree(child, signal) {
  */
 async function waitForChildExit(child, timeoutMs) {
   if (child.exitCode !== null) return;
-  await Promise.race([
-    new Promise((resolve) => child.once('exit', resolve)),
-    new Promise((resolve) => setTimeout(resolve, timeoutMs)),
-  ]);
+  await Promise.race([new Promise((resolve) => child.once('exit', resolve)), new Promise((resolve) => setTimeout(resolve, timeoutMs))]);
 }
 
 /** @param {unknown} error */

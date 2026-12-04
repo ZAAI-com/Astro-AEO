@@ -9,14 +9,7 @@ import { hasMarkdownCompanion } from '../markdown/markdown-companion.js';
 import { finding, localeGroups } from './plan-helpers.js';
 export { localeGroups } from './plan-helpers.js';
 import { createTextAdder } from './plan-text.js';
-import {
-  addLocaleAliases,
-  countCompanionTokens,
-  planChunks,
-  planIndexAndFull,
-  planRagFamily,
-  planSmall,
-} from './plan-families.js';
+import { addLocaleAliases, countCompanionTokens, planChunks, planIndexAndFull, planRagFamily, planSmall } from './plan-families.js';
 import { buildCorpusManifest } from './plan-manifest.js';
 
 /** @typedef {import('./plan-text.js').CorpusScope} CorpusScope */
@@ -80,19 +73,10 @@ export async function planCorpusArtifacts(input) {
     });
     return {
       ...plan,
-      diagnostics: [
-        ...plan.diagnostics,
-        finding(
-          'corpus-rag-origin-missing',
-          'error',
-          'RAG records require a stable site origin; set Astro site to generate them.',
-        ),
-      ],
+      diagnostics: [...plan.diagnostics, finding('corpus-rag-origin-missing', 'error', 'RAG records require a stable site origin; set Astro site to generate them.')],
     };
   }
-  const plan = input.config.corpus.versions
-    ? await planVersionCorpus(input)
-    : await planUnversionedCorpus(input);
+  const plan = input.config.corpus.versions ? await planVersionCorpus(input) : await planUnversionedCorpus(input);
   if (input.deferRagHooks) return plan;
   try {
     return await finishRagPlan(plan, input);
@@ -107,9 +91,7 @@ export async function planCorpusArtifacts(input) {
       tokenContext: undefined,
       tokenizerFallback: /** @type {const} */ ('count'),
     };
-    const fallback = input.config.corpus.versions
-      ? await planVersionCorpus(fallbackInput)
-      : await planUnversionedCorpus(fallbackInput);
+    const fallback = input.config.corpus.versions ? await planVersionCorpus(fallbackInput) : await planUnversionedCorpus(fallbackInput);
     return finishRagPlan(fallback, fallbackInput);
   }
 }
@@ -122,9 +104,7 @@ async function planUnversionedCorpus(input) {
   const allParticipatingPages = input.pages.filter((page) => !page.corpusExcluded);
   const allLocales = localeGroups(allParticipatingPages, input.i18n, input.config);
   const topologyLocaleCount = input.topologyLocaleCount ?? allLocales.length;
-  const participatingPages = allParticipatingPages.filter(
-    (page) => !origin || !page.origin || normalizeOrigin(page.origin) === origin,
-  );
+  const participatingPages = allParticipatingPages.filter((page) => !origin || !page.origin || normalizeOrigin(page.origin) === origin);
   const locales = localeGroups(participatingPages, input.i18n, input.config);
   /** @type {Array<{ code: string; severity: 'info'|'warning'|'error'; message: string; pathname?: string; details?: unknown }>} */
   const diagnostics = [];
@@ -142,16 +122,9 @@ async function planUnversionedCorpus(input) {
   // build take the locale-family path while this host's sole group is
   // unresolved, which spells `null` into a public `/null/` directory.
   const unresolvedLocaleGroup = allLocales.some((locale) => locale.locale === null);
-  const requiresConcreteLocale =
-    mode === 'locale' || mode === 'both' || (mode === 'auto' && topologyLocaleCount > 1);
+  const requiresConcreteLocale = mode === 'locale' || mode === 'both' || (mode === 'auto' && topologyLocaleCount > 1);
   if (requiresConcreteLocale && unresolvedLocaleGroup) {
-    diagnostics.push(
-      finding(
-        'corpus-locale-required',
-        'error',
-        `i18n.indexes "${mode}" requires a concrete locale for every corpus page.`,
-      ),
-    );
+    diagnostics.push(finding('corpus-locale-required', 'error', `i18n.indexes "${mode}" requires a concrete locale for every corpus page.`));
     return { artifacts: [], manifest: undefined, diagnostics, tokenizer: undefined };
   }
 
@@ -201,23 +174,12 @@ async function planUnversionedCorpus(input) {
         cachedCount: input.cachedCount,
       });
 
-  const tokenizerFallback =
-    planned.fallback?.reason ??
-    input.tokenizerFallback ??
-    (input.config.corpus.tokenizer && input.tokenizer === undefined ? 'preflight' : undefined);
+  const tokenizerFallback = planned.fallback?.reason ?? input.tokenizerFallback ?? (input.config.corpus.tokenizer && input.tokenizer === undefined ? 'preflight' : undefined);
   if (tokenizerFallback) {
-    diagnostics.push(
-      finding(
-        'corpus-tokenizer-fallback',
-        'warning',
-        'The configured tokenizer failed; the complete corpus plan was restarted with astro-aeo-approx@1.',
-      ),
-    );
+    diagnostics.push(finding('corpus-tokenizer-fallback', 'warning', 'The configured tokenizer failed; the complete corpus plan was restarted with astro-aeo-approx@1.'));
   }
 
-  if (tokenizerFallback)
-    for (const record of planned.result.ragRecords ?? [])
-      record.tokenizerFallback = { reason: tokenizerFallback };
+  if (tokenizerFallback) for (const record of planned.result.ragRecords ?? []) record.tokenizerFallback = { reason: tokenizerFallback };
 
   const manifest = await buildCorpusManifest(scope, planned, tokenizerFallback, diagnostics);
 

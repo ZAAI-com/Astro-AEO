@@ -63,14 +63,8 @@ export function stageSchemaCorpus(ctx, semanticPages, writer) {
             ...findings.map((finding) => ({
               version: /** @type {const} */ (1),
               code: typeof finding.code === 'string' ? finding.code : 'schema-corpus-invalid',
-              severity:
-                finding.severity === 'warning' || finding.severity === 'info'
-                  ? finding.severity
-                  : /** @type {const} */ ('error'),
-              message:
-                typeof finding.message === 'string'
-                  ? finding.message
-                  : 'The semantic corpus pair failed cross-page validation and was omitted.',
+              severity: finding.severity === 'warning' || finding.severity === 'info' ? finding.severity : /** @type {const} */ ('error'),
+              message: typeof finding.message === 'string' ? finding.message : 'The semantic corpus pair failed cross-page validation and was omitted.',
             })),
           );
         } else {

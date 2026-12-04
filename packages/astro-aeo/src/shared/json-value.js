@@ -83,12 +83,7 @@ export function deepFreeze(value) {
   const seen = new WeakSet();
   /** @param {unknown} current */
   const visit = (current) => {
-    if (
-      current === null ||
-      (typeof current !== 'object' && typeof current !== 'function') ||
-      seen.has(/** @type {object} */ (current))
-    )
-      return;
+    if (current === null || (typeof current !== 'object' && typeof current !== 'function') || seen.has(/** @type {object} */ (current))) return;
     seen.add(/** @type {object} */ (current));
     for (const child of Object.values(current)) visit(child);
     if (!Object.isFrozen(current)) Object.freeze(current);

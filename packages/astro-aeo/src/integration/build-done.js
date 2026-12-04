@@ -13,20 +13,13 @@ import { emitDomainProfile } from '../discovery/build/emit-domain-profile.js';
 import { emitUrlMap } from '../discovery/build/url-map.js';
 import { writeDiagnosticsManifest } from '../cache/diagnostics.js';
 import { describeProcessingCacheReset, openProcessingCache } from '../cache/processing-cache.js';
-import {
-  indexNowLockReleaseDiagnostic,
-  readIndexNowPrivateState,
-} from '../discovery/indexnow/build/indexnow.js';
+import { indexNowLockReleaseDiagnostic, readIndexNowPrivateState } from '../discovery/indexnow/build/indexnow.js';
 import { stageIndexNowBuild } from './build-stages/indexnow.js';
 import { EDGE_MANIFEST_ROUTE, serializeEdgeManifest } from '../edge/build/edge-manifest.js';
 import { emitPluginArtifacts, runBuildComplete } from './build-stages/plugin-artifacts.js';
 import { createBuildContext } from './build-stages/context.js';
 import { loadBuildCatalogPages } from './build-stages/catalogs.js';
-import {
-  collectAndRunPageStages,
-  discoverPageDescriptors,
-  localizeAndVersionPages,
-} from './build-stages/pages.js';
+import { collectAndRunPageStages, discoverPageDescriptors, localizeAndVersionPages } from './build-stages/pages.js';
 import { createBuildWriter } from './build-stages/writer.js';
 import { stageSemanticGraphs } from './build-stages/semantic.js';
 import { stageSchemaCorpus } from './build-stages/schema-corpus.js';
@@ -106,10 +99,7 @@ export async function onBuildDone(config, options, env) {
       try {
         writeDiagnosticsManifest(env.projectRoot, manifestPages, buildDiagnostics);
       } catch (error) {
-        logger.warn(
-          'astro-aeo: the diagnostics manifest could not record the lock-release failure ' +
-            `(${/** @type {any} */ (error)?.code ?? 'unknown error'}).`,
-        );
+        logger.warn('astro-aeo: the diagnostics manifest could not record the lock-release failure ' + `(${/** @type {any} */ (error)?.code ?? 'unknown error'}).`);
       }
     }
   };
@@ -151,17 +141,7 @@ export async function onBuildDone(config, options, env) {
  * }} session
  */
 async function onBuildDoneLocked(config, options, env, session) {
-  const {
-    rawPages,
-    logger,
-    dir,
-    buildDiagnostics,
-    buildStarted,
-    processingCache,
-    indexNowPrivate,
-    releaseLocks,
-    writeManifest,
-  } = session;
+  const { rawPages, logger, dir, buildDiagnostics, buildStarted, processingCache, indexNowPrivate, releaseLocks, writeManifest } = session;
   const ctx = createBuildContext({
     config,
     env,
@@ -173,19 +153,11 @@ async function onBuildDoneLocked(config, options, env, session) {
 
   const { loadedCatalogs, catalogPages } = await loadBuildCatalogPages(ctx);
 
-  const { pageDescriptors, markerDescriptors } = await discoverPageDescriptors(
-    ctx,
-    rawPages,
-    catalogPages,
-  );
+  const { pageDescriptors, markerDescriptors } = await discoverPageDescriptors(ctx, rawPages, catalogPages);
   let pages = await collectAndRunPageStages(ctx, pageDescriptors);
 
   const home = pages.find((p) => p.pathname === '/');
-  const { name: siteName, description: siteDescription } = resolveSiteMeta(
-    config,
-    env.siteUrl,
-    home?.title ?? '',
-  );
+  const { name: siteName, description: siteDescription } = resolveSiteMeta(config, env.siteUrl, home?.title ?? '');
 
   // A disabled cache opted out of reuse, not out of private-state writes; only
   // an enabled cache that failed to open (locked or invalid) is read-only, and
@@ -206,13 +178,7 @@ async function onBuildDoneLocked(config, options, env, session) {
   stageSchemaCorpus(ctx, semanticPages, writer);
 
   if (env.pluginDispatcher) {
-    await emitPluginArtifacts(
-      env.pluginDispatcher,
-      pages,
-      writer,
-      ctx.diagnostics,
-      Boolean(env.runtimeCorpora),
-    );
+    await emitPluginArtifacts(env.pluginDispatcher, pages, writer, ctx.diagnostics, Boolean(env.runtimeCorpora));
   }
 
   const written = emitDotMd(pages, config, writer, {
@@ -231,15 +197,7 @@ async function onBuildDoneLocked(config, options, env, session) {
       representation: { body: '', contentType: 'application/json; charset=utf-8' },
       onConflict: 'overwrite',
       // The body lists only companions that survived ownership arbitration.
-      produce: (emitted) =>
-        serializeEdgeManifest({
-          pages,
-          provider,
-          mode,
-          base: env.base,
-          emitted,
-          cacheControl: config.markdown.cacheControl,
-        }),
+      produce: (emitted) => serializeEdgeManifest({ pages, provider, mode, base: env.base, emitted, cacheControl: config.markdown.cacheControl }),
     });
   }
 
@@ -251,31 +209,9 @@ async function onBuildDoneLocked(config, options, env, session) {
     runtime: Boolean(env.runtimeCorpora),
     ragHook: env.pluginDispatcher
       ? (record) => {
-          const context = {
-            pathname: record.metadata.pathname,
-            validate: (/** @type {unknown} */ value) => validateRagReplacement(value, record),
-          };
-          return runCachedPluginStage(
-            /** @type {NonNullable<typeof env.pluginDispatcher>} */ (env.pluginDispatcher),
-            processingCache,
-            'rag:record',
-            record,
-            context,
-            undefined,
-            (outcome) =>
-              ctx.trace.push({ pathname: record.metadata.pathname, stage: 'rag:record', outcome }),
-          ).then((result) => {
-            ctx.trace.push({
-              pathname: record.metadata.pathname,
-              stage: 'rag:record',
-              outcome: result.isolated
-                ? 'isolated'
-                : result.dropped
-                  ? 'dropped'
-                  : JSON.stringify(record.metadata) === JSON.stringify(result.value.metadata)
-                    ? 'kept'
-                    : 'replaced',
-            });
+          const context = { pathname: record.metadata.pathname, validate: (/** @type {unknown} */ value) => validateRagReplacement(value, record) };
+          return runCachedPluginStage(/** @type {NonNullable<typeof env.pluginDispatcher>} */ (env.pluginDispatcher), processingCache, 'rag:record', record, context, undefined, (outcome) => ctx.trace.push({ pathname: record.metadata.pathname, stage: 'rag:record', outcome })).then((result) => {
+            ctx.trace.push({ pathname: record.metadata.pathname, stage: 'rag:record', outcome: result.isolated ? 'isolated' : result.dropped ? 'dropped' : JSON.stringify(record.metadata) === JSON.stringify(result.value.metadata) ? 'kept' : 'replaced' });
             return result;
           });
         }
@@ -286,23 +222,14 @@ async function onBuildDoneLocked(config, options, env, session) {
     cache: processingCache,
   });
   if (corpus.artifacts.length > 0) {
-    logger.info(
-      env.runtimeCorpora
-        ? 'astro-aeo: request-time middleware owns the configured corpus paths'
-        : `astro-aeo: planned ${corpus.artifacts.length} corpus artifact(s)`,
-    );
+    logger.info(env.runtimeCorpora ? 'astro-aeo: request-time middleware owns the configured corpus paths' : `astro-aeo: planned ${corpus.artifacts.length} corpus artifact(s)`);
   }
 
   emitDomainProfile(dir, config, env.siteUrl, writer);
-  if (config.site.profile.enabled)
-    logger.info('astro-aeo: emitted /.well-known/domain-profile.json');
+  if (config.site.profile.enabled) logger.info('astro-aeo: emitted /.well-known/domain-profile.json');
 
   // Unconditional, and last, so it also covers pages every generator skipped.
-  const stripped = stripSourceMarkers(
-    markerDescriptors,
-    createDistHtmlSource({ distDir: dir, buildFormat: env.buildFormat }),
-    writer,
-  );
+  const stripped = stripSourceMarkers(markerDescriptors, createDistHtmlSource({ distDir: dir, buildFormat: env.buildFormat }), writer);
   if (stripped) logger.info(`astro-aeo: removed the source marker from ${stripped} page(s)`);
 
   // The URL map lives under the project root rather than dist, but remains an
@@ -332,9 +259,7 @@ async function onBuildDoneLocked(config, options, env, session) {
     // is excluded, as are the page-model skip reasons, which are user intent.
     ...PLUGIN_PAGE_LOSS_CODES,
   ]);
-  const inventoryComplete =
-    loadedCatalogs.inventoryComplete &&
-    !ctx.diagnostics.some((diagnostic) => incompleteInventoryCodes.has(diagnostic.code));
+  const inventoryComplete = loadedCatalogs.inventoryComplete && !ctx.diagnostics.some((diagnostic) => incompleteInventoryCodes.has(diagnostic.code));
   if (!inventoryComplete) /** @type {any} */ (writer).withholdStaleDeletion?.();
 
   if (config.discovery.indexNow.enabled && indexNowPrivate) {
@@ -385,12 +310,8 @@ async function onBuildDoneLocked(config, options, env, session) {
   // only the primary build hook. The late finalizer writes the same sanitized
   // payload again inside the artifact transaction for normal Astro builds.
   writeManifest(pages);
-  if (processingCache.stats.reset)
-    logger.info(describeProcessingCacheReset(processingCache.stats.reset));
-  logger.info(
-    `astro-aeo: processing cache ${processingCache.stats.hits} hit(s), ` +
-      `${processingCache.stats.misses} miss(es), ${Date.now() - buildStarted}ms collection time`,
-  );
+  if (processingCache.stats.reset) logger.info(describeProcessingCacheReset(processingCache.stats.reset));
+  logger.info(`astro-aeo: processing cache ${processingCache.stats.hits} hit(s), ` + `${processingCache.stats.misses} miss(es), ${Date.now() - buildStarted}ms collection time`);
 
   return writer;
 }

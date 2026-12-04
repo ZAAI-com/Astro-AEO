@@ -37,28 +37,14 @@ describe('indexnow private state IO', () => {
   test('rejects private writes redirected through a symlinked ancestor', () => {
     const { root, outsideRoot } = redirectedRoot();
 
-    expect(() =>
-      writePrivateFile(
-        join(root, '.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'),
-        '{}\n',
-        root,
-      ),
-    ).toThrow(IndexNowInvocationError);
-    expect(() =>
-      readJsonFile(join(outsideRoot, 'aeo-cache', 'indexnow', 'pending-v1.json')),
-    ).toThrow();
+    expect(() => writePrivateFile(join(root, '.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'), '{}\n', root)).toThrow(IndexNowInvocationError);
+    expect(() => readJsonFile(join(outsideRoot, 'aeo-cache', 'indexnow', 'pending-v1.json'))).toThrow();
   });
 
   test('creates no directory outside the project through a symlinked ancestor', () => {
     const { root, outsideRoot } = redirectedRoot();
 
-    expect(() =>
-      writePrivateFile(
-        join(root, '.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'),
-        '{}\n',
-        root,
-      ),
-    ).toThrow(IndexNowInvocationError);
+    expect(() => writePrivateFile(join(root, '.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'), '{}\n', root)).toThrow(IndexNowInvocationError);
     // The confinement check must run before mkdir, not after: a rejected write
     // that still materialized the tree outside the project is a filesystem
     // change the caller never authorized.

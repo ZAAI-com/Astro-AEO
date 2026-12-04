@@ -7,17 +7,11 @@ import { createArtifactWriter } from '../../../output/build/artifacts.js';
 import { resolveConfig } from '../../../config/config.js';
 import { finalizeSitemapOutputs } from './sitemap-finalize.js';
 
-const VALID_SITEMAP =
-  '<?xml version="1.0" encoding="UTF-8"?>' +
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-  '<url><loc>https://example.com/</loc></url></urlset>';
+const VALID_SITEMAP = '<?xml version="1.0" encoding="UTF-8"?>' + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + '<url><loc>https://example.com/</loc></url></urlset>';
 
 // Byte-distinct from VALID_SITEMAP, same route, still a valid urlset. Preservation
 // assertions must compare against this so they cannot pass on an overwrite.
-const EXISTING_SITEMAP =
-  '<?xml version="1.0" encoding="UTF-8"?>' +
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-  '<url><loc>https://example.com/</loc><lastmod>2026-01-02</lastmod></url></urlset>';
+const EXISTING_SITEMAP = '<?xml version="1.0" encoding="UTF-8"?>' + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + '<url><loc>https://example.com/</loc><lastmod>2026-01-02</lastmod></url></urlset>';
 
 describe('finalizeSitemapOutputs', () => {
   /** @type {string} */
@@ -79,9 +73,7 @@ describe('finalizeSitemapOutputs', () => {
 
     expect(result).toEqual({ aliasEmitted: true, sitemapAdvertised: true });
     expect(readFileSync(join(dir, 'sitemap.xml'), 'utf8')).toBe(VALID_SITEMAP);
-    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain(
-      'Sitemap: https://example.com/sitemap-index.xml',
-    );
+    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain('Sitemap: https://example.com/sitemap-index.xml');
     expect(warnings).toEqual([]);
   });
 
@@ -95,10 +87,7 @@ describe('finalizeSitemapOutputs', () => {
       diagnostics: [],
       failOn: 'error',
     });
-    const result = finalize(
-      { discovery: { robots: { enabled: true, sitemapPath: '/sitemap.xml' } } },
-      { sitemapExpected: true, writer },
-    );
+    const result = finalize({ discovery: { robots: { enabled: true, sitemapPath: '/sitemap.xml' } } }, { sitemapExpected: true, writer });
 
     expect(result).toEqual({ aliasEmitted: true, sitemapAdvertised: true });
     expect(existsSync(join(dir, 'sitemap.xml'))).toBe(false);
@@ -106,9 +95,7 @@ describe('finalizeSitemapOutputs', () => {
 
     writer.commit();
     expect(readFileSync(join(dir, 'sitemap.xml'), 'utf8')).toBe(VALID_SITEMAP);
-    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain(
-      'Sitemap: https://example.com/sitemap.xml',
-    );
+    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain('Sitemap: https://example.com/sitemap.xml');
     expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).not.toContain('# llms.txt:');
   });
 
@@ -124,9 +111,7 @@ describe('finalizeSitemapOutputs', () => {
     writer.write({ route: '/llms.txt', owner: 'llmsTxt', contents: '# Corpus\n' });
     finalize({}, { writer });
     writer.commit();
-    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain(
-      '# llms.txt: https://example.com/llms.txt',
-    );
+    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain('# llms.txt: https://example.com/llms.txt');
   });
 
   test('expected but missing output warns once and is not advertised', () => {
@@ -140,27 +125,15 @@ describe('finalizeSitemapOutputs', () => {
   });
 
   test('explicit always policy advertises a runtime sitemap without a static file', () => {
-    const result = finalize(
-      {
-        discovery: {
-          robots: { enabled: true, includeSitemap: true, sitemapPath: '/runtime-sitemap.xml' },
-        },
-      },
-      { sitemapPolicy: 'always' },
-    );
+    const result = finalize({ discovery: { robots: { enabled: true, includeSitemap: true, sitemapPath: '/runtime-sitemap.xml' } } }, { sitemapPolicy: 'always' });
 
     expect(result.sitemapAdvertised).toBe(true);
-    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain(
-      'Sitemap: https://example.com/runtime-sitemap.xml',
-    );
+    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain('Sitemap: https://example.com/runtime-sitemap.xml');
   });
 
   test('never policy suppresses an existing sitemap', () => {
     writeFileSync(join(dir, 'sitemap-index.xml'), VALID_SITEMAP);
-    const result = finalize(
-      { discovery: { robots: { enabled: true, includeSitemap: false } } },
-      { sitemapPolicy: 'never', sitemapExpected: true },
-    );
+    const result = finalize({ discovery: { robots: { enabled: true, includeSitemap: false } } }, { sitemapPolicy: 'never', sitemapExpected: true });
 
     expect(result.sitemapAdvertised).toBe(false);
     expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).not.toContain('Sitemap:');
@@ -192,33 +165,23 @@ describe('finalizeSitemapOutputs', () => {
   test('a hand-authored sitemap is auto-detected without an official integration', () => {
     writeFileSync(join(dir, 'sitemap.xml'), VALID_SITEMAP);
     const result = finalize({
-      discovery: {
-        sitemap: { mode: 'external' },
-        robots: { enabled: true, sitemapPath: '/sitemap.xml' },
-      },
+      discovery: { sitemap: { mode: 'external' }, robots: { enabled: true, sitemapPath: '/sitemap.xml' } },
     });
 
     expect(result).toEqual({ aliasEmitted: false, sitemapAdvertised: true });
     expect(warnings).toEqual([]);
-    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain(
-      'Sitemap: https://example.com/sitemap.xml',
-    );
+    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain('Sitemap: https://example.com/sitemap.xml');
   });
 
   test('an existing alias target is preserved and can be advertised', () => {
     writeFileSync(join(dir, 'sitemap-index.xml'), VALID_SITEMAP);
     writeFileSync(join(dir, 'sitemap.xml'), EXISTING_SITEMAP);
-    const result = finalize(
-      { discovery: { robots: { enabled: true, sitemapPath: '/sitemap.xml' } } },
-      { sitemapExpected: true },
-    );
+    const result = finalize({ discovery: { robots: { enabled: true, sitemapPath: '/sitemap.xml' } } }, { sitemapExpected: true });
 
     expect(result).toEqual({ aliasEmitted: false, sitemapAdvertised: true });
     expect(readFileSync(join(dir, 'sitemap.xml'), 'utf8')).toBe(EXISTING_SITEMAP);
     expect(warnings.some((warning) => warning.includes('already exists'))).toBe(true);
-    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain(
-      'Sitemap: https://example.com/sitemap.xml',
-    );
+    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain('Sitemap: https://example.com/sitemap.xml');
   });
 
   test('does not advertise a previously owned sitemap scheduled for stale cleanup', () => {
@@ -274,9 +237,7 @@ describe('finalizeSitemapOutputs', () => {
     finalize({}, { writer });
 
     expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).not.toBe('earlier phase');
-    expect(
-      warnings.some((warning) => warning.includes('robotsTxt and llmsTxt both write /robots.txt')),
-    ).toBe(true);
+    expect(warnings.some((warning) => warning.includes('robotsTxt and llmsTxt both write /robots.txt'))).toBe(true);
     expect(warnings).toContain('astro-aeo: overwriting an existing robots.txt in the build output');
     expect(writer.count('robotsTxt')).toBe(1);
   });
@@ -294,11 +255,7 @@ describe('finalizeSitemapOutputs', () => {
   });
 
   test('an index with a missing local shard is not advertised', () => {
-    writeFileSync(
-      join(dir, 'sitemap-index.xml'),
-      '<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        '<sitemap><loc>https://example.com/missing.xml</loc></sitemap></sitemapindex>',
-    );
+    writeFileSync(join(dir, 'sitemap-index.xml'), '<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + '<sitemap><loc>https://example.com/missing.xml</loc></sitemap></sitemapindex>');
 
     const result = finalize({}, { sitemapExpected: true });
 
@@ -307,26 +264,17 @@ describe('finalizeSitemapOutputs', () => {
   });
 
   test('accepts runtime-only sitemap URLs supplied through runtimeUrls', () => {
-    writeFileSync(
-      join(dir, 'sitemap-index.xml'),
-      '<?xml version="1.0" encoding="UTF-8"?>' +
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        '<url><loc>https://example.com/dynamic/item</loc></url></urlset>',
-    );
+    writeFileSync(join(dir, 'sitemap-index.xml'), '<?xml version="1.0" encoding="UTF-8"?>' + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + '<url><loc>https://example.com/dynamic/item</loc></url></urlset>');
     const diagnostics = [];
-    const result = finalizeSitemapOutputs(
-      distDir,
-      resolveConfig({ discovery: { robots: { enabled: true } } }),
-      {
-        siteUrl: 'https://example.com',
-        base: '',
-        sitemapExpected: true,
-        logger,
-        routePaths: new Set(['/']),
-        runtimeUrls: ['https://example.com/dynamic/item'],
-        onDiagnostic: (diagnostic) => diagnostics.push(diagnostic),
-      },
-    );
+    const result = finalizeSitemapOutputs(distDir, resolveConfig({ discovery: { robots: { enabled: true } } }), {
+      siteUrl: 'https://example.com',
+      base: '',
+      sitemapExpected: true,
+      logger,
+      routePaths: new Set(['/']),
+      runtimeUrls: ['https://example.com/dynamic/item'],
+      onDiagnostic: (diagnostic) => diagnostics.push(diagnostic),
+    });
 
     expect(result.sitemapAdvertised).toBe(true);
     expect(diagnostics.map((entry) => entry.code)).not.toContain('sitemap-route-missing');
@@ -334,12 +282,7 @@ describe('finalizeSitemapOutputs', () => {
   });
 
   test('accepts @astrojs/sitemap customPages URLs without project routes', () => {
-    writeFileSync(
-      join(dir, 'sitemap-index.xml'),
-      '<?xml version="1.0" encoding="UTF-8"?>' +
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        '<url><loc>https://example.com/custom/page</loc></url></urlset>',
-    );
+    writeFileSync(join(dir, 'sitemap-index.xml'), '<?xml version="1.0" encoding="UTF-8"?>' + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + '<url><loc>https://example.com/custom/page</loc></url></urlset>');
     const diagnostics = [];
     const result = finalizeSitemapOutputs(
       distDir,

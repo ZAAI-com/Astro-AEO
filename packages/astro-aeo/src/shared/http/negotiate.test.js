@@ -11,9 +11,7 @@ describe('parseAccept', () => {
   });
 
   test('lowercases types and tolerates whitespace', () => {
-    expect(parseAccept('  TEXT/Markdown ; q=0.5 ')).toEqual([
-      { type: 'text/markdown', parameters: [], q: 0.5 },
-    ]);
+    expect(parseAccept('  TEXT/Markdown ; q=0.5 ')).toEqual([{ type: 'text/markdown', parameters: [], q: 0.5 }]);
   });
 
   test('invalidates a header containing an entry that is not a media type', () => {
@@ -41,15 +39,7 @@ describe('parseAccept', () => {
   });
 
   test('invalidates malformed parameters instead of ignoring them', () => {
-    for (const value of [
-      'text/markdown;garbage',
-      'text/markdown;;',
-      'text/markdown;foo="unterminated',
-      'text/markdown;q=1;garbage',
-      'text/markdown;foo=',
-      'text/markdown;foo="\x7f"',
-      'text/markdown;foo="\\\x7f"',
-    ]) {
+    for (const value of ['text/markdown;garbage', 'text/markdown;;', 'text/markdown;foo="unterminated', 'text/markdown;q=1;garbage', 'text/markdown;foo=', 'text/markdown;foo="\x7f"', 'text/markdown;foo="\\\x7f"']) {
       expect(parseAccept(value), value).toBeNull();
       expect(prefersMarkdown(value), value).toBe(false);
     }

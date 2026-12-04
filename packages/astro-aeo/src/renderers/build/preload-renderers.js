@@ -2,22 +2,11 @@
 import { isAbsolute, resolve, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { AeoConfigError } from '../../shared/errors.js';
-import {
-  MarkdownRendererShapeError,
-  rendererOptions,
-  validateMarkdownRendererModule,
-} from '../markdown-renderers.js';
+import { MarkdownRendererShapeError, rendererOptions, validateMarkdownRendererModule } from '../markdown-renderers.js';
 import { isPlainObject } from '../../shared/object.js';
-import {
-  FILE_URL,
-  URL_SCHEME,
-  portableWindowsFileUrl,
-  splitSpecifierSuffix,
-} from '../../shared/node/module-specifier.js';
+import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../shared/node/module-specifier.js';
 
-const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (
-  new Function('specifier', 'return import(specifier)')
-);
+const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (new Function('specifier', 'return import(specifier)'));
 
 /**
  * @typedef {object} LoadedMarkdownRenderer
@@ -42,13 +31,7 @@ const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (
  * @param {(specifier: string) => Promise<any>} [load]
  * @returns {Promise<LoadedMarkdownRenderer[]>}
  */
-export async function preloadMarkdownRenderers(
-  configured,
-  projectRoot,
-  logger,
-  diagnostics = [],
-  load = nativeImport,
-) {
+export async function preloadMarkdownRenderers(configured, projectRoot, logger, diagnostics = [], load = nativeImport) {
   const ordered = orderMarkdownRenderers(configured);
   /** @type {LoadedMarkdownRenderer[]} */
   const loaded = [];
@@ -76,10 +59,7 @@ export async function preloadMarkdownRenderers(
 
     const descriptor = validateRendererDescriptor(configuredRenderer, index);
     const module = displayModule(descriptor.module);
-    const options = rendererOptions(
-      descriptor.options,
-      `astro-aeo: markdown.renderers[${index}].options`,
-    );
+    const options = rendererOptions(descriptor.options, `astro-aeo: markdown.renderers[${index}].options`);
     const specifier = resolveRendererSpecifier(descriptor.module, projectRoot);
 
     try {
@@ -88,9 +68,7 @@ export async function preloadMarkdownRenderers(
       if (names.has(implementation.name)) {
         reportRendererFailure(diagnostics, logger, {
           code: 'markdown-renderer-duplicate-name',
-          message:
-            `astro-aeo: more than one Markdown renderer is named "${implementation.name}"; ` +
-            `the renderer from "${module}" was omitted.`,
+          message: `astro-aeo: more than one Markdown renderer is named "${implementation.name}"; ` + `the renderer from "${module}" was omitted.`,
           sourcePath: module,
         });
         continue;
@@ -113,9 +91,7 @@ export async function preloadMarkdownRenderers(
       const reason = error instanceof MarkdownRendererShapeError ? ` ${error.message}` : '';
       reportRendererFailure(diagnostics, logger, {
         code: 'markdown-renderer-load-failed',
-        message:
-          `astro-aeo: Markdown renderer "${module}" failed to load and was omitted;` +
-          `${reason} rendered HTML extraction remains available.`,
+        message: `astro-aeo: Markdown renderer "${module}" failed to load and was omitted;` + `${reason} rendered HTML extraction remains available.`,
         sourcePath: module,
       });
     }
@@ -138,9 +114,7 @@ export function orderMarkdownRenderers(configured) {
     else remaining.push(renderer);
   }
   if (mdx.length > 1) {
-    throw new AeoConfigError(
-      'astro-aeo: markdown.renderers may register "astro-aeo/mdx" only once.',
-    );
+    throw new AeoConfigError('astro-aeo: markdown.renderers may register "astro-aeo/mdx" only once.');
   }
   return [...mdx, ...remaining];
 }
@@ -154,10 +128,7 @@ export function orderMarkdownRenderers(configured) {
 export function assertInlineMarkdownRenderersSupported(configured, environment) {
   if (!configured.some((renderer) => typeof renderer === 'function')) return;
   if (environment.command !== 'build' || environment.serverOutput || environment.hasOnDemandPage) {
-    throw new AeoConfigError(
-      'astro-aeo: inline markdown.renderers are supported only by fully prerendered builds. ' +
-        'Use an importable { module, options } descriptor for dev, server output, or an on-demand route.',
-    );
+    throw new AeoConfigError('astro-aeo: inline markdown.renderers are supported only by fully prerendered builds. ' + 'Use an importable { module, options } descriptor for dev, server output, or an on-demand route.');
   }
 }
 
@@ -184,20 +155,14 @@ export function runtimeMarkdownRendererModules(renderers) {
 /** @param {unknown} value @param {number} index */
 function validateRendererDescriptor(value, index) {
   if (!isPlainObject(value) || !('module' in value)) {
-    throw new AeoConfigError(
-      `astro-aeo: markdown.renderers[${index}] must be a renderer function or a { module, options } descriptor.`,
-    );
+    throw new AeoConfigError(`astro-aeo: markdown.renderers[${index}] must be a renderer function or a { module, options } descriptor.`);
   }
   const module = value.module;
   if (!(module instanceof URL) && (typeof module !== 'string' || module.trim() === '')) {
-    throw new AeoConfigError(
-      `astro-aeo: markdown.renderers[${index}].module must be a non-empty module specifier or file URL.`,
-    );
+    throw new AeoConfigError(`astro-aeo: markdown.renderers[${index}].module must be a non-empty module specifier or file URL.`);
   }
   if (module instanceof URL && module.protocol !== 'file:') {
-    throw new AeoConfigError(
-      `astro-aeo: markdown.renderers[${index}].module must be local; remote URL modules are not supported.`,
-    );
+    throw new AeoConfigError(`astro-aeo: markdown.renderers[${index}].module must be local; remote URL modules are not supported.`);
   }
   try {
     rendererOptions(value.options, `astro-aeo: markdown.renderers[${index}].options`);
@@ -223,27 +188,18 @@ export function resolveRendererSpecifier(module, projectRoot) {
   }
   if (value.startsWith('.') || isAbsolute(value) || win32.isAbsolute(value)) {
     const { pathname, suffix } = splitSpecifierSuffix(value);
-    const url =
-      win32.isAbsolute(pathname) && !isAbsolute(pathname)
-        ? portableWindowsFileUrl(pathname)
-        : pathToFileURL(resolve(projectRoot, pathname)).href;
+    const url = win32.isAbsolute(pathname) && !isAbsolute(pathname) ? portableWindowsFileUrl(pathname) : pathToFileURL(resolve(projectRoot, pathname)).href;
     return `${url}${suffix}`;
   }
   if (URL_SCHEME.test(value)) {
-    throw new AeoConfigError(
-      `astro-aeo: Markdown renderer "${value}" must be a local file or package module; remote modules are not supported.`,
-    );
+    throw new AeoConfigError(`astro-aeo: Markdown renderer "${value}" must be a local file or package module; remote modules are not supported.`);
   }
   return value;
 }
 
 /** @param {unknown} value */
 function isMdxDescriptor(value) {
-  return (
-    isPlainObject(value) &&
-    typeof value.module === 'string' &&
-    value.module.trim() === 'astro-aeo/mdx'
-  );
+  return isPlainObject(value) && typeof value.module === 'string' && value.module.trim() === 'astro-aeo/mdx';
 }
 
 /** @param {string | URL} module */

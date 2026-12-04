@@ -25,10 +25,7 @@ describe('allocateSmallCorpus', () => {
           sections: [
             {
               title: 'Pages',
-              selections: pages.map((item) => ({
-                page: item,
-                blocks: [item.markdown.split('\n\n')[0]],
-              })),
+              selections: pages.map((item) => ({ page: item, blocks: [item.markdown.split('\n\n')[0]] })),
             },
           ],
         },
@@ -55,17 +52,10 @@ describe('allocateSmallCorpus', () => {
 
   test('retains a fitting wrapper when the first indivisible block cannot fit', async () => {
     const item = page('/large', 'x'.repeat(500));
-    const locales = [
-      { locale: null, language: null, sections: [{ title: 'Pages', pages: [item] }] },
-    ];
+    const locales = [{ locale: null, language: null, sections: [{ title: 'Pages', pages: [item] }] }];
     const wrapper = renderSectionedCorpus({
       siteMeta,
-      locales: [
-        {
-          language: null,
-          sections: [{ title: 'Pages', selections: [{ page: item, blocks: [] }] }],
-        },
-      ],
+      locales: [{ language: null, sections: [{ title: 'Pages', selections: [{ page: item, blocks: [] }] }] }],
     });
     const result = await allocateSmallCorpus({
       siteMeta,
@@ -84,12 +74,7 @@ describe('allocateSmallCorpus', () => {
   });
 
   test('never publishes a preamble beyond the budget', async () => {
-    const result = await allocateSmallCorpus({
-      siteMeta,
-      locales: [],
-      maxTokens: 1,
-      count: countCharacters,
-    });
+    const result = await allocateSmallCorpus({ siteMeta, locales: [], maxTokens: 1, count: countCharacters });
     expect(result).toMatchObject({ text: '', tokenCount: 0 });
     expect(result.diagnostics[0].code).toBe('small-corpus-preamble-over-budget');
   });
@@ -104,12 +89,7 @@ describe('allocateSmallCorpus', () => {
       count: countCharacters,
     });
     expect(result.text).toContain(note);
-    const bare = await allocateSmallCorpus({
-      siteMeta,
-      locales: [],
-      maxTokens: 10_000,
-      count: countCharacters,
-    });
+    const bare = await allocateSmallCorpus({ siteMeta, locales: [], maxTokens: 10_000, count: countCharacters });
     expect(result.tokenCount).toBeGreaterThan(bare.tokenCount);
     // The note adds itself plus the blank separator line that follows it.
     expect(result.tokenCount - bare.tokenCount).toBe(note.length + 2);
@@ -129,32 +109,16 @@ describe('allocateSmallCorpus', () => {
 describe('planSectionChunks', () => {
   test('does not count a duplicate page wrapper when a heading section stays in the current chunk', async () => {
     const item = page('/guide', 'Intro.\n\n## Section\n\nFirst.\n\nSecond.');
-    const full = renderChunkFragments([
-      {
-        page: item,
-        blocks: ['Intro.', '## Section\n\nFirst.', 'Second.'],
-        includeDescription: true,
-      },
-    ]);
-    const result = await planSectionChunks({
-      pages: [item],
-      maxTokens: full.length,
-      count: countCharacters,
-    });
+    const full = renderChunkFragments([{ page: item, blocks: ['Intro.', '## Section\n\nFirst.', 'Second.'], includeDescription: true }]);
+    const result = await planSectionChunks({ pages: [item], maxTokens: full.length, count: countCharacters });
     expect(result.chunks).toHaveLength(1);
     expect(result.chunks[0].text).toBe(full);
   });
 
   test('moves a fitting complete heading section to the next chunk', async () => {
     const item = page('/guide', 'Intro.\n\n## Section\n\nFirst.\n\nSecond.');
-    const fresh = renderChunkFragments([
-      { page: item, blocks: ['## Section\n\nFirst.', 'Second.'], includeDescription: false },
-    ]);
-    const result = await planSectionChunks({
-      pages: [item],
-      maxTokens: fresh.length,
-      count: countCharacters,
-    });
+    const fresh = renderChunkFragments([{ page: item, blocks: ['## Section\n\nFirst.', 'Second.'], includeDescription: false }]);
+    const result = await planSectionChunks({ pages: [item], maxTokens: fresh.length, count: countCharacters });
     expect(result.chunks).toHaveLength(2);
     expect(result.chunks[0].text).toContain('Intro.');
     expect(result.chunks[0].text).not.toContain('## Section');
@@ -163,26 +127,16 @@ describe('planSectionChunks', () => {
 
   test('emits oversized heading and content together with a diagnostic', async () => {
     const markdown = `## Large\n\n${'content '.repeat(50)}`;
-    const result = await planSectionChunks({
-      pages: [page('/large', markdown)],
-      maxTokens: 100,
-      count: countCharacters,
-    });
+    const result = await planSectionChunks({ pages: [page('/large', markdown)], maxTokens: 100, count: countCharacters });
     expect(result.chunks).toHaveLength(1);
     expect(result.chunks[0].text).toContain(markdown);
-    expect(result.diagnostics).toContainEqual(
-      expect.objectContaining({ code: 'corpus-chunk-over-budget' }),
-    );
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'corpus-chunk-over-budget' }));
   });
 
   test('splits at paragraph boundaries and omits descriptions on continuations', async () => {
     const item = page('/guide', 'First block.\n\nSecond block.');
-    const first = renderChunkFragments([
-      { page: item, blocks: ['First block.'], includeDescription: true },
-    ]);
-    const second = renderChunkFragments([
-      { page: item, blocks: ['Second block.'], includeDescription: false },
-    ]);
+    const first = renderChunkFragments([{ page: item, blocks: ['First block.'], includeDescription: true }]);
+    const second = renderChunkFragments([{ page: item, blocks: ['Second block.'], includeDescription: false }]);
     const result = await planSectionChunks({
       pages: [item],
       maxTokens: Math.max(first.length, second.length),
@@ -196,19 +150,11 @@ describe('planSectionChunks', () => {
 
   test('keeps fenced code intact and emits an over-budget chunk diagnostic', async () => {
     const fence = '```js\n' + 'x'.repeat(100) + '\n```';
-    const result = await planSectionChunks({
-      pages: [page('/code', fence)],
-      maxTokens: 20,
-      count: countCharacters,
-    });
+    const result = await planSectionChunks({ pages: [page('/code', fence)], maxTokens: 20, count: countCharacters });
     expect(result.chunks).toHaveLength(1);
     expect(result.chunks[0]).toMatchObject({ overBudget: true, pageIds: ['/code'] });
     expect(result.chunks[0].text).toContain(fence);
-    expect(result.diagnostics[0]).toMatchObject({
-      code: 'corpus-chunk-over-budget',
-      pageId: '/code',
-      part: 1,
-    });
+    expect(result.diagnostics[0]).toMatchObject({ code: 'corpus-chunk-over-budget', pageId: '/code', part: 1 });
   });
 
   test('sorts pages by canonical URL before packing', async () => {

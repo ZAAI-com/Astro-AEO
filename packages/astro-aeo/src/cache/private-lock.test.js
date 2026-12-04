@@ -2,15 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir, hostname } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,10 +25,7 @@ function deadPid() {
 }
 
 function seedStaleLock(path, pid = deadPid()) {
-  writeFileSync(
-    path,
-    `${JSON.stringify({ version: 1, hostname: hostname(), pid, nonce: 'stale-nonce-0001' })}\n`,
-  );
+  writeFileSync(path, `${JSON.stringify({ version: 1, hostname: hostname(), pid, nonce: 'stale-nonce-0001' })}\n`);
   return readFileSync(path, 'utf8');
 }
 
@@ -144,9 +133,7 @@ describe('acquirePrivateLock', () => {
     const path = join(directory, 'lock');
     seedStaleLock(path);
     const original = (await vi.importActual('node:fs')).openSync;
-    const error = Object.assign(new Error('private path must not enter diagnostics'), {
-      code: 'EACCES',
-    });
+    const error = Object.assign(new Error('private path must not enter diagnostics'), { code: 'EACCES' });
     vi.spyOn(fs, 'openSync').mockImplementation((target, ...args) => {
       if (target === `${path}.reclaim`) throw error;
       return original(target, ...args);
@@ -221,14 +208,7 @@ try {
 `,
     );
 
-    const children = Array.from({ length: 8 }, () =>
-      spawn(process.execPath, [
-        script,
-        path,
-        barrier,
-        join(results, `r-${Math.random().toString(36).slice(2)}`),
-      ]),
-    );
+    const children = Array.from({ length: 8 }, () => spawn(process.execPath, [script, path, barrier, join(results, `r-${Math.random().toString(36).slice(2)}`)]));
     await new Promise((resolve) => setTimeout(resolve, 200));
     writeFileSync(barrier, '');
     await Promise.all(
@@ -287,15 +267,7 @@ describe('inspectPrivateLock', () => {
   test('reports foreign hosts without exposing their name', () => {
     const directory = tempDirectory();
     const path = join(directory, 'lock');
-    writeFileSync(
-      path,
-      JSON.stringify({
-        version: 1,
-        hostname: 'private-foreign-host',
-        pid: process.pid,
-        nonce: 'foreign-nonce-01',
-      }),
-    );
+    writeFileSync(path, JSON.stringify({ version: 1, hostname: 'private-foreign-host', pid: process.pid, nonce: 'foreign-nonce-01' }));
     expect(inspectPrivateLock(path)).toEqual({
       present: true,
       mutexPresent: false,
@@ -322,11 +294,7 @@ describe('inspectPrivateLock', () => {
     vi.spyOn(fs, 'lstatSync').mockImplementation(() => {
       throw Object.assign(new Error('private'), { code: 'EACCES' });
     });
-    expect(inspectPrivateLock('/unreadable')).toEqual({
-      present: false,
-      mutexPresent: false,
-      record: null,
-    });
+    expect(inspectPrivateLock('/unreadable')).toEqual({ present: false, mutexPresent: false, record: null });
   });
 
   test('a symlink swapped in after lstat is not followed', async () => {

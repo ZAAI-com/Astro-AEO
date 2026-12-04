@@ -16,9 +16,7 @@ import { ASTRO_BIN, PACKAGE_ROOT } from '../../test/setup/paths.js';
 // without an adapter would fail `astro build` outright.
 const TEMP_PARENT = join(PACKAGE_ROOT, '.astro');
 mkdirSync(TEMP_PARENT, { recursive: true });
-const astroPkg = JSON.parse(
-  readFileSync(join(PACKAGE_ROOT, 'node_modules', 'astro', 'package.json'), 'utf8'),
-);
+const astroPkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules', 'astro', 'package.json'), 'utf8'));
 // Astro 6 and older derive a dynamic route's trailing-slash pattern from the project
 // configuration alone, so under `trailingSlash: 'always'` the injected `.md` catch-all
 // only matches `/about.md/`. Astro 7 relaxes that for any endpoint route whose pattern
@@ -161,11 +159,7 @@ function resolveBase(output, fallback) {
 async function startServer(root) {
   const port = await freePort();
   let output = '';
-  const child = spawn(
-    'node',
-    [ASTRO_BIN, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)],
-    { cwd: PACKAGE_ROOT, env: childEnv(), stdio: ['ignore', 'pipe', 'pipe'] },
-  );
+  const child = spawn('node', [ASTRO_BIN, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)], { cwd: PACKAGE_ROOT, env: childEnv(), stdio: ['ignore', 'pipe', 'pipe'] });
   servers.add(child);
   child.stdout.on('data', (chunk) => {
     output += String(chunk).replace(ANSI, '');
@@ -375,43 +369,40 @@ describe('development artifacts survive a redirect-owned 404', { concurrent: fal
     ['an endpoint at the path', 'src/pages/llms-small.txt.js', ENDPOINT_PAGE],
     ['an endpoint index under the path', 'src/pages/llms-small.txt/index.js', ENDPOINT_PAGE],
     ['a page at the path', 'src/pages/llms-small.txt.astro', ASTRO_PAGE],
-  ])(
-    'the injected routes do not claim ownership away from Astro-AEO, %s',
-    async (_label, pageFile, pageSource) => {
-      // `corpus.small` defaults to disabled, and an artifact that is off is never
-      // injected. The fixture has to enable it, or the request below would bypass the
-      // fallback routes entirely and pass no matter how they registered.
-      const root = createFixture({ small: true });
-      // A project route at an artifact's served path must still win, which it cannot do
-      // if the fallback routes registered as project claims: in that case the runtime
-      // would decline the artifact and this body would never be reachable either.
-      write(root, pageFile, pageSource);
-      const running = await startServer(root);
-      const unowned = await startServer(createFixture({ small: true }));
+  ])('the injected routes do not claim ownership away from Astro-AEO, %s', async (_label, pageFile, pageSource) => {
+    // `corpus.small` defaults to disabled, and an artifact that is off is never
+    // injected. The fixture has to enable it, or the request below would bypass the
+    // fallback routes entirely and pass no matter how they registered.
+    const root = createFixture({ small: true });
+    // A project route at an artifact's served path must still win, which it cannot do
+    // if the fallback routes registered as project claims: in that case the runtime
+    // would decline the artifact and this body would never be reachable either.
+    write(root, pageFile, pageSource);
+    const running = await startServer(root);
+    const unowned = await startServer(createFixture({ small: true }));
 
-      const owned = await request(`${running.base}/llms-small.txt`);
-      expect(owned.status).toBe(200);
-      expect(await owned.text()).toContain('project owned');
+    const owned = await request(`${running.base}/llms-small.txt`);
+    expect(owned.status).toBe(200);
+    expect(await owned.text()).toContain('project owned');
 
-      // Negative control: the same server, the same artifact, no project route. This
-      // is what the assertion above is distinguishing itself from, and it is what
-      // fails if `corpus.small` ever stops being injected here.
-      const unclaimed = await request(`${unowned.base}/llms-small.txt`);
-      expect(unclaimed.status).toBe(200);
-      expect(await unclaimed.text()).not.toContain('project owned');
+    // Negative control: the same server, the same artifact, no project route. This
+    // is what the assertion above is distinguishing itself from, and it is what
+    // fails if `corpus.small` ever stops being injected here.
+    const unclaimed = await request(`${unowned.base}/llms-small.txt`);
+    expect(unclaimed.status).toBe(200);
+    expect(await unclaimed.text()).not.toContain('project owned');
 
-      // Positive control on the same server: Astro-AEO still owns what it claimed.
-      const llms = await request(`${running.base}/llms.txt`);
-      expect(llms.status).toBe(200);
-      expect(await llms.text()).toContain('/about.md');
+    // Positive control on the same server: Astro-AEO still owns what it claimed.
+    const llms = await request(`${running.base}/llms.txt`);
+    expect(llms.status).toBe(200);
+    expect(await llms.text()).toContain('/about.md');
 
-      // Standing down also means Astro never sees two routes for one static path.
-      expect(running.output()).not.toContain('cannot be defined more than once');
+    // Standing down also means Astro never sees two routes for one static path.
+    expect(running.output()).not.toContain('cannot be defined more than once');
 
-      await stopServer(unowned);
-      await stopServer(running);
-    },
-  );
+    await stopServer(unowned);
+    await stopServer(running);
+  });
 
   // The injected catch-all has to render on demand to be dispatched at all, which puts
   // the whole development server in server mode and sends every internal rewrite to a

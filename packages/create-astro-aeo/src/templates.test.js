@@ -5,18 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, describe, test } from 'node:test';
-import {
-  findRepository,
-  known,
-  openTemplates,
-  outsideLinkTarget,
-  pinAstroAeo,
-  readRecipeIndex,
-  recipeDescriptions,
-  repositoryWebUrl,
-  rewriteMarkdownLinks,
-  templatePath,
-} from './templates.js';
+import { findRepository, known, openTemplates, outsideLinkTarget, pinAstroAeo, readRecipeIndex, recipeDescriptions, repositoryWebUrl, rewriteMarkdownLinks, templatePath } from './templates.js';
 
 const PACKAGE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const repository = await findRepository(PACKAGE_ROOT);
@@ -51,35 +40,19 @@ describe('template transforms', () => {
 
 describe('recipe descriptions', () => {
   test('come from the table in recipes/README.md, as plain text', () => {
-    const table = recipeDescriptions(
-      [
-        '| Recipe | Shows |',
-        '|---|---|',
-        '| [blog](blog/) | dated posts, `ArticleJsonLd`, [links](x.md) kept as text |',
-        '| [other](elsewhere/) | not a recipe row |',
-      ].join('\n'),
-    );
+    const table = recipeDescriptions(['| Recipe | Shows |', '|---|---|', '| [blog](blog/) | dated posts, `ArticleJsonLd`, [links](x.md) kept as text |', '| [other](elsewhere/) | not a recipe row |'].join('\n'));
     assert.deepEqual([...table], [['blog', 'dated posts, ArticleJsonLd, links kept as text']]);
   });
 
   test('every recipe in this repository has one, in table order', async () => {
     const entries = await readRecipeIndex(repository.recipesDir);
-    const folders = (await readdir(repository.recipesDir, { withFileTypes: true }))
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name);
+    const folders = (await readdir(repository.recipesDir, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
     assert.equal(entries.length, 14);
     assert.deepEqual(entries.map((entry) => entry.name).sort(), folders.sort());
     for (const entry of entries) assert.ok(entry.description.length > 10, entry.name);
     assert.deepEqual(
       entries.filter((entry) => entry.database).map((entry) => entry.name),
-      [
-        'emdash',
-        'emdash-blog',
-        'emdash-marketing',
-        'emdash-portfolio',
-        'emdash-starter',
-        'emdash-cloudflare',
-      ],
+      ['emdash', 'emdash-blog', 'emdash-marketing', 'emdash-portfolio', 'emdash-starter', 'emdash-cloudflare'],
     );
   });
 
@@ -89,10 +62,7 @@ describe('recipe descriptions', () => {
       await mkdir(join(recipes, name), { recursive: true });
       await writeFile(join(recipes, name, 'package.json'), '{}\n');
     }
-    await writeFile(
-      join(recipes, 'README.md'),
-      '| Recipe | Shows |\n|---|---|\n| [blog](blog/) | a blog |\n| [gone](gone/) | removed |\n',
-    );
+    await writeFile(join(recipes, 'README.md'), '| Recipe | Shows |\n|---|---|\n| [blog](blog/) | a blog |\n| [gone](gone/) | removed |\n');
     await assert.rejects(readRecipeIndex(recipes), (error) => {
       assert.match(String(error), /recipe new-one has no description/);
       assert.match(String(error), /names gone, which is not a folder/);
@@ -127,8 +97,7 @@ describe('links that leave the recipe', () => {
     isDirectory: (/** @type {string} */ path) => directories.has(path),
   };
   /** @param {string} markdown */
-  const rewrite = (markdown) =>
-    rewriteMarkdownLinks(markdown, (target) => outsideLinkTarget(target, context));
+  const rewrite = (markdown) => rewriteMarkdownLinks(markdown, (target) => outsideLinkTarget(target, context));
 
   test('the repository address comes from package.json repository.url', async () => {
     assert.equal(repositoryWebUrl('git+https://github.com/ZAAI-com/Astro-AEO.git'), repository);
@@ -145,39 +114,22 @@ describe('links that leave the recipe', () => {
   });
 
   test('keep absolute URLs, root-absolute paths and pure anchors', () => {
-    for (const target of [
-      'https://emdashcms.com/',
-      'mailto:a@example.com',
-      '/guides/',
-      '#run-it',
-    ]) {
+    for (const target of ['https://emdashcms.com/', 'mailto:a@example.com', '/guides/', '#run-it']) {
       assert.equal(outsideLinkTarget(target, context), target);
     }
   });
 
   test('point a sibling folder at tree/main and a file at blob/main', () => {
-    assert.equal(
-      outsideLinkTarget('../emdash/', context),
-      `${repository}/tree/main/recipes/emdash`,
-    );
+    assert.equal(outsideLinkTarget('../emdash/', context), `${repository}/tree/main/recipes/emdash`);
     assert.equal(outsideLinkTarget('../emdash', context), `${repository}/tree/main/recipes/emdash`);
     assert.equal(outsideLinkTarget('../../docs', context), `${repository}/tree/main/docs`);
-    assert.equal(
-      outsideLinkTarget('../README.md', context),
-      `${repository}/blob/main/recipes/README.md`,
-    );
+    assert.equal(outsideLinkTarget('../README.md', context), `${repository}/blob/main/recipes/README.md`);
     assert.equal(outsideLinkTarget('../..', context), `${repository}/tree/main`);
   });
 
   test('keep the fragment and the query string', () => {
-    assert.equal(
-      outsideLinkTarget('../emdash/README.md#run-it', context),
-      `${repository}/blob/main/recipes/emdash/README.md#run-it`,
-    );
-    assert.equal(
-      outsideLinkTarget('../../docs/rules.md?plain=1#rule-ids', context),
-      `${repository}/blob/main/docs/rules.md?plain=1#rule-ids`,
-    );
+    assert.equal(outsideLinkTarget('../emdash/README.md#run-it', context), `${repository}/blob/main/recipes/emdash/README.md#run-it`);
+    assert.equal(outsideLinkTarget('../../docs/rules.md?plain=1#rule-ids', context), `${repository}/blob/main/docs/rules.md?plain=1#rule-ids`);
   });
 
   test('refuse a link that leaves the repository', () => {
@@ -229,10 +181,7 @@ describe('every real template', () => {
           }
           const path = target.split(/[?#]/)[0];
           const resolved = posix.normalize(posix.join(from, path));
-          assert.ok(
-            resolved === 'template' || resolved.startsWith('template/'),
-            `${entry.name}/${file.path} links to ${target}, outside the template`,
-          );
+          assert.ok(resolved === 'template' || resolved.startsWith('template/'), `${entry.name}/${file.path} links to ${target}, outside the template`);
           return target;
         });
       }

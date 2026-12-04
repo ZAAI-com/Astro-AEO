@@ -1,11 +1,5 @@
 import { test, expect, describe, vi } from 'vitest';
-import {
-  aeoRuntimeConfigPlugin,
-  DEV_ON_DEMAND_WARNING_KEY,
-  DEVELOPMENT_DYNAMIC_ROUTE_LOADER_SENTINEL,
-  DYNAMIC_ROUTES_ID,
-  RUNTIME_CONFIG_ID,
-} from './virtual-plugin.js';
+import { aeoRuntimeConfigPlugin, DEV_ON_DEMAND_WARNING_KEY, DEVELOPMENT_DYNAMIC_ROUTE_LOADER_SENTINEL, DYNAMIC_ROUTES_ID, RUNTIME_CONFIG_ID } from './virtual-plugin.js';
 import { resolveConfig } from '../../config/config.js';
 
 let evaluatedHotModule = 0;
@@ -20,15 +14,8 @@ async function loadGeneratedHotModule(source, routes, modules) {
   const key = `__astroAeoHotModule${evaluatedHotModule++}`;
   globalThis[key] = { routes, modules };
   const transformed = source
-    .replace(
-      'const __astroAeoLoadRoutes = async () => {',
-      `const __astroAeoTestRoutes = globalThis[${JSON.stringify(key)}].routes;\n` +
-        'const __astroAeoLoadRoutes = async () => {',
-    )
-    .replace(
-      '    const value = await import("virtual:astro:routes");',
-      '    const value = { routes: __astroAeoTestRoutes };',
-    )
+    .replace('const __astroAeoLoadRoutes = async () => {', `const __astroAeoTestRoutes = globalThis[${JSON.stringify(key)}].routes;\n` + 'const __astroAeoLoadRoutes = async () => {')
+    .replace('    const value = await import("virtual:astro:routes");', '    const value = { routes: __astroAeoTestRoutes };')
     .replace(/import\.meta\.glob\([^\n]+\)/, `globalThis[${JSON.stringify(key)}].modules`);
   try {
     return await import(`data:text/javascript,${encodeURIComponent(transformed)}#${key}`);
@@ -56,9 +43,7 @@ describe('aeoRuntimeConfigPlugin', () => {
     expect(code).toContain('export const DYNAMIC_ROUTE_SOURCE = null');
     expect(code).toContain('export default RUNTIME;');
 
-    const { RUNTIME, CATALOG_LOADERS } = new Function(
-      `${code.replace(/export const /g, 'const ').replace('export default RUNTIME;', '')} return { RUNTIME, CATALOG_LOADERS };`,
-    )();
+    const { RUNTIME, CATALOG_LOADERS } = new Function(`${code.replace(/export const /g, 'const ').replace('export default RUNTIME;', '')} return { RUNTIME, CATALOG_LOADERS };`)();
     expect(RUNTIME.command).toBe('dev');
     expect(RUNTIME.config.markdown.enabled).toBe(true);
     expect(CATALOG_LOADERS).toEqual([]);
@@ -127,9 +112,7 @@ describe('aeoRuntimeConfigPlugin', () => {
       ],
     );
     const code = plugin.load(`\0${RUNTIME_CONFIG_ID}`);
-    expect(code).toContain(
-      'import __astroAeoMarkdown0 from "/project/src/pages/interactive.mdx?raw";',
-    );
+    expect(code).toContain('import __astroAeoMarkdown0 from "/project/src/pages/interactive.mdx?raw";');
     expect(code).toContain('"/interactive": { kind: "mdx", body:');
     expect(code).not.toContain('markdown: __astroAeoStripFrontmatter');
   });
@@ -180,9 +163,7 @@ describe('aeoRuntimeConfigPlugin', () => {
     expect(code).toContain('export const RUNTIME_PLUGIN_LOADERS = [{ name: "feed"');
     expect(code).toContain('options: { "label": "Answers" }');
     expect(code).toContain('stages: ["artifact:generate", "artifact:validate"]');
-    expect(code).toContain(
-      'hookManifest: [{ "stage": "artifact:generate", "ordinal": 0 }, { "stage": "artifact:validate", "ordinal": 0 }]',
-    );
+    expect(code).toContain('hookManifest: [{ "stage": "artifact:generate", "ordinal": 0 }, { "stage": "artifact:validate", "ordinal": 0 }]');
     expect(code).toContain('claims: [{ "id": "feed", "pathname": "/feed.txt", "replace": true }]');
     expect(code).toContain('load: () => import("file:///project/runtime.js")');
     expect(code).not.toContain('import * as');
@@ -244,19 +225,14 @@ describe('aeoRuntimeConfigPlugin', () => {
             specifier: '/project/src/pages/products/[slug].astro',
             pattern: '/products/[slug]',
             params: ['slug'],
-            segments: [
-              [{ content: 'products', dynamic: false, spread: false }],
-              [{ content: 'slug', dynamic: true, spread: false }],
-            ],
+            segments: [[{ content: 'products', dynamic: false, spread: false }], [{ content: 'slug', dynamic: true, spread: false }]],
           },
         ],
       }),
     );
 
     const runtime = plugin.load(`\0${RUNTIME_CONFIG_ID}`);
-    expect(runtime).toContain(
-      'export const DYNAMIC_ROUTE_SOURCE = { mode: "startup", load: () => import("astro-aeo:dynamic-routes") }',
-    );
+    expect(runtime).toContain('export const DYNAMIC_ROUTE_SOURCE = { mode: "startup", load: () => import("astro-aeo:dynamic-routes") }');
     expect(runtime).not.toContain('/project/src/pages/products/[slug].astro');
 
     const routes = plugin.load(`\0${DYNAMIC_ROUTES_ID}`);
@@ -328,14 +304,10 @@ describe('aeoRuntimeConfigPlugin', () => {
       params: ['slug'],
       segments: [[{ content: 'slug', dynamic: true, spread: false }]],
     };
-    const generated = await loadGeneratedHotModule(
-      plugin.load(`\0${DYNAMIC_ROUTES_ID}`),
-      [{ routeData: wrapped }, direct],
-      {
-        '/src/pages/wrapped/[slug].astro': wrappedLoad,
-        '/src/pages/direct/[slug].astro': directLoad,
-      },
-    );
+    const generated = await loadGeneratedHotModule(plugin.load(`\0${DYNAMIC_ROUTES_ID}`), [{ routeData: wrapped }, direct], {
+      '/src/pages/wrapped/[slug].astro': wrappedLoad,
+      '/src/pages/direct/[slug].astro': directLoad,
+    });
 
     expect(generated.list[DEVELOPMENT_DYNAMIC_ROUTE_LOADER_SENTINEL]).toBe(true);
     expect(await generated.list()).toEqual([
@@ -483,16 +455,8 @@ describe('aeoRuntimeConfigPlugin', () => {
       },
     ];
     const modules = { '/src/pages/live/[slug].astro': async () => ({}) };
-    const first = await loadGeneratedHotModule(
-      plugin.load(`\0${DYNAMIC_ROUTES_ID}`),
-      onDemandRoute,
-      modules,
-    );
-    const second = await loadGeneratedHotModule(
-      plugin.load(`\0${DYNAMIC_ROUTES_ID}`),
-      onDemandRoute,
-      modules,
-    );
+    const first = await loadGeneratedHotModule(plugin.load(`\0${DYNAMIC_ROUTES_ID}`), onDemandRoute, modules);
+    const second = await loadGeneratedHotModule(plugin.load(`\0${DYNAMIC_ROUTES_ID}`), onDemandRoute, modules);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
       expect(await first.list()).toEqual([]);

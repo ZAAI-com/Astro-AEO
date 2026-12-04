@@ -6,40 +6,12 @@ import { assertNoRemovedKeys } from './config-removed.js';
 import { AeoConfigError } from '../shared/errors.js';
 import { resolveSitemapPolicy } from '../discovery/sitemap/build/sitemap-plan.js';
 import { assertExactPathname } from '../output/artifact-path.js';
-import {
-  resolveAnalytics,
-  resolveCacheControl,
-  resolveCorpusRag,
-  resolveCorpusVersions,
-  validateScalarOptions,
-} from './config-features.js';
+import { resolveAnalytics, resolveCacheControl, resolveCorpusRag, resolveCorpusVersions, validateScalarOptions } from './config-features.js';
 import { resolveProfileOrigins } from './config-profile.js';
 import { cloneConfigJson, resolveBoolean } from './primitives.js';
-import {
-  resolveRuntimeMaxPages,
-  validateCorpusChunkOptions,
-  validateCorpusCompressionOptions,
-  validateCorpusManifestOptions,
-  validateCorpusSmallOptions,
-  validateCorpusTokenizer,
-} from './validate-corpus.js';
-import {
-  validateCacheOptions,
-  validateI18nOptions,
-  validateIndexNowOptions,
-  validateRobotsOptions,
-} from './validate-discovery.js';
-import {
-  resolveDevDynamicDiscovery,
-  validateCatalogs,
-  validateExtractionSelectors,
-  validateMetadataDefaults,
-  validatePlugins,
-  validateRenderers,
-  validateReplacementPaths,
-  validateSchemaOptions,
-  validateValidationOptions,
-} from './validate-options.js';
+import { resolveRuntimeMaxPages, validateCorpusChunkOptions, validateCorpusCompressionOptions, validateCorpusManifestOptions, validateCorpusSmallOptions, validateCorpusTokenizer } from './validate-corpus.js';
+import { validateCacheOptions, validateI18nOptions, validateIndexNowOptions, validateRobotsOptions } from './validate-discovery.js';
+import { resolveDevDynamicDiscovery, validateCatalogs, validateExtractionSelectors, validateMetadataDefaults, validatePlugins, validateRenderers, validateReplacementPaths, validateSchemaOptions, validateValidationOptions } from './validate-options.js';
 
 /** @type {import('../index.js').SectionRule[]} */
 export const DEFAULT_SECTIONS = [{ title: 'Home', match: '/' }];
@@ -55,9 +27,7 @@ export function resolveConfig(rawConfig = {}, logger) {
 
   // A copy with `undefined` keys dropped at every depth, so an explicit
   // `undefined` falls through to the default exactly as an absent key does.
-  const userConfig = /** @type {import('../index.js').AstroAeoConfig} */ (
-    deepMerge({}, /** @type {Record<string, any>} */ (rawConfig))
-  );
+  const userConfig = /** @type {import('../index.js').AstroAeoConfig} */ (deepMerge({}, /** @type {Record<string, any>} */ (rawConfig)));
   validateScalarOptions(userConfig);
   validateExtractionSelectors(userConfig.markdown?.extraction);
   validateCatalogs(userConfig.pages?.catalogs);
@@ -70,16 +40,9 @@ export function resolveConfig(rawConfig = {}, logger) {
   const i18n = validateI18nOptions(userConfig.i18n);
   const cache = validateCacheOptions(userConfig.cache);
   if (userConfig.site?.organization !== undefined && !isPlainObject(userConfig.site.organization)) {
-    throw new AeoConfigError(
-      'astro-aeo: site.organization must be a Schema.org entity or ID reference object.',
-    );
+    throw new AeoConfigError('astro-aeo: site.organization must be a Schema.org entity or ID reference object.');
   }
-  const organization =
-    userConfig.site?.organization === undefined
-      ? undefined
-      : /** @type {import('../schema.js').SchemaEntity | import('../schema.js').EntityReference} */ (
-          cloneConfigJson(userConfig.site.organization, 'site.organization')
-        );
+  const organization = userConfig.site?.organization === undefined ? undefined : /** @type {import('../schema.js').SchemaEntity | import('../schema.js').EntityReference} */ (cloneConfigJson(userConfig.site.organization, 'site.organization'));
 
   const markdown = userConfig.markdown ?? {};
   const extraction = markdown.extraction ?? {};
@@ -103,21 +66,11 @@ export function resolveConfig(rawConfig = {}, logger) {
 
   const sitemapFilenameBase = sitemap.options?.filenameBase ?? 'sitemap';
   const sitemapMode = sitemap.mode ?? 'auto';
-  const sitemapPolicy =
-    sitemapMode === 'disabled' ? 'never' : resolveSitemapPolicy(robots.includeSitemap);
+  const sitemapPolicy = sitemapMode === 'disabled' ? 'never' : resolveSitemapPolicy(robots.includeSitemap);
   const indexEnabled = resolveBoolean(corpusIndex.enabled, 'corpus.index.enabled', true);
   const fullEnabled = resolveBoolean(corpusFull.enabled, 'corpus.full.enabled', true);
-  if (
-    corpusManifest.enabled &&
-    !indexEnabled &&
-    !fullEnabled &&
-    !corpusSmall.enabled &&
-    !corpusChunks.enabled &&
-    !(corpusRag.enabled && corpusRag.publish)
-  ) {
-    throw new AeoConfigError(
-      'astro-aeo: corpus.manifest.enabled requires at least one enabled corpus index, full, small, chunks, or public RAG artifact.',
-    );
+  if (corpusManifest.enabled && !indexEnabled && !fullEnabled && !corpusSmall.enabled && !corpusChunks.enabled && !(corpusRag.enabled && corpusRag.publish)) {
+    throw new AeoConfigError('astro-aeo: corpus.manifest.enabled requires at least one enabled corpus index, full, small, chunks, or public RAG artifact.');
   }
 
   return {
@@ -256,14 +209,7 @@ const CONFIG_SHAPE = {
   corpus: {
     versions: { current: null, order: null },
     rag: { enabled: null, maxTokens: null, publish: null },
-    index: {
-      enabled: null,
-      sections: null,
-      defaultSection: null,
-      includeDescriptions: null,
-      showLastModified: null,
-      includeHtmlOnly: null,
-    },
+    index: { enabled: null, sections: null, defaultSection: null, includeDescriptions: null, showLastModified: null, includeHtmlOnly: null },
     full: { enabled: null, mode: null },
     small: { enabled: null, maxTokens: null },
     chunks: { enabled: null, maxTokensPerFile: null, by: null },
@@ -280,15 +226,7 @@ const CONFIG_SHAPE = {
     scope: null,
     sampleRate: null,
     strict: null,
-    adapter: {
-      type: null,
-      path: null,
-      url: null,
-      endpoint: null,
-      headers: PASSTHROUGH,
-      module: null,
-      options: PASSTHROUGH,
-    },
+    adapter: { type: null, path: null, url: null, endpoint: null, headers: PASSTHROUGH, module: null, options: PASSTHROUGH },
     privacy: { ip: null, query: null, referrer: null },
   },
   site: {
@@ -296,17 +234,7 @@ const CONFIG_SHAPE = {
     description: null,
     defaultLocale: null,
     organization: PASSTHROUGH,
-    profile: {
-      enabled: null,
-      name: null,
-      description: null,
-      website: null,
-      email: null,
-      logo: null,
-      sameAs: null,
-      entityType: null,
-      origins: PASSTHROUGH,
-    },
+    profile: { enabled: null, name: null, description: null, website: null, email: null, logo: null, sameAs: null, entityType: null, origins: PASSTHROUGH },
   },
   artifacts: { replace: null },
   metadata: { fillMissing: null, defaults: PASSTHROUGH },

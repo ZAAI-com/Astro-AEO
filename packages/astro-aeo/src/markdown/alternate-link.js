@@ -1,12 +1,5 @@
 // @ts-check
-import {
-  hasHtmlHead,
-  headTagSources,
-  htmlElementRanges,
-  htmlTagAttribute,
-  insertIntoHead,
-  replaceHeadTag,
-} from '../shared/html/html-head-ranges.js';
+import { hasHtmlHead, headTagSources, htmlElementRanges, htmlTagAttribute, insertIntoHead, replaceHeadTag } from '../shared/html/html-head-ranges.js';
 
 /** @param {string} html */
 export function hasMarkdownAlternateLink(html) {
@@ -25,9 +18,7 @@ export function matchMarkdownAlternateLinks(html) {
  * @param {string} html
  */
 function alternateLinkTags(html) {
-  return hasHtmlHead(html)
-    ? headTagSources(html, 'link')
-    : htmlElementRanges(html, 'link').map((element) => element.source);
+  return hasHtmlHead(html) ? headTagSources(html, 'link') : htmlElementRanges(html, 'link').map((element) => element.source);
 }
 
 /**
@@ -36,11 +27,7 @@ function alternateLinkTags(html) {
  * @param {'auto'|'always'} mode
  */
 export function withMarkdownAlternateLink(html, href, mode) {
-  const safeHref = href
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  const safeHref = href.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const tag = `<link rel="alternate" type="text/markdown" href="${safeHref}">`;
   if (hasMarkdownAlternateLink(html)) {
     return mode === 'always' ? replaceHeadTag(html, 'link', isMarkdownAlternate, tag) : html;
@@ -51,9 +38,7 @@ export function withMarkdownAlternateLink(html, href, mode) {
 /** @param {string} tag */
 function isMarkdownAlternate(tag) {
   const relations = (attribute(tag, 'rel') ?? '').split(/\s+/).map((value) => value.toLowerCase());
-  return (
-    relations.includes('alternate') && attribute(tag, 'type')?.toLowerCase() === 'text/markdown'
-  );
+  return relations.includes('alternate') && attribute(tag, 'type')?.toLowerCase() === 'text/markdown';
 }
 
 /** @param {string} tag @param {string} name */

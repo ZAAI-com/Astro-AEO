@@ -5,15 +5,11 @@ import { lstat, mkdir, open } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 
 /** @param {string} filename @param {string} [root] @returns {import('../../analytics.js').AnalyticsSink} */
-export function createJsonlSink(
-  filename = '.astro/aeo-analytics/events-v1.jsonl',
-  root = process.cwd(),
-) {
+export function createJsonlSink(filename = '.astro/aeo-analytics/events-v1.jsonl', root = process.cwd()) {
   const target = resolve(root, filename);
   const path = relative(root, target);
   // `relative()` uses a backslash on Windows, so parent components are matched with either separator.
-  if (!path || /^\.\.(?:[\\/]|$)/.test(path) || isAbsolute(path))
-    throw new TypeError('astro-aeo: analytics JSONL path must stay inside the project');
+  if (!path || /^\.\.(?:[\\/]|$)/.test(path) || isAbsolute(path)) throw new TypeError('astro-aeo: analytics JSONL path must stay inside the project');
   let queue = Promise.resolve();
   return (event) => {
     const work = queue.then(async () => {
@@ -21,8 +17,7 @@ export function createJsonlSink(
       // truncate existing logs; serialization keeps concurrent lines complete.
       let current = resolve(root);
       const rootStat = await lstat(current);
-      if (rootStat.isSymbolicLink() || !rootStat.isDirectory())
-        throw new Error('Unsafe analytics root');
+      if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) throw new Error('Unsafe analytics root');
       for (const part of relative(root, dirname(target)).split(/[\\/]/).filter(Boolean)) {
         current = resolve(current, part);
         try {
@@ -31,18 +26,9 @@ export function createJsonlSink(
           if (/** @type {NodeJS.ErrnoException} */ (error).code !== 'EEXIST') throw error;
         }
         const stat = await lstat(current);
-        if (stat.isSymbolicLink() || !stat.isDirectory())
-          throw new Error('Unsafe analytics directory');
+        if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error('Unsafe analytics directory');
       }
-      const file = await open(
-        target,
-        constants.O_WRONLY |
-          constants.O_APPEND |
-          constants.O_CREAT |
-          constants.O_NOFOLLOW |
-          constants.O_NONBLOCK,
-        0o600,
-      );
+      const file = await open(target, constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | constants.O_NOFOLLOW | constants.O_NONBLOCK, 0o600);
       try {
         if (!(await file.stat()).isFile()) throw new Error('Unsafe analytics destination');
         await file.chmod(0o600);

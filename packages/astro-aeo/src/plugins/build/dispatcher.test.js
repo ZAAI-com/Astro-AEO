@@ -36,9 +36,7 @@ describe('plugin dispatcher', () => {
     // failure code added later fails here instead of silently weakening
     // consumers such as the IndexNow inventory completeness check.
     const source = readFileSync(new URL('./dispatcher.js', import.meta.url), 'utf8');
-    const emitted = new Set(
-      [...source.matchAll(/failure\([^)]*'(plugin-[a-z-]+)'\)/g)].map((match) => match[1]),
-    );
+    const emitted = new Set([...source.matchAll(/failure\([^)]*'(plugin-[a-z-]+)'\)/g)].map((match) => match[1]));
     emitted.delete('plugin-scope-isolated');
     expect([...PLUGIN_PAGE_LOSS_CODES].sort()).toEqual([...emitted].sort());
     expect(PLUGIN_PAGE_LOSS_CODES.includes('plugin-scope-isolated')).toBe(false);
@@ -117,16 +115,10 @@ describe('plugin dispatcher', () => {
         },
       ],
     });
-    const result = await dispatcher.run(
-      'page:metadata',
-      { title: 'original' },
-      { pathname: '/one' },
-    );
+    const result = await dispatcher.run('page:metadata', { title: 'original' }, { pathname: '/one' });
     expect(result.isolated).toBe(true);
     expect(laterRan).toBe(false);
-    expect(result.diagnostics).toEqual([
-      expect.objectContaining({ code: 'plugin-invalid-diagnostics', pathname: '/one' }),
-    ]);
+    expect(result.diagnostics).toEqual([expect.objectContaining({ code: 'plugin-invalid-diagnostics', pathname: '/one' })]);
     expect(JSON.stringify(result.diagnostics)).not.toContain('private payload');
   });
 
@@ -144,8 +136,7 @@ describe('plugin dispatcher', () => {
                 {
                   code: 'source-warning',
                   severity: 'warning',
-                  message:
-                    'Authorization: Bearer SECRET <script data-astro-aeo-page>PRIVATE</script>',
+                  message: 'Authorization: Bearer SECRET <script data-astro-aeo-page>PRIVATE</script>',
                 },
               ],
             }));
@@ -224,34 +215,18 @@ describe('plugin dispatcher', () => {
 
   test('rejects cache declarations outside the page and graph stages', async () => {
     for (const stage of ['artifact:generate', 'artifact:validate', 'build:complete']) {
-      const { error, registered } = await rejectedCacheDeclaration(stage, {
-        pure: true,
-        version: '1',
-      });
+      const { error, registered } = await rejectedCacheDeclaration(stage, { pure: true, version: '1' });
       expect(error).toBeInstanceOf(AeoConfigError);
-      expect(error.message).toBe(
-        `astro-aeo: plugin "declares" cannot declare cache behavior for ${stage}.`,
-      );
+      expect(error.message).toBe(`astro-aeo: plugin "declares" cannot declare cache behavior for ${stage}.`);
       expect(registered).toBe(false);
     }
   });
 
   test('rejects malformed cache declarations', async () => {
-    for (const cache of [
-      null,
-      'v1',
-      [],
-      { pure: false, version: '1' },
-      { pure: 'true', version: '1' },
-      { pure: true },
-      { pure: true, version: 1 },
-      { pure: true, version: '   ' },
-    ]) {
+    for (const cache of [null, 'v1', [], { pure: false, version: '1' }, { pure: 'true', version: '1' }, { pure: true }, { pure: true, version: 1 }, { pure: true, version: '   ' }]) {
       const { error, registered } = await rejectedCacheDeclaration('page:metadata', cache);
       expect(error).toBeInstanceOf(AeoConfigError);
-      expect(error.message).toBe(
-        'astro-aeo: plugin "declares" registered an invalid cache declaration for page:metadata.',
-      );
+      expect(error.message).toBe('astro-aeo: plugin "declares" registered an invalid cache declaration for page:metadata.');
       expect(registered).toBe(false);
     }
   });
@@ -356,9 +331,7 @@ describe('plugin dispatcher', () => {
 
   test('rejects duplicate names, reserved names, and traversal claims', async () => {
     const plugin = { name: 'same', apiVersion: 1, setup() {} };
-    await expect(
-      createPluginDispatcher({ command: 'build', plugins: [plugin, plugin] }),
-    ).rejects.toThrow(/duplicate/);
+    await expect(createPluginDispatcher({ command: 'build', plugins: [plugin, plugin] })).rejects.toThrow(/duplicate/);
     await expect(
       createPluginDispatcher({
         command: 'build',
@@ -388,14 +361,7 @@ describe('plugin diagnostic sanitizing', () => {
   const reported = [
     { code: 'Bad Code!', severity: 'info', message: 'SECRET' },
     { code: 'x'.repeat(90), message: 'payload' },
-    {
-      code: '***',
-      severity: 'error',
-      message: 'payload',
-      pathname: '/ignored',
-      sourcePath: '/ignored',
-      details: { leak: 1 },
-    },
+    { code: '***', severity: 'error', message: 'payload', pathname: '/ignored', sourcePath: '/ignored', details: { leak: 1 } },
   ];
 
   /**
@@ -408,30 +374,9 @@ describe('plugin diagnostic sanitizing', () => {
     const details = { plugin, stage: 'page:metadata' };
     const long = 'x'.repeat(80);
     return [
-      {
-        version: 1,
-        code: 'bad-code-',
-        severity: 'info',
-        message: `Plugin "${shown}" reported bad-code- during page:metadata.`,
-        ...at,
-        details,
-      },
-      {
-        version: 1,
-        code: long,
-        severity: 'warning',
-        message: `Plugin "${shown}" reported ${long} during page:metadata.`,
-        ...at,
-        details,
-      },
-      {
-        version: 1,
-        code: '---',
-        severity: 'error',
-        message: `Plugin "${shown}" reported --- during page:metadata.`,
-        ...at,
-        details,
-      },
+      { version: 1, code: 'bad-code-', severity: 'info', message: `Plugin "${shown}" reported bad-code- during page:metadata.`, ...at, details },
+      { version: 1, code: long, severity: 'warning', message: `Plugin "${shown}" reported ${long} during page:metadata.`, ...at, details },
+      { version: 1, code: '---', severity: 'error', message: `Plugin "${shown}" reported --- during page:metadata.`, ...at, details },
     ];
   }
 
@@ -454,14 +399,8 @@ describe('plugin diagnostic sanitizing', () => {
         },
       ],
     });
-    const result = await dispatcher.run(
-      'page:metadata',
-      { title: 'x' },
-      pathname === undefined ? {} : { pathname },
-    );
-    expect(JSON.stringify(result.diagnostics)).toBe(
-      JSON.stringify(expected(name, shown, pathname)),
-    );
+    const result = await dispatcher.run('page:metadata', { title: 'x' }, pathname === undefined ? {} : { pathname });
+    expect(JSON.stringify(result.diagnostics)).toBe(JSON.stringify(expected(name, shown, pathname)));
   });
 
   test('drops undefined members and freezes the input, and rejects what JSON cannot carry', async () => {
@@ -481,17 +420,11 @@ describe('plugin diagnostic sanitizing', () => {
         },
       ],
     });
-    await dispatcher.run(
-      'page:metadata',
-      { a: 1, b: undefined, c: [1, undefined] },
-      { pathname: '/' },
-    );
+    await dispatcher.run('page:metadata', { a: 1, b: undefined, c: [1, undefined] }, { pathname: '/' });
     expect(seen).toEqual([{ a: 1, c: [1, null] }, true]);
     expect(Object.keys(/** @type {object} */ (seen[0]))).toEqual(['a', 'c']);
     for (const input of [{ n: 1n }, undefined, () => 1]) {
-      await expect(dispatcher.run('page:metadata', input, {})).rejects.toThrow(
-        new TypeError('page:metadata input must be serializable.'),
-      );
+      await expect(dispatcher.run('page:metadata', input, {})).rejects.toThrow(new TypeError('page:metadata input must be serializable.'));
     }
   });
 });

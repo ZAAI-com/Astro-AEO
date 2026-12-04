@@ -10,8 +10,7 @@ export function changesReport(baseline, current) {
   const currentComplete = current.inventoryComplete && currentTrusted;
   /** @param {readonly any[]} oldItems @param {readonly any[]} newItems @param {boolean} pages */
   const compare = (oldItems, newItems, pages) => {
-    const key = (/** @type {any} */ value) =>
-      pages ? JSON.stringify([value.pathname, value.locale, value.version]) : value.pathname;
+    const key = (/** @type {any} */ value) => (pages ? JSON.stringify([value.pathname, value.locale, value.version]) : value.pathname);
     const old = new Map(oldItems.map((item) => [key(item), item]));
     const now = new Map(newItems.map((item) => [key(item), item]));
     /** @type {import('../index.js').AeoChangeV1[]} */
@@ -20,31 +19,14 @@ export function changesReport(baseline, current) {
       const before = old.get(id),
         after = now.get(id),
         item = after ?? before;
-      const fields = pages
-        ? ['source', 'html', 'markdown', 'metadata', 'graph', 'directives']
-        : ['status', 'owner', 'etag', 'byteLength'];
-      const components =
-        before && after
-          ? fields.filter((name) =>
-              pages
-                ? before.components[name] !== after.components[name]
-                : before[name] !== after[name],
-            )
-          : [];
+      const fields = pages ? ['source', 'html', 'markdown', 'metadata', 'graph', 'directives'] : ['status', 'owner', 'etag', 'byteLength'];
+      const components = before && after ? fields.filter((name) => (pages ? before.components[name] !== after.components[name] : before[name] !== after[name])) : [];
       if (before && after && !components.length) continue;
       changes.push({
         pathname: item.pathname,
         locale: pages ? item.locale : null,
         contentVersion: pages ? item.version : null,
-        status: !before
-          ? baselineComplete
-            ? 'added'
-            : 'unconfirmed-addition'
-          : !after
-            ? currentComplete
-              ? 'removed'
-              : 'unconfirmed-removal'
-            : 'changed',
+        status: !before ? (baselineComplete ? 'added' : 'unconfirmed-addition') : !after ? (currentComplete ? 'removed' : 'unconfirmed-removal') : 'changed',
         components: /** @type {import('../index.js').AeoChangeV1['components']} */ (components),
       });
     }
@@ -71,12 +53,5 @@ export function changesReport(baseline, current) {
 
 /** Only confirmed changes trip an explicit gate. @param {import('../index.js').ChangesReportV1} report @param {string} failOn */
 export function changesFail(report, failOn) {
-  return (
-    [...report.pages, ...report.artifacts].some(
-      (change) =>
-        ['added', 'changed', 'removed'].includes(change.status) &&
-        (failOn === 'any' || change.status === failOn),
-    ) ||
-    (report.ragChanged && ['any', 'changed'].includes(failOn))
-  );
+  return [...report.pages, ...report.artifacts].some((change) => ['added', 'changed', 'removed'].includes(change.status) && (failOn === 'any' || change.status === failOn)) || (report.ragChanged && ['any', 'changed'].includes(failOn));
 }

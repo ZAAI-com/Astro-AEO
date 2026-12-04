@@ -36,12 +36,7 @@ export function createFinding(input) {
     message: input.message,
     ...(input.file ? { file: input.file } : {}),
     ...(input.url ? { url: input.url } : {}),
-    ...(validLocation(input.location)
-      ? {
-          location: input.location,
-          ...(input.locationSource ? { locationSource: input.locationSource } : {}),
-        }
-      : {}),
+    ...(validLocation(input.location) ? { location: input.location, ...(input.locationSource ? { locationSource: input.locationSource } : {}) } : {}),
     ...(input.evidence ? { evidence: input.evidence } : {}),
     ...(getRule(input.ruleId) ? { helpUrl: helpUrlFor(input.ruleId) } : {}),
   };
@@ -135,8 +130,7 @@ function portablePath(value) {
   if (!value) return undefined;
   if (value.startsWith('/') || value.startsWith('\\')) return undefined;
   if (/^[A-Za-z][A-Za-z\d+.-]*:/.test(value)) return undefined;
-  if (value.replaceAll('\\', '/').split('/').includes('..') || /[\u0000-\u001f\u007f]/.test(value))
-    return undefined;
+  if (value.replaceAll('\\', '/').split('/').includes('..') || /[\u0000-\u001f\u007f]/.test(value)) return undefined;
   return value;
 }
 
@@ -148,10 +142,5 @@ export function validLocation(value) {
     const number = value[/** @type {'column'|'endLine'|'endColumn'} */ (field)];
     if (number !== undefined && (!Number.isSafeInteger(number) || number < 1)) return false;
   }
-  return (
-    (value.endLine ?? value.line) >= value.line &&
-    ((value.endLine ?? value.line) !== value.line ||
-      value.endColumn === undefined ||
-      value.endColumn >= (value.column ?? 1))
-  );
+  return (value.endLine ?? value.line) >= value.line && ((value.endLine ?? value.line) !== value.line || value.endColumn === undefined || value.endColumn >= (value.column ?? 1));
 }

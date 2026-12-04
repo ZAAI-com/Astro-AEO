@@ -1,17 +1,8 @@
 // @ts-check
 // Isolation of internal rewrite responses: private headers stripped, lazy
 // bodies buffered while collection is active, and request state restored once.
-import {
-  cancelResponseBody,
-  isIdentityEncoded,
-  isUtf8HtmlResponse,
-  responseBodyForbidden,
-} from '../shared/http/respond.js';
-import {
-  INTERNAL_PURPOSE_HEADER,
-  mergeCommaHeader,
-  stripInternalHeaders,
-} from './internal-state.js';
+import { cancelResponseBody, isIdentityEncoded, isUtf8HtmlResponse, responseBodyForbidden } from '../shared/http/respond.js';
+import { INTERNAL_PURPOSE_HEADER, mergeCommaHeader, stripInternalHeaders } from './internal-state.js';
 
 /**
  * Marker-bearing corpus source responses are internal implementation details.
@@ -25,9 +16,7 @@ export async function isolateCorpusResponse(response, request) {
   stripInternalHeaders(headers);
   headers.set('cache-control', 'private, no-store');
   headers.set('vary', mergeCommaHeader(headers.get('vary'), INTERNAL_PURPOSE_HEADER));
-  const body = isTransformableInternalResponse(response, request)
-    ? await bufferedInternalBody(response, request)
-    : null;
+  const body = isTransformableInternalResponse(response, request) ? await bufferedInternalBody(response, request) : null;
   if (body === null) cancelResponseBody(response);
   return new Response(body, {
     status: response.status,
@@ -48,13 +37,7 @@ export async function isolateInternalResponse(response, request, collect) {
   const headers = new Headers(response.headers);
   stripInternalHeaders(headers);
   const transformable = isTransformableInternalResponse(response, request);
-  const body = transformable
-    ? await bufferedInternalBody(response, request)
-    : collect
-      ? null
-      : responseBodyForbidden(request, response.status)
-        ? null
-        : response.body;
+  const body = transformable ? await bufferedInternalBody(response, request) : collect ? null : responseBodyForbidden(request, response.status) ? null : response.body;
   if ((!transformable && collect) || responseBodyForbidden(request, response.status)) {
     cancelResponseBody(response);
   }
@@ -79,13 +62,7 @@ export async function bufferedInternalBody(response, request) {
 
 /** @param {Response} response @param {Request} request @returns {boolean} */
 export function isTransformableInternalResponse(response, request) {
-  return (
-    !responseBodyForbidden(request, response.status) &&
-    isUtf8HtmlResponse(response) &&
-    isIdentityEncoded(response) &&
-    response.status !== 206 &&
-    !(response.status >= 300 && response.status < 400)
-  );
+  return !responseBodyForbidden(request, response.status) && isUtf8HtmlResponse(response) && isIdentityEncoded(response) && response.status !== 206 && !(response.status >= 300 && response.status < 400);
 }
 
 /** @param {Response} response @returns {Response} */

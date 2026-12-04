@@ -22,12 +22,7 @@ function page(overrides = {}) {
     representations: { html: '', markdown: '# About', plainText: 'About' },
     authors: [],
     entities: [],
-    directives: {
-      index: true,
-      includeInLlms: true,
-      includeInLlmsFull: true,
-      generateMarkdown: true,
-    },
+    directives: { index: true, includeInLlms: true, includeInLlmsFull: true, generateMarkdown: true },
     source: { kind: 'rendered', strategy: 'rendered' },
     diagnostics: [],
     ...overrides,
@@ -50,39 +45,20 @@ describe('managed page head', () => {
         { '@id': 'https://example.com/b#thing', '@type': 'Thing', name: 'Other' },
       ],
     });
-    const result = enrichHtmlHead({
-      html: document(`<script type="application/ld+json">${body}</script>`),
-      page: page(),
-      config: resolveConfig(),
-      site,
-      inspectAuthored: true,
-    });
-    expect(result.authoredGraph.entries[0].provenance).toEqual([
-      { source: 'authored-jsonld', pathname: '/about', pointer: '/@graph/0' },
-    ]);
-    expect(result.authoredGraph.entries[1].provenance).toEqual([
-      { source: 'authored-jsonld', pathname: '/about', pointer: '/@graph/1' },
-    ]);
-    expect(
-      JSON.stringify(result.authoredGraph.entries.map((entry) => entry.provenance)),
-    ).not.toContain('Private source value');
+    const result = enrichHtmlHead({ html: document(`<script type="application/ld+json">${body}</script>`), page: page(), config: resolveConfig(), site, inspectAuthored: true });
+    expect(result.authoredGraph.entries[0].provenance).toEqual([{ source: 'authored-jsonld', pathname: '/about', pointer: '/@graph/0' }]);
+    expect(result.authoredGraph.entries[1].provenance).toEqual([{ source: 'authored-jsonld', pathname: '/about', pointer: '/@graph/1' }]);
+    expect(JSON.stringify(result.authoredGraph.entries.map((entry) => entry.provenance))).not.toContain('Private source value');
   });
   test('default configuration injects one deterministic managed graph', () => {
-    const result = enrichHtmlHead({
-      html: document(),
-      page: page(),
-      config: resolveConfig(),
-      site,
-    });
+    const result = enrichHtmlHead({ html: document(), page: page(), config: resolveConfig(), site });
     expect(result.html.match(/data-astro-aeo-graph/g)).toHaveLength(1);
     expect(result.html).toContain('"@type":"WebPage"');
     expect(result.html).toContain('"@type":"WebSite"');
-    expect(result.graph?.entries.find(({ entity }) => entity['@type'] === 'WebPage')).toMatchObject(
-      {
-        roles: ['page'],
-        provenance: [{ source: 'inference', pathname: '/about' }],
-      },
-    );
+    expect(result.graph?.entries.find(({ entity }) => entity['@type'] === 'WebPage')).toMatchObject({
+      roles: ['page'],
+      provenance: [{ source: 'inference', pathname: '/about' }],
+    });
   });
 
   test('preserves explicit graph roles and provenance outside serialized JSON-LD', () => {
@@ -117,14 +93,10 @@ describe('managed page head', () => {
 
   test('global injection can be disabled without disabling an explicit AeoHead', () => {
     const config = resolveConfig({ schema: { autoInject: false } });
-    expect(enrichHtmlHead({ html: document(), page: page(), config, site }).html).not.toContain(
-      'data-astro-aeo-graph',
-    );
+    expect(enrichHtmlHead({ html: document(), page: page(), config, site }).html).not.toContain('data-astro-aeo-graph');
 
     const explicit = enrichHtmlHead({
-      html: document(
-        marker({ title: 'Owned', graph: { '@type': 'Article', headline: 'Evidence' } }),
-      ),
+      html: document(marker({ title: 'Owned', graph: { '@type': 'Article', headline: 'Evidence' } })),
       page: page(),
       config,
       site,
@@ -211,9 +183,7 @@ describe('managed page head', () => {
 
     expect(result.canonicalUrl).toBe('https://other.example/authored');
     expect(result.canonicalUrl).not.toBe('https://other.example/explicit');
-    expect(result.diagnostics).toContainEqual(
-      expect.objectContaining({ code: 'canonical-invalid' }),
-    );
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'canonical-invalid' }));
   });
 
   test('preserves the encoded spelling of an inferred page canonical', () => {
@@ -231,9 +201,7 @@ describe('managed page head', () => {
       site,
     });
     expect(result.canonicalUrl).toBe('https://example.com/sale-100%25');
-    expect(
-      result.graph?.entries.find(({ entity }) => entity['@type'] === 'WebPage')?.entity,
-    ).toMatchObject({
+    expect(result.graph?.entries.find(({ entity }) => entity['@type'] === 'WebPage')?.entity).toMatchObject({
       '@id': 'https://example.com/sale-100%25#webpage',
       url: 'https://example.com/sale-100%25',
     });
@@ -265,13 +233,7 @@ describe('managed page head', () => {
         canonicalSource: 'authored',
       },
     });
-    expect(
-      result.graph?.entries.find(({ entity }) => entity['@type'] === 'WebPage')?.entity,
-    ).toMatchObject({
-      name: 'Explicit title',
-      description: 'Explicit description',
-      inLanguage: 'de-DE',
-    });
+    expect(result.graph?.entries.find(({ entity }) => entity['@type'] === 'WebPage')?.entity).toMatchObject({ name: 'Explicit title', description: 'Explicit description', inLanguage: 'de-DE' });
   });
 
   test('the shared WebSite entity carries a language only on a single-language site', () => {
@@ -291,10 +253,8 @@ describe('managed page head', () => {
   });
 
   test('targeted metadata edits preserve tag-like authored script bytes', () => {
-    const json =
-      '<script type="application/ld+json">{"@type":"Thing","name":"<title>Literal</title><meta name=description>"}</script>';
-    const ordinary =
-      '<script>const literal = "<meta property=og:title>"; const close = "</head>";</script>';
+    const json = '<script type="application/ld+json">{"@type":"Thing","name":"<title>Literal</title><meta name=description>"}</script>';
+    const ordinary = '<script>const literal = "<meta property=og:title>"; const close = "</head>";</script>';
     const result = enrichHtmlHead({
       html: document(
         `${json}${ordinary}${marker({
@@ -322,25 +282,17 @@ describe('managed page head', () => {
     });
     expect(result.html).not.toContain('data-astro-aeo-head');
     expect(result.html).not.toContain('data-astro-aeo-graph');
-    expect(result.diagnostics).toContainEqual(
-      expect.objectContaining({ code: 'managed-graph-canonical-missing' }),
-    );
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'managed-graph-canonical-missing' }));
   });
 
   test('reports one canonical warning when an explicit value has no stable fallback', () => {
     const result = enrichHtmlHead({
-      html: document(
-        marker({ canonical: 'http://localhost/private', graph: { '@type': 'Thing' } }),
-      ),
+      html: document(marker({ canonical: 'http://localhost/private', graph: { '@type': 'Thing' } })),
       page: page({ url: '/about', canonicalUrl: undefined, markdownUrl: undefined }),
       config: resolveConfig(),
       site: { ...site, siteUrl: '' },
     });
-    expect(
-      result.diagnostics.filter(
-        ({ code }) => code === 'canonical-invalid' || code === 'managed-graph-canonical-missing',
-      ),
-    ).toHaveLength(1);
+    expect(result.diagnostics.filter(({ code }) => code === 'canonical-invalid' || code === 'managed-graph-canonical-missing')).toHaveLength(1);
   });
 
   test('renders every explicit metadata family including plural authors and Twitter media', () => {
@@ -398,9 +350,7 @@ describe('managed page head', () => {
     });
     expect(result.html).toContain('name="author" content="Authored"');
     expect(result.html).not.toContain('content="Ada"');
-    expect(result.diagnostics).toContainEqual(
-      expect.objectContaining({ code: 'aeo-head-author-removed', severity: 'warning' }),
-    );
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'aeo-head-author-removed', severity: 'warning' }));
   });
 
   test('treats a null Markdown alternate as absent metadata', () => {
@@ -418,18 +368,15 @@ describe('managed page head', () => {
     expect(result.html).toContain('type="text/markdown"');
   });
 
-  test.each(['de_DE', 42])(
-    'ignores a non-array Open Graph localeAlternates value: %j',
-    (localeAlternates) => {
-      const result = enrichHtmlHead({
-        html: document(marker({ openGraph: { localeAlternates } })),
-        page: page(),
-        config: resolveConfig(),
-        site,
-      });
-      expect(result.html).not.toContain('og:locale:alternate');
-    },
-  );
+  test.each(['de_DE', 42])('ignores a non-array Open Graph localeAlternates value: %j', (localeAlternates) => {
+    const result = enrichHtmlHead({
+      html: document(marker({ openGraph: { localeAlternates } })),
+      page: page(),
+      config: resolveConfig(),
+      site,
+    });
+    expect(result.html).not.toContain('og:locale:alternate');
+  });
 
   test('fills only absent metadata from page facts and explicit defaults', () => {
     const config = resolveConfig({
@@ -465,31 +412,16 @@ describe('managed page head', () => {
 
   test('diagnoses duplicate and conflicting singleton metadata without exposing values', () => {
     const result = enrichHtmlHead({
-      html: document(
-        '<title>Second title</title>' +
-          '<meta name="description" content="first-secret">' +
-          '<meta name="description" content="second-secret">' +
-          '<meta name="robots" content="index">' +
-          '<meta name="robots" content="index">',
-      ),
+      html: document('<title>Second title</title>' + '<meta name="description" content="first-secret">' + '<meta name="description" content="second-secret">' + '<meta name="robots" content="index">' + '<meta name="robots" content="index">'),
       page: page(),
       config: resolveConfig(),
       site,
     });
     expect(result.diagnostics).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({
-          code: 'metadata-duplicate',
-          message: expect.stringContaining('title'),
-        }),
-        expect.objectContaining({
-          code: 'metadata-conflict',
-          message: expect.stringContaining('name:description'),
-        }),
-        expect.objectContaining({
-          code: 'metadata-duplicate',
-          message: expect.stringContaining('name:robots'),
-        }),
+        expect.objectContaining({ code: 'metadata-duplicate', message: expect.stringContaining('title') }),
+        expect.objectContaining({ code: 'metadata-conflict', message: expect.stringContaining('name:description') }),
+        expect.objectContaining({ code: 'metadata-duplicate', message: expect.stringContaining('name:robots') }),
       ]),
     );
     expect(JSON.stringify(result.diagnostics)).not.toMatch(/first-secret|second-secret/);
@@ -497,88 +429,43 @@ describe('managed page head', () => {
 
   test('accepts more than one generator meta tag', () => {
     const result = enrichHtmlHead({
-      html: document(
-        '<meta name="generator" content="Astro v7"><meta name="generator" content="Starlight v0.42">',
-      ),
+      html: document('<meta name="generator" content="Astro v7"><meta name="generator" content="Starlight v0.42">'),
       page: page(),
       config: resolveConfig(),
       site,
     });
-    expect(
-      result.diagnostics.filter((diagnostic) => diagnostic.code.startsWith('metadata-')),
-    ).toEqual([]);
+    expect(result.diagnostics.filter((diagnostic) => diagnostic.code.startsWith('metadata-'))).toEqual([]);
   });
 
   test('authored JSON-LD bytes remain stable and suppress duplicate managed facts', () => {
-    const authored =
-      '<script type="application/ld+json"> { "@id":"https://example.com/about#webpage", "@type":"WebPage", "name":"Authored" } </script>';
-    const result = enrichHtmlHead({
-      html: document(authored),
-      page: page(),
-      config: resolveConfig(),
-      site,
-    });
+    const authored = '<script type="application/ld+json"> { "@id":"https://example.com/about#webpage", "@type":"WebPage", "name":"Authored" } </script>';
+    const result = enrichHtmlHead({ html: document(authored), page: page(), config: resolveConfig(), site });
     expect(result.html).toContain(authored);
     expect(result.html.match(/"name":"Authored"/g)).toHaveLength(1);
-    expect(
-      result.graph?.entries.find(
-        ({ entity }) => entity['@id'] === 'https://example.com/about#webpage',
-      )?.entity,
-    ).not.toHaveProperty('name');
-    expect(
-      result.normalizedGraph?.entries.find(
-        ({ entity }) => entity['@id'] === 'https://example.com/about#webpage',
-      )?.entity,
-    ).toMatchObject({ '@type': 'WebPage', name: 'Authored', description: 'Description' });
+    expect(result.graph?.entries.find(({ entity }) => entity['@id'] === 'https://example.com/about#webpage')?.entity).not.toHaveProperty('name');
+    expect(result.normalizedGraph?.entries.find(({ entity }) => entity['@id'] === 'https://example.com/about#webpage')?.entity).toMatchObject({ '@type': 'WebPage', name: 'Authored', description: 'Description' });
   });
 
   test('authored graph forms and anonymous entities join only the normalized graph', () => {
-    const authored =
-      '<script type="application/ld+json"> { "@context":"https://schema.org", "@graph":[{"@id":"https://example.com/about#webpage","@type":"WebPage","name":"Authored"},{"@type":"Thing","name":"Anonymous"}] } </script>';
-    const result = enrichHtmlHead({
-      html: document(authored),
-      page: page(),
-      config: resolveConfig(),
-      site,
-    });
+    const authored = '<script type="application/ld+json"> { "@context":"https://schema.org", "@graph":[{"@id":"https://example.com/about#webpage","@type":"WebPage","name":"Authored"},{"@type":"Thing","name":"Anonymous"}] } </script>';
+    const result = enrichHtmlHead({ html: document(authored), page: page(), config: resolveConfig(), site });
     expect(result.html).toContain(authored);
-    expect(result.normalizedGraph?.entries.map(({ entity }) => entity)).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ '@id': 'https://example.com/about#webpage', name: 'Authored' }),
-        expect.objectContaining({ '@type': 'Thing', name: 'Anonymous' }),
-      ]),
-    );
+    expect(result.normalizedGraph?.entries.map(({ entity }) => entity)).toEqual(expect.arrayContaining([expect.objectContaining({ '@id': 'https://example.com/about#webpage', name: 'Authored' }), expect.objectContaining({ '@type': 'Thing', name: 'Anonymous' })]));
     expect(result.graph?.entries.some(({ entity }) => entity.name === 'Anonymous')).toBe(false);
   });
 
   test('authored same-page facts outrank inferred facts without requiring a matching ID', () => {
-    const authored =
-      '<script type="application/ld+json">{"@type":"WebPage","url":"https://example.com/about","name":"Authored","description":"Description"}</script>';
-    const result = enrichHtmlHead({
-      html: document(authored),
-      page: page(),
-      config: resolveConfig(),
-      site,
-    });
+    const authored = '<script type="application/ld+json">{"@type":"WebPage","url":"https://example.com/about","name":"Authored","description":"Description"}</script>';
+    const result = enrichHtmlHead({ html: document(authored), page: page(), config: resolveConfig(), site });
     expect(result.html).toContain(authored);
     expect(result.graph?.entries.some(({ entity }) => entity['@type'] === 'WebPage')).toBe(false);
-    expect(result.normalizedGraph?.entries.some(({ entity }) => entity.name === 'Authored')).toBe(
-      true,
-    );
+    expect(result.normalizedGraph?.entries.some(({ entity }) => entity.name === 'Authored')).toBe(true);
   });
 
   test('extends a matching user-authored WebPage ID instead of creating a default ID', () => {
-    const authored =
-      '<script type="application/ld+json">{"@id":"https://example.com/about#owned-page","@type":"WebPage","url":"https://example.com/about","name":"Authored"}</script>';
-    const result = enrichHtmlHead({
-      html: document(authored),
-      page: page(),
-      config: resolveConfig(),
-      site,
-    });
-    const managedPage = result.graph?.entries.find(
-      ({ entity }) => entity['@type'] === 'WebPage',
-    )?.entity;
+    const authored = '<script type="application/ld+json">{"@id":"https://example.com/about#owned-page","@type":"WebPage","url":"https://example.com/about","name":"Authored"}</script>';
+    const result = enrichHtmlHead({ html: document(authored), page: page(), config: resolveConfig(), site });
+    const managedPage = result.graph?.entries.find(({ entity }) => entity['@type'] === 'WebPage')?.entity;
     expect(managedPage).toMatchObject({
       '@id': 'https://example.com/about#owned-page',
       '@type': 'WebPage',
@@ -588,8 +475,7 @@ describe('managed page head', () => {
   });
 
   test('managed entities can reference unchanged authored entities on the same page', () => {
-    const authored =
-      '<script type="application/ld+json">{"@id":"https://example.com/about#author","@type":"Person","name":"Ada"}</script>';
+    const authored = '<script type="application/ld+json">{"@id":"https://example.com/about#author","@type":"Person","name":"Ada"}</script>';
     const result = enrichHtmlHead({
       html: document(
         `${authored}${marker({
@@ -608,12 +494,8 @@ describe('managed page head', () => {
     });
     expect(result.html).toContain(authored);
     expect(result.html).toContain('https://example.com/about#article');
-    expect(result.graph?.entries[0].entity.author).toEqual({
-      '@id': 'https://example.com/about#author',
-    });
-    expect(result.diagnostics).not.toContainEqual(
-      expect.objectContaining({ code: 'schema.unresolved-reference' }),
-    );
+    expect(result.graph?.entries[0].entity.author).toEqual({ '@id': 'https://example.com/about#author' });
+    expect(result.diagnostics).not.toContainEqual(expect.objectContaining({ code: 'schema.unresolved-reference' }));
   });
 
   test('surfaces sanitized graph finding codes and pointers', () => {
@@ -644,11 +526,7 @@ describe('managed page head', () => {
   });
 
   test('emits an empty managed delta when authored JSON-LD already owns every fact', () => {
-    const entity = {
-      '@id': 'https://example.com/about#article',
-      '@type': 'Article',
-      headline: 'Authored',
-    };
+    const entity = { '@id': 'https://example.com/about#article', '@type': 'Article', headline: 'Authored' };
     const authored = `<script type="application/ld+json">${JSON.stringify(entity)}</script>`;
     const result = enrichHtmlHead({
       html: document(`${authored}${marker({ infer: false, graph: entity })}`),
@@ -657,18 +535,13 @@ describe('managed page head', () => {
       site,
     });
     expect(result.html).toContain(authored);
-    expect(result.html).toContain(
-      'data-astro-aeo-graph>{"@context":"https://schema.org","@graph":[]}</script>',
-    );
+    expect(result.html).toContain('data-astro-aeo-graph>{"@context":"https://schema.org","@graph":[]}</script>');
     expect(result.graph?.entries).toEqual([]);
     expect(result.normalizedGraph?.entries).toHaveLength(1);
   });
 
   test('matches equivalent relative authored and managed entity IDs', () => {
-    const authored =
-      '<script type="application/ld+json">' +
-      '{"@context":"https://schema.org","@id":"#article","@type":"Article","headline":"Authored"}' +
-      '</script>';
+    const authored = '<script type="application/ld+json">' + '{"@context":"https://schema.org","@id":"#article","@type":"Article","headline":"Authored"}' + '</script>';
     const result = enrichHtmlHead({
       html: document(
         `${authored}${marker({
@@ -690,10 +563,7 @@ describe('managed page head', () => {
   });
 
   test('can retain an authored graph snapshot without enabling managed injection', () => {
-    const authored =
-      '<script type="application/ld+json">' +
-      '{"@context":"https://schema.org","@id":"#person","@type":"Person","name":"Authored"}' +
-      '</script>';
+    const authored = '<script type="application/ld+json">' + '{"@context":"https://schema.org","@id":"#person","@type":"Person","name":"Authored"}' + '</script>';
     const result = enrichHtmlHead({
       html: document(authored),
       page: page(),
@@ -704,21 +574,14 @@ describe('managed page head', () => {
 
     expect(result.graph).toBeNull();
     expect(result.authoredGraph?.entries).toHaveLength(1);
-    expect(result.normalizedGraph?.entries[0].entity['@id']).toBe(
-      'https://example.com/about#person',
-    );
+    expect(result.normalizedGraph?.entries[0].entity['@id']).toBe('https://example.com/about#person');
     expect(result.html).toContain(authored);
     expect(result.html).not.toContain('data-astro-aeo-graph');
   });
 
   test('malformed authored JSON-LD warns and is omitted from the normalized graph', () => {
     const malformed = '<script type="application/ld+json">{"@type":"Thing",}</script>';
-    const result = enrichHtmlHead({
-      html: document(malformed),
-      page: page(),
-      config: resolveConfig(),
-      site,
-    });
+    const result = enrichHtmlHead({ html: document(malformed), page: page(), config: resolveConfig(), site });
     expect(result.html).toContain(malformed);
     expect(result.diagnostics).toContainEqual(
       expect.objectContaining({
@@ -726,9 +589,7 @@ describe('managed page head', () => {
         severity: 'warning',
       }),
     );
-    expect(result.normalizedGraph?.entries.some(({ entity }) => entity['@type'] === 'Thing')).toBe(
-      false,
-    );
+    expect(result.normalizedGraph?.entries.some(({ entity }) => entity['@type'] === 'Thing')).toBe(false);
   });
 
   test('multiple AeoHead markers diagnose and the first owns output', () => {
@@ -740,9 +601,7 @@ describe('managed page head', () => {
     });
     expect(result.html).toContain('<title>First</title>');
     expect(result.html).not.toContain('Second');
-    expect(result.diagnostics).toContainEqual(
-      expect.objectContaining({ code: 'aeo-head-multiple', severity: 'error' }),
-    );
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'aeo-head-multiple', severity: 'error' }));
   });
 
   test('does not treat marker-like text inside a script as an internal marker', () => {
@@ -756,34 +615,19 @@ describe('managed page head', () => {
   test('does not treat a marker name inside another attribute value as a marker', () => {
     const html = document('<script data-example=" data-astro-aeo-head ">console.log(1)</script>');
     expect(stripAeoHeadMarkers(html)).toBe(html);
-    expect(enrichHtmlHead({ html, page: page(), config: resolveConfig(), site }).explicit).toBe(
-      false,
-    );
+    expect(enrichHtmlHead({ html, page: page(), config: resolveConfig(), site }).explicit).toBe(false);
   });
 
   test('breadcrumb inference requires linked authored evidence', () => {
     const none = enrichHtmlHead({ html: document(), page: page(), config: resolveConfig(), site });
     expect(none.html).not.toContain('BreadcrumbList');
-    const evidence = document(
-      '',
-      '<nav aria-label="Breadcrumb"><a href="/">Home</a><a href="/about">About</a></nav>',
-    );
-    const withBreadcrumbs = enrichHtmlHead({
-      html: evidence,
-      page: page(),
-      config: resolveConfig(),
-      site,
-    });
+    const evidence = document('', '<nav aria-label="Breadcrumb"><a href="/">Home</a><a href="/about">About</a></nav>');
+    const withBreadcrumbs = enrichHtmlHead({ html: evidence, page: page(), config: resolveConfig(), site });
     expect(withBreadcrumbs.html).toContain('BreadcrumbList');
     expect(withBreadcrumbs.html).toContain('"name":"Home"');
 
-    const incomplete = document(
-      '',
-      '<nav aria-label="Breadcrumb"><a href="/">Home</a><a href="/products">Products</a><span>About</span></nav>',
-    );
-    expect(
-      enrichHtmlHead({ html: incomplete, page: page(), config: resolveConfig(), site }).html,
-    ).not.toContain('BreadcrumbList');
+    const incomplete = document('', '<nav aria-label="Breadcrumb"><a href="/">Home</a><a href="/products">Products</a><span>About</span></nav>');
+    expect(enrichHtmlHead({ html: incomplete, page: page(), config: resolveConfig(), site }).html).not.toContain('BreadcrumbList');
   });
 
   test('uses complete catalog ancestry without deriving labels from the URL', () => {
@@ -804,10 +648,7 @@ describe('managed page head', () => {
   });
 
   test('prefers a complete linked breadcrumb trail over catalog ancestry', () => {
-    const linked = document(
-      '',
-      '<nav aria-label="Breadcrumb"><a href="/">Linked home</a><a href="/about">Linked about</a></nav>',
-    );
+    const linked = document('', '<nav aria-label="Breadcrumb"><a href="/">Linked home</a><a href="/about">Linked about</a></nav>');
     const result = enrichHtmlHead({
       html: linked,
       page: page(),

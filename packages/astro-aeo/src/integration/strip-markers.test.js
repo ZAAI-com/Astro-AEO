@@ -11,8 +11,7 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-const marked =
-  '<html><body><main>Public</main><script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>{"markdown":"# Private"}</script></body></html>';
+const marked = '<html><body><main>Public</main><script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>{"markdown":"# Private"}</script></body></html>';
 
 describe('stripSourceMarkers', () => {
   test('rewrites a file-format page whose Astro page name has a trailing slash', () => {
@@ -20,15 +19,10 @@ describe('stripSourceMarkers', () => {
     roots.push(root);
     writeFileSync(join(root, 'about.html'), marked);
 
-    const stripped = stripSourceMarkers(
-      [{ pathname: 'about/' }],
-      createDistHtmlSource({ distDir: pathToFileURL(`${root}/`), buildFormat: 'file' }),
-    );
+    const stripped = stripSourceMarkers([{ pathname: 'about/' }], createDistHtmlSource({ distDir: pathToFileURL(`${root}/`), buildFormat: 'file' }));
 
     expect(stripped).toBe(1);
-    expect(readFileSync(join(root, 'about.html'), 'utf8')).toBe(
-      '<html><body><main>Public</main></body></html>',
-    );
+    expect(readFileSync(join(root, 'about.html'), 'utf8')).toBe('<html><body><main>Public</main></body></html>');
   });
 
   test('rewrites flat status files in a directory-format build', () => {
@@ -37,10 +31,7 @@ describe('stripSourceMarkers', () => {
     writeFileSync(join(root, '404.html'), marked);
     writeFileSync(join(root, '500.html'), marked);
 
-    const stripped = stripSourceMarkers(
-      [{ pathname: '404/' }, { pathname: '/500/' }],
-      createDistHtmlSource({ distDir: pathToFileURL(`${root}/`), buildFormat: 'directory' }),
-    );
+    const stripped = stripSourceMarkers([{ pathname: '404/' }, { pathname: '/500/' }], createDistHtmlSource({ distDir: pathToFileURL(`${root}/`), buildFormat: 'directory' }));
 
     expect(stripped).toBe(2);
     expect(readFileSync(join(root, '404.html'), 'utf8')).not.toContain('data-astro-aeo-marker');
@@ -53,10 +44,7 @@ describe('stripSourceMarkers', () => {
     mkdirSync(join(root, 'plain'), { recursive: true });
     writeFileSync(join(root, 'plain', 'index.html'), '<html><body>Plain</body></html>');
 
-    const stripped = stripSourceMarkers(
-      [{ pathname: '/missing' }, { pathname: '/plain' }],
-      createDistHtmlSource({ distDir: pathToFileURL(`${root}/`), buildFormat: 'directory' }),
-    );
+    const stripped = stripSourceMarkers([{ pathname: '/missing' }, { pathname: '/plain' }], createDistHtmlSource({ distDir: pathToFileURL(`${root}/`), buildFormat: 'directory' }));
 
     expect(stripped).toBe(0);
   });

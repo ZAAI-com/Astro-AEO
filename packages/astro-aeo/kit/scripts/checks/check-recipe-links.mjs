@@ -56,32 +56,22 @@ export function checkRecipeLinks({ recipes, importers, packageName, packagePath,
     }
     // A protocol (`workspace:`, `link:`, `file:`, `npm:`, `git+https:`) or a path never is.
     if (/[:/]/.test(range) || range.startsWith('.')) {
-      errors.push(
-        `${path} declares ${packageName} as "${range}"; keep a plain semver range so a copied recipe installs from npm`,
-      );
+      errors.push(`${path} declares ${packageName} as "${range}"; keep a plain semver range so a copied recipe installs from npm`);
       continue;
     }
     const importer = importers[path];
     if (!importer) {
-      errors.push(
-        `${path} is not a workspace member (pnpm-lock.yaml has no importer for it); list it in pnpm-workspace.yaml and run pnpm install`,
-      );
+      errors.push(`${path} is not a workspace member (pnpm-lock.yaml has no importer for it); list it in pnpm-workspace.yaml and run pnpm install`);
       continue;
     }
     const expected = `link:${relative(path, packagePath).split(sep).join('/')}`;
-    const locked =
-      importer.dependencies?.[packageName]?.version ??
-      importer.devDependencies?.[packageName]?.version;
+    const locked = importer.dependencies?.[packageName]?.version ?? importer.devDependencies?.[packageName]?.version;
     if (locked !== expected) {
-      errors.push(
-        `${path} resolves ${packageName}@${range} to ${locked ?? 'nothing'} in pnpm-lock.yaml, not the working tree (${expected}); does the range include the package's version?`,
-      );
+      errors.push(`${path} resolves ${packageName}@${range} to ${locked ?? 'nothing'} in pnpm-lock.yaml, not the working tree (${expected}); does the range include the package's version?`);
       continue;
     }
     if (installed !== packageRoot) {
-      errors.push(
-        `${path}/node_modules/${packageName} is ${installed ?? 'not installed'}, not ${packagePath}; run pnpm install`,
-      );
+      errors.push(`${path}/node_modules/${packageName} is ${installed ?? 'not installed'}, not ${packagePath}; run pnpm install`);
     }
   }
   return errors;
@@ -128,7 +118,5 @@ if (isEntryPoint(import.meta.url)) {
     for (const error of errors) console.error(error);
     process.exit(1);
   }
-  console.log(
-    `${facts.recipes.length} recipes are workspace members and link ${facts.packageName} from ${facts.packagePath}.`,
-  );
+  console.log(`${facts.recipes.length} recipes are workspace members and link ${facts.packageName} from ${facts.packagePath}.`);
 }

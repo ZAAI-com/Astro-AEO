@@ -1,15 +1,7 @@
 // @ts-check
 // Graph validation and serialization: URL and reference normalization, singleton roles,
 // document identity and findings.
-import {
-  GRAPH_VERSION,
-  LINE_SEPARATOR_RE,
-  PARAGRAPH_SEPARATOR_RE,
-  SCHEMA_CONTEXT,
-  SINGLETON_ROLES,
-  URL_OR_TEXT_PROPERTIES,
-  URL_PROPERTIES,
-} from './constants.js';
+import { GRAPH_VERSION, LINE_SEPARATOR_RE, PARAGRAPH_SEPARATOR_RE, SCHEMA_CONTEXT, SINGLETON_ROLES, URL_OR_TEXT_PROPERTIES, URL_PROPERTIES } from './constants.js';
 import { assertSafeUrl, childPointer, isPlainObject, mapJson, sortJson } from './json.js';
 import { SchemaGraphError, createId } from './entity.js';
 import { createGraph, mergeEntries, normalizeTypes } from './merge.js';
@@ -46,57 +38,30 @@ export function validateGraph(input, options = {}) {
 
   /** @type {GraphFinding[]} */
   const findings = [];
-  const documentCanonical = normalizeOptionalAbsoluteUrl(
-    options.documentCanonical,
-    'Document canonical',
-    findings,
-  );
+  const documentCanonical = normalizeOptionalAbsoluteUrl(options.documentCanonical, 'Document canonical', findings);
   const siteUrl = normalizeOptionalAbsoluteUrl(options.siteUrl, 'Site URL', findings);
   const knownIds = normalizeKnownIds(options.knownEntityIds, documentCanonical, findings);
   const normalizedEntries = graph.entries.map((entry) => ({
     ...entry,
-    entity: normalizeEntityUrls(
-      normalizeEntityIds(entry.entity, documentCanonical, findings),
-      documentCanonical,
-      findings,
-    ),
+    entity: normalizeEntityUrls(normalizeEntityIds(entry.entity, documentCanonical, findings), documentCanonical, findings),
   }));
   graph = mergeEntries(normalizedEntries, options.conflictPolicy ?? 'error', graph.conflicts);
 
   for (const conflict of graph.conflicts) {
     if (conflict.resolution === 'unresolved') {
       findings.push(
-        finding(
-          'schema.scalar-conflict',
-          'error',
-          'Conflicting scalar graph values must be reconciled by their producer',
-          {
-            entityId: conflict.entityId,
-            pointer: conflict.pointer,
-          },
-        ),
+        finding('schema.scalar-conflict', 'error', 'Conflicting scalar graph values must be reconciled by their producer', {
+          entityId: conflict.entityId,
+          pointer: conflict.pointer,
+        }),
       );
     } else {
-      findings.push(
-        finding(
-          'schema.scalar-conflict-resolved',
-          'warning',
-          `Conflicting scalar graph values used the ${conflict.resolution} value`,
-          { entityId: conflict.entityId, pointer: conflict.pointer },
-        ),
-      );
+      findings.push(finding('schema.scalar-conflict-resolved', 'warning', `Conflicting scalar graph values used the ${conflict.resolution} value`, { entityId: conflict.entityId, pointer: conflict.pointer }));
     }
   }
 
   validateSingletonRoles(graph.entries, findings);
-  validateReferences(
-    graph.entries,
-    documentCanonical,
-    siteUrl,
-    knownIds,
-    options.strictReferences !== false,
-    findings,
-  );
+  validateReferences(graph.entries, documentCanonical, siteUrl, knownIds, options.strictReferences !== false, findings);
 
   return {
     valid: !findings.some((item) => item.severity === 'error'),
@@ -125,12 +90,7 @@ export function serializeGraph(input, options = {}) {
     '@context': SCHEMA_CONTEXT,
     '@graph': result.graph.entries.map((entry) => sortJson(entry.entity)),
   };
-  return JSON.stringify(value)
-    .replace(/&/g, '\\u0026')
-    .replace(/</g, '\\u003c')
-    .replace(/>/g, '\\u003e')
-    .replace(LINE_SEPARATOR_RE, '\\u2028')
-    .replace(PARAGRAPH_SEPARATOR_RE, '\\u2029');
+  return JSON.stringify(value).replace(/&/g, '\\u0026').replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(LINE_SEPARATOR_RE, '\\u2028').replace(PARAGRAPH_SEPARATOR_RE, '\\u2029');
 }
 
 /** @param {Entry[]} entries @param {GraphFinding[]} findings */
@@ -138,13 +98,7 @@ function validateSingletonRoles(entries, findings) {
   for (const role of SINGLETON_ROLES) {
     const claimants = entries.filter((entry) => entry.roles.includes(role));
     if (claimants.length < 2) continue;
-    findings.push(
-      finding(
-        'schema.duplicate-role',
-        'error',
-        `Multiple graph entities claim the singleton ${role} role`,
-      ),
-    );
+    findings.push(finding('schema.duplicate-role', 'error', `Multiple graph entities claim the singleton ${role} role`));
   }
 }
 
@@ -170,9 +124,7 @@ function normalizeEntityUrls(entity, base, findings) {
  */
 function normalizeNestedUrls(value, pointer, base, findings) {
   if (Array.isArray(value)) {
-    return value.map((item, index) =>
-      normalizeNestedUrls(item, `${pointer}/${index}`, base, findings),
-    );
+    return value.map((item, index) => normalizeNestedUrls(item, `${pointer}/${index}`, base, findings));
   }
   if (!isPlainObject(value)) return value;
   const typedUrl = normalizeTypes(value['@type']).includes('URL');
@@ -203,9 +155,7 @@ function normalizeNestedUrls(value, pointer, base, findings) {
  */
 function normalizeUrlValue(value, pointer, base, findings, urlLikeOnly) {
   if (Array.isArray(value)) {
-    return value.map((item, index) =>
-      normalizeUrlValue(item, `${pointer}/${index}`, base, findings, urlLikeOnly),
-    );
+    return value.map((item, index) => normalizeUrlValue(item, `${pointer}/${index}`, base, findings, urlLikeOnly));
   }
   if (typeof value !== 'string') return normalizeNestedUrls(value, pointer, base, findings);
   if (urlLikeOnly && !looksLikeUrl(value)) return value;
@@ -215,16 +165,7 @@ function normalizeUrlValue(value, pointer, base, findings, urlLikeOnly) {
     return parsed.href;
   } catch {
     const missingBase = base === undefined && isSafeRelativeUrl(value);
-    findings.push(
-      finding(
-        missingBase ? 'schema.relative-url-base-missing' : 'schema.unsafe-url',
-        'error',
-        missingBase
-          ? 'Relative Schema URL requires documentCanonical'
-          : 'Schema URL is invalid or unsafe',
-        { pointer },
-      ),
-    );
+    findings.push(finding(missingBase ? 'schema.relative-url-base-missing' : 'schema.unsafe-url', 'error', missingBase ? 'Relative Schema URL requires documentCanonical' : 'Schema URL is invalid or unsafe', { pointer }));
     return value;
   }
 }
@@ -267,17 +208,13 @@ function validateReferences(entries, documentCanonical, siteUrl, knownIds, stric
   for (const [entryIndex, entry] of entries.entries()) {
     collectReferences(entry.entity, `/entries/${entryIndex}/entity`, true, definitions, references);
   }
-  const documentKey =
-    documentCanonical === undefined ? undefined : documentIdentity(documentCanonical);
+  const documentKey = documentCanonical === undefined ? undefined : documentIdentity(documentCanonical);
   const site = siteUrl === undefined ? undefined : new URL(siteUrl);
   for (const reference of references) {
     if (definitions.has(reference.id)) continue;
     let parsed;
     try {
-      parsed =
-        documentCanonical === undefined
-          ? new URL(reference.id)
-          : new URL(reference.id, documentCanonical);
+      parsed = documentCanonical === undefined ? new URL(reference.id) : new URL(reference.id, documentCanonical);
       assertSafeUrl(parsed, 'Schema reference');
     } catch {
       findings.push(
@@ -293,16 +230,7 @@ function validateReferences(entries, documentCanonical, siteUrl, knownIds, stric
     const sameSite = site !== undefined && isWithinSite(parsed, site);
     if (!sameDocument && (!sameSite || knownIds === undefined)) continue;
     if (sameSite && knownIds?.has(normalized)) continue;
-    findings.push(
-      finding(
-        'schema.unresolved-reference',
-        strict ? 'error' : 'warning',
-        sameDocument
-          ? 'Same-document schema reference does not resolve'
-          : 'Known same-site schema reference does not resolve',
-        { entityId: normalized, pointer: reference.pointer },
-      ),
-    );
+    findings.push(finding('schema.unresolved-reference', strict ? 'error' : 'warning', sameDocument ? 'Same-document schema reference does not resolve' : 'Known same-site schema reference does not resolve', { entityId: normalized, pointer: reference.pointer }));
   }
 }
 
@@ -315,15 +243,12 @@ function validateReferences(entries, documentCanonical, siteUrl, knownIds, stric
  */
 function collectReferences(value, pointer, topLevel, definitions, references) {
   if (Array.isArray(value)) {
-    value.forEach((item, index) =>
-      collectReferences(item, `${pointer}/${index}`, false, definitions, references),
-    );
+    value.forEach((item, index) => collectReferences(item, `${pointer}/${index}`, false, definitions, references));
     return;
   }
   if (!isPlainObject(value)) return;
   const id = typeof value['@id'] === 'string' ? value['@id'] : undefined;
-  const definition =
-    topLevel || Object.hasOwn(value, '@type') || Object.keys(value).some((key) => key !== '@id');
+  const definition = topLevel || Object.hasOwn(value, '@type') || Object.keys(value).some((key) => key !== '@id');
   if (id !== undefined) {
     if (definition) definitions.add(id);
     else references.push({ id, pointer: childPointer(pointer, '@id') });
@@ -347,9 +272,7 @@ function normalizeEntityIds(entity, base, findings) {
       try {
         return createId(value, base);
       } catch {
-        findings.push(
-          finding('schema.invalid-id', 'error', 'Schema ID is invalid or unsafe', { pointer }),
-        );
+        findings.push(finding('schema.invalid-id', 'error', 'Schema ID is invalid or unsafe', { pointer }));
         return value;
       }
     })
@@ -365,9 +288,7 @@ function normalizeEntityIds(entity, base, findings) {
 function normalizeKnownIds(ids, base, findings) {
   if (ids === undefined) return undefined;
   if (!Array.isArray(ids)) {
-    findings.push(
-      finding('schema.invalid-known-ids', 'error', 'Known entity IDs must be an array'),
-    );
+    findings.push(finding('schema.invalid-known-ids', 'error', 'Known entity IDs must be an array'));
     return new Set();
   }
   const result = new Set();
@@ -375,9 +296,7 @@ function normalizeKnownIds(ids, base, findings) {
     try {
       result.add(createId(id, base));
     } catch {
-      findings.push(
-        finding('schema.invalid-known-id', 'error', 'Known entity ID is invalid or unsafe'),
-      );
+      findings.push(finding('schema.invalid-known-id', 'error', 'Known entity ID is invalid or unsafe'));
     }
   }
   return result;
@@ -394,9 +313,7 @@ function normalizeOptionalAbsoluteUrl(value, label, findings) {
   try {
     return createId(value);
   } catch {
-    findings.push(
-      finding('schema.invalid-validation-url', 'error', `${label} is invalid or unsafe`),
-    );
+    findings.push(finding('schema.invalid-validation-url', 'error', `${label} is invalid or unsafe`));
     return undefined;
   }
 }

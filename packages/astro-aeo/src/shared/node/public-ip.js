@@ -29,13 +29,7 @@ export function isPublicIp(address) {
       ['203.0.113.0', 24],
       ['224.0.0.0', 4],
       ['240.0.0.0', 4],
-    ].some(([network, bits]) =>
-      ipv4InCidr(
-        numeric,
-        ipv4Number(/** @type {string} */ (network)),
-        /** @type {number} */ (bits),
-      ),
-    );
+    ].some(([network, bits]) => ipv4InCidr(numeric, ipv4Number(/** @type {string} */ (network)), /** @type {number} */ (bits)));
   }
   if (family === 6) {
     const numeric = ipv6Number(value);
@@ -56,9 +50,7 @@ export function isPublicIp(address) {
       ['fe80::', 10],
       ['fec0::', 10],
       ['ff00::', 8],
-    ].some(([network, bits]) =>
-      ipv6InCidr(numeric, /** @type {string} */ (network), /** @type {number} */ (bits)),
-    );
+    ].some(([network, bits]) => ipv6InCidr(numeric, /** @type {string} */ (network), /** @type {number} */ (bits)));
   }
   return false;
 }

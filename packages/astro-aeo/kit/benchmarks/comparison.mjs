@@ -21,16 +21,10 @@ const ENVIRONMENT_SENSITIVE_METRICS = [
 ];
 
 for (const size of ['10000', '100000', '1000000']) {
-  ENVIRONMENT_SENSITIVE_METRICS.push(
-    [`extraction.${size}.parse.p95Ms`, `${size}-byte parse p95`],
-    [`extraction.${size}.convert.p95Ms`, `${size}-byte conversion p95`],
-  );
+  ENVIRONMENT_SENSITIVE_METRICS.push([`extraction.${size}.parse.p95Ms`, `${size}-byte parse p95`], [`extraction.${size}.convert.p95Ms`, `${size}-byte conversion p95`]);
 }
 for (const count of ['1', '10', '50', '51']) {
-  ENVIRONMENT_SENSITIVE_METRICS.push([
-    `corpus.${count}.durationMs`,
-    `${count}-route corpus duration`,
-  ]);
+  ENVIRONMENT_SENSITIVE_METRICS.push([`corpus.${count}.durationMs`, `${count}-route corpus duration`]);
 }
 
 /**
@@ -47,20 +41,13 @@ export function compareBenchmarkReports(current, baseline, explainedBy = []) {
     : {
         comparable: true,
         reason: 'The timing runner environment matches the baseline.',
-        ...compareMetrics(
-          current,
-          baseline,
-          ENVIRONMENT_SENSITIVE_METRICS,
-          'environment-sensitive',
-        ),
+        ...compareMetrics(current, baseline, ENVIRONMENT_SENSITIVE_METRICS, 'environment-sensitive'),
       };
   const regressions = [...portable.regressions, ...environmentSensitive.regressions];
   const comparable = portable.metricsCompared > 0 || environmentSensitive.metricsCompared > 0;
   return {
     comparable,
-    reason: timingReason
-      ? `Portable size metrics were compared. Environment-sensitive metrics were skipped: ${timingReason}`
-      : 'Portable sizes and environment-sensitive metrics were compared.',
+    reason: timingReason ? `Portable size metrics were compared. Environment-sensitive metrics were skipped: ${timingReason}` : 'Portable sizes and environment-sensitive metrics were compared.',
     regressions,
     explainedBy: regressions.length > 0 ? [...explainedBy] : [],
     portable: {
@@ -102,9 +89,7 @@ export function hasBenchmarkRegressionExplanation(text) {
   while ((match = marker.exec(text))) {
     const remainder = text.slice(match.index + match[0].length);
     const nextBoundary = remainder.search(/\n(?=\s*(?:[-*]\s|#{1,3}\s))/);
-    const explanation = (nextBoundary < 0 ? remainder : remainder.slice(0, nextBoundary))
-      .replace(/\s+/g, ' ')
-      .trim();
+    const explanation = (nextBoundary < 0 ? remainder : remainder.slice(0, nextBoundary)).replace(/\s+/g, ' ').trim();
     if (explanation.length >= 20) return true;
   }
   return false;

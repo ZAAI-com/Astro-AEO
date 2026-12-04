@@ -9,22 +9,14 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { PACKAGE_ROOT, REPO_ROOT } from '../../../test/setup/paths.js';
 
 const packageJson = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
-const writtenConfig = JSON.parse(
-  await readFile(resolve(REPO_ROOT, '.changeset', 'config.json'), 'utf8'),
-);
+const writtenConfig = JSON.parse(await readFile(resolve(REPO_ROOT, '.changeset', 'config.json'), 'utf8'));
 
 // @changesets/git and @changesets/config are dependencies of the CLI, not of this
 // package, so pnpm's strict layout only lets them resolve from the CLI's own folder.
-const cliRequire = createRequire(
-  createRequire(import.meta.url).resolve('@changesets/cli/package.json'),
-);
-const { getChangedPackagesSinceRef } = await import(
-  pathToFileURL(cliRequire.resolve('@changesets/git')).href
-);
+const cliRequire = createRequire(createRequire(import.meta.url).resolve('@changesets/cli/package.json'));
+const { getChangedPackagesSinceRef } = await import(pathToFileURL(cliRequire.resolve('@changesets/git')).href);
 const { readConfig } = await import(pathToFileURL(cliRequire.resolve('@changesets/config')).href);
-const { shouldSkipPackage } = await import(
-  pathToFileURL(cliRequire.resolve('@changesets/should-skip-package')).href
-);
+const { shouldSkipPackage } = await import(pathToFileURL(cliRequire.resolve('@changesets/should-skip-package')).href);
 // `changeset status` drops ignored and (unless configured) private members before it asks
 // for a changeset; the checks below apply the same filter with this repository's config.
 const resolvedConfig = (await readConfig(REPO_ROOT)).config;
@@ -37,34 +29,10 @@ const PACKAGE_DIR = relative(REPO_ROOT, PACKAGE_ROOT).split(sep).join('/');
 const inPackage = (paths) => paths.map((path) => `${PACKAGE_DIR}/${path}`);
 
 /** Every path is committed to a throwaway repository, then edited alone or in groups. */
-const SHIPPED = inPackage([
-  'package.json',
-  'README.md',
-  'LICENSE',
-  'src/index.js',
-  'src/edge/runtime/handler.js',
-  'src/components.js',
-  'src/audit/cli/audit.js',
-  'src/cli/astro-aeo.js',
-  'src/corpus/README.md',
-  'schema/astro-aeo.schema.json',
-]);
-const COLOCATED_TESTS = inPackage([
-  'src/config/config.test.js',
-  'cli/audit.test.js',
-  'components/index.test.ts',
-]);
+const SHIPPED = inPackage(['package.json', 'README.md', 'LICENSE', 'src/index.js', 'src/edge/runtime/handler.js', 'src/components.js', 'src/audit/cli/audit.js', 'src/cli/astro-aeo.js', 'src/corpus/README.md', 'schema/astro-aeo.schema.json']);
+const COLOCATED_TESTS = inPackage(['src/config/config.test.js', 'cli/audit.test.js', 'components/index.test.ts']);
 const UNSHIPPED = [
-  ...inPackage([
-    'kit/scripts/release/release-check.mjs',
-    'test/fixtures/sites/demo/package.json',
-    'test/adapters/helpers.js',
-    'kit/benchmarks/run.mjs',
-    'CHANGELOG.md',
-    'src/README.md',
-    'src/output/README.md',
-    'src/shared/README.md',
-  ]),
+  ...inPackage(['kit/scripts/release/release-check.mjs', 'test/fixtures/sites/demo/package.json', 'test/adapters/helpers.js', 'kit/benchmarks/run.mjs', 'CHANGELOG.md', 'src/README.md', 'src/output/README.md', 'src/shared/README.md']),
   // Repository files outside every member. The root README and LICENSE reach the
   // tarball only through the package's synced copies, which are shipped files above.
   'package.json',
@@ -83,18 +51,8 @@ const UNSHIPPED = [
 // The starter is a second published member. The same patterns apply to it, relative to its
 // own folder: its code, manifest, README and LICENSE count; its tests and changelog do not.
 const STARTER_DIR = 'packages/create-astro-aeo';
-const STARTER_SHIPPED = [
-  `${STARTER_DIR}/package.json`,
-  `${STARTER_DIR}/README.md`,
-  `${STARTER_DIR}/LICENSE`,
-  `${STARTER_DIR}/src/cli.js`,
-  `${STARTER_DIR}/src/templates.js`,
-];
-const STARTER_UNSHIPPED = [
-  `${STARTER_DIR}/src/cli.test.js`,
-  `${STARTER_DIR}/src/tsconfig.json`,
-  `${STARTER_DIR}/CHANGELOG.md`,
-];
+const STARTER_SHIPPED = [`${STARTER_DIR}/package.json`, `${STARTER_DIR}/README.md`, `${STARTER_DIR}/LICENSE`, `${STARTER_DIR}/src/cli.js`, `${STARTER_DIR}/src/templates.js`];
+const STARTER_UNSHIPPED = [`${STARTER_DIR}/src/cli.test.js`, `${STARTER_DIR}/src/tsconfig.json`, `${STARTER_DIR}/CHANGELOG.md`];
 
 /**
  * File contents in the throwaway repository: valid manifests, plain text otherwise.
@@ -122,33 +80,14 @@ let repo = '';
 
 beforeAll(async () => {
   repo = await mkdtemp(join(tmpdir(), 'astro-aeo-changesets-'));
-  for (const path of [
-    ...SHIPPED,
-    ...COLOCATED_TESTS,
-    ...UNSHIPPED,
-    ...STARTER_SHIPPED,
-    ...STARTER_UNSHIPPED,
-  ]) {
+  for (const path of [...SHIPPED, ...COLOCATED_TESTS, ...UNSHIPPED, ...STARTER_SHIPPED, ...STARTER_UNSHIPPED]) {
     await mkdir(dirname(join(repo, path)), { recursive: true });
     await writeFile(join(repo, path), contents(path, false));
   }
-  await writeFile(
-    join(repo, 'pnpm-workspace.yaml'),
-    `packages:\n  - '${PACKAGE_DIR}'\n  - '${STARTER_DIR}'\n  - 'recipes/*'\n`,
-  );
+  await writeFile(join(repo, 'pnpm-workspace.yaml'), `packages:\n  - '${PACKAGE_DIR}'\n  - '${STARTER_DIR}'\n  - 'recipes/*'\n`);
   git('init', '--quiet');
   git('add', '--all');
-  git(
-    '-c',
-    'user.name=test',
-    '-c',
-    'user.email=test@example.invalid',
-    'commit',
-    '--quiet',
-    '--no-verify',
-    '-m',
-    'base',
-  );
+  git('-c', 'user.name=test', '-c', 'user.email=test@example.invalid', 'commit', '--quiet', '--no-verify', '-m', 'base');
 });
 
 afterAll(async () => {
@@ -172,12 +111,8 @@ describe('changeset changedFilePatterns', () => {
     const declared = writtenConfig.changedFilePatterns;
     expect(split(declared)).toEqual(split([...expected, 'package.json']));
     // Changesets applies patterns in order, so a negation only undoes positives before it.
-    const firstNegation = declared.findIndex((/** @type {string} */ entry) =>
-      entry.startsWith('!'),
-    );
-    expect(
-      declared.slice(firstNegation).every((/** @type {string} */ entry) => entry.startsWith('!')),
-    ).toBe(true);
+    const firstNegation = declared.findIndex((/** @type {string} */ entry) => entry.startsWith('!'));
+    expect(declared.slice(firstNegation).every((/** @type {string} */ entry) => entry.startsWith('!'))).toBe(true);
   });
 
   test('validate with the installed Changesets config loader', async () => {
@@ -188,21 +123,15 @@ describe('changeset changedFilePatterns', () => {
   });
 
   test('count a change to any shipped file', async () => {
-    expect(await changedEach(SHIPPED)).toEqual(
-      Object.fromEntries(SHIPPED.map((path) => [path, true])),
-    );
+    expect(await changedEach(SHIPPED)).toEqual(Object.fromEntries(SHIPPED.map((path) => [path, true])));
   });
 
   test('ignore colocated tests inside shipped folders', async () => {
-    expect(await changedEach(COLOCATED_TESTS)).toEqual(
-      Object.fromEntries(COLOCATED_TESTS.map((path) => [path, false])),
-    );
+    expect(await changedEach(COLOCATED_TESTS)).toEqual(Object.fromEntries(COLOCATED_TESTS.map((path) => [path, false])));
   });
 
   test('ignore docs, scripts, fixtures, workflows and other repository files', async () => {
-    expect(await changedEach(UNSHIPPED)).toEqual(
-      Object.fromEntries(UNSHIPPED.map((path) => [path, false])),
-    );
+    expect(await changedEach(UNSHIPPED)).toEqual(Object.fromEntries(UNSHIPPED.map((path) => [path, false])));
   });
 
   // A recipe's src/ matches the same patterns as the package's; only its `private` flag
@@ -213,15 +142,11 @@ describe('changeset changedFilePatterns', () => {
   });
 
   test("count a change to the starter's code, manifest, README or LICENSE", async () => {
-    expect(await changedEach(STARTER_SHIPPED)).toEqual(
-      Object.fromEntries(STARTER_SHIPPED.map((path) => [path, true])),
-    );
+    expect(await changedEach(STARTER_SHIPPED)).toEqual(Object.fromEntries(STARTER_SHIPPED.map((path) => [path, true])));
   });
 
   test("ignore the starter's tests, tsconfig and changelog", async () => {
-    expect(await changedEach(STARTER_UNSHIPPED)).toEqual(
-      Object.fromEntries(STARTER_UNSHIPPED.map((path) => [path, false])),
-    );
+    expect(await changedEach(STARTER_UNSHIPPED)).toEqual(Object.fromEntries(STARTER_UNSHIPPED.map((path) => [path, false])));
   });
 
   // The starter's templates are generated from recipes/ at pack time and never committed, so
@@ -234,9 +159,7 @@ describe('changeset changedFilePatterns', () => {
 
   test('a shipped file still counts when it changes alongside unshipped ones', async () => {
     expect(await changedWith([...COLOCATED_TESTS, ...UNSHIPPED])).toBe(false);
-    expect(
-      await changedWith([...COLOCATED_TESTS, ...UNSHIPPED, ...inPackage(['src/index.js'])]),
-    ).toBe(true);
+    expect(await changedWith([...COLOCATED_TESTS, ...UNSHIPPED, ...inPackage(['src/index.js'])])).toBe(true);
   });
 });
 

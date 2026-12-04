@@ -1,37 +1,16 @@
 // @ts-check
 // Tables and raw HTML: simple-table detection, raw-HTML marking and minimization, and the
 // Turndown rules for kept HTML, tab labels, image gaps and pipe tables.
-import {
-  GAP_ATTRIBUTE,
-  KEEP_ATTRIBUTE,
-  matchingElements,
-  spaceAdjacentParts,
-  TAB_LABEL_ATTRIBUTE,
-} from './dom.js';
+import { GAP_ATTRIBUTE, KEEP_ATTRIBUTE, matchingElements, spaceAdjacentParts, TAB_LABEL_ATTRIBUTE } from './dom.js';
 
 /**
  * Attributes a raw HTML block may keep. Everything else (classes, ids,
  * `data-*`, framework scoping attributes) is presentation and is dropped.
  */
-const RAW_HTML_ATTRIBUTES = new Set([
-  'href',
-  'src',
-  'alt',
-  'title',
-  'colspan',
-  'rowspan',
-  'scope',
-  'headers',
-  'datetime',
-  'lang',
-  'aria-label',
-  'poster',
-  'type',
-]);
+const RAW_HTML_ATTRIBUTES = new Set(['href', 'src', 'alt', 'title', 'colspan', 'rowspan', 'scope', 'headers', 'datetime', 'lang', 'aria-label', 'poster', 'type']);
 
 /** Cell content a GFM pipe table cannot represent on one line. */
-const TABLE_BLOCK_CONTENT =
-  'p, ul, ol, pre, blockquote, table, h1, h2, h3, h4, h5, h6, hr, dl, figure';
+const TABLE_BLOCK_CONTENT = 'p, ul, ol, pre, blockquote, table, h1, h2, h3, h4, h5, h6, hr, dl, figure';
 
 /**
  * A table converts to a GFM pipe table when every cell is a single span and
@@ -90,9 +69,7 @@ function minimizeRawHtml(root) {
 /** @param {Element} root @returns {string} */
 export function minimizedHtml(root) {
   minimizeRawHtml(root);
-  return (root.localName === 'div' || root.localName === 'span') && root.attributes.length === 0
-    ? root.innerHTML
-    : root.outerHTML;
+  return (root.localName === 'div' || root.localName === 'span') && root.attributes.length === 0 ? root.innerHTML : root.outerHTML;
 }
 
 /**
@@ -127,10 +104,7 @@ export function addKeepRule(td) {
   });
   // Added first so kept raw HTML and tables still take precedence.
   td.addRule('astroAeoImageGap', {
-    filter: (node) =>
-      node.nodeName === 'IMG' &&
-      node.getAttribute(GAP_ATTRIBUTE) !== null &&
-      node.getAttribute(KEEP_ATTRIBUTE) === null,
+    filter: (node) => node.nodeName === 'IMG' && node.getAttribute(GAP_ATTRIBUTE) !== null && node.getAttribute(KEEP_ATTRIBUTE) === null,
     replacement: (content, node, options) => {
       const markdown = /** @type {any} */ (options).rules.image.replacement(content, node, options);
       return markdown ? `${markdown} ` : '';
@@ -169,15 +143,9 @@ function pipeTable(td, table) {
   const rows = tableRows(table).map((row) => tableCells(row).map(cell));
   const width = Math.max(...rows.map((row) => row.length));
   if (width === 0) return '';
-  const line = (/** @type {string[]} */ row) =>
-    `| ${Array.from({ length: width }, (_, i) => row[i] ?? '').join(' | ')} |`;
+  const line = (/** @type {string[]} */ row) => `| ${Array.from({ length: width }, (_, i) => row[i] ?? '').join(' | ')} |`;
   const [header, ...body] = rows;
   const caption = table.querySelector('caption');
   const captionText = caption && caption.closest('table') === table ? cell(caption) : '';
-  return [
-    ...(captionText ? [`_${captionText}_`, ''] : []),
-    line(header),
-    line(Array.from({ length: width }, () => '---')),
-    ...body.map(line),
-  ].join('\n');
+  return [...(captionText ? [`_${captionText}_`, ''] : []), line(header), line(Array.from({ length: width }, () => '---')), ...body.map(line)].join('\n');
 }

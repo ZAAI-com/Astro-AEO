@@ -52,24 +52,16 @@ export async function run(argv, io) {
       return 0;
     }
     if (options.template !== undefined && !names.includes(options.template)) {
-      throw new UsageError(
-        `unknown template ${JSON.stringify(options.template)}; choose one of: ${names.join(', ')}`,
-      );
+      throw new UsageError(`unknown template ${JSON.stringify(options.template)}; choose one of: ${names.join(', ')}`);
     }
 
     const interactive = !options.yes && io.stdin.isTTY === true;
     if (interactive) prompter = createPrompter(io);
     const manager = detectPackageManager(io.env.npm_config_user_agent);
 
-    const folder =
-      options.target ??
-      (prompter
-        ? await prompter.text('Where should the new project go?', DEFAULT_FOLDER)
-        : undefined);
+    const folder = options.target ?? (prompter ? await prompter.text('Where should the new project go?', DEFAULT_FOLDER) : undefined);
     if (folder === undefined) {
-      throw new UsageError(
-        'missing the project folder; pass it first, for example: npm create astro-aeo@latest my-site',
-      );
+      throw new UsageError('missing the project folder; pass it first, for example: npm create astro-aeo@latest my-site');
     }
     const target = resolve(io.cwd, folder);
     // Relative to where the user is, unless that climbs out of it: then the absolute path.
@@ -78,17 +70,11 @@ export async function run(argv, io) {
     const found = await inspectTarget(target);
     if (found.state === 'not-a-folder') throw new Error(`${shown} exists and is not a folder`);
     if (found.state === 'not-empty' && !options.force) {
-      throw new Error(
-        `${shown} is not empty (${found.entries.slice(0, 3).join(', ')}${found.entries.length > 3 ? ', ...' : ''}); choose another folder or pass --force`,
-      );
+      throw new Error(`${shown} is not empty (${found.entries.slice(0, 3).join(', ')}${found.entries.length > 3 ? ', ...' : ''}); choose another folder or pass --force`);
     }
 
-    const template =
-      options.template ??
-      (prompter ? await prompter.choose('Which template?', source.entries) : DEFAULT_TEMPLATE);
-    const install =
-      options.install ??
-      (prompter ? await prompter.confirm(`Install dependencies with ${manager}?`, true) : false);
+    const template = options.template ?? (prompter ? await prompter.choose('Which template?', source.entries) : DEFAULT_TEMPLATE);
+    const install = options.install ?? (prompter ? await prompter.confirm(`Install dependencies with ${manager}?`, true) : false);
     prompter?.close();
     prompter = null;
 
@@ -101,28 +87,20 @@ export async function run(argv, io) {
     if (options.dryRun) {
       say(`Dry run: would create ${shown} (package "${name}") from the ${template} template:`);
       for (const file of files) say(`  ${file.path}`);
-      say(
-        install
-          ? `Then would run: ${command.command} ${command.args.join(' ')}`
-          : 'Would not install dependencies.',
-      );
+      say(install ? `Then would run: ${command.command} ${command.args.join(' ')}` : 'Would not install dependencies.');
       say('Nothing was written.');
       return 0;
     }
 
     await writeProject(target, files);
-    say(
-      `Created ${shown} (package "${name}") from the ${template} template: ${files.length} files.`,
-    );
+    say(`Created ${shown} (package "${name}") from the ${template} template: ${files.length} files.`);
 
     let installed = false;
     if (install) {
       say(`\nInstalling dependencies with ${manager}...`);
       const status = await runInstall(command, target);
       if (status !== 0) {
-        io.stderr.write(
-          `create-astro-aeo: ${manager} install failed (${status}); the project is in ${shown}, run it again there\n`,
-        );
+        io.stderr.write(`create-astro-aeo: ${manager} install failed (${status}); the project is in ${shown}, run it again there\n`);
         return 1;
       }
       installed = true;
@@ -160,28 +138,17 @@ export function nextSteps({ shown, manager, installed, entry, scripts }) {
   if (shown !== '.') steps.push([`cd ${shown.includes(' ') ? JSON.stringify(shown) : shown}`, '']);
   if (!installed) steps.push([`${manager} install`, '']);
   if (entry.database && scripts['db:setup']) {
-    steps.push([
-      runScript(manager, 'db:setup'),
-      'create the EmDash database from seed/seed.json (once)',
-    ]);
+    steps.push([runScript(manager, 'db:setup'), 'create the EmDash database from seed/seed.json (once)']);
   }
   if (scripts.dev) steps.push([runScript(manager, 'dev'), 'start the development server']);
   if (scripts.build) steps.push([runScript(manager, 'build'), 'build the site']);
   if (scripts.audit) steps.push([runScript(manager, 'audit'), 'audit the build with astro-aeo']);
   const width = Math.max(...steps.map(([command]) => command.length));
-  const lines = steps.map(([command, why]) =>
-    why ? `  ${command.padEnd(width)}  # ${why}` : `  ${command}`,
-  );
+  const lines = steps.map(([command, why]) => (why ? `  ${command.padEnd(width)}  # ${why}` : `  ${command}`));
   if (entry.database && !scripts['db:setup']) {
-    lines.push(
-      '',
-      'This project keeps its content in an EmDash database. README.md ("Run it locally")',
-      'shows how to create it and load the sample content.',
-    );
+    lines.push('', 'This project keeps its content in an EmDash database. README.md ("Run it locally")', 'shows how to create it and load the sample content.');
   }
-  return ['Next steps:', ...lines, '', 'README.md in the project explains what it shows.'].join(
-    '\n',
-  );
+  return ['Next steps:', ...lines, '', 'README.md in the project explains what it shows.'].join('\n');
 }
 
 /**

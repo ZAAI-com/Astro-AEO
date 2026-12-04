@@ -5,10 +5,7 @@ afterEach(() => vi.restoreAllMocks());
 
 const input = (overrides = {}) => ({
   pathname: '/article',
-  html:
-    '<!doctype html><html><head><title>Article</title></head><body>' +
-    '<nav>Navigation</nav><article><h1>Useful title</h1><p>Useful body.</p></article>' +
-    '<footer>Footer</footer></body></html>',
+  html: '<!doctype html><html><head><title>Article</title></head><body>' + '<nav>Navigation</nav><article><h1>Useful title</h1><p>Useful body.</p></article>' + '<footer>Footer</footer></body></html>',
   canonicalUrl: 'https://example.test/article',
   rendering: 'prerendered',
   extraction: { selectors: ['article'], removeSelectors: ['nav', 'footer'], keepSelectors: [] },
@@ -39,14 +36,11 @@ describe('astro-aeo/defuddle', () => {
     expect(result.markdown).not.toContain('astro-aeo.invalid');
   });
 
-  test.each(['useAsync', 'fetch', 'url', 'markdown', 'separateMarkdown', 'debug'])(
-    'rejects the caller-controlled %s option',
-    async (key) => {
-      const result = await renderer.render(input({ options: { [key]: true } }));
-      expect(result).toMatchObject({
-        status: 'continue',
-        diagnostics: [{ code: 'defuddle-invalid-options', severity: 'warning' }],
-      });
-    },
-  );
+  test.each(['useAsync', 'fetch', 'url', 'markdown', 'separateMarkdown', 'debug'])('rejects the caller-controlled %s option', async (key) => {
+    const result = await renderer.render(input({ options: { [key]: true } }));
+    expect(result).toMatchObject({
+      status: 'continue',
+      diagnostics: [{ code: 'defuddle-invalid-options', severity: 'warning' }],
+    });
+  });
 });

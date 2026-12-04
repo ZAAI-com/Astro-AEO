@@ -1,16 +1,5 @@
 // @ts-check
-import {
-  mkdirSync,
-  openSync,
-  closeSync,
-  fsyncSync,
-  lstatSync,
-  readFileSync,
-  realpathSync,
-  renameSync,
-  unlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdirSync, openSync, closeSync, fsyncSync, lstatSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { dirname, resolve, sep } from 'node:path';
 
@@ -31,9 +20,7 @@ export function readJsonFile(path, root) {
     throw new IndexNowInvocationError(`cannot read ${path}: ${errorMessage(error)}`);
   }
   if (!stat.isFile() || stat.isSymbolicLink()) {
-    throw new IndexNowInvocationError(
-      `cannot read ${path}: IndexNow state must be a regular non-symlink file`,
-    );
+    throw new IndexNowInvocationError(`cannot read ${path}: IndexNow state must be a regular non-symlink file`);
   }
   let raw;
   try {
@@ -137,9 +124,7 @@ function assertCanonicallyInsideRoot(directory, root) {
  */
 export function attachWarnings(error, warnings) {
   if (warnings.length === 0) return error;
-  const target = /** @type {Error & { warnings?: string[] }} */ (
-    error instanceof Error ? error : new Error(String(error))
-  );
+  const target = /** @type {Error & { warnings?: string[] }} */ (error instanceof Error ? error : new Error(String(error)));
   target.warnings = [...(target.warnings ?? []), ...warnings];
   return target;
 }

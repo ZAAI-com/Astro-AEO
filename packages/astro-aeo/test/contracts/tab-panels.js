@@ -26,16 +26,7 @@ export function verifyTabPanels(markdown, fullCorpus) {
   const body = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').trim();
   expect(body).toBe(TAB_PANELS_MARKDOWN);
   expect(fullCorpus).toContain(TAB_PANELS_MARKDOWN);
-  for (const excluded of [
-    'Visible tab control',
-    'Inactive tab control',
-    'UNRELATED-HIDDEN-DESCENDANT',
-    'HIDDEN-PANEL-CONTROL',
-    'UNRELATED-HIDDEN-ANCESTOR',
-    'HIDDEN-NAVIGATION',
-    'TEMPLATE-PANEL',
-    'astro-aeo-marker',
-  ]) {
+  for (const excluded of ['Visible tab control', 'Inactive tab control', 'UNRELATED-HIDDEN-DESCENDANT', 'HIDDEN-PANEL-CONTROL', 'UNRELATED-HIDDEN-ANCESTOR', 'HIDDEN-NAVIGATION', 'TEMPLATE-PANEL', 'astro-aeo-marker']) {
     expect(markdown).not.toContain(excluded);
     expect(fullCorpus).not.toContain(excluded);
   }

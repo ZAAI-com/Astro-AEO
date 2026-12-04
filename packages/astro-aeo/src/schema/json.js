@@ -42,17 +42,12 @@ export function assertReservedKeywords(value, pointer, root = false) {
   }
   if (!isPlainObject(value)) return;
   if (Object.hasOwn(value, '@context')) {
-    throw new TypeError(
-      `Schema entity at ${pointer || '/'} must not contain @context; createGraph owns the context`,
-    );
+    throw new TypeError(`Schema entity at ${pointer || '/'} must not contain @context; createGraph owns the context`);
   }
   if (root || Object.hasOwn(value, '@type')) {
     const type = value['@type'];
     const types = Array.isArray(type) ? type : [type];
-    if (
-      types.length === 0 ||
-      types.some((item) => typeof item !== 'string' || item.trim() === '')
-    ) {
+    if (types.length === 0 || types.some((item) => typeof item !== 'string' || item.trim() === '')) {
       throw new TypeError(`Schema entity at ${pointer || '/'} requires a non-empty @type`);
     }
   }
@@ -104,15 +99,12 @@ export function cloneJson(value, pointer, ancestors) {
     if (Object.getOwnPropertySymbols(value).length > 0) {
       throw new TypeError(`Symbol schema key at ${pointer || '/'}`);
     }
-    const extraKeys = Object.getOwnPropertyNames(value).filter(
-      (key) => key !== 'length' && !/^(0|[1-9]\d*)$/.test(key),
-    );
+    const extraKeys = Object.getOwnPropertyNames(value).filter((key) => key !== 'length' && !/^(0|[1-9]\d*)$/.test(key));
     if (extraKeys.length > 0) throw new TypeError(`Non-JSON schema array key at ${pointer || '/'}`);
     ancestors.add(value);
     const result = [];
     for (let index = 0; index < value.length; index++) {
-      if (!Object.hasOwn(value, index))
-        throw new TypeError(`Sparse schema array at ${pointer || '/'}`);
+      if (!Object.hasOwn(value, index)) throw new TypeError(`Sparse schema array at ${pointer || '/'}`);
       const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
       if (descriptor?.get !== undefined || descriptor?.set !== undefined) {
         throw new TypeError(`Schema accessor is not allowed at ${pointer}/${index}`);
@@ -127,11 +119,7 @@ export function cloneJson(value, pointer, ancestors) {
   if (Object.getOwnPropertySymbols(value).length > 0) {
     throw new TypeError(`Symbol schema key at ${pointer || '/'}`);
   }
-  if (
-    Object.getOwnPropertyNames(value).some(
-      (key) => Object.getOwnPropertyDescriptor(value, key)?.enumerable !== true,
-    )
-  ) {
+  if (Object.getOwnPropertyNames(value).some((key) => Object.getOwnPropertyDescriptor(value, key)?.enumerable !== true)) {
     throw new TypeError(`Non-enumerable schema value at ${pointer || '/'}`);
   }
   ancestors.add(value);
@@ -205,18 +193,12 @@ export function sortJson(value) {
 export function deepEqual(first, second) {
   if (Object.is(first, second)) return true;
   if (Array.isArray(first) && Array.isArray(second)) {
-    return (
-      first.length === second.length &&
-      first.every((value, index) => deepEqual(value, second[index]))
-    );
+    return first.length === second.length && first.every((value, index) => deepEqual(value, second[index]));
   }
   if (isPlainObject(first) && isPlainObject(second)) {
     const left = Object.keys(first);
     const right = Object.keys(second);
-    return (
-      left.length === right.length &&
-      left.every((key) => Object.hasOwn(second, key) && deepEqual(first[key], second[key]))
-    );
+    return left.length === right.length && left.every((key) => Object.hasOwn(second, key) && deepEqual(first[key], second[key]));
   }
   return false;
 }

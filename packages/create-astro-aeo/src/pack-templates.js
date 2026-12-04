@@ -19,16 +19,8 @@ if (process.argv.includes('--clean')) {
 } else {
   const repository = await findRepository(packageRoot);
   if (!repository) {
-    throw new Error(
-      'create-astro-aeo packs only from the Astro-AEO repository: its templates come from recipes/',
-    );
+    throw new Error('create-astro-aeo packs only from the Astro-AEO repository: its templates come from recipes/');
   }
-  const manifest = await writeTemplates(
-    repository.recipesDir,
-    templates,
-    repository.astroAeoVersion,
-  );
-  console.error(
-    `Wrote ${manifest.templates.length} templates to templates/, each with astro-aeo ${manifest.astroAeo}.`,
-  );
+  const manifest = await writeTemplates(repository.recipesDir, templates, repository.astroAeoVersion);
+  console.error(`Wrote ${manifest.templates.length} templates to templates/, each with astro-aeo ${manifest.astroAeo}.`);
 }

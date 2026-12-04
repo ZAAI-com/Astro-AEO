@@ -30,11 +30,9 @@ const { RUNTIME } = await import('./runtime-config.js');
 const { resolveConfig } = await import('../config/config.js');
 const { etagFor } = await import('../shared/http/respond.js');
 
-const html = (head = '', body = '<main><h1>Page</h1></main>') =>
-  `<!doctype html><html><head><title>Page</title>${head}</head><body>${body}</body></html>`;
+const html = (head = '', body = '<main><h1>Page</h1></main>') => `<!doctype html><html><head><title>Page</title>${head}</head><body>${body}</body></html>`;
 
-const headMarker = (value) =>
-  `<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>${JSON.stringify(value)}</script>`;
+const headMarker = (value) => `<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>${JSON.stringify(value)}</script>`;
 
 const contextFor = (pathname = '/page', init = {}) => {
   const url = new URL(pathname, 'https://request-host.invalid');
@@ -61,42 +59,26 @@ beforeEach(() => {
   RUNTIME.config = resolveConfig({ markdown: { alternateLink: 'never' } });
 });
 
-test.each([undefined, 'private, max-age=17'])(
-  'direct Markdown applies policy %s without negotiation',
-  async (cacheControl) => {
-    RUNTIME.config = resolveConfig({
-      markdown: { alternateLink: 'never', negotiation: 'off', cacheControl },
-    });
-    const context = contextFor('/page.md');
-    context.rewrite.mockImplementation(
-      async () =>
-        new Response(html(), {
-          headers: {
-            'content-type': 'text/html',
-            'cache-control': 'public, max-age=5',
-            vary: 'Cookie',
-            'set-cookie': 'session=retained',
-          },
-        }),
-    );
-    const response = await onRequest(context, async () => {
-      throw new Error('must not fall through');
-    });
-    expect(response.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
-    expect(response.headers.get('cache-control')).toBe(cacheControl ?? 'public, max-age=5');
-    expect(response.headers.get('vary')).toBe('Cookie');
-    expect(response.headers.get('set-cookie')).toBe('session=retained');
-  },
-);
+test.each([undefined, 'private, max-age=17'])('direct Markdown applies policy %s without negotiation', async (cacheControl) => {
+  RUNTIME.config = resolveConfig({ markdown: { alternateLink: 'never', negotiation: 'off', cacheControl } });
+  const context = contextFor('/page.md');
+  context.rewrite.mockImplementation(
+    async () =>
+      new Response(html(), {
+        headers: { 'content-type': 'text/html', 'cache-control': 'public, max-age=5', vary: 'Cookie', 'set-cookie': 'session=retained' },
+      }),
+  );
+  const response = await onRequest(context, async () => {
+    throw new Error('must not fall through');
+  });
+  expect(response.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
+  expect(response.headers.get('cache-control')).toBe(cacheControl ?? 'public, max-age=5');
+  expect(response.headers.get('vary')).toBe('Cookie');
+  expect(response.headers.get('set-cookie')).toBe('session=retained');
+});
 
 test('direct Markdown for an error page keeps the project cache policy', async () => {
-  RUNTIME.config = resolveConfig({
-    markdown: {
-      alternateLink: 'never',
-      negotiation: 'off',
-      cacheControl: 'public, max-age=31536000',
-    },
-  });
+  RUNTIME.config = resolveConfig({ markdown: { alternateLink: 'never', negotiation: 'off', cacheControl: 'public, max-age=31536000' } });
   const context = contextFor('/missing.md');
   context.rewrite.mockImplementation(
     async () =>
@@ -154,11 +136,7 @@ describe('runtime semantic head enrichment', () => {
       title: 'Explicit title',
       canonical: 'https://example.test/explicit',
       infer: false,
-      graph: {
-        '@id': 'https://example.test/explicit#thing',
-        '@type': 'Thing',
-        name: 'Explicit entity',
-      },
+      graph: { '@id': 'https://example.test/explicit#thing', '@type': 'Thing', name: 'Explicit entity' },
     });
     const context = contextFor();
     const response = await onRequest(
@@ -179,23 +157,14 @@ describe('runtime semantic head enrichment', () => {
 
   test('no-dotmd disables the companion but not graph injection', async () => {
     const context = contextFor();
-    const response = await onRequest(
-      context,
-      async () =>
-        new Response(html('<meta name="aeo" content="no-dotmd">'), {
-          headers: { 'content-type': 'text/html' },
-        }),
-    );
+    const response = await onRequest(context, async () => new Response(html('<meta name="aeo" content="no-dotmd">'), { headers: { 'content-type': 'text/html' } }));
     const body = await response.text();
     expect(body).toContain('data-astro-aeo-graph');
     expect(body).not.toContain('type="text/markdown"');
   });
 
   test('redacts head markers from ineligible and error HTML without injecting a graph', async () => {
-    const marker = headMarker({
-      canonical: 'https://example.test/error',
-      graph: { '@type': 'Thing' },
-    });
+    const marker = headMarker({ canonical: 'https://example.test/error', graph: { '@type': 'Thing' } });
     const context = contextFor();
     const response = await onRequest(
       context,

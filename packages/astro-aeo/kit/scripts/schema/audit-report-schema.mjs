@@ -20,14 +20,8 @@ export function buildAuditReportSchema() {
     ...object(
       {
         version: { const: 1 },
-        tool: object({ name: { const: 'astro-aeo' }, version: { type: 'string' } }, [
-          'name',
-          'version',
-        ]),
-        target: object({ kind: { enum: ['dist', 'url'] }, value: { type: 'string' } }, [
-          'kind',
-          'value',
-        ]),
+        tool: object({ name: { const: 'astro-aeo' }, version: { type: 'string' } }, ['name', 'version']),
+        target: object({ kind: { enum: ['dist', 'url'] }, value: { type: 'string' } }, ['kind', 'value']),
         scope: object(
           {
             origins: { type: 'array', items: { type: 'string' } },
@@ -40,33 +34,15 @@ export function buildAuditReportSchema() {
           },
           ['origins', 'maxPages', 'pagesFetched', 'truncated', 'skippedExternal'],
         ),
-        summary: object({ errors: count, warnings: count, infos: count, pagesChecked: count }, [
-          'errors',
-          'warnings',
-          'infos',
-          'pagesChecked',
-        ]),
+        summary: object({ errors: count, warnings: count, infos: count, pagesChecked: count }, ['errors', 'warnings', 'infos', 'pagesChecked']),
         scores: object(
           {
             rubric: { enum: ['astro-aeo-readiness-v1', SCORE_RUBRIC] },
-            applicability: {
-              type: 'array',
-              items: object(
-                {
-                  category,
-                  status: { enum: ['applicable', 'not-applicable', 'unknown'] },
-                  reason: { type: 'string' },
-                },
-                ['category', 'status', 'reason'],
-              ),
-            },
+            applicability: { type: 'array', items: object({ category, status: { enum: ['applicable', 'not-applicable', 'unknown'] }, reason: { type: 'string' } }, ['category', 'status', 'reason']) },
             overall: { type: ['number', 'null'], minimum: 0, maximum: 100 },
             categories: {
               type: 'array',
-              items: object(
-                { category, score: { type: 'number', minimum: 0, maximum: 100 }, findings: count },
-                ['category', 'score', 'findings'],
-              ),
+              items: object({ category, score: { type: 'number', minimum: 0, maximum: 100 }, findings: count }, ['category', 'score', 'findings']),
             },
           },
           ['rubric', 'overall', 'categories'],
@@ -82,10 +58,7 @@ export function buildAuditReportSchema() {
               message: { type: 'string' },
               file: { type: 'string' },
               url: { type: 'string' },
-              location: object(
-                { line: positive, column: positive, endLine: positive, endColumn: positive },
-                ['line'],
-              ),
+              location: object({ line: positive, column: positive, endLine: positive, endColumn: positive }, ['line']),
               locationSource: { enum: ['rendered-html', 'markdown'] },
               evidence: { type: 'string' },
               helpUrl: { type: 'string' },

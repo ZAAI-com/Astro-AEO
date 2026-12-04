@@ -27,9 +27,7 @@ export class RuntimeDynamicRouteDiscoveryError extends Error {
   /** @param {string} route @param {string} reason */
   constructor(route, reason) {
     const label = safeRouteLabel(route);
-    super(
-      `astro-aeo: dynamic route discovery failed${label ? ` for ${JSON.stringify(label)}` : ''}: ${reason}.`,
-    );
+    super(`astro-aeo: dynamic route discovery failed${label ? ` for ${JSON.stringify(label)}` : ''}: ${reason}.`);
     this.name = 'RuntimeDynamicRouteDiscoveryError';
     this.route = label;
   }
@@ -86,10 +84,7 @@ export async function discoverRuntimeDynamicPaths(runtime, source) {
     try {
       loader = snapshotLoader(value);
     } catch {
-      throw new RuntimeDynamicRouteDiscoveryError(
-        '',
-        'the route inventory returned invalid mechanics',
-      );
+      throw new RuntimeDynamicRouteDiscoveryError('', 'the route inventory returned invalid mechanics');
     }
     const route = loader.pattern || loader.entrypoint;
     let namespace;
@@ -103,16 +98,10 @@ export async function discoverRuntimeDynamicPaths(runtime, source) {
     try {
       getStaticPaths = namespace?.getStaticPaths;
     } catch {
-      throw new RuntimeDynamicRouteDiscoveryError(
-        route,
-        'the page module exports could not be inspected',
-      );
+      throw new RuntimeDynamicRouteDiscoveryError(route, 'the page module exports could not be inspected');
     }
     if (typeof getStaticPaths !== 'function') {
-      throw new RuntimeDynamicRouteDiscoveryError(
-        route,
-        'the page module has no getStaticPaths() export',
-      );
+      throw new RuntimeDynamicRouteDiscoveryError(route, 'the page module has no getStaticPaths() export');
     }
 
     let site;
@@ -140,10 +129,7 @@ export async function discoverRuntimeDynamicPaths(runtime, source) {
       if (!Array.isArray(result)) throw new TypeError('invalid getStaticPaths result');
       entries = Array.from(result);
     } catch {
-      throw new RuntimeDynamicRouteDiscoveryError(
-        route,
-        'getStaticPaths() did not return an array',
-      );
+      throw new RuntimeDynamicRouteDiscoveryError(route, 'getStaticPaths() did not return an array');
     }
 
     for (const entry of entries) {
@@ -156,10 +142,7 @@ export async function discoverRuntimeDynamicPaths(runtime, source) {
           paths.push(pathname);
         }
       } catch (error) {
-        const reason =
-          error instanceof DynamicRouteValidationError
-            ? error.reason
-            : 'getStaticPaths() returned an invalid entry';
+        const reason = error instanceof DynamicRouteValidationError ? error.reason : 'getStaticPaths() returned an invalid entry';
         throw new RuntimeDynamicRouteDiscoveryError(route, reason);
       }
     }
@@ -180,16 +163,7 @@ function snapshotLoader(value) {
   const params = Reflect.get(value, 'params');
   const segments = Reflect.get(value, 'segments');
   const load = Reflect.get(value, 'load');
-  if (
-    typeof entrypoint !== 'string' ||
-    entrypoint.length === 0 ||
-    typeof pattern !== 'string' ||
-    pattern.length === 0 ||
-    !Array.isArray(params) ||
-    params.some((param) => typeof param !== 'string') ||
-    !Array.isArray(segments) ||
-    typeof load !== 'function'
-  ) {
+  if (typeof entrypoint !== 'string' || entrypoint.length === 0 || typeof pattern !== 'string' || pattern.length === 0 || !Array.isArray(params) || params.some((param) => typeof param !== 'string') || !Array.isArray(segments) || typeof load !== 'function') {
     throw new DynamicRouteValidationError('invalid loader');
   }
   let dynamic = false;
@@ -202,12 +176,7 @@ function snapshotLoader(value) {
       const content = Reflect.get(part, 'content');
       const partDynamic = Reflect.get(part, 'dynamic');
       const spread = Reflect.get(part, 'spread');
-      if (
-        typeof content !== 'string' ||
-        typeof partDynamic !== 'boolean' ||
-        typeof spread !== 'boolean' ||
-        (spread && !partDynamic)
-      ) {
+      if (typeof content !== 'string' || typeof partDynamic !== 'boolean' || typeof spread !== 'boolean' || (spread && !partDynamic)) {
         throw new DynamicRouteValidationError('invalid segment');
       }
       if (partDynamic) dynamic = true;
@@ -282,21 +251,12 @@ function createPaginate(loader, site) {
    */
   return function paginate(data, args = {}) {
     if (!Array.isArray(data)) throw new DynamicRouteValidationError('paginate() requires an array');
-    const {
-      pageSize: configuredPageSize,
-      params: configuredParams,
-      props: configuredProps,
-      format: configuredFormat,
-    } = args;
+    const { pageSize: configuredPageSize, params: configuredParams, props: configuredProps, format: configuredFormat } = args;
     const pageSize = configuredPageSize || 10;
     const additionalParams = configuredParams || {};
     const additionalProps = configuredProps || {};
     const formatUrl = configuredFormat || ((url) => url);
-    const includesFirstPageNumber = loader.params.includes('...page')
-      ? false
-      : loader.params.includes('page')
-        ? true
-        : null;
+    const includesFirstPageNumber = loader.params.includes('...page') ? false : loader.params.includes('page') ? true : null;
     if (includesFirstPageNumber === null) {
       throw new DynamicRouteValidationError('paginate() requires a page parameter');
     }
@@ -310,21 +270,16 @@ function createPaginate(loader, site) {
         page: includesFirstPageNumber || pageNum > 1 ? String(pageNum) : undefined,
       };
       /** @param {Record<string, string | undefined>} nextParams */
-      const routeUrl = (nextParams) =>
-        addRouteBase(generateRoute(nextParams, loader.segments, site.trailingSlash), site.base);
+      const routeUrl = (nextParams) => addRouteBase(generateRoute(nextParams, loader.segments, site.trailingSlash), site.base);
       const current = formatUrl(routeUrl(params));
-      const next =
-        pageNum === lastPage
-          ? undefined
-          : formatUrl(routeUrl({ ...params, page: String(pageNum + 1) }));
+      const next = pageNum === lastPage ? undefined : formatUrl(routeUrl({ ...params, page: String(pageNum + 1) }));
       const prev =
         pageNum === 1
           ? undefined
           : formatUrl(
               routeUrl({
                 ...params,
-                page:
-                  !includesFirstPageNumber && pageNum - 1 === 1 ? undefined : String(pageNum - 1),
+                page: !includesFirstPageNumber && pageNum - 1 === 1 ? undefined : String(pageNum - 1),
               }),
             );
       const first =
@@ -336,10 +291,7 @@ function createPaginate(loader, site) {
                 page: includesFirstPageNumber ? '1' : undefined,
               }),
             );
-      const last =
-        pageNum === lastPage
-          ? undefined
-          : formatUrl(routeUrl({ ...params, page: String(lastPage) }));
+      const last = pageNum === lastPage ? undefined : formatUrl(routeUrl({ ...params, page: String(lastPage) }));
       return {
         params,
         props: {
@@ -403,12 +355,7 @@ function generateRoute(params, segments, trailingSlash) {
           if (!isWellFormedUnicode(part.content)) {
             throw new DynamicRouteValidationError('a route segment contained malformed Unicode');
           }
-          return part.content
-            .normalize()
-            .replace(/\?/g, '%3F')
-            .replace(/#/g, '%23')
-            .replace(/%5B/g, '[')
-            .replace(/%5D/g, ']');
+          return part.content.normalize().replace(/\?/g, '%3F').replace(/#/g, '%23').replace(/%5B/g, '[').replace(/%5D/g, ']');
         })
         .join('');
       return value ? `/${value}`.replace(/^\/{2,}/, '/') : '';
@@ -456,14 +403,7 @@ function removeLeadingSlash(value) {
 
 /** @param {string} pathname */
 function assertSafeGeneratedPath(pathname) {
-  if (
-    typeof pathname !== 'string' ||
-    !isWellFormedUnicode(pathname) ||
-    !pathname.startsWith('/') ||
-    pathname.startsWith('//') ||
-    /[?#\\\u0000-\u001F\u007F]/.test(pathname) ||
-    /%(?![0-9A-Fa-f]{2})/.test(pathname)
-  ) {
+  if (typeof pathname !== 'string' || !isWellFormedUnicode(pathname) || !pathname.startsWith('/') || pathname.startsWith('//') || /[?#\\\u0000-\u001F\u007F]/.test(pathname) || /%(?![0-9A-Fa-f]{2})/.test(pathname)) {
     throw new DynamicRouteValidationError('getStaticPaths() generated an unsafe pathname');
   }
   let current = pathname;
@@ -508,12 +448,7 @@ function assertSafeGeneratedPath(pathname) {
 
 /** @param {'startup'|'hot'} mode */
 function inventoryError(mode) {
-  return new RuntimeDynamicRouteDiscoveryError(
-    '',
-    mode === 'hot'
-      ? 'the experimental route inventory is unavailable; use pages.devDynamicDiscovery: "startup"'
-      : 'the development route inventory is unavailable',
-  );
+  return new RuntimeDynamicRouteDiscoveryError('', mode === 'hot' ? 'the experimental route inventory is unavailable; use pages.devDynamicDiscovery: "startup"' : 'the development route inventory is unavailable');
 }
 
 /** @param {string} route */

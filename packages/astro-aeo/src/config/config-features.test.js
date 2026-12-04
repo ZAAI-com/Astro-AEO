@@ -10,58 +10,20 @@ describe('1.6 configuration contracts', () => {
     expect(defaults.markdown.cacheControl).toBeUndefined();
     expect(defaults.corpus.versions).toBeUndefined();
     expect(defaults.corpus.rag).toEqual({ enabled: false, maxTokens: 512, publish: false });
-    expect(defaults.analytics).toEqual({
-      enabled: false,
-      scope: 'agents',
-      sampleRate: 1,
-      strict: false,
-      adapter: { type: 'console' },
-      privacy: { ip: 'omit', query: 'omit', referrer: 'omit' },
-    });
+    expect(defaults.analytics).toEqual({ enabled: false, scope: 'agents', sampleRate: 1, strict: false, adapter: { type: 'console' }, privacy: { ip: 'omit', query: 'omit', referrer: 'omit' } });
     const source = toSource(runtimeConfigProjection(defaults));
-    expect(source).toBe(
-      toSource(runtimeConfigProjection(resolveConfig({ analytics: { enabled: false } }))),
-    );
+    expect(source).toBe(toSource(runtimeConfigProjection(resolveConfig({ analytics: { enabled: false } }))));
     expect(source).not.toContain('analytics');
-    expect(
-      toSource(
-        runtimeConfigProjection(
-          resolveConfig({
-            analytics: {
-              enabled: true,
-              adapter: {
-                type: 'webhook',
-                url: 'https://events.example.test',
-                headers: { Authorization: { env: 'SECRET', prefix: 'Bearer ' } },
-              },
-            },
-          }),
-        ),
-      ),
-    ).not.toContain('SECRET');
+    expect(toSource(runtimeConfigProjection(resolveConfig({ analytics: { enabled: true, adapter: { type: 'webhook', url: 'https://events.example.test', headers: { Authorization: { env: 'SECRET', prefix: 'Bearer ' } } } } })))).not.toContain('SECRET');
   });
 
   test('copies version ordering and preserves runtime secret references without reading them', () => {
     const versions = { current: 'v2', order: ['v1'] };
-    const config = resolveConfig({
-      corpus: { versions },
-      analytics: {
-        enabled: true,
-        sampleRate: 0,
-        adapter: {
-          type: 'webhook',
-          url: 'https://events.example.test',
-          headers: { Authorization: { env: 'AEO_SECRET', prefix: 'Bearer ' } },
-        },
-      },
-    });
+    const config = resolveConfig({ corpus: { versions }, analytics: { enabled: true, sampleRate: 0, adapter: { type: 'webhook', url: 'https://events.example.test', headers: { Authorization: { env: 'AEO_SECRET', prefix: 'Bearer ' } } } } });
     versions.order.push('v0');
     expect(config.corpus.versions).toEqual({ current: 'v2', order: ['v1'] });
     expect(config.analytics.sampleRate).toBe(0);
-    expect(config.analytics.adapter.headers.Authorization).toEqual({
-      env: 'AEO_SECRET',
-      prefix: 'Bearer ',
-    });
+    expect(config.analytics.adapter.headers.Authorization).toEqual({ env: 'AEO_SECRET', prefix: 'Bearer ' });
   });
 
   test.each([
@@ -93,16 +55,7 @@ describe('1.6 configuration contracts', () => {
     ['analytics.adapter.headers.Authorization.env', 'invalid name'],
     ['analytics.adapter.headers.Authorization.prefix', 'Bearer\n'],
   ])('rejects invalid %s with its path', (path, value) => {
-    const config = {
-      corpus: { versions: { current: 'v2' } },
-      analytics: {
-        adapter: {
-          type: 'webhook',
-          url: 'https://events.example.test',
-          headers: { Authorization: { env: 'AEO_SECRET' } },
-        },
-      },
-    };
+    const config = { corpus: { versions: { current: 'v2' } }, analytics: { adapter: { type: 'webhook', url: 'https://events.example.test', headers: { Authorization: { env: 'AEO_SECRET' } } } } };
     setPath(config, path, value);
     expect(() => resolveConfig(config)).toThrow(AeoConfigError);
     expect(() => resolveConfig(config)).toThrow(path);
@@ -114,26 +67,8 @@ describe('1.6 configuration contracts', () => {
   });
 
   test('module adapters require local imports and strict JSON', () => {
-    expect(() =>
-      resolveConfig({
-        analytics: { adapter: { type: 'module', module: 'https://example.test/adapter.js' } },
-      }),
-    ).toThrow('analytics.adapter.module');
-    expect(() =>
-      resolveConfig({
-        analytics: { adapter: { type: 'module', module: './adapter.js', options: { fn() {} } } },
-      }),
-    ).toThrow('analytics.adapter.options');
-    expect(
-      resolveConfig({
-        analytics: {
-          adapter: {
-            type: 'module',
-            module: new URL('file:///tmp/adapter.js'),
-            options: { safe: true },
-          },
-        },
-      }).analytics.adapter.module,
-    ).toBe('file:///tmp/adapter.js');
+    expect(() => resolveConfig({ analytics: { adapter: { type: 'module', module: 'https://example.test/adapter.js' } } })).toThrow('analytics.adapter.module');
+    expect(() => resolveConfig({ analytics: { adapter: { type: 'module', module: './adapter.js', options: { fn() {} } } } })).toThrow('analytics.adapter.options');
+    expect(resolveConfig({ analytics: { adapter: { type: 'module', module: new URL('file:///tmp/adapter.js'), options: { safe: true } } } }).analytics.adapter.module).toBe('file:///tmp/adapter.js');
   });
 });

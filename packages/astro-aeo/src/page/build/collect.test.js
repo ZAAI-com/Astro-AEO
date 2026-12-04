@@ -4,13 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import {
-  absoluteUrl,
-  collectPages,
-  mdHrefFor,
-  resolveHtmlPath,
-  stripLeadingFrontmatter,
-} from './collect.js';
+import { absoluteUrl, collectPages, mdHrefFor, resolveHtmlPath, stripLeadingFrontmatter } from './collect.js';
 import { resolveConfig } from '../../config/config.js';
 import mdxRenderer from '../../mdx.js';
 import { _clearGitCache } from './git-mtime.js';
@@ -25,13 +19,9 @@ describe('absoluteUrl', () => {
   test('applies base and trailing slash', () => {
     expect(absoluteUrl('https://x.com', '', '/about', 'always')).toBe('https://x.com/about/');
     expect(absoluteUrl('https://x.com', '', '/about', 'never')).toBe('https://x.com/about');
-    expect(absoluteUrl('https://x.com', '/docs', '/about', 'always')).toBe(
-      'https://x.com/docs/about/',
-    );
+    expect(absoluteUrl('https://x.com', '/docs', '/about', 'always')).toBe('https://x.com/docs/about/');
     // a trailing slash on base is normalized away
-    expect(absoluteUrl('https://x.com', '/docs/', '/about', 'ignore')).toBe(
-      'https://x.com/docs/about/',
-    );
+    expect(absoluteUrl('https://x.com', '/docs/', '/about', 'ignore')).toBe('https://x.com/docs/about/');
   });
 
   test('root path keeps a single slash', () => {
@@ -57,21 +47,15 @@ describe('leading-slash pathnames stay inside distRoot', () => {
 
   test('resolveHtmlPath resolves under distRoot for both build formats', () => {
     expect(resolveHtmlPath(distRoot, '/', 'directory')).toBe(join(distRoot, 'index.html'));
-    expect(resolveHtmlPath(distRoot, '/about', 'directory')).toBe(
-      join(distRoot, 'about', 'index.html'),
-    );
+    expect(resolveHtmlPath(distRoot, '/about', 'directory')).toBe(join(distRoot, 'about', 'index.html'));
     expect(resolveHtmlPath(distRoot, '/about', 'file')).toBe(join(distRoot, 'about.html'));
-    expect(resolveHtmlPath(distRoot, '/blog/post', 'directory')).toBe(
-      join(distRoot, 'blog', 'post', 'index.html'),
-    );
+    expect(resolveHtmlPath(distRoot, '/blog/post', 'directory')).toBe(join(distRoot, 'blog', 'post', 'index.html'));
     expect(resolveHtmlPath(distRoot, '/about', 'directory').startsWith(distRoot)).toBe(true);
   });
 
   test('normalizes Astro page names and keeps status pages flat', () => {
     expect(resolveHtmlPath(distRoot, 'about/', 'file')).toBe(join(distRoot, 'about.html'));
-    expect(resolveHtmlPath(distRoot, '/about/', 'directory')).toBe(
-      join(distRoot, 'about', 'index.html'),
-    );
+    expect(resolveHtmlPath(distRoot, '/about/', 'directory')).toBe(join(distRoot, 'about', 'index.html'));
     expect(resolveHtmlPath(distRoot, '404/', 'directory')).toBe(join(distRoot, '404.html'));
     expect(resolveHtmlPath(distRoot, '/500/', 'directory')).toBe(join(distRoot, '500.html'));
   });
@@ -94,8 +78,7 @@ describe('collectPages serializable dates', () => {
     mkdirSync(join(distRoot, 'catalog'), { recursive: true });
     mkdirSync(join(distRoot, 'git'), { recursive: true });
     mkdirSync(sourceRoot, { recursive: true });
-    const html =
-      '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>';
+    const html = '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>';
     writeFileSync(join(distRoot, 'catalog', 'index.html'), html);
     writeFileSync(join(distRoot, 'git', 'index.html'), html);
     const sourcePath = join(sourceRoot, 'git.astro');
@@ -121,12 +104,8 @@ describe('collectPages serializable dates', () => {
       },
     );
 
-    expect(pages.find((page) => page.pathname === '/catalog')?.lastModified).toBe(
-      '2026-02-15T12:30:00.000Z',
-    );
-    expect(pages.find((page) => page.pathname === '/git')?.lastModified).toBe(
-      '2026-01-02T03:04:05.000Z',
-    );
+    expect(pages.find((page) => page.pathname === '/catalog')?.lastModified).toBe('2026-02-15T12:30:00.000Z');
+    expect(pages.find((page) => page.pathname === '/git')?.lastModified).toBe('2026-01-02T03:04:05.000Z');
     expect(pages.find((page) => page.pathname === '/git')?.dates).toEqual({
       published: '2025-12-01T00:00:00.000Z',
       modified: '2026-01-02T03:04:05.000Z',
@@ -159,38 +138,26 @@ describe('collectPages processing cache', () => {
     mkdirSync(join(distRoot, 'git'), { recursive: true });
     mkdirSync(join(distRoot, 'catalog'), { recursive: true });
     mkdirSync(join(root, 'src'), { recursive: true });
-    const html =
-      '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>';
+    const html = '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>';
     writeFileSync(join(distRoot, 'git', 'index.html'), html);
     writeFileSync(join(distRoot, 'catalog', 'index.html'), html);
     mkdirSync(join(distRoot, 'hidden'), { recursive: true });
-    writeFileSync(
-      join(distRoot, 'hidden', 'index.html'),
-      '<!doctype html><html><head><title>H</title><meta name="robots" content="noindex"></head><body><main>Hidden.</main></body></html>',
-    );
+    writeFileSync(join(distRoot, 'hidden', 'index.html'), '<!doctype html><html><head><title>H</title><meta name="robots" content="noindex"></head><body><main>Hidden.</main></body></html>');
     const sourcePath = join(root, 'src', 'git.astro');
     writeFileSync(sourcePath, '---\n---\n<p>Body.</p>\n');
     /** @param {ReturnType<typeof fakeCache>} cache @param {string} catalogDate */
     const collect = (cache, catalogDate) =>
-      collectPages(
-        [
-          { pathname: '/git' },
-          { pathname: '/catalog', lastModified: catalogDate },
-          { pathname: '/hidden' },
-        ],
-        resolveConfig(),
-        {
-          distDir: pathToFileURL(`${distRoot}/`),
-          siteUrl: 'https://x.com',
-          base: '',
-          trailingSlash: 'always',
-          buildFormat: 'directory',
-          projectRoot: root,
-          routeEntrypoints: new Map([['/git', 'src/git.astro']]),
-          logger: { warn() {} },
-          cache,
-        },
-      );
+      collectPages([{ pathname: '/git' }, { pathname: '/catalog', lastModified: catalogDate }, { pathname: '/hidden' }], resolveConfig(), {
+        distDir: pathToFileURL(`${distRoot}/`),
+        siteUrl: 'https://x.com',
+        base: '',
+        trailingSlash: 'always',
+        buildFormat: 'directory',
+        projectRoot: root,
+        routeEntrypoints: new Map([['/git', 'src/git.astro']]),
+        logger: { warn() {} },
+        cache,
+      });
     /** @param {string} iso */
     const touch = (iso) => utimesSync(sourcePath, new Date(iso), new Date(iso));
     return { collect, touch };
@@ -201,9 +168,7 @@ describe('collectPages processing cache', () => {
     const cache = fakeCache();
     touch('2026-01-02T03:04:05.000Z');
     const cold = await collect(cache, '2026-02-15T12:30:00Z');
-    expect(cold.find((page) => page.pathname === '/git')?.lastModified).toBe(
-      '2026-01-02T03:04:05.000Z',
-    );
+    expect(cold.find((page) => page.pathname === '/git')?.lastModified).toBe('2026-01-02T03:04:05.000Z');
     expect(cache.puts).toHaveLength(3);
     // The payload holds only the extraction result, never the merged git date,
     // which is not a key input. (A descriptor date is authored source, so it
@@ -223,9 +188,7 @@ describe('collectPages processing cache', () => {
     const git = warm.find((page) => page.pathname === '/git');
     expect(git?.lastModified).toBe('2026-03-04T05:06:07.000Z');
     expect(git?.dates?.modified).toBe('2026-03-04T05:06:07.000Z');
-    expect(git?.representations.markdown).toBe(
-      cold.find((page) => page.pathname === '/git')?.representations.markdown,
-    );
+    expect(git?.representations.markdown).toBe(cold.find((page) => page.pathname === '/git')?.representations.markdown);
     expect(git?.representations.html).toContain('Body.');
   });
 
@@ -241,11 +204,7 @@ describe('collectPages processing cache', () => {
     );
     const pages = await collect(cache, '2026-02-15T12:30:00Z');
     expect(pages.map((page) => page.pathname)).toEqual(['/git', '/catalog']);
-    expect(cache.puts.map((item) => item.key)).toEqual([
-      'normalization-v4:/git',
-      'normalization-v4:/catalog',
-      'normalization-v4:/hidden',
-    ]);
+    expect(cache.puts.map((item) => item.key)).toEqual(['normalization-v4:/git', 'normalization-v4:/catalog', 'normalization-v4:/hidden']);
     expect(cache.store.get('normalization-v4:/git').page.id).toBe(pages[0].id);
     expect(cache.store.get('normalization-v4:/hidden')).toEqual({ skip: 'noindex' });
 
@@ -258,10 +217,7 @@ describe('collectPages processing cache', () => {
     roots.push(root);
     const distRoot = join(root, 'dist');
     mkdirSync(join(distRoot, 'post'), { recursive: true });
-    writeFileSync(
-      join(distRoot, 'post', 'index.html'),
-      '<!doctype html><html><head><title>Post | Acme - Docs</title></head><body><main>Body.</main></body></html>',
-    );
+    writeFileSync(join(distRoot, 'post', 'index.html'), '<!doctype html><html><head><title>Post | Acme - Docs</title></head><body><main>Body.</main></body></html>');
     // The real key, over an in-memory store: a disabled cache never touches disk.
     const { key } = openProcessingCache(root, { enabled: false });
     const store = new Map();
@@ -296,20 +252,16 @@ describe('authored source resolution', () => {
     const distRoot = join(root, 'dist');
     const warnings = [];
 
-    const pages = await collectPages(
-      [{ pathname: '/empty', title: 'Empty', markdown: '' }],
-      resolveConfig(),
-      {
-        distDir: pathToFileURL(`${distRoot}/`),
-        siteUrl: 'https://x.com',
-        base: '',
-        trailingSlash: 'always',
-        buildFormat: 'directory',
-        projectRoot: root,
-        routeEntrypoints: new Map(),
-        logger: { warn: (message) => warnings.push(message) },
-      },
-    );
+    const pages = await collectPages([{ pathname: '/empty', title: 'Empty', markdown: '' }], resolveConfig(), {
+      distDir: pathToFileURL(`${distRoot}/`),
+      siteUrl: 'https://x.com',
+      base: '',
+      trailingSlash: 'always',
+      buildFormat: 'directory',
+      projectRoot: root,
+      routeEntrypoints: new Map(),
+      logger: { warn: (message) => warnings.push(message) },
+    });
 
     expect(pages).toHaveLength(1);
     expect(pages[0]).toMatchObject({
@@ -327,14 +279,8 @@ describe('authored source resolution', () => {
     const distRoot = join(root, 'dist');
     mkdirSync(join(distRoot, 'guide'), { recursive: true });
     mkdirSync(join(root, 'src', 'pages'), { recursive: true });
-    writeFileSync(
-      join(distRoot, 'guide', 'index.html'),
-      '<html><head><title>Guide</title></head><body><main><h1>Rendered approximation</h1></main></body></html>',
-    );
-    writeFileSync(
-      join(root, 'src', 'pages', 'guide.md'),
-      '---\ntitle: Guide\n---\n# Exact Guide\n\n- authored\n',
-    );
+    writeFileSync(join(distRoot, 'guide', 'index.html'), '<html><head><title>Guide</title></head><body><main><h1>Rendered approximation</h1></main></body></html>');
+    writeFileSync(join(root, 'src', 'pages', 'guide.md'), '---\ntitle: Guide\n---\n# Exact Guide\n\n- authored\n');
 
     const pages = await collectPages([{ pathname: '/guide' }], resolveConfig(), {
       distDir: pathToFileURL(`${distRoot}/`),
@@ -348,11 +294,7 @@ describe('authored source resolution', () => {
     });
 
     expect(pages[0].markdown).toBe('# Exact Guide\n\n- authored\n');
-    expect(pages[0].source).toMatchObject({
-      kind: 'markdown',
-      strategy: 'markdown-route',
-      path: 'src/pages/guide.md',
-    });
+    expect(pages[0].source).toMatchObject({ kind: 'markdown', strategy: 'markdown-route', path: 'src/pages/guide.md' });
     expect(pages[0].extraction).toBeUndefined();
   });
 
@@ -362,14 +304,8 @@ describe('authored source resolution', () => {
     const distRoot = join(root, 'dist');
     mkdirSync(join(distRoot, 'guide'), { recursive: true });
     mkdirSync(join(root, 'src', 'pages'), { recursive: true });
-    writeFileSync(
-      join(distRoot, 'guide', 'index.html'),
-      '<html><head><title>Guide</title></head><body><main><h1>Rendered approximation</h1></main></body></html>',
-    );
-    writeFileSync(
-      join(root, 'src', 'pages', 'guide.mdx'),
-      '---\ntitle: Guide\n---\nimport Callout from "../Callout.astro"\n\n# Exact MDX\n\n<Callout>**Mapped**</Callout>\n',
-    );
+    writeFileSync(join(distRoot, 'guide', 'index.html'), '<html><head><title>Guide</title></head><body><main><h1>Rendered approximation</h1></main></body></html>');
+    writeFileSync(join(root, 'src', 'pages', 'guide.mdx'), '---\ntitle: Guide\n---\nimport Callout from "../Callout.astro"\n\n# Exact MDX\n\n<Callout>**Mapped**</Callout>\n');
 
     const pages = await collectPages([{ pathname: '/guide' }], resolveConfig(), {
       distDir: pathToFileURL(`${distRoot}/`),
@@ -405,14 +341,8 @@ describe('authored source resolution', () => {
     const distRoot = join(root, 'dist');
     mkdirSync(join(distRoot, 'guide'), { recursive: true });
     mkdirSync(join(root, 'src', 'pages'), { recursive: true });
-    writeFileSync(
-      join(distRoot, 'guide', 'index.html'),
-      '<html><head><title>Rendered</title></head><body><main>Rendered approximation</main></body></html>',
-    );
-    writeFileSync(
-      join(root, 'src', 'pages', 'guide.md'),
-      '---\ntitle: Source title\n---\n# Exact source\n\nPreserved.\n',
-    );
+    writeFileSync(join(distRoot, 'guide', 'index.html'), '<html><head><title>Rendered</title></head><body><main>Rendered approximation</main></body></html>');
+    writeFileSync(join(root, 'src', 'pages', 'guide.md'), '---\ntitle: Source title\n---\n# Exact source\n\nPreserved.\n');
 
     const [page] = await collectPages(
       [
@@ -437,11 +367,7 @@ describe('authored source resolution', () => {
 
     expect(page.title).toBe('Catalog title');
     expect(page.markdown).toBe('# Exact source\n\nPreserved.\n');
-    expect(page.source).toMatchObject({
-      kind: 'markdown',
-      strategy: 'markdown-route',
-      path: 'catalog:guide',
-    });
+    expect(page.source).toMatchObject({ kind: 'markdown', strategy: 'markdown-route', path: 'catalog:guide' });
     expect(page.extraction).toBeUndefined();
   });
 
@@ -506,10 +432,7 @@ describe('authored source resolution', () => {
     roots.push(root);
     const distRoot = join(root, 'dist');
     mkdirSync(join(distRoot, 'dynamic'), { recursive: true });
-    writeFileSync(
-      join(distRoot, 'dynamic', 'index.html'),
-      '<html><head><title>Rendered</title></head><body><main>Approximation</main></body></html>',
-    );
+    writeFileSync(join(distRoot, 'dynamic', 'index.html'), '<html><head><title>Rendered</title></head><body><main>Approximation</main></body></html>');
     const [page] = await collectPages(
       [
         {
@@ -541,9 +464,7 @@ describe('authored source resolution', () => {
   });
 
   test('frontmatter stripping does not remove an ordinary horizontal rule', () => {
-    expect(stripLeadingFrontmatter('---\nnot frontmatter without a close')).toBe(
-      '---\nnot frontmatter without a close',
-    );
+    expect(stripLeadingFrontmatter('---\nnot frontmatter without a close')).toBe('---\nnot frontmatter without a close');
   });
 });
 
@@ -554,29 +475,22 @@ describe('catalog origin passthrough', () => {
     const distRoot = join(root, 'dist');
     mkdirSync(join(distRoot, 'fr', 'guide'), { recursive: true });
     mkdirSync(join(distRoot, 'guide'), { recursive: true });
-    const html =
-      '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>';
+    const html = '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>';
     writeFileSync(join(distRoot, 'fr', 'guide', 'index.html'), html);
     writeFileSync(join(distRoot, 'guide', 'index.html'), html);
 
-    const pages = await collectPages(
-      [{ pathname: '/fr/guide', origin: 'https://fr.example.test' }, { pathname: '/guide' }],
-      resolveConfig(),
-      {
-        distDir: pathToFileURL(`${distRoot}/`),
-        siteUrl: 'https://example.test',
-        base: '',
-        trailingSlash: 'always',
-        buildFormat: 'directory',
-        projectRoot: root,
-        routeEntrypoints: new Map(),
-        logger: { warn() {} },
-      },
-    );
+    const pages = await collectPages([{ pathname: '/fr/guide', origin: 'https://fr.example.test' }, { pathname: '/guide' }], resolveConfig(), {
+      distDir: pathToFileURL(`${distRoot}/`),
+      siteUrl: 'https://example.test',
+      base: '',
+      trailingSlash: 'always',
+      buildFormat: 'directory',
+      projectRoot: root,
+      routeEntrypoints: new Map(),
+      logger: { warn() {} },
+    });
 
-    expect(pages.find((page) => page.pathname === '/fr/guide')?.origin).toBe(
-      'https://fr.example.test',
-    );
+    expect(pages.find((page) => page.pathname === '/fr/guide')?.origin).toBe('https://fr.example.test');
     // A page without a declared origin stays untouched, so resolvePageLocale
     // still applies the locale or site origin later.
     expect(pages.find((page) => page.pathname === '/guide')).not.toHaveProperty('origin');
@@ -592,29 +506,22 @@ describe('unreadable built HTML', () => {
     roots.push(root);
     const distRoot = join(root, 'dist');
     mkdirSync(join(distRoot, 'present'), { recursive: true });
-    writeFileSync(
-      join(distRoot, 'present', 'index.html'),
-      '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>',
-    );
+    writeFileSync(join(distRoot, 'present', 'index.html'), '<!doctype html><html><head><title>T</title></head><body><main>Body.</main></body></html>');
 
     const warnings = [];
     /** @type {any[]} */
     const diagnostics = [];
-    const pages = await collectPages(
-      [{ pathname: '/present' }, { pathname: '/missing' }],
-      resolveConfig(),
-      {
-        distDir: pathToFileURL(`${distRoot}/`),
-        siteUrl: 'https://x.com',
-        base: '',
-        trailingSlash: 'never',
-        buildFormat: 'directory',
-        projectRoot: root,
-        routeEntrypoints: new Map(),
-        logger: { warn: (message) => warnings.push(message) },
-        diagnostics,
-      },
-    );
+    const pages = await collectPages([{ pathname: '/present' }, { pathname: '/missing' }], resolveConfig(), {
+      distDir: pathToFileURL(`${distRoot}/`),
+      siteUrl: 'https://x.com',
+      base: '',
+      trailingSlash: 'never',
+      buildFormat: 'directory',
+      projectRoot: root,
+      routeEntrypoints: new Map(),
+      logger: { warn: (message) => warnings.push(message) },
+      diagnostics,
+    });
 
     expect(pages.map((page) => page.pathname)).toEqual(['/present']);
     expect(warnings.some((message) => message.includes('could not read built HTML'))).toBe(true);

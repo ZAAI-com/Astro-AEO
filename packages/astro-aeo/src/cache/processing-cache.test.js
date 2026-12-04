@@ -1,25 +1,13 @@
 import { hostname } from 'node:os';
 import { join } from 'node:path';
-import {
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import * as privateLock from './private-lock.js';
 import { extractionProducer } from '../shared/node/package-version.js';
-import {
-  canonicalStringify,
-  describeProcessingCacheReset,
-  openProcessingCache,
-} from './processing-cache.js';
+import { canonicalStringify, describeProcessingCacheReset, openProcessingCache } from './processing-cache.js';
 import { cachedStage } from './stage-cache.js';
 import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
@@ -52,11 +40,7 @@ function memoryWriter() {
     apply() {
       for (const item of writes) {
         mkdirSync(join(item.path, '..'), { recursive: true });
-        writeFileSync(
-          item.path,
-          typeof item.contents === 'function' ? item.contents() : item.contents,
-          { mode: item.options.mode },
-        );
+        writeFileSync(item.path, typeof item.contents === 'function' ? item.contents() : item.contents, { mode: item.options.mode });
       }
       for (const item of deletes) rmSync(item.path, { force: true });
     },
@@ -66,14 +50,7 @@ function memoryWriter() {
 describe('processing cache', () => {
   test('warm parent stages retain skipped dependency blobs through the sweep', async () => {
     const root = project();
-    const produce = (cache) =>
-      cachedStage(
-        cache,
-        'artifact-chunks-v1',
-        { section: 'Docs' },
-        () => cachedStage(cache, 'tokenization-v1', { text: 'Body' }, () => 42, Number.isInteger),
-        Number.isInteger,
-      );
+    const produce = (cache) => cachedStage(cache, 'artifact-chunks-v1', { section: 'Docs' }, () => cachedStage(cache, 'tokenization-v1', { text: 'Body' }, () => 42, Number.isInteger), Number.isInteger);
     let cache = openProcessingCache(root, { enabled: true });
     expect(await produce(cache)).toBe(42);
     stageAndApply(cache);
@@ -86,15 +63,11 @@ describe('processing cache', () => {
     cache.close();
   });
   test('canonicalizes object keys while preserving ordered arrays', () => {
-    expect(canonicalStringify({ z: [2, 1], a: { d: 2, c: 1 } })).toBe(
-      '{"a":{"c":1,"d":2},"z":[2,1]}',
-    );
+    expect(canonicalStringify({ z: [2, 1], a: { d: 2, c: 1 } })).toBe('{"a":{"c":1,"d":2},"z":[2,1]}');
   });
 
   test('keys a RegExp by its source and flags', () => {
-    expect(canonicalStringify({ suffix: /Acme$/i })).toBe(
-      '{"suffix":{"$regexp":"Acme$","$flags":"i"}}',
-    );
+    expect(canonicalStringify({ suffix: /Acme$/i })).toBe('{"suffix":{"$regexp":"Acme$","$flags":"i"}}');
     const cache = openProcessingCache(project(), { enabled: false });
     const key = (stripTitleSuffix) => cache.key('extraction-v1', { pages: { stripTitleSuffix } });
     expect(key(/\s*\|\s*Acme$/)).not.toBe(key(/\s*\|\s*Other$/));
@@ -130,20 +103,13 @@ describe('processing cache', () => {
     const root = project();
     const cacheRoot = join(root, '.astro', 'aeo-cache', 'processing-v1');
     mkdirSync(join(cacheRoot, 'blobs'), { recursive: true });
-    writeFileSync(
-      join(cacheRoot, 'lock'),
-      `${JSON.stringify({ version: 1, hostname: hostname(), pid: process.pid, nonce: 'held-nonce-0001' })}\n`,
-    );
+    writeFileSync(join(cacheRoot, 'lock'), `${JSON.stringify({ version: 1, hostname: hostname(), pid: process.pid, nonce: 'held-nonce-0001' })}\n`);
     const diagnostics = [];
     const cache = openProcessingCache(root, { enabled: true, diagnostics });
     expect(cache.readOnly).toBe(true);
     expect(cache.get('x:y')).toBeUndefined();
-    expect(diagnostics).toEqual([
-      expect.objectContaining({ code: 'processing-cache-lock-unavailable' }),
-    ]);
-    expect(diagnostics[0].message).toContain(
-      'Cause: locked; lock present: true; mutex present: false; pid alive: true; same host: true.',
-    );
+    expect(diagnostics).toEqual([expect.objectContaining({ code: 'processing-cache-lock-unavailable' })]);
+    expect(diagnostics[0].message).toContain('Cause: locked; lock present: true; mutex present: false; pid alive: true; same host: true.');
     cache.close();
   });
 
@@ -162,18 +128,13 @@ describe('processing cache', () => {
     const diagnostics = [];
     const cache = openProcessingCache(root, { enabled: true, diagnostics });
     expect(cache.readOnly).toBe(true);
-    expect(diagnostics[0].message).toContain(
-      'Cause: locked; lock present: true; mutex present: true;',
-    );
+    expect(diagnostics[0].message).toContain('Cause: locked; lock present: true; mutex present: true;');
     expect(readFileSync(join(cacheRoot, 'lock'), 'utf8')).toBe(record);
     cache.close();
   });
 
   test('surfaces sanitized release failures to diagnostics and the logger', () => {
-    vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementationOnce(
-      (_path, _messages, onReleaseError) => () =>
-        onReleaseError(Object.assign(new Error('private filesystem details'), { code: 'EACCES' })),
-    );
+    vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementationOnce((_path, _messages, onReleaseError) => () => onReleaseError(Object.assign(new Error('private filesystem details'), { code: 'EACCES' })));
     const diagnostics = [];
     const logger = { warn: vi.fn() };
     const cache = openProcessingCache(project(), { enabled: true, diagnostics, logger });
@@ -182,8 +143,7 @@ describe('processing cache', () => {
     expect(diagnostics).toEqual([
       expect.objectContaining({
         code: 'processing-cache-lock-unavailable',
-        message:
-          'The processing cache lock could not be released; a later build may be cold and read-only. Cause: filesystem:EACCES.',
+        message: 'The processing cache lock could not be released; a later build may be cold and read-only. Cause: filesystem:EACCES.',
       }),
     ]);
     expect(logger.warn).toHaveBeenCalledTimes(1);
@@ -204,10 +164,7 @@ describe('processing cache', () => {
   test.each([
     [new Error('processing cache lock is unsafe'), 'unsafe'],
     [new Error('processing cache lock changed during inspection'), 'changed'],
-    [
-      Object.assign(new Error('secret path /private/source'), { code: 'EACCES' }),
-      'filesystem:EACCES',
-    ],
+    [Object.assign(new Error('secret path /private/source'), { code: 'EACCES' }), 'filesystem:EACCES'],
     [Object.assign(new Error('secret path /private/source'), { code: 'EACCES secret' }), 'unknown'],
     [new Error('secret path /private/source'), 'unknown'],
   ])('sanitizes acquisition failures (%s)', (error, cause) => {
@@ -217,9 +174,7 @@ describe('processing cache', () => {
     const diagnostics = [];
     const cache = openProcessingCache(project(), { enabled: true, diagnostics });
     expect(cache.readOnly).toBe(true);
-    expect(diagnostics[0].message).toContain(
-      `Cause: ${cause}; lock present: false; mutex present: false; pid alive: unknown; same host: unknown.`,
-    );
+    expect(diagnostics[0].message).toContain(`Cause: ${cause}; lock present: false; mutex present: false; pid alive: unknown; same host: unknown.`);
     expect(diagnostics[0].message).not.toMatch(/secret|\/private\/source/u);
     cache.close();
   });
@@ -314,10 +269,7 @@ describe('processing cache', () => {
       to: producer('1.5.0'),
       dropped: 1,
     });
-    expect(describeProcessingCacheReset(upgraded.stats.reset)).toBe(
-      'astro-aeo: processing cache reset after an extractor change (astro-aeo 1.4.0 -> 1.5.0); ' +
-        '1 cached page(s) will be extracted again',
-    );
+    expect(describeProcessingCacheReset(upgraded.stats.reset)).toBe('astro-aeo: processing cache reset after an extractor change (astro-aeo 1.4.0 -> 1.5.0); ' + '1 cached page(s) will be extracted again');
     upgraded.put(newKey, { markdown: '# Output from 1.5.0' });
     const writer = stageAndApply(upgraded);
     expect(writer.deletes.map((item) => item.path)).toEqual([oldBlob]);
@@ -342,10 +294,7 @@ describe('processing cache', () => {
     expect(older.get(olderKey)).toBeUndefined();
     expect(older.get(newerKey)).toBeUndefined();
     expect(older.stats.hits).toBe(0);
-    expect(describeProcessingCacheReset(/** @type {any} */ (older.stats.reset))).toBe(
-      'astro-aeo: processing cache reset after an extractor change (astro-aeo 1.5.0 -> 1.4.0); ' +
-        '1 cached page(s) will be extracted again',
-    );
+    expect(describeProcessingCacheReset(/** @type {any} */ (older.stats.reset))).toBe('astro-aeo: processing cache reset after an extractor change (astro-aeo 1.5.0 -> 1.4.0); ' + '1 cached page(s) will be extracted again');
     older.put(olderKey, { markdown: '# Output from 1.4.0' });
     const writer = stageAndApply(older);
     expect(writer.deletes.map((item) => item.path)).toEqual([newerBlob]);
@@ -366,10 +315,7 @@ describe('processing cache', () => {
     expect(afterKey).not.toBe(beforeKey);
     expect(after.get(afterKey)).toBeUndefined();
     expect(after.readOnly).toBe(false);
-    expect(describeProcessingCacheReset(/** @type {any} */ (after.stats.reset))).toBe(
-      'astro-aeo: processing cache reset after an extractor change (turndown 7.2.3 -> 7.2.4); ' +
-        '1 cached page(s) will be extracted again',
-    );
+    expect(describeProcessingCacheReset(/** @type {any} */ (after.stats.reset))).toBe('astro-aeo: processing cache reset after an extractor change (turndown 7.2.3 -> 7.2.4); ' + '1 cached page(s) will be extracted again');
     after.close();
   });
 
@@ -405,10 +351,7 @@ describe('processing cache', () => {
     expect(cache.get('extraction-v1:legacy')).toBeUndefined();
     expect(cache.stats.invalidations).toMatchObject({ 'package-version': 1 });
     expect(cache.stats.reset).toEqual({ from: undefined, to: producer('1.5.0'), dropped: 1 });
-    expect(describeProcessingCacheReset(/** @type {any} */ (cache.stats.reset))).toBe(
-      'astro-aeo: processing cache reset after an extractor change (an earlier astro-aeo -> astro-aeo 1.5.0); ' +
-        '1 cached page(s) will be extracted again',
-    );
+    expect(describeProcessingCacheReset(/** @type {any} */ (cache.stats.reset))).toBe('astro-aeo: processing cache reset after an extractor change (an earlier astro-aeo -> astro-aeo 1.5.0); ' + '1 cached page(s) will be extracted again');
     const key = cache.key('extraction-v1', { body: 'source' });
     cache.put(key, { markdown: '# Fresh' });
     const writer = stageAndApply(cache);
@@ -446,11 +389,7 @@ describe('processing cache', () => {
 
   test('resets writable instead of going read-only for a malformed producer', () => {
     const root = project();
-    const { blob } = seedLegacyState(
-      root,
-      { markdown: '# Malformed producer' },
-      { name: 'astro-aeo', version: 42 },
-    );
+    const { blob } = seedLegacyState(root, { markdown: '# Malformed producer' }, { name: 'astro-aeo', version: 42 });
     const diagnostics = [];
     const cache = openProcessingCache(root, {
       enabled: true,
@@ -500,8 +439,7 @@ describe('processing cache', () => {
     const root = project();
     const pages = ['/a', '/b', '/c'].map((id) => ({ id, body: `body ${id}` }));
     const cold = openProcessingCache(root, { enabled: true, producer: producer('1.5.0') });
-    for (const page of pages)
-      cold.put(cold.key('extraction-v1', page), { markdown: `# ${page.id}` });
+    for (const page of pages) cold.put(cold.key('extraction-v1', page), { markdown: `# ${page.id}` });
     stageAndApply(cold);
 
     let conversions = 0;

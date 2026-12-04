@@ -33,17 +33,12 @@ async function waitForReady() {
 /** @param {string} path @param {Record<string, string>} headers @param {string} [method] */
 function rawRequest(path, headers, method = 'GET') {
   return new Promise((resolve, reject) => {
-    const request = httpRequest(
-      { hostname: '127.0.0.1', port: PORT, path, headers, method },
-      (response) => {
-        let body = '';
-        response.setEncoding('utf8');
-        response.on('data', (chunk) => (body += chunk));
-        response.on('end', () =>
-          resolve({ status: response.statusCode, headers: response.headers, body }),
-        );
-      },
-    );
+    const request = httpRequest({ hostname: '127.0.0.1', port: PORT, path, headers, method }, (response) => {
+      let body = '';
+      response.setEncoding('utf8');
+      response.on('data', (chunk) => (body += chunk));
+      response.on('end', () => resolve({ status: response.statusCode, headers: response.headers, body }));
+    });
     request.on('error', reject);
     request.end();
   });
@@ -55,10 +50,7 @@ function siteRequest(path, headers = {}, method = 'GET') {
 }
 
 beforeAll(async () => {
-  execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], {
-    cwd: PACKAGE_ROOT,
-    stdio: 'ignore',
-  });
+  execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: PACKAGE_ROOT, stdio: 'ignore' });
   expect(existsSync(join(FIXTURE, 'dist/client/llms.txt'))).toBe(false);
   expect(existsSync(join(FIXTURE, 'dist/client/llms-full.txt'))).toBe(false);
   const env = {
@@ -71,11 +63,7 @@ beforeAll(async () => {
     if (/^(VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
   }
   delete env.NODE_OPTIONS;
-  server = spawn('node', [join(FIXTURE, 'dist/server/entry.mjs')], {
-    cwd: PACKAGE_ROOT,
-    env,
-    stdio: 'ignore',
-  });
+  server = spawn('node', [join(FIXTURE, 'dist/server/entry.mjs')], { cwd: PACKAGE_ROOT, env, stdio: 'ignore' });
   await waitForReady();
 });
 
@@ -202,9 +190,7 @@ describe('the source marker', () => {
   });
 
   test('nor a negotiated response', async () => {
-    const body = await (
-      await fetch(`${BASE}/sourced/`, { headers: { accept: 'text/markdown' } })
-    ).text();
+    const body = await (await fetch(`${BASE}/sourced/`, { headers: { accept: 'text/markdown' } })).text();
     expect(body).not.toContain('astro-aeo-marker');
     expect(body).toContain('This came from `defineAeoPage`, not from the HTML.');
     expect(body).not.toContain('RENDERED-APPROXIMATION');
@@ -245,9 +231,7 @@ describe('content negotiation', () => {
   });
 
   test('an authored marker is stripped before a negotiated HTML error is returned', async () => {
-    const response = await fetch(`${BASE}/sourced-error?fail=1`, {
-      headers: { accept: 'text/markdown' },
-    });
+    const response = await fetch(`${BASE}/sourced-error?fail=1`, { headers: { accept: 'text/markdown' } });
     const body = await response.text();
     expect(response.status).toBe(500);
     expect(response.headers.get('content-type')).toContain('text/html');
@@ -286,9 +270,7 @@ describe('content negotiation', () => {
     const r = await fetch(`${BASE}/about/`);
     expect(r.headers.get('content-type')).toContain('text/html');
     expect(r.headers.get('vary')).toContain('Accept');
-    expect(await r.text()).toContain(
-      '<link rel="alternate" type="text/markdown" href="/about.md">',
-    );
+    expect(await r.text()).toContain('<link rel="alternate" type="text/markdown" href="/about.md">');
   });
 
   test('a caller cannot spoof the internal self-fetch guard', async () => {
@@ -442,9 +424,7 @@ describe('response contract', () => {
         expect(request.hasLeakedCookie, request.pathname).toBe(false);
       }
     } finally {
-      await new Promise((resolve, reject) =>
-        trap.close((error) => (error ? reject(error) : resolve())),
-      );
+      await new Promise((resolve, reject) => trap.close((error) => (error ? reject(error) : resolve())));
     }
   });
 
@@ -458,14 +438,7 @@ describe('response contract', () => {
     expect(metadata.status).toBe(200);
     expect(metadata.headers.get('etag')).toMatch(/^"[0-9a-f]{64}"$/);
     expect(metadata.headers.get('etag')).not.toBe('"stale-source"');
-    for (const name of [
-      'accept-ranges',
-      'content-digest',
-      'content-md5',
-      'content-range',
-      'digest',
-      'repr-digest',
-    ]) {
+    for (const name of ['accept-ranges', 'content-digest', 'content-md5', 'content-range', 'digest', 'repr-digest']) {
       expect(metadata.headers.get(name), name).toBeNull();
     }
   });

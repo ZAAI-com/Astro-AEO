@@ -31,12 +31,7 @@ const { onRequest } = await import('../middleware.js');
 const { RUNTIME } = await import('./runtime-config.js');
 const { resolveConfig } = await import('../config/config.js');
 
-const INVENTORY_ARTIFACTS = [
-  '/llms.txt',
-  '/llms-full.txt',
-  '/schema/graph.jsonld',
-  '/schema/schema-map.xml',
-];
+const INVENTORY_ARTIFACTS = ['/llms.txt', '/llms-full.txt', '/schema/graph.jsonld', '/schema/schema-map.xml'];
 
 beforeEach(() => {
   RUNTIME.command = 'preview';
@@ -51,10 +46,7 @@ async function requestArtifact(pathname) {
   const passthrough = new Response('application response', { status: 404 });
   const next = vi.fn(async () => passthrough);
   const rewrite = vi.fn();
-  const response = await onRequest(
-    { request: new Request(url), url, locals: {}, isPrerendered: false, rewrite },
-    next,
-  );
+  const response = await onRequest({ request: new Request(url), url, locals: {}, isPrerendered: false, rewrite }, next);
   return { response, next, rewrite };
 }
 
@@ -66,29 +58,23 @@ describe('build-owned inventory artifacts', () => {
     expect(await response.text()).toBe('application response');
   });
 
-  test.each(INVENTORY_ARTIFACTS)(
-    '%s is still served when no dynamic route is unreachable',
-    async (pathname) => {
-      // Without a dynamic page route the live answer matches the emitted bytes, so
-      // declining would only turn a working response into the fallback route's 404.
-      RUNTIME.dynamicPagesUnreachable = false;
-      const { response, next } = await requestArtifact(pathname);
-      // Reaching the unrecognized-request-state guard proves the artifact was claimed
-      // here rather than declined: this harness supplies no disposable FetchState.
-      expect(response.status).toBe(503);
-      expect(await response.text()).toContain('request state was not recognized');
-      expect(next).not.toHaveBeenCalled();
-    },
-  );
+  test.each(INVENTORY_ARTIFACTS)('%s is still served when no dynamic route is unreachable', async (pathname) => {
+    // Without a dynamic page route the live answer matches the emitted bytes, so
+    // declining would only turn a working response into the fallback route's 404.
+    RUNTIME.dynamicPagesUnreachable = false;
+    const { response, next } = await requestArtifact(pathname);
+    // Reaching the unrecognized-request-state guard proves the artifact was claimed
+    // here rather than declined: this harness supplies no disposable FetchState.
+    expect(response.status).toBe(503);
+    expect(await response.text()).toContain('request state was not recognized');
+    expect(next).not.toHaveBeenCalled();
+  });
 
-  test.each(INVENTORY_ARTIFACTS)(
-    '%s is still served when the build did not own it',
-    async (pathname) => {
-      RUNTIME.buildOwnsCorpora = false;
-      const { response, next } = await requestArtifact(pathname);
-      expect(response.status).toBe(503);
-      expect(await response.text()).toContain('request state was not recognized');
-      expect(next).not.toHaveBeenCalled();
-    },
-  );
+  test.each(INVENTORY_ARTIFACTS)('%s is still served when the build did not own it', async (pathname) => {
+    RUNTIME.buildOwnsCorpora = false;
+    const { response, next } = await requestArtifact(pathname);
+    expect(response.status).toBe(503);
+    expect(await response.text()).toContain('request state was not recognized');
+    expect(next).not.toHaveBeenCalled();
+  });
 });

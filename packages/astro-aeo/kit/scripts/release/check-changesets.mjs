@@ -17,9 +17,7 @@ if (status.status === 0) {
   process.exit(0);
 }
 
-const pending = (await readdir(resolve(REPO_ROOT, '.changeset'))).filter(
-  (name) => name.endsWith('.md') && name !== 'README.md',
-);
+const pending = (await readdir(resolve(REPO_ROOT, '.changeset'))).filter((name) => name.endsWith('.md') && name !== 'README.md');
 if (pending.length > 0) {
   process.stderr.write(status.stdout);
   process.stderr.write(status.stderr);
@@ -34,29 +32,19 @@ const baseChangelog = gitShow(`${since}:${baseDirectory}CHANGELOG.md`);
 const version = String(currentPackage.version);
 const releaseHeading = new RegExp(`^## ${escapeRegex(version)}\\s*$`, 'm');
 
-if (
-  compareVersions(version, String(basePackage.version)) > 0 &&
-  releaseHeading.test(currentChangelog) &&
-  !releaseHeading.test(baseChangelog)
-) {
-  console.log(
-    `Changesets were already consumed into version ${version} and its changelog since ${since}.`,
-  );
+if (compareVersions(version, String(basePackage.version)) > 0 && releaseHeading.test(currentChangelog) && !releaseHeading.test(baseChangelog)) {
+  console.log(`Changesets were already consumed into version ${version} and its changelog since ${since}.`);
   process.exit(0);
 }
 
 process.stderr.write(status.stdout);
 process.stderr.write(status.stderr);
-throw new Error(
-  `Published-package changes since ${since} require a pending changeset or an already-versioned release.`,
-);
+throw new Error(`Published-package changes since ${since} require a pending changeset or an already-versioned release.`);
 
 function gitShow(specifier) {
   const result = spawnSync('git', ['show', specifier], { cwd: REPO_ROOT, encoding: 'utf8' });
   if (result.status !== 0) {
-    throw new Error(
-      `Could not read ${specifier}. Fetch the base branch before checking changesets.`,
-    );
+    throw new Error(`Could not read ${specifier}. Fetch the base branch before checking changesets.`);
   }
   return result.stdout;
 }
@@ -73,12 +61,9 @@ function basePackageDirectory() {
       cwd: REPO_ROOT,
       encoding: 'utf8',
     });
-    if (result.status === 0 && JSON.parse(result.stdout).name === currentPackage.name)
-      return prefix;
+    if (result.status === 0 && JSON.parse(result.stdout).name === currentPackage.name) return prefix;
   }
-  throw new Error(
-    `Could not find the ${currentPackage.name} package.json at ${since}. Fetch the base branch before checking changesets.`,
-  );
+  throw new Error(`Could not find the ${currentPackage.name} package.json at ${since}. Fetch the base branch before checking changesets.`);
 }
 
 function compareVersions(left, right) {

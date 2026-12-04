@@ -10,8 +10,7 @@ const authoredGraph = createGraph([authoredEntity]);
 const managedGraph = createGraph([managedEntity]);
 const normalizedGraph = createGraph([authoredEntity, managedEntity]);
 const authoredScript = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [authoredEntity] })}</script>`;
-const managedScript =
-  '<script type="application/ld+json" data-astro-aeo-graph>{"old":true}</script>';
+const managedScript = '<script type="application/ld+json" data-astro-aeo-graph>{"old":true}</script>';
 const html = `<!doctype html><html><head>${authoredScript}${managedScript}</head><body></body></html>`;
 const page = {
   id: canonicalUrl,
@@ -39,12 +38,7 @@ describe('semantic graph envelope reconciliation', () => {
     const replacement = createGraph([{ ...managedEntity, name: 'Replacement' }]);
     const result = reconcileSemanticEnvelope({
       baseline,
-      value: {
-        html: html.replace('</head>', '<meta name="plugin" content="yes"></head>'),
-        page,
-        graph: replacement,
-        normalizedGraph,
-      },
+      value: { html: html.replace('</head>', '<meta name="plugin" content="yes"></head>'), page, graph: replacement, normalizedGraph },
       siteUrl,
       strictReferences: true,
       pathname: '/page',
@@ -72,10 +66,7 @@ describe('semantic graph envelope reconciliation', () => {
 
     expect(result.valid).toBe(true);
     if (!result.valid) return;
-    expect(result.value.graph.entries.map(({ entity }) => entity['@id'])).toEqual([
-      managedEntity['@id'],
-      faq['@id'],
-    ]);
+    expect(result.value.graph.entries.map(({ entity }) => entity['@id'])).toEqual([managedEntity['@id'], faq['@id']]);
     expect(result.value.html).toContain('FAQPage');
     expect(result.value.html).toContain(authoredScript);
   });
@@ -87,10 +78,7 @@ describe('semantic graph envelope reconciliation', () => {
         html,
         page,
         graph: createGraph([{ ...managedEntity, name: 'Managed change' }]),
-        normalizedGraph: createGraph([
-          authoredEntity,
-          { ...managedEntity, name: 'Different change' },
-        ]),
+        normalizedGraph: createGraph([authoredEntity, { ...managedEntity, name: 'Different change' }]),
       },
       siteUrl,
       strictReferences: true,

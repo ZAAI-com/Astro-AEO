@@ -185,11 +185,7 @@ async function startServer(root) {
     }
   }
   let output = '';
-  const child = spawn(
-    'node',
-    [ASTRO_BIN, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)],
-    { cwd: PACKAGE_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] },
-  );
+  const child = spawn('node', [ASTRO_BIN, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)], { cwd: PACKAGE_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
   servers.add(child);
   child.stdout.on('data', (chunk) => {
     output += String(chunk).replace(ANSI, '');
@@ -270,21 +266,10 @@ describe('development dynamic-route discovery', { concurrent: false }, () => {
     expect(reservedDirect.body).toContain('# Archive why?now#yes');
 
     write(root, 'src/data/products/two.md', '---\ntitle: Product Two\n---\n\nProduct two body.\n');
-    await waitFor(
-      async () => (await responseText(running.base, '/llms.txt')).body.includes('/products/two.md'),
-      'content collection addition',
-    );
+    await waitFor(async () => (await responseText(running.base, '/llms.txt')).body.includes('/products/two.md'), 'content collection addition');
 
-    write(
-      root,
-      'src/data/archive.mjs',
-      "export const archiveSlugs = ['first', 'second', 'why?now#yes'];\n",
-    );
-    await waitFor(
-      async () =>
-        (await responseText(running.base, '/llms.txt')).body.includes('/archive/second.md'),
-      'existing getStaticPaths dependency edit',
-    );
+    write(root, 'src/data/archive.mjs', "export const archiveSlugs = ['first', 'second', 'why?now#yes'];\n");
+    await waitFor(async () => (await responseText(running.base, '/llms.txt')).body.includes('/archive/second.md'), 'existing getStaticPaths dependency edit');
 
     write(root, 'src/pages/new/[slug].astro', addedRouteSource);
     await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -295,10 +280,7 @@ describe('development dynamic-route discovery', { concurrent: false }, () => {
 
     await stopServer(running);
     running = await startServer(root);
-    await waitFor(
-      async () => (await responseText(running.base, '/llms.txt')).body.includes('/new/added.md'),
-      'startup restart route discovery',
-    );
+    await waitFor(async () => (await responseText(running.base, '/llms.txt')).body.includes('/new/added.md'), 'startup restart route discovery');
 
     writeFileSync(discoveryFlag(root), 'fail\n');
     let lastFailureResponse = llms;
@@ -308,8 +290,7 @@ describe('development dynamic-route discovery', { concurrent: false }, () => {
         return lastFailureResponse.response.status === 500;
       },
       'controlled discovery failure',
-      () =>
-        `${running.output()}\nLast response: ${lastFailureResponse.response.status} ${lastFailureResponse.body}`,
+      () => `${running.output()}\nLast response: ${lastFailureResponse.response.status} ${lastFailureResponse.body}`,
     );
     const failed = await responseText(running.base, '/llms.txt');
     expect(failed.response.status).toBe(500);
@@ -328,8 +309,7 @@ describe('development dynamic-route discovery', { concurrent: false }, () => {
         return lastRecoveryResponse.response.status === 200;
       },
       'discovery recovery',
-      () =>
-        `${running.output()}\nLast response: ${lastRecoveryResponse.response.status} ${lastRecoveryResponse.body}`,
+      () => `${running.output()}\nLast response: ${lastRecoveryResponse.response.status} ${lastRecoveryResponse.body}`,
     );
     await stopServer(running);
   });
@@ -347,14 +327,10 @@ describe('development dynamic-route discovery', { concurrent: false }, () => {
     await waitFor(
       async () => {
         lastAdditionResponse = await responseText(running.base, '/llms.txt');
-        return (
-          lastAdditionResponse.response.status === 200 &&
-          lastAdditionResponse.body.includes('/new/added.md')
-        );
+        return lastAdditionResponse.response.status === 200 && lastAdditionResponse.body.includes('/new/added.md');
       },
       'hot route addition',
-      () =>
-        `${running.output()}\nLast response: ${lastAdditionResponse.response.status} ${lastAdditionResponse.body}`,
+      () => `${running.output()}\nLast response: ${lastAdditionResponse.response.status} ${lastAdditionResponse.body}`,
     );
     rmSync(routeFile);
     await waitFor(async () => {

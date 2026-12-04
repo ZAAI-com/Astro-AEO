@@ -36,9 +36,7 @@ export function defineAeoPage(input = {}) {
   const body = typeof entry?.body === 'string' ? entry.body : undefined;
   // The kind decides what an entry body is: an MDX body holds imports and JSX,
   // so it goes to a registered renderer (or rendered extraction), never verbatim.
-  const inferredKind = hasPath
-    ? sourceKindFor(sourcePath, typeof (input.markdown ?? body) === 'string')
-    : undefined;
+  const inferredKind = hasPath ? sourceKindFor(sourcePath, typeof (input.markdown ?? body) === 'string') : undefined;
   const sourceKind = isSourceKind(input.sourceKind) ? input.sourceKind : inferredKind;
   const markdown = input.markdown ?? (sourceKind === 'mdx' ? undefined : body);
   if (typeof markdown === 'string') marker.markdown = markdown;
@@ -77,9 +75,7 @@ export function defineAeoPage(input = {}) {
   if (Array.isArray(input.authors)) marker.authors = input.authors;
   if (Array.isArray(input.entities)) marker.entities = input.entities;
   if (input.directives && typeof input.directives === 'object') {
-    marker.directives = Object.fromEntries(
-      Object.entries(input.directives).filter(([, value]) => typeof value === 'boolean'),
-    );
+    marker.directives = Object.fromEntries(Object.entries(input.directives).filter(([, value]) => typeof value === 'boolean'));
   }
 
   // The marker is the wire shape of the component props; authors and entities were typed on the way in.

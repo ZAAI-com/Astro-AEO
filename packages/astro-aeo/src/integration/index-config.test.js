@@ -4,10 +4,7 @@ import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { writePrivateFile } from '../discovery/indexnow/cli/indexnow-io.js';
 import { INDEXNOW_PREPARE_PROVIDER, indexNowPaths } from '../discovery/indexnow/build/indexnow.js';
-import {
-  serializeIndexNowPrepareInput,
-  sha256,
-} from '../discovery/indexnow/build/indexnow-state.js';
+import { serializeIndexNowPrepareInput, sha256 } from '../discovery/indexnow/build/indexnow-state.js';
 import aeo from '../index.js';
 
 const roots = [];
@@ -90,9 +87,7 @@ describe('runtime configuration projection', () => {
     );
 
     const provider = integration[INDEXNOW_PREPARE_PROVIDER];
-    expect(
-      Object.getOwnPropertyDescriptor(integration, INDEXNOW_PREPARE_PROVIDER)?.enumerable,
-    ).toBe(false);
+    expect(Object.getOwnPropertyDescriptor(integration, INDEXNOW_PREPARE_PROVIDER)?.enumerable).toBe(false);
     expect(provider({ root, astroConfig: { base: '/docs' } })).toMatchObject({
       projectRoot: root,
       mode: 'private',
@@ -108,13 +103,7 @@ describe('runtime configuration projection', () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-config-indexnow-'));
     roots.push(root);
     const integration = aeo({
-      discovery: {
-        indexNow: {
-          enabled: true,
-          state: 'private',
-          key: { source: 'env', name: 'INDEXNOW_CONFIG_KEY' },
-        },
-      },
+      discovery: { indexNow: { enabled: true, state: 'private', key: { source: 'env', name: 'INDEXNOW_CONFIG_KEY' } } },
     });
     writePrivateFile(
       indexNowPaths(root).prepareInput,
@@ -139,15 +128,8 @@ describe('runtime configuration projection', () => {
       site: 'https://example.com',
       i18n: { locales: ['en', 'de'], defaultLocale: 'en', domains: { de: 'https://example.de' } },
     };
-    expect(provider({ root, astroConfig }).eligibleOrigins).toEqual([
-      'https://example.com',
-      'https://example.de',
-    ]);
+    expect(provider({ root, astroConfig }).eligibleOrigins).toEqual(['https://example.com', 'https://example.de']);
     // Without a usable site the cached set is the only answer available.
-    expect(provider({ root, astroConfig: {} }).eligibleOrigins).toEqual([
-      'https://example.com',
-      'https://example.de',
-      'https://example.fr',
-    ]);
+    expect(provider({ root, astroConfig: {} }).eligibleOrigins).toEqual(['https://example.com', 'https://example.de', 'https://example.fr']);
   });
 });

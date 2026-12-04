@@ -32,9 +32,7 @@ const GENERATED = new Set(['node_modules', 'dist', '.astro', '.wrangler', '.verc
  * @param {string} path
  */
 function templatePath(path) {
-  return path === '.gitignore' || path.endsWith('/.gitignore')
-    ? `${path.slice(0, -'.gitignore'.length)}_gitignore`
-    : path;
+  return path === '.gitignore' || path.endsWith('/.gitignore') ? `${path.slice(0, -'.gitignore'.length)}_gitignore` : path;
 }
 
 /**
@@ -119,9 +117,7 @@ function pack(root, destination) {
  * @param {string} directory
  */
 function tracked(directory) {
-  return run('git', ['ls-files', '-z', '--', '.'], { cwd: directory, capture: true })
-    .split('\0')
-    .filter(Boolean);
+  return run('git', ['ls-files', '-z', '--', '.'], { cwd: directory, capture: true }).split('\0').filter(Boolean);
 }
 
 // Importable for its pure check; runs only as a script.
@@ -151,13 +147,7 @@ async function main() {
       ...checkStarterPack({
         files: starter.files.map((file) => file.path),
         required: requirements.required,
-        shipped: tracked(STARTER_ROOT).filter(
-          (path) =>
-            path.startsWith('src/') &&
-            !path.endsWith('.test.js') &&
-            path !== 'src/tsconfig.json' &&
-            path !== 'src/pack-templates.js',
-        ),
+        shipped: tracked(STARTER_ROOT).filter((path) => path.startsWith('src/') && !path.endsWith('.test.js') && path !== 'src/tsconfig.json' && path !== 'src/pack-templates.js'),
         recipes,
       }),
     ];
@@ -173,9 +163,7 @@ async function main() {
       errors.push(`the manifest pins astro-aeo ${manifest.astroAeo}, not ^${version}`);
     }
     if (errors.length > 0) throw new Error(errors.join('\n'));
-    console.log(
-      `Packed ${starter.filename}: ${starter.size} bytes packed, ${starter.unpackedSize} bytes unpacked, ${starter.entryCount} files, ${recipes.size} templates pinning astro-aeo ${manifest.astroAeo}.`,
-    );
+    console.log(`Packed ${starter.filename}: ${starter.size} bytes packed, ${starter.unpackedSize} bytes unpacked, ${starter.entryCount} files, ${recipes.size} templates pinning astro-aeo ${manifest.astroAeo}.`);
     if (inspectOnly) return;
 
     const astroAeo = pack(PACKAGE_ROOT, packs);
@@ -193,18 +181,13 @@ async function main() {
       const manifestPath = join(project, 'package.json');
       const projectPackage = JSON.parse(await readFile(manifestPath, 'utf8'));
       if (projectPackage.dependencies['astro-aeo'] !== `^${version}`) {
-        throw new Error(
-          `${template} declares astro-aeo ${projectPackage.dependencies['astro-aeo']}`,
-        );
+        throw new Error(`${template} declares astro-aeo ${projectPackage.dependencies['astro-aeo']}`);
       }
       projectPackage.dependencies['astro-aeo'] = `file:${tarball}`;
       await writeFile(manifestPath, `${JSON.stringify(projectPackage, null, 2)}\n`);
       // The same install settings as package-smoke.mjs: approve esbuild's script, decline
       // sharp's (it ships prebuilt binaries), and leave astro-aeo's optional peers alone.
-      await writeFile(
-        join(project, 'pnpm-workspace.yaml'),
-        'allowBuilds:\n  esbuild: true\n  sharp: false\n',
-      );
+      await writeFile(join(project, 'pnpm-workspace.yaml'), 'allowBuilds:\n  esbuild: true\n  sharp: false\n');
       await writeFile(join(project, '.npmrc'), 'auto-install-peers=false\n');
       run('pnpm', ['install', '--prefer-offline'], { cwd: project });
       const installed = await realpath(join(project, 'node_modules', 'astro-aeo'));
@@ -217,9 +200,7 @@ async function main() {
       });
       console.log(`${template}: scaffolded from the packed starter, built, and audited clean.`);
     }
-    console.log(
-      `\nThe packed starter scaffolds ${SMOKE_TEMPLATES.join(' and ')} that build and audit clean.`,
-    );
+    console.log(`\nThe packed starter scaffolds ${SMOKE_TEMPLATES.join(' and ')} that build and audit clean.`);
   } finally {
     if (process.env.AEO_KEEP_PACKAGE_SMOKE === '1') console.log(`Kept ${temporary}`);
     else await rm(resolve(temporary), { recursive: true, force: true });

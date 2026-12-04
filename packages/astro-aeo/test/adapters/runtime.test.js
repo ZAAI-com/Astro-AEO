@@ -1,30 +1,13 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { join } from 'node:path';
 import { checkRuntimeVersion } from '../../kit/scripts/checks/check-runtime-version.mjs';
-import {
-  ASTRO_BIN,
-  buildAdapter,
-  executableAvailable,
-  fetchWithHost,
-  fixture,
-  startProcess,
-  stopProcess,
-  waitForReady,
-} from './helpers.js';
+import { ASTRO_BIN, buildAdapter, executableAvailable, fetchWithHost, fixture, startProcess, stopProcess, waitForReady } from './helpers.js';
 
 const explicitRuntimes = process.env.ASTRO_AEO_ADAPTER_RUNTIMES;
-const selected = new Set(
-  (explicitRuntimes ?? 'node,cloudflare,deno,bun').split(',').map((name) => name.trim()),
-);
-const unknownRuntimes = [...selected].filter(
-  (name) => !['node', 'cloudflare', 'deno', 'bun'].includes(name),
-);
+const selected = new Set((explicitRuntimes ?? 'node,cloudflare,deno,bun').split(',').map((name) => name.trim()));
+const unknownRuntimes = [...selected].filter((name) => !['node', 'cloudflare', 'deno', 'bun'].includes(name));
 if (selected.has('') || unknownRuntimes.length > 0) {
-  throw new Error(
-    `ASTRO_AEO_ADAPTER_RUNTIMES must contain node, cloudflare, deno, or bun; received ${
-      explicitRuntimes ?? ''
-    }`,
-  );
+  throw new Error(`ASTRO_AEO_ADAPTER_RUNTIMES must contain node, cloudflare, deno, or bun; received ${explicitRuntimes ?? ''}`);
 }
 
 const acceptCases = [
@@ -102,21 +85,7 @@ const runtimes = [
       // Astro 7.3 refuses to start when <root>/.astro/preview.json names a
       // live server, so --ignore-lock keeps a concurrent or stale preview of
       // this fixture from failing the suite before it boots.
-      return startProcess(
-        process.execPath,
-        [
-          ASTRO_BIN,
-          'preview',
-          '--ignore-lock',
-          '--root',
-          fixture('cloudflare'),
-          '--host',
-          '127.0.0.1',
-          '--port',
-          '4572',
-        ],
-        { env: { ASTRO_PREVIEW_BACKGROUND: '1' } },
-      );
+      return startProcess(process.execPath, [ASTRO_BIN, 'preview', '--ignore-lock', '--root', fixture('cloudflare'), '--host', '127.0.0.1', '--port', '4572'], { env: { ASTRO_PREVIEW_BACKGROUND: '1' } });
     },
   },
   {
@@ -126,14 +95,7 @@ const runtimes = [
     base: 'http://127.0.0.1:4513/docs',
     available: executableAvailable('deno'),
     start() {
-      return startProcess('deno', [
-        'run',
-        '--frozen',
-        '--allow-net',
-        '--allow-read',
-        '--allow-env',
-        join(fixture('deno'), 'dist/server/entry.mjs'),
-      ]);
+      return startProcess('deno', ['run', '--frozen', '--allow-net', '--allow-read', '--allow-env', join(fixture('deno'), 'dist/server/entry.mjs')]);
     },
   },
   {
@@ -164,9 +126,7 @@ for (const runtime of runtimes) {
 
     beforeAll(async () => {
       if (!runtime.available) {
-        throw new Error(
-          `${runtime.name} was explicitly selected but its local runtime is unavailable`,
-        );
+        throw new Error(`${runtime.name} was explicitly selected but its local runtime is unavailable`);
       }
       if (runtime.pinned) checkRuntimeVersion(runtime.name);
       buildAdapter(runtime.fixture ?? runtime.name);
@@ -189,9 +149,7 @@ for (const runtime of runtimes) {
     });
 
     test('escapes decoded path bytes in runtime alternate links', async () => {
-      const response = await fetch(`${runtime.base}/%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E`, {
-        headers: { accept: 'text/html' },
-      });
+      const response = await fetch(`${runtime.base}/%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E`, { headers: { accept: 'text/html' } });
       const body = await response.text();
       expect(response.status).toBe(200);
       expect(body).toContain('href="/docs/%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E.md"');
@@ -373,15 +331,7 @@ for (const runtime of runtimes) {
         headers: { 'if-none-match': etag },
       });
       expect(head.status).toBe(200);
-      for (const header of [
-        'etag',
-        'content-type',
-        'cache-control',
-        'content-language',
-        'x-adapter-header',
-        'link',
-        'vary',
-      ]) {
+      for (const header of ['etag', 'content-type', 'cache-control', 'content-language', 'x-adapter-header', 'link', 'vary']) {
         expect(head.headers.get(header), header).toBe(first.headers.get(header));
       }
       expect(await head.text()).toBe('');
@@ -400,14 +350,7 @@ for (const runtime of runtimes) {
       expect(metadata.status).toBe(200);
       expect(metadata.headers.get('etag')).toMatch(/^"[0-9a-f]{64}"$/);
       expect(metadata.headers.get('etag')).not.toBe('"adapter-stale-source"');
-      for (const name of [
-        'accept-ranges',
-        'content-digest',
-        'content-md5',
-        'content-range',
-        'digest',
-        'repr-digest',
-      ]) {
+      for (const name of ['accept-ranges', 'content-digest', 'content-md5', 'content-range', 'digest', 'repr-digest']) {
         expect(metadata.headers.get(name), name).toBeNull();
       }
     });

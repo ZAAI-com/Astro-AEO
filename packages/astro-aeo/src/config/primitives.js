@@ -7,8 +7,7 @@ import { cloneJsonValue } from '../shared/json-value.js';
 /** @param {unknown} value @param {string} label @param {boolean} fallback */
 export function resolveBoolean(value, label, fallback) {
   if (value === undefined) return fallback;
-  if (typeof value !== 'boolean')
-    throw new AeoConfigError(`astro-aeo: ${label} must be a boolean.`);
+  if (typeof value !== 'boolean') throw new AeoConfigError(`astro-aeo: ${label} must be a boolean.`);
   return value;
 }
 
@@ -54,8 +53,6 @@ export function cloneConfigJson(value, label) {
   try {
     return cloneJsonValue(value, label);
   } catch (error) {
-    throw new AeoConfigError(
-      `astro-aeo: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    throw new AeoConfigError(`astro-aeo: ${error instanceof Error ? error.message : String(error)}`);
   }
 }

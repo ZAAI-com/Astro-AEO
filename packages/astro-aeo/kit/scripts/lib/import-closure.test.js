@@ -49,15 +49,7 @@ describe('sourceSpecifiers', () => {
   });
 
   test('reads only the frontmatter of an .astro file', () => {
-    const source = [
-      '---',
-      "import { serialize } from '../src/serialize.js';",
-      "/** @type {import('./index.js').Props} */",
-      'const props = Astro.props;',
-      '---',
-      "<p>To import a module, write import x from './markup.js'.</p>",
-      "<script>import('./client.js');</script>",
-    ].join('\n');
+    const source = ['---', "import { serialize } from '../src/serialize.js';", "/** @type {import('./index.js').Props} */", 'const props = Astro.props;', '---', "<p>To import a module, write import x from './markup.js'.</p>", "<script>import('./client.js');</script>"].join('\n');
 
     expect(sourceSpecifiers('Component.astro', source)).toEqual({
       static: ['../src/serialize.js'],
@@ -85,20 +77,12 @@ describe('relativeImportClosure', () => {
   const local = (paths) => [...paths].map((path) => relative(root, path)).sort();
 
   tree({
-    'entry.js': [
-      "import { b } from './lib/b.js';",
-      "import 'node:fs';",
-      "import missing from './missing.js';",
-      "import folder from './lib';",
-      "/** @type {import('./decoy.js').Decoy} */",
-      "const lazy = import('./lib/c.js');",
-    ].join('\n'),
+    'entry.js': ["import { b } from './lib/b.js';", "import 'node:fs';", "import missing from './missing.js';", "import folder from './lib';", "/** @type {import('./decoy.js').Decoy} */", "const lazy = import('./lib/c.js');"].join('\n'),
     'lib/b.js': "import { entry } from '../entry.js';\nexport const b = 1;\n",
     'lib/c.js': `export const data = new URL('./data.json', ${META});\n`,
     'lib/data.json': '{}\n',
     'lib/index.js': 'export {};\n',
-    'entry.d.ts':
-      "import type { B } from './lib/b.js';\nexport type E = import('./lib/types.js').T;\n",
+    'entry.d.ts': "import type { B } from './lib/b.js';\nexport type E = import('./lib/types.js').T;\n",
     'lib/b.d.ts': 'export type B = 1;\n',
     'lib/types.d.ts': 'export type T = 1;\n',
     'unreached.js': 'export {};\n',
@@ -107,12 +91,7 @@ describe('relativeImportClosure', () => {
   test('follows static, dynamic and URL references through a cycle and reports misses', () => {
     const closure = relativeImportClosure([join(root, 'entry.js')]);
 
-    expect(local(closure.files.keys())).toEqual([
-      'entry.js',
-      'lib/b.js',
-      'lib/c.js',
-      'lib/data.json',
-    ]);
+    expect(local(closure.files.keys())).toEqual(['entry.js', 'lib/b.js', 'lib/c.js', 'lib/data.json']);
     expect(closure.files.get(join(root, 'lib/data.json'))).toEqual({
       entry: join(root, 'entry.js'),
       from: join(root, 'lib/c.js'),

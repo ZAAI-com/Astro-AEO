@@ -2,11 +2,7 @@
 import { assertExactPathname } from '../../output/artifact-path.js';
 import { inspectRootPathname } from '../../shared/match.js';
 import { prefersMarkdown } from '../../shared/http/negotiate.js';
-import {
-  MARKDOWN_CONTENT_TYPE,
-  isNotModified,
-  responseBodyForbidden,
-} from '../../shared/http/respond.js';
+import { MARKDOWN_CONTENT_TYPE, isNotModified, responseBodyForbidden } from '../../shared/http/respond.js';
 
 /**
  * Content negotiation for a fully static deployment, run by the host's edge
@@ -33,13 +29,7 @@ export function readEdgeManifest(value) {
   const manifest = /** @type {any} */ (value);
   if (!manifest || typeof manifest !== 'object' || manifest.version !== 1) return null;
   if (manifest.mode !== 'response' && manifest.mode !== 'redirect') return null;
-  if (
-    manifest.cacheControl !== undefined &&
-    (typeof manifest.cacheControl !== 'string' ||
-      !manifest.cacheControl.trim() ||
-      /[^\x20-\x7e]/.test(manifest.cacheControl))
-  )
-    return null;
+  if (manifest.cacheControl !== undefined && (typeof manifest.cacheControl !== 'string' || !manifest.cacheControl.trim() || /[^\x20-\x7e]/.test(manifest.cacheControl))) return null;
   if (!Array.isArray(manifest.routes) || manifest.routes.length > MAX_ROUTES) return null;
   /** @type {Map<string, string>} */
   const routes = new Map();
@@ -57,12 +47,7 @@ export function readEdgeManifest(value) {
   }
   // Direct companion requests look up their own path, so index it once here,
   // keyed like routes so an equivalent percent-encoding still matches.
-  return {
-    mode: manifest.mode,
-    routes,
-    markdown: new Set([...routes.values()].map(routeKey)),
-    ...(manifest.cacheControl === undefined ? {} : { cacheControl: manifest.cacheControl }),
-  };
+  return { mode: manifest.mode, routes, markdown: new Set([...routes.values()].map(routeKey)), ...(manifest.cacheControl === undefined ? {} : { cacheControl: manifest.cacheControl }) };
 }
 
 /**
@@ -79,9 +64,7 @@ export function decideEdgeRepresentation(request, manifest) {
   const markdown = manifest.routes.get(routeKey(url.pathname));
   if (markdown === undefined) return { kind: 'pass' };
   if (!prefersMarkdown(request.headers.get('accept'))) return { kind: 'html' };
-  return manifest.mode === 'redirect'
-    ? { kind: 'redirect', location: `${markdown}${url.search}` }
-    : { kind: 'markdown', pathname: markdown };
+  return manifest.mode === 'redirect' ? { kind: 'redirect', location: `${markdown}${url.search}` } : { kind: 'markdown', pathname: markdown };
 }
 
 /**
@@ -147,36 +130,20 @@ export function createEdgeNegotiator(host) {
     if (new URL(request.url).pathname.endsWith('.md')) {
       const manifest = await manifestFor(request, /** @type {C} */ (context));
       const response = await next();
-      if (
-        manifest?.cacheControl === undefined ||
-        !isManifestMarkdown(manifest, new URL(request.url).pathname)
-      )
-        return response;
+      if (manifest?.cacheControl === undefined || !isManifestMarkdown(manifest, new URL(request.url).pathname)) return response;
       const headers = new Headers(response.headers);
-      if (response.ok || response.status === 304)
-        headers.set('cache-control', manifest.cacheControl);
-      return new Response(response.body, {
-        status: response.status,
-        statusText: response.statusText,
-        headers,
-      });
+      if (response.ok || response.status === 304) headers.set('cache-control', manifest.cacheControl);
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
     }
     if (isEdgeSubrequest(request)) return next();
     const manifest = await manifestFor(request, /** @type {C} */ (context));
     const decision = decideEdgeRepresentation(request, manifest);
     if (decision.kind === 'pass') return next();
     if (decision.kind === 'redirect') {
-      return new Response(null, {
-        status: 303,
-        headers: { location: decision.location, vary: 'Accept' },
-      });
+      return new Response(null, { status: 303, headers: { location: decision.location, vary: 'Accept' } });
     }
     if (decision.kind === 'markdown') {
-      const markdown = await markdownResponse(
-        () => host.fetchAsset(decision.pathname, request, /** @type {C} */ (context)),
-        request,
-        manifest?.cacheControl,
-      );
+      const markdown = await markdownResponse(() => host.fetchAsset(decision.pathname, request, /** @type {C} */ (context)), request, manifest?.cacheControl);
       if (markdown) return markdown;
     }
     return withVaryAccept(await next());
@@ -223,19 +190,12 @@ async function markdownResponse(fetchCompanion, request, cacheControl) {
 /** Merge `Accept` into `Vary` without touching the body or any other header. @param {Response} response */
 export function withVaryAccept(response) {
   const current = response.headers.get('vary') ?? '';
-  if (
-    current.trim() === '*' ||
-    current.split(',').some((name) => name.trim().toLowerCase() === 'accept')
-  ) {
+  if (current.trim() === '*' || current.split(',').some((name) => name.trim().toLowerCase() === 'accept')) {
     return response;
   }
   const headers = new Headers(response.headers);
   headers.set('vary', current ? `${current}, Accept` : 'Accept');
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
 /** `/docs/` and `/docs` are the same static page. @param {string} pathname */

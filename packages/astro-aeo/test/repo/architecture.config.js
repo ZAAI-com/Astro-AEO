@@ -11,45 +11,13 @@
 /** @typedef {import('./architecture.rules.js').Zone} Zone */
 
 /** The 23 feature folders of `src/`. */
-export const FEATURES = [
-  'shared',
-  'cli',
-  'schema',
-  'extract',
-  'output',
-  'cache',
-  'renderers',
-  'page',
-  'semantic',
-  'discovery',
-  'edge',
-  'markdown',
-  'plugins',
-  'config',
-  'corpus',
-  'serving',
-  'audit',
-  'reports',
-  'analytics',
-  'doctor',
-  'integration',
-  'starlight',
-  'emdash',
-];
+export const FEATURES = ['shared', 'cli', 'schema', 'extract', 'output', 'cache', 'renderers', 'page', 'semantic', 'discovery', 'edge', 'markdown', 'plugins', 'config', 'corpus', 'serving', 'audit', 'reports', 'analytics', 'doctor', 'integration', 'starlight', 'emdash'];
 
 // Zone rule: a file under `src/` is in the Node zone when its feature is one of
 // `NODE_FEATURES`, or a folder below its feature is one of `NODE_SEGMENTS`, or it is one
 // of `NODE_ENTRIES`. Everything else under `src/` is edge-safe: it is bundled into consumer
 // SSR and edge output and must never reach `node:`.
-export const NODE_FEATURES = [
-  'audit',
-  'cache',
-  'cli',
-  'config',
-  'doctor',
-  'integration',
-  'reports',
-];
+export const NODE_FEATURES = ['audit', 'cache', 'cli', 'config', 'doctor', 'integration', 'reports'];
 export const NODE_SEGMENTS = ['build', 'cli', 'node'];
 export const NODE_ENTRIES = ['src/index.js', 'src/emdash.js', 'src/starlight.js'];
 
@@ -105,41 +73,14 @@ export const ALLOW = {
   discovery: ['cache', 'output', 'shared'],
   edge: ['output', 'shared'],
   plugins: ['output', 'page', 'schema', 'shared'],
-  serving: [
-    'corpus',
-    'discovery',
-    'extract',
-    'markdown',
-    'output',
-    'page',
-    'plugins',
-    'renderers',
-    'semantic',
-    'shared',
-  ],
+  serving: ['corpus', 'discovery', 'extract', 'markdown', 'output', 'page', 'plugins', 'renderers', 'semantic', 'shared'],
   analytics: ['corpus', 'discovery', 'page', 'serving', 'shared'],
   audit: ['cache', 'cli', 'corpus', 'discovery', 'markdown', 'output', 'page', 'schema', 'shared'],
   reports: ['cache', 'cli', 'corpus', 'output', 'page', 'shared'],
   doctor: ['audit', 'cache', 'edge', 'output', 'shared'],
   bin: ['audit', 'discovery', 'doctor', 'reports', 'shared'],
   config: ['discovery', 'extract', 'output', 'page', 'shared'],
-  integration: [
-    'analytics',
-    'audit',
-    'cache',
-    'config',
-    'corpus',
-    'discovery',
-    'edge',
-    'markdown',
-    'output',
-    'page',
-    'plugins',
-    'renderers',
-    'semantic',
-    'serving',
-    'shared',
-  ],
+  integration: ['analytics', 'audit', 'cache', 'config', 'corpus', 'discovery', 'edge', 'markdown', 'output', 'page', 'plugins', 'renderers', 'semantic', 'serving', 'shared'],
   starlight: ['config', 'integration', 'page', 'schema', 'shared'],
   emdash: ['config', 'integration', 'page'],
 };
@@ -153,13 +94,7 @@ export const ALLOW = {
 export const SCHEMA_EDGES = [['src/schema/json.js', 'src/shared/html/canonical.js']];
 
 /** R3: bare imports allowed anywhere in the edge-safe zone. */
-export const BARE_ALLOW = [
-  /^turndown$/,
-  /^linkedom\/worker$/,
-  /^astro:/,
-  /^astro-aeo:/,
-  /^virtual:astro-aeo\//,
-];
+export const BARE_ALLOW = [/^turndown$/, /^linkedom\/worker$/, /^astro:/, /^astro-aeo:/, /^virtual:astro-aeo\//];
 
 /**
  * R3: bare imports allowed in one edge-safe file: each optional renderer entry loads its
@@ -173,11 +108,7 @@ export const BARE_ALLOW_PER_FILE = {
 };
 
 /** R4: the static edge provider entries and the handler their closures must share. */
-export const EDGE_PROVIDERS = [
-  'src/edge/cloudflare.js',
-  'src/edge/netlify.js',
-  'src/edge/vercel.js',
-];
+export const EDGE_PROVIDERS = ['src/edge/cloudflare.js', 'src/edge/netlify.js', 'src/edge/vercel.js'];
 export const EDGE_HANDLER = 'src/edge/runtime/handler.js';
 /** R4: a provider closure has fewer files than this (an edge bundle pays for each on every cold start). */
 export const EDGE_CLOSURE_LIMIT = 12;
@@ -189,12 +120,7 @@ export const EDGE_BANNED = /(?:^|\/)(?:dev-loopback|rewrite-diagnostics)\.js$|mi
 /** R5: the development loopback (no static importer) and rewrite diagnostics (pinned importers). */
 export const DEV_LOOPBACK = 'src/serving/dev-loopback.js';
 export const REWRITE_DIAGNOSTICS = 'src/serving/rewrite-diagnostics.js';
-export const REWRITE_DIAGNOSTICS_IMPORTERS = [
-  'src/serving/artifact-handlers.js',
-  'src/serving/html-fetcher.js',
-  'src/serving/page-handlers.js',
-  'src/serving/request-facts.js',
-];
+export const REWRITE_DIAGNOSTICS_IMPORTERS = ['src/serving/artifact-handlers.js', 'src/serving/html-fetcher.js', 'src/serving/page-handlers.js', 'src/serving/request-facts.js'];
 
 /** Floors: the middleware entry's closure must reach this module. */
 export const MIDDLEWARE = 'src/middleware.js';
@@ -244,16 +170,7 @@ export const SUB_AREAS = {
 };
 
 /** R10: top-level folders of the old layout, which must not come back as `src/<name>/`. */
-export const LEGACY_FOLDERS = [
-  'core',
-  'lib',
-  'hooks',
-  'generators',
-  'sources',
-  'virtual',
-  'server',
-  'adapters',
-];
+export const LEGACY_FOLDERS = ['core', 'lib', 'hooks', 'generators', 'sources', 'virtual', 'server', 'adapters'];
 
 /** R9: files the `src/` root may hold besides export targets. */
 export const SRC_ROOT_OPTIONAL = ['src/README.md', 'src/tsconfig.json'];

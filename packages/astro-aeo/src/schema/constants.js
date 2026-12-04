@@ -5,24 +5,9 @@ export const SCHEMA_CONTEXT = 'https://schema.org';
 export const GRAPH_VERSION = 1;
 export const FORBIDDEN_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 export const DANGEROUS_SCHEMES = new Set(['data:', 'file:', 'javascript:', 'vbscript:']);
-export const GRAPH_ROLES = new Set([
-  'site',
-  'page',
-  'breadcrumbs',
-  'mainEntity',
-  'author',
-  'publisher',
-  'supporting',
-]);
+export const GRAPH_ROLES = new Set(['site', 'page', 'breadcrumbs', 'mainEntity', 'author', 'publisher', 'supporting']);
 export const SINGLETON_ROLES = new Set(['site', 'page', 'breadcrumbs']);
-export const PROVENANCE_SOURCES = new Set([
-  'authored-jsonld',
-  'authored-head',
-  'configuration',
-  'inference',
-  'plugin',
-  'api',
-]);
+export const PROVENANCE_SOURCES = new Set(['authored-jsonld', 'authored-head', 'configuration', 'inference', 'plugin', 'api']);
 // Properties whose schema-dts range includes URL but not Text. A string in one
 // of these positions is therefore a URL value, even when the property also
 // accepts an inline entity. Keep this list explicit so arbitrary schema-dts

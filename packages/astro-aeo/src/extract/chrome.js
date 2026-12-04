@@ -7,32 +7,14 @@ import { matchingElements } from './dom.js';
  * stay, since their label is often an FAQ question), icons, decorative
  * elements hidden from assistive technology, and inert templates.
  */
-const CHROME_SELECTOR =
-  'button:not([aria-expanded]):not([aria-controls]), svg, template, [hidden], [aria-hidden="true"]';
+const CHROME_SELECTOR = 'button:not([aria-expanded]):not([aria-controls]), svg, template, [hidden], [aria-hidden="true"]';
 
 /**
  * Inline elements whose `aria-hidden="true"` text may be a meaningful glyph
  * (a `→` between two values, a `·` between counts, a `├──` tree
  * prefix) rather than decoration.
  */
-const GLYPH_ELEMENTS = new Set([
-  'span',
-  'i',
-  'b',
-  'em',
-  'strong',
-  'small',
-  'abbr',
-  'kbd',
-  'sup',
-  'sub',
-  'mark',
-  'time',
-  's',
-  'u',
-  'q',
-  'cite',
-]);
+const GLYPH_ELEMENTS = new Set(['span', 'i', 'b', 'em', 'strong', 'small', 'abbr', 'kbd', 'sup', 'sub', 'mark', 'time', 's', 'u', 'q', 'cite']);
 
 /** Glyphs inside these stay decorative: link arrows, button icons, code prompts. */
 const GLYPH_EXCLUDED_ANCESTORS = 'a, button, summary, label, pre, code';
@@ -43,8 +25,7 @@ const GLYPH_EXCLUDED_ANCESTORS = 'a, button, summary, label, pre, code';
  * Emoji, stars, check marks and close glyphs are deliberately absent: they
  * usually pair with visually hidden text that already says the same thing.
  */
-const SEPARATOR_GLYPH =
-  /^[\u2190-\u21ff\u27f0-\u27ff\u2900-\u297f\u00b7\u2022\u2219\u22c5\u2027|/\u00a6\u2013\u2014\u2015\u00ab\u00bb\u2039\u203a<>:]+$/u;
+const SEPARATOR_GLYPH = /^[\u2190-\u21ff\u27f0-\u27ff\u2900-\u297f\u00b7\u2022\u2219\u22c5\u2027|/\u00a6\u2013\u2014\u2015\u00ab\u00bb\u2039\u203a<>:]+$/u;
 const ARROW_GLYPH = /^[\u2190-\u21ff\u27f0-\u27ff\u2900-\u297f]+$/u;
 /** Box-drawing tree prefixes such as `│   ├──`. */
 const BOX_DRAWING_GLYPH = /^[\u2500-\u257f \u00a0]+$/u;
@@ -152,10 +133,7 @@ function isGlyphCandidate(el) {
   if (el.closest(GLYPH_EXCLUDED_ANCESTORS)) return false;
   const text = trimGlyph(el.textContent ?? '');
   const length = [...text].length;
-  return (
-    (SEPARATOR_GLYPH.test(text) && length <= MAX_SEPARATOR_LENGTH) ||
-    (BOX_DRAWING_GLYPH.test(text) && text.length > 0 && length <= MAX_BOX_DRAWING_LENGTH)
-  );
+  return (SEPARATOR_GLYPH.test(text) && length <= MAX_SEPARATOR_LENGTH) || (BOX_DRAWING_GLYPH.test(text) && text.length > 0 && length <= MAX_BOX_DRAWING_LENGTH);
 }
 
 /**
@@ -177,8 +155,7 @@ function keptGlyphText(el, root, glyphs) {
   if (!after) return undefined;
   // Turndown collapses ordinary spaces, which would flatten nested tree rows;
   // no-break spaces keep each prefix at its depth.
-  if (BOX_DRAWING_GLYPH.test(text))
-    return `${raw.replace(/[ \u00a0]+$/u, '').replace(/ /g, '\u00a0')} `;
+  if (BOX_DRAWING_GLYPH.test(text)) return `${raw.replace(/[ \u00a0]+$/u, '').replace(/ /g, '\u00a0')} `;
   const before = runNeighbourText(el, root, glyphs, false);
   if (!before) return undefined;
   if (ARROW_GLYPH.test(text) && before.parentElement?.closest('a')) return undefined;
@@ -205,11 +182,7 @@ function trimGlyph(text) {
  */
 function runNeighbourText(el, root, glyphs, forward) {
   for (let node = /** @type {Element} */ (el); node !== root; ) {
-    for (
-      let sibling = forward ? node.nextSibling : node.previousSibling;
-      sibling;
-      sibling = forward ? sibling.nextSibling : sibling.previousSibling
-    ) {
+    for (let sibling = forward ? node.nextSibling : node.previousSibling; sibling; sibling = forward ? sibling.nextSibling : sibling.previousSibling) {
       const found = runText(sibling, glyphs, forward);
       if (found === null) return undefined;
       if (found) return found;
@@ -232,8 +205,7 @@ function runNeighbourText(el, root, glyphs, forward) {
  */
 function runText(node, glyphs, forward) {
   if (glyphs.has(node)) return undefined;
-  if (node.nodeType === 3)
-    return trimGlyph(node.nodeValue ?? '') ? /** @type {Text} */ (node) : undefined;
+  if (node.nodeType === 3) return trimGlyph(node.nodeValue ?? '') ? /** @type {Text} */ (node) : undefined;
   if (node.nodeType !== 1) return undefined;
   if (RUN_BOUNDARIES.has(/** @type {Element} */ (node).localName)) return null;
   const children = [...node.childNodes];

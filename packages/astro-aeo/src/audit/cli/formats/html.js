@@ -17,36 +17,21 @@ const STYLE =
  */
 export function renderHtml(report) {
   const { errors, warnings, infos, pagesChecked } = report.summary;
-  const scoreRows = report.scores?.categories
-    .map(
-      (entry) =>
-        `<tr><td>${escapeXml(entry.category)}</td><td>${entry.score}</td><td>${entry.findings}</td></tr>`,
-    )
-    .join('');
+  const scoreRows = report.scores?.categories.map((entry) => `<tr><td>${escapeXml(entry.category)}</td><td>${entry.score}</td><td>${entry.findings}</td></tr>`).join('');
   const coverage =
     report.scores?.applicability
       ?.filter((entry) => entry.status !== 'applicable')
-      .map(
-        (entry) =>
-          `<li>${escapeXml(entry.category)}: ${escapeXml(entry.status)} (${escapeXml(entry.reason)})</li>`,
-      )
+      .map((entry) => `<li>${escapeXml(entry.category)}: ${escapeXml(entry.status)} (${escapeXml(entry.reason)})</li>`)
       .join('') ?? '';
   const scores = report.scores
-    ? `<h2>Readiness <small>(advisory, ${escapeXml(report.scores.rubric)})</small></h2>\n` +
-      `<p class="overall">${report.scores.overall ?? 'unknown'}</p>\n` +
-      `<table><thead><tr><th>Category</th><th>Score</th><th>Findings</th></tr></thead><tbody>${scoreRows}</tbody></table>\n<ul>${coverage}</ul>`
+    ? `<h2>Readiness <small>(advisory, ${escapeXml(report.scores.rubric)})</small></h2>\n` + `<p class="overall">${report.scores.overall ?? 'unknown'}</p>\n` + `<table><thead><tr><th>Category</th><th>Score</th><th>Findings</th></tr></thead><tbody>${scoreRows}</tbody></table>\n<ul>${coverage}</ul>`
     : '';
   const rows = report.findings
     .map((finding) => {
       // Only the registry's own https help links become anchors.
-      const rule = finding.helpUrl?.startsWith('https://')
-        ? `<a href="${escapeXml(finding.helpUrl)}">${escapeXml(finding.ruleId)}</a>`
-        : escapeXml(finding.ruleId);
+      const rule = finding.helpUrl?.startsWith('https://') ? `<a href="${escapeXml(finding.helpUrl)}">${escapeXml(finding.ruleId)}</a>` : escapeXml(finding.ruleId);
       const evidence = finding.evidence ? ` <code>${escapeXml(finding.evidence)}</code>` : '';
-      return (
-        `<tr class="${finding.severity}"><td>${finding.severity}</td><td>${escapeXml(finding.category)}</td>` +
-        `<td>${rule}</td><td>${escapeXml(place(finding))}</td><td>${escapeXml(finding.message)}${evidence}</td></tr>`
-      );
+      return `<tr class="${finding.severity}"><td>${finding.severity}</td><td>${escapeXml(finding.category)}</td>` + `<td>${rule}</td><td>${escapeXml(place(finding))}</td><td>${escapeXml(finding.message)}${evidence}</td></tr>`;
     })
     .join('\n');
   return `<!doctype html>

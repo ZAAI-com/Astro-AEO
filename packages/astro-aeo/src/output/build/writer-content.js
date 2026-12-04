@@ -7,16 +7,7 @@ import { readFileSync } from 'node:fs';
 /** @typedef {import('./artifacts.js').ArtifactOwner} ArtifactOwner */
 
 /** @type {ArtifactOwner[]} */
-export const OWNER_ORDER = [
-  'dotmd',
-  'llmsTxt',
-  'llmsFullTxt',
-  'robotsTxt',
-  'domainProfile',
-  'urlMap',
-  'sitemapAlias',
-  'edgeManifest',
-];
+export const OWNER_ORDER = ['dotmd', 'llmsTxt', 'llmsFullTxt', 'robotsTxt', 'domainProfile', 'urlMap', 'sitemapAlias', 'edgeManifest'];
 
 /** @param {unknown} owner */
 export function generatedOwner(owner) {
@@ -42,10 +33,7 @@ export function generatedOwner(owner) {
 /** @param {Artifact} artifact */
 export function artifactContent(artifact) {
   if (artifact.representation) {
-    if (
-      typeof artifact.representation.body !== 'string' ||
-      !validContentType(artifact.representation.contentType)
-    ) {
+    if (typeof artifact.representation.body !== 'string' || !validContentType(artifact.representation.contentType)) {
       return null;
     }
     return {
@@ -59,16 +47,9 @@ export function artifactContent(artifact) {
     // integration mutates its source before the final transaction.
     return { contents: readFileSync(artifact.copyFrom), contentType: contentTypeFor(artifact) };
   }
-  if (
-    artifact.contents === undefined ||
-    typeof artifact.contents === 'string' ||
-    artifact.contents instanceof Uint8Array
-  ) {
+  if (artifact.contents === undefined || typeof artifact.contents === 'string' || artifact.contents instanceof Uint8Array) {
     return {
-      contents:
-        artifact.contents instanceof Uint8Array
-          ? Buffer.from(artifact.contents)
-          : (artifact.contents ?? ''),
+      contents: artifact.contents instanceof Uint8Array ? Buffer.from(artifact.contents) : (artifact.contents ?? ''),
       contentType: contentTypeFor(artifact),
     };
   }
@@ -77,11 +58,7 @@ export function artifactContent(artifact) {
 
 /** @param {string} value */
 function validContentType(value) {
-  return (
-    typeof value === 'string' &&
-    !/[\0-\x1f\x7f]/.test(value) &&
-    /^[!#$%&'*+.^_`|~\w-]+\/[!#$%&'*+.^_`|~\w-]+(?:\s*;[^\r\n]+)*$/.test(value)
-  );
+  return typeof value === 'string' && !/[\0-\x1f\x7f]/.test(value) && /^[!#$%&'*+.^_`|~\w-]+\/[!#$%&'*+.^_`|~\w-]+(?:\s*;[^\r\n]+)*$/.test(value);
 }
 
 /** @param {Artifact} artifact */

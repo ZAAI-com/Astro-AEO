@@ -27,14 +27,8 @@ export async function serveMarkdown(mdPathname, runtime, fetchHtml, opts = {}) {
   const pagePath = canonicalRuntimePath(requestedPagePath).canonical;
 
   const descriptors = await runtimeCatalogPagesFor(opts.catalogLoaders ?? [], runtime, opts.origin);
-  const descriptor = descriptors.find(
-    (candidate) => catalogRuntimePath(candidate.pathname).canonical === pagePath,
-  );
-  const publicPathname =
-    opts.publicPathname ??
-    (descriptor
-      ? catalogRuntimePath(descriptor.pathname).publicPathname
-      : canonicalRuntimePath(requestedPagePath).publicPathname);
+  const descriptor = descriptors.find((candidate) => catalogRuntimePath(candidate.pathname).canonical === pagePath);
+  const publicPathname = opts.publicPathname ?? (descriptor ? catalogRuntimePath(descriptor.pathname).publicPathname : canonicalRuntimePath(requestedPagePath).publicPathname);
   const loaded = await fetchHtml(publicPathname);
   if (loaded === null || loaded.html === null) {
     return { body: null, source: loaded?.response ?? null };

@@ -1,17 +1,6 @@
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import type { GraphInput, SchemaBuilderInput, ExactSchemaType, EntityReference } from './schema.js';
-import type {
-  Product,
-  SoftwareApplication,
-  Review,
-  ItemList,
-  Dataset,
-  ProfilePage,
-  Service,
-  LocalBusiness,
-  Organization,
-  ImageObject,
-} from 'schema-dts';
+import type { Product, SoftwareApplication, Review, ItemList, Dataset, ProfilePage, Service, LocalBusiness, Organization, ImageObject } from 'schema-dts';
 
 type AstroComponentWithProps<Props> = AstroComponentFactory & ((props: Props) => any);
 
@@ -85,12 +74,7 @@ export interface AeoTwitterMetadata {
   image?: AeoHeadUrl;
   imageAlt?: string;
   player?: { url: AeoHeadUrl; width: number; height: number; stream?: AeoHeadUrl };
-  apps?: readonly {
-    platform: 'iphone' | 'ipad' | 'googleplay';
-    name: string;
-    id: string;
-    url?: AeoHeadUrl;
-  }[];
+  apps?: readonly { platform: 'iphone' | 'ipad' | 'googleplay'; name: string; id: string; url?: AeoHeadUrl }[];
 }
 
 export interface AeoHeadProps {
@@ -105,15 +89,9 @@ export interface AeoHeadProps {
   feeds?: readonly { href: AeoHeadUrl; type: string; title?: string }[];
   pagination?: { previous?: AeoHeadUrl; next?: AeoHeadUrl };
   markdownAlternate?: AeoHeadUrl | { href: AeoHeadUrl; title?: string };
-  themeColor?:
-    | string
-    | { color: string; media?: string }
-    | readonly { color: string; media?: string }[];
+  themeColor?: string | { color: string; media?: string } | readonly { color: string; media?: string }[];
   /** Preferred plural spelling. */
-  authors?:
-    | string
-    | { name: string; url?: AeoHeadUrl }
-    | readonly (string | { name: string; url?: AeoHeadUrl })[];
+  authors?: string | { name: string; url?: AeoHeadUrl } | readonly (string | { name: string; url?: AeoHeadUrl })[];
   graph?: GraphInput;
   /** Undefined inherits schema.infer; false disables inference for this page. */
   infer?: false | readonly ('website' | 'webpage' | 'breadcrumbs')[];
@@ -207,11 +185,7 @@ export interface ArticleJsonLdProps extends SchemaEligibilityProps {
    */
   dateModified?: string;
   /** A string is a Person name. */
-  author?:
-    | string
-    | ArticleAuthor
-    | EntityReference
-    | readonly (string | ArticleAuthor | EntityReference)[];
+  author?: string | ArticleAuthor | EntityReference | readonly (string | ArticleAuthor | EntityReference)[];
   publisher?: Organization | EntityReference;
   image?: string | readonly (string | ImageObject)[];
   keywords?: string | readonly string[];

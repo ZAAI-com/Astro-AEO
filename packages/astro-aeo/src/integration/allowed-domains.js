@@ -51,8 +51,7 @@ function matchesHostname(hostname, pattern) {
  */
 function matchesEntry(entry, origin) {
   if (!entry || typeof entry !== 'object') return false;
-  const { hostname, protocol, port } =
-    /** @type {{ hostname?: unknown, protocol?: unknown, port?: unknown }} */ (entry);
+  const { hostname, protocol, port } = /** @type {{ hostname?: unknown, protocol?: unknown, port?: unknown }} */ (entry);
   if (hostname !== undefined && typeof hostname !== 'string') return false;
   if (protocol !== undefined && typeof protocol !== 'string') return false;
   if (port !== undefined && typeof port !== 'string') return false;
@@ -115,14 +114,8 @@ export function hostnamesMissingFromAllowedDomains(origins, allowedDomains) {
 export function allowedDomainsWarning(hostnames, hasAllowedDomains = false) {
   const entries = hostnames.map((hostname) => `{ hostname: '${hostname}' }`).join(', ');
   const fix = hasAllowedDomains
-    ? 'Add these entries to the existing security.allowedDomains array in your Astro config, ' +
-      'keeping the entries already there (an entry that names a protocol or port must also ' +
-      'match the site URL):\n\n' +
-      `  ${entries}\n`
-    : 'Add this to your Astro config, merging it into an existing security block rather than ' +
-      'replacing it (it also lets Astro trust matching X-Forwarded-Host values from your ' +
-      'proxy):\n\n' +
-      `  security: { allowedDomains: [${entries}] },\n`;
+    ? 'Add these entries to the existing security.allowedDomains array in your Astro config, ' + 'keeping the entries already there (an entry that names a protocol or port must also ' + 'match the site URL):\n\n' + `  ${entries}\n`
+    : 'Add this to your Astro config, merging it into an existing security block rather than ' + 'replacing it (it also lets Astro trust matching X-Forwarded-Host values from your ' + 'proxy):\n\n' + `  security: { allowedDomains: [${entries}] },\n`;
   return (
     `astro-aeo: the Node adapter builds the request URL from the Host header only for domains ` +
     `listed in security.allowedDomains (Astro 6, and Astro 7.4 or newer). ${hostnames.join(', ')} ` +

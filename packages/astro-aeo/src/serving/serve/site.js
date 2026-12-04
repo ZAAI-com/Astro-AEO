@@ -37,14 +37,7 @@ export function effectiveSiteUrl(runtime, origin) {
 export function runtimeArtifactOrigin(runtime, requestOrigin) {
   const requested = normalizeOrigin(requestOrigin);
   if (!requested) return null;
-  const configured = [
-    ...new Set([
-      ...(runtime.site.i18n?.origins ?? []),
-      ...(normalizeOrigin(runtime.site.siteUrl)
-        ? [/** @type {string} */ (normalizeOrigin(runtime.site.siteUrl))]
-        : []),
-    ]),
-  ];
+  const configured = [...new Set([...(runtime.site.i18n?.origins ?? []), ...(normalizeOrigin(runtime.site.siteUrl) ? [/** @type {string} */ (normalizeOrigin(runtime.site.siteUrl))] : [])])];
   if (configured.length === 0) return requested;
   if (configured.includes(requested)) return requested;
   // A request that already names a configured public hostname (for example
@@ -59,10 +52,7 @@ export function runtimeArtifactOrigin(runtime, requestOrigin) {
   // The Astro dev server and local `astro preview` necessarily run on a loopback
   // origin while generated links and host profiles retain the configured public
   // site. Production must not treat Host: localhost as the configured origin.
-  if (
-    (runtime.command === 'dev' || runtime.command === 'preview') &&
-    isLocalDevelopmentOrigin(requested)
-  ) {
+  if ((runtime.command === 'dev' || runtime.command === 'preview') && isLocalDevelopmentOrigin(requested)) {
     return normalizeOrigin(runtime.site.siteUrl) ?? requested;
   }
   return null;
@@ -92,9 +82,7 @@ function originHostname(origin) {
 export function siteForRequest(runtime, origin) {
   const siteUrl = effectiveSiteUrl(runtime, origin);
   const stableSiteUrl = runtime.site.stableSiteUrl ?? runtime.site.siteUrl;
-  return siteUrl === runtime.site.siteUrl && stableSiteUrl === runtime.site.stableSiteUrl
-    ? runtime.site
-    : { ...runtime.site, siteUrl, stableSiteUrl };
+  return siteUrl === runtime.site.siteUrl && stableSiteUrl === runtime.site.stableSiteUrl ? runtime.site : { ...runtime.site, siteUrl, stableSiteUrl };
 }
 
 /** @param {any} page @param {any} routeLocale @param {import('../../shared/locale.js').LocaleSnapshot} snapshot @param {string} activeOrigin */

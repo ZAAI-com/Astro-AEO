@@ -1,18 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import {
-  chmodSync,
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  readlinkSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { commitFileTransaction } from './transaction.js';
@@ -49,29 +36,21 @@ describe('commitFileTransaction', () => {
     const before = statSync(path).mtimeMs;
     commitFileTransaction([{ kind: 'write', path, contents: 'Same', skipIdentical: true }]);
     expect(statSync(path).mtimeMs).toBe(before);
-    commitFileTransaction([
-      { kind: 'write', path, contents: 'Same', mode: 0o600, skipIdentical: true },
-    ]);
+    commitFileTransaction([{ kind: 'write', path, contents: 'Same', mode: 0o600, skipIdentical: true }]);
     expect(statSync(path).mode & 0o777).toBe(0o600);
   });
 
   test('rechecks identical output after caller hooks and refuses raced byte or permission changes', () => {
-    for (const mutation of [
-      (path) => writeFileSync(path, 'Raced'),
-      (path) => chmodSync(path, 0o644),
-    ]) {
+    for (const mutation of [(path) => writeFileSync(path, 'Raced'), (path) => chmodSync(path, 0o644)]) {
       const path = join(root, 'same.txt');
       writeFileSync(path, 'Same');
       chmodSync(path, 0o600);
       expect(() =>
-        commitFileTransaction(
-          [{ kind: 'write', path, contents: 'Same', mode: 0o600, skipIdentical: true }],
-          {
-            beforeApply() {
-              mutation(path);
-            },
+        commitFileTransaction([{ kind: 'write', path, contents: 'Same', mode: 0o600, skipIdentical: true }], {
+          beforeApply() {
+            mutation(path);
           },
-        ),
+        }),
       ).toThrow(/changed during commit/);
     }
   });
@@ -125,21 +104,18 @@ describe('commitFileTransaction', () => {
     expect(readFileSync(path, 'utf8')).toBe('original');
   });
 
-  test.each([false, true])(
-    'rejects overlaps in a 10,000-file transaction in either insertion order (%s)',
-    (parentFirst) => {
-      const parent = { kind: 'delete', path: join(root, 'name') };
-      const siblings = Array.from({ length: 10000 }, (_, index) => ({
-        kind: 'write',
-        path: join(root, 'name-other', `file-${index}`),
-        contents: 'Unchanged',
-      }));
-      const child = { kind: 'write', path: join(root, 'name', 'child'), contents: 'Child' };
-      const operations = parentFirst ? [parent, ...siblings, child] : [child, ...siblings, parent];
-      expect(() => commitFileTransaction(operations)).toThrow(/overlapping destinations/);
-      expect(readdirSync(root)).toEqual([]);
-    },
-  );
+  test.each([false, true])('rejects overlaps in a 10,000-file transaction in either insertion order (%s)', (parentFirst) => {
+    const parent = { kind: 'delete', path: join(root, 'name') };
+    const siblings = Array.from({ length: 10000 }, (_, index) => ({
+      kind: 'write',
+      path: join(root, 'name-other', `file-${index}`),
+      contents: 'Unchanged',
+    }));
+    const child = { kind: 'write', path: join(root, 'name', 'child'), contents: 'Child' };
+    const operations = parentFirst ? [parent, ...siblings, child] : [child, ...siblings, parent];
+    expect(() => commitFileTransaction(operations)).toThrow(/overlapping destinations/);
+    expect(readdirSync(root)).toEqual([]);
+  });
 
   test('rejects ancestor and descendant destinations before staging', () => {
     const parent = join(root, 'nested');
@@ -164,9 +140,7 @@ describe('commitFileTransaction', () => {
       commitFileTransaction([{ kind: 'write', path, contents: 'replacement' }], {
         beforeApply() {
           const temp = readdirSync(root).find((name) => name.endsWith('.tmp'));
-          expect(temp).toMatch(
-            /^\.same\.txt\.astro-aeo-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.tmp$/,
-          );
+          expect(temp).toMatch(/^\.same\.txt\.astro-aeo-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.tmp$/);
           plantedBackup = join(root, /** @type {string} */ (temp).replace(/\.tmp$/, '.bak'));
           writeFileSync(plantedBackup, 'retained recovery copy');
         },
@@ -185,11 +159,7 @@ describe('commitFileTransaction', () => {
     writeFileSync(path, 'original');
     writeFileSync(backup, 'recovery copy');
 
-    expect(() =>
-      commitFileTransaction([{ kind: 'write', path, contents: 'replacement' }], {
-        transactionId: id,
-      }),
-    ).toThrow(/backup already exists/);
+    expect(() => commitFileTransaction([{ kind: 'write', path, contents: 'replacement' }], { transactionId: id })).toThrow(/backup already exists/);
 
     expect(readFileSync(path, 'utf8')).toBe('original');
     expect(readFileSync(backup, 'utf8')).toBe('recovery copy');
@@ -206,11 +176,7 @@ describe('commitFileTransaction', () => {
     symlinkSync('missing-recovery-target', retained);
     expect(existsSync(retained)).toBe(false);
 
-    expect(() =>
-      commitFileTransaction([{ kind: 'write', path, contents: 'replacement' }], {
-        transactionId: id,
-      }),
-    ).toThrow(new RegExp(`${label} already exists`));
+    expect(() => commitFileTransaction([{ kind: 'write', path, contents: 'replacement' }], { transactionId: id })).toThrow(new RegExp(`${label} already exists`));
 
     expect(lstatSync(retained).isSymbolicLink()).toBe(true);
     expect(existsSync(path)).toBe(false);

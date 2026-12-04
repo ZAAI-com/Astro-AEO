@@ -15,30 +15,17 @@ export function renderTerminal(report) {
       lines.push(category);
     }
     const where = place(finding);
-    lines.push(
-      printable(
-        `  ${MARKS[finding.severity]} [${finding.ruleId}] ${finding.message}${where ? ` (${where})` : ''}`,
-      ),
-    );
+    lines.push(printable(`  ${MARKS[finding.severity]} [${finding.ruleId}] ${finding.message}${where ? ` (${where})` : ''}`));
   }
   if (lines.length > 0) lines.push('');
   if (report.scores) {
-    for (const entry of report.scores.categories)
-      lines.push(`  ${entry.category.padEnd(22)}${String(entry.score).padStart(6)}`);
+    for (const entry of report.scores.categories) lines.push(`  ${entry.category.padEnd(22)}${String(entry.score).padStart(6)}`);
     for (const entry of report.scores.applicability ?? []) {
-      if (entry.status !== 'applicable')
-        lines.push(printable(`  ${entry.category}: ${entry.status} (${entry.reason})`));
+      if (entry.status !== 'applicable') lines.push(printable(`  ${entry.category}: ${entry.status} (${entry.reason})`));
     }
-    lines.push(
-      `  ${'overall (advisory)'.padEnd(22)}${String(report.scores.overall ?? 'unknown').padStart(6)}`,
-      '',
-    );
+    lines.push(`  ${'overall (advisory)'.padEnd(22)}${String(report.scores.overall ?? 'unknown').padStart(6)}`, '');
   }
   const { errors, warnings, infos, pagesChecked } = report.summary;
-  lines.push(
-    printable(
-      `astro-aeo audit: ${errors} error(s), ${warnings} warning(s), ${infos} note(s) across ${pagesChecked} page(s) in ${report.target.value}`,
-    ),
-  );
+  lines.push(printable(`astro-aeo audit: ${errors} error(s), ${warnings} warning(s), ${infos} note(s) across ${pagesChecked} page(s) in ${report.target.value}`));
   return `${lines.join('\n')}\n`;
 }

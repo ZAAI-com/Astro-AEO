@@ -43,9 +43,7 @@ export async function listEmDashCatalogPages(importBridge) {
   const i18n = bridge.isI18nEnabled() ? bridge.getI18nConfig() : null;
   if (i18n && !warnedLocales) {
     warnedLocales = true;
-    console.warn(
-      `astro-aeo: the EmDash catalog lists the default locale (${i18n.defaultLocale}) only; describe translated entries in your own catalog.`,
-    );
+    console.warn(`astro-aeo: the EmDash catalog lists the default locale (${i18n.defaultLocale}) only; describe translated entries in your own catalog.`);
   }
   return listEmDashPages(
     {
@@ -56,8 +54,7 @@ export async function listEmDashCatalogPages(importBridge) {
           limit,
           ...(cursor ? { cursor } : {}),
         }),
-      getTerms: (taxonomy) =>
-        bridge.getTaxonomyTerms(taxonomy, i18n ? { locale: i18n.defaultLocale } : {}),
+      getTerms: (taxonomy) => bridge.getTaxonomyTerms(taxonomy, i18n ? { locale: i18n.defaultLocale } : {}),
       i18n,
       warn: (message) => console.warn(message),
     },

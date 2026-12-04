@@ -1,17 +1,5 @@
 // @ts-check
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  realpathSync,
-  rmSync,
-  statSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -41,9 +29,7 @@ function project(files) {
 /** Every file under `root`, so "nothing was written" is a statement about the whole tree. @param {string} root @returns {string[]} */
 function tree(root, prefix = '') {
   return readdirSync(join(root, prefix), { withFileTypes: true })
-    .flatMap((entry) =>
-      entry.isDirectory() ? tree(root, join(prefix, entry.name)) : [join(prefix, entry.name)],
-    )
+    .flatMap((entry) => (entry.isDirectory() ? tree(root, join(prefix, entry.name)) : [join(prefix, entry.name)]))
     .sort();
 }
 
@@ -59,9 +45,7 @@ describe('_headers', () => {
     const before = '# mine\r\n/assets/*\r\n  Cache-Control: max-age=600\r\n';
     const { text } = fixHeadersFile(before);
     expect(text.startsWith(before)).toBe(true);
-    expect(text).toBe(
-      `${before}\r\n${START_MARKER}\r\n/*.md\r\n  Content-Type: ${MIME}\r\n${END_MARKER}\r\n`,
-    );
+    expect(text).toBe(`${before}\r\n${START_MARKER}\r\n/*.md\r\n  Content-Type: ${MIME}\r\n${END_MARKER}\r\n`);
     expect(text).not.toMatch(/[^\r]\n/);
   });
 
@@ -77,10 +61,7 @@ describe('_headers', () => {
     ['an unpaired marker', `${START_MARKER}\n/*.md\n`],
     ['markers out of order', `${END_MARKER}\n${START_MARKER}\n`],
     ['a competing rule outside the block', '/*.md\n  Content-Type: text/plain\n'],
-    [
-      'a competing Content-Type for a .md path',
-      '/docs/*.md\n  X-A: b\n  content-type: text/plain\n',
-    ],
+    ['a competing Content-Type for a .md path', '/docs/*.md\n  X-A: b\n  content-type: text/plain\n'],
   ])('refuses %s', (_label, text) => {
     expect(() => fixHeadersFile(text)).toThrow(FixRefusal);
   });
@@ -88,11 +69,8 @@ describe('_headers', () => {
 
 describe('vercel.json', () => {
   test('creates a document, and keeps unknown fields, key order and indentation', () => {
-    expect(JSON.parse(fixVercelJson('').text)).toEqual({
-      headers: [{ source: '/(.*)\\.md', headers: [{ key: 'Content-Type', value: MIME }] }],
-    });
-    const before =
-      '{\n\t"cleanUrls": true,\n\t"future": { "x": [1, 2] },\n\t"headers": [{ "source": "/a", "headers": [] }]\n}\n';
+    expect(JSON.parse(fixVercelJson('').text)).toEqual({ headers: [{ source: '/(.*)\\.md', headers: [{ key: 'Content-Type', value: MIME }] }] });
+    const before = '{\n\t"cleanUrls": true,\n\t"future": { "x": [1, 2] },\n\t"headers": [{ "source": "/a", "headers": [] }]\n}\n';
     const { text } = fixVercelJson(before);
     const parsed = JSON.parse(text);
     expect(Object.keys(parsed)).toEqual(['cleanUrls', 'future', 'headers']);
@@ -112,48 +90,19 @@ describe('vercel.json', () => {
     ['comments', '{ // no\n}'],
     ['a non-object', '[]'],
     ['a non-array headers', '{"headers": {}}'],
-    [
-      'a conditional rule on the same source',
-      '{"headers":[{"source":"/(.*)\\\\.md","has":[{"type":"host","value":"x"}],"headers":[]}]}',
-    ],
-    [
-      'another .md pattern setting Content-Type',
-      '{"headers":[{"source":"/docs/(.*).md","headers":[{"key":"content-type","value":"text/plain"}]}]}',
-    ],
+    ['a conditional rule on the same source', '{"headers":[{"source":"/(.*)\\\\.md","has":[{"type":"host","value":"x"}],"headers":[]}]}'],
+    ['another .md pattern setting Content-Type', '{"headers":[{"source":"/docs/(.*).md","headers":[{"key":"content-type","value":"text/plain"}]}]}'],
   ])('refuses %s', (_label, text) => {
     expect(() => fixVercelJson(text)).toThrow(FixRefusal);
   });
 });
 
 describe('render.yaml', () => {
-  const yaml = [
-    '# top comment',
-    'shared: &shared',
-    '  plan: free',
-    'services:',
-    '  - type: web',
-    '    name: site # the docs',
-    '    runtime: static',
-    '    <<: *shared',
-    '    futureField: kept',
-    '    staticPublishPath: ./dist',
-    '  - type: web',
-    '    name: api',
-    '    runtime: node',
-    '',
-  ].join('\n');
+  const yaml = ['# top comment', 'shared: &shared', '  plan: free', 'services:', '  - type: web', '    name: site # the docs', '    runtime: static', '    <<: *shared', '    futureField: kept', '    staticPublishPath: ./dist', '  - type: web', '    name: api', '    runtime: node', ''].join('\n');
 
   test('adds root and nested rules and keeps comments, anchors and unknown fields', async () => {
     const { text } = await fixRenderYaml(yaml);
-    for (const kept of [
-      '# top comment',
-      '&shared',
-      '<<: *shared',
-      'name: site # the docs',
-      'futureField: kept',
-      'name: api',
-    ])
-      expect(text).toContain(kept);
+    for (const kept of ['# top comment', '&shared', '<<: *shared', 'name: site # the docs', 'futureField: kept', 'name: api']) expect(text).toContain(kept);
     expect(text).toContain(`path: /*.md`);
     expect(text).toContain(`path: /**/*.md`);
     expect(text).toContain(`value: ${MIME}`);
@@ -161,40 +110,31 @@ describe('render.yaml', () => {
   });
 
   test('appends to an existing headers list and corrects its own rule', async () => {
-    const withHeaders = yaml.replace(
-      '    staticPublishPath: ./dist',
-      '    staticPublishPath: ./dist\n    headers:\n      - path: /*\n        name: X-Frame-Options\n        value: DENY',
-    );
+    const withHeaders = yaml.replace('    staticPublishPath: ./dist', '    staticPublishPath: ./dist\n    headers:\n      - path: /*\n        name: X-Frame-Options\n        value: DENY');
     const { text } = await fixRenderYaml(withHeaders);
     expect(text).toContain('X-Frame-Options');
     expect(text.match(/- path:/g)).toHaveLength(3);
     expect((await fixRenderYaml(text.replace(MIME, 'text/plain'))).text).toBe(text);
   });
 
-  test.each(['/*.md', '/**/*.md'])(
-    'adds missing coverage when only %s is configured',
-    async (path) => {
-      const before = `services:\r\n  - runtime: static\r\n    headers:\r\n      - path: ${path}\r\n        name: content-type\r\n        value: ${MIME}\r\n`;
-      const result = await fixRenderYaml(before);
-      expect(result.status).toBe('changed');
-      expect(result.text.match(/- path:/g)).toHaveLength(2);
-      expect(result.text).toContain('path: /*.md');
-      expect(result.text).toContain('path: /**/*.md');
-      expect(result.text).not.toMatch(/[^\r]\n/);
-      expect(await fixRenderYaml(result.text)).toEqual({ status: 'unchanged', text: result.text });
-    },
-  );
+  test.each(['/*.md', '/**/*.md'])('adds missing coverage when only %s is configured', async (path) => {
+    const before = `services:\r\n  - runtime: static\r\n    headers:\r\n      - path: ${path}\r\n        name: content-type\r\n        value: ${MIME}\r\n`;
+    const result = await fixRenderYaml(before);
+    expect(result.status).toBe('changed');
+    expect(result.text.match(/- path:/g)).toHaveLength(2);
+    expect(result.text).toContain('path: /*.md');
+    expect(result.text).toContain('path: /**/*.md');
+    expect(result.text).not.toMatch(/[^\r]\n/);
+    expect(await fixRenderYaml(result.text)).toEqual({ status: 'unchanged', text: result.text });
+  });
 
-  test.each(['/*.md', '/**/*.md'])(
-    'refuses duplicate %s rules before making any change',
-    async (path) => {
-      const before = `services:\n  - runtime: static\n    headers:\n      - path: ${path}\n        name: Content-Type\n        value: text/plain\n      - path: ${path}\n        name: content-type\n        value: ${MIME}\n`;
-      const root = project({ 'render.yaml': before });
-      await expect(runFix([root, '--write'])).rejects.toThrow(/more than once/);
-      expect(tree(root)).toEqual(['render.yaml']);
-      expect(readFileSync(join(root, 'render.yaml'), 'utf8')).toBe(before);
-    },
-  );
+  test.each(['/*.md', '/**/*.md'])('refuses duplicate %s rules before making any change', async (path) => {
+    const before = `services:\n  - runtime: static\n    headers:\n      - path: ${path}\n        name: Content-Type\n        value: text/plain\n      - path: ${path}\n        name: content-type\n        value: ${MIME}\n`;
+    const root = project({ 'render.yaml': before });
+    await expect(runFix([root, '--write'])).rejects.toThrow(/more than once/);
+    expect(tree(root)).toEqual(['render.yaml']);
+    expect(readFileSync(join(root, 'render.yaml'), 'utf8')).toBe(before);
+  });
 
   test('writes both Render rules in one transaction with one original backup', async () => {
     const root = project({ 'render.yaml': yaml });
@@ -202,9 +142,7 @@ describe('render.yaml', () => {
     const written = readFileSync(join(root, 'render.yaml'), 'utf8');
     expect(written).toContain('path: /*.md');
     expect(written).toContain('path: /**/*.md');
-    expect(
-      readFileSync(join(root, '.astro/aeo-backups/20261002T120000Z/render.yaml'), 'utf8'),
-    ).toBe(yaml);
+    expect(readFileSync(join(root, '.astro/aeo-backups/20261002T120000Z/render.yaml'), 'utf8')).toBe(yaml);
     expect(await runFix([root, '--write'])).toMatchObject({ changed: false, written: false });
     expect(tree(root)).toEqual(['.astro/aeo-backups/20261002T120000Z/render.yaml', 'render.yaml']);
   });
@@ -212,12 +150,8 @@ describe('render.yaml', () => {
   test('refuses several static services until one is named', async () => {
     const two = `${yaml}  - type: web\n    name: blog\n    runtime: static\n`;
     await expect(fixRenderYaml(two)).rejects.toThrow(/several static site services \(site, blog\)/);
-    expect((await fixRenderYaml(two, { service: 'blog' })).text).toMatch(
-      /name: blog[\s\S]*path: \/\*\.md/,
-    );
-    await expect(fixRenderYaml(two, { service: 'nope' })).rejects.toThrow(
-      /no static site service named/,
-    );
+    expect((await fixRenderYaml(two, { service: 'blog' })).text).toMatch(/name: blog[\s\S]*path: \/\*\.md/);
+    await expect(fixRenderYaml(two, { service: 'nope' })).rejects.toThrow(/no static site service named/);
   });
 
   test.each([
@@ -275,18 +209,8 @@ describe('astro-aeo fix', () => {
 
   test.each([
     ['no provider', {}, [], /no supported provider configuration/],
-    [
-      'ambiguous providers',
-      { 'vercel.json': '{}', 'netlify.toml': '' },
-      [],
-      /several providers \(netlify, vercel\)/,
-    ],
-    [
-      'an unknown provider',
-      { 'vercel.json': '{}' },
-      ['--provider', 'fastly'],
-      /--provider must be one of/,
-    ],
+    ['ambiguous providers', { 'vercel.json': '{}', 'netlify.toml': '' }, [], /several providers \(netlify, vercel\)/],
+    ['an unknown provider', { 'vercel.json': '{}' }, ['--provider', 'fastly'], /--provider must be one of/],
     ['a missing render.yaml', {}, ['--provider', 'render'], /render\.yaml does not exist/],
     ['a malformed document', { 'vercel.json': '{' }, ['--write'], /not valid JSON/],
   ])('refuses %s and writes nothing', async (_label, files, args, message) => {
@@ -301,9 +225,7 @@ describe('astro-aeo fix', () => {
     const linkedFile = project({ 'netlify.toml': '' });
     mkdirSync(join(linkedFile, 'public'));
     symlinkSync(join(outside, 'real_headers'), join(linkedFile, 'public/_headers'));
-    await expect(runFix([linkedFile, '--write'])).rejects.toThrow(
-      /symbolic link|not a regular file/,
-    );
+    await expect(runFix([linkedFile, '--write'])).rejects.toThrow(/symbolic link|not a regular file/);
     const linkedDir = project({ 'netlify.toml': '' });
     symlinkSync(join(outside, 'realpublic'), join(linkedDir, 'public'));
     await expect(runFix([linkedDir, '--write'])).rejects.toThrow(/symbolic link/);
@@ -331,29 +253,21 @@ describe('astro-aeo fix', () => {
 
   test('refuses a public directory outside the project', async () => {
     const root = project({ 'netlify.toml': '' });
-    await expect(runFix([root, '--public-dir', '../elsewhere', '--write'])).rejects.toThrow(
-      /outside the project/,
-    );
+    await expect(runFix([root, '--public-dir', '../elsewhere', '--write'])).rejects.toThrow(/outside the project/);
   });
 
-  test.each(['nginx', 'apache', 'node', 'workers', 'deno'])(
-    'prints a snippet for %s and never writes',
-    async (provider) => {
-      const root = project({});
-      const result = await runFix([root, '--provider', provider, '--write']);
-      expect(result).toMatchObject({ changed: false, written: false });
-      expect(result.output).toContain('text/markdown');
-      expect(tree(root)).toEqual([]);
-    },
-  );
+  test.each(['nginx', 'apache', 'node', 'workers', 'deno'])('prints a snippet for %s and never writes', async (provider) => {
+    const root = project({});
+    const result = await runFix([root, '--provider', provider, '--write']);
+    expect(result).toMatchObject({ changed: false, written: false });
+    expect(result.output).toContain('text/markdown');
+    expect(tree(root)).toEqual([]);
+  });
 
   test('prints an Apache snippet that sets UTF-8 on .md files only', async () => {
     const root = project({});
     const result = await runFix([root, '--provider', 'apache']);
-    expect(result.output).toBe(
-      'astro-aeo fix: apache is not edited automatically. Add this yourself:\n\n' +
-        '# Apache: .htaccess or the virtual host\nAddType text/markdown .md\nAddCharset utf-8 .md\n',
-    );
+    expect(result.output).toBe('astro-aeo fix: apache is not edited automatically. Add this yourself:\n\n' + '# Apache: .htaccess or the virtual host\nAddType text/markdown .md\nAddCharset utf-8 .md\n');
     // AddDefaultCharset relabels every text/plain and text/html response on the host.
     expect(result.output).not.toContain('AddDefaultCharset');
     expect(tree(root)).toEqual([]);

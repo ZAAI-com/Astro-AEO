@@ -55,10 +55,7 @@ export function fileEtag(path) {
  * @param {unknown} identity @param {string} outputRoot */
 export function matchesOutputRootId(identity, outputRoot) {
   const root = resolve(outputRoot);
-  return (
-    identity === outputRootId(root) ||
-    identity === outputRootId(root.endsWith(sep) ? root : root + sep)
-  );
+  return identity === outputRootId(root) || identity === outputRootId(root.endsWith(sep) ? root : root + sep);
 }
 
 /**
@@ -89,35 +86,21 @@ export function readOwnershipManifest(projectRoot) {
 function isOwnershipManifest(value) {
   if (!isRecord(value)) return false;
   if (value.version !== OWNERSHIP_MANIFEST_VERSION) return false;
-  if (typeof value.outputRootId !== 'string' || !/^sha256:[a-f\d]{64}$/.test(value.outputRootId))
-    return false;
+  if (typeof value.outputRootId !== 'string' || !/^sha256:[a-f\d]{64}$/.test(value.outputRootId)) return false;
   if (typeof value.base !== 'string' || !value.base.startsWith('/')) return false;
   if (!Array.isArray(value.artifacts) || !value.artifacts.every(isOwnershipArtifact)) return false;
   if (!Array.isArray(value.groups) || !value.groups.every(isOwnershipGroup)) return false;
-  return (
-    value.generatedAt === undefined ||
-    (typeof value.generatedAt === 'string' && !Number.isNaN(Date.parse(value.generatedAt)))
-  );
+  return value.generatedAt === undefined || (typeof value.generatedAt === 'string' && !Number.isNaN(Date.parse(value.generatedAt)));
 }
 
 /** @param {unknown} value */
 function isOwnershipArtifact(value) {
   if (!isRecord(value) || typeof value.pathname !== 'string') return false;
   if (!safeManifestPathname(value.pathname)) return false;
-  if (!['emitted', 'runtime', 'preserved', 'conflict', 'group-skipped'].includes(value.status))
-    return false;
+  if (!['emitted', 'runtime', 'preserved', 'conflict', 'group-skipped'].includes(value.status)) return false;
   if (value.group !== undefined && (typeof value.group !== 'string' || !value.group)) return false;
   if (value.status === 'conflict') {
-    return (
-      Array.isArray(value.claimants) &&
-      value.claimants.every(
-        (entry) =>
-          isRecord(entry) &&
-          isGeneratedOwner(entry.owner) &&
-          Number.isSafeInteger(entry.count) &&
-          entry.count > 0,
-      )
-    );
+    return Array.isArray(value.claimants) && value.claimants.every((entry) => isRecord(entry) && isGeneratedOwner(entry.owner) && Number.isSafeInteger(entry.count) && entry.count > 0);
   }
   if (!isGeneratedOwner(value.owner)) return false;
   if (value.status === 'emitted') {
@@ -135,48 +118,24 @@ function isOwnershipArtifact(value) {
     return Array.isArray(value.blockingOwners) && value.blockingOwners.every(isBlockingOwner);
   }
   if (value.status === 'group-skipped') {
-    return (
-      typeof value.group === 'string' &&
-      Array.isArray(value.causedBy) &&
-      value.causedBy.every(safeManifestPathname)
-    );
+    return typeof value.group === 'string' && Array.isArray(value.causedBy) && value.causedBy.every(safeManifestPathname);
   }
   return true;
 }
 
 /** @param {unknown} value */
 function isOwnershipGroup(value) {
-  return Boolean(
-    isRecord(value) &&
-      typeof value.id === 'string' &&
-      value.id &&
-      value.mode === 'all-or-none' &&
-      (value.status === 'emitted' || value.status === 'skipped') &&
-      Array.isArray(value.pathnames) &&
-      value.pathnames.every(safeManifestPathname),
-  );
+  return Boolean(isRecord(value) && typeof value.id === 'string' && value.id && value.mode === 'all-or-none' && (value.status === 'emitted' || value.status === 'skipped') && Array.isArray(value.pathnames) && value.pathnames.every(safeManifestPathname));
 }
 
 /** @param {unknown} value */
 function isGeneratedOwner(value) {
-  return Boolean(
-    isRecord(value) &&
-      (value.kind === 'core' || value.kind === 'plugin') &&
-      typeof value.name === 'string' &&
-      value.name &&
-      (value.claimId === undefined || typeof value.claimId === 'string'),
-  );
+  return Boolean(isRecord(value) && (value.kind === 'core' || value.kind === 'plugin') && typeof value.name === 'string' && value.name && (value.claimId === undefined || typeof value.claimId === 'string'));
 }
 
 /** @param {unknown} value */
 function isBlockingOwner(value) {
-  return Boolean(
-    isRecord(value) &&
-      ['project-route', 'public-file', 'existing-output'].includes(value.kind) &&
-      (value.rendering === undefined ||
-        value.rendering === 'prerendered' ||
-        value.rendering === 'on-demand'),
-  );
+  return Boolean(isRecord(value) && ['project-route', 'public-file', 'existing-output'].includes(value.kind) && (value.rendering === undefined || value.rendering === 'prerendered' || value.rendering === 'on-demand'));
 }
 
 /** @param {unknown} value */
@@ -192,13 +151,7 @@ function safeManifestPathname(value) {
 
 /** @param {unknown} value */
 function safeRecordedPath(value) {
-  return (
-    typeof value === 'string' &&
-    Boolean(value) &&
-    !value.startsWith('/') &&
-    !value.includes('\\') &&
-    value.split('/').every((part) => part !== '' && part !== '.' && part !== '..')
-  );
+  return typeof value === 'string' && Boolean(value) && !value.startsWith('/') && !value.includes('\\') && value.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
 }
 
 /** @param {unknown} manifest @returns {string} */
@@ -225,13 +178,7 @@ export function relativeOutputPath(outputRoot, path) {
  * @param {unknown} value
  */
 export function resolveRecordedOutputPath(outputRoot, value) {
-  if (
-    typeof value !== 'string' ||
-    !value ||
-    value.startsWith('/') ||
-    value.includes('\\') ||
-    value.split('/').some((part) => part === '' || part === '.' || part === '..')
-  ) {
+  if (typeof value !== 'string' || !value || value.startsWith('/') || value.includes('\\') || value.split('/').some((part) => part === '' || part === '.' || part === '..')) {
     return null;
   }
   const path = join(outputRoot, ...value.split('/'));

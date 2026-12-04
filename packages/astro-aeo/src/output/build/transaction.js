@@ -1,14 +1,6 @@
 // @ts-check
 import { randomUUID } from 'node:crypto';
-import {
-  chmodSync,
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { chmodSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { isSafeOutputPath } from './ownership.js';
 
@@ -40,8 +32,7 @@ export function commitFileTransaction(operations, options = {}) {
   const firstDescendant = new Map();
   /** @type {Map<string, string>} */
   const firstDestination = new Map();
-  const comparisonKey = (/** @type {string} */ path) =>
-    process.platform === 'win32' ? path.toLowerCase() : path;
+  const comparisonKey = (/** @type {string} */ path) => (process.platform === 'win32' ? path.toLowerCase() : path);
   for (let index = 0; index < normalizedOperations.length; index++) {
     const operation = normalizedOperations[index];
     if (seen.has(operation.path)) {
@@ -63,9 +54,7 @@ export function commitFileTransaction(operations, options = {}) {
       ancestor = parent;
     }
     if (previous) {
-      throw new Error(
-        `astro-aeo: transaction contains overlapping destinations ${previous} and ${operation.path}`,
-      );
+      throw new Error(`astro-aeo: transaction contains overlapping destinations ${previous} and ${operation.path}`);
     }
     for (const parent of ancestors) {
       const key = comparisonKey(parent);
@@ -124,17 +113,8 @@ export function commitFileTransaction(operations, options = {}) {
       mkdirSync(dirname(operation.path), { recursive: true });
       assertSafeAncestry(operation);
       if (operation.kind === 'delete') continue;
-      const contents = operation.copyFrom
-        ? readFileSync(operation.copyFrom)
-        : (operation.contents ?? '');
-      if (
-        operation.skipIdentical &&
-        entry.existed &&
-        (operation.mode === undefined || operation.mode === entry.mode) &&
-        readFileSync(operation.path).equals(
-          Buffer.isBuffer(contents) ? contents : Buffer.from(contents),
-        )
-      ) {
+      const contents = operation.copyFrom ? readFileSync(operation.copyFrom) : (operation.contents ?? '');
+      if (operation.skipIdentical && entry.existed && (operation.mode === undefined || operation.mode === entry.mode) && readFileSync(operation.path).equals(Buffer.isBuffer(contents) ? contents : Buffer.from(contents))) {
         entry.unchanged = true;
         continue;
       }
@@ -153,16 +133,8 @@ export function commitFileTransaction(operations, options = {}) {
         const current = entryStat(entry.operation.path);
         if (
           !current?.isFile() ||
-          (entry.operation.kind === 'write' &&
-            entry.operation.mode !== undefined &&
-            (current.mode & 0o777) !== entry.operation.mode) ||
-          !readFileSync(entry.operation.path).equals(
-            entry.operation.kind === 'write' && entry.operation.copyFrom
-              ? readFileSync(entry.operation.copyFrom)
-              : Buffer.from(
-                  entry.operation.kind === 'write' ? (entry.operation.contents ?? '') : '',
-                ),
-          )
+          (entry.operation.kind === 'write' && entry.operation.mode !== undefined && (current.mode & 0o777) !== entry.operation.mode) ||
+          !readFileSync(entry.operation.path).equals(entry.operation.kind === 'write' && entry.operation.copyFrom ? readFileSync(entry.operation.copyFrom) : Buffer.from(entry.operation.kind === 'write' ? (entry.operation.contents ?? '') : ''))
         ) {
           throw new Error('astro-aeo: unchanged transaction destination changed during commit');
         }
@@ -175,16 +147,12 @@ export function commitFileTransaction(operations, options = {}) {
         renameSync(entry.operation.path, entry.backup);
         entry.backedUp = true;
       } else if (entryExists(entry.operation.path)) {
-        throw new Error(
-          `astro-aeo: transaction destination appeared during commit: ${entry.operation.path}`,
-        );
+        throw new Error(`astro-aeo: transaction destination appeared during commit: ${entry.operation.path}`);
       }
       if (entry.operation.kind === 'write') {
         assertSafeAncestry(entry.operation);
         if (entryExists(entry.operation.path)) {
-          throw new Error(
-            `astro-aeo: transaction destination appeared during commit: ${entry.operation.path}`,
-          );
+          throw new Error(`astro-aeo: transaction destination appeared during commit: ${entry.operation.path}`);
         }
         renameSync(/** @type {string} */ (entry.temp), entry.operation.path);
         entry.installed = true;

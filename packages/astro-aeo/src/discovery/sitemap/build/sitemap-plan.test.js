@@ -3,12 +3,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import {
-  resolveSitemapPlan,
-  resolveSitemapPolicy,
-  sitemapPathExists,
-  sitemapPathMatchesRoute,
-} from './sitemap-plan.js';
+import { resolveSitemapPlan, resolveSitemapPolicy, sitemapPathExists, sitemapPathMatchesRoute } from './sitemap-plan.js';
 
 describe('resolveSitemapPlan', () => {
   test('auto with site and no user sitemap: auto-register and expect output', () => {
@@ -56,12 +51,10 @@ describe('resolveSitemapPlan', () => {
       register: false,
       expected: false,
     });
-    expect(resolveSitemapPlan({ mode: 'disabled', hasUserSitemap: false, hasSite: false })).toEqual(
-      {
-        register: false,
-        expected: false,
-      },
-    );
+    expect(resolveSitemapPlan({ mode: 'disabled', hasUserSitemap: false, hasSite: false })).toEqual({
+      register: false,
+      expected: false,
+    });
   });
 });
 

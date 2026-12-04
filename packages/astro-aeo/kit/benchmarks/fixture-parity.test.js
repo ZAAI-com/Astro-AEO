@@ -10,10 +10,7 @@ describe('benchmark fixture parity', () => {
       const baseline = fixture('adapters', `${adapter}-baseline`);
 
       expect(filesBelow(join(baseline, 'src'))).toEqual(filesBelow(join(withIntegration, 'src')));
-      for (const config of [
-        readFileSync(join(withIntegration, 'astro.config.mjs'), 'utf8'),
-        readFileSync(join(baseline, 'astro.config.mjs'), 'utf8'),
-      ]) {
+      for (const config of [readFileSync(join(withIntegration, 'astro.config.mjs'), 'utf8'), readFileSync(join(baseline, 'astro.config.mjs'), 'utf8')]) {
         expect(config).toContain("site: 'https://adapter.example.com'");
         expect(config).toContain("base: '/docs'");
         expect(config).toContain("output: 'server'");

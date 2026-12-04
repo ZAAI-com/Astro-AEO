@@ -17,15 +17,7 @@
 // each tree is read through its own `package.json`. Moving a file therefore shows up
 // only as a retargeted `exports` or `bin` entry.
 import { spawnSync } from 'node:child_process';
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix, relative, sep } from 'node:path';
 import { isEntryPoint } from '../lib/entry.mjs';
@@ -112,13 +104,7 @@ export function collectSurfaces(read, files) {
     schema: listSurface(schemaText ? schemaPaths(JSON.parse(schemaText)) : []),
     cli: listSurface(cliCommands((cliPath && read(cliPath)) ?? '')),
     auditRules: listSurface(auditRuleIds(readFirst(read, AUDIT_RULES_CANDIDATES) ?? '')),
-    artifactOwners: listSurface(
-      published
-        .filter(
-          (file) => file.startsWith('src/') && file.endsWith('.js') && !file.endsWith('.test.js'),
-        )
-        .flatMap((file) => artifactOwnerNames(read(file) ?? '')),
-    ),
+    artifactOwners: listSurface(published.filter((file) => file.startsWith('src/') && file.endsWith('.js') && !file.endsWith('.test.js')).flatMap((file) => artifactOwnerNames(read(file) ?? ''))),
   };
 }
 
@@ -160,18 +146,12 @@ export function readFirst(read, candidates) {
  * @returns {string[]}
  */
 export function publishedRoots(pkg, isDirectory) {
-  const entries = Array.isArray(pkg.files)
-    ? pkg.files.filter((entry) => typeof entry === 'string')
-    : null;
+  const entries = Array.isArray(pkg.files) ? pkg.files.filter((entry) => typeof entry === 'string') : null;
   const candidates = entries
     ? entries
         .filter((entry) => !entry.startsWith('!'))
         .map((entry) => {
-          const segments = posix
-            .normalize(entry)
-            .replace(/^\.\//, '')
-            .replace(/\/+$/, '')
-            .split('/');
+          const segments = posix.normalize(entry).replace(/^\.\//, '').replace(/\/+$/, '').split('/');
           const stop = segments.findIndex((segment) => /[*?[\]{}]/.test(segment));
           return segments.slice(0, stop < 0 ? segments.length : stop).join('/');
         })
@@ -202,12 +182,7 @@ const DECLARATION_FILE = /\.d\.[cm]?ts$/;
  */
 export function declarationSurface(read, pkg) {
   /** @type {Record<string, unknown>} */
-  const field =
-    pkg.exports === undefined
-      ? (pkg.types ?? pkg.typings)
-        ? { '.': { types: pkg.types ?? pkg.typings } }
-        : {}
-      : exportsBySubpath(pkg.exports);
+  const field = pkg.exports === undefined ? ((pkg.types ?? pkg.typings) ? { '.': { types: pkg.types ?? pkg.typings } } : {}) : exportsBySubpath(pkg.exports);
   const keys = [];
   for (const [subpath, target] of Object.entries(field)) {
     if (subpath.includes('*')) continue;
@@ -226,11 +201,7 @@ export function declarationSurface(read, pkg) {
  */
 function exportsBySubpath(exportsField) {
   const keys = exportsField && typeof exportsField === 'object' ? Object.keys(exportsField) : [];
-  return typeof exportsField === 'string' ||
-    Array.isArray(exportsField) ||
-    (keys.length > 0 && !keys.some((key) => key.startsWith('.')))
-    ? { '.': exportsField }
-    : /** @type {Record<string, unknown>} */ (exportsField ?? {});
+  return typeof exportsField === 'string' || Array.isArray(exportsField) || (keys.length > 0 && !keys.some((key) => key.startsWith('.'))) ? { '.': exportsField } : /** @type {Record<string, unknown>} */ (exportsField ?? {});
 }
 
 /**
@@ -241,9 +212,7 @@ function exportsBySubpath(exportsField) {
 function typesTargets(target, underTypes) {
   if (Array.isArray(target)) return target.flatMap((item) => typesTargets(item, underTypes));
   if (target && typeof target === 'object') {
-    return Object.entries(target).flatMap(([condition, next]) =>
-      typesTargets(next, underTypes || condition === 'types'),
-    );
+    return Object.entries(target).flatMap(([condition, next]) => typesTargets(next, underTypes || condition === 'types'));
   }
   const path = packagePath(target);
   return path && (underTypes || DECLARATION_FILE.test(path)) ? [path] : [];
@@ -277,11 +246,7 @@ function exportedNames(read, file, seen, star) {
 function resolveDeclaration(read, from, specifier) {
   const target = posix.normalize(posix.join(posix.dirname(from), specifier));
   if (target.startsWith('../')) return null;
-  const candidates = DECLARATION_FILE.test(target)
-    ? [target]
-    : /\.[cm]?js$/.test(target)
-      ? [target.replace(/\.([cm]?)js$/, '.d.$1ts')]
-      : [`${target}.d.ts`, `${target}/index.d.ts`];
+  const candidates = DECLARATION_FILE.test(target) ? [target] : /\.[cm]?js$/.test(target) ? [target.replace(/\.([cm]?)js$/, '.d.$1ts')] : [`${target}.d.ts`, `${target}/index.d.ts`];
   return candidates.find((candidate) => read(candidate) !== null) ?? null;
 }
 
@@ -304,21 +269,12 @@ export function exportSurface(exportsField) {
   /** @param {string} subpath @param {unknown} target @param {string[]} conditions @param {string[]} order */
   const flatten = (subpath, target, conditions, order) => {
     if (target && typeof target === 'object' && !Array.isArray(target)) {
-      for (const [condition, next] of Object.entries(target))
-        flatten(subpath, next, [...conditions, condition], order);
+      for (const [condition, next] of Object.entries(target)) flatten(subpath, next, [...conditions, condition], order);
       return;
     }
     // A condition name with a dot or other punctuation is quoted, so `a.b` cannot
     // collide with `a` nested over `b`.
-    const label = `[${
-      conditions.length
-        ? conditions
-            .map((condition) =>
-              /^[\w-]+$/u.test(condition) ? condition : JSON.stringify(condition),
-            )
-            .join('.')
-        : 'default'
-    }]`;
+    const label = `[${conditions.length ? conditions.map((condition) => (/^[\w-]+$/u.test(condition) ? condition : JSON.stringify(condition))).join('.') : 'default'}]`;
     const entry = `${subpath} ${label}`;
     list.push(entry);
     order.push(label);
@@ -346,12 +302,10 @@ const ORDER_SUFFIX = '(order)';
  * @param {string} entry @param {string | undefined} before @param {string | undefined} after
  */
 function sameConditionOrder(entry, before, after) {
-  if (!entry.endsWith(` ${ORDER_SUFFIX}`) || before === undefined || after === undefined)
-    return false;
+  if (!entry.endsWith(` ${ORDER_SUFFIX}`) || before === undefined || after === undefined) return false;
   const a = before.split(' > ');
   const b = after.split(' > ');
-  const common = (/** @type {string[]} */ list, /** @type {string[]} */ other) =>
-    list.filter((item) => other.includes(item)).join(' > ');
+  const common = (/** @type {string[]} */ list, /** @type {string[]} */ other) => list.filter((item) => other.includes(item)).join(' > ');
   return common(a, b) === common(b, a);
 }
 
@@ -372,10 +326,7 @@ function valueSurface(record) {
  */
 export function declarationNames(text) {
   const names = [];
-  for (const match of text.matchAll(
-    /^export\s+(?:declare\s+)?(?:abstract\s+)?(?:interface|type|function|const|let|var|class|enum|namespace)\s+([A-Za-z_$][\w$]*)/gm,
-  ))
-    names.push(match[1]);
+  for (const match of text.matchAll(/^export\s+(?:declare\s+)?(?:abstract\s+)?(?:interface|type|function|const|let|var|class|enum|namespace)\s+([A-Za-z_$][\w$]*)/gm)) names.push(match[1]);
   if (/^export\s+default\b/m.test(text)) names.push('default');
   for (const match of text.matchAll(/^export\s+(?:type\s+)?\{([^}]*)\}/gm)) {
     for (const part of match[1].split(',')) {
@@ -388,12 +339,8 @@ export function declarationNames(text) {
       if (name) names.push(name);
     }
   }
-  for (const match of text.matchAll(
-    /^export\s+(?:type\s+)?\*\s+as\s+([A-Za-z_$][\w$]*)\s+from\b/gm,
-  ))
-    names.push(match[1]);
-  for (const match of text.matchAll(/^export\s+(?:type\s+)?\*\s+from\s+['"]([^'"]+)['"]/gm))
-    names.push(`* from ${match[1]}`);
+  for (const match of text.matchAll(/^export\s+(?:type\s+)?\*\s+as\s+([A-Za-z_$][\w$]*)\s+from\b/gm)) names.push(match[1]);
+  for (const match of text.matchAll(/^export\s+(?:type\s+)?\*\s+from\s+['"]([^'"]+)['"]/gm)) names.push(`* from ${match[1]}`);
   return names;
 }
 
@@ -424,9 +371,7 @@ export function cliCommands(text) {
       if (/^[a-z][a-z-]*$/.test(word)) {
         prefixes = prefixes.map((prefix) => [...prefix, word]);
       } else if (/^[a-z][a-z-]*(\|[a-z][a-z-]*)+$/.test(word)) {
-        prefixes = prefixes.flatMap((prefix) =>
-          word.split('|').map((choice) => [...prefix, choice]),
-        );
+        prefixes = prefixes.flatMap((prefix) => word.split('|').map((choice) => [...prefix, choice]));
       } else {
         break;
       }
@@ -439,9 +384,7 @@ export function cliCommands(text) {
 /** @param {string} text @returns {string[]} */
 export function auditRuleIds(text) {
   const ids = [];
-  for (const match of text.matchAll(
-    /rules\(\s*'[^']+'\s*,\s*'[^']+'\s*,\s*\[[^\]]*\]\s*,\s*\[([\s\S]*?)\]\s*\)/g,
-  )) {
+  for (const match of text.matchAll(/rules\(\s*'[^']+'\s*,\s*'[^']+'\s*,\s*\[[^\]]*\]\s*,\s*\[([\s\S]*?)\]\s*\)/g)) {
     for (const id of match[1].matchAll(/'([^']+)'/g)) ids.push(id[1]);
   }
   return ids;
@@ -451,11 +394,7 @@ export function auditRuleIds(text) {
  * @param {Surfaces} base @param {Surfaces} current
  * @param {{ removals?: Record<string, string[]>; changes?: Record<string, string[]> }} [expected]
  */
-export function compareSurfaces(
-  base,
-  current,
-  expected = { removals: EXPECTED_REMOVALS, changes: EXPECTED_CHANGES },
-) {
+export function compareSurfaces(base, current, expected = { removals: EXPECTED_REMOVALS, changes: EXPECTED_CHANGES }) {
   const surfaces = [...new Set([...Object.keys(base), ...Object.keys(current)])].sort();
   /** @type {Record<string, { removed: string[]; added: string[]; changed: string[]; unexpected: string[] }>} */
   const result = {};
@@ -466,22 +405,10 @@ export function compareSurfaces(
     const beforeSet = new Set(before.list);
     const removed = before.list.filter((entry) => !afterSet.has(entry));
     const added = after.list.filter((entry) => !beforeSet.has(entry));
-    const changed = before.list
-      .filter(
-        (entry) =>
-          afterSet.has(entry) &&
-          before.values[entry] !== after.values[entry] &&
-          !sameConditionOrder(entry, before.values[entry], after.values[entry]),
-      )
-      .map((entry) => `${entry}: ${before.values[entry]} -> ${after.values[entry]}`);
+    const changed = before.list.filter((entry) => afterSet.has(entry) && before.values[entry] !== after.values[entry] && !sameConditionOrder(entry, before.values[entry], after.values[entry])).map((entry) => `${entry}: ${before.values[entry]} -> ${after.values[entry]}`);
     const allowedRemovals = expected.removals?.[name] ?? [];
     const allowedChanges = new Set(expected.changes?.[name] ?? []);
-    const unexpected = [
-      ...removed
-        .filter((entry) => !allowedRemovals.some((pattern) => matches(pattern, entry)))
-        .map((entry) => `removed ${entry}`),
-      ...changed.filter((entry) => !allowedChanges.has(entry)).map((entry) => `changed ${entry}`),
-    ];
+    const unexpected = [...removed.filter((entry) => !allowedRemovals.some((pattern) => matches(pattern, entry))).map((entry) => `removed ${entry}`), ...changed.filter((entry) => !allowedChanges.has(entry)).map((entry) => `changed ${entry}`)];
     result[name] = { removed, added, changed, unexpected };
   }
   return result;
@@ -495,29 +422,14 @@ export function compareSurfaces(
  * @returns {string}
  */
 export function formatExpected(diff, base) {
-  const quote = (/** @type {string} */ value) =>
-    `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
+  const quote = (/** @type {string} */ value) => `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
   /** @param {string} name @param {'removed' | 'changed'} kind */
   const block = (name, kind) => {
     const surfaces = Object.entries(diff).filter(([, entry]) => entry[kind].length);
     if (!surfaces.length) return `export const ${name} = {};`;
-    return [
-      `export const ${name} = {`,
-      ...surfaces.flatMap(([surface, entry]) => [
-        `  ${/^[A-Za-z_$][\w$]*$/.test(surface) ? surface : quote(surface)}: [`,
-        ...entry[kind].map((line) => `    ${quote(line)},`),
-        '  ],',
-      ]),
-      '};',
-    ].join('\n');
+    return [`export const ${name} = {`, ...surfaces.flatMap(([surface, entry]) => [`  ${/^[A-Za-z_$][\w$]*$/.test(surface) ? surface : quote(surface)}: [`, ...entry[kind].map((line) => `    ${quote(line)},`), '  ],']), '};'].join('\n');
   };
-  return [
-    `// Removals and changes from ${base}.`,
-    block('EXPECTED_REMOVALS', 'removed'),
-    '',
-    block('EXPECTED_CHANGES', 'changed'),
-    '',
-  ].join('\n');
+  return [`// Removals and changes from ${base}.`, block('EXPECTED_REMOVALS', 'removed'), '', block('EXPECTED_CHANGES', 'changed'), ''].join('\n');
 }
 
 /** @param {string} pattern @param {string} entry */
@@ -592,9 +504,7 @@ function workingTree() {
   const walk = (dir) =>
     readdirSync(dir).flatMap((entry) => {
       const full = join(dir, entry);
-      return statSync(full).isDirectory()
-        ? walk(full)
-        : [relative(PACKAGE_ROOT, full).split(sep).join('/')];
+      return statSync(full).isDirectory() ? walk(full) : [relative(PACKAGE_ROOT, full).split(sep).join('/')];
     });
   /** @type {ReadText} */
   const read = (path) => {
@@ -662,8 +572,7 @@ export function resolveParityTests(exists = (path) => existsSync(join(PACKAGE_RO
 const DEFAULT_SUITE_STEP = 'Unit, CLI, and static build tests';
 
 function installedAstro() {
-  return JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'))
-    .version;
+  return JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8')).version;
 }
 
 /**
@@ -686,17 +595,7 @@ function runParity() {
   const directory = mkdtempSync(join(tmpdir(), 'aeo-parity-'));
   const output = join(directory, 'vitest.json');
   try {
-    const run = capture(process.execPath, [
-      'node_modules/vitest/vitest.mjs',
-      'run',
-      '--config',
-      'kit/config/vitest.config.js',
-      '--project',
-      'unit',
-      ...found,
-      '--reporter=json',
-      `--outputFile=${output}`,
-    ]);
+    const run = capture(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--config', 'kit/config/vitest.config.js', '--project', 'unit', ...found, '--reporter=json', `--outputFile=${output}`]);
     let text = null;
     try {
       text = readFileSync(output, 'utf8');
@@ -716,13 +615,7 @@ function runParity() {
  * @param {string[]} [tests]    Package-relative paths of the tests that were run.
  * @returns {{ test: string; status: 'passed' | 'partial' | 'failed' | 'not run'; astro: string; reason?: string }[]}
  */
-export function parityFromVitestJson(
-  text,
-  reason,
-  astro,
-  exitOk = true,
-  tests = parityTestPaths(),
-) {
+export function parityFromVitestJson(text, reason, astro, exitOk = true, tests = parityTestPaths()) {
   /** @type {{ name?: unknown; status?: unknown; assertionResults?: { status?: unknown }[] }[] | null} */
   let results = null;
   try {
@@ -732,10 +625,7 @@ export function parityFromVitestJson(
   if (!results) return tests.map((test) => ({ test, status: 'failed', astro, reason }));
   const found = results;
   return tests.map((test) => {
-    const result = found.find(
-      (entry) =>
-        typeof entry?.name === 'string' && entry.name.split(sep).join('/').endsWith(`/${test}`),
-    );
+    const result = found.find((entry) => typeof entry?.name === 'string' && entry.name.split(sep).join('/').endsWith(`/${test}`));
     if (result?.status === 'failed') return { test, status: 'failed', astro };
     if (result?.status !== 'passed') return { test, status: 'not run', astro };
     // Vitest can exit non-zero after every test passed, for example on an unhandled rejection.
@@ -779,9 +669,7 @@ function measureSizes(base) {
   /** @param {string} text */
   const parse = (text) => {
     try {
-      return JSON.parse(
-        text.slice(Math.min(...['[', '{'].map((c) => text.indexOf(c)).filter((i) => i >= 0))),
-      );
+      return JSON.parse(text.slice(Math.min(...['[', '{'].map((c) => text.indexOf(c)).filter((i) => i >= 0))));
     } catch {
       return null;
     }
@@ -789,9 +677,7 @@ function measureSizes(base) {
   const packed = current.ok ? parse(current.stdout)?.[0] : null;
   const dist = released.ok ? parse(released.stdout) : null;
   return {
-    current: packed
-      ? { packed: packed.size, unpacked: packed.unpackedSize, files: packed.entryCount }
-      : null,
+    current: packed ? { packed: packed.size, unpacked: packed.unpackedSize, files: packed.entryCount } : null,
     base: dist?.unpackedSize ? { unpacked: dist.unpackedSize, files: dist.fileCount } : null,
   };
 }
@@ -809,9 +695,7 @@ function releaseSteps(raw) {
 function toolchain() {
   const version = (/** @type {string} */ pkg) => {
     try {
-      return JSON.parse(
-        readFileSync(join(PACKAGE_ROOT, 'node_modules', pkg, 'package.json'), 'utf8'),
-      ).version;
+      return JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules', pkg, 'package.json'), 'utf8')).version;
     } catch {
       return 'not installed';
     }
@@ -839,9 +723,7 @@ export function renderMarkdown(report) {
     '| --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const [name, diff] of Object.entries(report.surfaces)) {
-    lines.push(
-      `| ${name} | ${diff.before} | ${diff.after} | ${diff.removed.length} | ${diff.added.length} | ${diff.changed.length} | ${diff.unexpected.length} |`,
-    );
+    lines.push(`| ${name} | ${diff.before} | ${diff.after} | ${diff.removed.length} | ${diff.added.length} | ${diff.changed.length} | ${diff.unexpected.length} |`);
   }
   lines.push('');
   for (const [name, diff] of Object.entries(report.surfaces)) {
@@ -854,19 +736,12 @@ export function renderMarkdown(report) {
       ['Unexpected', diff.unexpected],
     ]) {
       if (!entries.length) continue;
-      lines.push(
-        `${label}:`,
-        '',
-        ...entries.map((/** @type {string} */ entry) => `- \`${entry}\``),
-        '',
-      );
+      lines.push(`${label}:`, '', ...entries.map((/** @type {string} */ entry) => `- \`${entry}\``), '');
     }
   }
   const notes = /** @type {string[]} */ (report.memberLevelNotes ?? []);
   lines.push(
-    notes.length
-      ? 'Member-level declaration changes are not detected by this diff. This release makes these on purpose:'
-      : 'Member-level declaration changes are not detected by this diff. None are expected in this release.',
+    notes.length ? 'Member-level declaration changes are not detected by this diff. This release makes these on purpose:' : 'Member-level declaration changes are not detected by this diff. None are expected in this release.',
     '',
     ...(notes.length ? [...notes.map((note) => `- ${note}`), ''] : []),
     '## Byte parity',
@@ -885,10 +760,7 @@ export function renderMarkdown(report) {
   if (report.gates) {
     lines.push('| Step | Status |', '| --- | --- |');
     for (const step of report.gates) lines.push(`| ${step.name} | ${step.status} |`);
-    lines.push(
-      '',
-      'Steps after this report in the same run are not listed; a failure there stops the run.',
-    );
+    lines.push('', 'Steps after this report in the same run are not listed; a failure there stops the run.');
   } else {
     lines.push('Not run. `release:check` passes its step results to this report when it runs it.');
   }
@@ -896,22 +768,12 @@ export function renderMarkdown(report) {
   if (report.sizes) {
     const { current, base } = report.sizes;
     lines.push('| Release | Packed bytes | Unpacked bytes | Files |', '| --- | --- | --- | --- |');
-    lines.push(
-      `| \`${report.base}\` (npm) | ${base ? 'not reported by npm' : 'not measured'} | ${base?.unpacked ?? 'not measured'} | ${base?.files ?? 'not measured'} |`,
-    );
-    lines.push(
-      `| \`${report.version}\` (working tree) | ${current?.packed ?? 'not measured'} | ${current?.unpacked ?? 'not measured'} | ${current?.files ?? 'not measured'} |`,
-    );
+    lines.push(`| \`${report.base}\` (npm) | ${base ? 'not reported by npm' : 'not measured'} | ${base?.unpacked ?? 'not measured'} | ${base?.files ?? 'not measured'} |`);
+    lines.push(`| \`${report.version}\` (working tree) | ${current?.packed ?? 'not measured'} | ${current?.unpacked ?? 'not measured'} | ${current?.files ?? 'not measured'} |`);
   } else {
     lines.push('Not measured. Pass `--sizes`.');
   }
-  lines.push(
-    '',
-    '## Toolchain',
-    '',
-    ...Object.entries(report.toolchain).map(([name, value]) => `- ${name}: ${value}`),
-    '',
-  );
+  lines.push('', '## Toolchain', '', ...Object.entries(report.toolchain).map(([name, value]) => `- ${name}: ${value}`), '');
   return lines.join('\n');
 }
 
@@ -932,9 +794,7 @@ async function main() {
     return;
   }
   const diff = compareSurfaces(baseSurfaces, currentSurfaces);
-  const unexpected = Object.entries(diff).flatMap(([name, entry]) =>
-    entry.unexpected.map((line) => `${name}: ${line}`),
-  );
+  const unexpected = Object.entries(diff).flatMap(([name, entry]) => entry.unexpected.map((line) => `${name}: ${line}`));
 
   if (check) {
     if (unexpected.length) {
@@ -951,9 +811,7 @@ async function main() {
   const report = {
     version: pkg.version,
     base,
-    head:
-      git(['rev-parse', '--short', 'HEAD']).trim() +
-      (git(['status', '--porcelain']).trim() ? ' (with uncommitted changes)' : ''),
+    head: git(['rev-parse', '--short', 'HEAD']).trim() + (git(['status', '--porcelain']).trim() ? ' (with uncommitted changes)' : ''),
     surfaces: Object.fromEntries(
       Object.entries(diff).map(([name, entry]) => [
         name,
@@ -965,9 +823,7 @@ async function main() {
       ]),
     ),
     memberLevelNotes: MEMBER_LEVEL_NOTES,
-    parity: args.includes('--run-parity')
-      ? runParity()
-      : parityFromGates(releaseSteps(process.env.ASTRO_AEO_RELEASE_STEPS)),
+    parity: args.includes('--run-parity') ? runParity() : parityFromGates(releaseSteps(process.env.ASTRO_AEO_RELEASE_STEPS)),
     gates: releaseSteps(process.env.ASTRO_AEO_RELEASE_STEPS),
     sizes: args.includes('--sizes') ? measureSizes(base) : null,
     toolchain: toolchain(),
@@ -981,13 +837,9 @@ async function main() {
     for (const line of unexpected) console.error(`  ${line}`);
     process.exitCode = 1;
   }
-  const failedParity = (report.parity ?? []).filter(
-    (entry) => entry.status === 'failed' || entry.status === 'not run',
-  );
+  const failedParity = (report.parity ?? []).filter((entry) => entry.status === 'failed' || entry.status === 'not run');
   if (failedParity.length) {
-    console.error(
-      `Byte-parity tests failed or did not run: ${failedParity.map((entry) => `${entry.test} (${entry.status})`).join(', ')}`,
-    );
+    console.error(`Byte-parity tests failed or did not run: ${failedParity.map((entry) => `${entry.test} (${entry.status})`).join(', ')}`);
     process.exitCode = 1;
   }
 }

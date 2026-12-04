@@ -105,18 +105,11 @@ async function main() {
   if (command === 'report') {
     try {
       const result = await runReport(argv.slice(1));
-      for (const warning of result.warnings)
-        process.stderr.write('astro-aeo report: warning: ' + warning + '\n');
+      for (const warning of result.warnings) process.stderr.write('astro-aeo report: warning: ' + warning + '\n');
       process.stdout.write(result.output);
       process.exitCode = result.exitCode;
     } catch (error) {
-      process.stderr.write(
-        'astro-aeo: ' +
-          (error instanceof ReportInvocationError
-            ? error.message
-            : 'Report could not be produced.') +
-          '\n',
-      );
+      process.stderr.write('astro-aeo: ' + (error instanceof ReportInvocationError ? error.message : 'Report could not be produced.') + '\n');
       process.exitCode = 2;
     }
     return;
@@ -131,9 +124,7 @@ async function main() {
     } catch (error) {
       // An unexpected failure is not a finding, so it never reports as exit 1.
       const prefix = error instanceof AuditInvocationError ? '' : 'audit failed: ';
-      process.stderr.write(
-        `astro-aeo: ${prefix}${error instanceof Error ? error.message : String(error)}\n`,
-      );
+      process.stderr.write(`astro-aeo: ${prefix}${error instanceof Error ? error.message : String(error)}\n`);
       process.exitCode = 2;
     }
     return;
@@ -150,9 +141,7 @@ async function main() {
       }
     } catch (error) {
       const refused = error instanceof DoctorInvocationError || error instanceof FixRefusal;
-      process.stderr.write(
-        `astro-aeo: ${refused ? '' : `${command} failed: `}${error instanceof Error ? error.message : String(error)}\n`,
-      );
+      process.stderr.write(`astro-aeo: ${refused ? '' : `${command} failed: `}${error instanceof Error ? error.message : String(error)}\n`);
       process.exitCode = 2;
     }
     return;
@@ -180,8 +169,7 @@ async function runIndexNow(args) {
           input: { type: 'string' },
         },
       });
-      if (parsed.positionals.length > 1)
-        throw new IndexNowInvocationError('indexnow prepare accepts at most one distDir');
+      if (parsed.positionals.length > 1) throw new IndexNowInvocationError('indexnow prepare accepts at most one distDir');
       if (parsed.values.source !== 'cache' && parsed.values.source !== 'config') {
         throw new IndexNowInvocationError('--source must be cache or config');
       }
@@ -192,26 +180,17 @@ async function runIndexNow(args) {
         source: parsed.values.source,
         ...(parsed.values.input ? { input: resolve(parsed.values.input) } : {}),
       });
-      for (const warning of result.warnings)
-        process.stderr.write(`astro-aeo: warning: ${warning}\n`);
-      process.stdout.write(
-        `astro-aeo indexnow prepare: ${result.operations} URL operation(s) across ${result.origins} origin(s)\n`,
-      );
+      for (const warning of result.warnings) process.stderr.write(`astro-aeo: warning: ${warning}\n`);
+      process.stdout.write(`astro-aeo indexnow prepare: ${result.operations} URL operation(s) across ${result.origins} origin(s)\n`);
       process.exit(0);
     }
     if (action === 'submit') {
       const parsed = parseArgs({ args: args.slice(1), allowPositionals: true, options: {} });
-      if (parsed.positionals.length > 1)
-        throw new IndexNowInvocationError('indexnow submit accepts at most one queueFile');
-      const queueFile = resolve(
-        parsed.positionals[0] ?? join('.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'),
-      );
+      if (parsed.positionals.length > 1) throw new IndexNowInvocationError('indexnow submit accepts at most one queueFile');
+      const queueFile = resolve(parsed.positionals[0] ?? join('.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'));
       const result = await submitIndexNow(queueFile);
-      for (const warning of result.warnings)
-        process.stderr.write(`astro-aeo: warning: ${warning}\n`);
-      process.stdout.write(
-        `astro-aeo indexnow submit: ${result.submitted} submitted, ${result.pending} pending\n`,
-      );
+      for (const warning of result.warnings) process.stderr.write(`astro-aeo: warning: ${warning}\n`);
+      process.stdout.write(`astro-aeo indexnow submit: ${result.submitted} submitted, ${result.pending} pending\n`);
       process.exit(result.strictFailure ? 1 : 0);
     }
     throw new IndexNowInvocationError('indexnow requires "prepare" or "submit"');
@@ -257,9 +236,7 @@ function runValidate(args) {
   if (parsed.values.json) {
     process.stdout.write(`${formatJson(result)}\n`);
   } else {
-    process.stdout.write(
-      `${formatReport(result, { quiet: parsed.values.quiet, strict: parsed.values.strict })}\n`,
-    );
+    process.stdout.write(`${formatReport(result, { quiet: parsed.values.quiet, strict: parsed.values.strict })}\n`);
   }
 
   if (!result.ok) process.exit(1);

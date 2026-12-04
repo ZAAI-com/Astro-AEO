@@ -13,15 +13,7 @@ const workflows = readdirSync(directory)
 /** @param {string} action */
 function setupSteps(action) {
   return workflows.flatMap(({ name, workflow }) =>
-    Object.entries(workflow.jobs ?? {}).flatMap(([jobId, /** @type {any} */ job]) =>
-      (job.steps ?? [])
-        .filter((/** @type {any} */ step) => String(step.uses ?? '').startsWith(`${action}@`))
-        .map((/** @type {any} */ step) => ({
-          name,
-          job: `${name}#${jobId}`,
-          with: step.with ?? {},
-        })),
-    ),
+    Object.entries(workflow.jobs ?? {}).flatMap(([jobId, /** @type {any} */ job]) => (job.steps ?? []).filter((/** @type {any} */ step) => String(step.uses ?? '').startsWith(`${action}@`)).map((/** @type {any} */ step) => ({ name, job: `${name}#${jobId}`, with: step.with ?? {} }))),
   );
 }
 
@@ -35,9 +27,7 @@ describe('GitHub workflows', () => {
     const steps = setupSteps(action);
     expect(steps.length).toBeGreaterThan(0);
     for (const step of steps) {
-      expect(step, step.name).toMatchObject({
-        with: { [`${key}-version-file`]: '.tool-versions' },
-      });
+      expect(step, step.name).toMatchObject({ with: { [`${key}-version-file`]: '.tool-versions' } });
       expect(step.with, step.name).not.toHaveProperty(`${key}-version`);
     }
   });
@@ -46,9 +36,7 @@ describe('GitHub workflows', () => {
   // owns the upgrade. Only a matrix leg, which tests one Node on purpose, names a version.
   test('install Node only from the .tool-versions pin or a matrix leg', () => {
     const steps = setupSteps('actions/setup-node');
-    const pinned = steps.filter(
-      (step) => !String(step.with['node-version'] ?? '').includes('matrix.'),
-    );
+    const pinned = steps.filter((step) => !String(step.with['node-version'] ?? '').includes('matrix.'));
     expect(pinned.length).toBeGreaterThan(0);
     for (const step of pinned) {
       expect(step, step.job).toMatchObject({ with: { 'node-version-file': '.tool-versions' } });

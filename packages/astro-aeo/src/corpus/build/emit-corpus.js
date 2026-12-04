@@ -34,51 +34,14 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
     tokenizer: env.tokenizer,
     tokenizerOptions: config.corpus.tokenizer?.options,
     tokenizerProbed: env.tokenizer != null,
-    cachedCount: (tokenizer, text, options, count) =>
-      cachedStage(
-        env.cache,
-        'tokenization-v1',
-        { tokenizer, text, options, module: config.corpus.tokenizer?.module },
-        count,
-        (value) => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0,
-      ),
+    cachedCount: (tokenizer, text, options, count) => cachedStage(env.cache, 'tokenization-v1', { tokenizer, text, options, module: config.corpus.tokenizer?.module }, count, (value) => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0),
     cachedRag: (identity, produce) =>
-      cachedStage(
-        env.cache,
-        'rag-records-v1',
-        { identity, module: config.corpus.tokenizer?.module },
-        produce,
-        (value) =>
-          Boolean(
-            value &&
-              typeof value === 'object' &&
-              Array.isArray(/** @type {any} */ (value).records) &&
-              /** @type {any} */ (value).records.every(isRagRecord) &&
-              Array.isArray(/** @type {any} */ (value).diagnostics),
-          ),
+      cachedStage(env.cache, 'rag-records-v1', { identity, module: config.corpus.tokenizer?.module }, produce, (value) =>
+        Boolean(value && typeof value === 'object' && Array.isArray(/** @type {any} */ (value).records) && /** @type {any} */ (value).records.every(isRagRecord) && Array.isArray(/** @type {any} */ (value).diagnostics)),
       ),
-    cachedText: (identity, produce) =>
-      cachedStage(
-        env.cache,
-        'artifact-text-v1',
-        identity,
-        produce,
-        (value) => typeof value === 'string',
-      ),
+    cachedText: (identity, produce) => cachedStage(env.cache, 'artifact-text-v1', identity, produce, (value) => typeof value === 'string'),
     cachedChunks: (identity, produce) =>
-      cachedStage(
-        env.cache,
-        'artifact-chunks-v2',
-        { identity, module: config.corpus.tokenizer?.module },
-        produce,
-        (value) =>
-          Boolean(
-            value &&
-              typeof value === 'object' &&
-              Array.isArray(/** @type {any} */ (value).chunks) &&
-              Array.isArray(/** @type {any} */ (value).diagnostics),
-          ),
-      ),
+      cachedStage(env.cache, 'artifact-chunks-v2', { identity, module: config.corpus.tokenizer?.module }, produce, (value) => Boolean(value && typeof value === 'object' && Array.isArray(/** @type {any} */ (value).chunks) && Array.isArray(/** @type {any} */ (value).diagnostics))),
   });
   env.diagnostics.push(
     ...plan.diagnostics.map(
@@ -122,11 +85,7 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
       owner: { kind: 'core', name: corpusOwner(artifact) },
       contents: artifact.contents,
       group: `astro-aeo/corpus:${groupPath}`,
-      ...(artifact.encoding === 'gzip'
-        ? { contentType: 'application/gzip' }
-        : artifact.kind === 'rag'
-          ? { contentType: 'application/x-ndjson; charset=utf-8' }
-          : {}),
+      ...(artifact.encoding === 'gzip' ? { contentType: 'application/gzip' } : artifact.kind === 'rag' ? { contentType: 'application/x-ndjson; charset=utf-8' } : {}),
       ...(env.runtime ? { runtime: true } : {}),
     });
   }
@@ -144,10 +103,7 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
       ? new Set(
           /** @type {any} */ (env.writer)
             .preview()
-            .manifestEntries?.filter(
-              (/** @type {any} */ entry) =>
-                entry.status === 'emitted' || entry.status === 'runtime',
-            )
+            .manifestEntries?.filter((/** @type {any} */ entry) => entry.status === 'emitted' || entry.status === 'runtime')
             .map((/** @type {any} */ entry) => entry.pathname) ?? [],
         )
       : null;
@@ -178,42 +134,27 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
   }
   if (manifest && accepted) {
     const isAccepted = (/** @type {string} */ pathname) => accepted.has(pathname);
-    const canonicalPaths = new Set(
-      manifest.locales.map((/** @type {any} */ locale) => locale.canonicalArtifact),
-    );
-    if (
-      manifest.artifacts.length === 0 ||
-      manifest.artifacts.every((/** @type {any} */ artifact) => !isAccepted(artifact.pathname)) ||
-      [...canonicalPaths].some((pathname) => !isAccepted(pathname))
-    ) {
+    const canonicalPaths = new Set(manifest.locales.map((/** @type {any} */ locale) => locale.canonicalArtifact));
+    if (manifest.artifacts.length === 0 || manifest.artifacts.every((/** @type {any} */ artifact) => !isAccepted(artifact.pathname)) || [...canonicalPaths].some((pathname) => !isAccepted(pathname))) {
       env.diagnostics.push(
         /** @type {import('../../index.js').Diagnostic} */ ({
           version: 1,
           code: 'corpus-manifest-skipped',
           severity: 'warning',
-          message:
-            'The corpus manifest was skipped because a canonical corpus artifact lost ownership arbitration.',
+          message: 'The corpus manifest was skipped because a canonical corpus artifact lost ownership arbitration.',
         }),
       );
       manifest = undefined;
     } else {
-      const kept = manifest.artifacts.filter((/** @type {any} */ artifact) =>
-        isAccepted(artifact.pathname),
-      );
+      const kept = manifest.artifacts.filter((/** @type {any} */ artifact) => isAccepted(artifact.pathname));
       if (kept.length < manifest.artifacts.length) {
-        const dropped = new Set(
-          manifest.artifacts
-            .filter((/** @type {any} */ artifact) => !isAccepted(artifact.pathname))
-            .map((/** @type {any} */ artifact) => artifact.pathname),
-        );
+        const dropped = new Set(manifest.artifacts.filter((/** @type {any} */ artifact) => !isAccepted(artifact.pathname)).map((/** @type {any} */ artifact) => artifact.pathname));
         manifest = normalizeCorpusManifest({
           ...manifest,
           artifacts: kept,
           pages: manifest.pages.map((/** @type {any} */ page) => ({
             ...page,
-            chunks: (page.chunks ?? []).filter(
-              (/** @type {string} */ chunk) => !dropped.has(chunk),
-            ),
+            chunks: (page.chunks ?? []).filter((/** @type {string} */ chunk) => !dropped.has(chunk)),
           })),
         });
       }
@@ -235,17 +176,9 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
         ...archive.manifest,
         locales: manifest.locales.filter((/** @type {any} */ entry) => entry.version === version),
         pages: manifest.pages.filter((/** @type {any} */ entry) => entry.version === version),
-        artifacts: manifest.artifacts.filter(
-          (/** @type {any} */ entry) => entry.version === version,
-        ),
+        artifacts: manifest.artifacts.filter((/** @type {any} */ entry) => entry.version === version),
       });
-      env.writer.write({
-        route: archive.pathname,
-        owner: { kind: 'core', name: 'corpusManifest' },
-        contents: serializeCorpusManifest(scoped),
-        contentType: 'application/json; charset=utf-8',
-        ...(env.runtime ? { runtime: true } : {}),
-      });
+      env.writer.write({ route: archive.pathname, owner: { kind: 'core', name: 'corpusManifest' }, contents: serializeCorpusManifest(scoped), contentType: 'application/json; charset=utf-8', ...(env.runtime ? { runtime: true } : {}) });
     }
   return { artifacts, manifest, tokenizer: plan.tokenizer, ragRecords: plan.ragRecords };
 }

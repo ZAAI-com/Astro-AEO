@@ -1,18 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { sha256Hex } from '../shared/hash.js';
-import {
-  chunkPathname,
-  formatChunkPart,
-  resolveSectionSlugs,
-  scanMarkdownBlocks,
-  sectionSlugBase,
-} from './corpus-blocks.js';
+import { chunkPathname, formatChunkPart, resolveSectionSlugs, scanMarkdownBlocks, sectionSlugBase } from './corpus-blocks.js';
 
 describe('scanMarkdownBlocks', () => {
   test('separates headings, paragraphs, and complete fences', () => {
-    const blocks = scanMarkdownBlocks(
-      '# Heading\r\n\r\nOne\nline\n\n```js\n\nconst x = 1;\n```\n\nEnd.',
-    );
+    const blocks = scanMarkdownBlocks('# Heading\r\n\r\nOne\nline\n\n```js\n\nconst x = 1;\n```\n\nEnd.');
     expect(blocks.map(({ kind, text }) => ({ kind, text }))).toEqual([
       { kind: 'heading', text: '# Heading' },
       { kind: 'paragraph', text: 'One\nline' },
@@ -22,9 +14,7 @@ describe('scanMarkdownBlocks', () => {
   });
 
   test('keeps an unclosed fence indivisible through end of input', () => {
-    expect(scanMarkdownBlocks('~~~ts\nconst x = 1;\n\nStill code.')).toEqual([
-      { kind: 'fence', text: '~~~ts\nconst x = 1;\n\nStill code.', startLine: 1, endLine: 4 },
-    ]);
+    expect(scanMarkdownBlocks('~~~ts\nconst x = 1;\n\nStill code.')).toEqual([{ kind: 'fence', text: '~~~ts\nconst x = 1;\n\nStill code.', startLine: 1, endLine: 4 }]);
   });
 
   test('recognizes setext headings without swallowing thematic breaks or list items', () => {
@@ -94,12 +84,8 @@ describe('section slugs and chunk paths', () => {
     expect(formatChunkPart(1)).toBe('0001');
     expect(formatChunkPart(10_000)).toBe('10000');
     expect(chunkPathname({ sectionSlug: 'guides', part: 2 })).toBe('/llms/guides-0002.txt');
-    expect(chunkPathname({ locale: 'en', sectionSlug: 'guides', part: 2 })).toBe(
-      '/en/llms/guides-0002.txt',
-    );
-    expect(chunkPathname({ locale: 'français', sectionSlug: 'guides', part: 2 })).toBe(
-      '/fran%C3%A7ais/llms/guides-0002.txt',
-    );
+    expect(chunkPathname({ locale: 'en', sectionSlug: 'guides', part: 2 })).toBe('/en/llms/guides-0002.txt');
+    expect(chunkPathname({ locale: 'français', sectionSlug: 'guides', part: 2 })).toBe('/fran%C3%A7ais/llms/guides-0002.txt');
     expect(() => formatChunkPart(0)).toThrow(/positive safe integer/);
   });
 });

@@ -116,10 +116,7 @@ describe('refusals', () => {
     await writeFile(join(target, 'keep.txt'), 'mine');
     const refused = await cli(['occupied', '--template', 'blog']);
     assert.equal(refused.code, 1);
-    assert.match(
-      refused.err,
-      /occupied is not empty \(keep\.txt\); choose another folder or pass --force/,
-    );
+    assert.match(refused.err, /occupied is not empty \(keep\.txt\); choose another folder or pass --force/);
     assert.deepEqual(await readdir(target), ['keep.txt']);
 
     const forced = await cli(['occupied', '--template', 'blog', '--force']);
@@ -157,12 +154,7 @@ describe('--dry-run', () => {
 });
 
 const entries = await readRecipeIndex(repository.recipesDir);
-const { version } = JSON.parse(
-  await readFile(
-    join(repository.recipesDir, '..', 'packages', 'astro-aeo', 'package.json'),
-    'utf8',
-  ),
-);
+const { version } = JSON.parse(await readFile(join(repository.recipesDir, '..', 'packages', 'astro-aeo', 'package.json'), 'utf8'));
 
 describe('scaffolding', () => {
   for (const entry of entries) {
@@ -283,25 +275,18 @@ describe('the installed command', () => {
     const fake = join(bin, 'pnpm');
     await writeFile(fake, '#!/bin/sh\nprintf "%s|" "$@" > installed-with.txt\n');
     await chmod(fake, 0o755);
-    const result = spawnSync(
-      process.execPath,
-      [BIN, 'Installed Site', '--template', 'blog', '--install'],
-      {
-        cwd: scratch,
-        encoding: 'utf8',
-        timeout: 20_000,
-        env: {
-          ...process.env,
-          PATH: `${bin}:${process.env.PATH}`,
-          npm_config_user_agent: 'pnpm/11.17.0 npm/? node/v24 linux x64',
-        },
+    const result = spawnSync(process.execPath, [BIN, 'Installed Site', '--template', 'blog', '--install'], {
+      cwd: scratch,
+      encoding: 'utf8',
+      timeout: 20_000,
+      env: {
+        ...process.env,
+        PATH: `${bin}:${process.env.PATH}`,
+        npm_config_user_agent: 'pnpm/11.17.0 npm/? node/v24 linux x64',
       },
-    );
+    });
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(
-      await readFile(join(scratch, 'Installed Site', 'installed-with.txt'), 'utf8'),
-      'install|',
-    );
+    assert.equal(await readFile(join(scratch, 'Installed Site', 'installed-with.txt'), 'utf8'), 'install|');
     assert.match(result.stdout, /Installing dependencies with pnpm/);
     assert.doesNotMatch(result.stdout, /^ {2}pnpm install$/m);
     await rm(join(scratch, 'Installed Site'), { recursive: true });

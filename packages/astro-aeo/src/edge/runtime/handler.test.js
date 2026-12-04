@@ -2,12 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { ACCEPT_CONTRACT } from '../../../test/contracts/accept.js';
 import { createCloudflareHandler } from './cloudflare-handler.js';
-import {
-  EDGE_MANIFEST_PATHNAME,
-  createEdgeNegotiator,
-  readEdgeManifest,
-  withVaryAccept,
-} from './handler.js';
+import { EDGE_MANIFEST_PATHNAME, createEdgeNegotiator, readEdgeManifest, withVaryAccept } from './handler.js';
 import { createNetlifyHandler } from './netlify-handler.js';
 import { createVercelHandler } from './vercel-handler.js';
 
@@ -40,27 +35,14 @@ function host(manifestBody, base = '') {
   const asset = async (pathname) => {
     assetRequests.push(pathname);
     if (pathname === `${base}${EDGE_MANIFEST_PATHNAME}`) {
-      return manifestBody === undefined
-        ? new Response('missing', { status: 404 })
-        : new Response(
-            typeof manifestBody === 'string' ? manifestBody : JSON.stringify(manifestBody),
-          );
+      return manifestBody === undefined ? new Response('missing', { status: 404 }) : new Response(typeof manifestBody === 'string' ? manifestBody : JSON.stringify(manifestBody));
     }
     if (pathname.endsWith('.md') && !pathname.endsWith('/stale.md')) {
-      return new Response(MARKDOWN, {
-        headers: {
-          etag: ETAG,
-          'cache-control': 'public, max-age=60',
-          'content-type': 'application/octet-stream',
-        },
-      });
+      return new Response(MARKDOWN, { headers: { etag: ETAG, 'cache-control': 'public, max-age=60', 'content-type': 'application/octet-stream' } });
     }
     return new Response('not found', { status: 404 });
   };
-  const origin = async () =>
-    new Response('<html>page</html>', {
-      headers: { 'content-type': 'text/html', vary: 'Accept-Encoding' },
-    });
+  const origin = async () => new Response('<html>page</html>', { headers: { 'content-type': 'text/html', vary: 'Accept-Encoding' } });
   return { asset, origin, assetRequests };
 }
 
@@ -74,52 +56,28 @@ function host(manifestBody, base = '') {
 const FACTORIES = {
   negotiator(manifestBody, base) {
     const site = host(manifestBody, base);
-    const negotiate = createEdgeNegotiator({
-      base,
-      fetchAsset: (pathname) => site.asset(pathname),
-    });
-    return {
-      assetRequests: site.assetRequests,
-      run: async (request) => classify(await negotiate(request, site.origin)),
-    };
+    const negotiate = createEdgeNegotiator({ base, fetchAsset: (pathname) => site.asset(pathname) });
+    return { assetRequests: site.assetRequests, run: async (request) => classify(await negotiate(request, site.origin)) };
   },
   cloudflare(manifestBody, base) {
     const site = host(manifestBody, base);
-    const env = {
-      ASSETS: {
-        fetch: (/** @type {Request} */ request) => site.asset(new URL(request.url).pathname),
-      },
-    };
+    const env = { ASSETS: { fetch: (/** @type {Request} */ request) => site.asset(new URL(request.url).pathname) } };
     const handler = createCloudflareHandler({ base });
-    return {
-      assetRequests: site.assetRequests,
-      run: async (request) =>
-        classify(await handler.onRequest({ request, env, next: site.origin })),
-    };
+    return { assetRequests: site.assetRequests, run: async (request) => classify(await handler.onRequest({ request, env, next: site.origin })) };
   },
   netlify(manifestBody, base) {
     const site = host(manifestBody, base);
     const handler = createNetlifyHandler({ base });
-    const context = {
-      next: (/** @type {Request} */ request) =>
-        request ? site.asset(new URL(request.url).pathname) : site.origin(),
-    };
-    return {
-      assetRequests: site.assetRequests,
-      run: async (request) => classify(await handler(request, context)),
-    };
+    const context = { next: (/** @type {Request} */ request) => (request ? site.asset(new URL(request.url).pathname) : site.origin()) };
+    return { assetRequests: site.assetRequests, run: async (request) => classify(await handler(request, context)) };
   },
   vercel(manifestBody, base) {
     const site = host(manifestBody, base);
     const handler = createVercelHandler({
       base,
       fetch: /** @type {any} */ ((/** @type {URL} */ url) => site.asset(new URL(url).pathname)),
-      next: (init) =>
-        new Response(null, { headers: { 'x-middleware-next': '1', ...init?.headers } }),
-      rewrite: (destination, init) =>
-        new Response(null, {
-          headers: { 'x-middleware-rewrite': String(destination), ...init?.headers },
-        }),
+      next: (init) => new Response(null, { headers: { 'x-middleware-next': '1', ...init?.headers } }),
+      rewrite: (destination, init) => new Response(null, { headers: { 'x-middleware-rewrite': String(destination), ...init?.headers } }),
     });
     return {
       assetRequests: site.assetRequests,
@@ -141,21 +99,13 @@ const FACTORIES = {
 /** @param {Response} response */
 function classify(response) {
   if (response.status === 303) return { kind: /** @type {const} */ ('redirect'), response };
-  if ((response.headers.get('content-type') ?? '').startsWith('text/markdown'))
-    return { kind: /** @type {const} */ ('markdown'), response };
+  if ((response.headers.get('content-type') ?? '').startsWith('text/markdown')) return { kind: /** @type {const} */ ('markdown'), response };
   const vary = (response.headers.get('vary') ?? '').toLowerCase();
-  return {
-    kind:
-      vary.includes('accept,') || vary.endsWith('accept')
-        ? /** @type {const} */ ('html')
-        : /** @type {const} */ ('pass'),
-    response,
-  };
+  return { kind: vary.includes('accept,') || vary.endsWith('accept') ? /** @type {const} */ ('html') : /** @type {const} */ ('pass'), response };
 }
 
 /** @param {string} path @param {Record<string, string>} [headers] @param {string} [method] */
-const request = (path, headers = {}, method = 'GET') =>
-  new Request(`${ORIGIN}${path}`, { method, headers });
+const request = (path, headers = {}, method = 'GET') => new Request(`${ORIGIN}${path}`, { method, headers });
 
 describe.each(Object.keys(FACTORIES))('%s edge handler', (name) => {
   const create = FACTORIES[name];
@@ -191,9 +141,7 @@ describe.each(Object.keys(FACTORIES))('%s edge handler', (name) => {
     const { run, assetRequests } = create(manifest('response'));
     expect((await run(request('/guide/', { accept: 'text/markdown' }, 'POST'))).kind).toBe('pass');
     expect(assetRequests).toEqual([]);
-    expect((await run(request('/guide/', { accept: 'text/markdown' }, 'HEAD'))).kind).toBe(
-      'markdown',
-    );
+    expect((await run(request('/guide/', { accept: 'text/markdown' }, 'HEAD'))).kind).toBe('markdown');
   });
 
   test('redirect mode answers 303 to the companion and preserves the query', async () => {
@@ -242,14 +190,8 @@ describe.each(Object.keys(FACTORIES))('%s edge handler', (name) => {
     ['not JSON', '{nope'],
     ['a future version', { ...manifest('response'), version: 2 }],
     ['an unknown mode', { ...manifest('response'), mode: 'proxy' }],
-    [
-      'an unsafe companion path',
-      { ...manifest('response'), routes: [{ html: '/guide/', markdown: '/../secret.md' }] },
-    ],
-    [
-      'a companion that is not Markdown',
-      { ...manifest('response'), routes: [{ html: '/guide/', markdown: '/guide.html' }] },
-    ],
+    ['an unsafe companion path', { ...manifest('response'), routes: [{ html: '/guide/', markdown: '/../secret.md' }] }],
+    ['a companion that is not Markdown', { ...manifest('response'), routes: [{ html: '/guide/', markdown: '/guide.html' }] }],
     ['a malformed route', { ...manifest('response'), routes: [{ html: '/guide/' }] }],
     [
       'duplicate normalized routes',
@@ -268,9 +210,7 @@ describe.each(Object.keys(FACTORIES))('%s edge handler', (name) => {
 
   test('fails closed to HTML when the manifest is stale and the companion is gone', async () => {
     const { run } = create(manifest('response'));
-    expect(['html', 'pass']).toContain(
-      (await run(request('/stale/', { accept: 'text/markdown' }))).kind,
-    );
+    expect(['html', 'pass']).toContain((await run(request('/stale/', { accept: 'text/markdown' }))).kind);
   });
 
   test('never recurses into the manifest or negotiates direct companions', async () => {
@@ -285,9 +225,7 @@ describe('shared negotiator responses', () => {
   test('direct known companions get explicit policy without Accept negotiation', async () => {
     const site = host({ ...manifest('response'), cacheControl: 'private, max-age=17' });
     const run = createEdgeNegotiator({ fetchAsset: (pathname) => site.asset(pathname) });
-    const response = new Response(MARKDOWN, {
-      headers: { vary: 'Cookie', 'cache-control': 'inherited' },
-    });
+    const response = new Response(MARKDOWN, { headers: { vary: 'Cookie', 'cache-control': 'inherited' } });
     const direct = await run(request('/guide.md'), async () => response);
     expect(direct.headers.get('cache-control')).toBe('private, max-age=17');
     expect(direct.headers.get('vary')).toBe('Cookie');
@@ -307,19 +245,11 @@ describe('shared negotiator responses', () => {
     const site = host({ ...manifest('response'), cacheControl: 'private, max-age=17' });
     const run = createEdgeNegotiator({ fetchAsset: (pathname) => site.asset(pathname) });
     for (const conditional of [false, true]) {
-      const response = await run(
-        request('/guide/', {
-          accept: 'text/markdown',
-          ...(conditional ? { 'if-none-match': ETAG } : {}),
-        }),
-        site.origin,
-      );
+      const response = await run(request('/guide/', { accept: 'text/markdown', ...(conditional ? { 'if-none-match': ETAG } : {}) }), site.origin);
       expect(response.headers.get('cache-control')).toBe('private, max-age=17');
       expect(response.status).toBe(conditional ? 304 : 200);
     }
-    expect(
-      readEdgeManifest({ ...manifest('response'), cacheControl: 'no-store\r\nInjected: yes' }),
-    ).toBeNull();
+    expect(readEdgeManifest({ ...manifest('response'), cacheControl: 'no-store\r\nInjected: yes' })).toBeNull();
   });
   const create = () => {
     const site = host(manifest('response'));
@@ -338,9 +268,7 @@ describe('shared negotiator responses', () => {
 
   test('answers a conditional request with 304 and HEAD without a body', async () => {
     const { run } = create();
-    const conditional = await run(
-      request('/guide/', { accept: 'text/markdown', 'if-none-match': `W/${ETAG}` }),
-    );
+    const conditional = await run(request('/guide/', { accept: 'text/markdown', 'if-none-match': `W/${ETAG}` }));
     expect(conditional.status).toBe(304);
     expect(await conditional.text()).toBe('');
     const head = await run(request('/guide/', { accept: 'text/markdown' }, 'HEAD'));
@@ -353,12 +281,8 @@ describe('shared negotiator responses', () => {
     const response = await create().run(request('/guide/', { accept: 'text/html' }));
     expect(response.headers.get('vary')).toBe('Accept-Encoding, Accept');
     expect(await response.text()).toBe('<html>page</html>');
-    expect(
-      withVaryAccept(new Response('', { headers: { vary: 'accept' } })).headers.get('vary'),
-    ).toBe('accept');
-    expect(withVaryAccept(new Response('', { headers: { vary: '*' } })).headers.get('vary')).toBe(
-      '*',
-    );
+    expect(withVaryAccept(new Response('', { headers: { vary: 'accept' } })).headers.get('vary')).toBe('accept');
+    expect(withVaryAccept(new Response('', { headers: { vary: '*' } })).headers.get('vary')).toBe('*');
   });
 
   test('retries a bad manifest on the next request and keeps a good one', async () => {
@@ -368,8 +292,7 @@ describe('shared negotiator responses', () => {
     const negotiate = createEdgeNegotiator({
       fetchAsset: async (pathname) => {
         seen.push(pathname);
-        if (pathname === EDGE_MANIFEST_PATHNAME)
-          return new Response(typeof body === 'string' ? body : JSON.stringify(body));
+        if (pathname === EDGE_MANIFEST_PATHNAME) return new Response(typeof body === 'string' ? body : JSON.stringify(body));
         return new Response(MARKDOWN, { headers: { etag: ETAG } });
       },
     });
@@ -384,12 +307,7 @@ describe('shared negotiator responses', () => {
 
   test('rejects an oversized or non-array route list', () => {
     expect(readEdgeManifest({ ...manifest('response'), routes: 'x' })).toBeNull();
-    expect(
-      readEdgeManifest({
-        ...manifest('response'),
-        routes: new Array(200_001).fill({ html: '/', markdown: '/index.md' }),
-      }),
-    ).toBeNull();
+    expect(readEdgeManifest({ ...manifest('response'), routes: new Array(200_001).fill({ html: '/', markdown: '/index.md' }) })).toBeNull();
     expect(readEdgeManifest(manifest('response'))?.routes.get('/guide')).toBe('/guide.md');
     expect(readEdgeManifest(manifest('response'))?.markdown.has('/guide.md')).toBe(true);
     expect(readEdgeManifest(manifest('response'))?.markdown.has('/guide')).toBe(false);
@@ -414,19 +332,12 @@ test.each([
   const heads = [];
   const fetch = /** @type {any} */ (
     async (/** @type {URL} */ url, /** @type {RequestInit} */ init) => {
-      if (new URL(url).pathname.endsWith('.json'))
-        return new Response(
-          JSON.stringify({ ...manifest('response'), cacheControl: 'private, max-age=17' }),
-        );
+      if (new URL(url).pathname.endsWith('.json')) return new Response(JSON.stringify({ ...manifest('response'), cacheControl: 'private, max-age=17' }));
       heads.push(`${init.method} ${new URL(url).pathname}`);
       return new Response(null, { status });
     }
   );
-  const handler = createVercelHandler({
-    fetch,
-    next: (init) => new Response(null, { headers: init?.headers }),
-    rewrite: () => new Response(null),
-  });
+  const handler = createVercelHandler({ fetch, next: (init) => new Response(null, { headers: init?.headers }), rewrite: () => new Response(null) });
   const response = await handler(request('/guide.md'));
   expect(response.headers.get('cache-control')).toBe(policy);
   expect(heads).toEqual(['HEAD /guide.md']);
@@ -436,43 +347,33 @@ test.each([
   expect(heads).toEqual([]);
 });
 
-test.each([404, 503, 'throw'])(
-  'Vercel preflight %s falls back before rewriting or redirecting',
-  async (outcome) => {
-    for (const mode of ['response', 'redirect']) {
-      let rewrites = 0;
-      /** @type {RequestInit[]} */
-      const preflights = [];
-      // Assertions stay outside the stub: the handler catches anything fetch throws.
-      const fetch = async (url, init) => {
-        if (new URL(url).pathname.endsWith('.json'))
-          return new Response(JSON.stringify(manifest(mode)));
-        preflights.push(init);
-        if (outcome === 'throw') throw new Error('private network detail');
-        return new Response(null, { status: outcome });
-      };
-      const handler = createVercelHandler({
-        fetch,
-        next: (init) => new Response(null, { headers: init?.headers }),
-        rewrite: () => {
-          rewrites++;
-          return new Response(null);
-        },
-      });
-      const response = await handler(
-        request('/guide/', { accept: 'text/markdown', authorization: 'secret', cookie: 'secret' }),
-      );
-      expect(response.status).toBe(200);
-      expect(response.headers.get('vary')).toBe('Accept');
-      expect(rewrites).toBe(0);
-      expect(preflights).toHaveLength(1);
-      expect(preflights[0]).toMatchObject({
-        method: 'HEAD',
-        redirect: 'manual',
-        credentials: 'omit',
-      });
-      // Only the internal agent is sent: no caller credentials reach the preflight.
-      expect(preflights[0].headers).toEqual({ 'user-agent': 'astro-aeo-internal/1' });
-    }
-  },
-);
+test.each([404, 503, 'throw'])('Vercel preflight %s falls back before rewriting or redirecting', async (outcome) => {
+  for (const mode of ['response', 'redirect']) {
+    let rewrites = 0;
+    /** @type {RequestInit[]} */
+    const preflights = [];
+    // Assertions stay outside the stub: the handler catches anything fetch throws.
+    const fetch = async (url, init) => {
+      if (new URL(url).pathname.endsWith('.json')) return new Response(JSON.stringify(manifest(mode)));
+      preflights.push(init);
+      if (outcome === 'throw') throw new Error('private network detail');
+      return new Response(null, { status: outcome });
+    };
+    const handler = createVercelHandler({
+      fetch,
+      next: (init) => new Response(null, { headers: init?.headers }),
+      rewrite: () => {
+        rewrites++;
+        return new Response(null);
+      },
+    });
+    const response = await handler(request('/guide/', { accept: 'text/markdown', authorization: 'secret', cookie: 'secret' }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('vary')).toBe('Accept');
+    expect(rewrites).toBe(0);
+    expect(preflights).toHaveLength(1);
+    expect(preflights[0]).toMatchObject({ method: 'HEAD', redirect: 'manual', credentials: 'omit' });
+    // Only the internal agent is sent: no caller credentials reach the preflight.
+    expect(preflights[0].headers).toEqual({ 'user-agent': 'astro-aeo-internal/1' });
+  }
+});

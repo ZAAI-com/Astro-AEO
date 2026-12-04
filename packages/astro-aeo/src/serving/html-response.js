@@ -6,37 +6,16 @@ import { basePrefix, mdPathnameFor, pagePathForMdPath } from '../page/page-model
 import { inspectRootPathname, isIncluded, normalizePath } from '../shared/match.js';
 import { extractPageMeta } from '../page/page-meta.js';
 import { stripAeoHeadMarkers } from '../semantic/head.js';
-import {
-  cancelResponseBody,
-  etagFor,
-  inheritedRepresentationHeaders,
-  isIdentityEncoded,
-  isNotModified,
-  isUtf8HtmlResponse,
-  responseBodyForbidden,
-  stripRepresentationMetadata,
-  transformedHtmlContentType,
-} from '../shared/http/respond.js';
+import { cancelResponseBody, etagFor, inheritedRepresentationHeaders, isIdentityEncoded, isNotModified, isUtf8HtmlResponse, responseBodyForbidden, stripRepresentationMetadata, transformedHtmlContentType } from '../shared/http/respond.js';
 import { stripBase } from './serve.js';
-import {
-  decodePathname,
-  encodePathname,
-  mergeCommaHeader,
-  stripInternalHeaders,
-  withTrailingSlash,
-} from './internal-state.js';
+import { decodePathname, encodePathname, mergeCommaHeader, stripInternalHeaders, withTrailingSlash } from './internal-state.js';
 
 /** @param {string} pathname @param {string} html */
 export function isMarkdownEligible(pathname, html) {
   const { config } = RUNTIME;
   if (!isIncluded(pathname, config.pages)) return false;
   const meta = extractPageMeta(html);
-  return (
-    !meta.isRedirect &&
-    !(config.pages.respectNoindex && meta.noindex) &&
-    !meta.aeoTokens.has('skip') &&
-    !meta.aeoTokens.has('no-dotmd')
-  );
+  return !meta.isRedirect && !(config.pages.respectNoindex && meta.noindex) && !meta.aeoTokens.has('skip') && !meta.aeoTokens.has('no-dotmd');
 }
 
 /** @param {string} pathname @param {string} html */
@@ -44,11 +23,7 @@ export function isSemanticEligible(pathname, html) {
   const { config } = RUNTIME;
   if (!isIncluded(pathname, config.pages)) return false;
   const meta = extractPageMeta(html);
-  return (
-    !meta.isRedirect &&
-    !(config.pages.respectNoindex && meta.noindex) &&
-    !meta.aeoTokens.has('skip')
-  );
+  return !meta.isRedirect && !(config.pages.respectNoindex && meta.noindex) && !meta.aeoTokens.has('skip');
 }
 
 /**
@@ -64,12 +39,7 @@ export async function htmlResponse(html, source, request, options) {
     headers.set('content-type', transformedHtmlContentType(source));
     const etag = await etagFor(html);
     headers.set('etag', etag);
-    if (
-      options.requestHeadersAvailable &&
-      source.ok &&
-      (request.method === 'GET' || request.method === 'HEAD') &&
-      isNotModified(request, etag)
-    ) {
+    if (options.requestHeadersAvailable && source.ok && (request.method === 'GET' || request.method === 'HEAD') && isNotModified(request, etag)) {
       cancelResponseBody(source);
       headers.delete('content-type');
       return new Response(null, { status: 304, headers });
@@ -94,12 +64,7 @@ export async function htmlResponse(html, source, request, options) {
  * @param {boolean} requestHeadersAvailable
  */
 export async function redactAeoHeadMarkers(response, request, requestHeadersAvailable) {
-  if (
-    responseBodyForbidden(request, response.status) ||
-    !isUtf8HtmlResponse(response) ||
-    !isIdentityEncoded(response) ||
-    response.status === 206
-  ) {
+  if (responseBodyForbidden(request, response.status) || !isUtf8HtmlResponse(response) || !isIdentityEncoded(response) || response.status === 206) {
     return response;
   }
   let html;
@@ -125,9 +90,7 @@ export async function redactAeoHeadMarkers(response, request, requestHeadersAvai
 function canonicalLink(pagePath, context) {
   if (pagePath === null) return {};
   const origin = RUNTIME.site.siteUrl || context.url.origin;
-  return {
-    link: `<${origin}${basePrefix(RUNTIME.site.base)}${withTrailingSlash(pagePath)}>; rel="canonical"`,
-  };
+  return { link: `<${origin}${basePrefix(RUNTIME.site.base)}${withTrailingSlash(pagePath)}>; rel="canonical"` };
 }
 
 /**
@@ -141,10 +104,7 @@ export function representationHeaders(source, pagePath, context, negotiated) {
   const headers = inheritedRepresentationHeaders(source ?? undefined);
   // Successful representations only, as in the edge helpers: an error page
   // keeps the project's own policy, so a long-lived value cannot cache it.
-  if (
-    RUNTIME.config.markdown.cacheControl !== undefined &&
-    (source?.ok || source?.status === 304)
-  ) {
+  if (RUNTIME.config.markdown.cacheControl !== undefined && (source?.ok || source?.status === 304)) {
     headers.set('cache-control', RUNTIME.config.markdown.cacheControl);
   }
   stripInternalHeaders(headers);
@@ -174,10 +134,7 @@ export function forwardSourceResponse(source, original, sourcePagePath) {
   const location = headers.get('location');
   if (location && source.status >= 300 && source.status < 400) {
     try {
-      const sourceUrl = new URL(
-        `${basePrefix(RUNTIME.site.base)}${withTrailingSlash(sourcePagePath)}${original.search}`,
-        original.origin,
-      );
+      const sourceUrl = new URL(`${basePrefix(RUNTIME.site.base)}${withTrailingSlash(sourcePagePath)}${original.search}`, original.origin);
       const target = new URL(location, sourceUrl);
       if (target.origin === original.origin) {
         const decoded = decodePathname(target.pathname);

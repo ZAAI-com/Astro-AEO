@@ -60,19 +60,7 @@ describe('paired request benchmarks', () => {
       { pairs: 2, warmup: 1 },
     );
 
-    expect(calls.slice(0, 11)).toEqual([
-      'html',
-      'directMarkdown',
-      'negotiatedMarkdown',
-      'html',
-      'directMarkdown',
-      'html',
-      'negotiatedMarkdown',
-      'negotiatedMarkdown',
-      'html',
-      'directMarkdown',
-      'html',
-    ]);
+    expect(calls.slice(0, 11)).toEqual(['html', 'directMarkdown', 'negotiatedMarkdown', 'html', 'directMarkdown', 'html', 'negotiatedMarkdown', 'negotiatedMarkdown', 'html', 'directMarkdown', 'html']);
     expect(result.html.maxMs).toBe(2);
     expect(result.directMarkdown.maxMs).toBe(3);
     expect(result.p95OverheadMs).toBe(1);

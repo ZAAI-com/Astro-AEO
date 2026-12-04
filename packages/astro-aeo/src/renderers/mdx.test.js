@@ -14,17 +14,13 @@ const render = (body, options) =>
 
 describe('astro-aeo/mdx', () => {
   test('declines non-MDX sources and accepts empty authored MDX', () => {
-    expect(renderer.render({ source: { kind: 'markdown', body: '# Markdown' } })).toEqual({
-      status: 'decline',
-    });
+    expect(renderer.render({ source: { kind: 'markdown', body: '# Markdown' } })).toEqual({ status: 'decline' });
     expect(render('')).toEqual({ status: 'rendered', markdown: '' });
   });
 
   test('parses but never evaluates ESM', () => {
     delete globalThis.__astroAeoMdxExecuted;
-    const result = render(
-      'export const value = (() => { globalThis.__astroAeoMdxExecuted = true })()\n\n# Safe source',
-    );
+    const result = render('export const value = (() => { globalThis.__astroAeoMdxExecuted = true })()\n\n# Safe source');
     expect(result).toEqual({ status: 'rendered', markdown: '\n\n# Safe source' });
     expect(globalThis.__astroAeoMdxExecuted).toBeUndefined();
   });
@@ -47,15 +43,12 @@ describe('astro-aeo/mdx', () => {
     expect(result).toEqual({ status: 'rendered', markdown: 'Before\n\n\n\nAfter' });
   });
 
-  test.each(['script', 'style', 'iframe', 'object', 'embed'])(
-    'omits authored <%s> nodes before a mapping can rename or inspect their content',
-    (element) => {
-      const result = render(`Before\n\n<${element} value={run()}>Secret</${element}>\n\nAfter`, {
-        components: { [element]: { action: 'element', name: 'aside' } },
-      });
-      expect(result).toEqual({ status: 'rendered', markdown: 'Before\n\n\n\nAfter' });
-    },
-  );
+  test.each(['script', 'style', 'iframe', 'object', 'embed'])('omits authored <%s> nodes before a mapping can rename or inspect their content', (element) => {
+    const result = render(`Before\n\n<${element} value={run()}>Secret</${element}>\n\nAfter`, {
+      components: { [element]: { action: 'element', name: 'aside' } },
+    });
+    expect(result).toEqual({ status: 'rendered', markdown: 'Before\n\n\n\nAfter' });
+  });
 
   test.each([
     ['an unmapped semantic component', '<Callout>Important</Callout>'],

@@ -51,9 +51,7 @@ export function createPageSnapshot(pages, ownership, inventoryComplete, ragRecor
         },
       ];
     })
-    .sort(
-      (a, b) => compare(a, b) || compareCodeUnits(canonicalStringify(a), canonicalStringify(b)),
-    );
+    .sort((a, b) => compare(a, b) || compareCodeUnits(canonicalStringify(a), canonicalStringify(b)));
   const artifacts = ownership
     .flatMap((entry) =>
       safePath(entry.pathname)
@@ -62,28 +60,14 @@ export function createPageSnapshot(pages, ownership, inventoryComplete, ragRecor
               pathname: entry.pathname,
               status: label(entry.status),
               owner: label(entry.owner?.name),
-              etag:
-                typeof entry.representation?.etag === 'string' &&
-                /^"[a-f\d]{64}"$/.test(entry.representation.etag)
-                  ? entry.representation.etag
-                  : null,
-              byteLength: Number.isSafeInteger(entry.representation?.byteLength)
-                ? entry.representation.byteLength
-                : null,
+              etag: typeof entry.representation?.etag === 'string' && /^"[a-f\d]{64}"$/.test(entry.representation.etag) ? entry.representation.etag : null,
+              byteLength: Number.isSafeInteger(entry.representation?.byteLength) ? entry.representation.byteLength : null,
             },
           ]
         : [],
     )
     .sort(compare);
-  const snapshot = {
-    version: /** @type {const} */ (1),
-    inventoryComplete,
-    pages: records,
-    artifacts,
-    ...(ragRecords
-      ? { ragHash: evidenceHash([...ragRecords].sort((a, b) => compareCodeUnits(a.id, b.id))) }
-      : {}),
-  };
+  const snapshot = { version: /** @type {const} */ (1), inventoryComplete, pages: records, artifacts, ...(ragRecords ? { ragHash: evidenceHash([...ragRecords].sort((a, b) => compareCodeUnits(a.id, b.id))) } : {}) };
   return { ...snapshot, buildDigest: evidenceHash(snapshot) };
 }
 
@@ -96,39 +80,15 @@ export function createPageSnapshot(pages, ownership, inventoryComplete, ragRecor
 export function stageBuildEvidence(input) {
   /** @type {ReturnType<typeof createPageSnapshot> | undefined} */
   let snapshot;
-  const getSnapshot = () =>
-    (snapshot ??= createPageSnapshot(
-      input.pages,
-      input.writer.ledgerArtifacts?.() ?? input.writer.resolve().manifestEntries,
-      input.inventoryComplete,
-      input.ragRecords,
-    ));
+  const getSnapshot = () => (snapshot ??= createPageSnapshot(input.pages, input.writer.ledgerArtifacts?.() ?? input.writer.resolve().manifestEntries, input.inventoryComplete, input.ragRecords));
   const directory = join(input.projectRoot, '.astro', 'aeo-cache');
-  input.writer.stagePrivateWrite(
-    join(directory, 'pages-v1.json'),
-    () => `${canonicalStringify(getSnapshot())}\n`,
-    { mode: 0o600, confineTo: input.projectRoot },
-  );
+  input.writer.stagePrivateWrite(join(directory, 'pages-v1.json'), () => `${canonicalStringify(getSnapshot())}\n`, { mode: 0o600, confineTo: input.projectRoot });
   input.writer.stagePrivateWrite(
     join(directory, 'trace-v1.json'),
     () => {
       const stages = input.trace
         .flatMap((entry) =>
-          safePath(entry.pathname) &&
-          [
-            'hit',
-            'miss',
-            'bypass',
-            'excluded',
-            'redirect',
-            'noindex',
-            'skip-token',
-            'unreadable',
-            'isolated',
-            'dropped',
-            'kept',
-            'replaced',
-          ].includes(entry.outcome)
+          safePath(entry.pathname) && ['hit', 'miss', 'bypass', 'excluded', 'redirect', 'noindex', 'skip-token', 'unreadable', 'isolated', 'dropped', 'kept', 'replaced'].includes(entry.outcome)
             ? [
                 {
                   pathname: entry.pathname,
@@ -138,27 +98,14 @@ export function stageBuildEvidence(input) {
               ]
             : [],
         )
-        .sort(
-          (a, b) =>
-            compare(a, b) ||
-            compareCodeUnits(String(a.stage), String(b.stage)) ||
-            compareCodeUnits(a.outcome, b.outcome),
-        );
-      const graphs = new Map(
-        input.semanticPages.map((entry) => [entry.page.pathname, entry.graph]),
-      );
+        .sort((a, b) => compare(a, b) || compareCodeUnits(String(a.stage), String(b.stage)) || compareCodeUnits(a.outcome, b.outcome));
+      const graphs = new Map(input.semanticPages.map((entry) => [entry.page.pathname, entry.graph]));
       const pageTrace = input.pages
         .filter((page) => safePath(page.pathname))
         .map((page) => ({
           pathname: page.pathname,
-          source: ['marker', 'markdown-route', 'rendered', 'catalog'].includes(
-            page.source?.strategy,
-          )
-            ? page.source.strategy
-            : null,
-          renderer: page.extraction?.strategy?.startsWith('renderer:')
-            ? label(page.extraction.strategy.slice('renderer:'.length))
-            : null,
+          source: ['marker', 'markdown-route', 'rendered', 'catalog'].includes(page.source?.strategy) ? page.source.strategy : null,
+          renderer: page.extraction?.strategy?.startsWith('renderer:') ? label(page.extraction.strategy.slice('renderer:'.length)) : null,
           graphEntities: graphs.get(page.pathname)?.entries?.length ?? 0,
           graphProvenance: provenanceCounts(graphs.get(page.pathname)),
           htmlTransforms: input.writer.transformOwners(page.htmlPath),
@@ -173,13 +120,7 @@ export function stageBuildEvidence(input) {
         pages: pageTrace,
         artifacts: input.writer.outputActions(),
         diagnostics: diagnosticCounts(input.diagnostics),
-        cacheReasons: Object.fromEntries(
-          Object.entries(input.cacheReasons ?? {}).filter(([reason]) =>
-            ['disabled', 'read-only', 'key-missing', 'blob-invalid', 'package-version'].includes(
-              reason,
-            ),
-          ),
-        ),
+        cacheReasons: Object.fromEntries(Object.entries(input.cacheReasons ?? {}).filter(([reason]) => ['disabled', 'read-only', 'key-missing', 'blob-invalid', 'package-version'].includes(reason))),
       })}\n`;
     },
     { mode: 0o600, confineTo: input.projectRoot },
@@ -193,11 +134,7 @@ function safePath(value) {
 }
 /** @param {unknown} value */
 function label(value) {
-  return typeof value === 'string' &&
-    !/^(?:[a-z]:\/|https?:)/i.test(value) &&
-    /^[a-z\d][a-z\d._:/-]{0,127}$/i.test(value)
-    ? value
-    : null;
+  return typeof value === 'string' && !/^(?:[a-z]:\/|https?:)/i.test(value) && /^[a-z\d][a-z\d._:/-]{0,127}$/i.test(value) ? value : null;
 }
 /** @param {{pathname: string}} a @param {{pathname: string}} b */
 function compare(a, b) {
@@ -224,16 +161,7 @@ function provenanceCounts(graph) {
   for (const entry of graph?.entries ?? []) {
     for (const provenance of entry.provenance ?? []) {
       const source = provenance.source;
-      if (
-        [
-          'authored-jsonld',
-          'authored-head',
-          'configuration',
-          'inference',
-          'plugin',
-          'api',
-        ].includes(source)
-      ) {
+      if (['authored-jsonld', 'authored-head', 'configuration', 'inference', 'plugin', 'api'].includes(source)) {
         counts[source] = (counts[source] ?? 0) + 1;
       }
     }

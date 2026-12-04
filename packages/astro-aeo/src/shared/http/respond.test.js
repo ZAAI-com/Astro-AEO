@@ -1,15 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import {
-  cancelResponseBody,
-  inheritedRepresentationHeaders,
-  isHtmlResponse,
-  isIdentityEncoded,
-  isNullBodyStatus,
-  isUtf8HtmlResponse,
-  responseBodyForbidden,
-  textResponse,
-  transformedHtmlContentType,
-} from './respond.js';
+import { cancelResponseBody, inheritedRepresentationHeaders, isHtmlResponse, isIdentityEncoded, isNullBodyStatus, isUtf8HtmlResponse, responseBodyForbidden, textResponse, transformedHtmlContentType } from './respond.js';
 
 describe('bodyless response handling', () => {
   test.each([204, 205, 304])('recognizes null-body status %s', (status) => {
@@ -29,9 +19,7 @@ describe('bodyless response handling', () => {
   });
 
   test('HEAD forbids a body independently of status', () => {
-    expect(
-      responseBodyForbidden(new Request('https://example.test/', { method: 'HEAD' }), 200),
-    ).toBe(true);
+    expect(responseBodyForbidden(new Request('https://example.test/', { method: 'HEAD' }), 200)).toBe(true);
   });
 });
 
@@ -83,15 +71,9 @@ describe('generated representation metadata', () => {
 
 describe('source representation classification', () => {
   test('matches HTML media types exactly and case-insensitively', () => {
-    expect(
-      isHtmlResponse(new Response('', { headers: { 'content-type': 'Text/HTML; Charset=UTF-8' } })),
-    ).toBe(true);
-    expect(
-      isHtmlResponse(new Response('', { headers: { 'content-type': 'application/xhtml+xml' } })),
-    ).toBe(true);
-    expect(
-      isHtmlResponse(new Response('', { headers: { 'content-type': 'application/nothtml' } })),
-    ).toBe(false);
+    expect(isHtmlResponse(new Response('', { headers: { 'content-type': 'Text/HTML; Charset=UTF-8' } }))).toBe(true);
+    expect(isHtmlResponse(new Response('', { headers: { 'content-type': 'application/xhtml+xml' } }))).toBe(true);
+    expect(isHtmlResponse(new Response('', { headers: { 'content-type': 'application/nothtml' } }))).toBe(false);
   });
 
   test('labels transformed HTML strings with their actual UTF-8 encoding', () => {
@@ -113,12 +95,8 @@ describe('source representation classification', () => {
 
   test('only treats absent or explicit identity content coding as transformable', () => {
     expect(isIdentityEncoded(new Response('plain'))).toBe(true);
-    expect(
-      isIdentityEncoded(new Response('plain', { headers: { 'content-encoding': 'IDENTITY' } })),
-    ).toBe(true);
-    expect(
-      isIdentityEncoded(new Response('compressed', { headers: { 'content-encoding': 'gzip' } })),
-    ).toBe(false);
+    expect(isIdentityEncoded(new Response('plain', { headers: { 'content-encoding': 'IDENTITY' } }))).toBe(true);
+    expect(isIdentityEncoded(new Response('compressed', { headers: { 'content-encoding': 'gzip' } }))).toBe(false);
   });
 
   test('only decodes HTML whose charset is absent or UTF-8', () => {

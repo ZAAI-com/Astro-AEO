@@ -129,16 +129,12 @@ export async function allocateSmallCorpus(input) {
           state.included--;
           state.stopped = true;
           diagnostics.push({
-            code:
-              state.included === 0 ? 'small-corpus-first-block-omitted' : 'small-corpus-truncated',
+            code: state.included === 0 ? 'small-corpus-first-block-omitted' : 'small-corpus-truncated',
             pageId: state.page.id,
             locale: locale.locale,
             section: section.title,
             block: blockIndex,
-            message:
-              state.included === 0
-                ? `The first indivisible block for "${state.page.id}" does not fit; its wrapper was retained.`
-                : `The remaining blocks for "${state.page.id}" do not fit and were omitted.`,
+            message: state.included === 0 ? `The first indivisible block for "${state.page.id}" does not fit; its wrapper was retained.` : `The remaining blocks for "${state.page.id}" do not fit and were omitted.`,
           });
         }
       }
@@ -211,23 +207,12 @@ export async function planSectionChunks(input) {
         let end = blockIndex + 1;
         while (end < plannedUnits.length && !plannedUnits[end].sectionStart) end++;
         const alreadyInChunk = fragments.some((fragment) => fragment.page.id === page.id);
-        const section = {
-          page,
-          blocks: blocks.slice(blockIndex, end),
-          includeDescription: !emittedForPage && !alreadyInChunk,
-        };
-        const combined = fragments.map((fragment) => ({
-          ...fragment,
-          blocks: [...fragment.blocks],
-        }));
-        if (combined.at(-1)?.page.id === page.id)
-          combined[combined.length - 1].blocks.push(...section.blocks);
+        const section = { page, blocks: blocks.slice(blockIndex, end), includeDescription: !emittedForPage && !alreadyInChunk };
+        const combined = fragments.map((fragment) => ({ ...fragment, blocks: [...fragment.blocks] }));
+        if (combined.at(-1)?.page.id === page.id) combined[combined.length - 1].blocks.push(...section.blocks);
         else combined.push(section);
         const freshCount = await input.count(renderChunkFragments([section]));
-        if (
-          freshCount <= input.maxTokens &&
-          (await input.count(renderChunkFragments(combined))) > input.maxTokens
-        ) {
+        if (freshCount <= input.maxTokens && (await input.count(renderChunkFragments(combined))) > input.maxTokens) {
           if (alreadyInChunk) emittedForPage = true;
           await finalize();
         }
@@ -288,9 +273,7 @@ export async function planSectionChunks(input) {
 
 /** @param {PlanPage} left @param {PlanPage} right */
 function comparePages(left, right) {
-  return (
-    compareCodeUnits(left.canonicalUrl, right.canonicalUrl) || compareCodeUnits(left.id, right.id)
-  );
+  return compareCodeUnits(left.canonicalUrl, right.canonicalUrl) || compareCodeUnits(left.id, right.id);
 }
 
 /** @param {number} value */

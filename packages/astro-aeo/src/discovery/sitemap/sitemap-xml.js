@@ -61,9 +61,7 @@ export function parseSitemapXml(source) {
       const childNs = namespaceMap(child, rootNamespaces);
       if (!isSitemapElement(child, 'sitemap', childNs)) continue;
       rejectMixedContent(child, findings);
-      const locs = elementChildren(child).filter((entry) =>
-        isSitemapElement(entry, 'loc', namespaceMap(entry, childNs)),
-      );
+      const locs = elementChildren(child).filter((entry) => isSitemapElement(entry, 'loc', namespaceMap(entry, childNs)));
       if (locs.length !== 1 || elementChildren(locs[0]).length > 0 || !nodeText(locs[0]).trim()) {
         findings.push({
           code: 'sitemap-index-loc-invalid',
@@ -88,9 +86,7 @@ export function parseSitemapXml(source) {
     const childNs = namespaceMap(child, rootNamespaces);
     if (!isSitemapElement(child, 'url', childNs)) continue;
     rejectMixedContent(child, findings);
-    const locs = elementChildren(child).filter((entry) =>
-      isSitemapElement(entry, 'loc', namespaceMap(entry, childNs)),
-    );
+    const locs = elementChildren(child).filter((entry) => isSitemapElement(entry, 'loc', namespaceMap(entry, childNs)));
     if (locs.length !== 1 || elementChildren(locs[0]).length > 0 || !nodeText(locs[0]).trim()) {
       findings.push({
         code: 'sitemap-url-loc-invalid',
@@ -104,8 +100,7 @@ export function parseSitemapXml(source) {
     const languages = new Set();
     for (const entry of elementChildren(child)) {
       const entryNs = namespaceMap(entry, childNs);
-      if (localName(entry.name) !== 'link' || namespaceFor(entry.name, entryNs) !== XHTML_NAMESPACE)
-        continue;
+      if (localName(entry.name) !== 'link' || namespaceFor(entry.name, entryNs) !== XHTML_NAMESPACE) continue;
       const rel = entry.attrs.get('rel')?.trim().toLowerCase();
       if (rel !== 'alternate') continue;
       const language = canonicalLanguage(entry.attrs.get('hreflang'));
@@ -164,8 +159,7 @@ function parseXml(raw) {
     if (!text) return;
     const value = cdata ? text : decodeXmlEntities(text);
     if (stack.length === 0) {
-      if (!xmlWhitespaceOnly(value))
-        fail(position, 'Text is not allowed outside the document element.');
+      if (!xmlWhitespaceOnly(value)) fail(position, 'Text is not allowed outside the document element.');
       if (value) mayDeclare = false;
       return;
     }
@@ -214,15 +208,8 @@ function parseXml(raw) {
         if (!mayDeclare || declarationSeen || root || stack.length) {
           fail(position, 'Only one leading XML declaration is allowed.');
         }
-        if (
-          !/^xml\s+version\s*=\s*(["'])1\.0\1(?:\s+encoding\s*=\s*(["'])UTF-8\2)?\s*$/i.test(
-            content,
-          )
-        ) {
-          fail(
-            position,
-            'The XML declaration must specify version 1.0 and optional UTF-8 encoding.',
-          );
+        if (!/^xml\s+version\s*=\s*(["'])1\.0\1(?:\s+encoding\s*=\s*(["'])UTF-8\2)?\s*$/i.test(content)) {
+          fail(position, 'The XML declaration must specify version 1.0 and optional UTF-8 encoding.');
         }
         declarationSeen = true;
         mayDeclare = false;
@@ -276,8 +263,7 @@ function parseXml(raw) {
 /** @param {string} body @param {number} offset */
 function parseOpeningTag(body, offset) {
   const nameMatch = body.match(/^([^\s/>]+)/);
-  if (!nameMatch || !validXmlName(nameMatch[1]))
-    fail(offset, 'An opening tag has an invalid XML name.');
+  if (!nameMatch || !validXmlName(nameMatch[1])) fail(offset, 'An opening tag has an invalid XML name.');
   const name = nameMatch[1];
   /** @type {Map<string, string>} */
   const attrs = new Map();
@@ -288,22 +274,19 @@ function parseOpeningTag(body, offset) {
     position += whitespace[0].length;
     if (position >= body.length) break;
     const attrMatch = body.slice(position).match(/^([^\s=/>]+)/);
-    if (!attrMatch || !validXmlName(attrMatch[1]))
-      fail(offset + position, 'An attribute has an invalid XML name.');
+    if (!attrMatch || !validXmlName(attrMatch[1])) fail(offset + position, 'An attribute has an invalid XML name.');
     const attrName = attrMatch[1];
     position += attrName.length;
     const equals = body.slice(position).match(/^\s*=\s*/);
     if (!equals) fail(offset + position, `Attribute ${attrName} has no quoted value.`);
     position += equals[0].length;
     const quote = body[position];
-    if (quote !== '"' && quote !== "'")
-      fail(offset + position, `Attribute ${attrName} has no quoted value.`);
+    if (quote !== '"' && quote !== "'") fail(offset + position, `Attribute ${attrName} has no quoted value.`);
     const valueEnd = body.indexOf(quote, position + 1);
     if (valueEnd === -1) fail(offset + position, `Attribute ${attrName} is not closed.`);
     if (attrs.has(attrName)) fail(offset + position, `Attribute ${attrName} is duplicated.`);
     const rawValue = body.slice(position + 1, valueEnd);
-    if (rawValue.includes('<'))
-      fail(offset + position, `Attribute ${attrName} contains an unescaped "<".`);
+    if (rawValue.includes('<')) fail(offset + position, `Attribute ${attrName} contains an unescaped "<".`);
     attrs.set(attrName, decodeXmlEntities(rawValue));
     position = valueEnd + 1;
   }
@@ -341,12 +324,8 @@ function decodeXmlEntities(value) {
     if (entity === 'apos') return "'";
     const numeric = entity.match(/^#(x[0-9a-f]+|[0-9]+)$/i);
     if (!numeric) throw new Error(`Unknown XML entity &${entity};.`);
-    const codePoint =
-      numeric[1][0].toLowerCase() === 'x'
-        ? Number.parseInt(numeric[1].slice(1), 16)
-        : Number.parseInt(numeric[1], 10);
-    if (!validXmlCodePoint(codePoint))
-      throw new Error(`Invalid XML character reference &${entity};.`);
+    const codePoint = numeric[1][0].toLowerCase() === 'x' ? Number.parseInt(numeric[1].slice(1), 16) : Number.parseInt(numeric[1], 10);
+    if (!validXmlCodePoint(codePoint)) throw new Error(`Invalid XML character reference &${entity};.`);
     return String.fromCodePoint(codePoint);
   });
 }
@@ -364,14 +343,7 @@ function xmlWhitespaceOnly(value) {
 
 /** @param {number} value */
 function validXmlCodePoint(value) {
-  return (
-    value === 0x9 ||
-    value === 0xa ||
-    value === 0xd ||
-    (value >= 0x20 && value <= 0xd7ff) ||
-    (value >= 0xe000 && value <= 0xfffd) ||
-    (value >= 0x10000 && value <= 0x10ffff)
-  );
+  return value === 0x9 || value === 0xa || value === 0xd || (value >= 0x20 && value <= 0xd7ff) || (value >= 0xe000 && value <= 0xfffd) || (value >= 0x10000 && value <= 0x10ffff);
 }
 
 /** @param {string} name */
@@ -419,9 +391,7 @@ function elementChildren(node) {
 
 /** @param {XmlNode} node @returns {string} */
 function nodeText(node) {
-  return node.children
-    .map((child) => (typeof child === 'string' ? child : nodeText(child)))
-    .join('');
+  return node.children.map((child) => (typeof child === 'string' ? child : nodeText(child))).join('');
 }
 
 /** @param {XmlNode} node @param {SitemapXmlFinding[]} findings */

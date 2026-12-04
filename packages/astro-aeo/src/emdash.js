@@ -27,12 +27,7 @@ const DEFAULT_REVALIDATE = 10;
 export default function emdashAeo(options = {}) {
   validateOptions(options);
   const bridgeOptions = {
-    collections: Object.fromEntries(
-      Object.entries(options.collections ?? {}).map(([slug, setting]) => [
-        slug,
-        setting === false ? false : {},
-      ]),
-    ),
+    collections: Object.fromEntries(Object.entries(options.collections ?? {}).map(([slug, setting]) => [slug, setting === false ? false : {}])),
     taxonomies: { ...options.taxonomies },
     maxEntries: options.maxEntries ?? DEFAULT_MAX_ENTRIES,
   };
@@ -42,21 +37,14 @@ export default function emdashAeo(options = {}) {
       'astro:config:setup'({ config, updateConfig, logger }) {
         const integrations = /** @type {any[]} */ (config.integrations ?? []).flat(Infinity);
         if (integrations.some((integration) => integration?.name === 'astro-aeo')) {
-          throw new Error(
-            'astro-aeo: emdashAeo() registers the Astro-AEO integration itself. ' +
-              'Remove aeo() from `integrations` and pass its options as emdashAeo({ aeo: { ... } }).',
-          );
+          throw new Error('astro-aeo: emdashAeo() registers the Astro-AEO integration itself. ' + 'Remove aeo() from `integrations` and pass its options as emdashAeo({ aeo: { ... } }).');
         }
         if (!integrations.some((integration) => integration?.name === 'emdash')) {
-          throw new Error(
-            'astro-aeo: emdashAeo() needs the EmDash integration. Add emdash() from "emdash/astro" to `integrations`.',
-          );
+          throw new Error('astro-aeo: emdashAeo() needs the EmDash integration. Add emdash() from "emdash/astro" to `integrations`.');
         }
         const patterns = seedUrlPatterns(config.root, (message) => logger.warn(message));
         updateConfig({
-          integrations: [
-            aeo(emdashDefaults(options, { patterns, warn: (message) => logger.warn(message) })),
-          ],
+          integrations: [aeo(emdashDefaults(options, { patterns, warn: (message) => logger.warn(message) }))],
           vite: { plugins: [bridgePlugin(bridgeOptions)] },
         });
       },
@@ -80,10 +68,7 @@ export function emdashDefaults(options = {}, facts = {}) {
   // describes only the project's own options, not the blocks added below.
   assertNoRemovedKeys(input);
   if (input.discovery?.indexNow?.enabled === true) {
-    throw new Error(
-      'astro-aeo: emdashAeo() cannot enable IndexNow. An EmDash site lists its pages at request time, ' +
-        'so the build has no page inventory to compare and would report every page as removed.',
-    );
+    throw new Error('astro-aeo: emdashAeo() cannot enable IndexNow. An EmDash site lists its pages at request time, ' + 'so the build has no page inventory to compare and would report every page as removed.');
   }
   const revalidate = options.revalidate === undefined ? DEFAULT_REVALIDATE : options.revalidate;
   return {
@@ -102,10 +87,7 @@ export function emdashDefaults(options = {}, facts = {}) {
       index: {
         ...input.corpus?.index,
         // Without the project's own sections, keep the default Home rule ahead of the collections.
-        sections: [
-          ...(input.corpus?.index?.sections ?? DEFAULT_SECTIONS),
-          ...collectionSections(options.collections ?? {}, facts.patterns ?? {}, facts.warn),
-        ],
+        sections: [...(input.corpus?.index?.sections ?? DEFAULT_SECTIONS), ...collectionSections(options.collections ?? {}, facts.patterns ?? {}, facts.warn)],
       },
     },
     discovery: {
@@ -133,10 +115,7 @@ function collectionSections(collections, patterns, warn) {
     }
     const glob = patterns[slug] ? urlPatternGlob(patterns[slug]) : null;
     if (!glob) {
-      warn?.(
-        `astro-aeo: emdashAeo() could not derive the URLs of the "${slug}" collection from its seed urlPattern, ` +
-          `so its section was skipped. Pass collections.${slug}.section as { title, match }.`,
-      );
+      warn?.(`astro-aeo: emdashAeo() could not derive the URLs of the "${slug}" collection from its seed urlPattern, ` + `so its section was skipped. Pass collections.${slug}.section as { title, match }.`);
       continue;
     }
     sections.push({ title: setting.section, match: glob });
@@ -189,12 +168,7 @@ function bridgePlugin(bridgeOptions) {
     /** @param {string} id */
     resolveId: (id) => (id === BRIDGE_MODULE ? RESOLVED_BRIDGE_MODULE : undefined),
     /** @param {string} id */
-    load: (id) =>
-      id === RESOLVED_BRIDGE_MODULE
-        ? `export { getDb } from 'emdash/runtime';\n` +
-          `export { createContentAccess, createSchemaAccess, getI18nConfig, getTaxonomyTerms, isI18nEnabled } from 'emdash';\n` +
-          `export const options = ${JSON.stringify(bridgeOptions)};\n`
-        : undefined,
+    load: (id) => (id === RESOLVED_BRIDGE_MODULE ? `export { getDb } from 'emdash/runtime';\n` + `export { createContentAccess, createSchemaAccess, getI18nConfig, getTaxonomyTerms, isI18nEnabled } from 'emdash';\n` + `export const options = ${JSON.stringify(bridgeOptions)};\n` : undefined),
   };
 }
 
@@ -204,14 +178,8 @@ function validateOptions(options) {
     throw new TypeError('astro-aeo: emdashAeo() options must be an object.');
   }
   const { revalidate, maxEntries, collections, taxonomies } = options;
-  if (
-    revalidate !== undefined &&
-    revalidate !== false &&
-    !(typeof revalidate === 'number' && Number.isFinite(revalidate) && revalidate >= 0)
-  ) {
-    throw new TypeError(
-      'astro-aeo: emdashAeo() revalidate must be a non-negative number of seconds or false.',
-    );
+  if (revalidate !== undefined && revalidate !== false && !(typeof revalidate === 'number' && Number.isFinite(revalidate) && revalidate >= 0)) {
+    throw new TypeError('astro-aeo: emdashAeo() revalidate must be a non-negative number of seconds or false.');
   }
   if (maxEntries !== undefined && !(Number.isInteger(maxEntries) && maxEntries > 0)) {
     throw new TypeError('astro-aeo: emdashAeo() maxEntries must be a positive integer.');
@@ -224,23 +192,14 @@ function validateOptions(options) {
       typeof setting === 'object' &&
       (section === undefined ||
         (typeof section === 'string' && section.trim() !== '') ||
-        (section !== null &&
-          typeof section === 'object' &&
-          typeof section.title === 'string' &&
-          (typeof section.match === 'string' ||
-            (Array.isArray(section.match) &&
-              section.match.every((glob) => typeof glob === 'string')))));
+        (section !== null && typeof section === 'object' && typeof section.title === 'string' && (typeof section.match === 'string' || (Array.isArray(section.match) && section.match.every((glob) => typeof glob === 'string')))));
     if (!valid) {
-      throw new TypeError(
-        `astro-aeo: emdashAeo() collections.${slug} must be false or { section?: string | { title, match } }.`,
-      );
+      throw new TypeError(`astro-aeo: emdashAeo() collections.${slug} must be false or { section?: string | { title, match } }.`);
     }
   }
   for (const [name, pattern] of Object.entries(taxonomies ?? {})) {
     if (typeof pattern !== 'string' || !pattern.includes('{slug}')) {
-      throw new TypeError(
-        `astro-aeo: emdashAeo() taxonomies.${name} must be a URL pattern containing {slug}, such as "/${name}/{slug}".`,
-      );
+      throw new TypeError(`astro-aeo: emdashAeo() taxonomies.${name} must be a URL pattern containing {slug}, such as "/${name}/{slug}".`);
     }
   }
 }

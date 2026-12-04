@@ -34,8 +34,7 @@ const { RUNTIME, RUNTIME_PLUGIN_LOADERS } = await import('./runtime-config.js');
 const { resolveConfig } = await import('../config/config.js');
 const FETCH_STATE = Symbol.for('astro.fetchState');
 
-const pageHtml = (title, extraHead = '') =>
-  `<!doctype html><html><head><title>${title}</title>${extraHead}</head><body><main><h1>${title}</h1></main></body></html>`;
+const pageHtml = (title, extraHead = '') => `<!doctype html><html><head><title>${title}</title>${extraHead}</head><body><main><h1>${title}</h1></main></body></html>`;
 
 /**
  * Model the disposable FetchState surface available in Astro 6.3 and newer.
@@ -207,9 +206,7 @@ describe('runtime schema corpus middleware', () => {
       );
 
       expect(response).toBe(source);
-      expect(response.headers.get('x-owner')).toBe(
-        pathname.endsWith('.xml') ? 'integration' : 'fallback',
-      );
+      expect(response.headers.get('x-owner')).toBe(pathname.endsWith('.xml') ? 'integration' : 'fallback');
       expect(next).toHaveBeenCalledOnce();
     }
   });
@@ -325,9 +322,7 @@ describe('runtime schema corpus middleware', () => {
     const mapBody = await map.response.text();
 
     expect(firstGraph.response.status).toBe(200);
-    expect(firstGraph.response.headers.get('content-type')).toBe(
-      'application/ld+json; charset=utf-8',
-    );
+    expect(firstGraph.response.headers.get('content-type')).toBe('application/ld+json; charset=utf-8');
     expect(firstBody).toBe(secondBody);
     expect(firstBody).toContain('"@id":"https://example.test/alpha/#webpage"');
     expect(firstBody.indexOf('/alpha/#webpage')).toBeLessThan(firstBody.indexOf('/zeta/#webpage'));
@@ -378,13 +373,7 @@ describe('runtime schema corpus middleware', () => {
     const secret = 'private-entity-value';
     const result = await requestCorpus('/schema/graph.jsonld', {}, async (target) => {
       const pathname = new URL(target.url).pathname;
-      return new Response(
-        pageHtml(
-          pathname === '/alpha/' ? 'Alpha' : 'Zeta',
-          `<script type="application/ld+json">{"name":"${secret}",}</script>`,
-        ),
-        { headers: { 'content-type': 'text/html' } },
-      );
+      return new Response(pageHtml(pathname === '/alpha/' ? 'Alpha' : 'Zeta', `<script type="application/ld+json">{"name":"${secret}",}</script>`), { headers: { 'content-type': 'text/html' } });
     });
     const body = await result.response.text();
 
@@ -425,9 +414,7 @@ describe('runtime schema corpus middleware', () => {
 
     expect(result.response.status).toBe(500);
     expect(result.response.headers.get('cache-control')).toBe('no-store');
-    expect(await result.response.text()).toBe(
-      'astro-aeo: the semantic corpus is temporarily unavailable.\n',
-    );
+    expect(await result.response.text()).toBe('astro-aeo: the semantic corpus is temporarily unavailable.\n');
     expect(result.next).not.toHaveBeenCalled();
   });
 

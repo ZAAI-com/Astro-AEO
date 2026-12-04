@@ -22,8 +22,7 @@ function setup(options = {}) {
   return { observer, events, logger };
 }
 const response = () => new Response('untouched', { headers: { 'content-type': 'text/html' } });
-const request = (path = '/docs/about', ua = 'Mozilla GPTBot/1.0', method = 'GET') =>
-  new Request(`https://example.com${path}`, { method, headers: { 'user-agent': ua } });
+const request = (path = '/docs/about', ua = 'Mozilla GPTBot/1.0', method = 'GET') => new Request(`https://example.com${path}`, { method, headers: { 'user-agent': ua } });
 
 describe('privacy-first observation', () => {
   test('preserves Response identity, unread body and minute-rounded bounded event', async () => {
@@ -90,47 +89,34 @@ describe('privacy-first observation', () => {
     );
     expect(observer.observe(input, output, { pathname: '/docs/about' })).toBe(output);
     await drain();
-    expect(events[0]).toMatchObject({
-      method: 'HEAD',
-      cache: 'not-modified',
-      representation: 'markdown',
-    });
+    expect(events[0]).toMatchObject({ method: 'HEAD', cache: 'not-modified', representation: 'markdown' });
   });
-  test.each([{ internal: true }, { prerendered: true }])(
-    'excludes internal and prerender collection: %j',
-    async (details) => {
-      const { observer, events } = setup();
-      observer.observe(request(), response(), details);
-      await drain();
-      expect(events).toEqual([]);
-    },
-  );
-  test.each(['POST', 'PUT', 'OPTIONS', 'DELETE'])(
-    'excludes %s without reading headers',
-    async (method) => {
-      const { observer, events } = setup();
-      observer.observe(
-        {
-          method,
-          get headers() {
-            throw new Error('Read');
-          },
+  test.each([{ internal: true }, { prerendered: true }])('excludes internal and prerender collection: %j', async (details) => {
+    const { observer, events } = setup();
+    observer.observe(request(), response(), details);
+    await drain();
+    expect(events).toEqual([]);
+  });
+  test.each(['POST', 'PUT', 'OPTIONS', 'DELETE'])('excludes %s without reading headers', async (method) => {
+    const { observer, events } = setup();
+    observer.observe(
+      {
+        method,
+        get headers() {
+          throw new Error('Read');
         },
-        response(),
-      );
-      await drain();
-      expect(events).toEqual([]);
-    },
-  );
-  test.each(['/else', '/docsmith', '/docs/%2e%2e/private', '/docs/%00bad'])(
-    'excludes out-of-base or unsafe %s',
-    async (path) => {
-      const { observer, events } = setup();
-      observer.observe(request(path), response());
-      await drain();
-      expect(events).toEqual([]);
-    },
-  );
+      },
+      response(),
+    );
+    await drain();
+    expect(events).toEqual([]);
+  });
+  test.each(['/else', '/docsmith', '/docs/%2e%2e/private', '/docs/%00bad'])('excludes out-of-base or unsafe %s', async (path) => {
+    const { observer, events } = setup();
+    observer.observe(request(path), response());
+    await drain();
+    expect(events).toEqual([]);
+  });
   test('agent scope includes known artifacts, excludes ordinary unknown HTML and bounds unknown paths', async () => {
     const { observer, events } = setup();
     observer.observe(request('/docs/about', 'Mozilla'), response());
@@ -145,24 +131,15 @@ describe('privacy-first observation', () => {
   });
   test('route parameters and User-Agent suffixes never enter an all-traffic event', async () => {
     const { observer, events } = setup({ scope: 'all' });
-    observer.observe(
-      request('/docs/users/sensitive-token?q=secret', 'Mozilla secret-user'),
-      response(),
-    );
+    observer.observe(request('/docs/users/sensitive-token?q=secret', 'Mozilla secret-user'), response());
     await drain();
-    expect(events[0]).toMatchObject({
-      path: '/docs/users/[id]',
-      pathKind: 'pattern',
-      crawler: { identity: 'unknown' },
-    });
+    expect(events[0]).toMatchObject({ path: '/docs/users/[id]', pathKind: 'pattern', crawler: { identity: 'unknown' } });
     expect(JSON.stringify(events)).not.toContain('secret');
     expect(JSON.stringify(events)).not.toContain('sensitive');
   });
   test('stateful patterns do not alternate or mutate caller regexes', async () => {
     const pattern = /^\/docs\/users\/[^/]+$/g;
-    const { observer, events } = setup({
-      patterns: [{ pattern, routePattern: '/docs/users/[id]' }],
-    });
+    const { observer, events } = setup({ patterns: [{ pattern, routePattern: '/docs/users/[id]' }] });
     observer.observe(request('/docs/users/1'), response());
     observer.observe(request('/docs/users/2'), response());
     await drain();
@@ -187,53 +164,45 @@ describe('privacy-first observation', () => {
     zero.observer.observe(request(), response());
     expect(zero.logger.warn).not.toHaveBeenCalled();
   });
-  test.each([false, undefined])(
-    'disabled=%s reads no request properties and invokes no sink',
-    async (enabled) => {
-      const { observer, events } = setup({ enabled });
-      const original = response();
-      expect(
-        observer.observe(
-          new Proxy(
-            {},
-            {
-              get() {
-                throw new Error('Access');
-              },
+  test.each([false, undefined])('disabled=%s reads no request properties and invokes no sink', async (enabled) => {
+    const { observer, events } = setup({ enabled });
+    const original = response();
+    expect(
+      observer.observe(
+        new Proxy(
+          {},
+          {
+            get() {
+              throw new Error('Access');
             },
-          ),
-          original,
+          },
         ),
-      ).toBe(original);
-      await drain();
-      expect(events).toEqual([]);
-    },
-  );
-  test.each([false, true])(
-    'failure is sanitized, caught, reported once with strict=%s; response unchanged',
-    async (strict) => {
-      const { observer, logger } = setup({
-        strict,
-        sink: () => {
-          throw new Error('password=/private/root');
-        },
-      });
-      const original = response();
-      expect(observer.observe(request(), original)).toBe(original);
-      observer.observe(request(), response());
-      await drain();
-      const log = strict ? logger.error : logger.warn;
-      expect(log).toHaveBeenCalledTimes(1);
-      expect(log.mock.calls[0][0]).not.toContain('password');
-    },
-  );
+        original,
+      ),
+    ).toBe(original);
+    await drain();
+    expect(events).toEqual([]);
+  });
+  test.each([false, true])('failure is sanitized, caught, reported once with strict=%s; response unchanged', async (strict) => {
+    const { observer, logger } = setup({
+      strict,
+      sink: () => {
+        throw new Error('password=/private/root');
+      },
+    });
+    const original = response();
+    expect(observer.observe(request(), original)).toBe(original);
+    observer.observe(request(), response());
+    await drain();
+    const log = strict ? logger.error : logger.warn;
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(log.mock.calls[0][0]).not.toContain('password');
+  });
   test('supported waitUntil receives caught delivery; thrown lifetime callback never changes HTTP', async () => {
     const work = [];
     const { observer } = setup({ sink: () => Promise.reject(new Error('secret')) });
     const original = response();
-    expect(
-      observer.observe(request(), original, { waitUntil: (promise) => work.push(promise) }),
-    ).toBe(original);
+    expect(observer.observe(request(), original, { waitUntil: (promise) => work.push(promise) })).toBe(original);
     await expect(work[0]).resolves.toBeUndefined();
     expect(
       observer.observe(request(), original, {
@@ -244,37 +213,19 @@ describe('privacy-first observation', () => {
     ).toBe(original);
   });
   test('classifications are bounded claims, never policy-only tokens or substrings', () => {
-    for (const ua of [
-      'Google-Extended',
-      'Applebot-Extended',
-      'NotGPTBot',
-      'x'.repeat(5000) + 'GPTBot',
-    ])
-      expect(classifyCrawler(ua).identity).toBe('unknown');
+    for (const ua of ['Google-Extended', 'Applebot-Extended', 'NotGPTBot', 'x'.repeat(5000) + 'GPTBot']) expect(classifyCrawler(ua).identity).toBe('unknown');
     expect(classifyCrawler('Applebot/1.0').identity).toBe('Applebot');
-    expect(classifyCrawler('Mozilla (compatible; ChatGPT-User/1.0)')).toMatchObject({
-      identity: 'ChatGPT-User',
-      classification: 'claimed',
-    });
+    expect(classifyCrawler('Mozilla (compatible; ChatGPT-User/1.0)')).toMatchObject({ identity: 'ChatGPT-User', classification: 'claimed' });
   });
 });
 
 test('agent scope excludes crawler asset traffic but includes negotiated Markdown without a crawler claim', async () => {
   const { observer, events } = setup();
-  observer.observe(
-    request('/docs/about'),
-    new Response('image', { headers: { 'content-type': 'image/png' } }),
-  );
-  observer.observe(
-    request('/docs/about', 'Mozilla'),
-    new Response('markdown', { headers: { 'content-type': 'text/markdown' } }),
-  );
+  observer.observe(request('/docs/about'), new Response('image', { headers: { 'content-type': 'image/png' } }));
+  observer.observe(request('/docs/about', 'Mozilla'), new Response('markdown', { headers: { 'content-type': 'text/markdown' } }));
   await drain();
   expect(events).toHaveLength(1);
-  expect(events[0]).toMatchObject({
-    representation: 'markdown',
-    crawler: { classification: 'unclassified' },
-  });
+  expect(events[0]).toMatchObject({ representation: 'markdown', crawler: { classification: 'unclassified' } });
 });
 test('runtime inventory providers invalidate path indexes only when their held array changes', async () => {
   let inventory = ['/docs/first'];

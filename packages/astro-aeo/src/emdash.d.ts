@@ -46,7 +46,4 @@ export interface EmDashAeoOptions {
 export default function emdashAeo(options?: EmDashAeoOptions): AstroIntegration;
 
 /** The Astro-AEO configuration `emdashAeo()` registers, exposed for inspection and tests. */
-export function emdashDefaults(
-  options?: EmDashAeoOptions,
-  facts?: { patterns?: Record<string, string>; warn?: (message: string) => void },
-): AstroAeoConfig;
+export function emdashDefaults(options?: EmDashAeoOptions, facts?: { patterns?: Record<string, string>; warn?: (message: string) => void }): AstroAeoConfig;

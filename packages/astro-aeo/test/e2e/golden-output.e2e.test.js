@@ -7,9 +7,7 @@ import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../setup/paths.js';
 const FIXTURE = fixture('golden', 'golden-1.0');
 const ACTUAL = join(FIXTURE, 'dist');
 const GOLDEN = JSON.parse(readFileSync(join(FIXTURE, 'expected.json'), 'utf8'));
-const astroPkg = JSON.parse(
-  readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'),
-);
+const astroPkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'));
 
 // The bytes in expected.json were frozen against this Astro major.
 const GOLDEN_ASTRO_MAJOR = 7;
@@ -52,10 +50,7 @@ describe('the current static pipeline preserves genuine 1.0 output', () => {
   const byteCheck = installedAstroMajor === GOLDEN_ASTRO_MAJOR ? test : test.skip;
   byteCheck(`keeps every frozen artifact byte-identical (Astro ${GOLDEN_ASTRO_MAJOR})`, () => {
     const differing = Object.entries(GOLDEN)
-      .filter(
-        ([path, encoded]) =>
-          Buffer.compare(Buffer.from(encoded, 'base64'), readFileSync(join(ACTUAL, path))) !== 0,
-      )
+      .filter(([path, encoded]) => Buffer.compare(Buffer.from(encoded, 'base64'), readFileSync(join(ACTUAL, path))) !== 0)
       .map(([path]) => path);
     expect(differing).toEqual([]);
   });

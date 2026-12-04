@@ -57,25 +57,14 @@ const sectionRule = {
   properties: {
     title: { type: 'string', minLength: 1 },
     match: {
-      description:
-        'A pathname glob or list of globs. JavaScript configuration also accepts RegExp and predicate functions.',
+      description: 'A pathname glob or list of globs. JavaScript configuration also accepts RegExp and predicate functions.',
       anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' }, minItems: 1 }],
     },
   },
   additionalProperties: false,
 };
 
-const entityTypes = [
-  'Organization',
-  'Person',
-  'Blog',
-  'NGO',
-  'Community',
-  'Project',
-  'CreativeWork',
-  'SoftwareApplication',
-  'Thing',
-];
+const entityTypes = ['Organization', 'Person', 'Blog', 'NGO', 'Community', 'Project', 'CreativeWork', 'SoftwareApplication', 'Thing'];
 
 const profileProperties = {
   enabled: boolean('Generate /.well-known/domain-profile.json.', false),
@@ -182,8 +171,7 @@ const indexNowKeySource = {
         path: {
           type: 'string',
           pattern: '^(?=\\s*\\S)[^\\u0000]*$',
-          description:
-            'Non-empty local file path with no NUL bytes; whitespace-only paths are rejected.',
+          description: 'Non-empty local file path with no NUL bytes; whitespace-only paths are rejected.',
         },
       },
       additionalProperties: false,
@@ -199,8 +187,7 @@ const indexNowOrigin = {
       type: 'string',
       format: 'uri',
       pattern: '^https://(?:\\[[^\\]/?#@]+\\]|[^/?#@:]+)(?::443)?/?$',
-      description:
-        'Public HTTPS origin with no path, query, hash, or userinfo. Port must be 443 when present.',
+      description: 'Public HTTPS origin with no path, query, hash, or userinfo. Port must be 443 when present.',
     },
     key: indexNowKeySource,
     keyLocation: exactPathname('Root-relative same-origin key pathname.'),
@@ -246,13 +233,7 @@ const extractionProperties = {
 };
 
 const markdownProperties = {
-  cacheControl: {
-    type: 'string',
-    minLength: 1,
-    pattern: '^[ -~]+$',
-    description:
-      'Cache-Control for successful generated Markdown; omission inherits the source policy, and error responses always keep it.',
-  },
+  cacheControl: { type: 'string', minLength: 1, pattern: '^[ -~]+$', description: 'Cache-Control for successful generated Markdown; omission inherits the source policy, and error responses always keep it.' },
   enabled: boolean('Generate .md companion pages.', true),
   strategy: {
     type: 'string',
@@ -262,8 +243,7 @@ const markdownProperties = {
   },
   renderers: {
     type: 'array',
-    description:
-      'Importable Markdown renderer descriptors. Inline functions are available in JavaScript config for prerendered builds.',
+    description: 'Importable Markdown renderer descriptors. Inline functions are available in JavaScript config for prerendered builds.',
     items: {
       ...object(
         {
@@ -294,8 +274,7 @@ const markdownProperties = {
 };
 
 const stripTitleSuffix = {
-  description:
-    'Suffix or list of suffixes removed from titles, or false. JavaScript configuration also accepts RegExp.',
+  description: 'Suffix or list of suffixes removed from titles, or false. JavaScript configuration also accepts RegExp.',
   anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }, { const: false }],
   default: false,
 };
@@ -319,54 +298,25 @@ const analyticsAdapter = (type, properties = {}, required = []) => ({
   required: ['type', ...required],
 });
 // Mirrors resolveAdapter: HTTPS, no credentials, no fragment, and a port the URL parser accepts.
-const analyticsUrl = {
-  type: 'string',
-  format: 'uri',
-  pattern:
-    '^[Hh][Tt][Tt][Pp][Ss]://(?:\\[[^\\]\\s/?#@]+\\]|[^/?#@\\s:\\[\\]]+)(?::(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d{2}|6[0-4]\\d{3}|[1-5]\\d{4}|\\d{1,4})?)?(?:[/?][^#\\s]*)?$',
-};
+const analyticsUrl = { type: 'string', format: 'uri', pattern: '^[Hh][Tt][Tt][Pp][Ss]://(?:\\[[^\\]\\s/?#@]+\\]|[^/?#@\\s:\\[\\]]+)(?::(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d{2}|6[0-4]\\d{3}|[1-5]\\d{4}|\\d{1,4})?)?(?:[/?][^#\\s]*)?$' };
 
 const canonicalProperties = {
   analytics: object(
     {
-      enabled: boolean(
-        'Observe public requests without collecting identifying request data.',
-        false,
-      ),
+      enabled: boolean('Observe public requests without collecting identifying request data.', false),
       scope: { type: 'string', enum: ['agents', 'all'], default: 'agents' },
       sampleRate: { type: 'number', minimum: 0, maximum: 1, default: 1 },
       strict: boolean('Report delivery failures and fail adapter preflight.', false),
-      privacy: object(
-        { ip: { const: 'omit' }, query: { const: 'omit' }, referrer: { const: 'omit' } },
-        'Fixed privacy policy.',
-      ),
+      privacy: object({ ip: { const: 'omit' }, query: { const: 'omit' }, referrer: { const: 'omit' } }, 'Fixed privacy policy.'),
       adapter: {
         default: { type: 'console' },
         oneOf: [
           analyticsAdapter('console'),
-          analyticsAdapter('jsonl', {
-            path: {
-              ...string('Private Node JSONL destination.', '.astro/aeo-analytics/events-v1.jsonl'),
-              minLength: 1,
-              pattern: '^(?![/\\\\]|[A-Za-z]:|\\.\\.(?:[/\\\\]|$))[^\\u0000-\\u001f]+$',
-            },
-          }),
+          analyticsAdapter('jsonl', { path: { ...string('Private Node JSONL destination.', '.astro/aeo-analytics/events-v1.jsonl'), minLength: 1, pattern: '^(?![/\\\\]|[A-Za-z]:|\\.\\.(?:[/\\\\]|$))[^\\u0000-\\u001f]+$' } }),
           analyticsAdapter('webhook', { url: analyticsUrl, headers: analyticsHeaders }, ['url']),
           analyticsAdapter('opentelemetry', { endpoint: analyticsUrl, headers: analyticsHeaders }),
           // A local specifier or file: URL; other schemes are remote and refused.
-          analyticsAdapter(
-            'module',
-            {
-              module: {
-                type: 'string',
-                minLength: 1,
-                pattern:
-                  '^(?:file:|(?![A-Za-z][A-Za-z\\d+.-]*:))(?=[^\\u0000-\\u001f]*\\S)[^\\u0000-\\u001f]+$',
-              },
-              options: {},
-            },
-            ['module'],
-          ),
+          analyticsAdapter('module', { module: { type: 'string', minLength: 1, pattern: '^(?:file:|(?![A-Za-z][A-Za-z\\d+.-]*:))(?=[^\\u0000-\\u001f]*\\S)[^\\u0000-\\u001f]+$' }, options: {} }, ['module']),
         ],
       },
     },
@@ -412,8 +362,7 @@ const canonicalProperties = {
       respectNoindex: boolean('Exclude pages marked noindex.', true),
       stripTitleSuffix,
       devDynamicDiscovery: {
-        description:
-          'Prerendered dynamic-route discovery for development corpora. Hot mode is experimental.',
+        description: 'Prerendered dynamic-route discovery for development corpora. Hot mode is experimental.',
         anyOf: [{ type: 'string', enum: ['startup', 'hot'] }, { const: false }],
         default: 'startup',
       },
@@ -426,8 +375,7 @@ const canonicalProperties = {
               module: { type: 'string', minLength: 1, description: 'Importable module specifier.' },
               revalidate: {
                 anyOf: [{ type: 'number', minimum: 0 }, { const: false }],
-                description:
-                  'Seconds a request-time listing stays fresh before the catalog is listed again. Omit or false to list once per server process.',
+                description: 'Seconds a request-time listing stays fresh before the catalog is listed again. Omit or false to list once per server process.',
               },
             },
             'One catalog module.',
@@ -446,12 +394,7 @@ const canonicalProperties = {
         ...object(
           {
             current: { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$' },
-            order: {
-              type: 'array',
-              items: { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$' },
-              uniqueItems: true,
-              description: 'Defaults to an empty order when version partitioning is configured.',
-            },
+            order: { type: 'array', items: { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$' }, uniqueItems: true, description: 'Defaults to an empty order when version partitioning is configured.' },
           },
           'Opt-in version partitions. Omission keeps page labels metadata-only.',
         ),
@@ -487,10 +430,7 @@ const canonicalProperties = {
         },
         'Chunked corpus settings.',
       ),
-      manifest: object(
-        { enabled: boolean('Generate /llms/manifest.json.', false) },
-        'Corpus manifest settings.',
-      ),
+      manifest: object({ enabled: boolean('Generate /llms/manifest.json.', false) }, 'Corpus manifest settings.'),
       tokenizer: {
         ...object(
           {
@@ -501,10 +441,7 @@ const canonicalProperties = {
         ),
         required: ['module'],
       },
-      compression: object(
-        { gzip: boolean('Generate deterministic static gzip siblings.', false) },
-        'Static corpus compression settings.',
-      ),
+      compression: object({ gzip: boolean('Generate deterministic static gzip siblings.', false) }, 'Static corpus compression settings.'),
       urlMap: object(urlMapProperties, 'URL-map settings.'),
       runtime: object(
         {
@@ -536,10 +473,7 @@ const canonicalProperties = {
     },
     'Locale-aware corpus topology and fallback settings.',
   ),
-  cache: object(
-    { enabled: boolean('Reuse content-addressed page-processing payloads.', true) },
-    'Incremental processing cache settings.',
-  ),
+  cache: object({ enabled: boolean('Reuse content-addressed page-processing payloads.', true) }, 'Incremental processing cache settings.'),
   discovery: object(
     {
       sitemap: object(
@@ -566,11 +500,7 @@ const canonicalProperties = {
           {
             if: {
               required: ['policy'],
-              properties: {
-                policy: {
-                  enum: ['open', 'search-open-training-closed', 'retrieval-only', 'closed'],
-                },
-              },
+              properties: { policy: { enum: ['open', 'search-open-training-closed', 'retrieval-only', 'closed'] } },
             },
             then: { not: { required: ['universalAllow'] } },
           },
@@ -648,8 +578,7 @@ const canonicalProperties = {
   ),
   plugins: {
     type: 'array',
-    description:
-      'AstroAeoPlugin objects. setup is supplied as a function in JavaScript configuration.',
+    description: 'AstroAeoPlugin objects. setup is supplied as a function in JavaScript configuration.',
     items: {
       type: 'object',
       required: ['name', 'apiVersion'],
@@ -674,8 +603,7 @@ export function buildSchema() {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     $id: 'https://raw.githubusercontent.com/ZAAI-com/Astro-AEO/main/schema/astro-aeo.schema.json',
     title: 'Astro-AEO configuration',
-    description:
-      'Configuration passed to the astro-aeo integration. The 1.0 aliases were removed in 2.0.',
+    description: 'Configuration passed to the astro-aeo integration. The 1.0 aliases were removed in 2.0.',
     type: 'object',
     properties: canonicalProperties,
     additionalProperties: false,
@@ -691,24 +619,8 @@ export function serializeSchema() {
 
 function buildPublishedSchema() {
   const source = buildSchema();
-  const canonicalNames = [
-    'site',
-    'pages',
-    'markdown',
-    'corpus',
-    'i18n',
-    'cache',
-    'discovery',
-    'artifacts',
-    'metadata',
-    'schema',
-    'validation',
-    'plugins',
-    'analytics',
-  ];
-  const properties = Object.fromEntries(
-    canonicalNames.map((name) => [name, compactPublishedSchema(source.properties[name])]),
-  );
+  const canonicalNames = ['site', 'pages', 'markdown', 'corpus', 'i18n', 'cache', 'discovery', 'artifacts', 'metadata', 'schema', 'validation', 'plugins', 'analytics'];
+  const properties = Object.fromEntries(canonicalNames.map((name) => [name, compactPublishedSchema(source.properties[name])]));
 
   return {
     $schema: source.$schema,

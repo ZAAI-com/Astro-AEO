@@ -30,12 +30,7 @@ export function parseDocument(html) {
     const complete = /** @type {any} */ (new DOMParser().parseFromString(normalized, 'text/html'));
     if (complete.documentElement && complete.body) return complete;
   }
-  const document = /** @type {any} */ (
-    new DOMParser().parseFromString(
-      '<!doctype html><html><head></head><body></body></html>',
-      'text/html',
-    )
-  );
+  const document = /** @type {any} */ (new DOMParser().parseFromString('<!doctype html><html><head></head><body></body></html>', 'text/html'));
   // A doctype is only legal at the document level. Linkedom corrupts the tree
   // when one is assigned as fragment body HTML, so discard that non-content
   // token while retaining every actual top-level sibling.

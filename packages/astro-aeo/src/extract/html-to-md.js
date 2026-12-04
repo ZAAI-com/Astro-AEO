@@ -40,9 +40,7 @@ async function importWithDomParser(importTurndown) {
   const hadWindow = Object.hasOwn(root, 'window');
   const previousWindow = root.window;
   const previousWindowObject = isObject(root.window) ? root.window : undefined;
-  const hadWindowParser = previousWindowObject
-    ? Object.hasOwn(previousWindowObject, 'DOMParser')
-    : false;
+  const hadWindowParser = previousWindowObject ? Object.hasOwn(previousWindowObject, 'DOMParser') : false;
   const previousWindowParser = previousWindowObject?.DOMParser;
   let installedGlobalParser = false;
   let installedWindow = false;
@@ -63,9 +61,7 @@ async function importWithDomParser(importTurndown) {
 
   try {
     const imported = await importTurndown();
-    return /** @type {TurndownConstructor} */ (
-      typeof imported === 'function' ? imported : imported.default
-    );
+    return /** @type {TurndownConstructor} */ (typeof imported === 'function' ? imported : imported.default);
   } finally {
     if (installedWindowParser && root.window === previousWindow) {
       restoreOwnProperty(root.window, 'DOMParser', hadWindowParser, previousWindowParser);
@@ -119,15 +115,7 @@ function wrapInline(delimiter, content) {
   const outside = (ws) => (ws.includes('\n') ? ws : '');
   /** @param {string} ws */
   const inside = (ws) => (ws.includes('\n') ? '' : ws);
-  return (
-    outside(lead) +
-    delimiter +
-    inside(lead) +
-    body.replace(/[ \t]*\n(?:[ \t]*\n)+[ \t]*/g, ' ') +
-    inside(trail) +
-    delimiter +
-    outside(trail)
-  );
+  return outside(lead) + delimiter + inside(lead) + body.replace(/[ \t]*\n(?:[ \t]*\n)+[ \t]*/g, ' ') + inside(trail) + delimiter + outside(trail);
 }
 
 /** @returns {Promise<import('turndown')>} */

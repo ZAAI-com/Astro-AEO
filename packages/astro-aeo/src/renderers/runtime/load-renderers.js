@@ -37,32 +37,20 @@ async function loadAll(loaders) {
       const exported = await loader.load();
       const implementation = validateMarkdownRendererModule(exported, loader.module);
       if (implementation.name !== loader.name) {
-        throw new TypeError(
-          `preflight name was "${loader.name}" but the runtime module is "${implementation.name}"`,
-        );
+        throw new TypeError(`preflight name was "${loader.name}" but the runtime module is "${implementation.name}"`);
       }
-      if (
-        Boolean(implementation.cache) !== Boolean(loader.cache) ||
-        (implementation.cache &&
-          loader.cache &&
-          (implementation.cache.pure !== loader.cache.pure ||
-            implementation.cache.version !== loader.cache.version))
-      ) {
+      if (Boolean(implementation.cache) !== Boolean(loader.cache) || (implementation.cache && loader.cache && (implementation.cache.pure !== loader.cache.pure || implementation.cache.version !== loader.cache.version))) {
         throw new TypeError('runtime renderer cache declaration changed after preflight');
       }
       renderers.push({
         name: implementation.name,
         module: loader.module,
-        ...(loader.options === undefined
-          ? {}
-          : { options: rendererOptions(loader.options, `${loader.name} runtime options`) }),
+        ...(loader.options === undefined ? {} : { options: rendererOptions(loader.options, `${loader.name} runtime options`) }),
         ...(implementation.cache ? { cache: implementation.cache } : {}),
         render: implementation.render,
       });
     } catch {
-      const message =
-        `Markdown renderer "${loader.module}" failed to load at request time; ` +
-        'rendered HTML extraction was retained.';
+      const message = `Markdown renderer "${loader.module}" failed to load at request time; ` + 'rendered HTML extraction was retained.';
       console.warn(`astro-aeo: ${message}`);
       renderers.push({
         name: loader.name,

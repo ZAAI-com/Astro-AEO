@@ -6,11 +6,7 @@ import { extractMetaContent, extractPageMeta, makeTitleStripper } from './page-m
 import { isIncluded, normalizePath } from '../shared/match.js';
 import { parseDocument } from '../shared/html/html-document.js';
 import { readMarker, removeMarkers, stripMarkersFromHtml } from './page-marker.js';
-import {
-  authoredCanonical,
-  configuredCanonical,
-  stableCanonical,
-} from '../shared/html/canonical.js';
+import { authoredCanonical, configuredCanonical, stableCanonical } from '../shared/html/canonical.js';
 import { resolveMarkdownWithRenderers } from '../renderers/markdown-renderers.js';
 import { sourceKindFor } from './source-kind.js';
 import { sha256Digest } from '../shared/hash.js';
@@ -140,22 +136,7 @@ export { basePrefix };
  * @param {{ key: (stage: string, inputs: unknown) => string; get: (key: string) => unknown; put: (key: string, value: unknown) => void }} [input.extractionCache]
  * @returns {Promise<{ page: AeoPage } | { skip: SkipReason }>}
  */
-export async function buildPage({
-  pathname: rawPathname,
-  html,
-  config,
-  site,
-  td,
-  getTurndown,
-  authored,
-  renderers = [],
-  allowMarker = true,
-  rendering = 'on-demand',
-  publicPathname,
-  routePattern,
-  strip,
-  extractionCache,
-}) {
+export async function buildPage({ pathname: rawPathname, html, config, site, td, getTurndown, authored, renderers = [], allowMarker = true, rendering = 'on-demand', publicPathname, routePattern, strip, extractionCache }) {
   const pathname = normalizePath(rawPathname || '/');
   const emittedPathname = normalizePath(publicPathname ?? pathname);
 
@@ -186,17 +167,10 @@ export async function buildPage({
   // An MDX entry body from `defineAeoPage({ source })`. It is never published
   // as Markdown: only a registered renderer may convert it, and otherwise the
   // rendered HTML is extracted. It still speaks for the page over a route source.
-  const markerBody =
-    !markerWins && marker?.sourceKind === 'mdx' && typeof marker.sourceBody === 'string'
-      ? marker.sourceBody
-      : undefined;
+  const markerBody = !markerWins && marker?.sourceKind === 'mdx' && typeof marker.sourceBody === 'string' ? marker.sourceBody : undefined;
   const authoredWins = !markerWins && markerBody === undefined && authoredMarkdown !== undefined;
-  const sourceMarkdown =
-    markerMarkdown ?? (markerBody === undefined ? authoredMarkdown : undefined);
-  const sourceBody =
-    typeof marker?.sourceBody === 'string'
-      ? marker.sourceBody
-      : (markerMarkdown ?? markerBody ?? authoredMarkdown ?? authored?.body);
+  const sourceMarkdown = markerMarkdown ?? (markerBody === undefined ? authoredMarkdown : undefined);
+  const sourceBody = typeof marker?.sourceBody === 'string' ? marker.sourceBody : (markerMarkdown ?? markerBody ?? authoredMarkdown ?? authored?.body);
   const sourceHash = typeof sourceBody === 'string' ? await sha256Digest(sourceBody) : undefined;
   let markdown = '';
   /** @type {import('../extract/extractor.js').ExtractionDiagnostics | undefined} */
@@ -220,9 +194,7 @@ export async function buildPage({
           ? {
               source: {
                 kind: 'mdx',
-                ...(typeof marker?.sourcePath === 'string' && marker.sourcePath
-                  ? { path: marker.sourcePath }
-                  : {}),
+                ...(typeof marker?.sourcePath === 'string' && marker.sourcePath ? { path: marker.sourcePath } : {}),
                 body: markerBody,
               },
             }
@@ -255,25 +227,10 @@ export async function buildPage({
         baseUrl: url,
       });
       const cached = key ? extractionCache?.get(key) : undefined;
-      const reusable =
-        cached &&
-        typeof cached === 'object' &&
-        typeof (/** @type {any} */ (cached).markdown) === 'string' &&
-        typeof (/** @type {any} */ (cached).plainText) === 'string' &&
-        typeof (/** @type {any} */ (cached).diagnostics?.strategy) === 'string';
-      const extracted = reusable
-        ? /** @type {ReturnType<typeof extractMarkdown>} */ (cached)
-        : extractMarkdown(
-            document,
-            config.markdown.extraction,
-            td ?? (await (getTurndown ?? createTurndown)()),
-            { baseUrl: url },
-          );
-      extractedPlainText = reusable
-        ? /** @type {any} */ (cached).plainText
-        : documentPlainText(document);
-      if (key && !reusable)
-        extractionCache?.put(key, { ...extracted, plainText: extractedPlainText });
+      const reusable = cached && typeof cached === 'object' && typeof (/** @type {any} */ (cached).markdown) === 'string' && typeof (/** @type {any} */ (cached).plainText) === 'string' && typeof (/** @type {any} */ (cached).diagnostics?.strategy) === 'string';
+      const extracted = reusable ? /** @type {ReturnType<typeof extractMarkdown>} */ (cached) : extractMarkdown(document, config.markdown.extraction, td ?? (await (getTurndown ?? createTurndown)()), { baseUrl: url });
+      extractedPlainText = reusable ? /** @type {any} */ (cached).plainText : documentPlainText(document);
+      if (key && !reusable) extractionCache?.put(key, { ...extracted, plainText: extractedPlainText });
       markdown = extracted.markdown;
       extraction = extracted.diagnostics;
     }
@@ -281,48 +238,27 @@ export async function buildPage({
 
   const title = marker?.title || authored?.title || meta.title;
   const description = marker?.description || authored?.description || meta.description;
-  const image =
-    marker?.image || authored?.image || extractMetaContent(cleanHtml, { property: 'og:image' });
+  const image = marker?.image || authored?.image || extractMetaContent(cleanHtml, { property: 'og:image' });
   const declaredLanguage = marker?.language || authored?.language || undefined;
   const version = [marker?.version, authored?.version].find(isPageVersion);
   const versionGroup = [marker?.versionGroup, authored?.versionGroup].find(isVersionGroup);
   const renderedLanguage = document.documentElement?.getAttribute('lang') || undefined;
   const language = declaredLanguage || renderedLanguage || config.site.defaultLocale;
   const published = toIsoTimestamp(marker?.published) ?? toIsoTimestamp(authored?.published);
-  const modified =
-    toIsoTimestamp(marker?.lastModified) ??
-    toIsoTimestamp(authored?.lastModified) ??
-    toIsoTimestamp(meta.modifiedTime);
+  const modified = toIsoTimestamp(marker?.lastModified) ?? toIsoTimestamp(authored?.lastModified) ?? toIsoTimestamp(meta.modifiedTime);
   const markerDirectives = marker?.directives ?? {};
   const authoredDirectives = authored?.directives ?? {};
   /**
    * @param {'index'|'includeInLlms'|'includeInLlmsFull'|'generateMarkdown'} key
    * @param {boolean} fallback
    */
-  const directive = (key, fallback) =>
-    typeof markerDirectives[key] === 'boolean'
-      ? markerDirectives[key]
-      : typeof authoredDirectives[key] === 'boolean'
-        ? authoredDirectives[key]
-        : fallback;
-  const sourcePath =
-    typeof marker?.sourcePath === 'string' && marker.sourcePath
-      ? marker.sourcePath
-      : authored?.path;
-  const kind =
-    marker?.sourceKind ?? authored?.kind ?? sourceKindFor(sourcePath, sourceMarkdown !== undefined);
+  const directive = (key, fallback) => (typeof markerDirectives[key] === 'boolean' ? markerDirectives[key] : typeof authoredDirectives[key] === 'boolean' ? authoredDirectives[key] : fallback);
+  const sourcePath = typeof marker?.sourcePath === 'string' && marker.sourcePath ? marker.sourcePath : authored?.path;
+  const kind = marker?.sourceKind ?? authored?.kind ?? sourceKindFor(sourcePath, sourceMarkdown !== undefined);
   const mdHref = mdHrefFor(emittedPathname, site.base);
   const markdownUrl = stableSite ? new URL(mdHref, stableSite).href : undefined;
-  const authors = Array.isArray(marker?.authors)
-    ? marker.authors
-    : Array.isArray(authored?.authors)
-      ? authored.authors
-      : [];
-  const entities = Array.isArray(marker?.entities)
-    ? marker.entities
-    : Array.isArray(authored?.entities)
-      ? authored.entities
-      : [];
+  const authors = Array.isArray(marker?.authors) ? marker.authors : Array.isArray(authored?.authors) ? authored.authors : [];
+  const entities = Array.isArray(marker?.entities) ? marker.entities : Array.isArray(authored?.entities) ? authored.entities : [];
 
   return {
     page: {
@@ -341,15 +277,11 @@ export async function buildPage({
         ? {
             localeFallback: {
               requested: marker.localeFallback.requested,
-              ...(typeof marker.localeFallback.source === 'string'
-                ? { source: marker.localeFallback.source }
-                : {}),
+              ...(typeof marker.localeFallback.source === 'string' ? { source: marker.localeFallback.source } : {}),
             },
           }
         : {}),
-      ...(Array.isArray(marker?.alternates ?? authored?.alternates)
-        ? { alternates: marker?.alternates ?? authored?.alternates }
-        : {}),
+      ...(Array.isArray(marker?.alternates ?? authored?.alternates) ? { alternates: marker?.alternates ?? authored?.alternates } : {}),
       languageSources: {
         ...(language ? { initial: language } : {}),
         ...(declaredLanguage ? { declared: declaredLanguage } : {}),
@@ -360,22 +292,14 @@ export async function buildPage({
         title,
         ...(description ? { description } : {}),
         ...(image ? { image } : {}),
-        ...(canonicalUrl
-          ? {
-              canonicalSource: authoredLink.canonical
-                ? /** @type {const} */ ('authored')
-                : /** @type {const} */ ('inferred'),
-            }
-          : {}),
+        ...(canonicalUrl ? { canonicalSource: authoredLink.canonical ? /** @type {const} */ ('authored') : /** @type {const} */ ('inferred') } : {}),
       },
       representations: {
         html: cleanHtml,
         markdown,
         plainText: extractedPlainText ?? documentPlainText(document),
       },
-      ...(published || modified
-        ? { dates: { ...(published ? { published } : {}), ...(modified ? { modified } : {}) } }
-        : {}),
+      ...(published || modified ? { dates: { ...(published ? { published } : {}), ...(modified ? { modified } : {}) } } : {}),
       authors: /** @type {import('../schema.js').EntityReference[]} */ (authors),
       entities: /** @type {import('../schema.js').SchemaEntity[]} */ (entities),
       directives: {
@@ -394,14 +318,7 @@ export async function buildPage({
       ...(extraction ? { extraction } : {}),
       source: {
         kind,
-        strategy:
-          markerWins || (rendererWins && markerBody !== undefined)
-            ? 'marker'
-            : authoredWins
-              ? (authored?.strategy ?? 'markdown-route')
-              : rendererWins && authored?.strategy
-                ? authored.strategy
-                : 'rendered',
+        strategy: markerWins || (rendererWins && markerBody !== undefined) ? 'marker' : authoredWins ? (authored?.strategy ?? 'markdown-route') : rendererWins && authored?.strategy ? authored.strategy : 'rendered',
         ...(sourcePath ? { path: sourcePath } : {}),
         ...(typeof sourceBody === 'string' ? { body: sourceBody, hash: sourceHash } : {}),
       },
@@ -425,8 +342,7 @@ export async function buildPage({
                 version: /** @type {const} */ (1),
                 code: 'canonical-conflict',
                 severity: /** @type {const} */ ('warning'),
-                message:
-                  'Multiple valid authored canonical URLs were found; the configured site canonical was used when available.',
+                message: 'Multiple valid authored canonical URLs were found; the configured site canonical was used when available.',
                 pathname,
               },
             ]
@@ -443,9 +359,7 @@ function documentPlainText(document) {
   for (const element of body.querySelectorAll('script,style,noscript,template,iframe')) {
     element.remove();
   }
-  for (const element of body.querySelectorAll(
-    'address,article,aside,blockquote,br,dd,div,dl,dt,figcaption,figure,footer,h1,h2,h3,h4,h5,h6,header,hr,li,main,nav,ol,p,pre,section,table,tr,ul',
-  )) {
+  for (const element of body.querySelectorAll('address,article,aside,blockquote,br,dd,div,dl,dt,figcaption,figure,footer,h1,h2,h3,h4,h5,h6,header,hr,li,main,nav,ol,p,pre,section,table,tr,ul')) {
     element.appendChild(document.createTextNode(' '));
   }
   return (body.textContent ?? '').replace(/\s+/g, ' ').trim();

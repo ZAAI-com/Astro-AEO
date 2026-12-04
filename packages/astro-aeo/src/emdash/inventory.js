@@ -106,9 +106,7 @@ export async function listEmDashPages(reader, options = {}) {
   }
 
   if (truncated) {
-    reader.warn?.(
-      `astro-aeo: the EmDash catalog stopped at maxEntries (${maxEntries}); later entries are not listed.`,
-    );
+    reader.warn?.(`astro-aeo: the EmDash catalog stopped at maxEntries (${maxEntries}); later entries are not listed.`);
   }
   return pages;
 }
@@ -129,15 +127,8 @@ function entryPage(collection, entry, localePrefix) {
     date: entry.publishedAt,
   });
   if (!path) return null;
-  const title = firstText(
-    entry.seo?.title,
-    collection.titleField ? entry.data[collection.titleField] : undefined,
-    entry.data.title,
-  );
-  const description = firstText(
-    entry.seo?.description,
-    ...DESCRIPTION_FIELDS.map((field) => entry.data[field]),
-  );
+  const title = firstText(entry.seo?.title, collection.titleField ? entry.data[collection.titleField] : undefined, entry.data.title);
+  const description = firstText(entry.seo?.description, ...DESCRIPTION_FIELDS.map((field) => entry.data[field]));
   const published = entry.publishedAt ?? undefined;
   const modified = entry.updatedAt ?? undefined;
   return {
@@ -146,9 +137,7 @@ function entryPage(collection, entry, localePrefix) {
     rendering: 'on-demand',
     ...(title ? { title } : {}),
     ...(description ? { description } : {}),
-    ...(published || modified
-      ? { dates: { ...(published ? { published } : {}), ...(modified ? { modified } : {}) } }
-      : {}),
+    ...(published || modified ? { dates: { ...(published ? { published } : {}), ...(modified ? { modified } : {}) } } : {}),
   };
 }
 

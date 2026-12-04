@@ -25,27 +25,17 @@ export async function onAstroBuildDone(state, options) {
   // static file cannot be correct for every host it answers on. Astro rejects
   // prerendered routes under i18n.domains, so this only reaches a domains
   // project whose pages all come from catalogs.
-  const corpusOwnedByRuntime = runtimeOwnsCorpus(
-    state.hasOnDemandProjectPage,
-    state.localeSnapshot,
-  );
+  const corpusOwnedByRuntime = runtimeOwnsCorpus(state.hasOnDemandProjectPage, state.localeSnapshot);
   /** @type {import('../../index.js').Diagnostic[]} */
   const routeDiagnostics = [];
-  if (
-    corpusOwnedByRuntime &&
-    state.hasDynamicProjectPage &&
-    state.config.pages.catalogs.length === 0
-  ) {
+  if (corpusOwnedByRuntime && state.hasDynamicProjectPage && state.config.pages.catalogs.length === 0) {
     routeDiagnostics.push({
       version: 1,
       code: 'dynamic-routes-unindexed',
       severity: 'warning',
-      message:
-        'Request-time middleware owns the corpus for this build, so dynamic page routes cannot be enumerated without a pages.catalogs module.',
+      message: 'Request-time middleware owns the corpus for this build, so dynamic page routes cannot be enumerated without a pages.catalogs module.',
     });
-    state.integrationLogger?.warn(
-      'astro-aeo: this build renders a page on demand, so request-time middleware owns the corpus. Dynamic page routes need pages.catalogs to appear in llms.txt and llms-full.txt.',
-    );
+    state.integrationLogger?.warn('astro-aeo: this build renders a page on demand, so request-time middleware owns the corpus. Dynamic page routes need pages.catalogs to appear in llms.txt and llms-full.txt.');
   }
   if (state.hasPrerenderedCustom404 && state.config.markdown.negotiation !== 'off') {
     routeDiagnostics.push({
@@ -53,26 +43,17 @@ export async function onAstroBuildDone(state, options) {
       code: 'prerendered-custom-404-negotiation',
       severity: 'warning',
       pathname: '/404',
-      message:
-        'A prerendered custom 404 cannot inspect Accept headers; direct .md requests remain available.',
+      message: 'A prerendered custom 404 cannot inspect Accept headers; direct .md requests remain available.',
     });
-    state.integrationLogger?.warn(
-      'astro-aeo: the custom /404 route is prerendered and cannot negotiate Markdown. Keep direct .md companions, or render the 404 on demand.',
-    );
+    state.integrationLogger?.warn('astro-aeo: the custom /404 route is prerendered and cannot negotiate Markdown. Keep direct .md companions, or render the 404 on demand.');
   }
-  const diagnostics = [
-    ...state.catalogDiagnostics,
-    ...state.rendererDiagnostics,
-    ...routeDiagnostics,
-  ];
+  const diagnostics = [...state.catalogDiagnostics, ...state.rendererDiagnostics, ...routeDiagnostics];
   state.activeDiagnostics = diagnostics;
   state.runtimeCanonicalUrls.clear();
   if (state.siteUrl) {
     for (const pathname of state.runtimePagePaths) {
       try {
-        state.runtimeCanonicalUrls.add(
-          absoluteUrl(state.siteUrl, state.base, pathname, state.trailingSlash),
-        );
+        state.runtimeCanonicalUrls.add(absoluteUrl(state.siteUrl, state.base, pathname, state.trailingSlash));
       } catch {
         // Skip paths that cannot form a canonical absolute URL.
       }
@@ -81,9 +62,7 @@ export async function onAstroBuildDone(state, options) {
       const pathname = typeof page?.pathname === 'string' ? page.pathname : null;
       if (!pathname) continue;
       try {
-        state.runtimeCanonicalUrls.add(
-          absoluteUrl(state.siteUrl, state.base, pathname, state.trailingSlash),
-        );
+        state.runtimeCanonicalUrls.add(absoluteUrl(state.siteUrl, state.base, pathname, state.trailingSlash));
       } catch {
         // Skip paths that cannot form a canonical absolute URL.
       }

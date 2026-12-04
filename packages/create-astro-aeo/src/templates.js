@@ -63,15 +63,7 @@ export const GITIGNORE_STANDIN = '_gitignore';
  * Path segments that only build output, installs or local state produce. Git never tracks
  * them in a recipe; a template that would contain one is refused instead of shipped.
  */
-const GENERATED = new Set([
-  'node_modules',
-  'dist',
-  '.astro',
-  '.wrangler',
-  '.vercel',
-  '.netlify',
-  '.emdash',
-]);
+const GENERATED = new Set(['node_modules', 'dist', '.astro', '.wrangler', '.vercel', '.netlify', '.emdash']);
 
 /**
  * The template path of a recipe file: `.gitignore` at any depth becomes `_gitignore`.
@@ -80,9 +72,7 @@ const GENERATED = new Set([
  * @returns {string}
  */
 export function templatePath(path) {
-  return posix.basename(path) === '.gitignore'
-    ? posix.join(posix.dirname(path), GITIGNORE_STANDIN)
-    : path;
+  return posix.basename(path) === '.gitignore' ? posix.join(posix.dirname(path), GITIGNORE_STANDIN) : path;
 }
 
 /**
@@ -95,9 +85,7 @@ export function templatePath(path) {
  */
 export function pinAstroAeo(source, version) {
   const manifest = JSON.parse(String(source));
-  const field = ['dependencies', 'devDependencies'].find(
-    (key) => typeof manifest[key]?.['astro-aeo'] === 'string',
-  );
+  const field = ['dependencies', 'devDependencies'].find((key) => typeof manifest[key]?.['astro-aeo'] === 'string');
   if (!field) throw new Error('the recipe package.json does not depend on astro-aeo');
   manifest[field]['astro-aeo'] = `^${version}`;
   return Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`);
@@ -126,9 +114,7 @@ function ownRepositoryUrl() {
     const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
     ownRepository = repositoryWebUrl(String(pkg.repository?.url ?? pkg.repository ?? ''));
     if (!/^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(ownRepository)) {
-      throw new Error(
-        `create-astro-aeo's repository.url is not a GitHub repository: ${ownRepository}`,
-      );
+      throw new Error(`create-astro-aeo's repository.url is not a GitHub repository: ${ownRepository}`);
     }
   }
   return ownRepository;
@@ -170,15 +156,7 @@ export function rewriteMarkdownLinks(markdown, change) {
         .map((part, index) => {
           // split() with two groups yields text, span, inner backticks, text, ...
           if (index % 3 !== 0) return index % 3 === 1 ? part : '';
-          return part
-            .replace(
-              /(\]\(\s*)(<[^>]*>|[^)\s]+)/g,
-              (_match, head, raw) => `${head}${rewrap(raw, change)}`,
-            )
-            .replace(
-              /(\b(?:href|src)=")([^"]*)(")/g,
-              (_match, head, target, tail) => `${head}${change(target)}${tail}`,
-            );
+          return part.replace(/(\]\(\s*)(<[^>]*>|[^)\s]+)/g, (_match, head, raw) => `${head}${rewrap(raw, change)}`).replace(/(\b(?:href|src)=")([^"]*)(")/g, (_match, head, target, tail) => `${head}${change(target)}${tail}`);
         })
         .join('');
     })
@@ -238,9 +216,7 @@ export function trackedRecipeFiles(recipeDir) {
     encoding: 'utf8',
   });
   if (result.error || result.status !== 0) {
-    throw new Error(
-      `could not list the files git tracks in ${recipeDir}: ${result.error?.message ?? result.stderr.trim()}`,
-    );
+    throw new Error(`could not list the files git tracks in ${recipeDir}: ${result.error?.message ?? result.stderr.trim()}`);
   }
   const files = result.stdout.split('\0').filter(Boolean).sort();
   for (const file of files) {
@@ -276,9 +252,7 @@ export async function recipeTemplate(recipeDir, astroAeoVersion) {
           isDirectory,
         };
         const text = String(data);
-        const rewritten = rewriteMarkdownLinks(text, (target) =>
-          outsideLinkTarget(target, context),
-        );
+        const rewritten = rewriteMarkdownLinks(text, (target) => outsideLinkTarget(target, context));
         if (rewritten !== text) data = Buffer.from(rewritten);
       }
       return { path: templatePath(path), data };
@@ -297,9 +271,7 @@ export async function recipeTemplate(recipeDir, astroAeoVersion) {
 function git(cwd, args) {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
   if (result.error || result.status !== 0) {
-    throw new Error(
-      `git ${args.join(' ')} failed in ${cwd}: ${result.error?.message ?? result.stderr.trim()}`,
-    );
+    throw new Error(`git ${args.join(' ')} failed in ${cwd}: ${result.error?.message ?? result.stderr.trim()}`);
   }
   return result.stdout;
 }
@@ -343,9 +315,7 @@ export function recipeDescriptions(readme) {
  * @returns {Promise<TemplateEntry[]>}
  */
 export async function readRecipeIndex(recipesDir) {
-  const folders = (await readdir(recipesDir, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name);
+  const folders = (await readdir(recipesDir, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
   const descriptions = recipeDescriptions(await readFile(join(recipesDir, 'README.md'), 'utf8'));
   const problems = [];
   for (const name of folders) {
@@ -378,11 +348,7 @@ export async function findRepository(packageRoot) {
   let directory = packageRoot;
   for (;;) {
     const astroAeo = join(directory, 'packages', 'astro-aeo', 'package.json');
-    if (
-      existsSync(join(directory, 'pnpm-workspace.yaml')) &&
-      existsSync(join(directory, 'recipes', 'README.md')) &&
-      existsSync(astroAeo)
-    ) {
+    if (existsSync(join(directory, 'pnpm-workspace.yaml')) && existsSync(join(directory, 'recipes', 'README.md')) && existsSync(astroAeo)) {
       const { version } = JSON.parse(await readFile(astroAeo, 'utf8'));
       return { recipesDir: join(directory, 'recipes'), astroAeoVersion: version };
     }
@@ -460,9 +426,7 @@ export async function openTemplates(packageRoot) {
   }
   const repository = await findRepository(packageRoot);
   if (!repository) {
-    throw new Error(
-      `no templates found: ${packageRoot} has no templates/ folder and is not inside the Astro-AEO repository`,
-    );
+    throw new Error(`no templates found: ${packageRoot} has no templates/ folder and is not inside the Astro-AEO repository`);
   }
   const { recipesDir, astroAeoVersion } = repository;
   const entries = await readRecipeIndex(recipesDir);

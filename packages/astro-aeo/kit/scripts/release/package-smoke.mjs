@@ -159,10 +159,7 @@ export function derivePackRequirements(pkg, root = PACKAGE_ROOT) {
     requirements.patterns.push({ directory, name: reach.name, glob, reason: why(reach) });
   }
   for (const reach of closure.computed) {
-    requirements.problems.push(
-      `file reference cannot be derived: new URL(${reach.specifier}, import.meta.url) in ` +
-        `${local(reach.from)}, from ${labels.get(reach.entry)}; start it with a literal path`,
-    );
+    requirements.problems.push(`file reference cannot be derived: new URL(${reach.specifier}, import.meta.url) in ` + `${local(reach.from)}, from ${labels.get(reach.entry)}; start it with a literal path`);
   }
   return requirements;
 }
@@ -184,9 +181,7 @@ export function checkPackContents({ files, tracked, requirements }) {
   }
   for (const { directory, name, glob, reason } of requirements.patterns) {
     const prefix = directory ? `${directory}/` : '';
-    const matches = (tracked ?? files).filter(
-      (path) => path.startsWith(prefix) && name.test(path.slice(prefix.length)),
-    );
+    const matches = (tracked ?? files).filter((path) => path.startsWith(prefix) && name.test(path.slice(prefix.length)));
     if (matches.length === 0) errors.push(`no package file matches ${glob} (${reason})`);
     for (const path of matches) {
       if (!packed.has(path)) {
@@ -267,25 +262,17 @@ async function main() {
     if (contentErrors.length > 0) throw new Error(contentErrors.join('\n'));
     if (sizeErrors.length > 0 && !allowSizeOverage) throw new Error(sizeErrors.join('\n'));
     for (const error of sizeErrors) console.warn(`SIZE OVERAGE ALLOWED FOR DIAGNOSTICS: ${error}`);
-    console.log(
-      `Packed ${metadata.filename}: ${metadata.size} bytes packed, ${metadata.unpackedSize} bytes unpacked, ${metadata.entryCount} files.`,
-    );
+    console.log(`Packed ${metadata.filename}: ${metadata.size} bytes packed, ${metadata.unpackedSize} bytes unpacked, ${metadata.entryCount} files.`);
 
     if (!inspectOnly) {
       const consumer = resolve(temporary, 'consumer');
       await mkdir(resolve(consumer, 'src/pages'), { recursive: true });
       const tarball = resolve(packDirectory, metadata.filename);
       // Only a Git install needs a revision; tarball mode also runs outside a checkout.
-      const revision = gitInstall
-        ? run('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, capture: true }).trim()
-        : null;
+      const revision = gitInstall ? run('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, capture: true }).trim() : null;
       const dependency = gitInstall ? gitDependency(revision ?? '') : `file:${tarball}`;
-      console.log(
-        `Installing ${gitInstall ? `Git HEAD ${revision} (committed files only)` : 'the working-tree tarball'}.`,
-      );
-      const installedAstro = JSON.parse(
-        await readFile(resolve(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'),
-      ).version;
+      console.log(`Installing ${gitInstall ? `Git HEAD ${revision} (committed files only)` : 'the working-tree tarball'}.`);
+      const installedAstro = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8')).version;
       await writeFile(
         resolve(consumer, 'package.json'),
         `${JSON.stringify(
@@ -299,14 +286,8 @@ async function main() {
           2,
         )}\n`,
       );
-      await writeFile(
-        resolve(consumer, 'astro.config.mjs'),
-        `import { defineConfig } from 'astro/config';\nimport aeo from 'astro-aeo';\n\nexport default defineConfig({\n  site: 'https://example.test',\n  integrations: [aeo()],\n});\n`,
-      );
-      await writeFile(
-        resolve(consumer, 'pnpm-workspace.yaml'),
-        'allowBuilds:\n  esbuild: true\n  sharp: false\n',
-      );
+      await writeFile(resolve(consumer, 'astro.config.mjs'), `import { defineConfig } from 'astro/config';\nimport aeo from 'astro-aeo';\n\nexport default defineConfig({\n  site: 'https://example.test',\n  integrations: [aeo()],\n});\n`);
+      await writeFile(resolve(consumer, 'pnpm-workspace.yaml'), 'allowBuilds:\n  esbuild: true\n  sharp: false\n');
       await writeFile(resolve(consumer, '.npmrc'), 'auto-install-peers=false\n');
       await writeFile(
         resolve(consumer, 'src/pages/index.astro'),
@@ -356,12 +337,7 @@ async function main() {
       if (!markdown.includes('# Authored source')) {
         throw new Error('packed Astro fixture did not preserve the authored Markdown source');
       }
-      const installedSchema = JSON.parse(
-        await readFile(
-          resolve(consumer, 'node_modules/astro-aeo/schema/astro-aeo.schema.json'),
-          'utf8',
-        ),
-      );
+      const installedSchema = JSON.parse(await readFile(resolve(consumer, 'node_modules/astro-aeo/schema/astro-aeo.schema.json'), 'utf8'));
       if (installedSchema.title !== 'Astro-AEO configuration') {
         throw new Error('installed configuration schema is missing or invalid');
       }
@@ -391,19 +367,12 @@ async function main() {
       // Installing optional peers must be the only action that activates their
       // importable adapter subpaths. Core imports and the ordinary Astro build
       // above deliberately run before either peer is declared by the consumer.
-      const installedMdx = JSON.parse(
-        await readFile(resolve(PACKAGE_ROOT, 'node_modules/@mdx-js/mdx/package.json'), 'utf8'),
-      ).version;
-      const installedDefuddle = JSON.parse(
-        await readFile(resolve(PACKAGE_ROOT, 'node_modules/defuddle/package.json'), 'utf8'),
-      ).version;
+      const installedMdx = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'node_modules/@mdx-js/mdx/package.json'), 'utf8')).version;
+      const installedDefuddle = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'node_modules/defuddle/package.json'), 'utf8')).version;
       const consumerPackage = JSON.parse(await readFile(resolve(consumer, 'package.json'), 'utf8'));
       consumerPackage.dependencies['@mdx-js/mdx'] = installedMdx;
       consumerPackage.dependencies.defuddle = installedDefuddle;
-      await writeFile(
-        resolve(consumer, 'package.json'),
-        `${JSON.stringify(consumerPackage, null, 2)}\n`,
-      );
+      await writeFile(resolve(consumer, 'package.json'), `${JSON.stringify(consumerPackage, null, 2)}\n`);
       // This install must not be frozen. The consumer's manifest was just edited to
       // declare both optional peers, so its lockfile is intentionally stale here, and
       // pnpm defaults frozen-lockfile to true whenever CI is set.
@@ -433,29 +402,12 @@ async function main() {
       for (const fixture of ['types-consumer', 'js-consumer']) {
         const directory = resolve(consumer, 'fixtures', fixture);
         await mkdir(directory, { recursive: true });
-        for (const file of [
-          'tsconfig.json',
-          fixture === 'types-consumer' ? 'consumer.ts' : 'consumer.js',
-        ]) {
-          await writeFile(
-            resolve(directory, file),
-            await readFile(resolve(PACKAGE_ROOT, 'test', 'fixtures', 'consumers', fixture, file)),
-          );
+        for (const file of ['tsconfig.json', fixture === 'types-consumer' ? 'consumer.ts' : 'consumer.js']) {
+          await writeFile(resolve(directory, file), await readFile(resolve(PACKAGE_ROOT, 'test', 'fixtures', 'consumers', fixture, file)));
         }
-        run(
-          'node',
-          [
-            resolve(PACKAGE_ROOT, 'node_modules/typescript-floor/bin/tsc'),
-            '--noEmit',
-            '-p',
-            resolve(directory, 'tsconfig.json'),
-          ],
-          { cwd: consumer },
-        );
+        run('node', [resolve(PACKAGE_ROOT, 'node_modules/typescript-floor/bin/tsc'), '--noEmit', '-p', resolve(directory, 'tsconfig.json')], { cwd: consumer });
       }
-      console.log(
-        `${gitInstall ? 'Git dependency' : 'Packed tarball'} imports, Astro build, TypeScript and JSDoc consumers passed.`,
-      );
+      console.log(`${gitInstall ? 'Git dependency' : 'Packed tarball'} imports, Astro build, TypeScript and JSDoc consumers passed.`);
     }
   } finally {
     if (keepTemporary) console.log(`Kept package smoke directory: ${temporary}`);

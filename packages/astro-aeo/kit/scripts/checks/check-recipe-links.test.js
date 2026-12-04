@@ -48,44 +48,28 @@ describe('checkRecipeLinks', () => {
     const importers = {
       'recipes/blog': { dependencies: { 'astro-aeo': { specifier: '^2.0.0', version: '2.0.1' } } },
     };
-    expect(check([recipe()], importers)).toEqual([
-      "recipes/blog resolves astro-aeo@^2.0.0 to 2.0.1 in pnpm-lock.yaml, not the working tree (link:../../packages/astro-aeo); does the range include the package's version?",
-    ]);
+    expect(check([recipe()], importers)).toEqual(["recipes/blog resolves astro-aeo@^2.0.0 to 2.0.1 in pnpm-lock.yaml, not the working tree (link:../../packages/astro-aeo); does the range include the package's version?"]);
   });
 
   test('fails when a recipe folder is not a workspace member', () => {
-    expect(check([recipe()], {})).toEqual([
-      'recipes/blog is not a workspace member (pnpm-lock.yaml has no importer for it); list it in pnpm-workspace.yaml and run pnpm install',
-    ]);
+    expect(check([recipe()], {})).toEqual(['recipes/blog is not a workspace member (pnpm-lock.yaml has no importer for it); list it in pnpm-workspace.yaml and run pnpm install']);
   });
 
   test('fails when the installed link points elsewhere or is missing', () => {
-    expect(check([recipe({ installed: '/store/astro-aeo@2.0.1/node_modules/astro-aeo' })])).toEqual(
-      [
-        'recipes/blog/node_modules/astro-aeo is /store/astro-aeo@2.0.1/node_modules/astro-aeo, not packages/astro-aeo; run pnpm install',
-      ],
-    );
-    expect(check([recipe({ installed: null })])).toEqual([
-      'recipes/blog/node_modules/astro-aeo is not installed, not packages/astro-aeo; run pnpm install',
-    ]);
+    expect(check([recipe({ installed: '/store/astro-aeo@2.0.1/node_modules/astro-aeo' })])).toEqual(['recipes/blog/node_modules/astro-aeo is /store/astro-aeo@2.0.1/node_modules/astro-aeo, not packages/astro-aeo; run pnpm install']);
+    expect(check([recipe({ installed: null })])).toEqual(['recipes/blog/node_modules/astro-aeo is not installed, not packages/astro-aeo; run pnpm install']);
   });
 
   test('requires a plain semver range, so a copied recipe still installs from npm', () => {
     for (const range of ['workspace:*', 'link:../../packages/astro-aeo', 'file:../x', 'a/b']) {
       const manifest = { dependencies: { 'astro-aeo': range } };
-      expect(check([recipe({ manifest })])).toEqual([
-        `recipes/blog declares astro-aeo as "${range}"; keep a plain semver range so a copied recipe installs from npm`,
-      ]);
+      expect(check([recipe({ manifest })])).toEqual([`recipes/blog declares astro-aeo as "${range}"; keep a plain semver range so a copied recipe installs from npm`]);
     }
   });
 
   test('fails when a folder has no manifest or no astro-aeo dependency', () => {
-    expect(check([recipe({ manifest: null })])).toEqual([
-      'recipes/blog has no package.json, so it cannot be a workspace member',
-    ]);
-    expect(check([recipe({ manifest: { dependencies: { astro: '^7.4.13' } } })])).toEqual([
-      'recipes/blog does not depend on astro-aeo',
-    ]);
+    expect(check([recipe({ manifest: null })])).toEqual(['recipes/blog has no package.json, so it cannot be a workspace member']);
+    expect(check([recipe({ manifest: { dependencies: { astro: '^7.4.13' } } })])).toEqual(['recipes/blog does not depend on astro-aeo']);
   });
 });
 

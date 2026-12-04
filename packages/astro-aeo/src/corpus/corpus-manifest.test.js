@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import {
-  createCorpusManifest,
-  normalizeCorpusManifest,
-  serializeCorpusManifest,
-} from './corpus-manifest.js';
+import { createCorpusManifest, normalizeCorpusManifest, serializeCorpusManifest } from './corpus-manifest.js';
 import { sha256Digest } from '../shared/hash.js';
 
 describe('CorpusManifestV1', () => {
@@ -90,10 +86,6 @@ describe('CorpusManifestV1', () => {
       ],
       artifacts: [],
     });
-    expect(manifest.pages[0].chunks).toEqual([
-      '/llms/pages-0002.txt',
-      '/llms/pages-9999.txt',
-      '/llms/pages-10000.txt',
-    ]);
+    expect(manifest.pages[0].chunks).toEqual(['/llms/pages-0002.txt', '/llms/pages-9999.txt', '/llms/pages-10000.txt']);
   });
 });

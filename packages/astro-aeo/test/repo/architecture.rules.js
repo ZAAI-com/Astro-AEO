@@ -96,9 +96,7 @@ export function createLayout(config) {
     const segments = path.slice('src/'.length).split('/');
     if (segments.length === 1) return config.nodeEntries.includes(path) ? 'node' : 'edge';
     if (config.nodeFeatures.includes(segments[0])) return 'node';
-    return segments.slice(1, -1).some((segment) => config.nodeSegments.includes(segment))
-      ? 'node'
-      : 'edge';
+    return segments.slice(1, -1).some((segment) => config.nodeSegments.includes(segment)) ? 'node' : 'edge';
   }
 
   /** @param {string} path */
@@ -119,12 +117,7 @@ export function createLayout(config) {
  * @param {Offender[]} offenders
  */
 export function format(offenders) {
-  return offenders
-    .map(
-      ({ rule, file, target, detail }) =>
-        `${rule} ${file}${target === undefined ? '' : ` -> ${target}`}${detail === undefined ? '' : ` (${detail})`}`,
-    )
-    .sort();
+  return offenders.map(({ rule, file, target, detail }) => `${rule} ${file}${target === undefined ? '' : ` -> ${target}`}${detail === undefined ? '' : ` (${detail})`}`).sort();
 }
 
 /**
@@ -140,11 +133,7 @@ function edgeSafeSources(graph, layout) {
  * @param {ReadonlySet<string>} builtins Bare Node builtin names (`fs`, `path`, ...).
  */
 export function isNodeBuiltin(specifier, builtins) {
-  return (
-    specifier.startsWith('node:') ||
-    builtins.has(specifier) ||
-    builtins.has(specifier.split('/')[0])
-  );
+  return specifier.startsWith('node:') || builtins.has(specifier) || builtins.has(specifier.split('/')[0]);
 }
 
 /**
@@ -158,15 +147,7 @@ export function isNodeBuiltin(specifier, builtins) {
  */
 export function r1NoNodeInEdge(graph, layout, builtins) {
   const edge = edgeSafeSources(graph, layout);
-  return graph.refs
-    .filter(
-      (ref) =>
-        edge.has(ref.from) &&
-        ref.to === undefined &&
-        ref.kind !== 'url' &&
-        isNodeBuiltin(ref.specifier, builtins),
-    )
-    .map((ref) => ({ rule: 'R1', file: ref.from, target: ref.specifier, detail: ref.kind }));
+  return graph.refs.filter((ref) => edge.has(ref.from) && ref.to === undefined && ref.kind !== 'url' && isNodeBuiltin(ref.specifier, builtins)).map((ref) => ({ rule: 'R1', file: ref.from, target: ref.specifier, detail: ref.kind }));
 }
 
 /**
@@ -179,19 +160,8 @@ export function r1NoNodeInEdge(graph, layout, builtins) {
 export function r2EdgeImportsEdge(graph, layout) {
   const edge = edgeSafeSources(graph, layout);
   return graph.refs
-    .filter(
-      (ref) =>
-        edge.has(ref.from) &&
-        isRuntime(ref) &&
-        typeof ref.to === 'string' &&
-        layout.zoneOf(ref.to) !== 'edge',
-    )
-    .map((ref) => ({
-      rule: 'R2',
-      file: ref.from,
-      target: /** @type {string} */ (ref.to),
-      detail: `${ref.kind}, ${layout.zoneOf(/** @type {string} */ (ref.to)) ?? 'unzoned'}`,
-    }));
+    .filter((ref) => edge.has(ref.from) && isRuntime(ref) && typeof ref.to === 'string' && layout.zoneOf(ref.to) !== 'edge')
+    .map((ref) => ({ rule: 'R2', file: ref.from, target: /** @type {string} */ (ref.to), detail: `${ref.kind}, ${layout.zoneOf(/** @type {string} */ (ref.to)) ?? 'unzoned'}` }));
 }
 
 /**
@@ -209,40 +179,19 @@ export function r3BareImports(graph, layout, options) {
   /** @type {Offender[]} */
   const offenders = [];
   for (const ref of graph.refs) {
-    if (
-      !edge.has(ref.from) ||
-      ref.to !== undefined ||
-      (ref.kind !== 'static' && ref.kind !== 'dynamic')
-    )
-      continue;
+    if (!edge.has(ref.from) || ref.to !== undefined || (ref.kind !== 'static' && ref.kind !== 'dynamic')) continue;
     if (isNodeBuiltin(ref.specifier, options.builtins)) continue; // R1 reports it.
     if (options.allow.some((pattern) => pattern.test(ref.specifier))) continue;
     if ((options.perFile[ref.from] ?? []).includes(ref.specifier)) continue;
     offenders.push({ rule: 'R3', file: ref.from, target: ref.specifier, detail: ref.kind });
   }
-  const yaml = graph.refs.filter(
-    (ref) =>
-      ref.to === undefined &&
-      ref.specifier === 'yaml' &&
-      (ref.kind === 'static' || ref.kind === 'dynamic'),
-  );
+  const yaml = graph.refs.filter((ref) => ref.to === undefined && ref.specifier === 'yaml' && (ref.kind === 'static' || ref.kind === 'dynamic'));
   const yamlFiles = [...new Set(yaml.map((ref) => ref.from))];
   for (const ref of yaml) {
-    if (ref.kind !== 'dynamic')
-      offenders.push({
-        rule: 'R3',
-        file: ref.from,
-        target: 'yaml',
-        detail: 'yaml must be a dynamic import',
-      });
+    if (ref.kind !== 'dynamic') offenders.push({ rule: 'R3', file: ref.from, target: 'yaml', detail: 'yaml must be a dynamic import' });
   }
   if (yamlFiles.length !== 1) {
-    offenders.push({
-      rule: 'R3',
-      file: yamlFiles.join(', ') || '(none)',
-      target: 'yaml',
-      detail: `imported by ${yamlFiles.length} files, expected exactly 1`,
-    });
+    offenders.push({ rule: 'R3', file: yamlFiles.join(', ') || '(none)', target: 'yaml', detail: `imported by ${yamlFiles.length} files, expected exactly 1` });
   }
   return offenders;
 }
@@ -289,35 +238,17 @@ export function r4EdgeProviders(graph, layout, options) {
   const tracked = new Set(graph.files);
   for (const provider of options.providers) {
     if (!tracked.has(provider)) {
-      offenders.push({
-        rule: 'R4',
-        file: provider,
-        detail: 'provider entry is not a tracked file',
-      });
+      offenders.push({ rule: 'R4', file: provider, detail: 'provider entry is not a tracked file' });
       continue;
     }
     const closure = runtimeClosure(graph, provider);
-    if (!closure.includes(options.handler))
-      offenders.push({
-        rule: 'R4',
-        file: provider,
-        target: options.handler,
-        detail: 'closure misses the edge handler',
-      });
-    if (closure.length >= options.maxFiles)
-      offenders.push({
-        rule: 'R4',
-        file: provider,
-        detail: `closure has ${closure.length} files, limit is fewer than ${options.maxFiles}`,
-      });
+    if (!closure.includes(options.handler)) offenders.push({ rule: 'R4', file: provider, target: options.handler, detail: 'closure misses the edge handler' });
+    if (closure.length >= options.maxFiles) offenders.push({ rule: 'R4', file: provider, detail: `closure has ${closure.length} files, limit is fewer than ${options.maxFiles}` });
     for (const file of closure) {
       const feature = layout.featureOf(file);
-      if (layout.zoneOf(file) !== 'edge')
-        offenders.push({ rule: 'R4', file: provider, target: file, detail: 'not edge-safe' });
-      else if (options.banned.test(file) || options.bannedFiles.includes(file))
-        offenders.push({ rule: 'R4', file: provider, target: file, detail: 'banned module' });
-      else if (feature !== undefined && !options.features.includes(feature))
-        offenders.push({ rule: 'R4', file: provider, target: file, detail: `feature ${feature}` });
+      if (layout.zoneOf(file) !== 'edge') offenders.push({ rule: 'R4', file: provider, target: file, detail: 'not edge-safe' });
+      else if (options.banned.test(file) || options.bannedFiles.includes(file)) offenders.push({ rule: 'R4', file: provider, target: file, detail: 'banned module' });
+      else if (feature !== undefined && !options.features.includes(feature)) offenders.push({ rule: 'R4', file: provider, target: file, detail: `feature ${feature}` });
     }
   }
   return offenders;
@@ -337,41 +268,19 @@ export function r5DevOnlyModules(graph, options) {
   const offenders = [];
   const tracked = new Set(graph.files);
   for (const file of [options.devLoopback, options.rewriteDiagnostics]) {
-    if (!tracked.has(file))
-      offenders.push({ rule: 'R5', file, detail: 'pinned module is not a tracked file' });
+    if (!tracked.has(file)) offenders.push({ rule: 'R5', file, detail: 'pinned module is not a tracked file' });
   }
   for (const ref of graph.refs) {
     if (ref.to === options.devLoopback && ref.kind === 'static') {
-      offenders.push({
-        rule: 'R5',
-        file: ref.from,
-        target: ref.to,
-        detail: 'static import of the development loopback',
-      });
+      offenders.push({ rule: 'R5', file: ref.from, target: ref.to, detail: 'static import of the development loopback' });
     }
   }
-  const importers = new Set(
-    graph.refs
-      .filter((ref) => ref.to === options.rewriteDiagnostics && isRuntime(ref))
-      .map((ref) => ref.from),
-  );
+  const importers = new Set(graph.refs.filter((ref) => ref.to === options.rewriteDiagnostics && isRuntime(ref)).map((ref) => ref.from));
   for (const file of importers) {
-    if (!options.rewriteImporters.includes(file))
-      offenders.push({
-        rule: 'R5',
-        file,
-        target: options.rewriteDiagnostics,
-        detail: 'unexpected importer',
-      });
+    if (!options.rewriteImporters.includes(file)) offenders.push({ rule: 'R5', file, target: options.rewriteDiagnostics, detail: 'unexpected importer' });
   }
   for (const file of options.rewriteImporters) {
-    if (!importers.has(file))
-      offenders.push({
-        rule: 'R5',
-        file,
-        target: options.rewriteDiagnostics,
-        detail: 'pinned importer no longer imports it',
-      });
+    if (!importers.has(file)) offenders.push({ rule: 'R5', file, target: options.rewriteDiagnostics, detail: 'pinned importer no longer imports it' });
   }
   return offenders;
 }
@@ -451,37 +360,18 @@ export function r6FeatureDag(graph, layout, options) {
   /** @type {Offender[]} */
   const offenders = [];
   for (const unit of options.units) {
-    if (!Object.hasOwn(options.allow, unit))
-      offenders.push({ rule: 'R6', file: 'ALLOW', target: unit, detail: 'unit has no entry' });
+    if (!Object.hasOwn(options.allow, unit)) offenders.push({ rule: 'R6', file: 'ALLOW', target: unit, detail: 'unit has no entry' });
   }
   for (const [feature, targets] of Object.entries(options.allow)) {
     for (const name of [feature, ...targets]) {
-      if (!options.units.includes(name))
-        offenders.push({
-          rule: 'R6',
-          file: `ALLOW.${feature}`,
-          target: name,
-          detail: 'not a feature',
-        });
+      if (!options.units.includes(name)) offenders.push({ rule: 'R6', file: `ALLOW.${feature}`, target: name, detail: 'not a feature' });
     }
-    if (targets.includes(feature))
-      offenders.push({
-        rule: 'R6',
-        file: `ALLOW.${feature}`,
-        target: feature,
-        detail: 'a feature never needs itself',
-      });
+    if (targets.includes(feature)) offenders.push({ rule: 'R6', file: `ALLOW.${feature}`, target: feature, detail: 'a feature never needs itself' });
   }
   const sorted = topologicalOrder(options.allow);
-  if (sorted.cycle)
-    offenders.push({ rule: 'R6', file: 'ALLOW', detail: `cycle ${sorted.cycle.join(' -> ')}` });
+  if (sorted.cycle) offenders.push({ rule: 'R6', file: 'ALLOW', detail: `cycle ${sorted.cycle.join(' -> ')}` });
   for (const file of graph.files) {
-    if (
-      isSource(file) &&
-      layout.zoneOf(file) !== undefined &&
-      layout.legacyKey(file) === undefined &&
-      layout.featureOf(file) === undefined
-    ) {
+    if (isSource(file) && layout.zoneOf(file) !== undefined && layout.legacyKey(file) === undefined && layout.featureOf(file) === undefined) {
       offenders.push({ rule: 'R6', file, detail: 'belongs to no feature' });
     }
   }
@@ -490,24 +380,13 @@ export function r6FeatureDag(graph, layout, options) {
   for (const { ref, from, to } of featureEdges(graph, layout)) {
     used.add(`${from}>${to}`);
     if (!(options.allow[from] ?? []).includes(to)) {
-      offenders.push({
-        rule: 'R6',
-        file: /** @type {string} */ (ref.from),
-        target: /** @type {string} */ (ref.to),
-        detail: `${from} may not import ${to}`,
-      });
+      offenders.push({ rule: 'R6', file: /** @type {string} */ (ref.from), target: /** @type {string} */ (ref.to), detail: `${from} may not import ${to}` });
     }
   }
   if (options.requireUsed) {
     for (const [from, targets] of Object.entries(options.allow)) {
       for (const to of targets) {
-        if (!used.has(`${from}>${to}`))
-          offenders.push({
-            rule: 'R6',
-            file: `ALLOW.${from}`,
-            target: to,
-            detail: 'unused allowance',
-          });
+        if (!used.has(`${from}>${to}`)) offenders.push({ rule: 'R6', file: `ALLOW.${from}`, target: to, detail: 'unused allowance' });
       }
     }
   }
@@ -530,25 +409,11 @@ export function r7SchemaLeaf(graph, layout, options) {
   const pinned = new Set(options.pinned.map(([from, to]) => `${from}>${to}`));
   for (const { ref, from } of featureEdges(graph, layout)) {
     if (from !== options.feature) continue;
-    if (!pinned.has(`${ref.from}>${ref.to}`))
-      offenders.push({
-        rule: 'R7',
-        file: ref.from,
-        target: /** @type {string} */ (ref.to),
-        detail: 'unpinned edge out of the leaf',
-      });
+    if (!pinned.has(`${ref.from}>${ref.to}`)) offenders.push({ rule: 'R7', file: ref.from, target: /** @type {string} */ (ref.to), detail: 'unpinned edge out of the leaf' });
   }
-  const existing = new Set(
-    graph.refs.filter((ref) => isRuntime(ref)).map((ref) => `${ref.from}>${ref.to}`),
-  );
+  const existing = new Set(graph.refs.filter((ref) => isRuntime(ref)).map((ref) => `${ref.from}>${ref.to}`));
   for (const [from, to] of options.pinned) {
-    if (!existing.has(`${from}>${to}`))
-      offenders.push({
-        rule: 'R7',
-        file: from,
-        target: to,
-        detail: 'pinned edge no longer exists',
-      });
+    if (!existing.has(`${from}>${to}`)) offenders.push({ rule: 'R7', file: from, target: to, detail: 'pinned edge no longer exists' });
   }
   return offenders;
 }
@@ -561,14 +426,7 @@ export function r7SchemaLeaf(graph, layout, options) {
  * @returns {Offender[]}
  */
 export function r8TypeRefsResolve(graph) {
-  return graph.refs
-    .filter((ref) => ref.kind === 'typeOnly' && ref.to === null)
-    .map((ref) => ({
-      rule: 'R8',
-      file: ref.from,
-      target: ref.specifier,
-      detail: 'names no tracked file',
-    }));
+  return graph.refs.filter((ref) => ref.kind === 'typeOnly' && ref.to === null).map((ref) => ({ rule: 'R8', file: ref.from, target: ref.specifier, detail: 'names no tracked file' }));
 }
 
 /**
@@ -578,9 +436,7 @@ export function r8TypeRefsResolve(graph) {
  * @returns {Offender[]}
  */
 export function unresolvedRuntimeRefs(graph) {
-  return graph.refs
-    .filter((ref) => isRuntime(ref) && ref.to === null)
-    .map((ref) => ({ rule: 'resolve', file: ref.from, target: ref.specifier, detail: ref.kind }));
+  return graph.refs.filter((ref) => isRuntime(ref) && ref.to === null).map((ref) => ({ rule: 'resolve', file: ref.from, target: ref.specifier, detail: ref.kind }));
 }
 
 /**
@@ -595,18 +451,13 @@ export function unresolvedRuntimeRefs(graph) {
 export function r9SrcRoot(graph, options) {
   /** @type {Offender[]} */
   const offenders = [];
-  const root = graph.files.filter(
-    (file) => file.startsWith('src/') && !file.slice(4).includes('/'),
-  );
+  const root = graph.files.filter((file) => file.startsWith('src/') && !file.slice(4).includes('/'));
   for (const file of root) {
-    if (/\.test\.[cm]?[jt]s$/.test(file))
-      offenders.push({ rule: 'R9', file, detail: 'test at the src/ root' });
-    else if (!options.exportTargets.includes(file) && !options.optional.includes(file))
-      offenders.push({ rule: 'R9', file, detail: 'not an export target' });
+    if (/\.test\.[cm]?[jt]s$/.test(file)) offenders.push({ rule: 'R9', file, detail: 'test at the src/ root' });
+    else if (!options.exportTargets.includes(file) && !options.optional.includes(file)) offenders.push({ rule: 'R9', file, detail: 'not an export target' });
   }
   for (const file of options.exportTargets) {
-    if (!root.includes(file))
-      offenders.push({ rule: 'R9', file, detail: 'export target missing from the src/ root' });
+    if (!root.includes(file)) offenders.push({ rule: 'R9', file, detail: 'export target missing from the src/ root' });
   }
   return offenders;
 }
@@ -631,28 +482,19 @@ export function r10NoLooseFiles(graph, options) {
     if (segments.length === 1) continue; // R9
     const [feature, ...rest] = segments;
     const name = /** @type {string} */ (rest.pop());
-    if (options.legacyFolders.includes(feature))
-      offenders.push({ rule: 'R10', file, detail: `old folder name ${feature}` });
+    if (options.legacyFolders.includes(feature)) offenders.push({ rule: 'R10', file, detail: `old folder name ${feature}` });
     if (!options.features.includes(feature)) {
       offenders.push({ rule: 'R10', file, detail: `${feature} is not a feature` });
       continue;
     }
     for (const folder of rest) {
-      if (
-        !options.zoneFolders.includes(folder) &&
-        !(options.subAreas[feature] ?? []).includes(folder)
-      ) {
-        offenders.push({
-          rule: 'R10',
-          file,
-          detail: `subfolder ${folder} is neither a zone nor a declared sub-area of ${feature}`,
-        });
+      if (!options.zoneFolders.includes(folder) && !(options.subAreas[feature] ?? []).includes(folder)) {
+        offenders.push({ rule: 'R10', file, detail: `subfolder ${folder} is neither a zone nor a declared sub-area of ${feature}` });
       }
     }
     if (DECLARATION.test(name)) {
       const entry = file.replace(/\.d\.([cm]?)ts$/, '.$1js');
-      if (!options.nestedEntries.includes(entry))
-        offenders.push({ rule: 'R10', file, detail: 'declaration beside no nested entry' });
+      if (!options.nestedEntries.includes(entry)) offenders.push({ rule: 'R10', file, detail: 'declaration beside no nested entry' });
     } else if (!/\.js$/.test(name) && !/\.astro$/.test(name) && name !== 'README.md') {
       offenders.push({ rule: 'R10', file, detail: 'file kind not allowed in a feature' });
     }
@@ -681,17 +523,11 @@ export function r11CliFolders(graph, layout, options) {
   /** @type {Offender[]} */
   const offenders = [];
   for (const ref of graph.refs) {
-    if (!isRuntime(ref) || typeof ref.to !== 'string' || layout.featureOf(ref.to) === undefined)
-      continue;
+    if (!isRuntime(ref) || typeof ref.to !== 'string' || layout.featureOf(ref.to) === undefined) continue;
     const folder = cliFolder(ref.to);
     if (folder === undefined || ref.from === options.bin || ref.from.startsWith(folder)) continue;
     if (layout.featureOf(ref.from) === undefined) continue;
-    offenders.push({
-      rule: 'R11',
-      file: ref.from,
-      target: ref.to,
-      detail: `only the bin entry imports ${folder}`,
-    });
+    offenders.push({ rule: 'R11', file: ref.from, target: ref.to, detail: `only the bin entry imports ${folder}` });
   }
   return offenders;
 }
@@ -710,64 +546,23 @@ export function r12UrlTargets(graph, layout, options) {
   /** @type {Offender[]} */
   const offenders = [];
   for (const ref of graph.refs) {
-    if (ref.kind === 'url' && ref.to === null)
-      offenders.push({
-        rule: 'R12',
-        file: ref.from,
-        target: ref.specifier,
-        detail: 'URL names no tracked file',
-      });
+    if (ref.kind === 'url' && ref.to === null) offenders.push({ rule: 'R12', file: ref.from, target: ref.specifier, detail: 'URL names no tracked file' });
   }
   for (const [file, facts] of Object.entries(graph.facts ?? {})) {
     for (const pattern of facts.urlPatterns ?? []) {
-      if (options.patternMatches(file, pattern) === 0)
-        offenders.push({
-          rule: 'R12',
-          file,
-          target: pattern,
-          detail: 'URL pattern matches no tracked file',
-        });
+      if (options.patternMatches(file, pattern) === 0) offenders.push({ rule: 'R12', file, target: pattern, detail: 'URL pattern matches no tracked file' });
     }
     for (const expression of facts.urlComputed ?? []) {
-      offenders.push({
-        rule: 'R12',
-        file,
-        target: expression,
-        detail: 'URL cannot be resolved statically',
-      });
+      offenders.push({ rule: 'R12', file, target: expression, detail: 'URL cannot be resolved statically' });
     }
   }
-  const actual = new Set(
-    graph.refs
-      .filter(
-        (ref) => ref.from === options.emitter && ref.kind === 'url' && typeof ref.to === 'string',
-      )
-      .map((ref) => /** @type {string} */ (ref.to)),
-  );
+  const actual = new Set(graph.refs.filter((ref) => ref.from === options.emitter && ref.kind === 'url' && typeof ref.to === 'string').map((ref) => /** @type {string} */ (ref.to)));
   for (const target of actual) {
-    if (!(target in options.targets))
-      offenders.push({
-        rule: 'R12',
-        file: options.emitter,
-        target,
-        detail: 'unpinned generated-code target',
-      });
+    if (!(target in options.targets)) offenders.push({ rule: 'R12', file: options.emitter, target, detail: 'unpinned generated-code target' });
   }
   for (const [target, zone] of Object.entries(options.targets)) {
-    if (!actual.has(target))
-      offenders.push({
-        rule: 'R12',
-        file: options.emitter,
-        target,
-        detail: 'pinned generated-code target not emitted',
-      });
-    else if (layout.zoneOf(target) !== zone)
-      offenders.push({
-        rule: 'R12',
-        file: options.emitter,
-        target,
-        detail: `zone ${layout.zoneOf(target)}, expected ${zone}`,
-      });
+    if (!actual.has(target)) offenders.push({ rule: 'R12', file: options.emitter, target, detail: 'pinned generated-code target not emitted' });
+    else if (layout.zoneOf(target) !== zone) offenders.push({ rule: 'R12', file: options.emitter, target, detail: `zone ${layout.zoneOf(target)}, expected ${zone}` });
   }
   return offenders;
 }
@@ -787,8 +582,7 @@ export function exportTargets(exportsField) {
    * @param {string} condition
    */
   function walk(value, subpath, condition) {
-    if (typeof value === 'string')
-      found.push({ subpath, condition, target: value.replace(/^\.\//, '') });
+    if (typeof value === 'string') found.push({ subpath, condition, target: value.replace(/^\.\//, '') });
     else if (value && typeof value === 'object') {
       for (const [key, inner] of Object.entries(value)) {
         if (key.startsWith('.')) walk(inner, key, 'default');
@@ -812,56 +606,23 @@ export function r13PackageTargets(pkg, tree) {
   /** @type {Offender[]} */
   const offenders = [];
   /** @param {string} path */
-  const exists = (path) =>
-    tree.tracked.has(path) ||
-    [...tree.tracked].some((file) => file.startsWith(`${path.replace(/\/$/, '')}/`));
+  const exists = (path) => tree.tracked.has(path) || [...tree.tracked].some((file) => file.startsWith(`${path.replace(/\/$/, '')}/`));
   for (const { subpath, condition, target } of exportTargets(pkg.exports)) {
-    if (!tree.tracked.has(target))
-      offenders.push({
-        rule: 'R13',
-        file: 'package.json',
-        target,
-        detail: `exports["${subpath}"].${condition} is not a tracked file`,
-      });
+    if (!tree.tracked.has(target)) offenders.push({ rule: 'R13', file: 'package.json', target, detail: `exports["${subpath}"].${condition} is not a tracked file` });
   }
   const bins = typeof pkg.bin === 'string' ? { bin: pkg.bin } : (pkg.bin ?? {});
-  if (Object.keys(bins).length === 0)
-    offenders.push({ rule: 'R13', file: 'package.json', detail: 'no bin entry' });
+  if (Object.keys(bins).length === 0) offenders.push({ rule: 'R13', file: 'package.json', detail: 'no bin entry' });
   for (const [name, raw] of Object.entries(bins)) {
     const target = raw.replace(/^\.\//, '');
-    if (!tree.tracked.has(target))
-      offenders.push({
-        rule: 'R13',
-        file: 'package.json',
-        target,
-        detail: `bin ${name} is not a tracked file`,
-      });
+    if (!tree.tracked.has(target)) offenders.push({ rule: 'R13', file: 'package.json', target, detail: `bin ${name} is not a tracked file` });
     else {
-      if (!tree.executable(target))
-        offenders.push({
-          rule: 'R13',
-          file: 'package.json',
-          target,
-          detail: `bin ${name} is not executable`,
-        });
-      if (!tree.read(target).includes('Usage:'))
-        offenders.push({
-          rule: 'R13',
-          file: 'package.json',
-          target,
-          detail: `bin ${name} has no Usage: block`,
-        });
+      if (!tree.executable(target)) offenders.push({ rule: 'R13', file: 'package.json', target, detail: `bin ${name} is not executable` });
+      if (!tree.read(target).includes('Usage:')) offenders.push({ rule: 'R13', file: 'package.json', target, detail: `bin ${name} has no Usage: block` });
     }
   }
   for (const entry of pkg.files ?? []) {
     if (entry.startsWith('!')) continue;
-    if (!exists(entry.replace(/^\.\//, '')))
-      offenders.push({
-        rule: 'R13',
-        file: 'package.json',
-        target: entry,
-        detail: 'files entry names nothing tracked',
-      });
+    if (!exists(entry.replace(/^\.\//, ''))) offenders.push({ rule: 'R13', file: 'package.json', target: entry, detail: 'files entry names nothing tracked' });
   }
   return offenders;
 }
@@ -879,10 +640,8 @@ export function r14NoEvaluation(graph, layout) {
   const offenders = [];
   for (const [file, facts] of Object.entries(graph.facts ?? {})) {
     if (!edge.has(file)) continue;
-    for (const text of facts.evaluators ?? [])
-      offenders.push({ rule: 'R14', file, target: text, detail: 'evaluates code' });
-    for (const text of facts.computedImports ?? [])
-      offenders.push({ rule: 'R14', file, target: text, detail: 'computed import()' });
+    for (const text of facts.evaluators ?? []) offenders.push({ rule: 'R14', file, target: text, detail: 'evaluates code' });
+    for (const text of facts.computedImports ?? []) offenders.push({ rule: 'R14', file, target: text, detail: 'computed import()' });
   }
   return offenders;
 }
@@ -902,35 +661,12 @@ export function legacyTableIsLive(legacy, tracked, pinned) {
   const files = [...tracked];
   for (const key of Object.keys(legacy.zones)) {
     const live = key.endsWith('/') ? files.some((file) => file.startsWith(key)) : tracked.has(key);
-    if (!live)
-      offenders.push({
-        rule: 'LEGACY',
-        file: key,
-        detail: 'zone entry matches no tracked file: delete it',
-      });
+    if (!live) offenders.push({ rule: 'LEGACY', file: key, detail: 'zone entry matches no tracked file: delete it' });
   }
   for (const [from, to] of Object.entries(legacy.renamed)) {
-    if (!tracked.has(from))
-      offenders.push({
-        rule: 'LEGACY',
-        file: from,
-        target: to,
-        detail: 'old path is gone: delete the rename',
-      });
-    if (tracked.has(to))
-      offenders.push({
-        rule: 'LEGACY',
-        file: from,
-        target: to,
-        detail: 'new path already exists: delete the rename',
-      });
-    if (!pinned.has(to))
-      offenders.push({
-        rule: 'LEGACY',
-        file: from,
-        target: to,
-        detail: 'rename target is not pinned anywhere in the configuration',
-      });
+    if (!tracked.has(from)) offenders.push({ rule: 'LEGACY', file: from, target: to, detail: 'old path is gone: delete the rename' });
+    if (tracked.has(to)) offenders.push({ rule: 'LEGACY', file: from, target: to, detail: 'new path already exists: delete the rename' });
+    if (!pinned.has(to)) offenders.push({ rule: 'LEGACY', file: from, target: to, detail: 'rename target is not pinned anywhere in the configuration' });
   }
   return offenders;
 }

@@ -1,10 +1,5 @@
 // @ts-check
-import {
-  BUILTIN_CORPUS_TOKENIZER,
-  countCorpusTokens,
-  validateCorpusTokenizerModule,
-  corpusTokenizerOptions,
-} from '../corpus-tokenizer.js';
+import { BUILTIN_CORPUS_TOKENIZER, countCorpusTokens, validateCorpusTokenizerModule, corpusTokenizerOptions } from '../corpus-tokenizer.js';
 import { serializeRagRecords } from './rag-records.js';
 import { normalizeCorpusManifest, serializeCorpusManifest } from '../corpus-manifest.js';
 import { sha256Digest } from '../../shared/hash.js';
@@ -20,40 +15,21 @@ export async function finishRagPlan(plan, input) {
   if (!plan.ragRecords) return plan;
   let custom;
   try {
-    custom =
-      input.tokenizer == null
-        ? undefined
-        : validateCorpusTokenizerModule(input.tokenizer, 'configured module');
+    custom = input.tokenizer == null ? undefined : validateCorpusTokenizerModule(input.tokenizer, 'configured module');
   } catch {
     custom = undefined;
   }
-  const tokenizer =
-    custom &&
-    custom.name === plan.tokenizer?.name &&
-    custom.version === plan.tokenizer?.version &&
-    custom.approximate === plan.tokenizer?.approximate
-      ? custom
-      : BUILTIN_CORPUS_TOKENIZER;
-  const options =
-    tokenizer === BUILTIN_CORPUS_TOKENIZER
-      ? undefined
-      : corpusTokenizerOptions(input.tokenizerOptions);
+  const tokenizer = custom && custom.name === plan.tokenizer?.name && custom.version === plan.tokenizer?.version && custom.approximate === plan.tokenizer?.approximate ? custom : BUILTIN_CORPUS_TOKENIZER;
+  const options = tokenizer === BUILTIN_CORPUS_TOKENIZER ? undefined : corpusTokenizerOptions(input.tokenizerOptions);
   const count = (/** @type {string} */ text) =>
     input.cachedCount
       ? // The cache keys on a serializable identity; a module with `count` would bypass it.
-        input.cachedCount(
-          { name: tokenizer.name, version: tokenizer.version, approximate: tokenizer.approximate },
-          text,
-          options,
-          () => countCorpusTokens(tokenizer, text, options),
-        )
+        input.cachedCount({ name: tokenizer.name, version: tokenizer.version, approximate: tokenizer.approximate }, text, options, () => countCorpusTokens(tokenizer, text, options))
       : countCorpusTokens(tokenizer, text, options);
   const records = [];
   let isolated = false;
   for (const record of plan.ragRecords) {
-    const result = input.ragHook
-      ? await input.ragHook(record)
-      : { value: record, diagnostics: [], isolated: false, dropped: false };
+    const result = input.ragHook ? await input.ragHook(record) : { value: record, diagnostics: [], isolated: false, dropped: false };
     plan.diagnostics.push(...result.diagnostics);
     if (result.isolated) isolated = true;
     else if (!result.dropped) records.push(result.value);
@@ -66,14 +42,7 @@ export async function finishRagPlan(plan, input) {
   } else {
     plan.ragRecords = records;
     for (const artifact of plan.artifacts.filter((artifact) => artifact.kind === 'rag')) {
-      const contents = serializeRagRecords(
-        records.filter(
-          (record) =>
-            (artifact.version === undefined ||
-              record.metadata.contentVersion === artifact.version) &&
-            (artifact.locale === null || record.metadata.locale === artifact.locale),
-        ),
-      );
+      const contents = serializeRagRecords(records.filter((record) => (artifact.version === undefined || record.metadata.contentVersion === artifact.version) && (artifact.locale === null || record.metadata.locale === artifact.locale)));
       if (contents !== artifact.contents) artifact.tokenCount = await count(contents);
       artifact.contents = contents;
     }
@@ -89,23 +58,10 @@ export async function finishRagPlan(plan, input) {
         artifacts.push(entry);
         continue;
       }
-      const source = plan.artifacts.find(
-        (artifact) => `${base}${artifact.pathname}` === entry.pathname,
-      );
-      if (source)
-        artifacts.push({
-          ...entry,
-          hash: await sha256Digest(source.contents),
-          tokenCount: source.tokenCount,
-        });
+      const source = plan.artifacts.find((artifact) => `${base}${artifact.pathname}` === entry.pathname);
+      if (source) artifacts.push({ ...entry, hash: await sha256Digest(source.contents), tokenCount: source.tokenCount });
     }
-    if (
-      manifest.locales.some(
-        (/** @type {any} */ locale) =>
-          !artifacts.some((entry) => entry.pathname === locale.canonicalArtifact),
-      )
-    )
-      return undefined;
+    if (manifest.locales.some((/** @type {any} */ locale) => !artifacts.some((entry) => entry.pathname === locale.canonicalArtifact))) return undefined;
     return normalizeCorpusManifest({ ...manifest, artifacts });
   };
   if (plan.manifest) {

@@ -18,21 +18,14 @@ function setup(integrations = [], options = {}) {
 
 describe('starlightAeo', () => {
   it('transports explicit prefixes and populates matching corpus versions', () => {
-    const { added } = setup([], {
-      versions: { current: 'v2', archived: ['v1', { version: 'v0', prefix: '0.9' }] },
-    });
+    const { added } = setup([], { versions: { current: 'v2', archived: ['v1', { version: 'v0', prefix: '0.9' }] } });
     let vite;
     added[1].hooks['astro:config:setup']({
       updateConfig: (value) => {
         vite = value.vite;
       },
     });
-    const options = JSON.parse(
-      vite.plugins[0]
-        .load(vite.plugins[0].resolveId('virtual:astro-aeo/starlight-options'))
-        .replace('export default ', '')
-        .replace(/;$/, ''),
-    );
+    const options = JSON.parse(vite.plugins[0].load(vite.plugins[0].resolveId('virtual:astro-aeo/starlight-options')).replace('export default ', '').replace(/;$/, ''));
     expect(options.versions).toEqual({
       current: 'v2',
       archived: [
@@ -40,18 +33,8 @@ describe('starlightAeo', () => {
         { version: 'v0', prefix: '0.9' },
       ],
     });
-    expect(() =>
-      setup([], {
-        versions: { current: 'v2', archived: [] },
-        aeo: { corpus: { versions: { current: 'v2' } } },
-      }),
-    ).not.toThrow();
-    expect(() =>
-      setup([], {
-        versions: { current: 'v2', archived: [] },
-        aeo: { corpus: { versions: { current: 'other' } } },
-      }),
-    ).toThrow(/conflicts with aeo.corpus.versions.current/);
+    expect(() => setup([], { versions: { current: 'v2', archived: [] }, aeo: { corpus: { versions: { current: 'v2' } } } })).not.toThrow();
+    expect(() => setup([], { versions: { current: 'v2', archived: [] }, aeo: { corpus: { versions: { current: 'other' } } } })).toThrow(/conflicts with aeo.corpus.versions.current/);
   });
 
   it.each([
@@ -79,10 +62,7 @@ describe('starlightAeo', () => {
 
   it('registers the integration, the options module and a post route middleware', () => {
     const { added, middleware } = setup();
-    expect(added.map((integration) => integration.name)).toEqual([
-      'astro-aeo',
-      'astro-aeo/starlight-options',
-    ]);
+    expect(added.map((integration) => integration.name)).toEqual(['astro-aeo', 'astro-aeo/starlight-options']);
     expect(middleware).toEqual([{ entrypoint: 'astro-aeo/starlight/route-data', order: 'post' }]);
   });
 
@@ -90,24 +70,16 @@ describe('starlightAeo', () => {
     const { added } = setup([], { links: { edit: true, pagination: false }, techArticle: false });
     /** @type {any} */
     let config;
-    added[1].hooks['astro:config:setup']({
-      updateConfig: (/** @type {any} */ value) => (config = value),
-    });
+    added[1].hooks['astro:config:setup']({ updateConfig: (/** @type {any} */ value) => (config = value) });
     const plugin = config.vite.plugins[0];
     const id = plugin.resolveId('virtual:astro-aeo/starlight-options');
     expect(plugin.resolveId('other')).toBeUndefined();
-    expect(plugin.load(id)).toBe(
-      'export default {"links":{"pagination":false,"edit":true},"techArticle":false};',
-    );
+    expect(plugin.load(id)).toBe('export default {"links":{"pagination":false,"edit":true},"techArticle":false};');
   });
 
   it('rejects a second, standalone aeo() integration, including a nested one', () => {
-    expect(() => setup([{ name: 'astro-aeo', hooks: {} }])).toThrow(
-      /Remove aeo\(\) from `integrations`/,
-    );
-    expect(() => setup([[{ name: 'astro-aeo', hooks: {} }]])).toThrow(
-      /registers the Astro-AEO integration itself/,
-    );
+    expect(() => setup([{ name: 'astro-aeo', hooks: {} }])).toThrow(/Remove aeo\(\) from `integrations`/);
+    expect(() => setup([[{ name: 'astro-aeo', hooks: {} }]])).toThrow(/registers the Astro-AEO integration itself/);
     expect(() => setup([{ name: 'other', hooks: {} }, null, false])).not.toThrow();
   });
 });
@@ -142,9 +114,7 @@ describe('starlightDefaults', () => {
     } catch (error) {
       message = String(/** @type {Error} */ (error).message);
     }
-    expect(message).toMatch(
-      /exclude -> pages\.exclude[\s\S]*sitemap\.enabled -> discovery\.sitemap\.mode/,
-    );
+    expect(message).toMatch(/exclude -> pages\.exclude[\s\S]*sitemap\.enabled -> discovery\.sitemap\.mode/);
     expect(message).not.toContain('already has');
     expect(message).not.toContain('both spellings');
   });

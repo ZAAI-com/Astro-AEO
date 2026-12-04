@@ -26,9 +26,7 @@ export function findHeadBounds(html) {
     }
     if (!tag.closing && tag.name === 'head') {
       const close = findClosingHead(html, tag.end);
-      return close === null
-        ? null
-        : { openStart: start, contentStart: tag.end, contentEnd: close.start, closeEnd: close.end };
+      return close === null ? null : { openStart: start, contentStart: tag.end, contentEnd: close.start, closeEnd: close.end };
     }
     cursor = skipRawElement(html, tag) ?? tag.end;
   }
@@ -66,11 +64,7 @@ export function headTagSources(html, name) {
  */
 export function removeHeadTags(html, name, predicate, paired = false) {
   const wanted = name.toLowerCase();
-  const edits = scanHead(html).flatMap((tag) =>
-    !tag.closing && tag.name === wanted && predicate(tag.source)
-      ? [{ start: tag.start, end: paired ? tag.elementEnd : tag.end }]
-      : [],
-  );
+  const edits = scanHead(html).flatMap((tag) => (!tag.closing && tag.name === wanted && predicate(tag.source) ? [{ start: tag.start, end: paired ? tag.elementEnd : tag.end }] : []));
   let output = html;
   for (const edit of edits.sort((left, right) => right.start - left.start)) {
     output = `${output.slice(0, edit.start)}${output.slice(edit.end)}`;
@@ -96,9 +90,7 @@ export function insertIntoHead(html, addition) {
  */
 export function replaceHeadTag(html, name, predicate, replacement) {
   const wanted = name.toLowerCase();
-  const tag = scanHead(html).find(
-    (candidate) => !candidate.closing && candidate.name === wanted && predicate(candidate.source),
-  );
+  const tag = scanHead(html).find((candidate) => !candidate.closing && candidate.name === wanted && predicate(candidate.source));
   if (!tag) return html;
   return `${html.slice(0, tag.start)}${replacement}${html.slice(tag.end)}`;
 }
@@ -294,11 +286,7 @@ function skipRawElement(html, tag, limit = html.length) {
  * @param {number} [limit]
  */
 function rawElementBounds(html, tag, limit = html.length) {
-  if (
-    tag.closing ||
-    !RAW_TEXT_NAMES.has(tag.name) ||
-    /\/\s*>$/.test(html.slice(tag.start, tag.end))
-  ) {
+  if (tag.closing || !RAW_TEXT_NAMES.has(tag.name) || /\/\s*>$/.test(html.slice(tag.start, tag.end))) {
     return null;
   }
   const close = new RegExp(`<\\/\\s*${escapeRegExp(tag.name)}\\s*>`, 'ig');

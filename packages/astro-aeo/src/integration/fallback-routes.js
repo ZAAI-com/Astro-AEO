@@ -5,9 +5,7 @@ import { lstatSync } from 'node:fs';
 import { exactPathnameIdentity } from '../output/artifact-path.js';
 import { corpusRoutePatterns } from '../corpus/corpus-topology.js';
 
-export const FALLBACK_ENTRYPOINT = fileURLToPath(
-  new URL('../serving/fallback.js', import.meta.url),
-);
+export const FALLBACK_ENTRYPOINT = fileURLToPath(new URL('../serving/fallback.js', import.meta.url));
 
 /**
  * The path segments Astro routes as locale prefixes. A locale is either a code or
@@ -27,8 +25,7 @@ function localePathSegments(i18n) {
       paths.add(locale);
       continue;
     }
-    const path =
-      locale && typeof locale === 'object' ? /** @type {{ path?: unknown }} */ (locale).path : null;
+    const path = locale && typeof locale === 'object' ? /** @type {{ path?: unknown }} */ (locale).path : null;
     if (typeof path === 'string' && path) paths.add(path);
   }
   return paths;
@@ -80,13 +77,7 @@ export function redirectOwnsNotFound(astroConfig) {
  * @param {boolean} [prerenderExactPaths] development only, see above
  * @param {string} [pagesDir] absolute pages directory, for the collision check
  */
-export function injectRuntimeFallbackRoutes(
-  config,
-  injectRoute,
-  pluginClaims = [],
-  prerenderExactPaths = false,
-  pagesDir = '',
-) {
+export function injectRuntimeFallbackRoutes(config, injectRoute, pluginClaims = [], prerenderExactPaths = false, pagesDir = '') {
   if (config.markdown.enabled) {
     injectRoute({
       pattern: '/[...astroAeoMarkdown].md',
@@ -144,19 +135,7 @@ export function injectRuntimeFallbackRoutes(
  * `src/pages/llms.txt` plus any supported page or endpoint extension.
  * @type {readonly string[]}
  */
-export const PROJECT_ROUTE_EXTENSIONS = [
-  '.js',
-  '.mjs',
-  '.cjs',
-  '.ts',
-  '.mts',
-  '.cts',
-  '.astro',
-  '.md',
-  '.mdx',
-  '.markdown',
-  '.html',
-];
+export const PROJECT_ROUTE_EXTENSIONS = ['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts', '.astro', '.md', '.mdx', '.markdown', '.html'];
 
 /**
  * Whether the project already routes this exact artifact pathname itself.
@@ -196,13 +175,7 @@ export function projectRoutesExactPathname(pagesDir, pathname) {
 export function isRuntimeFallbackEntrypoint(entrypoint, projectRoot) {
   const cleaned = entrypoint.replace(/[?#].*$/, '');
   try {
-    const absolute = cleaned.startsWith('file:')
-      ? fileURLToPath(cleaned)
-      : isAbsolute(cleaned)
-        ? cleaned
-        : projectRoot
-          ? resolve(projectRoot, cleaned)
-          : '';
+    const absolute = cleaned.startsWith('file:') ? fileURLToPath(cleaned) : isAbsolute(cleaned) ? cleaned : projectRoot ? resolve(projectRoot, cleaned) : '';
     return absolute === FALLBACK_ENTRYPOINT;
   } catch {
     return false;

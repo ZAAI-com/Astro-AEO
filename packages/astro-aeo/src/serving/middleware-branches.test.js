@@ -84,10 +84,8 @@ afterEach(() => {
   vi.mocked(serve.enrichRuntimePageGraph).mockClear();
 });
 
-const html = (head = '', body = '<main><h1>Page</h1><p>Public content.</p></main>') =>
-  `<!doctype html><html><head><title>Page</title>${head}</head><body>${body}</body></html>`;
-const headMarker = (value) =>
-  `<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>${JSON.stringify(value)}</script>`;
+const html = (head = '', body = '<main><h1>Page</h1><p>Public content.</p></main>') => `<!doctype html><html><head><title>Page</title>${head}</head><body>${body}</body></html>`;
+const headMarker = (value) => `<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>${JSON.stringify(value)}</script>`;
 const htmlResponse = (body, init = {}) =>
   new Response(body, {
     ...init,
@@ -235,9 +233,7 @@ describe('runtime plugin artifact page handles', () => {
     expect(response.status).toBe(503);
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
-    expect(await response.text()).toBe(
-      'astro-aeo: request-time corpus contains 2 pages, exceeding corpus.runtime.maxPages (1).\n',
-    );
+    expect(await response.text()).toBe('astro-aeo: request-time corpus contains 2 pages, exceeding corpus.runtime.maxPages (1).\n');
     expect(next).not.toHaveBeenCalled();
     expect(context.rewrite).not.toHaveBeenCalled();
   });
@@ -305,14 +301,8 @@ describe('semantic enrichment during negotiation', () => {
   });
 
   test.each([
-    [
-      'page construction',
-      () => vi.mocked(serve.pageFromHtml).mockRejectedValueOnce(new Error('private')),
-    ],
-    [
-      'graph enrichment',
-      () => vi.mocked(serve.enrichRuntimePageGraph).mockRejectedValueOnce(new Error('private')),
-    ],
+    ['page construction', () => vi.mocked(serve.pageFromHtml).mockRejectedValueOnce(new Error('private'))],
+    ['graph enrichment', () => vi.mocked(serve.enrichRuntimePageGraph).mockRejectedValueOnce(new Error('private'))],
   ])('a rejected %s still answers, with markers redacted', async (_label, fail) => {
     vi.mocked(serve.pageFromHtml).mockResolvedValueOnce(null);
     const unenriched = await render();

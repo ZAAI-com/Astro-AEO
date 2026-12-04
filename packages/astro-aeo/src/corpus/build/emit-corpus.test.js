@@ -65,10 +65,7 @@ function environment(overrides = {}) {
     siteMeta,
     writer: fakeWriter(),
     diagnostics: [],
-    i18n: createLocaleSnapshot(
-      { locales: ['en', 'fr'], defaultLocale: 'en', domains: { fr: FR_SITE } },
-      SITE,
-    ),
+    i18n: createLocaleSnapshot({ locales: ['en', 'fr'], defaultLocale: 'en', domains: { fr: FR_SITE } }, SITE),
     ...overrides,
   };
 }
@@ -78,43 +75,24 @@ const twoDomains = () => [page('/en/guide', 'en'), page('/fr/guide', 'fr', FR_SI
 describe('stageCorpusArtifacts', () => {
   test('build and runtime archive manifests share the same logical contract', async () => {
     const pages = [page('/en/guide', 'en'), { ...page('/en/v1/guide', 'en'), version: 'v1' }];
-    const config = resolveConfig({
-      corpus: { versions: { current: 'v2' }, manifest: { enabled: true } },
-    });
+    const config = resolveConfig({ corpus: { versions: { current: 'v2' }, manifest: { enabled: true } } });
     const env = environment();
     await stageCorpusArtifacts(pages, config, env);
-    const runtime = await planCorpusArtifacts({
-      pages,
-      config,
-      i18n: env.i18n,
-      origin: SITE,
-      base: '',
-      siteMeta,
-      requestTime: true,
-    });
+    const runtime = await planCorpusArtifacts({ pages, config, i18n: env.i18n, origin: SITE, base: '', siteMeta, requestTime: true });
     const scoped = env.writer.writes.find((record) => record.route === '/v1/llms/manifest.json');
     expect(scoped.contents).toBe(runtime.manifests[0].contents);
   });
 
   test('keeps archive gzip and aliases deterministic and withholds manifests after canonical ownership loss', async () => {
     const pages = [page('/en/guide', 'en'), { ...page('/en/v1/guide', 'en'), version: 'v1' }];
-    const config = resolveConfig({
-      i18n: { indexes: 'both' },
-      corpus: {
-        versions: { current: 'v2' },
-        compression: { gzip: true },
-        manifest: { enabled: true },
-      },
-    });
+    const config = resolveConfig({ i18n: { indexes: 'both' }, corpus: { versions: { current: 'v2' }, compression: { gzip: true }, manifest: { enabled: true } } });
     const env = environment();
     const first = await stageCorpusArtifacts(pages, config, env);
     const secondEnv = environment();
     await stageCorpusArtifacts(pages, config, secondEnv);
     expect(secondEnv.writer.writes).toEqual(env.writer.writes);
     const scoped = env.writer.writes.find((record) => record.route === '/v1/llms/manifest.json');
-    expect(JSON.parse(scoped.contents).artifacts.every((record) => record.version === 'v1')).toBe(
-      true,
-    );
+    expect(JSON.parse(scoped.contents).artifacts.every((record) => record.version === 'v1')).toBe(true);
     expect(first.manifest.artifacts).toContainEqual(
       expect.objectContaining({
         pathname: '/en/v1/llms-full.txt.gz',
@@ -122,14 +100,10 @@ describe('stageCorpusArtifacts', () => {
         version: 'v1',
       }),
     );
-    const conflictEnv = environment({
-      writer: fakeWriter(new Map([['/en/v1/llms.txt', 'preserved']])),
-    });
+    const conflictEnv = environment({ writer: fakeWriter(new Map([['/en/v1/llms.txt', 'preserved']])) });
     const conflict = await stageCorpusArtifacts(pages, config, conflictEnv);
     expect(conflict.manifest).toBeUndefined();
-    expect(
-      conflictEnv.writer.writes.some((record) => record.route.endsWith('/manifest.json')),
-    ).toBe(false);
+    expect(conflictEnv.writer.writes.some((record) => record.route.endsWith('/manifest.json'))).toBe(false);
   });
 
   test('a locale edit invalidates its full family, not other locales or unchanged index text', async () => {
@@ -144,19 +118,8 @@ describe('stageCorpusArtifacts', () => {
       put: (key, value) => entries.set(key, value),
     };
     const pages = [page('/en/guide', 'en'), page('/fr/guide', 'fr')];
-    const config = resolveConfig({
-      i18n: { indexes: 'both' },
-      corpus: { compression: { gzip: true } },
-    });
-    const build = (pages) =>
-      stageCorpusArtifacts(
-        pages,
-        config,
-        environment({
-          cache,
-          i18n: createLocaleSnapshot({ locales: ['en', 'fr'], defaultLocale: 'en' }, SITE),
-        }),
-      );
+    const config = resolveConfig({ i18n: { indexes: 'both' }, corpus: { compression: { gzip: true } } });
+    const build = (pages) => stageCorpusArtifacts(pages, config, environment({ cache, i18n: createLocaleSnapshot({ locales: ['en', 'fr'], defaultLocale: 'en' }, SITE) }));
     await build(pages);
     misses.length = 0;
     await build(pages);
@@ -168,12 +131,8 @@ describe('stageCorpusArtifacts', () => {
       .map((key) => JSON.parse(key.slice('artifact-text-v1:'.length)).pathname)
       .sort();
     expect(textMisses).toEqual(['/en/llms-full.txt', '/llms-full.txt']);
-    expect(
-      result.artifacts.find((artifact) => artifact.pathname === '/en/llms-full.txt').contents,
-    ).toContain('Edited English body');
-    expect(
-      result.artifacts.find((artifact) => artifact.pathname === '/fr/llms-full.txt').contents,
-    ).toContain('Authored fr content');
+    expect(result.artifacts.find((artifact) => artifact.pathname === '/en/llms-full.txt').contents).toContain('Edited English body');
+    expect(result.artifacts.find((artifact) => artifact.pathname === '/fr/llms-full.txt').contents).toContain('Authored fr content');
   });
 
   test('function-dependent section rendering bypasses text reuse without disabling tokenization', async () => {
@@ -203,8 +162,7 @@ describe('stageCorpusArtifacts', () => {
         },
       },
     });
-    for (let index = 0; index < 2; index++)
-      await stageCorpusArtifacts([page('/en/guide', 'en')], config, environment({ cache }));
+    for (let index = 0; index < 2; index++) await stageCorpusArtifacts([page('/en/guide', 'en')], config, environment({ cache }));
     expect(calls).toHaveLength(2);
     expect(writes.filter((key) => key.startsWith('artifact-text-v1:'))).toHaveLength(1); // Full text only.
     expect(writes.some((key) => key.startsWith('tokenization-v1:'))).toBe(true);
@@ -216,22 +174,10 @@ describe('stageCorpusArtifacts', () => {
     const env = environment({ runtime: true });
     const result = await stageCorpusArtifacts(twoDomains(), resolveConfig(), env);
 
-    expect(env.writer.writes.map(({ route }) => route)).toEqual([
-      '/en/llms.txt',
-      '/en/llms-full.txt',
-      '/llms.txt',
-    ]);
-    expect(result.artifacts.map(({ pathname }) => pathname)).toEqual([
-      '/en/llms.txt',
-      '/en/llms-full.txt',
-      '/llms.txt',
-    ]);
+    expect(env.writer.writes.map(({ route }) => route)).toEqual(['/en/llms.txt', '/en/llms-full.txt', '/llms.txt']);
+    expect(result.artifacts.map(({ pathname }) => pathname)).toEqual(['/en/llms.txt', '/en/llms-full.txt', '/llms.txt']);
     expect(env.writer.writes.every(({ runtime }) => runtime === true)).toBe(true);
-    expect(env.writer.writes.map(({ owner }) => owner.name)).toEqual([
-      'llmsTxt',
-      'llmsFullTxt',
-      'llmsTxt',
-    ]);
+    expect(env.writer.writes.map(({ owner }) => owner.name)).toEqual(['llmsTxt', 'llmsFullTxt', 'llmsTxt']);
     expect(env.diagnostics.filter(({ severity }) => severity === 'error')).toEqual([]);
   });
 
@@ -254,23 +200,8 @@ describe('stageCorpusArtifacts', () => {
     });
     const result = await stageCorpusArtifacts(twoDomains(), config, env);
 
-    expect(env.writer.writes.map(({ route }) => route)).toEqual([
-      '/en/llms.txt',
-      '/en/llms-full.txt',
-      '/llms.txt',
-      '/en/llms.txt.gz',
-      '/en/llms-full.txt.gz',
-      '/llms.txt.gz',
-      '/llms/manifest.json',
-    ]);
-    expect(
-      env.writer.writes
-        .filter(({ route }) => route.endsWith('.gz'))
-        .every(
-          ({ contentType, owner }) =>
-            contentType === 'application/gzip' && owner.name === 'corpusGzip',
-        ),
-    ).toBe(true);
+    expect(env.writer.writes.map(({ route }) => route)).toEqual(['/en/llms.txt', '/en/llms-full.txt', '/llms.txt', '/en/llms.txt.gz', '/en/llms-full.txt.gz', '/llms.txt.gz', '/llms/manifest.json']);
+    expect(env.writer.writes.filter(({ route }) => route.endsWith('.gz')).every(({ contentType, owner }) => contentType === 'application/gzip' && owner.name === 'corpusGzip')).toBe(true);
     expect(result.manifest.pages.map(({ origin }) => origin)).toEqual([SITE]);
     expect(result.manifest.locales).toEqual([
       expect.objectContaining({
@@ -284,11 +215,7 @@ describe('stageCorpusArtifacts', () => {
 
   test('still drops corpus-excluded pages', async () => {
     const env = environment();
-    const result = await stageCorpusArtifacts(
-      [page('/en/guide', 'en'), { ...page('/en/secret', 'en'), corpusExcluded: true }],
-      resolveConfig(),
-      env,
-    );
+    const result = await stageCorpusArtifacts([page('/en/guide', 'en'), { ...page('/en/secret', 'en'), corpusExcluded: true }], resolveConfig(), env);
     const index = result.artifacts.find(({ kind }) => kind === 'index');
 
     expect(index.contents).toContain('/en/guide');
@@ -301,27 +228,19 @@ describe('stageCorpusArtifacts', () => {
     });
     const env = environment();
     const result = await stageCorpusArtifacts([page('/en/guide', 'en')], config, env);
-    const chunkPathnames = result.artifacts
-      .filter(({ kind }) => kind === 'chunk')
-      .map(({ pathname }) => pathname);
+    const chunkPathnames = result.artifacts.filter(({ kind }) => kind === 'chunk').map(({ pathname }) => pathname);
     expect(chunkPathnames.length).toBeGreaterThan(0);
 
     const rejected = new Map([[chunkPathnames[0], 'group-skipped']]);
     const filteredEnv = environment({ writer: fakeWriter(rejected) });
     const filtered = await stageCorpusArtifacts([page('/en/guide', 'en')], config, filteredEnv);
 
-    expect(filtered.manifest.artifacts.map(({ pathname }) => pathname)).not.toContain(
-      chunkPathnames[0],
-    );
-    expect(filtered.manifest.artifacts.map(({ pathname }) => pathname)).toContain(
-      chunkPathnames[1] ?? '/llms.txt',
-    );
+    expect(filtered.manifest.artifacts.map(({ pathname }) => pathname)).not.toContain(chunkPathnames[0]);
+    expect(filtered.manifest.artifacts.map(({ pathname }) => pathname)).toContain(chunkPathnames[1] ?? '/llms.txt');
     for (const entry of filtered.manifest.pages) {
       expect(entry.chunks).not.toContain(chunkPathnames[0]);
     }
-    expect(
-      filteredEnv.diagnostics.filter(({ code }) => code === 'corpus-manifest-skipped'),
-    ).toEqual([]);
+    expect(filteredEnv.diagnostics.filter(({ code }) => code === 'corpus-manifest-skipped')).toEqual([]);
   });
 
   test('skips the manifest with a warning when a locale canonical artifact was preserved', async () => {
@@ -331,8 +250,6 @@ describe('stageCorpusArtifacts', () => {
 
     expect(env.writer.writes.map(({ route }) => route)).not.toContain('/llms/manifest.json');
     expect(result.manifest).toBeUndefined();
-    expect(env.diagnostics.filter(({ code }) => code === 'corpus-manifest-skipped')).toHaveLength(
-      1,
-    );
+    expect(env.diagnostics.filter(({ code }) => code === 'corpus-manifest-skipped')).toHaveLength(1);
   });
 });

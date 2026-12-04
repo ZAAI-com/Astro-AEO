@@ -26,10 +26,7 @@ vi.mock('./runtime-config.js', async () => {
               entrypoint: 'src/pages/products/[slug].astro',
               pattern: '/products/[slug]',
               params: ['slug'],
-              segments: [
-                [{ content: 'products', dynamic: false, spread: false }],
-                [{ content: 'slug', dynamic: true, spread: false }],
-              ],
+              segments: [[{ content: 'products', dynamic: false, spread: false }], [{ content: 'slug', dynamic: true, spread: false }]],
               load: async () => ({
                 getStaticPaths() {
                   throw new Error(secret);
@@ -92,28 +89,22 @@ beforeEach(() => {
 });
 
 describe('dynamic route discovery middleware failures', () => {
-  test.each(['/llms.txt', '/schema/graph.jsonld', '/feed.txt'])(
-    'returns a sanitized no-store 500 for %s',
-    async (pathname) => {
-      const next = vi.fn();
-      const response = await onRequest(context(pathname), next);
-      const body = await response.text();
+  test.each(['/llms.txt', '/schema/graph.jsonld', '/feed.txt'])('returns a sanitized no-store 500 for %s', async (pathname) => {
+    const next = vi.fn();
+    const response = await onRequest(context(pathname), next);
+    const body = await response.text();
 
-      expect(response.status).toBe(500);
-      expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
-      expect(response.headers.get('cache-control')).toBe('no-store');
-      expect(body).toContain('/products/[slug]');
-      expect(body).not.toContain(secret);
-      expect(next).not.toHaveBeenCalled();
-      expect(discovery.loads).toBe(1);
-    },
-  );
+    expect(response.status).toBe(500);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(body).toContain('/products/[slug]');
+    expect(body).not.toContain(secret);
+    expect(next).not.toHaveBeenCalled();
+    expect(discovery.loads).toBe(1);
+  });
 
   test('does not discover routes for an ordinary HTML request', async () => {
-    const source = new Response(
-      '<!doctype html><html><head><title>Ordinary</title></head><body><main>Ordinary</main></body></html>',
-      { headers: { 'content-type': 'text/html' } },
-    );
+    const source = new Response('<!doctype html><html><head><title>Ordinary</title></head><body><main>Ordinary</main></body></html>', { headers: { 'content-type': 'text/html' } });
     const response = await onRequest(
       context('/ordinary'),
       vi.fn(async () => source),

@@ -1,14 +1,5 @@
 import { test, expect, describe, beforeEach, afterEach } from 'vitest';
-import {
-  existsSync,
-  lstatSync,
-  mkdtempSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, lstatSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -50,29 +41,12 @@ describe('exact served pathname normalization', () => {
     expect(normalizeArtifactPathname(input)).toEqual(expected);
   });
 
-  test.each([
-    '',
-    'relative.txt',
-    '/',
-    '//example.test/file',
-    '/a//b',
-    '/a/../b',
-    '/a/%2e%2e/b',
-    '/a/%252e%252e/b',
-    '/a%2fb',
-    '/a?query',
-    '/a#hash',
-    '/a/*.txt',
-    '/a/[x].txt',
-    '/a\\b',
-    '/docs/item/',
-    '/%61.txt',
-    '/café.json',
-    '/caf%c3%a9.json',
-    '/literal%2520escape.txt',
-  ])('rejects non-exact or unsafe pathname %s', (input) => {
-    expect(normalizeArtifactPathname(input)).toBeNull();
-  });
+  test.each(['', 'relative.txt', '/', '//example.test/file', '/a//b', '/a/../b', '/a/%2e%2e/b', '/a/%252e%252e/b', '/a%2fb', '/a?query', '/a#hash', '/a/*.txt', '/a/[x].txt', '/a\\b', '/docs/item/', '/%61.txt', '/café.json', '/caf%c3%a9.json', '/literal%2520escape.txt'])(
+    'rejects non-exact or unsafe pathname %s',
+    (input) => {
+      expect(normalizeArtifactPathname(input)).toBeNull();
+    },
+  );
 });
 
 describe('writing', () => {
@@ -88,14 +62,7 @@ describe('writing', () => {
     const src = join(dir, 'sitemap-index.xml');
     writeFileSync(src, '<urlset/>');
     const writer = createArtifactWriter({ distDir, logger });
-    writer.write(
-      artifact({
-        path: join(dir, 'sitemap.xml'),
-        owner: 'sitemapAlias',
-        copyFrom: src,
-        onConflict: 'skip',
-      }),
-    );
+    writer.write(artifact({ path: join(dir, 'sitemap.xml'), owner: 'sitemapAlias', copyFrom: src, onConflict: 'skip' }));
     expect(Buffer.compare(readFileSync(src), readFileSync(join(dir, 'sitemap.xml')))).toBe(0);
   });
 });
@@ -129,14 +96,7 @@ describe('collision policies', () => {
   test("'skip' leaves the existing file untouched and reports why", () => {
     writeFileSync(join(dir, 'sitemap.xml'), 'user-owned');
     const writer = createArtifactWriter({ distDir, logger });
-    const wrote = writer.write(
-      artifact({
-        path: join(dir, 'sitemap.xml'),
-        owner: 'sitemapAlias',
-        onConflict: 'skip',
-        conflictMessage: 'already exists',
-      }),
-    );
+    const wrote = writer.write(artifact({ path: join(dir, 'sitemap.xml'), owner: 'sitemapAlias', onConflict: 'skip', conflictMessage: 'already exists' }));
     expect(wrote).toBe(false);
     expect(readFileSync(join(dir, 'sitemap.xml'), 'utf8')).toBe('user-owned');
     expect(warnings).toContain('already exists');
@@ -152,14 +112,8 @@ describe('collision policies', () => {
     writer.write(artifact({ owner: 'dotmd' }));
     warnings = [];
 
-    expect(writer.write(artifact({ onConflict: 'skip', conflictMessage: 'kept existing' }))).toBe(
-      false,
-    );
-    expect(warnings).toEqual([
-      'kept existing',
-      expect.stringContaining('existing dotmd output was retained'),
-      expect.stringContaining('project route output was retained'),
-    ]);
+    expect(writer.write(artifact({ onConflict: 'skip', conflictMessage: 'kept existing' }))).toBe(false);
+    expect(warnings).toEqual(['kept existing', expect.stringContaining('existing dotmd output was retained'), expect.stringContaining('project route output was retained')]);
     expect(warnings.join('\n')).not.toMatch(/overwrote|later write wins/);
   });
 
@@ -198,13 +152,8 @@ describe('collision policies', () => {
       publicDir: pathToFileURL(`${publicDir}/`),
     });
 
-    expect(writer.write(artifact({ onConflict: 'skip', conflictMessage: 'kept existing' }))).toBe(
-      false,
-    );
-    expect(warnings).toEqual([
-      'kept existing',
-      expect.stringContaining('copied public file was retained'),
-    ]);
+    expect(writer.write(artifact({ onConflict: 'skip', conflictMessage: 'kept existing' }))).toBe(false);
+    expect(warnings).toEqual(['kept existing', expect.stringContaining('copied public file was retained')]);
     expect(warnings.join('\n')).not.toContain('overwrote');
   });
 });
@@ -277,9 +226,7 @@ describe('collision detection', () => {
     const generatedPath = join(dir, 'generated.txt');
     writeFileSync(generatedPath, 'project route');
     const generatedWriter = createArtifactWriter({ distDir, logger, routeMatchers: [matcher] });
-    expect(generatedWriter.write(artifact({ path: generatedPath, route: '/generated.txt' }))).toBe(
-      true,
-    );
+    expect(generatedWriter.write(artifact({ path: generatedPath, route: '/generated.txt' }))).toBe(true);
     expect(warnings).toEqual([expect.stringContaining('also produced by a route in this project')]);
   });
 
@@ -294,9 +241,7 @@ describe('collision detection', () => {
     writer.write(artifact({ path, route: '/generated.txt', owner: 'llmsTxt' }));
     writer.write(artifact({ path, route: '/generated.txt', owner: 'urlMap' }));
 
-    expect(warnings).toEqual([
-      expect.stringContaining('urlMap and llmsTxt both write /generated.txt'),
-    ]);
+    expect(warnings).toEqual([expect.stringContaining('urlMap and llmsTxt both write /generated.txt')]);
     expect(warnings.join('\n')).not.toContain('route in this project');
   });
 
@@ -325,20 +270,14 @@ describe('collision detection', () => {
 
     writer.write(artifact({ path: join(dir, 'about.md'), route: '/about.md' }));
 
-    expect(warnings).toEqual([
-      expect.stringContaining('/about.md is also produced by a route in this project'),
-    ]);
+    expect(warnings).toEqual([expect.stringContaining('/about.md is also produced by a route in this project')]);
   });
 
   test('a committed public/ file gets its own wording', () => {
     const publicDir = join(dir, 'public');
     mkdirSync(publicDir);
     writeFileSync(join(publicDir, 'llms.txt'), 'committed');
-    const writer = createArtifactWriter({
-      distDir,
-      logger,
-      publicDir: pathToFileURL(`${publicDir}/`),
-    });
+    const writer = createArtifactWriter({ distDir, logger, publicDir: pathToFileURL(`${publicDir}/`) });
     writer.write(artifact());
     expect(warnings.some((w) => w.includes('also exists in public/'))).toBe(true);
   });
@@ -364,9 +303,7 @@ describe('reporting', () => {
     const writer = createArtifactWriter({ distDir, logger });
     writer.write(artifact({ path: join(dir, 'a.md'), owner: 'dotmd', route: '/a.md' }));
     writer.write(artifact({ path: join(dir, 'b.md'), owner: 'dotmd', route: '/b.md' }));
-    writer.write(
-      artifact({ path: join(dir, 'sitemap.xml'), owner: 'sitemapAlias', onConflict: 'skip' }),
-    );
+    writer.write(artifact({ path: join(dir, 'sitemap.xml'), owner: 'sitemapAlias', onConflict: 'skip' }));
     expect(writer.count('dotmd')).toBe(2);
     expect(writer.count('sitemapAlias')).toBe(0);
   });
@@ -374,10 +311,7 @@ describe('reporting', () => {
   test('writeAll separates written from skipped', () => {
     writeFileSync(join(dir, 'skipped.txt'), 'existing');
     const writer = createArtifactWriter({ distDir, logger });
-    const result = writer.writeAll([
-      artifact({ path: join(dir, 'written.txt') }),
-      artifact({ path: join(dir, 'skipped.txt'), onConflict: 'skip' }),
-    ]);
+    const result = writer.writeAll([artifact({ path: join(dir, 'written.txt') }), artifact({ path: join(dir, 'skipped.txt'), onConflict: 'skip' })]);
     expect(result.written).toBe(1);
     expect(result.skipped).toHaveLength(1);
   });
@@ -427,9 +361,7 @@ describe('deferred ownership and transaction', () => {
 
     expect(writer.commit()).toEqual({ total: 1, byOwner: { llmsTxt: 1 } });
     expect(readFileSync(path, 'utf8')).toBe('body');
-    const manifest = JSON.parse(
-      readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
-    );
+    const manifest = JSON.parse(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'));
     expect(manifest).toMatchObject({
       version: 1,
       base: '/',
@@ -453,14 +385,7 @@ describe('deferred ownership and transaction', () => {
     const writer = deferredWriter({ publicDir: pathToFileURL(`${publicRoot}/`) });
     writer.write(artifact({ path: join(dir, 'a.md'), owner: 'dotmd', route: '/a.md' }));
     // Blocked by a committed public file, so it is not emitted.
-    writer.write(
-      artifact({
-        path: join(dir, 'kept.md'),
-        owner: 'dotmd',
-        route: '/kept.md',
-        onConflict: 'skip',
-      }),
-    );
+    writer.write(artifact({ path: join(dir, 'kept.md'), owner: 'dotmd', route: '/kept.md', onConflict: 'skip' }));
     let calls = 0;
     expect(
       writer.write({
@@ -484,16 +409,8 @@ describe('deferred ownership and transaction', () => {
 
     writer.commit();
     const body = readFileSync(join(dir, 'manifest.json'), 'utf8');
-    expect(JSON.parse(body)).toEqual({
-      a: true,
-      kept: false,
-      wrongOwner: false,
-      missing: false,
-      unsafe: false,
-    });
-    const ownership = JSON.parse(
-      readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
-    );
+    expect(JSON.parse(body)).toEqual({ a: true, kept: false, wrongOwner: false, missing: false, unsafe: false });
+    const ownership = JSON.parse(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'));
     const entry = ownership.artifacts.find((item) => item.pathname === '/manifest.json');
     expect(entry.representation.byteLength).toBe(Buffer.byteLength(body));
     expect(entry.representation.etag).toBe(`"${createHash('sha256').update(body).digest('hex')}"`);
@@ -532,9 +449,7 @@ describe('deferred ownership and transaction', () => {
     expect(writer.commit()).toEqual({ total: 0, byOwner: {} });
     expect(existsSync(join(dir, 'llms.txt'))).toBe(false);
     expect(readFileSync(join(publicRoot, 'llms.txt'), 'utf8')).toBe('public source');
-    const manifest = JSON.parse(
-      readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
-    );
+    const manifest = JSON.parse(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'));
     expect(manifest.artifacts).toEqual([
       expect.objectContaining({
         pathname: '/llms.txt',
@@ -590,18 +505,9 @@ describe('deferred ownership and transaction', () => {
 
     writer.commit();
     expect(readFileSync(join(dir, 'schema', 'graph.jsonld'), 'utf8')).toBe('copied public graph');
-    const manifest = JSON.parse(
-      readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
-    );
-    expect(manifest.groups).toEqual([
-      expect.objectContaining({ id: 'astro-aeo/schema-corpus', status: 'skipped' }),
-    ]);
-    expect(manifest.artifacts).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ pathname: '/schema/graph.jsonld', status: 'preserved' }),
-        expect.objectContaining({ pathname: '/schema/schema-map.xml', status: 'group-skipped' }),
-      ]),
-    );
+    const manifest = JSON.parse(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'));
+    expect(manifest.groups).toEqual([expect.objectContaining({ id: 'astro-aeo/schema-corpus', status: 'skipped' })]);
+    expect(manifest.artifacts).toEqual(expect.arrayContaining([expect.objectContaining({ pathname: '/schema/graph.jsonld', status: 'preserved' }), expect.objectContaining({ pathname: '/schema/schema-map.xml', status: 'group-skipped' })]));
   });
 
   test('snapshots byte-copy candidates before validation and commit', () => {
@@ -637,29 +543,15 @@ describe('deferred ownership and transaction', () => {
       publicDir: pathToFileURL(`${publicRoot}/`),
       replacePaths: ['/docs/project.txt'],
     });
-    writer.write(
-      artifact({
-        path: join(dir, 'project.txt'),
-        route: '/project.txt',
-        contents: 'generated project',
-      }),
-    );
-    writer.write(
-      artifact({
-        path: join(dir, 'public.txt'),
-        route: '/public.txt',
-        contents: 'generated public',
-      }),
-    );
+    writer.write(artifact({ path: join(dir, 'project.txt'), route: '/project.txt', contents: 'generated project' }));
+    writer.write(artifact({ path: join(dir, 'public.txt'), route: '/public.txt', contents: 'generated public' }));
 
     writer.commit();
     expect(readFileSync(projectPath, 'utf8')).toBe('generated project');
     expect(readFileSync(publicPath, 'utf8')).toBe('copied public source');
     expect(existsSync(join(dir, 'docs', 'project.txt'))).toBe(false);
     expect(existsSync(join(dir, 'docs', 'public.txt'))).toBe(false);
-    const manifest = JSON.parse(
-      readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
-    );
+    const manifest = JSON.parse(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'));
     expect(manifest.artifacts).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -712,14 +604,9 @@ describe('deferred ownership and transaction', () => {
 
     expect(readFileSync(join(dir, 'sale-100%.txt'), 'utf8')).toBe('sale');
     expect(readFileSync(join(dir, 'café.txt'), 'utf8')).toBe('café');
-    const manifest = JSON.parse(
-      readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
-    );
+    const manifest = JSON.parse(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'));
     expect(manifest.base).toBe('/docs%20caf%C3%A9%25');
-    expect(manifest.artifacts.map((entry) => entry.pathname)).toEqual([
-      '/docs%20caf%C3%A9%25/caf%C3%A9.txt',
-      '/docs%20caf%C3%A9%25/sale-100%25.txt',
-    ]);
+    expect(manifest.artifacts.map((entry) => entry.pathname)).toEqual(['/docs%20caf%C3%A9%25/caf%C3%A9.txt', '/docs%20caf%C3%A9%25/sale-100%25.txt']);
   });
 
   test('derives plugin destinations only from validated served pathnames', () => {
@@ -755,9 +642,7 @@ describe('deferred ownership and transaction', () => {
       expect(() => writer.commit()).toThrow(/artifact validation failed/);
 
       expect(existsSync(join(outside, 'escape.txt'))).toBe(false);
-      expect(diagnostics).toEqual([
-        expect.objectContaining({ code: 'artifact-invalid-destination', severity: 'error' }),
-      ]);
+      expect(diagnostics).toEqual([expect.objectContaining({ code: 'artifact-invalid-destination', severity: 'error' })]);
     } finally {
       rmSync(outside, { recursive: true, force: true });
     }
@@ -850,10 +735,7 @@ describe('deferred ownership and transaction', () => {
     ).toBe(false);
 
     expect(() => writer.commit()).toThrow(/2 blocking diagnostic/);
-    expect(diagnostics.map((finding) => finding.code)).toEqual([
-      'artifact-invalid-replacement-path',
-      'artifact-invalid-representation',
-    ]);
+    expect(diagnostics.map((finding) => finding.code)).toEqual(['artifact-invalid-replacement-path', 'artifact-invalid-representation']);
     expect(existsSync(join(dir, 'safe.txt'))).toBe(false);
   });
 
@@ -866,9 +748,7 @@ describe('deferred ownership and transaction', () => {
 
     expect(() => writer.commit()).toThrow(/artifact validation failed/);
     expect(existsSync(path)).toBe(false);
-    expect(
-      diagnostics.filter((finding) => finding.code === 'artifact-generated-conflict'),
-    ).toHaveLength(1);
+    expect(diagnostics.filter((finding) => finding.code === 'artifact-generated-conflict')).toHaveLength(1);
     expect(diagnostics[0].message).toContain('core "llmsTxt", core "urlMap"');
     expect(existsSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'))).toBe(false);
   });
@@ -881,9 +761,7 @@ describe('deferred ownership and transaction', () => {
 
     expect(() => writer.commit()).toThrow(/artifact validation failed/);
     expect(existsSync(join(dir, 'nested'))).toBe(false);
-    expect(diagnostics).toEqual([
-      expect.objectContaining({ code: 'artifact-generated-conflict', severity: 'error' }),
-    ]);
+    expect(diagnostics).toEqual([expect.objectContaining({ code: 'artifact-generated-conflict', severity: 'error' })]);
   });
 
   test('allows runtime-only ancestor and descendant pathnames without filesystem conflicts', () => {
@@ -898,13 +776,8 @@ describe('deferred ownership and transaction', () => {
 
     expect(() => writer.commit()).not.toThrow();
     expect(diagnostics).toEqual([]);
-    const manifest = JSON.parse(
-      readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
-    );
-    expect(manifest.artifacts).toEqual([
-      expect.objectContaining({ pathname: '/schema', status: 'runtime' }),
-      expect.objectContaining({ pathname: '/schema/map.xml', status: 'runtime' }),
-    ]);
+    const manifest = JSON.parse(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'));
+    expect(manifest.artifacts).toEqual([expect.objectContaining({ pathname: '/schema', status: 'runtime' }), expect.objectContaining({ pathname: '/schema/map.xml', status: 'runtime' })]);
   });
 
   test('keeps a runtime ancestor beside a static descendant across repeated builds', () => {
@@ -942,13 +815,8 @@ describe('deferred ownership and transaction', () => {
     expect(diagnostics).toEqual([]);
     expect(lstatSync(join(dir, 'schema')).isDirectory()).toBe(true);
     expect(readFileSync(join(dir, 'schema', 'map.xml'), 'utf8')).toBe('second map');
-    const manifest = JSON.parse(
-      readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
-    );
-    expect(manifest.artifacts).toEqual([
-      expect.objectContaining({ pathname: '/schema', status: 'runtime' }),
-      expect.objectContaining({ pathname: '/schema/map.xml', status: 'emitted' }),
-    ]);
+    const manifest = JSON.parse(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'));
+    expect(manifest.artifacts).toEqual([expect.objectContaining({ pathname: '/schema', status: 'runtime' }), expect.objectContaining({ pathname: '/schema/map.xml', status: 'emitted' })]);
   });
 
   test('keeps exact served-path collisions mandatory for runtime-only claims', () => {
@@ -958,9 +826,7 @@ describe('deferred ownership and transaction', () => {
     writer.write(artifact({ route: '/schema', owner: 'urlMap', contents: 'file' }));
 
     expect(() => writer.commit()).toThrow(/artifact validation failed/);
-    expect(diagnostics).toEqual([
-      expect.objectContaining({ code: 'artifact-generated-conflict', severity: 'error' }),
-    ]);
+    expect(diagnostics).toEqual([expect.objectContaining({ code: 'artifact-generated-conflict', severity: 'error' })]);
   });
 
   test('freezes candidate registration once ownership resolution starts', () => {
@@ -968,12 +834,8 @@ describe('deferred ownership and transaction', () => {
     writer.write(artifact({ path: join(dir, 'first.txt'), route: '/first.txt' }));
     writer.resolve();
 
-    expect(() =>
-      writer.write(artifact({ path: join(dir, 'late.txt'), route: '/late.txt' })),
-    ).toThrow(/after ownership resolution/);
-    expect(() => writer.stageTransform(join(dir, 'index.html'), 'late', (value) => value)).toThrow(
-      /after ownership resolution/,
-    );
+    expect(() => writer.write(artifact({ path: join(dir, 'late.txt'), route: '/late.txt' }))).toThrow(/after ownership resolution/);
+    expect(() => writer.stageTransform(join(dir, 'index.html'), 'late', (value) => value)).toThrow(/after ownership resolution/);
   });
 
   test('applies only mandatory redaction when artifact validation fails', () => {
@@ -981,12 +843,8 @@ describe('deferred ownership and transaction', () => {
     const path = join(dir, 'same.txt');
     writeFileSync(html, '<head><script data-astro-aeo-marker>secret</script></head>');
     const writer = deferredWriter();
-    writer.stageTransform(html, 'head', (value) =>
-      value.replace('</head>', '<meta name="x"></head>'),
-    );
-    writer.stageRedaction(html, 'marker-redaction', (value) =>
-      value.replace(/<script data-astro-aeo-marker>.*?<\/script>/, ''),
-    );
+    writer.stageTransform(html, 'head', (value) => value.replace('</head>', '<meta name="x"></head>'));
+    writer.stageRedaction(html, 'marker-redaction', (value) => value.replace(/<script data-astro-aeo-marker>.*?<\/script>/, ''));
     writer.write(artifact({ path, route: '/same.txt', owner: 'llmsTxt' }));
     writer.write(artifact({ path, route: '/same.txt', owner: 'urlMap' }));
 
@@ -998,12 +856,8 @@ describe('deferred ownership and transaction', () => {
     const html = join(dir, 'index.html');
     writeFileSync(html, '<head><script data-private>old</script></head>');
     const writer = deferredWriter();
-    writer.stageRedaction(html, 'marker-redaction', (value) =>
-      value.replace(/<script data-private>.*?<\/script>/g, ''),
-    );
-    writer.stageTransform(html, 'head', (value) =>
-      value.replace('</head>', '<script data-private>new</script><meta name="x"></head>'),
-    );
+    writer.stageRedaction(html, 'marker-redaction', (value) => value.replace(/<script data-private>.*?<\/script>/g, ''));
+    writer.stageTransform(html, 'head', (value) => value.replace('</head>', '<script data-private>new</script><meta name="x"></head>'));
 
     writer.commit();
     expect(readFileSync(html, 'utf8')).toBe('<head><meta name="x"></head>');
@@ -1019,9 +873,7 @@ describe('deferred ownership and transaction', () => {
       },
     ];
     const artifactsOnly = deferredWriter({ diagnostics: [...preexisting] });
-    artifactsOnly.write(
-      artifact({ path: join(dir, 'artifacts-only.txt'), route: '/artifacts-only.txt' }),
-    );
+    artifactsOnly.write(artifact({ path: join(dir, 'artifacts-only.txt'), route: '/artifacts-only.txt' }));
     expect(() => artifactsOnly.commit()).not.toThrow();
 
     const recommended = deferredWriter({
@@ -1056,9 +908,7 @@ describe('deferred ownership and transaction', () => {
     });
     writer.write(artifact({ route: '/recommended.txt' }));
 
-    expect(() => writer.commit()).toThrow(
-      'astro-aeo: artifact validation failed with 2 blocking diagnostic(s).',
-    );
+    expect(() => writer.commit()).toThrow('astro-aeo: artifact validation failed with 2 blocking diagnostic(s).');
     expect(existsSync(join(dir, 'recommended.txt'))).toBe(false);
   });
 
@@ -1076,22 +926,14 @@ describe('deferred ownership and transaction', () => {
     ['another pathname', { pathname: '/other' }, 2],
     ['another sourcePath', { sourcePath: 'src/other.md' }, 2],
   ])('dedupes a blocking diagnostic against %s', (_label, change, count) => {
-    const original = {
-      version: 1,
-      code: 'finding',
-      severity: 'error',
-      message: 'finding',
-      details: { first: true },
-    };
+    const original = { version: 1, code: 'finding', severity: 'error', message: 'finding', details: { first: true } };
     const writer = deferredWriter({
       validationOnBuild: 'recommended',
       failOn: 'warning',
       diagnosticsProvider: () => [original, { ...original, ...change }],
     });
     writer.write(artifact({ route: '/recommended.txt' }));
-    expect(() => writer.commit()).toThrow(
-      `astro-aeo: artifact validation failed with ${count} blocking diagnostic(s).`,
-    );
+    expect(() => writer.commit()).toThrow(`astro-aeo: artifact validation failed with ${count} blocking diagnostic(s).`);
   });
 
   test('keeps structural ownership conflicts mandatory when build validation is off', () => {
@@ -1103,9 +945,7 @@ describe('deferred ownership and transaction', () => {
 
     expect(() => writer.commit()).toThrow(/artifact validation failed/);
     expect(existsSync(path)).toBe(false);
-    expect(diagnostics).toEqual([
-      expect.objectContaining({ code: 'artifact-generated-conflict', severity: 'error' }),
-    ]);
+    expect(diagnostics).toEqual([expect.objectContaining({ code: 'artifact-generated-conflict', severity: 'error' })]);
   });
 
   test('keeps build-complete plugin isolation mandatory when build validation is off', () => {
@@ -1152,18 +992,9 @@ describe('deferred ownership and transaction', () => {
     writer.commit();
     expect(readFileSync(blocked, 'utf8')).toBe('project graph');
     expect(existsSync(map)).toBe(false);
-    const manifest = JSON.parse(
-      readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
-    );
-    expect(manifest.groups).toEqual([
-      expect.objectContaining({ id: 'astro-aeo/schema-corpus', status: 'skipped' }),
-    ]);
-    expect(manifest.artifacts).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ pathname: '/schema/graph.jsonld', status: 'preserved' }),
-        expect.objectContaining({ pathname: '/schema/schema-map.xml', status: 'group-skipped' }),
-      ]),
-    );
+    const manifest = JSON.parse(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'));
+    expect(manifest.groups).toEqual([expect.objectContaining({ id: 'astro-aeo/schema-corpus', status: 'skipped' })]);
+    expect(manifest.artifacts).toEqual(expect.arrayContaining([expect.objectContaining({ pathname: '/schema/graph.jsonld', status: 'preserved' }), expect.objectContaining({ pathname: '/schema/schema-map.xml', status: 'group-skipped' })]));
   });
 
   test('refreshes and cleans only hash-matching outputs from the prior manifest', () => {
@@ -1196,18 +1027,14 @@ describe('deferred ownership and transaction', () => {
       staleDeletion: false,
       logger: { info() {}, warn: (message) => warnings.push(message) },
     });
-    readOnly.write(
-      artifact({ path: join(dir, 'keep.txt'), route: '/keep.txt', contents: 'second' }),
-    );
+    readOnly.write(artifact({ path: join(dir, 'keep.txt'), route: '/keep.txt', contents: 'second' }));
     expect(readOnly.isPlannedStaleDeletion('/old.txt')).toBe(false);
     readOnly.commit();
     expect(readFileSync(join(dir, 'old.txt'), 'utf8')).toBe('old');
     expect(readFileSync(join(dir, 'keep.txt'), 'utf8')).toBe('second');
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('1 stale output');
-    const manifest = JSON.parse(
-      readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
-    );
+    const manifest = JSON.parse(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'));
     expect(manifest.artifacts.map((entry) => entry.pathname)).toEqual(['/keep.txt', '/old.txt']);
 
     // The next build with a writable cache still owns, and removes, the kept output.
@@ -1227,9 +1054,7 @@ describe('deferred ownership and transaction', () => {
     second.commit();
 
     expect(readFileSync(join(dir, 'keep.txt'), 'utf8')).toBe('second');
-    const manifest = JSON.parse(
-      readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'),
-    );
+    const manifest = JSON.parse(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8'));
     expect(manifest.base).toBe('/new');
     expect(manifest.artifacts).toEqual([
       expect.objectContaining({
@@ -1314,25 +1139,15 @@ describe('deferred ownership and transaction', () => {
     });
     failing.write(artifact({ path: join(dir, 'a.txt'), route: '/a.txt', contents: 'new a' }));
     failing.write(artifact({ path: join(dir, 'b.txt'), route: '/b.txt', contents: 'new b' }));
-    failing.stageTransform(html, 'head', (value) =>
-      value.replace('</head>', '<meta name="enrichment"></head>'),
-    );
-    failing.stageRedaction(html, 'marker-redaction', (value) =>
-      value.replace(/<script data-astro-aeo-marker>.*?<\/script>/, ''),
-    );
+    failing.stageTransform(html, 'head', (value) => value.replace('</head>', '<meta name="enrichment"></head>'));
+    failing.stageRedaction(html, 'marker-redaction', (value) => value.replace(/<script data-astro-aeo-marker>.*?<\/script>/, ''));
 
     expect(() => failing.commit()).toThrow(/injected commit failure/);
     expect(readFileSync(join(dir, 'a.txt'), 'utf8')).toBe('old a');
     expect(existsSync(join(dir, 'b.txt'))).toBe(false);
-    expect(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8')).toBe(
-      oldManifest,
-    );
+    expect(readFileSync(join(dir, '.astro', 'aeo-cache', 'ownership-v1.json'), 'utf8')).toBe(oldManifest);
     expect(readFileSync(html, 'utf8')).toBe('<head></head>');
-    expect(diagnostics).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ code: 'artifact-commit-failed', severity: 'error' }),
-      ]),
-    );
+    expect(diagnostics).toEqual(expect.arrayContaining([expect.objectContaining({ code: 'artifact-commit-failed', severity: 'error' })]));
     expect(JSON.stringify(diagnostics)).not.toContain('injected commit failure');
   });
 

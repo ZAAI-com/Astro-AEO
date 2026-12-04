@@ -17,13 +17,7 @@ export function planMarkdownUnits(markdown) {
       headings.push(block);
       continue;
     }
-    units.push({
-      text: [...headings, block].map((item) => item.text).join('\n\n'),
-      startLine: headings[0]?.startLine ?? block.startLine,
-      endLine: block.endLine,
-      sectionStart: headings.length > 0,
-      headings: headings.map((item) => item.text),
-    });
+    units.push({ text: [...headings, block].map((item) => item.text).join('\n\n'), startLine: headings[0]?.startLine ?? block.startLine, endLine: block.endLine, sectionStart: headings.length > 0, headings: headings.map((item) => item.text) });
     headings = [];
   }
   if (headings.length) {
@@ -33,14 +27,7 @@ export function planMarkdownUnits(markdown) {
       last.text += `\n\n${text}`;
       last.endLine = headings.at(-1)?.endLine ?? last.endLine;
       last.headings.push(...headings.map((item) => item.text));
-    } else
-      units.push({
-        text,
-        startLine: headings[0].startLine,
-        endLine: headings.at(-1)?.endLine ?? headings[0].endLine,
-        sectionStart: true,
-        headings: headings.map((item) => item.text),
-      });
+    } else units.push({ text, startLine: headings[0].startLine, endLine: headings.at(-1)?.endLine ?? headings[0].endLine, sectionStart: true, headings: headings.map((item) => item.text) });
   }
   return units;
 }

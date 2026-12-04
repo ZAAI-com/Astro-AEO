@@ -2,12 +2,7 @@
 import { lstatSync, readFileSync } from 'node:fs';
 import { resolveConfig } from '../config/config.js';
 import { createLocaleSnapshot } from '../shared/locale.js';
-import {
-  eligibleIndexNowOrigins,
-  indexNowPaths,
-  indexNowStatePathname,
-  normalizeIndexNowOrigin,
-} from '../discovery/indexnow/build/indexnow.js';
+import { eligibleIndexNowOrigins, indexNowPaths, indexNowStatePathname, normalizeIndexNowOrigin } from '../discovery/indexnow/build/indexnow.js';
 import { parseIndexNowPrepareInput } from '../discovery/indexnow/build/indexnow-state.js';
 
 /** @typedef {import('./state.js').IntegrationState} IntegrationState */
@@ -31,9 +26,7 @@ export function indexNowPrepareInput(state, { root, astroConfig }) {
   }
   const cached = parseIndexNowPrepareInput(JSON.parse(readFileSync(path, 'utf8')));
   const nextBase = astroConfig?.base && astroConfig.base !== '/' ? astroConfig.base : '';
-  const configured = new Map(
-    resolved.discovery.indexNow.origins.map((item) => [item.origin, item]),
-  );
+  const configured = new Map(resolved.discovery.indexNow.origins.map((item) => [item.origin, item]));
   // The cached input records the origins the build could notify. Configuration
   // may have retired one since, including an Astro i18n domain that never
   // carried an override, and retained cache state is scoped against this set.
@@ -44,8 +37,7 @@ export function indexNowPrepareInput(state, { root, astroConfig }) {
     eligibleOrigins = [
       ...eligibleIndexNowOrigins({
         primaryOrigin: normalizeIndexNowOrigin(String(astroConfig?.site ?? '')),
-        i18nOrigins: createLocaleSnapshot(astroConfig?.i18n, String(astroConfig?.site ?? ''))
-          .origins,
+        i18nOrigins: createLocaleSnapshot(astroConfig?.i18n, String(astroConfig?.site ?? '')).origins,
         overrides: resolved.discovery.indexNow.origins,
         mode: resolved.discovery.indexNow.state,
       }),
@@ -74,9 +66,7 @@ export function indexNowPrepareInput(state, { root, astroConfig }) {
     base: nextBase,
     statePathname: indexNowStatePathname(nextBase),
     key: resolved.discovery.indexNow.key,
-    ...(resolved.discovery.indexNow.keyLocation
-      ? { keyLocation: resolved.discovery.indexNow.keyLocation }
-      : { keyLocation: undefined }),
+    ...(resolved.discovery.indexNow.keyLocation ? { keyLocation: resolved.discovery.indexNow.keyLocation } : { keyLocation: undefined }),
     ...(eligibleOrigins ? { eligibleOrigins } : { eligibleOrigins: undefined }),
     origins,
   };

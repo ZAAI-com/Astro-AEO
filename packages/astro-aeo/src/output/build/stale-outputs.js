@@ -5,13 +5,7 @@
 import { fileEtag, relativeOutputPath, resolveRecordedOutputPath } from './ownership.js';
 import { compareCodeUnits } from '../../shared/compare.js';
 import { projectRouteOwns } from './claim-resolution.js';
-import {
-  canonicalBase,
-  normalizeArtifactPathname,
-  pathEntryExists,
-  pathEntryIsRegularFile,
-  physicalArtifactPath,
-} from './writer-paths.js';
+import { canonicalBase, normalizeArtifactPathname, pathEntryExists, pathEntryIsRegularFile, physicalArtifactPath } from './writer-paths.js';
 
 /** @typedef {import('./claim-resolution.js').ClaimEnv} ClaimEnv */
 
@@ -32,13 +26,9 @@ export function ledgerWithKept(env, resolved, kept) {
   const carried = kept.map(({ entry }) => entry).filter((entry) => !current.has(entry.pathname));
   const currentGroups = new Set(resolved.manifestGroups.map((group) => group.id));
   const carriedGroupIds = new Set(carried.flatMap((entry) => (entry.group ? [entry.group] : [])));
-  const carriedGroups = (previousUsable?.groups ?? []).filter(
-    (/** @type {any} */ group) => carriedGroupIds.has(group.id) && !currentGroups.has(group.id),
-  );
+  const carriedGroups = (previousUsable?.groups ?? []).filter((/** @type {any} */ group) => carriedGroupIds.has(group.id) && !currentGroups.has(group.id));
   return {
-    artifacts: [...resolved.manifestEntries, ...carried].sort((a, b) =>
-      compareCodeUnits(a.pathname, b.pathname),
-    ),
+    artifacts: [...resolved.manifestEntries, ...carried].sort((a, b) => compareCodeUnits(a.pathname, b.pathname)),
     groups: [...resolved.manifestGroups, ...carriedGroups].sort((a, b) => a.id.localeCompare(b.id)),
   };
 }
@@ -79,9 +69,7 @@ export function staleOutputs(env, currentClaims) {
     const served = normalizeArtifactPathname(entry.pathname);
     const path = resolveRecordedOutputPath(root, entry.outputPath);
     if (!served || !path || projectRouteOwns(env, served.key, previousBase)) return null;
-    const publicPath = publicRoot
-      ? physicalArtifactPath(publicRoot, served.key, previousBase)
-      : undefined;
+    const publicPath = publicRoot ? physicalArtifactPath(publicRoot, served.key, previousBase) : undefined;
     if (publicPath && pathEntryExists(publicPath)) return null;
     if (!pathEntryIsRegularFile(path)) return null;
     if (fileEtag(path) !== entry.representation?.etag) return null;
@@ -94,9 +82,7 @@ export function staleOutputs(env, currentClaims) {
   for (const entries of priorGroups.values()) {
     const paths = entries.map(safe);
     if (paths.every(Boolean)) {
-      entries.forEach((entry, index) =>
-        stale.push({ entry, path: /** @type {string} */ (paths[index]) }),
-      );
+      entries.forEach((entry, index) => stale.push({ entry, path: /** @type {string} */ (paths[index]) }));
     }
   }
   return stale;

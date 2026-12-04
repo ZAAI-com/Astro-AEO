@@ -12,15 +12,7 @@ const URL_ATTRIBUTES = [
   ['video[poster]', 'poster'],
   ['object[data]', 'data'],
 ];
-const ACTIVE_URL_ATTRIBUTES = [
-  'href',
-  'src',
-  'data',
-  'poster',
-  'action',
-  'formaction',
-  'xlink:href',
-];
+const ACTIVE_URL_ATTRIBUTES = ['href', 'src', 'data', 'poster', 'action', 'formaction', 'xlink:href'];
 
 /** @param {Element} root @returns {number} */
 export function sanitizeRoot(root) {
@@ -28,14 +20,7 @@ export function sanitizeRoot(root) {
   for (const element of [root, ...root.querySelectorAll('*')]) {
     for (const attribute of [...element.attributes]) {
       const name = attribute.name.toLowerCase();
-      if (
-        name.startsWith('on') ||
-        name === 'style' ||
-        name === 'srcdoc' ||
-        name === 'srcset' ||
-        name === 'ping' ||
-        (ACTIVE_URL_ATTRIBUTES.includes(name) && unsafeProtocol(attribute.value))
-      ) {
+      if (name.startsWith('on') || name === 'style' || name === 'srcdoc' || name === 'srcset' || name === 'ping' || (ACTIVE_URL_ATTRIBUTES.includes(name) && unsafeProtocol(attribute.value))) {
         element.removeAttribute(attribute.name);
         removed++;
       }
@@ -94,9 +79,7 @@ export function enrichAccessibleNames(root) {
 
   for (const link of matchingElements(root, 'a[href]')) {
     if ((link.textContent ?? '').trim()) continue;
-    if (
-      [...link.querySelectorAll('img')].some((image) => (image.getAttribute('alt') ?? '').trim())
-    ) {
+    if ([...link.querySelectorAll('img')].some((image) => (image.getAttribute('alt') ?? '').trim())) {
       continue;
     }
     const name = accessibleName(link);

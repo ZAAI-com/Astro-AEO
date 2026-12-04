@@ -1,14 +1,5 @@
 import { afterEach, expect, test } from 'vitest';
-import {
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-  utimesSync,
-  writeFileSync,
-} from 'node:fs';
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -23,22 +14,12 @@ const page = (pathname = '/page', text = 'Private source SECRET') => ({
   locale: 'en',
   version: 'v1',
   source: { body: text, hash: 'claimed', path: '/Users/private/secret', strategy: 'catalog' },
-  representations: {
-    html: '<main>Private HTML SECRET</main>',
-    markdown: 'Private Markdown SECRET',
-  },
+  representations: { html: '<main>Private HTML SECRET</main>', markdown: 'Private Markdown SECRET' },
   metadata: { title: 'Private title SECRET' },
   entities: [],
   authors: [],
   directives: { index: true },
-  diagnostics: [
-    {
-      code: 'page-warning',
-      severity: 'warning',
-      message: 'credential SECRET',
-      sourcePath: '/private/file',
-    },
-  ],
+  diagnostics: [{ code: 'page-warning', severity: 'warning', message: 'credential SECRET', sourcePath: '/private/file' }],
 });
 
 test('snapshots use actual component hashes, canonical ordering, and no raw content or locations', () => {
@@ -48,27 +29,16 @@ test('snapshots use actual component hashes, canonical ordering, and no raw cont
   expect(snapshot).toEqual(createPageSnapshot([a, b], [], true));
   expect(snapshot.pages[0].components.source).toBe(evidenceHash(a.source.body));
   expect(JSON.stringify(snapshot)).not.toMatch(/SECRET|claimed|Users|credential|sourcePath/);
-  expect(createPageSnapshot([page('/a', 'Edited')], [], true).buildDigest).not.toBe(
-    snapshot.buildDigest,
-  );
+  expect(createPageSnapshot([page('/a', 'Edited')], [], true).buildDigest).not.toBe(snapshot.buildDigest);
   expect(createPageSnapshot([a, b], [], false).buildDigest).not.toBe(snapshot.buildDigest);
-  expect(
-    createPageSnapshot([{ ...a, pathname: 'https://user:password@host/page' }], [], true).pages,
-  ).toEqual([]);
+  expect(createPageSnapshot([{ ...a, pathname: 'https://user:password@host/page' }], [], true).pages).toEqual([]);
 });
 
 function project() {
   const root = mkdtempSync(join(tmpdir(), 'aeo-evidence-'));
   roots.push(root);
   mkdirSync(join(root, 'dist'));
-  const writer = () =>
-    createArtifactWriter({
-      distDir: pathToFileURL(`${root}/dist/`),
-      projectRoot: root,
-      deferred: true,
-      base: '/docs',
-      logger: { info() {}, warn() {} },
-    });
+  const writer = () => createArtifactWriter({ distDir: pathToFileURL(`${root}/dist/`), projectRoot: root, deferred: true, base: '/docs', logger: { info() {}, warn() {} } });
   const evidence = (writer, trace = [], complete = true) =>
     stageBuildEvidence({
       projectRoot: root,
@@ -78,12 +48,7 @@ function project() {
         {
           page: page(),
           graph: {
-            entries: [
-              {
-                entity: { '@id': 'SECRET' },
-                provenance: [{ source: 'authored-jsonld', pointer: '/SECRET' }],
-              },
-            ],
+            entries: [{ entity: { '@id': 'SECRET' }, provenance: [{ source: 'authored-jsonld', pointer: '/SECRET' }] }],
           },
         },
       ],
@@ -92,8 +57,7 @@ function project() {
       diagnostics: page().diagnostics,
       cacheReasons: { 'key-missing': 1, SECRET: 8 },
     });
-  const read = (name) =>
-    JSON.parse(readFileSync(join(root, '.astro', 'aeo-cache', `${name}-v1.json`), 'utf8'));
+  const read = (name) => JSON.parse(readFileSync(join(root, '.astro', 'aeo-cache', `${name}-v1.json`), 'utf8'));
   return { root, writer, evidence, read };
 }
 
@@ -106,16 +70,10 @@ test('private snapshots and trace share deterministic digests, redact evidence, 
   const snapshot = read('pages');
   const trace = read('trace');
   expect(trace.buildDigest).toBe(snapshot.buildDigest);
-  expect(trace.pages[0]).toMatchObject({
-    graphEntities: 1,
-    graphProvenance: { 'authored-jsonld': 1 },
-  });
+  expect(trace.pages[0]).toMatchObject({ graphEntities: 1, graphProvenance: { 'authored-jsonld': 1 } });
   expect(trace.artifacts).toEqual([{ pathname: '/docs/page.md', action: 'generated' }]);
   expect(JSON.stringify(trace)).not.toMatch(/SECRET|credential|private\/|sourcePath/);
-  for (const name of ['pages', 'trace'])
-    expect(lstatSync(join(root, '.astro', 'aeo-cache', `${name}-v1.json`)).mode & 0o777).toBe(
-      0o600,
-    );
+  for (const name of ['pages', 'trace']) expect(lstatSync(join(root, '.astro', 'aeo-cache', `${name}-v1.json`)).mode & 0o777).toBe(0o600);
   const second = writer();
   second.write({ route: '/page.md', owner: 'dotmd', contents: 'Published' });
   evidence(second, [{ pathname: '/page', stage: 'normalization', outcome: 'hit' }]);
@@ -186,9 +144,6 @@ test('RAG evidence hashes are order-independent, content-derived and content-fre
   const b = { id: 'b', text: 'PRIVATE RAG CONTENT', metadata: { category: 'b' } };
   const snapshot = createPageSnapshot([page()], [], true, [a, b]);
   expect(snapshot).toEqual(createPageSnapshot([page()], [], true, [b, a]));
-  expect(
-    createPageSnapshot([page()], [], true, [{ ...a, metadata: { category: 'edited' } }, b])
-      .buildDigest,
-  ).not.toBe(snapshot.buildDigest);
+  expect(createPageSnapshot([page()], [], true, [{ ...a, metadata: { category: 'edited' } }, b]).buildDigest).not.toBe(snapshot.buildDigest);
   expect(JSON.stringify(snapshot)).not.toContain('PRIVATE RAG CONTENT');
 });

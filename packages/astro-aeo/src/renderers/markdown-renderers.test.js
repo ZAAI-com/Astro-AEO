@@ -1,9 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import {
-  rendererOptions,
-  resolveMarkdownWithRenderers,
-  validateMarkdownRendererModule,
-} from './markdown-renderers.js';
+import { rendererOptions, resolveMarkdownWithRenderers, validateMarkdownRendererModule } from './markdown-renderers.js';
 
 const input = (overrides = {}) => ({
   pathname: '/guide',
@@ -32,9 +28,7 @@ describe('Markdown renderer dispatch', () => {
             calls.push(['continues', value]);
             return {
               status: 'continue',
-              diagnostics: [
-                { code: 'not-mine', severity: 'info', message: 'Try the next renderer.' },
-              ],
+              diagnostics: [{ code: 'not-mine', severity: 'info', message: 'Try the next renderer.' }],
             };
           },
         },
@@ -83,10 +77,7 @@ describe('Markdown renderer dispatch', () => {
     );
 
     expect(result.markdown).toBe('# Recovered');
-    expect(result.diagnostics.map(({ code }) => code)).toEqual([
-      'markdown-renderer-threw',
-      'markdown-renderer-invalid-result',
-    ]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(['markdown-renderer-threw', 'markdown-renderer-invalid-result']);
     expect(result.diagnostics[0]).toMatchObject({ sourcePath: './throws.js', pathname: '/guide' });
     expect(JSON.stringify(result.diagnostics)).not.toContain('SECRET');
   });
@@ -108,9 +99,7 @@ describe('Markdown renderer dispatch', () => {
     );
 
     expect(result.status).toBe('fallback');
-    expect(result.diagnostics).toEqual([
-      expect.objectContaining({ code: 'unsupported-jsx', severity: 'warning' }),
-    ]);
+    expect(result.diagnostics).toEqual([expect.objectContaining({ code: 'unsupported-jsx', severity: 'warning' })]);
     expect(later).not.toHaveBeenCalled();
   });
 });
@@ -118,15 +107,9 @@ describe('Markdown renderer dispatch', () => {
 describe('Markdown renderer validation', () => {
   test('requires the versioned default-export contract', () => {
     const render = () => ({ status: 'decline' });
-    expect(
-      validateMarkdownRendererModule({ name: 'custom', apiVersion: 1, render }, './x.js'),
-    ).toEqual({ name: 'custom', render });
-    expect(() =>
-      validateMarkdownRendererModule({ name: 'custom', apiVersion: 2, render }, './x.js'),
-    ).toThrow(/apiVersion: 1/);
-    expect(() =>
-      validateMarkdownRendererModule({ name: '', apiVersion: 1, render }, './x.js'),
-    ).toThrow(/non-empty name/);
+    expect(validateMarkdownRendererModule({ name: 'custom', apiVersion: 1, render }, './x.js')).toEqual({ name: 'custom', render });
+    expect(() => validateMarkdownRendererModule({ name: 'custom', apiVersion: 2, render }, './x.js')).toThrow(/apiVersion: 1/);
+    expect(() => validateMarkdownRendererModule({ name: '', apiVersion: 1, render }, './x.js')).toThrow(/non-empty name/);
   });
 
   test('accepts a valid cache declaration and rejects invalid ones', () => {
@@ -201,8 +184,6 @@ describe('Markdown renderer validation', () => {
     expect(() => rendererOptions(cyclic, 'options')).toThrow(/cycles/);
     expect(() => rendererOptions({ value: Number.NaN }, 'options')).toThrow(/finite JSON/);
     expect(() => rendererOptions(accessor, 'options')).toThrow(/accessor/);
-    expect(() => rendererOptions(JSON.parse('{"__proto__":true}'), 'options')).toThrow(
-      /forbidden key/,
-    );
+    expect(() => rendererOptions(JSON.parse('{"__proto__":true}'), 'options')).toThrow(/forbidden key/);
   });
 });

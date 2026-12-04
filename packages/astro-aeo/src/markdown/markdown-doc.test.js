@@ -18,9 +18,7 @@ describe('renderMarkdownDocument', () => {
 
   test('frontmatter carries title, url, description and lastModified', () => {
     const out = renderMarkdownDocument(page, resolveConfig({ markdown: { frontmatter: true } }));
-    expect(out).toBe(
-      '---\ntitle: "About"\nurl: https://x.com/about/\ndescription: "An about page."\nlastModified: 2026-02-15\n---\n\n# About\n\nBody.\n',
-    );
+    expect(out).toBe('---\ntitle: "About"\nurl: https://x.com/about/\ndescription: "An about page."\nlastModified: 2026-02-15\n---\n\n# About\n\nBody.\n');
   });
 
   test('the footer is suppressed when frontmatter already states the date', () => {
@@ -29,47 +27,30 @@ describe('renderMarkdownDocument', () => {
   });
 
   test('includeLastModified: false drops the date from both places', () => {
-    const bare = renderMarkdownDocument(
-      page,
-      resolveConfig({ markdown: { includeLastModified: false } }),
-    );
+    const bare = renderMarkdownDocument(page, resolveConfig({ markdown: { includeLastModified: false } }));
     expect(bare).not.toContain('Last modified');
-    const withFm = renderMarkdownDocument(
-      page,
-      resolveConfig({ markdown: { includeLastModified: false, frontmatter: true } }),
-    );
+    const withFm = renderMarkdownDocument(page, resolveConfig({ markdown: { includeLastModified: false, frontmatter: true } }));
     expect(withFm).not.toContain('lastModified');
   });
 
   test('a page with no date renders neither the field nor the footer', () => {
     const undated = { ...page, lastModified: undefined };
     expect(renderMarkdownDocument(undated, resolveConfig())).toBe('# About\n\nBody.\n');
-    expect(
-      renderMarkdownDocument(undated, resolveConfig({ markdown: { frontmatter: true } })),
-    ).not.toContain('lastModified');
+    expect(renderMarkdownDocument(undated, resolveConfig({ markdown: { frontmatter: true } }))).not.toContain('lastModified');
   });
 
   test('an authored final newline is preserved without adding another', () => {
-    const out = renderMarkdownDocument(
-      { ...page, markdown: '# Authored\n', lastModified: undefined },
-      resolveConfig(),
-    );
+    const out = renderMarkdownDocument({ ...page, markdown: '# Authored\n', lastModified: undefined }, resolveConfig());
     expect(out).toBe('# Authored\n');
   });
 
   test('an empty description is omitted rather than emitted empty', () => {
-    const out = renderMarkdownDocument(
-      { ...page, description: '' },
-      resolveConfig({ markdown: { frontmatter: true } }),
-    );
+    const out = renderMarkdownDocument({ ...page, description: '' }, resolveConfig({ markdown: { frontmatter: true } }));
     expect(out).not.toContain('description:');
   });
 
   test('titles and descriptions are JSON-quoted, so a quote cannot break the YAML', () => {
-    const out = renderMarkdownDocument(
-      { ...page, title: 'He said "hi"', description: 'a: b' },
-      resolveConfig({ markdown: { frontmatter: true } }),
-    );
+    const out = renderMarkdownDocument({ ...page, title: 'He said "hi"', description: 'a: b' }, resolveConfig({ markdown: { frontmatter: true } }));
     expect(out).toContain('title: "He said \\"hi\\""');
     expect(out).toContain('description: "a: b"');
   });

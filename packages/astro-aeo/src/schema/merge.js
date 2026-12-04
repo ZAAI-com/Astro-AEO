@@ -1,21 +1,7 @@
 // @ts-check
 // Graph creation and merging: entry normalization, deduplication, provenance and types.
-import {
-  GRAPH_ROLES,
-  GRAPH_VERSION,
-  PROVENANCE_SOURCES,
-  SCHEMA_CONTEXT,
-  SINGLETON_ROLES,
-} from './constants.js';
-import {
-  childPointer,
-  cloneJson,
-  deepEqual,
-  isPlainObject,
-  orderedUnique,
-  requireString,
-  sortJson,
-} from './json.js';
+import { GRAPH_ROLES, GRAPH_VERSION, PROVENANCE_SOURCES, SCHEMA_CONTEXT, SINGLETON_ROLES } from './constants.js';
+import { childPointer, cloneJson, deepEqual, isPlainObject, orderedUnique, requireString, sortJson } from './json.js';
 import { createEntity } from './entity.js';
 
 /** @typedef {import('./entity.js').ConflictPolicy} ConflictPolicy */
@@ -81,8 +67,7 @@ function collectGraphInput(input) {
     if (input['@context'] !== SCHEMA_CONTEXT && input['@context'] !== `${SCHEMA_CONTEXT}/`) {
       throw new TypeError('Schema graph context must be https://schema.org');
     }
-    if (!Array.isArray(input['@graph']))
-      throw new TypeError('Schema graph @graph must be an array');
+    if (!Array.isArray(input['@graph'])) throw new TypeError('Schema graph @graph must be an array');
     return { entries: input['@graph'].map((entity) => normalizeEntry(entity)), conflicts: [] };
   }
   if (Array.isArray(input)) {
@@ -129,20 +114,13 @@ function normalizeProvenance(provenance) {
   const values = Array.isArray(provenance) ? provenance : [provenance];
   if (values.length === 0) return [{ source: 'api' }];
   return values.map((item) => {
-    if (
-      !isPlainObject(item) ||
-      typeof item.source !== 'string' ||
-      !PROVENANCE_SOURCES.has(item.source)
-    ) {
+    if (!isPlainObject(item) || typeof item.source !== 'string' || !PROVENANCE_SOURCES.has(item.source)) {
       throw new TypeError('Unknown schema graph provenance source');
     }
     /** @type {Provenance & Record<string, string>} */
     const normalized = { source: item.source };
     if (item.pointer !== undefined) {
-      if (
-        typeof item.pointer !== 'string' ||
-        (item.pointer !== '' && !item.pointer.startsWith('/'))
-      ) {
+      if (typeof item.pointer !== 'string' || (item.pointer !== '' && !item.pointer.startsWith('/'))) {
         throw new TypeError('Graph provenance pointer must be an RFC 6901 pointer');
       }
       normalized.pointer = item.pointer;
@@ -170,8 +148,7 @@ function normalizeConflict(value) {
     first: normalizeProvenance(value.first),
     incoming: normalizeProvenance(value.incoming),
   });
-  if (value.entityId !== undefined)
-    conflict.entityId = requireString(value.entityId, 'Graph conflict ID');
+  if (value.entityId !== undefined) conflict.entityId = requireString(value.entityId, 'Graph conflict ID');
   if (value.role !== undefined) {
     const [role] = normalizeRoles(value.role);
     conflict.role = role;
@@ -195,14 +172,7 @@ export function mergeEntries(inputs, policy, initialConflicts = []) {
 
   for (const rawEntry of inputs) {
     const incoming = normalizeEntry(rawEntry);
-    incoming.entity = deduplicateValue(
-      incoming.entity,
-      '',
-      policy,
-      conflicts,
-      incoming.provenance,
-      entityId(incoming.entity),
-    );
+    incoming.entity = deduplicateValue(incoming.entity, '', policy, conflicts, incoming.provenance, entityId(incoming.entity));
     const id = entityId(incoming.entity);
     let index = id === undefined ? -1 : (ids.get(id) ?? -1);
     let adoptedRole;
@@ -232,21 +202,9 @@ export function mergeEntries(inputs, policy, initialConflicts = []) {
     if (!existingInferred && incomingInferred && existingId !== undefined) chosenId = existingId;
     if (chosenId === undefined) chosenId = incomingId;
 
-    const firstEntity =
-      chosenId === existingId ? existing.entity : { ...existing.entity, '@id': chosenId };
-    const nextEntity =
-      chosenId === incomingId ? incoming.entity : { ...incoming.entity, '@id': chosenId };
-    const mergedEntity = mergeValues(
-      firstEntity,
-      nextEntity,
-      '',
-      policy,
-      conflicts,
-      existing.provenance,
-      incoming.provenance,
-      chosenId,
-      adoptedRole,
-    );
+    const firstEntity = chosenId === existingId ? existing.entity : { ...existing.entity, '@id': chosenId };
+    const nextEntity = chosenId === incomingId ? incoming.entity : { ...incoming.entity, '@id': chosenId };
+    const mergedEntity = mergeValues(firstEntity, nextEntity, '', policy, conflicts, existing.provenance, incoming.provenance, chosenId, adoptedRole);
     entries[index] = {
       entity: mergedEntity,
       roles: orderedUnique([...existing.roles, ...incoming.roles]),
@@ -275,16 +233,8 @@ function deduplicateValue(value, pointer, policy, conflicts, provenance, id) {
     /** @type {any[]} */
     const result = [];
     for (const rawItem of value) {
-      const item = deduplicateValue(
-        rawItem,
-        `${pointer}/${result.length}`,
-        policy,
-        conflicts,
-        provenance,
-        id,
-      );
-      const itemId =
-        isPlainObject(item) && typeof item['@id'] === 'string' ? item['@id'] : undefined;
+      const item = deduplicateValue(rawItem, `${pointer}/${result.length}`, policy, conflicts, provenance, id);
+      const itemId = isPlainObject(item) && typeof item['@id'] === 'string' ? item['@id'] : undefined;
       const index = result.findIndex((current) => {
         if (itemId !== undefined && isPlainObject(current)) return current['@id'] === itemId;
         return deepEqual(current, item);
@@ -292,17 +242,7 @@ function deduplicateValue(value, pointer, policy, conflicts, provenance, id) {
       if (index < 0) {
         result.push(item);
       } else if (itemId !== undefined && isPlainObject(result[index])) {
-        result[index] = mergeValues(
-          result[index],
-          item,
-          `${pointer}/${index}`,
-          policy,
-          conflicts,
-          provenance,
-          provenance,
-          id,
-          undefined,
-        );
+        result[index] = mergeValues(result[index], item, `${pointer}/${index}`, policy, conflicts, provenance, provenance, id, undefined);
       }
     }
     return result;
@@ -311,14 +251,7 @@ function deduplicateValue(value, pointer, policy, conflicts, provenance, id) {
   /** @type {Record<string, any>} */
   const result = {};
   for (const [key, child] of Object.entries(value)) {
-    result[key] = deduplicateValue(
-      child,
-      childPointer(pointer, key),
-      policy,
-      conflicts,
-      provenance,
-      id,
-    );
+    result[key] = deduplicateValue(child, childPointer(pointer, key), policy, conflicts, provenance, id);
   }
   return result;
 }
@@ -335,64 +268,29 @@ function deduplicateValue(value, pointer, policy, conflicts, provenance, id) {
  * @param {string | undefined} role
  * @returns {any}
  */
-function mergeValues(
-  first,
-  incoming,
-  pointer,
-  policy,
-  conflicts,
-  firstProvenance,
-  incomingProvenance,
-  id,
-  role,
-) {
+function mergeValues(first, incoming, pointer, policy, conflicts, firstProvenance, incomingProvenance, id, role) {
   if (deepEqual(first, incoming)) return cloneJson(first, pointer, new Set());
   if (pointer === '/@type' || pointer.endsWith('/@type')) return mergeTypes(first, incoming);
 
   if (isPlainObject(first) && isPlainObject(incoming)) {
     /** @type {Record<string, any>} */
     const result = {};
-    for (const key of Object.keys(first))
-      result[key] = cloneJson(first[key], childPointer(pointer, key), new Set());
+    for (const key of Object.keys(first)) result[key] = cloneJson(first[key], childPointer(pointer, key), new Set());
     for (const key of Object.keys(incoming)) {
       const nextPointer = childPointer(pointer, key);
-      result[key] = Object.hasOwn(result, key)
-        ? mergeValues(
-            result[key],
-            incoming[key],
-            nextPointer,
-            policy,
-            conflicts,
-            firstProvenance,
-            incomingProvenance,
-            id,
-            role,
-          )
-        : cloneJson(incoming[key], nextPointer, new Set());
+      result[key] = Object.hasOwn(result, key) ? mergeValues(result[key], incoming[key], nextPointer, policy, conflicts, firstProvenance, incomingProvenance, id, role) : cloneJson(incoming[key], nextPointer, new Set());
     }
     return result;
   }
 
   if (Array.isArray(first) && Array.isArray(incoming)) {
-    return mergeArrays(
-      first,
-      incoming,
-      pointer,
-      policy,
-      conflicts,
-      firstProvenance,
-      incomingProvenance,
-      id,
-      role,
-    );
+    return mergeArrays(first, incoming, pointer, policy, conflicts, firstProvenance, incomingProvenance, id, role);
   }
 
   const firstIsInference = isInferenceOnly(provenanceAt(firstProvenance, pointer));
   const incomingIsInference = isInferenceOnly(provenanceAt(incomingProvenance, pointer));
   if (firstIsInference !== incomingIsInference) {
-    return firstIsInference
-      ? cloneJson(incoming, pointer, new Set())
-      : cloneJson(first, pointer, new Set());
+    return firstIsInference ? cloneJson(incoming, pointer, new Set()) : cloneJson(first, pointer, new Set());
   }
 
   conflicts.push({
@@ -419,21 +317,10 @@ function mergeValues(
  * @param {string | undefined} role
  * @returns {any[]}
  */
-function mergeArrays(
-  first,
-  incoming,
-  pointer,
-  policy,
-  conflicts,
-  firstProvenance,
-  incomingProvenance,
-  id,
-  role,
-) {
+function mergeArrays(first, incoming, pointer, policy, conflicts, firstProvenance, incomingProvenance, id, role) {
   const result = first.map((value, index) => cloneJson(value, `${pointer}/${index}`, new Set()));
   for (const value of incoming) {
-    const valueId =
-      isPlainObject(value) && typeof value['@id'] === 'string' ? value['@id'] : undefined;
+    const valueId = isPlainObject(value) && typeof value['@id'] === 'string' ? value['@id'] : undefined;
     const index = result.findIndex((current) => {
       if (valueId !== undefined && isPlainObject(current)) return current['@id'] === valueId;
       return deepEqual(current, value);
@@ -443,17 +330,7 @@ function mergeArrays(
       continue;
     }
     if (valueId !== undefined && isPlainObject(result[index]) && isPlainObject(value)) {
-      result[index] = mergeValues(
-        result[index],
-        value,
-        `${pointer}/${index}`,
-        policy,
-        conflicts,
-        firstProvenance,
-        incomingProvenance,
-        id,
-        role,
-      );
+      result[index] = mergeValues(result[index], value, `${pointer}/${index}`, policy, conflicts, firstProvenance, incomingProvenance, id, role);
     }
   }
   return result;
@@ -464,9 +341,7 @@ function singletonMatch(entries, incoming) {
   const incomingInference = isInferenceOnly(incoming.provenance);
   for (const role of incoming.roles) {
     if (!SINGLETON_ROLES.has(role)) continue;
-    const index = entries.findIndex(
-      (entry) => entry.roles.includes(role) && compatibleTypes(entry.entity, incoming.entity),
-    );
+    const index = entries.findIndex((entry) => entry.roles.includes(role) && compatibleTypes(entry.entity, incoming.entity));
     if (index < 0) continue;
     const existingInference = isInferenceOnly(entries[index].provenance);
     if (existingInference || incomingInference) return { index, role };
@@ -533,13 +408,7 @@ function cloneProvenance(value) {
 
 /** @param {unknown} value @returns {value is RuntimeGraph} */
 function isRuntimeGraph(value) {
-  return (
-    isPlainObject(value) &&
-    !Object.hasOwn(value, '@type') &&
-    value.version === GRAPH_VERSION &&
-    Array.isArray(value.entries) &&
-    Array.isArray(value.conflicts)
-  );
+  return isPlainObject(value) && !Object.hasOwn(value, '@type') && value.version === GRAPH_VERSION && Array.isArray(value.entries) && Array.isArray(value.conflicts);
 }
 
 /** @param {ConflictPolicy | undefined} policy @returns {ConflictPolicy} */

@@ -1,16 +1,6 @@
 // @ts-check
 import { randomUUID } from 'node:crypto';
-import {
-  closeSync,
-  constants,
-  fstatSync,
-  linkSync,
-  lstatSync,
-  openSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { closeSync, constants, fstatSync, linkSync, lstatSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
 
 /**
@@ -34,11 +24,7 @@ export function acquirePrivateLock(path, messages, onReleaseError) {
   const temporary = `${path}.${process.pid}.${nonce}.tmp`;
   const mutex = `${path}.reclaim`;
   const writeTemporary = () => {
-    const fd = openSync(
-      temporary,
-      constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY,
-      0o600,
-    );
+    const fd = openSync(temporary, constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY, 0o600);
     try {
       writeFileSync(fd, `${JSON.stringify(record)}\n`);
     } finally {
@@ -72,11 +58,7 @@ export function acquirePrivateLock(path, messages, onReleaseError) {
       const current = readLockForRelease(path);
       // A hostname can change during a long build. The captured nonce and PID
       // prove ownership; consulting the current hostname would strand our lock.
-      if (
-        current.kind === 'record' &&
-        current.record.nonce === nonce &&
-        current.record.pid === record.pid
-      ) {
+      if (current.kind === 'record' && current.record.nonce === nonce && current.record.pid === record.pid) {
         const stat = lstatSync(path);
         if (stat.isFile() && !stat.isSymbolicLink()) rmSync(path, { force: true });
       }
@@ -116,12 +98,7 @@ function reclaimStaleLock(path, mutex, claim, messages) {
     if (!before.isFile() || before.isSymbolicLink()) throw new Error(messages.unsafe);
     const confirmed = readPrivateLock(path);
     const after = lstatSync(path);
-    if (
-      !confirmed ||
-      confirmed.nonce !== prior.nonce ||
-      before.dev !== after.dev ||
-      before.ino !== after.ino
-    ) {
+    if (!confirmed || confirmed.nonce !== prior.nonce || before.dev !== after.dev || before.ino !== after.ino) {
       throw new Error(messages.changed);
     }
     rmSync(path, { force: true });
@@ -232,9 +209,7 @@ export function lockFailureCause(error, messages) {
   for (const [key, message] of Object.entries(messages)) {
     if (value?.message === message) return key === 'busy' ? 'locked' : key;
   }
-  return typeof value?.code === 'string' && /^E[A-Z0-9]{1,31}$/u.test(value.code)
-    ? `filesystem:${value.code}`
-    : 'unknown';
+  return typeof value?.code === 'string' && /^E[A-Z0-9]{1,31}$/u.test(value.code) ? `filesystem:${value.code}` : 'unknown';
 }
 
 /**
@@ -248,13 +223,7 @@ export function inspectPrivateLock(path) {
   const mutexPresent = presentEntry(`${path}.reclaim`);
   try {
     const record = readPrivateLock(path);
-    return {
-      present,
-      mutexPresent,
-      record: record
-        ? { pidAlive: processExists(record.pid), sameHost: record.hostname === hostname() }
-        : null,
-    };
+    return { present, mutexPresent, record: record ? { pidAlive: processExists(record.pid), sameHost: record.hostname === hostname() } : null };
   } catch {
     return { present, mutexPresent, record: null };
   }

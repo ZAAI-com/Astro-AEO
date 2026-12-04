@@ -19,16 +19,7 @@ export { buildRobotsTxt, rootLlmsAvailable } from '../render-robots-txt.js';
  * @param {ReturnType<typeof createArtifactWriter>} [writer]  Shared writer, when one exists.
  * @param {boolean} [llmsAvailable] Whether an accepted root llms.txt claim exists.
  */
-export function emitRobotsTxt(
-  distDir,
-  config,
-  siteUrl,
-  logger,
-  base = '',
-  sitemapAvailable = true,
-  writer = undefined,
-  llmsAvailable = rootLlmsAvailable(config),
-) {
+export function emitRobotsTxt(distDir, config, siteUrl, logger, base = '', sitemapAvailable = true, writer = undefined, llmsAvailable = rootLlmsAvailable(config)) {
   if (!config.discovery.robots.enabled) return;
   const write = writer ?? createArtifactWriter({ distDir, logger: toLogger(logger) });
   write.write({

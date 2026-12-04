@@ -3,12 +3,7 @@
 // escaping and diagnostic helpers. A leaf, so `head.js` can re-export the constants
 // without a cycle.
 import { stableCanonical } from '../shared/html/canonical.js';
-import {
-  headTagSources,
-  htmlTagAttribute,
-  insertIntoHead,
-  removeHeadTags,
-} from '../shared/html/html-head-ranges.js';
+import { headTagSources, htmlTagAttribute, insertIntoHead, removeHeadTags } from '../shared/html/html-head-ranges.js';
 
 export const HEAD_MARKER_MIME = 'application/vnd.astro-aeo-head+json';
 export const HEAD_MARKER_ATTRIBUTE = 'data-astro-aeo-head';
@@ -41,19 +36,12 @@ export function hasRel(tag, relation) {
 
 /** @param {string} html @param {'name'|'property'} attribute @param {string} value */
 export function hasMeta(html, attribute, value) {
-  return headTagSources(html, 'meta').some(
-    (tag) => attr(tag, attribute)?.toLowerCase() === value.toLowerCase(),
-  );
+  return headTagSources(html, 'meta').some((tag) => attr(tag, attribute)?.toLowerCase() === value.toLowerCase());
 }
 
 /** @param {string} html @param {string[]} pending @param {'name'|'property'} attribute @param {string} value */
 export function hasMetaOrPending(html, pending, attribute, value) {
-  return (
-    hasMeta(html, attribute, value) ||
-    pending.some(
-      (tag) => /^<meta\b/i.test(tag) && attr(tag, attribute)?.toLowerCase() === value.toLowerCase(),
-    )
-  );
+  return hasMeta(html, attribute, value) || pending.some((tag) => /^<meta\b/i.test(tag) && attr(tag, attribute)?.toLowerCase() === value.toLowerCase());
 }
 
 /** @param {string} tag @param {string} name */
@@ -80,11 +68,7 @@ export function link(attributes) {
 
 /** @param {unknown} value */
 export function escapeAttribute(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /** @param {unknown} value */

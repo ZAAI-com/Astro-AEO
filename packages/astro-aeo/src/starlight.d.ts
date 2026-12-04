@@ -35,11 +35,7 @@ export interface StarlightAeoOptions {
 export interface StarlightAeoPlugin {
   name: string;
   hooks: {
-    'config:setup'(context: {
-      addIntegration(integration: import('astro').AstroIntegration): void;
-      addRouteMiddleware(config: { entrypoint: string; order?: 'pre' | 'post' | 'default' }): void;
-      astroConfig: { integrations?: unknown[] };
-    }): void;
+    'config:setup'(context: { addIntegration(integration: import('astro').AstroIntegration): void; addRouteMiddleware(config: { entrypoint: string; order?: 'pre' | 'post' | 'default' }): void; astroConfig: { integrations?: unknown[] } }): void;
   };
 }
 

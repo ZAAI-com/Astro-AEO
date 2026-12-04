@@ -48,10 +48,7 @@ export async function auditLive(startUrl, options = {}) {
   const start = parseTarget(startUrl);
   const maxPages = options.maxPages ?? LIVE_DEFAULTS.maxPages;
   const limit = maxPages === 'unlimited' ? Number.POSITIVE_INFINITY : maxPages;
-  const origins = new Set([
-    start.origin,
-    ...(options.allowOrigins ?? []).map((origin) => parseTarget(origin).origin),
-  ]);
+  const origins = new Set([start.origin, ...(options.allowOrigins ?? []).map((origin) => parseTarget(origin).origin)]);
   const request = createRequester({
     fetch: options.fetch ?? globalThis.fetch,
     timeout: options.timeout ?? LIVE_DEFAULTS.timeout,
@@ -79,18 +76,13 @@ export async function auditLive(startUrl, options = {}) {
     }
     if (level.length > room) truncated = true;
     const batch = level.slice(0, room);
-    const results = await mapConcurrent(batch, concurrency, async (url) => ({
-      url,
-      page: await fetchPage(url),
-    }));
+    const results = await mapConcurrent(batch, concurrency, async (url) => ({ url, page: await fetchPage(url) }));
     /** @type {Set<string>} */
     const next = new Set();
     for (const { url, page } of results) {
       if (page.failure) findings.push(page.failure);
       if (url === batch[0] && visited.size === 0 && !page.facts) {
-        throw new AuditTargetError(
-          `could not audit ${url}: ${page.failure?.message ?? 'no HTML response'}`,
-        );
+        throw new AuditTargetError(`could not audit ${url}: ${page.failure?.message ?? 'no HTML response'}`);
       }
       // Two spellings of one page can land in the same batch: a redirect to a target that
       // is itself queued. Whichever is processed first claims the page for both.
@@ -106,10 +98,7 @@ export async function auditLive(startUrl, options = {}) {
       if (page.finalUrl && page.finalUrl !== url) visited.set(page.finalUrl, state);
       if (!page.facts) continue;
       pages.push(page.facts);
-      for (const href of [
-        ...page.facts.links,
-        ...page.facts.alternates.map((alternate) => alternate.href),
-      ]) {
+      for (const href of [...page.facts.links, ...page.facts.alternates.map((alternate) => alternate.href)]) {
         const target = resolveHref(page.facts.url, href);
         if (!target) continue;
         if (!origins.has(target.origin)) {
@@ -170,35 +159,21 @@ export async function auditLive(startUrl, options = {}) {
     }),
   );
 
-  const discovery = options.discovery
-    ? await auditLiveDiscovery(start.origin, options.discoveryBase ?? '/', request, pages)
-    : undefined;
+  const discovery = options.discovery ? await auditLiveDiscovery(start.origin, options.discoveryBase ?? '/', request, pages) : undefined;
   if (discovery) findings.push(...discovery.findings);
-  const languages = new Set(
-    pages.map((page) => page.language?.toLowerCase().split('-')[0]).filter(Boolean),
-  );
+  const languages = new Set(pages.map((page) => page.language?.toLowerCase().split('-')[0]).filter(Boolean));
   return {
     findings,
     pagesChecked: pages.length,
     languageCount: languages.size,
-    applicability: auditApplicability(pages, {
-      mode: 'live',
-      inventoryComplete: false,
-      discoveryObserved: !!discovery,
-      corpusObserved: discovery?.corpusObserved,
-    }),
+    applicability: auditApplicability(pages, { mode: 'live', inventoryComplete: false, discoveryObserved: !!discovery, corpusObserved: discovery?.corpusObserved }),
     scope: {
       origins: [...origins].sort(compareCodeUnits),
       maxPages,
       pagesFetched: pages.length,
       truncated,
       skippedExternal: external.size,
-      ...(discovery
-        ? {
-            discovery: discovery.complete ? 'complete' : 'partial',
-            artifactsFetched: discovery.fetched,
-          }
-        : {}),
+      ...(discovery ? { discovery: discovery.complete ? 'complete' : 'partial', artifactsFetched: discovery.fetched } : {}),
     },
   };
 
@@ -211,20 +186,11 @@ export async function auditLive(startUrl, options = {}) {
     if ('failure' in response) return { failure: response.failure };
     if (response.status >= 400) {
       return {
-        failure: createFinding({
-          ruleId: 'live-fetch-failed',
-          severity: 'error',
-          message: `HTTP ${response.status}: ${url}`,
-          url,
-        }),
+        failure: createFinding({ ruleId: 'live-fetch-failed', severity: 'error', message: `HTTP ${response.status}: ${url}`, url }),
       };
     }
-    if (!/\b(?:text\/html|application\/xhtml\+xml)\b/i.test(response.contentType))
-      return { finalUrl: response.url };
-    const facts = extractPageFacts(response.body, {
-      url: response.url,
-      heuristics: options.heuristics,
-    });
+    if (!/\b(?:text\/html|application\/xhtml\+xml)\b/i.test(response.contentType)) return { finalUrl: response.url };
+    const facts = extractPageFacts(response.body, { url: response.url, heuristics: options.heuristics });
     const markdownHref = facts.markdownAlternates[0];
     const markdownUrl = markdownHref ? resolveHref(response.url, markdownHref) : null;
     if (markdownUrl && origins.has(markdownUrl.origin)) {
@@ -299,43 +265,18 @@ function createRequester(context) {
         const body = await readCapped(response);
         if (body === null) {
           return {
-            failure: createFinding({
-              ruleId: 'live-body-too-large',
-              severity: 'warning',
-              message: `the response exceeds ${MAX_BODY_BYTES} bytes and was not audited: ${current}`,
-              url,
-            }),
+            failure: createFinding({ ruleId: 'live-body-too-large', severity: 'warning', message: `the response exceeds ${MAX_BODY_BYTES} bytes and was not audited: ${current}`, url }),
           };
         }
-        return {
-          status: response.status,
-          url: current,
-          contentType: response.headers.get('content-type') ?? '',
-          body: body.text,
-          bodyHash: body.hash,
-        };
+        return { status: response.status, url: current, contentType: response.headers.get('content-type') ?? '', body: body.text, bodyHash: body.hash };
       } catch (error) {
-        const timedOut =
-          (signal.aborted && signal.reason?.name === 'TimeoutError') ||
-          (error instanceof Error && error.name === 'TimeoutError');
+        const timedOut = (signal.aborted && signal.reason?.name === 'TimeoutError') || (error instanceof Error && error.name === 'TimeoutError');
         const reason = timedOut ? 'timed out' : 'could not be fetched';
-        return {
-          failure: createFinding({
-            ruleId: 'live-target-unreachable',
-            severity: 'error',
-            message: `${current} ${reason}`,
-            url,
-          }),
-        };
+        return { failure: createFinding({ ruleId: 'live-target-unreachable', severity: 'error', message: `${current} ${reason}`, url }) };
       }
     }
     return {
-      failure: createFinding({
-        ruleId: 'live-redirect-limit',
-        severity: 'warning',
-        message: `more than ${MAX_REDIRECTS} redirects: ${url}`,
-        url,
-      }),
+      failure: createFinding({ ruleId: 'live-redirect-limit', severity: 'warning', message: `more than ${MAX_REDIRECTS} redirects: ${url}`, url }),
     };
   };
 }
@@ -364,10 +305,7 @@ async function readCapped(response) {
       bytes.set(chunk, offset);
       offset += chunk.byteLength;
     }
-    return {
-      text: new TextDecoder().decode(bytes),
-      hash: 'sha256:' + createHash('sha256').update(bytes).digest('hex'),
-    };
+    return { text: new TextDecoder().decode(bytes), hash: 'sha256:' + createHash('sha256').update(bytes).digest('hex') };
   } finally {
     reader.releaseLock();
   }
@@ -403,10 +341,8 @@ function parseTarget(value) {
   } catch {
     throw new AuditTargetError('not a valid URL');
   }
-  if (url.protocol !== 'http:' && url.protocol !== 'https:')
-    throw new AuditTargetError('not an http(s) URL');
-  if (url.username || url.password)
-    throw new AuditTargetError('URLs with credentials are not audited');
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new AuditTargetError('not an http(s) URL');
+  if (url.username || url.password) throw new AuditTargetError('URLs with credentials are not audited');
   return url;
 }
 

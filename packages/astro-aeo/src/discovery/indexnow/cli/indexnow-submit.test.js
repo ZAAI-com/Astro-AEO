@@ -1,30 +1,13 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer as createHttpServer, request as httpRequest } from 'node:http';
-import {
-  createServer as createTcpServer,
-  getDefaultAutoSelectFamily,
-  setDefaultAutoSelectFamily,
-  connect as tcpConnect,
-} from 'node:net';
+import { createServer as createTcpServer, getDefaultAutoSelectFamily, setDefaultAutoSelectFamily, connect as tcpConnect } from 'node:net';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import * as privateLock from '../../../cache/private-lock.js';
-import {
-  createIndexNowStateManifest,
-  parseIndexNowAcknowledgment,
-  parseIndexNowQueue,
-  serializeIndexNowQueue,
-  sha256,
-} from '../build/indexnow-state.js';
+import { createIndexNowStateManifest, parseIndexNowAcknowledgment, parseIndexNowQueue, serializeIndexNowQueue, sha256 } from '../build/indexnow-state.js';
 import { IndexNowInvocationError, writePrivateFile } from './indexnow-io.js';
-import {
-  INDEXNOW_ENDPOINT,
-  createSafeHttpsTransport,
-  isPublicIp,
-  retryDelay,
-  submitIndexNow,
-} from './indexnow-submit.js';
+import { INDEXNOW_ENDPOINT, createSafeHttpsTransport, isPublicIp, retryDelay, submitIndexNow } from './indexnow-submit.js';
 
 const roots = [];
 afterEach(() => {
@@ -35,17 +18,13 @@ afterEach(() => {
 /** Make the IndexNow lock release fail once, after really releasing it. */
 function failIndexNowRelease() {
   const acquire = privateLock.acquirePrivateLock;
-  vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation(
-    (path, messages, onReleaseError) => {
-      const release = acquire(path, messages, onReleaseError);
-      return () => {
-        release();
-        onReleaseError?.(
-          Object.assign(new Error('private filesystem details'), { code: 'EACCES' }),
-        );
-      };
-    },
-  );
+  vi.spyOn(privateLock, 'acquirePrivateLock').mockImplementation((path, messages, onReleaseError) => {
+    const release = acquire(path, messages, onReleaseError);
+    return () => {
+      release();
+      onReleaseError?.(Object.assign(new Error('private filesystem details'), { code: 'EACCES' }));
+    };
+  });
 }
 
 const KEY = 'valid-Key-123';
@@ -85,23 +64,16 @@ describe('indexnow submit', () => {
       transport,
     });
     expect(result).toMatchObject({ submitted: 1, pending: 0, strictFailure: false, warnings: [] });
-    expect(calls.map((call) => call.url)).toEqual([
-      `https://example.com/${KEY}.txt`,
-      INDEXNOW_ENDPOINT,
-    ]);
+    expect(calls.map((call) => call.url)).toEqual([`https://example.com/${KEY}.txt`, INDEXNOW_ENDPOINT]);
     expect(JSON.parse(calls[1].options.body)).toMatchObject({
       host: 'example.com',
       key: KEY,
       keyLocation: `https://example.com/${KEY}.txt`,
       urlList: ['https://example.com/a'],
     });
-    const ack = parseIndexNowAcknowledgment(
-      JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8')),
-    );
+    const ack = parseIndexNowAcknowledgment(JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8')));
     expect(ack.origins[0].acknowledged).toEqual([fp('a')]);
-    expect(
-      parseIndexNowQueue(JSON.parse(readFileSync(queuePath, 'utf8'))).origins[0].operations,
-    ).toEqual([]);
+    expect(parseIndexNowQueue(JSON.parse(readFileSync(queuePath, 'utf8'))).origins[0].operations).toEqual([]);
     expect(readFileSync(queuePath, 'utf8')).not.toContain(KEY);
     expect(readFileSync(result.acknowledgmentPath, 'utf8')).not.toContain(KEY);
   });
@@ -117,17 +89,9 @@ describe('indexnow submit', () => {
       },
     };
     failIndexNowRelease();
-    const result = await submitIndexNow(queuePath, {
-      projectRoot: root,
-      env: { INDEXNOW_TEST_KEY: KEY },
-      transport,
-    });
+    const result = await submitIndexNow(queuePath, { projectRoot: root, env: { INDEXNOW_TEST_KEY: KEY }, transport });
     expect(result).toMatchObject({ submitted: 1, pending: 0, strictFailure: false });
-    expect(result.warnings).toEqual([
-      expect.stringMatching(
-        /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
-      ),
-    ]);
+    expect(result.warnings).toEqual([expect.stringMatching(/^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u)]);
     expect(JSON.stringify(result)).not.toContain('private filesystem details');
   });
 
@@ -135,19 +99,13 @@ describe('indexnow submit', () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-submit-'));
     roots.push(root);
     failIndexNowRelease();
-    const error = await submitIndexNow(join(root, 'missing-queue.json'), {
-      projectRoot: root,
-    }).then(
+    const error = await submitIndexNow(join(root, 'missing-queue.json'), { projectRoot: root }).then(
       () => {
         throw new Error('expected the submission to fail');
       },
       (failure) => failure,
     );
-    expect(error.warnings).toEqual([
-      expect.stringMatching(
-        /^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u,
-      ),
-    ]);
+    expect(error.warnings).toEqual([expect.stringMatching(/^The IndexNow notification lock could not be released; .* Cause: filesystem:EACCES\.$/u)]);
     expect(JSON.stringify(error.warnings)).not.toContain('private filesystem details');
   });
 
@@ -167,8 +125,7 @@ describe('indexnow submit', () => {
       transport: {
         async request(url) {
           calls.push(url);
-          if (url.includes('.well-known'))
-            return { status: 200, headers: {}, body: JSON.stringify(state), url };
+          if (url.includes('.well-known')) return { status: 200, headers: {}, body: JSON.stringify(state), url };
           if (url === INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: '', url };
           return { status: 200, headers: {}, body: KEY, url };
         },
@@ -324,21 +281,14 @@ describe('indexnow submit', () => {
         async request(url, options) {
           if (url !== INDEXNOW_ENDPOINT) return { status: 200, headers: {}, body: KEY, url };
           batchSizes.push(JSON.parse(options.body).urlList.length);
-          return batchSizes.length === 1
-            ? { status: 200, headers: {}, body: '', url }
-            : { status: 400, headers: {}, body: '', url };
+          return batchSizes.length === 1 ? { status: 200, headers: {}, body: '', url } : { status: 400, headers: {}, body: '', url };
         },
       },
     });
     expect(batchSizes).toEqual([10_000, 1]);
     expect(result).toMatchObject({ submitted: 10_000, pending: 1 });
-    expect(
-      parseIndexNowQueue(JSON.parse(readFileSync(queuePath, 'utf8'))).origins[0].operations,
-    ).toHaveLength(1);
-    expect(
-      parseIndexNowAcknowledgment(JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8')))
-        .origins[0].acknowledged,
-    ).toHaveLength(10_000);
+    expect(parseIndexNowQueue(JSON.parse(readFileSync(queuePath, 'utf8'))).origins[0].operations).toHaveLength(1);
+    expect(parseIndexNowAcknowledgment(JSON.parse(readFileSync(result.acknowledgmentPath, 'utf8'))).origins[0].acknowledged).toHaveLength(10_000);
   });
 
   test('rejects malformed credentials before any network request', async () => {
@@ -391,21 +341,7 @@ describe('indexnow submit', () => {
   });
 
   test('classifies private and reserved addresses as unsafe', () => {
-    for (const value of [
-      '127.0.0.1',
-      '10.0.0.1',
-      '169.254.1.1',
-      '192.168.1.1',
-      '198.51.100.1',
-      '203.0.113.1',
-      '::1',
-      'fc00::1',
-      'fe80::1',
-      '2001:db8::1',
-      '64:ff9b:1::1',
-      '5f00::1',
-      '::ffff:127.0.0.1',
-    ]) {
+    for (const value of ['127.0.0.1', '10.0.0.1', '169.254.1.1', '192.168.1.1', '198.51.100.1', '203.0.113.1', '::1', 'fc00::1', 'fe80::1', '2001:db8::1', '64:ff9b:1::1', '5f00::1', '::ffff:127.0.0.1']) {
       expect(isPublicIp(value), value).toBe(false);
     }
     expect(isPublicIp('8.8.8.8')).toBe(true);
@@ -483,10 +419,7 @@ async function requestThroughLocalServer(port, shapes) {
 describe('indexnow safe https transport', () => {
   test('answers the all-form lookup contract with an array of addresses', async () => {
     const options = await capturePinnedRequestOptions();
-    expect(await callLookup(options.lookup, { all: true, hints: 1024 })).toEqual([
-      null,
-      [{ address: PINNED, family: 4 }],
-    ]);
+    expect(await callLookup(options.lookup, { all: true, hints: 1024 })).toEqual([null, [{ address: PINNED, family: 4 }]]);
   });
 
   test('answers the legacy single-address lookup contract unchanged', async () => {
@@ -537,14 +470,8 @@ describe('indexnow safe https transport', () => {
           });
           socket.on('error', (error) => resolve(error.code));
         });
-      expect(await attempt((_host, _options, callback) => callback(null, '127.0.0.1', 4))).toBe(
-        'ERR_INVALID_IP_ADDRESS',
-      );
-      expect(
-        await attempt((_host, _options, callback) =>
-          callback(null, [{ address: '127.0.0.1', family: 4 }]),
-        ),
-      ).toBe('connected');
+      expect(await attempt((_host, _options, callback) => callback(null, '127.0.0.1', 4))).toBe('ERR_INVALID_IP_ADDRESS');
+      expect(await attempt((_host, _options, callback) => callback(null, [{ address: '127.0.0.1', family: 4 }]))).toBe('connected');
 
       const result = await requestThroughLocalServer(https.address().port, []);
       expect(result.status).toBe(200);

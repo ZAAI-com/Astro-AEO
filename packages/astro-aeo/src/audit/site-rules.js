@@ -26,8 +26,7 @@ export const RAW_HTML_MIN_TAGS = 30;
 export const RAW_HTML_MARKUP_RATIO = 0.25;
 
 // Layout elements, and any tag still carrying presentation (classes, inline styles, data attributes).
-const RESIDUE =
-  /<\/?(?:div|span|section|article|nav|header|footer|script|style|iframe|figure|figcaption|dl|dt|dd)\b|<[a-z][\w-]*\s[^>]*\b(?:class|style|data-[\w-]+)=/i;
+const RESIDUE = /<\/?(?:div|span|section|article|nav|header|footer|script|style|iframe|figure|figcaption|dl|dt|dd)\b|<[a-z][\w-]*\s[^>]*\b(?:class|style|data-[\w-]+)=/i;
 const HTML_TAG = /<\/?[a-z][a-z0-9-]*(?:\s[^<>]*?)?\s*\/?>/gi;
 // Resolve references against definitions from all observed pages.
 const UNRESOLVED_REFERENCE = 'schema.unresolved-reference';
@@ -44,17 +43,8 @@ export function auditPages(pages, options = {}) {
   const graphs = new Map();
   for (const page of pages) graphs.set(page, readPageGraph(page, options.siteUrl, findings));
   const knownIds = new Set();
-  for (const graph of graphs.values())
-    for (const entry of graph.entries) collectDefinitions(entry.entity, knownIds, true);
-  const documents = new Set(
-    pages
-      .map((page) =>
-        documentIdentity(
-          page.documentUrl ?? documentUrlFor(page.url, page.canonical, options.siteUrl),
-        ),
-      )
-      .filter(Boolean),
-  );
+  for (const graph of graphs.values()) for (const entry of graph.entries) collectDefinitions(entry.entity, knownIds, true);
+  const documents = new Set(pages.map((page) => documentIdentity(page.documentUrl ?? documentUrlFor(page.url, page.canonical, options.siteUrl))).filter(Boolean));
   for (const page of pages) {
     auditMetadata(page, findings);
     auditMarkdown(page, findings);
@@ -92,14 +82,7 @@ function auditMetadata(page, findings) {
     findings.push(at(page, 'description-missing', 'warning', `no meta description: ${page.url}`));
   }
   if (!page.language && page.renderedHtml) {
-    findings.push(
-      at(
-        page,
-        'html-lang-missing',
-        'warning',
-        `the html element has no lang attribute: ${page.url}`,
-      ),
-    );
+    findings.push(at(page, 'html-lang-missing', 'warning', `the html element has no lang attribute: ${page.url}`));
   }
 }
 
@@ -113,61 +96,28 @@ function auditMarkdown(page, findings) {
     .split(/\s+/)
     .filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
   if (words === 0) {
-    findings.push(
-      at(page, 'markdown-empty', 'error', `the Markdown companion is empty: ${page.url}`),
-    );
+    findings.push(at(page, 'markdown-empty', 'error', `the Markdown companion is empty: ${page.url}`));
     return;
   }
   if (words < THIN_MARKDOWN_WORDS && !page.noindex) {
-    findings.push(
-      at(
-        page,
-        'markdown-thin',
-        'warning',
-        `the Markdown companion has ${words} words, fewer than ${THIN_MARKDOWN_WORDS}: ${page.url}`,
-      ),
-    );
+    findings.push(at(page, 'markdown-thin', 'warning', `the Markdown companion has ${words} words, fewer than ${THIN_MARKDOWN_WORDS}: ${page.url}`));
   }
   if (!/^#\s+\S/m.test(prose)) {
-    findings.push(
-      at(
-        page,
-        'markdown-no-h1',
-        'warning',
-        `the Markdown companion has no top-level heading: ${page.url}`,
-      ),
-    );
+    findings.push(at(page, 'markdown-no-h1', 'warning', `the Markdown companion has no top-level heading: ${page.url}`));
   }
   const residue = RESIDUE.exec(prose);
   if (residue) {
     findings.push({
-      ...at(
-        page,
-        'markdown-html-residue',
-        'warning',
-        `the Markdown companion still contains layout HTML: ${page.url}`,
-      ),
+      ...at(page, 'markdown-html-residue', 'warning', `the Markdown companion still contains layout HTML: ${page.url}`),
       evidence: residue[0],
     });
   }
-  const htmlBlocks = prose
-    .split(/\n\s*\n/)
-    .map((block) => [...block.matchAll(HTML_TAG)].filter((tag) => !tag[0].includes('\\>')));
+  const htmlBlocks = prose.split(/\n\s*\n/).map((block) => [...block.matchAll(HTML_TAG)].filter((tag) => !tag[0].includes('\\>')));
   const blocks = htmlBlocks.filter((tags) => tags.length > 0).length;
   const tags = htmlBlocks.flat();
   const markupCharacters = tags.reduce((length, tag) => length + tag[0].length, 0);
-  if (
-    blocks >= RAW_HTML_MIN_BLOCKS &&
-    (tags.length >= RAW_HTML_MIN_TAGS || markupCharacters / prose.length > RAW_HTML_MARKUP_RATIO)
-  ) {
-    findings.push(
-      at(
-        page,
-        'markdown-raw-html',
-        'warning',
-        `the Markdown companion contains ${tags.length} HTML tags across ${blocks} blocks: ${page.url}`,
-      ),
-    );
+  if (blocks >= RAW_HTML_MIN_BLOCKS && (tags.length >= RAW_HTML_MIN_TAGS || markupCharacters / prose.length > RAW_HTML_MARKUP_RATIO)) {
+    findings.push(at(page, 'markdown-raw-html', 'warning', `the Markdown companion contains ${tags.length} HTML tags across ${blocks} blocks: ${page.url}`));
   }
 }
 
@@ -193,21 +143,13 @@ function readPageGraph(page, siteUrl, findings) {
     try {
       parsed = JSON.parse(body);
     } catch {
-      findings.push(
-        withScriptRegion(
-          page,
-          at(page, 'authored-jsonld-malformed', 'error', 'A JSON-LD script is not valid JSON.'),
-          scriptIndex,
-        ),
-      );
+      findings.push(withScriptRegion(page, at(page, 'authored-jsonld-malformed', 'error', 'A JSON-LD script is not valid JSON.'), scriptIndex));
       continue;
     }
     for (const entity of graphEntities(parsed)) {
       const { '@context': _context, ...withoutContext } = entity;
       const result = validateGraph(/** @type {any} */ ([withoutContext]), options);
-      for (const graphFinding of result.findings.filter(
-        (item) => item.code !== UNRESOLVED_REFERENCE,
-      )) {
+      for (const graphFinding of result.findings.filter((item) => item.code !== UNRESOLVED_REFERENCE)) {
         findings.push(
           withScriptRegion(
             page,
@@ -234,8 +176,7 @@ function readPageGraph(page, siteUrl, findings) {
  * @param {{siteUrl?:string;inventoryComplete?:boolean}} options @param {Finding[]} findings */
 function auditSiteReferences(page, graph, knownIds, documents, options, findings) {
   if (!graph.entries.length) return;
-  const siteUrl =
-    options.siteUrl ?? (graph.canonical ? new URL(graph.canonical).origin : undefined);
+  const siteUrl = options.siteUrl ?? (graph.canonical ? new URL(graph.canonical).origin : undefined);
   const site = siteUrl ? new URL(siteUrl) : undefined;
   for (const [index, entry] of graph.entries.entries()) {
     for (const reference of referencesIn(entry.entity, `/entries/${index}/entity`, true)) {
@@ -243,15 +184,8 @@ function auditSiteReferences(page, graph, knownIds, documents, options, findings
       const url = new URL(reference.id);
       const target = documentIdentity(reference.id);
       const sameDocument = target === documentIdentity(graph.canonical);
-      const sameSite =
-        site &&
-        url.origin === site.origin &&
-        (url.pathname === site.pathname ||
-          url.pathname.startsWith(
-            site.pathname.endsWith('/') ? site.pathname : site.pathname + '/',
-          ));
-      if (!sameDocument && (!sameSite || (!documents.has(target) && !options.inventoryComplete)))
-        continue;
+      const sameSite = site && url.origin === site.origin && (url.pathname === site.pathname || url.pathname.startsWith(site.pathname.endsWith('/') ? site.pathname : site.pathname + '/'));
+      if (!sameDocument && (!sameSite || (!documents.has(target) && !options.inventoryComplete))) continue;
       findings.push(
         withScriptRegion(
           page,
@@ -260,9 +194,7 @@ function auditSiteReferences(page, graph, knownIds, documents, options, findings
               version: 1,
               code: UNRESOLVED_REFERENCE,
               severity: 'warning',
-              message: sameDocument
-                ? 'Same-document schema reference does not resolve'
-                : 'Known same-site schema reference does not resolve',
+              message: sameDocument ? 'Same-document schema reference does not resolve' : 'Known same-site schema reference does not resolve',
               entityId: reference.id,
               pointer: reference.pointer,
               pathname: page.url,
@@ -282,29 +214,20 @@ function collectDefinitions(value, ids, topLevel = false) {
     return;
   }
   if (!value || typeof value !== 'object') return;
-  if (
-    typeof value['@id'] === 'string' &&
-    (topLevel || Object.keys(value).some((key) => key !== '@id'))
-  )
-    ids.add(value['@id']);
-  for (const [key, child] of Object.entries(value))
-    if (key !== '@id') collectDefinitions(child, ids);
+  if (typeof value['@id'] === 'string' && (topLevel || Object.keys(value).some((key) => key !== '@id'))) ids.add(value['@id']);
+  for (const [key, child] of Object.entries(value)) if (key !== '@id') collectDefinitions(child, ids);
 }
 /** Graph entries already passed validation and ID normalization. Use a shared
  * definition set, rather than validating the entire site-ID list for every page.
  * @param {any} value @param {string} pointer @param {boolean} [topLevel]
  * @returns {Array<{id:string;pointer:string}>} */
 function referencesIn(value, pointer, topLevel = false) {
-  if (Array.isArray(value))
-    return value.flatMap((child, index) => referencesIn(child, pointer + '/' + index));
+  if (Array.isArray(value)) return value.flatMap((child, index) => referencesIn(child, pointer + '/' + index));
   if (!value || typeof value !== 'object') return [];
-  if (!topLevel && typeof value['@id'] === 'string' && Object.keys(value).length === 1)
-    return [{ id: value['@id'], pointer: pointer + '/@id' }];
+  if (!topLevel && typeof value['@id'] === 'string' && Object.keys(value).length === 1) return [{ id: value['@id'], pointer: pointer + '/@id' }];
   return Object.entries(value)
     .filter(([key]) => key !== '@id')
-    .flatMap(([key, child]) =>
-      referencesIn(child, pointer + '/' + key.replaceAll('~', '~0').replaceAll('/', '~1')),
-    );
+    .flatMap(([key, child]) => referencesIn(child, pointer + '/' + key.replaceAll('~', '~0').replaceAll('/', '~1')));
 }
 /** @param {string|undefined} value */
 function documentIdentity(value) {
@@ -319,9 +242,7 @@ function documentIdentity(value) {
 }
 /** @param {PageFacts} page @param {Finding} finding @param {number} index */
 function withScriptRegion(page, finding, index) {
-  const scripts = page.regions?.filter(
-    (item) => item.tag === 'script' && item.attrs.type?.toLowerCase() === 'application/ld+json',
-  );
+  const scripts = page.regions?.filter((item) => item.tag === 'script' && item.attrs.type?.toLowerCase() === 'application/ld+json');
   const script = scripts?.length === page.jsonLd.length ? scripts[index] : undefined;
   return script
     ? {
@@ -367,12 +288,7 @@ function auditDuplicates(pages, findings) {
         const count = urls.length - (counts.get(page.url) ?? 0);
         const first = urls[0] === page.url ? urls[counts.get(page.url) ?? 0] : urls[0];
         findings.push({
-          ...at(
-            page,
-            ruleId,
-            'warning',
-            `${label} is shared with ${count} other page(s), first ${first}: ${page.url}`,
-          ),
+          ...at(page, ruleId, 'warning', `${label} is shared with ${count} other page(s), first ${first}: ${page.url}`),
           evidence: value,
         });
       }
@@ -392,24 +308,12 @@ function auditLinks(pages, links, findings) {
       const found = links.lookup(target.key);
       if (found === undefined) {
         findings.push({
-          ...at(
-            page,
-            'link-internal-broken',
-            'error',
-            `internal link has no target: ${page.url}`,
-            href,
-          ),
+          ...at(page, 'link-internal-broken', 'error', `internal link has no target: ${page.url}`, href),
           evidence: href,
         });
       } else if (found && target.fragment && !found.anchors.has(target.fragment)) {
         findings.push({
-          ...at(
-            page,
-            'link-anchor-missing',
-            'warning',
-            `link fragment has no matching id: ${page.url}`,
-            href,
-          ),
+          ...at(page, 'link-anchor-missing', 'warning', `link fragment has no matching id: ${page.url}`, href),
           evidence: href,
         });
       }
@@ -426,13 +330,7 @@ function auditAlternates(pages, links, findings) {
       const found = links.lookup(target.key);
       if (found === undefined) {
         findings.push({
-          ...at(
-            page,
-            'hreflang-target-missing',
-            'error',
-            `hreflang ${alternate.language} points at a missing page: ${page.url}`,
-            alternate.href,
-          ),
+          ...at(page, 'hreflang-target-missing', 'error', `hreflang ${alternate.language} points at a missing page: ${page.url}`, alternate.href),
           evidence: alternate.href,
         });
         continue;
@@ -444,13 +342,7 @@ function auditAlternates(pages, links, findings) {
       });
       if (!returns) {
         findings.push({
-          ...at(
-            page,
-            'hreflang-return-missing',
-            'warning',
-            `hreflang ${alternate.language} target does not link back: ${page.url}`,
-            alternate.href,
-          ),
+          ...at(page, 'hreflang-return-missing', 'warning', `hreflang ${alternate.language} target does not link back: ${page.url}`, alternate.href),
           evidence: alternate.href,
         });
       }
@@ -461,15 +353,7 @@ function auditAlternates(pages, links, findings) {
 /** @param {PageFacts} page @param {string} ruleId @param {Finding['severity']} severity @param {string} message @param {string} [href] */
 function at(page, ruleId, severity, message, href) {
   const markdown = ruleId.startsWith('markdown-');
-  const field = ruleId.startsWith('title-')
-    ? 'title'
-    : ruleId.startsWith('description-')
-      ? 'description'
-      : ruleId.startsWith('canonical-')
-        ? 'canonical'
-        : ruleId === 'html-lang-missing'
-          ? 'html'
-          : null;
+  const field = ruleId.startsWith('title-') ? 'title' : ruleId.startsWith('description-') ? 'description' : ruleId.startsWith('canonical-') ? 'canonical' : ruleId === 'html-lang-missing' ? 'html' : null;
   const element = page.regions?.find((item) =>
     field === 'title'
       ? item.tag === 'title'
@@ -480,19 +364,10 @@ function at(page, ruleId, severity, message, href) {
           : field === 'html'
             ? item.tag === 'html'
             : href
-              ? item.tag === (ruleId.startsWith('hreflang-') ? 'link' : 'a') &&
-                item.attrs.href?.trim() === href &&
-                (!ruleId.startsWith('hreflang-') ||
-                  (item.attrs.rel?.toLowerCase().split(/\s+/).includes('alternate') &&
-                    !!item.attrs.hreflang))
+              ? item.tag === (ruleId.startsWith('hreflang-') ? 'link' : 'a') && item.attrs.href?.trim() === href && (!ruleId.startsWith('hreflang-') || (item.attrs.rel?.toLowerCase().split(/\s+/).includes('alternate') && !!item.attrs.hreflang))
               : false,
   );
-  const location =
-    markdown && ruleId === 'markdown-html-residue' && page.markdownFile && page.markdown
-      ? markdownRegion(page.markdown, RESIDUE)
-      : !markdown
-        ? element?.location
-        : undefined;
+  const location = markdown && ruleId === 'markdown-html-residue' && page.markdownFile && page.markdown ? markdownRegion(page.markdown, RESIDUE) : !markdown ? element?.location : undefined;
   return createFinding({
     ruleId,
     severity,
@@ -510,13 +385,8 @@ function auditContentDuplicates(pages, findings) {
   /** @type {Map<string, PageFacts[]>} */
   const groups = new Map();
   for (const page of pages) {
-    if (page.noindex || !page.contentHash || (page.contentWords ?? 0) < THIN_MARKDOWN_WORDS)
-      continue;
-    const key = JSON.stringify([
-      page.contentHash,
-      page.locale ?? page.language ?? null,
-      page.version ?? null,
-    ]);
+    if (page.noindex || !page.contentHash || (page.contentWords ?? 0) < THIN_MARKDOWN_WORDS) continue;
+    const key = JSON.stringify([page.contentHash, page.locale ?? page.language ?? null, page.version ?? null]);
     const group = groups.get(key) ?? [];
     group.push(page);
     groups.set(key, group);
@@ -532,31 +402,19 @@ function auditContentDuplicates(pages, findings) {
       byCanonical.set(key, peers);
     }
     const first = ordered[0];
-    const other = ordered.find(
-      (page) => (page.canonical ?? page.url) !== (first.canonical ?? first.url),
-    );
+    const other = ordered.find((page) => (page.canonical ?? page.url) !== (first.canonical ?? first.url));
     for (const page of ordered) {
       const key = page.canonical ?? page.url;
       const count = group.length - byCanonical.get(key).length;
       const peer = key !== (first.canonical ?? first.url) ? first : other;
-      if (count && peer)
-        findings.push(
-          at(
-            page,
-            'content-duplicate',
-            'warning',
-            'Visible main content matches ' + count + ' other page(s), first ' + peer.url + '.',
-          ),
-        );
+      if (count && peer) findings.push(at(page, 'content-duplicate', 'warning', 'Visible main content matches ' + count + ' other page(s), first ' + peer.url + '.'));
     }
   }
 }
 
 /** @param {string} markdown */
 function stripFences(markdown) {
-  return markdown
-    .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, '')
-    .replace(/`[^`\n]*`/g, '');
+  return markdown.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, '').replace(/`[^`\n]*`/g, '');
 }
 
 /** Audit known records only; an unobserved external target is not evidence of a defect.
@@ -565,8 +423,7 @@ function stripFences(markdown) {
 function auditVersionAlternates(pages, findings, siteUrl) {
   /** @type {Map<string, PageFacts>} */
   const urls = new Map();
-  const identity = (/** @type {PageFacts} */ page) =>
-    documentUrlFor(page.url, page.canonical, siteUrl);
+  const identity = (/** @type {PageFacts} */ page) => documentUrlFor(page.url, page.canonical, siteUrl);
   for (const page of pages) {
     const url = identity(page);
     if (url) urls.set(url, page);
@@ -578,28 +435,10 @@ function auditVersionAlternates(pages, findings, siteUrl) {
       const locale = page.locale ?? page.language;
       const targetLocale = target.locale ?? target.language;
       if (locale !== targetLocale || target.version !== alternate.version) {
-        findings.push(
-          at(
-            page,
-            'version-alternate-identity-conflict',
-            'error',
-            'A known version alternate has a different locale or version identity.',
-          ),
-        );
+        findings.push(at(page, 'version-alternate-identity-conflict', 'error', 'A known version alternate has a different locale or version identity.'));
       }
-      if (
-        !(target.versionAlternates ?? []).some(
-          (candidate) => candidate.url === identity(page) && candidate.version === page.version,
-        )
-      ) {
-        findings.push(
-          at(
-            page,
-            'version-alternate-not-reciprocal',
-            'error',
-            'A known version alternate does not link back to the source version.',
-          ),
-        );
+      if (!(target.versionAlternates ?? []).some((candidate) => candidate.url === identity(page) && candidate.version === page.version)) {
+        findings.push(at(page, 'version-alternate-not-reciprocal', 'error', 'A known version alternate does not link back to the source version.'));
       }
     }
 }

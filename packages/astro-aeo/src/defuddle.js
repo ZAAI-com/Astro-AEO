@@ -4,14 +4,7 @@ import { createTurndown, htmlToMarkdownWithDiagnostics } from './extract/html-to
 import { parseDocument } from './shared/html/html-document.js';
 import { isPlainObject } from './shared/object.js';
 
-const FORCED_OPTIONS = new Set([
-  'debug',
-  'fetch',
-  'markdown',
-  'separateMarkdown',
-  'url',
-  'useAsync',
-]);
+const FORCED_OPTIONS = new Set(['debug', 'fetch', 'markdown', 'separateMarkdown', 'url', 'useAsync']);
 
 export default {
   name: 'astro-aeo/defuddle',
@@ -60,21 +53,13 @@ export default {
             {
               code: 'defuddle-no-content',
               severity: 'warning',
-              message:
-                'Defuddle found no local content; configured rendered HTML extraction was retained.',
+              message: 'Defuddle found no local content; configured rendered HTML extraction was retained.',
             },
           ],
         };
       }
-      const cleanedHtml = input.canonicalUrl
-        ? result.content
-        : removeSyntheticOrigin(result.content);
-      const converted = await htmlToMarkdownWithDiagnostics(
-        cleanedHtml,
-        input.extraction,
-        await createTurndown(),
-        { baseUrl: input.canonicalUrl },
-      );
+      const cleanedHtml = input.canonicalUrl ? result.content : removeSyntheticOrigin(result.content);
+      const converted = await htmlToMarkdownWithDiagnostics(cleanedHtml, input.extraction, await createTurndown(), { baseUrl: input.canonicalUrl });
       return {
         status: 'rendered',
         markdown: converted.markdown,
@@ -86,9 +71,7 @@ export default {
           {
             code: 'defuddle-failed',
             severity: 'warning',
-            message:
-              `Defuddle could not clean the already-rendered local HTML; ` +
-              'configured extraction was retained.',
+            message: `Defuddle could not clean the already-rendered local HTML; ` + 'configured extraction was retained.',
           },
         ],
       };

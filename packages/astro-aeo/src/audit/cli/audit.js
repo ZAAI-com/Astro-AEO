@@ -12,14 +12,7 @@ import { failsGate } from '../../cli/formatting.js';
 /** A bad command line or an unreachable target: exit status 2. */
 export class AuditInvocationError extends Error {}
 
-const LIVE_ONLY = /** @type {const} */ ([
-  'max-pages',
-  'allow-origin',
-  'timeout',
-  'concurrency',
-  'discovery',
-  'discovery-base',
-]);
+const LIVE_ONLY = /** @type {const} */ (['max-pages', 'allow-origin', 'timeout', 'concurrency', 'discovery', 'discovery-base']);
 
 /**
  * Run `astro-aeo audit`. Exit status follows severities only: `0` pass, `1`
@@ -58,13 +51,10 @@ export async function runAudit(args, context) {
     throw new AuditInvocationError(error instanceof Error ? error.message : String(error));
   }
   const { values, positionals } = parsed;
-  if (positionals.length > 1)
-    throw new AuditInvocationError('audit accepts at most one distDir or URL');
+  if (positionals.length > 1) throw new AuditInvocationError('audit accepts at most one distDir or URL');
   const format = values.format ?? 'terminal';
   if (!isAuditFormat(format)) {
-    throw new AuditInvocationError(
-      '--format must be terminal, json, sarif, html, markdown, github, or junit',
-    );
+    throw new AuditInvocationError('--format must be terminal, json, sarif, html, markdown, github, or junit');
   }
   const failOn = values['fail-on'];
   if (failOn !== 'error' && failOn !== 'warning' && failOn !== 'none') {
@@ -81,36 +71,17 @@ export async function runAudit(args, context) {
   /** @type {ReturnType<typeof auditDist> & { scope?: import('../../index.js').AuditCrawlScope }} */
   let result;
   if (live) {
-    if (values.base)
-      throw new AuditInvocationError('--base applies to a build directory, not a URL');
-    if (values['discovery-base'] && !values.discovery)
-      throw new AuditInvocationError('--discovery-base requires --discovery');
-    if (
-      values['discovery-base'] &&
-      (!/^\/(?:[^?#\\]*)$/.test(values['discovery-base']) ||
-        values['discovery-base'].includes('//') ||
-        values['discovery-base'].split('/').some((part) => part === '.' || part === '..') ||
-        /%|[\u0000-\u0020]/.test(values['discovery-base']))
-    )
-      throw new AuditInvocationError(
-        '--discovery-base must be an absolute, decoded deployment path',
-      );
+    if (values.base) throw new AuditInvocationError('--base applies to a build directory, not a URL');
+    if (values['discovery-base'] && !values.discovery) throw new AuditInvocationError('--discovery-base requires --discovery');
+    if (values['discovery-base'] && (!/^\/(?:[^?#\\]*)$/.test(values['discovery-base']) || values['discovery-base'].includes('//') || values['discovery-base'].split('/').some((part) => part === '.' || part === '..') || /%|[\u0000-\u0020]/.test(values['discovery-base'])))
+      throw new AuditInvocationError('--discovery-base must be an absolute, decoded deployment path');
     try {
       result = await auditLive(target, {
         discovery: values.discovery,
         discoveryBase: values['discovery-base'],
         heuristics: values.heuristics,
         schemaTarget,
-        maxPages:
-          values['max-pages'] === 'unlimited'
-            ? 'unlimited'
-            : integer(
-                '--max-pages',
-                values['max-pages'],
-                LIVE_DEFAULTS.maxPages,
-                1,
-                Number.MAX_SAFE_INTEGER,
-              ),
+        maxPages: values['max-pages'] === 'unlimited' ? 'unlimited' : integer('--max-pages', values['max-pages'], LIVE_DEFAULTS.maxPages, 1, Number.MAX_SAFE_INTEGER),
         allowOrigins: values['allow-origin'] ?? [],
         timeout: integer('--timeout', values.timeout, LIVE_DEFAULTS.timeout, 1, 600_000),
         concurrency: integer('--concurrency', values.concurrency, LIVE_DEFAULTS.concurrency, 1, 32),
@@ -122,21 +93,14 @@ export async function runAudit(args, context) {
       throw error;
     }
   } else {
-    const used = LIVE_ONLY.find(
-      (name) =>
-        values[name] !== undefined && (!Array.isArray(values[name]) || values[name].length > 0),
-    );
+    const used = LIVE_ONLY.find((name) => values[name] !== undefined && (!Array.isArray(values[name]) || values[name].length > 0));
     if (used) throw new AuditInvocationError(`--${used} applies only when the target is a URL`);
     const distDir = resolve(cwd, target);
     if (!existsSync(distDir) || !statSync(distDir).isDirectory()) {
       throw new AuditInvocationError(`build directory not found: ${target}`);
     }
     try {
-      result = auditDist(distDir, {
-        base: values.base,
-        heuristics: values.heuristics,
-        schemaTarget,
-      });
+      result = auditDist(distDir, { base: values.base, heuristics: values.heuristics, schemaTarget });
     } catch (error) {
       if (error instanceof UnsafeAuditRootError) throw new AuditInvocationError(error.message);
       throw error;
@@ -146,9 +110,7 @@ export async function runAudit(args, context) {
   const report = createAuditReport({
     toolVersion: context.version,
     // Dist targets are relative; public URL targets omit credentials, queries and fragments.
-    target: live
-      ? { kind: 'url', value: new URL(target).origin + new URL(target).pathname }
-      : { kind: 'dist', value: relative(cwd, resolve(cwd, target)).split('\\').join('/') || '.' },
+    target: live ? { kind: 'url', value: new URL(target).origin + new URL(target).pathname } : { kind: 'dist', value: relative(cwd, resolve(cwd, target)).split('\\').join('/') || '.' },
     findings: result.findings,
     pagesChecked: result.pagesChecked,
     languageCount: result.languageCount,
@@ -162,27 +124,17 @@ export async function runAudit(args, context) {
   const exports = [
     { file: values.output, text: () => output },
     { file: values['github-output'], text: () => renderAuditReport(report, 'github', { failOn }) },
-    {
-      file: values['summary-output'],
-      text: () => renderAuditReport(report, 'markdown', { failOn }),
-    },
+    { file: values['summary-output'], text: () => renderAuditReport(report, 'markdown', { failOn }) },
   ].filter((entry) => entry.file);
   const destinations = exports.map((entry) => resolve(cwd, /** @type {string} */ (entry.file)));
-  for (let i = 0; i < destinations.length; i++)
-    for (let j = i + 1; j < destinations.length; j++)
-      if (await sameFile(destinations[i], destinations[j]))
-        throw new AuditInvocationError('Audit output files must be distinct.');
+  for (let i = 0; i < destinations.length; i++) for (let j = i + 1; j < destinations.length; j++) if (await sameFile(destinations[i], destinations[j])) throw new AuditInvocationError('Audit output files must be distinct.');
   // Render once from a single immutable report, never re-crawl for the Action summary.
   try {
     for (let i = 0; i < exports.length; i++) await writeOutput(destinations[i], exports[i].text());
   } catch {
     throw new AuditInvocationError('Could not safely write audit output.');
   }
-  return {
-    exitCode: failed ? 1 : 0,
-    output: values.output ? '' : output,
-    ...(values.output ? { written: resolve(cwd, values.output) } : {}),
-  };
+  return { exitCode: failed ? 1 : 0, output: values.output ? '' : output, ...(values.output ? { written: resolve(cwd, values.output) } : {}) };
 }
 
 /**
@@ -195,17 +147,9 @@ export async function runAudit(args, context) {
 function integer(flag, value, fallback, minimum, maximum) {
   if (value === undefined) return fallback;
   const number = Number(value);
-  if (
-    !/^\d+$/.test(value) ||
-    !Number.isSafeInteger(number) ||
-    number < minimum ||
-    number > maximum
-  ) {
-    const range =
-      maximum === Number.MAX_SAFE_INTEGER ? `${minimum} or more` : `from ${minimum} to ${maximum}`;
-    throw new AuditInvocationError(
-      `${flag} must be a whole number ${range}${flag === '--max-pages' ? ', or "unlimited"' : ''}`,
-    );
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(number) || number < minimum || number > maximum) {
+    const range = maximum === Number.MAX_SAFE_INTEGER ? `${minimum} or more` : `from ${minimum} to ${maximum}`;
+    throw new AuditInvocationError(`${flag} must be a whole number ${range}${flag === '--max-pages' ? ', or "unlimited"' : ''}`);
   }
   return number;
 }

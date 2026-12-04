@@ -16,9 +16,7 @@ test('version footers are opt-in, known-peer only, escaped, and never mutate sou
       { kind: 'version', version: 'unsafe\nlabel', url: 'https://example.test/' },
     ],
   };
-  expect(pageMarkdown(page)).toBe(
-    '# Guide\n\n---\n\n- Version v1: <https://example.test/v1/guide/>\n',
-  );
+  expect(pageMarkdown(page)).toBe('# Guide\n\n---\n\n- Version v1: <https://example.test/v1/guide/>\n');
   expect(pageMarkdown({ ...page, versionLinks: false })).toBe(page.markdown);
   expect(pageMarkdown({ ...page, alternates: [] })).toBe(page.markdown);
   expect(page.markdown).toBe('# Guide\n');
@@ -39,39 +37,13 @@ test('companions, full corpora and chunks include the same opt-in version link b
     locale: 'en',
     versionLinks: true,
     aeoTokens: [],
-    directives: {
-      index: true,
-      includeInLlms: true,
-      includeInLlmsFull: true,
-      generateMarkdown: true,
-    },
+    directives: { index: true, includeInLlms: true, includeInLlmsFull: true, generateMarkdown: true },
     source: { strategy: 'marker' },
   });
-  const config = resolveConfig({
-    corpus: { versions: { current: 'v2' }, chunks: { enabled: true }, manifest: { enabled: true } },
-  });
-  const plan = await planCorpusArtifacts({
-    pages: [page('v2'), page('v1')],
-    config,
-    base: '',
-    origin: 'https://example.test',
-    siteMeta: { name: 'Docs', description: '' },
-  });
+  const config = resolveConfig({ corpus: { versions: { current: 'v2' }, chunks: { enabled: true }, manifest: { enabled: true } } });
+  const plan = await planCorpusArtifacts({ pages: [page('v2'), page('v1')], config, base: '', origin: 'https://example.test', siteMeta: { name: 'Docs', description: '' } });
   const link = '- Version v1: <https://example.test/v1/guide/>';
-  expect(
-    plan.artifacts.find((artifact) => artifact.pathname === '/llms-full.txt').contents,
-  ).toContain(link);
-  expect(
-    plan.artifacts.find((artifact) => artifact.kind === 'chunk' && artifact.version === 'v2')
-      .contents,
-  ).toContain(link);
-  expect(
-    renderMarkdownDocument(
-      {
-        ...page('v2'),
-        alternates: [{ kind: 'version', version: 'v1', url: 'https://example.test/v1/guide/' }],
-      },
-      config,
-    ),
-  ).toContain(link);
+  expect(plan.artifacts.find((artifact) => artifact.pathname === '/llms-full.txt').contents).toContain(link);
+  expect(plan.artifacts.find((artifact) => artifact.kind === 'chunk' && artifact.version === 'v2').contents).toContain(link);
+  expect(renderMarkdownDocument({ ...page('v2'), alternates: [{ kind: 'version', version: 'v1', url: 'https://example.test/v1/guide/' }] }, config)).toContain(link);
 });

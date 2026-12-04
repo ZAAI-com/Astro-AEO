@@ -17,9 +17,7 @@ if (start < 0) {
 
 // Fenced examples hold their own backticks, which would pair with the table's spans.
 const migration = readme.slice(start, end < 0 ? undefined : end).replace(/^```[\s\S]*?^```$/gm, '');
-const codeSpans = [...migration.matchAll(/`([^`]+)`/g)]
-  .flatMap((match) => match[1].split(/\s*,\s*|\s+\/\s+/))
-  .map((value) => value.replace(/:\s*.*$/, '').trim());
+const codeSpans = [...migration.matchAll(/`([^`]+)`/g)].flatMap((match) => match[1].split(/\s*,\s*|\s+\/\s+/)).map((value) => value.replace(/:\s*.*$/, '').trim());
 
 function isCovered(path) {
   return codeSpans.some((value) => {

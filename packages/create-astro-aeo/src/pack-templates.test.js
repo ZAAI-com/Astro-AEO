@@ -25,10 +25,7 @@ let manifest;
 
 before(async () => {
   manifest = await writeTemplates(repository.recipesDir, templates, '9.8.7');
-  await writeFile(
-    join(packedRoot, 'package.json'),
-    await readFile(join(PACKAGE_ROOT, 'package.json')),
-  );
+  await writeFile(join(packedRoot, 'package.json'), await readFile(join(PACKAGE_ROOT, 'package.json')));
 });
 after(() => rm(scratch, { recursive: true, force: true }));
 
@@ -84,11 +81,7 @@ describe('the packed templates', () => {
       assert.ok(!files.some((file) => file.endsWith('.gitignore')), entry.name);
       if (tracked.includes('.gitignore')) {
         renamed++;
-        assert.ok(
-          (await readFile(join(templates, entry.name, '_gitignore'))).equals(
-            await readFile(join(recipe, '.gitignore')),
-          ),
-        );
+        assert.ok((await readFile(join(templates, entry.name, '_gitignore'))).equals(await readFile(join(recipe, '.gitignore'))));
       }
     }
     assert.equal(renamed, 6);
@@ -101,21 +94,7 @@ describe('the packed templates', () => {
       assert.equal(pkg.name, `astro-aeo-recipe-${entry.name}`);
     }
     const all = await filesBelow(templates);
-    const generated = all.filter((file) =>
-      file
-        .split('/')
-        .some((segment) =>
-          [
-            'node_modules',
-            'dist',
-            '.astro',
-            '.wrangler',
-            '.vercel',
-            '.netlify',
-            '.emdash',
-          ].includes(segment),
-        ),
-    );
+    const generated = all.filter((file) => file.split('/').some((segment) => ['node_modules', 'dist', '.astro', '.wrangler', '.vercel', '.netlify', '.emdash'].includes(segment)));
     assert.deepEqual(generated, []);
     assert.ok(!all.some((file) => /(^|\/)data\.db/.test(file)));
   });

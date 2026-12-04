@@ -54,13 +54,8 @@ import { AeoPage } from 'astro-aeo/components';
   const env = { ...process.env, ASTRO_DEV_BACKGROUND: '1' };
   delete env.NODE_ENV;
   delete env.NODE_OPTIONS;
-  for (const key of Object.keys(env))
-    if (/^(?:VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
-  const child = spawn(process.execPath, [ASTRO_BIN, 'build', '--root', root], {
-    cwd: PACKAGE_ROOT,
-    env,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
+  for (const key of Object.keys(env)) if (/^(?:VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
+  const child = spawn(process.execPath, [ASTRO_BIN, 'build', '--root', root], { cwd: PACKAGE_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let output = '';
   child.stdout.on('data', (chunk) => {
     output += String(chunk);
@@ -82,22 +77,14 @@ import { AeoPage } from 'astro-aeo/components';
     const alternate = page.versionAlternates[0];
     const target = aggregate.pages.find((peer) => peer.canonicalUrl === alternate.url);
     expect(target.locale).toBe(page.locale);
-    expect(target.versionAlternates).toContainEqual({
-      kind: 'version',
-      version: page.version,
-      url: page.canonicalUrl,
-    });
+    expect(target.versionAlternates).toContainEqual({ kind: 'version', version: page.version, url: page.canonicalUrl });
   }
   expect(read('fr/v1/llms-full.txt')).toContain('# v1 fr');
   expect(read('fr/v1/llms-full.txt')).not.toContain('# v2 fr');
   expect(read('fr/llms-full.txt')).toContain('# v2 fr');
   expect(read('v1/llms-fr.txt')).toBe(read('fr/v1/llms.txt'));
-  expect(gunzipSync(readFileSync(join(root, 'dist/fr/v1/llms-full.txt.gz'))).toString()).toBe(
-    read('fr/v1/llms-full.txt'),
-  );
-  expect(aggregate.artifacts).toContainEqual(
-    expect.objectContaining({ pathname: '/docs/fr/v1/llms-full.txt', version: 'v1' }),
-  );
+  expect(gunzipSync(readFileSync(join(root, 'dist/fr/v1/llms-full.txt.gz'))).toString()).toBe(read('fr/v1/llms-full.txt'));
+  expect(aggregate.artifacts).toContainEqual(expect.objectContaining({ pathname: '/docs/fr/v1/llms-full.txt', version: 'v1' }));
   const rag = read('fr/v1/llms/rag.jsonl');
   expect(gunzipSync(readFileSync(join(root, 'dist/fr/v1/llms/rag.jsonl.gz'))).toString()).toBe(rag);
   expect(
@@ -105,56 +92,36 @@ import { AeoPage } from 'astro-aeo/components';
       .trim()
       .split('\n')
       .map((line) => JSON.parse(line))
-      .every(
-        (record) => record.metadata.locale === 'fr' && record.metadata.contentVersion === 'v1',
-      ),
+      .every((record) => record.metadata.locale === 'fr' && record.metadata.contentVersion === 'v1'),
   ).toBe(true);
-  expect(aggregate.artifacts).toContainEqual(
-    expect.objectContaining({ pathname: '/docs/fr/v1/llms/rag.jsonl', kind: 'rag', version: 'v1' }),
-  );
+  expect(aggregate.artifacts).toContainEqual(expect.objectContaining({ pathname: '/docs/fr/v1/llms/rag.jsonl', kind: 'rag', version: 'v1' }));
   const cache = join(root, '.astro', 'aeo-cache');
   const index = JSON.parse(readFileSync(join(cache, 'rag-v1', 'index-v1.json'), 'utf8'));
   const snapshot = JSON.parse(readFileSync(join(cache, 'pages-v1.json'), 'utf8'));
   expect(index.buildDigest).toBe(snapshot.buildDigest);
   expect(index).toMatchObject({ inventoryComplete: true, buildTimeIncomplete: false });
   expect(index.files).toHaveLength(4);
-  for (const entry of index.files)
-    expect(lstatSync(join(cache, 'rag-v1', entry.file)).mode & 0o777).toBe(0o600);
+  for (const entry of index.files) expect(lstatSync(join(cache, 'rag-v1', entry.file)).mode & 0o777).toBe(0o600);
   expect(read('fr/v1/guide.md')).toContain('# v1 fr');
-  expect(read('fr/v1/guide/index.html')).not.toMatch(
-    /data-astro-aeo-marker|astro-aeo\+json|type="module"/,
-  );
+  expect(read('fr/v1/guide/index.html')).not.toMatch(/data-astro-aeo-marker|astro-aeo\+json|type="module"/);
   const inspected = await runReport(['inspect', '--format', 'json'], { cwd: root });
   expect(inspected.warnings).toEqual([]);
   const doctor = await runDoctor([root]);
   expect(doctor.checks.find((check) => check.id === 'build-evidence')?.status).toBe('unverified');
   expect(inspected.report.pages).toHaveLength(4);
-  expect(
-    inspected.report.pages.every((entry) => entry.trace && entry.companions.length === 1),
-  ).toBe(true);
+  expect(inspected.report.pages.every((entry) => entry.trace && entry.companions.length === 1)).toBe(true);
   const privateExport = await runReport(['rag', '--format', 'json'], { cwd: root });
   expect(privateExport.report.source).toBe('private');
   expect(privateExport.report.inventoryComplete).toBe(true);
   expect(privateExport.report.buildTimeIncomplete).toBe(false);
   expect(privateExport.warnings).toEqual([]);
-  const unchanged = await runReport(
-    ['changes', '--baseline', join(root, '.astro/aeo-cache/pages-v1.json'), '--fail-on', 'any'],
-    { cwd: root },
-  );
+  const unchanged = await runReport(['changes', '--baseline', join(root, '.astro/aeo-cache/pages-v1.json'), '--fail-on', 'any'], { cwd: root });
   expect(unchanged.exitCode).toBe(0);
   expect(unchanged.report.pages).toEqual([]);
   rmSync(join(root, '.astro', 'aeo-cache', 'rag-v1'), { recursive: true });
-  const companionsExport = await runReport(['rag', '--format', 'json', '--max-tokens', '8'], {
-    cwd: root,
-  });
+  const companionsExport = await runReport(['rag', '--format', 'json', '--max-tokens', '8'], { cwd: root });
   expect(companionsExport.report.source).toBe('companions');
   expect(companionsExport.report.records.filter((entry) => entry.kind === 'page')).toHaveLength(4);
-  expect(
-    companionsExport.report.records.every((entry) =>
-      ['v1', 'v2'].includes(entry.metadata.contentVersion),
-    ),
-  ).toBe(true);
-  expect(companionsExport.warnings).not.toContain(
-    'A companion differs from its manifest content hash.',
-  );
+  expect(companionsExport.report.records.every((entry) => ['v1', 'v2'].includes(entry.metadata.contentVersion))).toBe(true);
+  expect(companionsExport.warnings).not.toContain('A companion differs from its manifest content hash.');
 });

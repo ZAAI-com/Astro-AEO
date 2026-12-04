@@ -1,15 +1,5 @@
 import { test, expect, describe } from 'vitest';
-import {
-  makeTitleStripper,
-  extractTitle,
-  extractMetaContent,
-  extractDescription,
-  extractAeoTokens,
-  extractNoindex,
-  extractModifiedTime,
-  isRedirectStub,
-  decodeEntities,
-} from './page-meta.js';
+import { makeTitleStripper, extractTitle, extractMetaContent, extractDescription, extractAeoTokens, extractNoindex, extractModifiedTime, isRedirectStub, decodeEntities } from './page-meta.js';
 
 describe('makeTitleStripper', () => {
   test('false is a no-op', () => {
@@ -35,9 +25,7 @@ describe('makeTitleStripper', () => {
 });
 
 describe('extractTitle / extractDescription', () => {
-  const html =
-    '<html><head><title>Hello &amp; Bye | Demo Site</title>' +
-    '<meta name="description" content="A &lt;great&gt; page"></head><body></body></html>';
+  const html = '<html><head><title>Hello &amp; Bye | Demo Site</title>' + '<meta name="description" content="A &lt;great&gt; page"></head><body></body></html>';
 
   test('decodes entities and strips suffix', () => {
     expect(extractTitle(html, makeTitleStripper('Demo Site'))).toBe('Hello & Bye');
@@ -53,9 +41,7 @@ describe('extractTitle / extractDescription', () => {
   });
 
   test('content-first description does not bleed across earlier meta tags', () => {
-    const h =
-      '<meta name="viewport" content="width=device-width">' +
-      '<meta content="Real page description" name="description">';
+    const h = '<meta name="viewport" content="width=device-width">' + '<meta content="Real page description" name="description">';
     expect(extractDescription(h)).toBe('Real page description');
   });
 });
@@ -87,9 +73,7 @@ describe('extractMetaContent', () => {
   });
 
   test('returns undefined for absent tags', () => {
-    expect(
-      extractMetaContent('<meta name="viewport" content="width=device-width">', { name: 'robots' }),
-    ).toBeUndefined();
+    expect(extractMetaContent('<meta name="viewport" content="width=device-width">', { name: 'robots' })).toBeUndefined();
   });
 
   test('returns undefined for a matched tag with no content attribute', () => {
@@ -97,9 +81,7 @@ describe('extractMetaContent', () => {
   });
 
   test('reads unquoted attribute values', () => {
-    expect(extractMetaContent('<meta name=robots content=noindex>', { name: 'robots' })).toBe(
-      'noindex',
-    );
+    expect(extractMetaContent('<meta name=robots content=noindex>', { name: 'robots' })).toBe('noindex');
   });
 
   test('does not truncate on a ">" inside a quoted attribute value', () => {
@@ -108,9 +90,7 @@ describe('extractMetaContent', () => {
   });
 
   test('ignores tag-like text and attribute names inside quoted script data', () => {
-    const h =
-      '<script>const example = `<meta name="robots" content="noindex">`;</script>' +
-      '<meta data-example=" name=robots content=noindex" name="description" content="Safe">';
+    const h = '<script>const example = `<meta name="robots" content="noindex">`;</script>' + '<meta data-example=" name=robots content=noindex" name="description" content="Safe">';
     expect(extractNoindex(h)).toBe(false);
     expect(extractDescription(h)).toBe('Safe');
   });
@@ -120,9 +100,7 @@ describe('meta readers share the quote-aware tag scanner', () => {
   // Each of these used to have its own per-field regex requiring quoted values in a
   // fixed attribute order. They now go through extractMetaContent, so one fix covers all.
   test('description survives a ">" inside the quoted value', () => {
-    expect(extractDescription('<meta name="description" content="A > B comparison">')).toBe(
-      'A > B comparison',
-    );
+    expect(extractDescription('<meta name="description" content="A > B comparison">')).toBe('A > B comparison');
   });
 
   test('aeo tokens read from an unquoted value and reversed attribute order', () => {
@@ -138,16 +116,12 @@ describe('meta readers share the quote-aware tag scanner', () => {
   test('modified time accepts the name= spelling and reversed order', () => {
     const byName = extractModifiedTime('<meta name="article:modified_time" content="2026-02-15">');
     expect(byName?.toISOString().slice(0, 10)).toBe('2026-02-15');
-    const reversed = extractModifiedTime(
-      '<meta content="2026-03-01" property="article:modified_time">',
-    );
+    const reversed = extractModifiedTime('<meta content="2026-03-01" property="article:modified_time">');
     expect(reversed?.toISOString().slice(0, 10)).toBe('2026-03-01');
   });
 
   test('modified time ignores an unparseable value', () => {
-    expect(
-      extractModifiedTime('<meta property="article:modified_time" content="soon">'),
-    ).toBeUndefined();
+    expect(extractModifiedTime('<meta property="article:modified_time" content="soon">')).toBeUndefined();
   });
 
   test('redirect stub detection accepts an unquoted http-equiv', () => {
@@ -183,9 +157,7 @@ describe('aeo tokens / noindex / modified time / redirect', () => {
   });
 
   test('article:modified_time parses', () => {
-    const d = extractModifiedTime(
-      '<meta property="article:modified_time" content="2026-02-15T00:00:00Z">',
-    );
+    const d = extractModifiedTime('<meta property="article:modified_time" content="2026-02-15T00:00:00Z">');
     expect(d?.toISOString().slice(0, 10)).toBe('2026-02-15');
   });
 

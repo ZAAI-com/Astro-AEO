@@ -1,11 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { resolveConfig } from '../config/config.js';
-import {
-  renderGroupedLlmsFullTxt,
-  renderGroupedLlmsTxt,
-  renderLanguageDirectory,
-  renderSectionedCorpus,
-} from './render-corpus.js';
+import { renderGroupedLlmsFullTxt, renderGroupedLlmsTxt, renderLanguageDirectory, renderSectionedCorpus } from './render-corpus.js';
 
 const siteMeta = { name: 'Site', description: 'A site.' };
 const page = (pathname, title) => ({
@@ -27,25 +22,11 @@ describe('locale corpus render helpers', () => {
         { language: 'en', href: '/en/llms.txt' },
         { language: 'fr', href: 'https://fr.example.com/fr/llms.txt' },
       ]),
-    ).toBe(
-      [
-        '# Site',
-        '',
-        '> A site.',
-        '',
-        '## Languages',
-        '',
-        '- [en](/en/llms.txt)',
-        '- [fr](https://fr.example.com/fr/llms.txt)',
-        '',
-      ].join('\n'),
-    );
+    ).toBe(['# Site', '', '> A site.', '', '## Languages', '', '- [en](/en/llms.txt)', '- [fr](https://fr.example.com/fr/llms.txt)', ''].join('\n'));
   });
 
   test('groups index sections beneath stable language headings', () => {
-    const config = resolveConfig({
-      corpus: { index: { sections: [{ title: 'Home', match: '/' }] } },
-    });
+    const config = resolveConfig({ corpus: { index: { sections: [{ title: 'Home', match: '/' }] } } });
     const out = renderGroupedLlmsTxt(
       [
         { language: 'fr', pages: [page('/', 'Accueil')] },
@@ -77,19 +58,13 @@ describe('locale corpus render helpers', () => {
   test('places the dev-preview note after the H1 and blockquote, byte for byte', () => {
     const note = '<!-- dev preview -->';
     const expectedHead = ['# Site', '', '> A site.', '', note, ''];
-    expect(
-      renderLanguageDirectory(siteMeta, [{ language: 'en', href: '/en/llms.txt' }], { note }),
-    ).toBe([...expectedHead, '## Languages', '', '- [en](/en/llms.txt)', ''].join('\n'));
+    expect(renderLanguageDirectory(siteMeta, [{ language: 'en', href: '/en/llms.txt' }], { note })).toBe([...expectedHead, '## Languages', '', '- [en](/en/llms.txt)', ''].join('\n'));
 
     const config = resolveConfig();
     const grouped = [{ language: 'en', pages: [page('/', 'Home')] }];
     const head = expectedHead.join('\n');
-    expect(
-      renderGroupedLlmsTxt(grouped, config, siteMeta, { note }).startsWith(`${head}\n## en\n`),
-    ).toBe(true);
-    expect(
-      renderGroupedLlmsFullTxt(grouped, config, siteMeta, { note }).startsWith(`${head}\n## en\n`),
-    ).toBe(true);
+    expect(renderGroupedLlmsTxt(grouped, config, siteMeta, { note }).startsWith(`${head}\n## en\n`)).toBe(true);
+    expect(renderGroupedLlmsFullTxt(grouped, config, siteMeta, { note }).startsWith(`${head}\n## en\n`)).toBe(true);
 
     const sectioned = renderSectionedCorpus({
       siteMeta,
@@ -97,14 +72,7 @@ describe('locale corpus render helpers', () => {
       locales: [
         {
           language: 'en',
-          sections: [
-            {
-              title: 'Home',
-              selections: [
-                { page: page('/', 'Home'), blocks: ['Home body.'], includeDescription: true },
-              ],
-            },
-          ],
+          sections: [{ title: 'Home', selections: [{ page: page('/', 'Home'), blocks: ['Home body.'], includeDescription: true }] }],
         },
       ],
     });

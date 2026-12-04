@@ -29,13 +29,9 @@ describe('indexnow CLI dispatch', () => {
   });
 
   test('uses exit 2 for invalid invocation', () => {
-    const result = spawnSync(
-      process.execPath,
-      [CLI_BIN, 'indexnow', 'prepare', '--source', 'unsafe'],
-      {
-        encoding: 'utf8',
-      },
-    );
+    const result = spawnSync(process.execPath, [CLI_BIN, 'indexnow', 'prepare', '--source', 'unsafe'], {
+      encoding: 'utf8',
+    });
     expect(result.status).toBe(2);
     expect(result.stderr).toContain('--source must be cache or config');
   });

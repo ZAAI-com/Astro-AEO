@@ -2,12 +2,7 @@
 import { isAbsolute, resolve, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { AeoConfigError } from '../../shared/errors.js';
-import {
-  FILE_URL,
-  URL_SCHEME,
-  portableWindowsFileUrl,
-  splitSpecifierSuffix,
-} from '../../shared/node/module-specifier.js';
+import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../shared/node/module-specifier.js';
 
 /**
  * Resolve the runtime half of configured plugins into literal imports for the
@@ -49,23 +44,16 @@ export function resolveRuntimePluginSpecifier(value, projectRoot) {
       if (url.protocol !== 'file:') throw new TypeError('not a file URL');
       return url.href;
     } catch {
-      throw new AeoConfigError(
-        `astro-aeo: runtime plugin entrypoint "${value}" must be a valid local file URL.`,
-      );
+      throw new AeoConfigError(`astro-aeo: runtime plugin entrypoint "${value}" must be a valid local file URL.`);
     }
   }
   if (specifier.startsWith('.') || isAbsolute(specifier) || win32.isAbsolute(specifier)) {
     const { pathname, suffix } = splitSpecifierSuffix(specifier);
-    const url =
-      win32.isAbsolute(pathname) && !isAbsolute(pathname)
-        ? portableWindowsFileUrl(pathname)
-        : pathToFileURL(resolve(projectRoot, pathname)).href;
+    const url = win32.isAbsolute(pathname) && !isAbsolute(pathname) ? portableWindowsFileUrl(pathname) : pathToFileURL(resolve(projectRoot, pathname)).href;
     return `${url}${suffix}`;
   }
   if (URL_SCHEME.test(specifier)) {
-    throw new AeoConfigError(
-      `astro-aeo: runtime plugin entrypoint "${value}" must be a local file or package module; remote modules are not supported.`,
-    );
+    throw new AeoConfigError(`astro-aeo: runtime plugin entrypoint "${value}" must be a local file or package module; remote modules are not supported.`);
   }
   return specifier;
 }

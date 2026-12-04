@@ -18,8 +18,7 @@
  */
 export function hasMarkdownCompanion(page, config, options = {}) {
   if (!config.markdown.enabled) return false;
-  if (page.aeoTokens?.includes('no-dotmd') || page.directives?.generateMarkdown === false)
-    return false;
+  if (page.aeoTokens?.includes('no-dotmd') || page.directives?.generateMarkdown === false) return false;
   if (!options.requestTime && page.rendering === 'on-demand') return false;
   return true;
 }

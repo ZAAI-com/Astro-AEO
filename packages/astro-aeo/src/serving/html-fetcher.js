@@ -5,33 +5,10 @@
 import { RUNTIME, RUNTIME_DEV_LOOPBACK_SOURCE } from './runtime-config.js';
 import { basePrefix } from '../page/page-model.js';
 import { cancelResponseBody, responseBodyForbidden } from '../shared/http/respond.js';
-import {
-  isForbiddenPrerenderedRewriteError,
-  isNoMatchingStaticPathError,
-} from './rewrite-diagnostics.js';
-import {
-  CORPUS_PURPOSE,
-  decodePathname,
-  INTERNAL_PURPOSE_HEADER,
-  INTERNAL_REQUEST_HEADER,
-  INTERNAL_REWRITES,
-  LOOPBACK_COLLECT_PATHS,
-  withCollectionFlag,
-  withTrailingSlash,
-} from './internal-state.js';
-import {
-  bodylessResponse,
-  isolateInternalResponse,
-  isTransformableInternalResponse,
-  restoreAfterBody,
-} from './response-isolation.js';
-import {
-  disposableCorpusStateFor,
-  legacyPipelineFor,
-  prepareRewriteState,
-  renderFreshCorpusState,
-  snapshotLocals,
-} from './fresh-state.js';
+import { isForbiddenPrerenderedRewriteError, isNoMatchingStaticPathError } from './rewrite-diagnostics.js';
+import { CORPUS_PURPOSE, decodePathname, INTERNAL_PURPOSE_HEADER, INTERNAL_REQUEST_HEADER, INTERNAL_REWRITES, LOOPBACK_COLLECT_PATHS, withCollectionFlag, withTrailingSlash } from './internal-state.js';
+import { bodylessResponse, isolateInternalResponse, isTransformableInternalResponse, restoreAfterBody } from './response-isolation.js';
+import { disposableCorpusStateFor, legacyPipelineFor, prepareRewriteState, renderFreshCorpusState, snapshotLocals } from './fresh-state.js';
 
 /** @type {Promise<{ fetchHtml: (target: string) => Promise<import('./serve.js').HtmlLoad | null> } | null> | null} */
 let loopbackTransport = null;
@@ -62,16 +39,13 @@ export function htmlFetcher(context, next, opts = {}) {
     let prepared = null;
     try {
       const targetUrl = new URL(target, origin);
-      const headers =
-        corpus || !headersAvailable ? new Headers() : new Headers(sourceRequest.headers);
+      const headers = corpus || !headersAvailable ? new Headers() : new Headers(sourceRequest.headers);
       sanitizeSourceHeaders(headers);
       if (corpus) {
         headers.set(INTERNAL_PURPOSE_HEADER, CORPUS_PURPOSE);
       }
       headers.set('cache-control', 'no-store');
-      const cacheInit = supportsRequestCacheOption()
-        ? /** @type {const} */ ({ cache: 'no-store' })
-        : {};
+      const cacheInit = supportsRequestCacheOption() ? /** @type {const} */ ({ cache: 'no-store' }) : {};
       prepared = {
         targetUrl,
         rewriteTarget: new Request(targetUrl, { method: 'GET', headers, ...cacheInit }),
@@ -93,9 +67,7 @@ export function htmlFetcher(context, next, opts = {}) {
       // caller instead of being recorded as an ordinary missing page.
       const state = disposableCorpusStateFor(context);
       const before = opts.failures?.count ?? 0;
-      const rendered = state
-        ? await renderFreshCorpusState(state, rewriteTarget, collect, opts.failures, sourcePathname)
-        : null;
+      const rendered = state ? await renderFreshCorpusState(state, rewriteTarget, collect, opts.failures, sourcePathname) : null;
       if (rendered !== null) return rendered;
       // Only a rewrite that actually threw earns the fallback. A page that
       // legitimately produced no HTML must stay absent.
@@ -112,11 +84,7 @@ export function htmlFetcher(context, next, opts = {}) {
       const directOuterCookies = state?.cookies;
 
       const legacyPipeline = legacyPipelineFor(context);
-      const restoreRewriteState = await prepareRewriteState(
-        context,
-        outerLocals,
-        Boolean(legacyPipeline && !state),
-      );
+      const restoreRewriteState = await prepareRewriteState(context, outerLocals, Boolean(legacyPipeline && !state));
       let response;
       let restored = false;
       let cleanupInternal = () => {};
@@ -141,11 +109,7 @@ export function htmlFetcher(context, next, opts = {}) {
           });
         } else {
           response = await context.rewrite(rewriteTarget);
-          if (
-            directOuterCookies &&
-            directOuterCookies !== state.cookies &&
-            typeof directOuterCookies.merge === 'function'
-          ) {
+          if (directOuterCookies && directOuterCookies !== state.cookies && typeof directOuterCookies.merge === 'function') {
             directOuterCookies.merge(state.cookies);
           }
         }
@@ -190,10 +154,7 @@ export function htmlFetcher(context, next, opts = {}) {
         if (!headersAvailable || isNoMatchingStaticPathError(error) || forbiddenPrerendered) {
           // The loopback URL must be the rewrite target, query included, so a
           // preserved query cannot change meaning between the two paths.
-          const loopback = await devLoopbackHtml(
-            `${targetUrl.pathname}${targetUrl.search}`,
-            collect,
-          );
+          const loopback = await devLoopbackHtml(`${targetUrl.pathname}${targetUrl.search}`, collect);
           // Astro forbids an on-demand route from rewriting to a prerendered one,
           // and the injected development fallback routes are on demand, so that
           // error is the ordinary path for a prerendered page's companion rather
@@ -203,8 +164,7 @@ export function htmlFetcher(context, next, opts = {}) {
           // record once the loopback has had its turn. A loopback that never loaded
           // does, because then every companion of a prerendered page 404s silently
           // with nothing naming the cause.
-          const rescued =
-            loopback !== null || (forbiddenPrerendered && (await devLoopbackTransport()) !== null);
+          const rescued = loopback !== null || (forbiddenPrerendered && (await devLoopbackTransport()) !== null);
           if (rescued) opts.failures?.forgive(before);
           return loopback;
         }
@@ -304,8 +264,7 @@ let supportsRequestCache;
 function supportsRequestCacheOption() {
   if (supportsRequestCache !== undefined) return supportsRequestCache;
   try {
-    supportsRequestCache =
-      new Request('https://astro-aeo.invalid/', { cache: 'no-store' }).cache === 'no-store';
+    supportsRequestCache = new Request('https://astro-aeo.invalid/', { cache: 'no-store' }).cache === 'no-store';
   } catch {
     supportsRequestCache = false;
   }

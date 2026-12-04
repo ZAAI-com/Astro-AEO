@@ -53,14 +53,7 @@ function observe(scenario) {
   } catch (caught) {
     error = describeError(caught);
   }
-  return {
-    diagnostics,
-    warnings,
-    infos,
-    settled,
-    ...(error ? { error } : {}),
-    ...(result === undefined ? {} : { result }),
-  };
+  return { diagnostics, warnings, infos, settled, ...(error ? { error } : {}), ...(result === undefined ? {} : { result }) };
 }
 
 /** @param {unknown} error */
@@ -96,30 +89,21 @@ const diagnostic = (code, severity, message, pathname) => ({
   message,
   ...(pathname ? { pathname } : {}),
 });
-const retained = (count, reason) =>
-  `astro-aeo: ${reason}, so ${count} stale output(s) from the previous build were kept; ` +
-  'the next build with a writable cache removes them.';
+const retained = (count, reason) => `astro-aeo: ${reason}, so ${count} stale output(s) from the previous build were kept; ` + 'the next build with a writable cache removes them.';
 const VALIDATION = (count) => ({
   type: 'ArtifactValidationError',
   message: `astro-aeo: artifact validation failed with ${count} blocking diagnostic(s).`,
 });
-const AGGREGATE =
-  'astro-aeo: the build failed and one or more mandatory marker redactions could not be completed.';
+const AGGREGATE = 'astro-aeo: the build failed and one or more mandatory marker redactions could not be completed.';
 const COMMIT_FAILED = 'astro-aeo: the artifact transaction failed and was rolled back.';
-const CONFLICT = (claimants, label) =>
-  `astro-aeo: generated artifact claims from ${claimants} conflict at ${label}; no claimant was emitted. Change one claimant's exact output pathname.`;
+const CONFLICT = (claimants, label) => `astro-aeo: generated artifact claims from ${claimants} conflict at ${label}; no claimant was emitted. Change one claimant's exact output pathname.`;
 
 /** Two claims on one served pathname: a mandatory validation failure. */
 function conflicting(writer) {
   writer.write(write('/same.txt'));
   writer.write(write('/same.txt', { owner: 'urlMap' }));
 }
-const SAME = diagnostic(
-  'artifact-generated-conflict',
-  'error',
-  CONFLICT('core "llmsTxt", core "urlMap"', '/same.txt'),
-  '/same.txt',
-);
+const SAME = diagnostic('artifact-generated-conflict', 'error', CONFLICT('core "llmsTxt", core "urlMap"', '/same.txt'), '/same.txt');
 
 /** Emit `names` once so a later build has a prior ownership ledger. */
 function priorBuild(deferred, names) {
@@ -139,16 +123,8 @@ describe('artifact writer messages', () => {
         return writer.commit();
       },
       expected: {
-        diagnostics: [
-          diagnostic(
-            'url-map-existing-output',
-            'warning',
-            'astro-aeo: /docs/Url-Map.md already exists; the project-root URL map was preserved. Choose a different output path.',
-          ),
-        ],
-        warnings: [
-          'astro-aeo: /docs/Url-Map.md already exists; the project-root URL map was preserved. Choose a different output path.',
-        ],
+        diagnostics: [diagnostic('url-map-existing-output', 'warning', 'astro-aeo: /docs/Url-Map.md already exists; the project-root URL map was preserved. Choose a different output path.')],
+        warnings: ['astro-aeo: /docs/Url-Map.md already exists; the project-root URL map was preserved. Choose a different output path.'],
         infos: [],
         settled: [{ committed: true }],
         result: { total: 0, byOwner: {} },
@@ -163,16 +139,8 @@ describe('artifact writer messages', () => {
         return writer.commit();
       },
       expected: {
-        diagnostics: [
-          diagnostic(
-            'url-map-existing-output',
-            'warning',
-            'astro-aeo: /Url-Map.md already exists; the project-root URL map was preserved. Choose a different output path.',
-          ),
-        ],
-        warnings: [
-          'astro-aeo: /Url-Map.md already exists; the project-root URL map was preserved. Choose a different output path.',
-        ],
+        diagnostics: [diagnostic('url-map-existing-output', 'warning', 'astro-aeo: /Url-Map.md already exists; the project-root URL map was preserved. Choose a different output path.')],
+        warnings: ['astro-aeo: /Url-Map.md already exists; the project-root URL map was preserved. Choose a different output path.'],
         infos: [],
         settled: [{ committed: true }],
         result: { total: 0, byOwner: {} },
@@ -187,16 +155,8 @@ describe('artifact writer messages', () => {
         return writer.commit();
       },
       expected: {
-        diagnostics: [
-          diagnostic(
-            'url-map-existing-output',
-            'warning',
-            'astro-aeo: <external artifact path> already exists; the project-root URL map was preserved. Choose a different output path.',
-          ),
-        ],
-        warnings: [
-          'astro-aeo: <external artifact path> already exists; the project-root URL map was preserved. Choose a different output path.',
-        ],
+        diagnostics: [diagnostic('url-map-existing-output', 'warning', 'astro-aeo: <external artifact path> already exists; the project-root URL map was preserved. Choose a different output path.')],
+        warnings: ['astro-aeo: <external artifact path> already exists; the project-root URL map was preserved. Choose a different output path.'],
         infos: [],
         settled: [{ committed: true }],
         result: { total: 0, byOwner: {} },
@@ -213,16 +173,8 @@ describe('artifact writer messages', () => {
         return { report, contents: readFileSync(path, 'utf8') };
       },
       expected: {
-        diagnostics: [
-          diagnostic(
-            'url-map-public-file',
-            'warning',
-            'astro-aeo: /public/Url-Map.md also exists in public/. Astro-AEO overwrote the committed file; remove it, or choose a different output path.',
-          ),
-        ],
-        warnings: [
-          'astro-aeo: /public/Url-Map.md also exists in public/. Astro-AEO overwrote the committed file; remove it, or choose a different output path.',
-        ],
+        diagnostics: [diagnostic('url-map-public-file', 'warning', 'astro-aeo: /public/Url-Map.md also exists in public/. Astro-AEO overwrote the committed file; remove it, or choose a different output path.')],
+        warnings: ['astro-aeo: /public/Url-Map.md also exists in public/. Astro-AEO overwrote the committed file; remove it, or choose a different output path.'],
         infos: [],
         settled: [{ committed: true }],
         result: { report: { total: 1, byOwner: { urlMap: 1 } }, contents: 'generated' },
@@ -241,17 +193,8 @@ describe('artifact writer messages', () => {
         return writer.commit();
       },
       expected: {
-        diagnostics: [
-          diagnostic(
-            'artifact-external-owner-preserved',
-            'warning',
-            'astro-aeo: /both.txt is owned by a project route and public/. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.',
-            '/both.txt',
-          ),
-        ],
-        warnings: [
-          'astro-aeo: /both.txt is owned by a project route and public/. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.',
-        ],
+        diagnostics: [diagnostic('artifact-external-owner-preserved', 'warning', 'astro-aeo: /both.txt is owned by a project route and public/. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.', '/both.txt')],
+        warnings: ['astro-aeo: /both.txt is owned by a project route and public/. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.'],
         infos: [],
         settled: [{ committed: true }],
         result: { total: 0, byOwner: {} },
@@ -266,17 +209,8 @@ describe('artifact writer messages', () => {
         return writer.commit();
       },
       expected: {
-        diagnostics: [
-          diagnostic(
-            'artifact-external-owner-preserved',
-            'warning',
-            'astro-aeo: /existing.txt is owned by existing build output. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.',
-            '/existing.txt',
-          ),
-        ],
-        warnings: [
-          'astro-aeo: /existing.txt is owned by existing build output. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.',
-        ],
+        diagnostics: [diagnostic('artifact-external-owner-preserved', 'warning', 'astro-aeo: /existing.txt is owned by existing build output. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.', '/existing.txt')],
+        warnings: ['astro-aeo: /existing.txt is owned by existing build output. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.'],
         infos: [],
         settled: [{ committed: true }],
         result: { total: 0, byOwner: {} },
@@ -303,18 +237,8 @@ describe('artifact writer messages', () => {
       },
       expected: {
         diagnostics: [
-          diagnostic(
-            'artifact-external-owner-replaced',
-            'info',
-            'astro-aeo: /route.txt replaced a project route by exact authorization.',
-            '/route.txt',
-          ),
-          diagnostic(
-            'artifact-external-owner-replaced',
-            'info',
-            'astro-aeo: /plugin.txt replaced public/ by exact authorization.',
-            '/plugin.txt',
-          ),
+          diagnostic('artifact-external-owner-replaced', 'info', 'astro-aeo: /route.txt replaced a project route by exact authorization.', '/route.txt'),
+          diagnostic('artifact-external-owner-replaced', 'info', 'astro-aeo: /plugin.txt replaced public/ by exact authorization.', '/plugin.txt'),
         ],
         warnings: [],
         infos: ['astro-aeo: artifact registry wrote 2 artifact(s): llmsTxt=1, plugin:fixture=1'],
@@ -333,17 +257,8 @@ describe('artifact writer messages', () => {
       },
       expected: {
         diagnostics: [
-          diagnostic(
-            'artifact-external-owner-preserved',
-            'warning',
-            'astro-aeo: /blocked.txt is owned by existing build output. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.',
-            '/blocked.txt',
-          ),
-          diagnostic(
-            'artifact-group-skipped',
-            'warning',
-            'astro-aeo: atomic artifact group pins/group was skipped because not every member could be emitted.',
-          ),
+          diagnostic('artifact-external-owner-preserved', 'warning', 'astro-aeo: /blocked.txt is owned by existing build output. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.', '/blocked.txt'),
+          diagnostic('artifact-group-skipped', 'warning', 'astro-aeo: atomic artifact group pins/group was skipped because not every member could be emitted.'),
         ],
         warnings: [
           'astro-aeo: /blocked.txt is owned by existing build output. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.',
@@ -359,53 +274,20 @@ describe('artifact writer messages', () => {
       run: ({ deferred }) => {
         const writer = deferred({ base: '/docs', replacePaths: ['/docs/*.txt'] });
         const accepted = [
-          writer.write({
-            pathname: '/docs/a.txt',
-            owner: { kind: 'plugin', name: 'fixture' },
-            representation: { body: 'a', contentType: 'text/plain\0x' },
-          }),
-          writer.write({
-            pathname: '/a//b',
-            owner: { kind: 'plugin', name: 'fixture' },
-            representation: { body: 'b', contentType: 'text/plain' },
-          }),
-          writer.write({
-            pathname: '/other/x.txt',
-            owner: { kind: 'plugin', name: 'fixture' },
-            representation: { body: 'x', contentType: 'text/plain' },
-          }),
+          writer.write({ pathname: '/docs/a.txt', owner: { kind: 'plugin', name: 'fixture' }, representation: { body: 'a', contentType: 'text/plain\0x' } }),
+          writer.write({ pathname: '/a//b', owner: { kind: 'plugin', name: 'fixture' }, representation: { body: 'b', contentType: 'text/plain' } }),
+          writer.write({ pathname: '/other/x.txt', owner: { kind: 'plugin', name: 'fixture' }, representation: { body: 'x', contentType: 'text/plain' } }),
           writer.write({ owner: 'urlMap', contents: 'x' }),
         ];
         return { accepted, error: thrown(() => writer.commit()) };
       },
       expected: {
         diagnostics: [
-          diagnostic(
-            'artifact-invalid-replacement-path',
-            'error',
-            'Invalid exact artifact replacement pathname: /docs/*.txt',
-          ),
-          diagnostic(
-            'artifact-invalid-representation',
-            'error',
-            'astro-aeo: an artifact returned an invalid representation.',
-          ),
-          diagnostic(
-            'artifact-invalid-pathname',
-            'error',
-            'astro-aeo: invalid exact artifact pathname /a//b.',
-          ),
-          diagnostic(
-            'artifact-invalid-destination',
-            'error',
-            'astro-aeo: /other/x.txt cannot be mapped to a safe build-output destination.',
-            '/other/x.txt',
-          ),
-          diagnostic(
-            'artifact-invalid-destination',
-            'error',
-            'astro-aeo: an internal project-file artifact requires a destination.',
-          ),
+          diagnostic('artifact-invalid-replacement-path', 'error', 'Invalid exact artifact replacement pathname: /docs/*.txt'),
+          diagnostic('artifact-invalid-representation', 'error', 'astro-aeo: an artifact returned an invalid representation.'),
+          diagnostic('artifact-invalid-pathname', 'error', 'astro-aeo: invalid exact artifact pathname /a//b.'),
+          diagnostic('artifact-invalid-destination', 'error', 'astro-aeo: /other/x.txt cannot be mapped to a safe build-output destination.', '/other/x.txt'),
+          diagnostic('artifact-invalid-destination', 'error', 'astro-aeo: an internal project-file artifact requires a destination.'),
         ],
         warnings: [
           'Invalid exact artifact replacement pathname: /docs/*.txt',
@@ -432,25 +314,8 @@ describe('artifact writer messages', () => {
         writer.commit();
       },
       expected: {
-        diagnostics: [
-          SAME,
-          diagnostic(
-            'artifact-generated-conflict',
-            'error',
-            CONFLICT('core "llmsTxt", core "urlMap"', '<external artifact path>'),
-          ),
-          diagnostic(
-            'artifact-generated-conflict',
-            'error',
-            CONFLICT('core "llmsTxt", core "llmsTxt"', '/nested and /nested/child.txt'),
-            '/nested',
-          ),
-        ],
-        warnings: [
-          CONFLICT('core "llmsTxt", core "urlMap"', '/same.txt'),
-          CONFLICT('core "llmsTxt", core "urlMap"', '<external artifact path>'),
-          CONFLICT('core "llmsTxt", core "llmsTxt"', '/nested and /nested/child.txt'),
-        ],
+        diagnostics: [SAME, diagnostic('artifact-generated-conflict', 'error', CONFLICT('core "llmsTxt", core "urlMap"', '<external artifact path>')), diagnostic('artifact-generated-conflict', 'error', CONFLICT('core "llmsTxt", core "llmsTxt"', '/nested and /nested/child.txt'), '/nested')],
+        warnings: [CONFLICT('core "llmsTxt", core "urlMap"', '/same.txt'), CONFLICT('core "llmsTxt", core "urlMap"', '<external artifact path>'), CONFLICT('core "llmsTxt", core "llmsTxt"', '/nested and /nested/child.txt')],
         infos: [],
         settled: [{ committed: false }],
         error: VALIDATION(3),
@@ -475,32 +340,15 @@ describe('artifact writer messages', () => {
         return { error, healthy: readFileSync(healthy, 'utf8') };
       },
       expected: {
-        diagnostics: [
-          SAME,
-          diagnostic(
-            'artifact-redaction-failed',
-            'error',
-            'astro-aeo: 2 mandatory marker redaction(s) failed while aborting the build.',
-          ),
-        ],
-        warnings: [
-          CONFLICT('core "llmsTxt", core "urlMap"', '/same.txt'),
-          'astro-aeo: 2 mandatory marker redaction(s) failed while aborting the build.',
-        ],
+        diagnostics: [SAME, diagnostic('artifact-redaction-failed', 'error', 'astro-aeo: 2 mandatory marker redaction(s) failed while aborting the build.')],
+        warnings: [CONFLICT('core "llmsTxt", core "urlMap"', '/same.txt'), 'astro-aeo: 2 mandatory marker redaction(s) failed while aborting the build.'],
         infos: [],
         settled: [{ committed: false }],
         result: {
           error: {
             type: 'AggregateError',
             message: AGGREGATE,
-            errors: [
-              VALIDATION(1),
-              {
-                type: 'TypeError',
-                message: 'astro-aeo: first-redaction returned a non-string redaction.',
-              },
-              { type: 'Error', message: 'redaction exploded' },
-            ],
+            errors: [VALIDATION(1), { type: 'TypeError', message: 'astro-aeo: first-redaction returned a non-string redaction.' }, { type: 'Error', message: 'redaction exploded' }],
           },
           healthy: '<p></p>',
         },
@@ -521,10 +369,7 @@ describe('artifact writer messages', () => {
         warnings: [COMMIT_FAILED],
         infos: [],
         settled: [{ committed: false }],
-        error: {
-          type: 'TypeError',
-          message: 'astro-aeo: first-transform returned a non-string HTML transform.',
-        },
+        error: { type: 'TypeError', message: 'astro-aeo: first-transform returned a non-string HTML transform.' },
       },
     },
     {
@@ -620,10 +465,7 @@ describe('artifact writer messages', () => {
         const previewed = deferred();
         previewed.preview();
         previewed.withholdStaleDeletion();
-        return [
-          thrown(() => resolved.withholdStaleDeletion()),
-          thrown(() => committed.withholdStaleDeletion()),
-        ];
+        return [thrown(() => resolved.withholdStaleDeletion()), thrown(() => committed.withholdStaleDeletion())];
       },
       expected: {
         diagnostics: [],
@@ -631,14 +473,8 @@ describe('artifact writer messages', () => {
         infos: [],
         settled: [{ committed: true }],
         result: [
-          {
-            type: 'Error',
-            message: 'astro-aeo: cannot change stale deletion authority after resolution',
-          },
-          {
-            type: 'Error',
-            message: 'astro-aeo: cannot change stale deletion authority after resolution',
-          },
+          { type: 'Error', message: 'astro-aeo: cannot change stale deletion authority after resolution' },
+          { type: 'Error', message: 'astro-aeo: cannot change stale deletion authority after resolution' },
         ],
       },
     },
@@ -664,26 +500,11 @@ describe('artifact writer messages', () => {
         infos: [],
         settled: [{ committed: true }],
         result: Array.from({ length: 2 }, () => [
-          {
-            type: 'Error',
-            message: 'astro-aeo: cannot register an artifact after ownership resolution',
-          },
-          {
-            type: 'Error',
-            message: 'astro-aeo: cannot register an HTML transform after ownership resolution',
-          },
-          {
-            type: 'Error',
-            message: 'astro-aeo: cannot register a redaction after ownership resolution',
-          },
-          {
-            type: 'Error',
-            message: 'astro-aeo: cannot register private state after ownership resolution',
-          },
-          {
-            type: 'Error',
-            message: 'astro-aeo: cannot register private state after ownership resolution',
-          },
+          { type: 'Error', message: 'astro-aeo: cannot register an artifact after ownership resolution' },
+          { type: 'Error', message: 'astro-aeo: cannot register an HTML transform after ownership resolution' },
+          { type: 'Error', message: 'astro-aeo: cannot register a redaction after ownership resolution' },
+          { type: 'Error', message: 'astro-aeo: cannot register private state after ownership resolution' },
+          { type: 'Error', message: 'astro-aeo: cannot register private state after ownership resolution' },
         ]),
       },
     },
@@ -705,26 +526,11 @@ describe('artifact writer messages', () => {
         infos: [],
         settled: [],
         result: [
-          {
-            type: 'TypeError',
-            message: 'astro-aeo: private state requires a non-empty destination',
-          },
-          {
-            type: 'TypeError',
-            message: 'astro-aeo: private state requires a non-empty destination',
-          },
-          {
-            type: 'TypeError',
-            message: 'astro-aeo: private state must be text, bytes, or a producer',
-          },
-          {
-            type: 'TypeError',
-            message: 'astro-aeo: private state requires a non-empty destination',
-          },
-          {
-            type: 'TypeError',
-            message: 'astro-aeo: private state requires a non-empty destination',
-          },
+          { type: 'TypeError', message: 'astro-aeo: private state requires a non-empty destination' },
+          { type: 'TypeError', message: 'astro-aeo: private state requires a non-empty destination' },
+          { type: 'TypeError', message: 'astro-aeo: private state must be text, bytes, or a producer' },
+          { type: 'TypeError', message: 'astro-aeo: private state requires a non-empty destination' },
+          { type: 'TypeError', message: 'astro-aeo: private state requires a non-empty destination' },
         ],
       },
     },
@@ -734,9 +540,7 @@ describe('artifact writer messages', () => {
         const doomed = file(join(dir, '.astro', 'doomed.json'));
         const writer = deferred();
         writer.stagePrivateWrite(join(dir, '.astro', 'text.json'), '{"text":true}');
-        writer.stagePrivateWrite(join(dir, '.astro', 'produced.json'), () => '{"produced":true}', {
-          mode: 0o640,
-        });
+        writer.stagePrivateWrite(join(dir, '.astro', 'produced.json'), () => '{"produced":true}', { mode: 0o640 });
         writer.stagePrivateDelete(doomed, { confineTo: dir });
         writer.commit();
         return ['text.json', 'produced.json'].map((name) => {
@@ -765,10 +569,7 @@ describe('artifact writer messages', () => {
         warnings: [],
         infos: [],
         settled: [],
-        error: {
-          type: 'Error',
-          message: 'astro-aeo: immediate artifact writes require an output path',
-        },
+        error: { type: 'Error', message: 'astro-aeo: immediate artifact writes require an output path' },
       },
     },
     {
@@ -782,29 +583,9 @@ describe('artifact writer messages', () => {
           routePaths: new Set(['/llms.txt']),
         });
         return [
-          writer.write({
-            path,
-            owner: 'dotmd',
-            route: '/llms.txt',
-            contents: 'a',
-            onConflict: 'overwrite',
-          }),
-          writer.write({
-            path,
-            owner: 'llmsTxt',
-            route: '/llms.txt',
-            contents: 'b',
-            onConflict: 'warn-overwrite',
-            conflictMessage: 'custom overwrite',
-          }),
-          writer.write({
-            path,
-            owner: 'urlMap',
-            route: '/llms.txt',
-            contents: 'c',
-            onConflict: 'skip',
-            conflictMessage: 'custom skip',
-          }),
+          writer.write({ path, owner: 'dotmd', route: '/llms.txt', contents: 'a', onConflict: 'overwrite' }),
+          writer.write({ path, owner: 'llmsTxt', route: '/llms.txt', contents: 'b', onConflict: 'warn-overwrite', conflictMessage: 'custom overwrite' }),
+          writer.write({ path, owner: 'urlMap', route: '/llms.txt', contents: 'c', onConflict: 'skip', conflictMessage: 'custom skip' }),
           readFileSync(path, 'utf8'),
         ];
       },
@@ -848,58 +629,37 @@ describe('artifact writer inspection', () => {
 
   test.each([
     { withhold: false, stale: 'removed', warnings: [] },
-    {
-      withhold: true,
-      stale: 'preserved',
-      warnings: [retained(1, 'the page inventory is incomplete')],
-    },
-  ])(
-    'outputActions reports every action (withheld stale deletion: $withhold)',
-    ({ withhold, stale, warnings }) => {
-      const outcome = observe(({ deferred }) => {
-        priorBuild(deferred, ['a.txt', 'b.txt', 'old.txt']);
-        rmSync(join(dir, 'b.txt'));
-        const writer = deferred({ routePaths: new Set(['/route.txt']) });
-        writer.write(write('/a.txt', { contents: 'a.txt' }));
-        writer.write(write('/b.txt', { contents: 'b.txt' }));
-        writer.write(write('/c.txt', { contents: 'c.txt' }));
-        writer.write(write('/route.txt'));
-        writer.write({
-          route: '/runtime.txt',
-          owner: { kind: 'core', name: 'llmsTxt' },
-          runtime: true,
-        });
-        if (withhold) writer.withholdStaleDeletion();
-        const actions = writer.outputActions();
-        writer.commit();
-        return actions;
-      });
-      expect(outcome).toEqual({
-        diagnostics: [
-          diagnostic(
-            'artifact-external-owner-preserved',
-            'warning',
-            'astro-aeo: /route.txt is owned by a project route. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.',
-            '/route.txt',
-          ),
-        ],
-        warnings: [
-          'astro-aeo: /route.txt is owned by a project route. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.',
-          ...warnings,
-        ],
-        infos: [],
-        settled: [{ committed: true }],
-        result: [
-          { pathname: '/a.txt', action: 'preserved' },
-          { pathname: '/b.txt', action: 'restored' },
-          { pathname: '/c.txt', action: 'generated' },
-          { pathname: '/old.txt', action: stale },
-          { pathname: '/route.txt', action: 'preserved' },
-          { pathname: '/runtime.txt', action: 'runtime' },
-        ],
-      });
-    },
-  );
+    { withhold: true, stale: 'preserved', warnings: [retained(1, 'the page inventory is incomplete')] },
+  ])('outputActions reports every action (withheld stale deletion: $withhold)', ({ withhold, stale, warnings }) => {
+    const outcome = observe(({ deferred }) => {
+      priorBuild(deferred, ['a.txt', 'b.txt', 'old.txt']);
+      rmSync(join(dir, 'b.txt'));
+      const writer = deferred({ routePaths: new Set(['/route.txt']) });
+      writer.write(write('/a.txt', { contents: 'a.txt' }));
+      writer.write(write('/b.txt', { contents: 'b.txt' }));
+      writer.write(write('/c.txt', { contents: 'c.txt' }));
+      writer.write(write('/route.txt'));
+      writer.write({ route: '/runtime.txt', owner: { kind: 'core', name: 'llmsTxt' }, runtime: true });
+      if (withhold) writer.withholdStaleDeletion();
+      const actions = writer.outputActions();
+      writer.commit();
+      return actions;
+    });
+    expect(outcome).toEqual({
+      diagnostics: [diagnostic('artifact-external-owner-preserved', 'warning', 'astro-aeo: /route.txt is owned by a project route. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.', '/route.txt')],
+      warnings: ['astro-aeo: /route.txt is owned by a project route. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.', ...warnings],
+      infos: [],
+      settled: [{ committed: true }],
+      result: [
+        { pathname: '/a.txt', action: 'preserved' },
+        { pathname: '/b.txt', action: 'restored' },
+        { pathname: '/c.txt', action: 'generated' },
+        { pathname: '/old.txt', action: stale },
+        { pathname: '/route.txt', action: 'preserved' },
+        { pathname: '/runtime.txt', action: 'runtime' },
+      ],
+    });
+  });
 
   test('preview reports once, reruns producers and does not freeze registration', () => {
     const outcome = observe(({ deferred, warnings }) => {
@@ -918,25 +678,11 @@ describe('artifact writer inspection', () => {
       writer.preview();
       expect(writer.write(write('/late.txt'))).toBe(true);
       writer.commit();
-      return {
-        first,
-        afterFirst,
-        produced,
-        body: readFileSync(join(dir, 'manifest.json'), 'utf8'),
-      };
+      return { first, afterFirst, produced, body: readFileSync(join(dir, 'manifest.json'), 'utf8') };
     });
     expect(outcome).toEqual({
-      diagnostics: [
-        diagnostic(
-          'artifact-external-owner-preserved',
-          'warning',
-          'astro-aeo: /existing.txt is owned by existing build output. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.',
-          '/existing.txt',
-        ),
-      ],
-      warnings: [
-        'astro-aeo: /existing.txt is owned by existing build output. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.',
-      ],
+      diagnostics: [diagnostic('artifact-external-owner-preserved', 'warning', 'astro-aeo: /existing.txt is owned by existing build output. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.', '/existing.txt')],
+      warnings: ['astro-aeo: /existing.txt is owned by existing build output. The existing output was retained; add the exact path to artifacts.replace for a core artifact, or set replace: true on the plugin claim.'],
       infos: [],
       settled: [{ committed: true }],
       result: { first: ['preserved', 'emitted'], afterFirst: 1, produced: 3, body: '3:false' },

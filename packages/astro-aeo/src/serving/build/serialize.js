@@ -12,11 +12,7 @@ import { isPlainObject } from '../../shared/object-path.js';
 export function runtimeConfigProjection(config) {
   // Analytics configuration belongs only to its enabled generated entrypoint.
   // Omitted and explicitly disabled analytics produce the same ordinary module.
-  const {
-    plugins: _plugins,
-    analytics: _analytics,
-    ...runtimeConfig
-  } = /** @type {any} */ (config);
+  const { plugins: _plugins, analytics: _analytics, ...runtimeConfig } = /** @type {any} */ (config);
   return /** @type {T} */ ({
     ...runtimeConfig,
     markdown: {
@@ -51,9 +47,7 @@ export function findNonSerializable(value, path = '') {
     return value.flatMap((entry, i) => findNonSerializable(entry, `${path}[${i}]`));
   }
   if (!isPlainObject(value)) return [path || '(root)'];
-  return Object.keys(value).flatMap((key) =>
-    findNonSerializable(value[key], path ? `${path}.${key}` : key),
-  );
+  return Object.keys(value).flatMap((key) => findNonSerializable(value[key], path ? `${path}.${key}` : key));
 }
 
 /**
@@ -64,8 +58,7 @@ export function toSource(value) {
   if (typeof value === 'function') return 'undefined';
   if (value === undefined) return 'undefined';
   if (value === null) return 'null';
-  if (value instanceof RegExp)
-    return `new RegExp(${JSON.stringify(value.source)}, ${JSON.stringify(value.flags)})`;
+  if (value instanceof RegExp) return `new RegExp(${JSON.stringify(value.source)}, ${JSON.stringify(value.flags)})`;
   if (value instanceof Date) return `new Date(${JSON.stringify(value.toISOString())})`;
   if (value instanceof Set) return `new Set(${toSource([...value])})`;
   if (value instanceof Map) return `new Map(${toSource([...value])})`;

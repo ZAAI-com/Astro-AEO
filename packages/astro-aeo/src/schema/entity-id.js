@@ -21,8 +21,7 @@ export function resolveEntityId(id, pageUrl) {
   } catch {
     return undefined;
   }
-  if (resolved.hash.length <= 1 && withoutFragment(resolved) === withoutFragment(pageUrl))
-    return undefined;
+  if (resolved.hash.length <= 1 && withoutFragment(resolved) === withoutFragment(pageUrl)) return undefined;
   return resolved.href;
 }
 

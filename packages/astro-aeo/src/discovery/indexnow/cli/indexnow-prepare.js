@@ -14,19 +14,9 @@ import {
   serializeIndexNowAcknowledgment,
   serializeIndexNowQueue,
 } from '../build/indexnow-state.js';
-import {
-  IndexNowInvocationError,
-  attachWarnings,
-  errorMessage,
-  readJsonFile,
-  writePrivateFile,
-} from './indexnow-io.js';
+import { IndexNowInvocationError, attachWarnings, errorMessage, readJsonFile, writePrivateFile } from './indexnow-io.js';
 import { createSafeHttpsTransport, MAX_INDEXNOW_STATE_BYTES } from './indexnow-submit.js';
-import {
-  INDEXNOW_PREPARE_PROVIDER,
-  acquireIndexNowLock,
-  indexNowLockReleaseDiagnostic,
-} from '../build/indexnow.js';
+import { INDEXNOW_PREPARE_PROVIDER, acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../build/indexnow.js';
 import { compareCodeUnits } from '../../../shared/compare.js';
 
 /**
@@ -49,10 +39,8 @@ import { compareCodeUnits } from '../../../shared/compare.js';
  */
 export async function prepareIndexNow(distDir, options = {}) {
   const source = options.source ?? 'cache';
-  if (!['cache', 'config'].includes(source))
-    throw new IndexNowInvocationError('indexnow prepare --source must be cache or config');
-  if (source === 'config' && options.input)
-    throw new IndexNowInvocationError('--input is valid only with --source cache');
+  if (!['cache', 'config'].includes(source)) throw new IndexNowInvocationError('indexnow prepare --source must be cache or config');
+  if (source === 'config' && options.input) throw new IndexNowInvocationError('--input is valid only with --source cache');
   const root = resolve(options.projectRoot ?? process.cwd());
   /** @type {unknown[]} */
   const releaseErrors = [];
@@ -63,8 +51,7 @@ export async function prepareIndexNow(distDir, options = {}) {
     throw new IndexNowInvocationError('IndexNow notification state is locked or unsafe');
   }
   /** @param {unknown[]} errors */
-  const lockWarnings = (errors) =>
-    errors.map((error) => indexNowLockReleaseDiagnostic(error).message);
+  const lockWarnings = (errors) => errors.map((error) => indexNowLockReleaseDiagnostic(error).message);
   let result;
   try {
     result = await prepareIndexNowLocked(distDir, options, source, root);
@@ -90,10 +77,7 @@ async function prepareIndexNowLocked(distDir, options, source, root) {
   const cacheDir = join(root, '.astro', 'aeo-cache', 'indexnow');
   const inputPath = resolve(options.input ?? join(cacheDir, INDEXNOW_PREPARE_INPUT_FILENAME));
   const outputRoot = resolve(distDir);
-  const input =
-    source === 'cache'
-      ? parseInput(readJsonFile(inputPath))
-      : parseInput(await loadConfigInput(root, outputRoot, options.loadConfig));
+  const input = source === 'cache' ? parseInput(readJsonFile(inputPath)) : parseInput(await loadConfigInput(root, outputRoot, options.loadConfig));
   const ackPath = join(cacheDir, INDEXNOW_ACK_FILENAME);
   const queuePath = join(cacheDir, INDEXNOW_PENDING_FILENAME);
   const priorAck = readOptionalAcknowledgment(ackPath, root);
@@ -105,17 +89,10 @@ async function prepareIndexNowLocked(distDir, options, source, root) {
   // re-prepared with the input-wide key and submission mode.
   const configuredOrigins = configuredOriginMap(input);
   const scoped = scopeToConfiguredOrigins(input, priorAck, priorQueue);
-  const staleOriginWarnings = scoped.staleOrigins.map(
-    (origin) => `IndexNow ignored stale state for ${origin}: the origin is no longer configured.`,
-  );
-  const localPublicState =
-    input.mode === 'public'
-      ? readLocalPublicState(outputRoot, input.statePathname, input.base)
-      : undefined;
+  const staleOriginWarnings = scoped.staleOrigins.map((origin) => `IndexNow ignored stale state for ${origin}: the origin is no longer configured.`);
+  const localPublicState = input.mode === 'public' ? readLocalPublicState(outputRoot, input.statePathname, input.base) : undefined;
   const byOrigin = groupCurrentOrigins(scoped.current);
-  const allOrigins = [...new Set([...byOrigin.keys(), ...configuredOrigins.keys()])].sort(
-    compareCodeUnits,
-  );
+  const allOrigins = [...new Set([...byOrigin.keys(), ...configuredOrigins.keys()])].sort(compareCodeUnits);
   const warnings = [...staleOriginWarnings];
   /** @type {Map<string, import('../build/indexnow-state.js').UrlFingerprint[]>} */
   const publicAcknowledgments = new Map();
@@ -126,20 +103,10 @@ async function prepareIndexNowLocked(distDir, options, source, root) {
     const stateUrl = new URL(input.statePathname, `${origin}/`).href;
     if (!hasPrivate && input.mode === 'public') {
       try {
-        const acknowledged = (
-          fetchImpl
-            ? await fetchPublicState(fetchImpl, stateUrl, origin)
-            : await requestPublicState(
-                /** @type {import('./indexnow-submit.js').IndexNowTransport} */ (transport),
-                stateUrl,
-                origin,
-              )
-        ).acknowledged.urls;
+        const acknowledged = (fetchImpl ? await fetchPublicState(fetchImpl, stateUrl, origin) : await requestPublicState(/** @type {import('./indexnow-submit.js').IndexNowTransport} */ (transport), stateUrl, origin)).acknowledged.urls;
         publicAcknowledgments.set(origin, acknowledged);
       } catch (error) {
-        warnings.push(
-          `IndexNow could not use deployed state for ${origin}: ${errorMessage(error)}`,
-        );
+        warnings.push(`IndexNow could not use deployed state for ${origin}: ${errorMessage(error)}`);
       }
     }
   }
@@ -173,27 +140,17 @@ async function prepareIndexNowLocked(distDir, options, source, root) {
 /** @param {string} outputRoot @param {string} statePathname @param {string} base */
 function readLocalPublicState(outputRoot, statePathname, base) {
   const normalizedBase = base === '/' ? '' : base.replace(/\/$/u, '');
-  const relativePathname =
-    normalizedBase && statePathname.startsWith(`${normalizedBase}/`)
-      ? statePathname.slice(normalizedBase.length)
-      : statePathname;
+  const relativePathname = normalizedBase && statePathname.startsWith(`${normalizedBase}/`) ? statePathname.slice(normalizedBase.length) : statePathname;
   const path = join(outputRoot, ...relativePathname.replace(/^\/+/, '').split('/'));
   if (!existsSync(path)) return undefined;
   const value = readJsonFile(path);
-  if (
-    !value ||
-    typeof value !== 'object' ||
-    Array.isArray(value) ||
-    typeof value.origin !== 'string'
-  ) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || typeof value.origin !== 'string') {
     throw new IndexNowInvocationError('the built public IndexNow state has an invalid shape');
   }
   try {
     return parseIndexNowStateManifest(value, value.origin);
   } catch (error) {
-    throw new IndexNowInvocationError(
-      `the built public IndexNow state is invalid: ${errorMessage(error)}`,
-    );
+    throw new IndexNowInvocationError(`the built public IndexNow state is invalid: ${errorMessage(error)}`);
   }
 }
 
@@ -211,9 +168,7 @@ async function loadConfigInput(root, distDir, loader) {
   if (loader) return loader(root);
   try {
     const packagePath = fileURLToPath(import.meta.resolve('astro/package.json'));
-    const configModuleUrl = pathToFileURL(
-      join(dirname(packagePath), 'dist', 'core', 'config', 'config.js'),
-    );
+    const configModuleUrl = pathToFileURL(join(dirname(packagePath), 'dist', 'core', 'config', 'config.js'));
     const configModule = await import(configModuleUrl.href);
     const loaded = await configModule.resolveConfig({ root }, 'build');
     const integrations = /** @type {any[]} */ (loaded?.userConfig?.integrations ?? []);
@@ -226,9 +181,7 @@ async function loadConfigInput(root, distDir, loader) {
   } catch (error) {
     throw new IndexNowInvocationError(`cannot load Astro config: ${errorMessage(error)}`);
   }
-  throw new IndexNowInvocationError(
-    'the loaded Astro config has no enabled Astro-AEO IndexNow prepare provider',
-  );
+  throw new IndexNowInvocationError('the loaded Astro config has no enabled Astro-AEO IndexNow prepare provider');
 }
 
 /** @param {string} path @param {string} [root] */
@@ -237,9 +190,7 @@ function readOptionalAcknowledgment(path, root) {
   try {
     return parseIndexNowAcknowledgment(readJsonFile(path, root));
   } catch (error) {
-    throw new IndexNowInvocationError(
-      `invalid IndexNow acknowledgment ledger: ${errorMessage(error)}`,
-    );
+    throw new IndexNowInvocationError(`invalid IndexNow acknowledgment ledger: ${errorMessage(error)}`);
   }
 }
 
@@ -271,10 +222,7 @@ function scopeToConfiguredOrigins(input, priorAck, priorQueue) {
   // `origins` alone discards all of its current URLs. Older prepare inputs
   // carry no `eligibleOrigins`, and fall back to the previous behavior.
   const configured = new Set(input.eligibleOrigins ?? input.origins.map((item) => item.origin));
-  const stale = new Set([
-    ...priorAck.origins.map((item) => item.origin),
-    ...priorQueue.origins.map((item) => item.origin),
-  ]);
+  const stale = new Set([...priorAck.origins.map((item) => item.origin), ...priorQueue.origins.map((item) => item.origin)]);
   return {
     current: input.current.filter((item) => {
       try {
@@ -313,8 +261,7 @@ async function fetchPublicState(fetchImpl, url, origin) {
     throw new Error(`fetch failed: ${errorMessage(error)}`);
   }
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  if (response.url && new URL(response.url).origin !== origin)
-    throw new Error('response origin changed');
+  if (response.url && new URL(response.url).origin !== origin) throw new Error('response origin changed');
   let parsed;
   try {
     parsed = await response.json();

@@ -58,13 +58,8 @@ export function inspectRootPathname(value, options = {}) {
   let current = value;
   let decodedOnce = value;
   for (let pass = 0; pass < MAX_PATHNAME_FORMS; pass++) {
-    const unsafeCharacters =
-      allowEncodedReserved && pass > 0 ? /[\\\0-\x1f\x7f]/ : /[\\?#\0-\x1f\x7f]/;
-    if (
-      current.startsWith('//') ||
-      unsafeCharacters.test(current) ||
-      current.split('/').some((segment) => segment === '.' || segment === '..')
-    ) {
+    const unsafeCharacters = allowEncodedReserved && pass > 0 ? /[\\\0-\x1f\x7f]/ : /[\\?#\0-\x1f\x7f]/;
+    if (current.startsWith('//') || unsafeCharacters.test(current) || current.split('/').some((segment) => segment === '.' || segment === '..')) {
       return null;
     }
     const hasEscape = /%[0-9a-f]{2}/i.test(current);
@@ -77,12 +72,7 @@ export function inspectRootPathname(value, options = {}) {
       // The first pass produces the actual request pathname. Later passes only
       // validate nested ASCII escapes, so an encoded literal percent followed
       // by hex-looking text remains valid even when it is not UTF-8.
-      next =
-        pass === 0
-          ? decodeURIComponent(current)
-          : current.replace(/%([0-9a-f]{2})/gi, (_, hex) =>
-              String.fromCharCode(Number.parseInt(hex, 16)),
-            );
+      next = pass === 0 ? decodeURIComponent(current) : current.replace(/%([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(Number.parseInt(hex, 16)));
     } catch {
       return null;
     }

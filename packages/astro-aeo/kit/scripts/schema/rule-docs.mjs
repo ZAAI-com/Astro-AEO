@@ -19,12 +19,7 @@ export function renderRuleDocs() {
     if (rules.length === 0) continue;
     lines.push(`## Category: ${category}`, '');
     for (const rule of rules) {
-      lines.push(
-        `### ${rule.ruleId}`,
-        '',
-        `Severity: ${rule.severity}. Raised by: ${rule.applicability.join(', ')}.`,
-        '',
-      );
+      lines.push(`### ${rule.ruleId}`, '', `Severity: ${rule.severity}. Raised by: ${rule.applicability.join(', ')}.`, '');
     }
   }
   return `${lines.join('\n').trimEnd()}\n`;

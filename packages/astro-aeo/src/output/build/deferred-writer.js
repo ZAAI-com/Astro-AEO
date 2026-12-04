@@ -4,30 +4,14 @@
 // so they stay together in one closure.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import {
-  fileEtag,
-  outputRootId,
-  ownershipManifestPath,
-  readOwnershipManifest,
-  serializeOwnershipManifest,
-} from './ownership.js';
+import { fileEtag, outputRootId, ownershipManifestPath, readOwnershipManifest, serializeOwnershipManifest } from './ownership.js';
 import { commitFileTransaction } from './transaction.js';
 import { compareCodeUnits } from '../../shared/compare.js';
 import { uniqueDiagnostics } from '../../shared/diagnostics.js';
 import { resolveClaimSet } from './claim-resolution.js';
 import { ledgerWithKept, staleOutputs } from './stale-outputs.js';
 import { artifactContent, generatedOwner, ownerCountKey } from './writer-content.js';
-import {
-  canonicalBase,
-  internalPathKey,
-  isMissingError,
-  normalizeArtifactPathname,
-  pathEntryExists,
-  pathEntryIsDirectory,
-  pathWithin,
-  physicalArtifactPath,
-  withBase,
-} from './writer-paths.js';
+import { canonicalBase, internalPathKey, isMissingError, normalizeArtifactPathname, pathEntryExists, pathEntryIsDirectory, pathWithin, physicalArtifactPath, withBase } from './writer-paths.js';
 
 /** @typedef {import('./artifacts.js').Artifact} Artifact */
 /** @typedef {import('./artifacts.js').ArtifactOwner} ArtifactOwner */
@@ -35,16 +19,7 @@ import {
 // These findings describe invalid or ambiguous write authority, not optional
 // quality advice. They remain build-blocking even when validation.onBuild is
 // disabled so a configuration switch cannot authorize an unsafe commit.
-const MANDATORY_ARTIFACT_CODES = new Set([
-  'artifact-invalid-replacement-path',
-  'artifact-invalid-representation',
-  'artifact-invalid-pathname',
-  'artifact-invalid-destination',
-  'artifact-generated-conflict',
-  'plugin-build-complete-isolated',
-  'indexnow-site-required',
-  'indexnow-state-unavailable',
-]);
+const MANDATORY_ARTIFACT_CODES = new Set(['artifact-invalid-replacement-path', 'artifact-invalid-representation', 'artifact-invalid-pathname', 'artifact-invalid-destination', 'artifact-generated-conflict', 'plugin-build-complete-isolated', 'indexnow-site-required', 'indexnow-state-unavailable']);
 
 export class ArtifactValidationError extends Error {
   /** @param {number} findings */
@@ -61,22 +36,7 @@ export class ArtifactValidationError extends Error {
  * @param {Parameters<typeof import('./artifacts.js').createArtifactWriter>[0]} deps
  */
 export function createDeferredArtifactWriter(deps) {
-  const {
-    distDir,
-    logger,
-    routePaths,
-    routeMatchers = [],
-    publicDir,
-    projectRoot,
-    base = '',
-    diagnostics = [],
-    failOn = 'off',
-    validationOnBuild = 'artifacts',
-    diagnosticsProvider,
-    onDiagnostics,
-    beforeApply,
-    onSettled,
-  } = deps;
+  const { distDir, logger, routePaths, routeMatchers = [], publicDir, projectRoot, base = '', diagnostics = [], failOn = 'off', validationOnBuild = 'artifacts', diagnosticsProvider, onDiagnostics, beforeApply, onSettled } = deps;
   let staleDeletion = deps.staleDeletion !== false;
   let staleRetentionReason = 'the processing cache is read-only';
   const root = fileURLToPath(distDir);
@@ -84,8 +44,7 @@ export function createDeferredArtifactWriter(deps) {
   const outputId = outputRootId(root);
   const previousManifest = readOwnershipManifest(projectRoot);
   const previousUsable = previousManifest?.outputRootId === outputId ? previousManifest : null;
-  const previousBase =
-    previousUsable && typeof previousUsable.base === 'string' ? previousUsable.base : base;
+  const previousBase = previousUsable && typeof previousUsable.base === 'string' ? previousUsable.base : base;
   const projectRoutes = new Set([...(routePaths ?? [])].map(internalPathKey));
   /** @type {Set<string>} */
   const replacements = new Set();
@@ -121,12 +80,7 @@ export function createDeferredArtifactWriter(deps) {
   for (const value of deps.replacePaths ?? []) {
     const normalized = normalizeArtifactPathname(value);
     if (normalized) replacements.add(normalized.key);
-    else
-      reportDiagnostic(
-        'artifact-invalid-replacement-path',
-        'error',
-        `Invalid exact artifact replacement pathname: ${String(value)}`,
-      );
+    else reportDiagnostic('artifact-invalid-replacement-path', 'error', `Invalid exact artifact replacement pathname: ${String(value)}`);
   }
 
   /** @param {string} code @param {'info'|'warning'|'error'} severity @param {string} message @param {string} [pathname] */
@@ -146,10 +100,7 @@ export function createDeferredArtifactWriter(deps) {
     const owner = generatedOwner(artifact.owner);
     // A producer is a core facility. The plugin envelope stays a string body, so no
     // plugin can defer its bytes past arbitration.
-    const produce =
-      typeof artifact.produce === 'function' && owner.kind === 'core'
-        ? artifact.produce
-        : undefined;
+    const produce = typeof artifact.produce === 'function' && owner.kind === 'core' ? artifact.produce : undefined;
     const content = artifact.runtime
       ? { contents: '', contentType: 'application/octet-stream' }
       : artifactContent(
@@ -164,22 +115,13 @@ export function createDeferredArtifactWriter(deps) {
             : artifact,
         );
     if (!content) {
-      reportDiagnostic(
-        'artifact-invalid-representation',
-        'error',
-        'astro-aeo: an artifact returned an invalid representation.',
-      );
+      reportDiagnostic('artifact-invalid-representation', 'error', 'astro-aeo: an artifact returned an invalid representation.');
       return false;
     }
-    const rawPathname =
-      artifact.pathname ?? (artifact.route ? withBase(artifact.route, base) : undefined);
+    const rawPathname = artifact.pathname ?? (artifact.route ? withBase(artifact.route, base) : undefined);
     const served = rawPathname === undefined ? null : normalizeArtifactPathname(rawPathname);
     if (rawPathname !== undefined && !served) {
-      reportDiagnostic(
-        'artifact-invalid-pathname',
-        'error',
-        `astro-aeo: invalid exact artifact pathname ${String(rawPathname)}.`,
-      );
+      reportDiagnostic('artifact-invalid-pathname', 'error', `astro-aeo: invalid exact artifact pathname ${String(rawPathname)}.`);
       return false;
     }
     // A served pathname is the sole authority for its output location. Do not
@@ -189,14 +131,7 @@ export function createDeferredArtifactWriter(deps) {
     // Astro mounts the physical client output at that base already.
     const destination = served ? physicalArtifactPath(root, served.key, base) : artifact.path;
     if (!destination) {
-      reportDiagnostic(
-        'artifact-invalid-destination',
-        'error',
-        served
-          ? `astro-aeo: ${served.pathname} cannot be mapped to a safe build-output destination.`
-          : 'astro-aeo: an internal project-file artifact requires a destination.',
-        served?.pathname,
-      );
+      reportDiagnostic('artifact-invalid-destination', 'error', served ? `astro-aeo: ${served.pathname} cannot be mapped to a safe build-output destination.` : 'astro-aeo: an internal project-file artifact requires a destination.', served?.pathname);
       return false;
     }
     claims.push({
@@ -255,11 +190,7 @@ export function createDeferredArtifactWriter(deps) {
     if (typeof path !== 'string' || !path) {
       throw new TypeError('astro-aeo: private state requires a non-empty destination');
     }
-    if (
-      typeof contents !== 'string' &&
-      !Buffer.isBuffer(contents) &&
-      typeof contents !== 'function'
-    ) {
+    if (typeof contents !== 'string' && !Buffer.isBuffer(contents) && typeof contents !== 'function') {
       throw new TypeError('astro-aeo: private state must be text, bytes, or a producer');
     }
     privateWrites.push({ kind: 'write', path, contents, ...options });
@@ -303,22 +234,9 @@ export function createDeferredArtifactWriter(deps) {
     } catch (error) {
       throwAfterRedactions(error);
     }
-    const validationDiagnostics =
-      validationOnBuild === 'recommended'
-        ? recommendedDiagnostics
-        : validationOnBuild === 'artifacts'
-          ? diagnostics.slice(diagnosticStart)
-          : [];
-    const thresholdBlocking = validationDiagnostics.filter((diagnostic) =>
-      failOn === 'warning'
-        ? diagnostic.severity === 'warning' || diagnostic.severity === 'error'
-        : failOn === 'error'
-          ? diagnostic.severity === 'error'
-          : false,
-    );
-    const mandatory = diagnostics
-      .slice(diagnosticStart)
-      .filter((diagnostic) => MANDATORY_ARTIFACT_CODES.has(diagnostic.code));
+    const validationDiagnostics = validationOnBuild === 'recommended' ? recommendedDiagnostics : validationOnBuild === 'artifacts' ? diagnostics.slice(diagnosticStart) : [];
+    const thresholdBlocking = validationDiagnostics.filter((diagnostic) => (failOn === 'warning' ? diagnostic.severity === 'warning' || diagnostic.severity === 'error' : failOn === 'error' ? diagnostic.severity === 'error' : false));
+    const mandatory = diagnostics.slice(diagnosticStart).filter((diagnostic) => MANDATORY_ARTIFACT_CODES.has(diagnostic.code));
     const blocking = uniqueDiagnostics([...thresholdBlocking, ...mandatory]);
     if (blocking.length) {
       throwAfterRedactions(new ArtifactValidationError(blocking.length));
@@ -350,8 +268,7 @@ export function createDeferredArtifactWriter(deps) {
       const kept = keptOutputs(resolved);
 
       for (const operation of privateWrites) {
-        const contents =
-          typeof operation.contents === 'function' ? operation.contents() : operation.contents;
+        const contents = typeof operation.contents === 'function' ? operation.contents() : operation.contents;
         operations.push({
           kind: 'write',
           path: operation.path,
@@ -379,27 +296,16 @@ export function createDeferredArtifactWriter(deps) {
       }
 
       commitFileTransaction(
-        operations.map((operation) =>
-          confineOperation(
-            operation.kind === 'write' ? { ...operation, skipIdentical: true } : operation,
-          ),
-        ),
+        operations.map((operation) => confineOperation(operation.kind === 'write' ? { ...operation, skipIdentical: true } : operation)),
         { beforeApply },
       );
       committed = true;
       if (kept.length) {
-        logger.warn(
-          `astro-aeo: ${staleRetentionReason}, so ${kept.length} stale output(s) from the previous build were kept; ` +
-            'the next build with a writable cache removes them.',
-        );
+        logger.warn(`astro-aeo: ${staleRetentionReason}, so ${kept.length} stale output(s) from the previous build were kept; ` + 'the next build with a writable cache removes them.');
       }
     } catch (error) {
       counts.clear();
-      reportDiagnostic(
-        'artifact-commit-failed',
-        'error',
-        'astro-aeo: the artifact transaction failed and was rolled back.',
-      );
+      reportDiagnostic('artifact-commit-failed', 'error', 'astro-aeo: the artifact transaction failed and was rolled back.');
       // A staged transform can discover a diagnostic after the initial
       // manifest snapshot. Persist again only after the transaction failure
       // finding has joined it, so the failed attempt remains fully auditable.
@@ -425,9 +331,7 @@ export function createDeferredArtifactWriter(deps) {
     /** @type {import('./transaction.js').FileOperation[]} */
     const operations = [];
     for (const [path, edits] of transforms) {
-      const selected = redactionsOnly
-        ? edits.filter((edit) => edit.redaction)
-        : [...edits.filter((edit) => !edit.redaction), ...edits.filter((edit) => edit.redaction)];
+      const selected = redactionsOnly ? edits.filter((edit) => edit.redaction) : [...edits.filter((edit) => !edit.redaction), ...edits.filter((edit) => edit.redaction)];
       if (!selected.length) continue;
       let contents;
       try {
@@ -439,9 +343,7 @@ export function createDeferredArtifactWriter(deps) {
       let updated = contents;
       for (const edit of selected) updated = edit.transform(updated);
       if (typeof updated !== 'string') {
-        throw new TypeError(
-          `astro-aeo: ${selected[0].owner} returned a non-string HTML transform.`,
-        );
+        throw new TypeError(`astro-aeo: ${selected[0].owner} returned a non-string HTML transform.`);
       }
       if (updated !== contents) operations.push({ kind: 'write', path, contents: updated });
     }
@@ -489,8 +391,7 @@ export function createDeferredArtifactWriter(deps) {
         if (typeof updated !== 'string') {
           throw new TypeError(`astro-aeo: ${redactions[0].owner} returned a non-string redaction.`);
         }
-        if (updated !== contents)
-          results.push({ kind: /** @type {const} */ ('write'), path, contents: updated });
+        if (updated !== contents) results.push({ kind: /** @type {const} */ ('write'), path, contents: updated });
       } catch (error) {
         results.push({ error });
       }
@@ -506,11 +407,7 @@ export function createDeferredArtifactWriter(deps) {
   function throwAfterRedactions(error, persistDiagnostics = false) {
     const failures = applyEmergencyRedactions();
     if (failures.length) {
-      reportDiagnostic(
-        'artifact-redaction-failed',
-        'error',
-        `astro-aeo: ${failures.length} mandatory marker redaction(s) failed while aborting the build.`,
-      );
+      reportDiagnostic('artifact-redaction-failed', 'error', `astro-aeo: ${failures.length} mandatory marker redaction(s) failed while aborting the build.`);
     }
     if (persistDiagnostics) {
       try {
@@ -521,10 +418,7 @@ export function createDeferredArtifactWriter(deps) {
     }
     if (failures.length) {
       settle(false);
-      throw new AggregateError(
-        [error, ...failures],
-        'astro-aeo: the build failed and one or more mandatory marker redactions could not be completed.',
-      );
+      throw new AggregateError([error, ...failures], 'astro-aeo: the build failed and one or more mandatory marker redactions could not be completed.');
     }
     settle(false);
     throw error;
@@ -559,18 +453,12 @@ export function createDeferredArtifactWriter(deps) {
       related.push(claim);
       currentClaims.set(claim.served.key, related);
     }
-    return staleCleanupOperations(currentClaims).some(
-      (operation) => operation.kind === 'delete' && operation.path === destination,
-    );
+    return staleCleanupOperations(currentClaims).some((operation) => operation.kind === 'delete' && operation.path === destination);
   }
 
   /** @param {import('./transaction.js').FileOperation} operation */
   function confineOperation(operation) {
-    const confineTo = pathWithin(root, operation.path)
-      ? root
-      : projectRoot && pathWithin(projectRoot, operation.path)
-        ? projectRoot
-        : undefined;
+    const confineTo = pathWithin(root, operation.path) ? root : projectRoot && pathWithin(projectRoot, operation.path) ? projectRoot : undefined;
     return confineTo ? { ...operation, confineTo } : operation;
   }
 
@@ -590,10 +478,7 @@ export function createDeferredArtifactWriter(deps) {
     const details = Object.entries(value.byOwner)
       .map(([owner, count]) => `${owner}=${count}`)
       .join(', ');
-    logger.info(
-      `astro-aeo: artifact registry wrote ${value.total} artifact(s)` +
-        (details ? `: ${details}` : ''),
-    );
+    logger.info(`astro-aeo: artifact registry wrote ${value.total} artifact(s)` + (details ? `: ${details}` : ''));
     return value;
   }
 
@@ -620,8 +505,7 @@ export function createDeferredArtifactWriter(deps) {
     stagePrivateDelete,
     isPlannedStaleDeletion,
     withholdStaleDeletion() {
-      if (resolution || committed)
-        throw new Error('astro-aeo: cannot change stale deletion authority after resolution');
+      if (resolution || committed) throw new Error('astro-aeo: cannot change stale deletion authority after resolution');
       staleDeletion = false;
       staleRetentionReason = 'the page inventory is incomplete';
     },
@@ -642,34 +526,21 @@ export function createDeferredArtifactWriter(deps) {
     /** Safe public output actions for private evidence, without filesystem paths. */
     outputActions() {
       const resolved = resolveClaims();
-      const priorPaths = new Set(
-        (previousUsable?.artifacts ?? [])
-          .filter((/** @type {any} */ entry) => entry.status === 'emitted')
-          .map((/** @type {any} */ entry) => entry.pathname),
-      );
+      const priorPaths = new Set((previousUsable?.artifacts ?? []).filter((/** @type {any} */ entry) => entry.status === 'emitted').map((/** @type {any} */ entry) => entry.pathname));
       const actions = resolved.manifestEntries.map((/** @type {any} */ entry) => {
         if (entry.status !== 'emitted') return { pathname: entry.pathname, action: entry.status };
-        const claim = (resolved.byServed.get(internalPathKey(entry.pathname)) ?? []).find(
-          (/** @type {any} */ value) => resolved.decisions.get(value.id)?.status === 'emit',
-        );
+        const claim = (resolved.byServed.get(internalPathKey(entry.pathname)) ?? []).find((/** @type {any} */ value) => resolved.decisions.get(value.id)?.status === 'emit');
         const previous = claim ? fileEtag(claim.artifact.path) : null;
         const ownedBefore = priorPaths.has(entry.pathname);
         return {
           pathname: entry.pathname,
-          action:
-            previous === entry.representation.etag
-              ? 'preserved'
-              : previous === null && ownedBefore
-                ? 'restored'
-                : 'generated',
+          action: previous === entry.representation.etag ? 'preserved' : previous === null && ownedBefore ? 'restored' : 'generated',
         };
       });
       for (const { entry } of staleOutputs(env, resolved.byServed)) {
         actions.push({ pathname: entry.pathname, action: staleDeletion ? 'removed' : 'preserved' });
       }
-      return actions.sort((/** @type {any} */ a, /** @type {any} */ b) =>
-        compareCodeUnits(a.pathname, b.pathname),
-      );
+      return actions.sort((/** @type {any} */ a, /** @type {any} */ b) => compareCodeUnits(a.pathname, b.pathname));
     },
     preview() {
       return resolveClaims(false);

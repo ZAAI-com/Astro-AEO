@@ -18,9 +18,7 @@ const FIXTURE = fixture('golden', 'config-compat');
 const CANONICAL_DIST = join(FIXTURE, 'dist-canonical');
 const EXPECTED = JSON.parse(readFileSync(join(FIXTURE, 'expected-1.6.json'), 'utf8'));
 
-const astroPkg = JSON.parse(
-  readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'),
-);
+const astroPkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'));
 
 // expected-1.6.json holds Astro 7's rendering; other majors render HTML differently.
 const EXPECTED_ASTRO_MAJOR = 7;
@@ -30,9 +28,7 @@ const installedAstroMajor = Number.parseInt(astroPkg.version, 10);
 function walk(dir, base = dir) {
   return readdirSync(dir).flatMap((entry) => {
     const full = join(dir, entry);
-    return statSync(full).isDirectory()
-      ? walk(full, base)
-      : [relative(base, full).split(sep).join('/')];
+    return statSync(full).isDirectory() ? walk(full, base) : [relative(base, full).split(sep).join('/')];
   });
 }
 
@@ -40,14 +36,10 @@ describe('a 1.0 configuration is rejected', () => {
   /** @type {import('node:child_process').SpawnSyncReturns<string>} */
   let legacy;
   beforeAll(() => {
-    legacy = spawnSync(
-      'node',
-      [ASTRO_BIN, 'build', '--root', FIXTURE, '--config', 'astro.legacy.config.mjs'],
-      {
-        cwd: PACKAGE_ROOT,
-        encoding: 'utf8',
-      },
-    );
+    legacy = spawnSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE, '--config', 'astro.legacy.config.mjs'], {
+      cwd: PACKAGE_ROOT,
+      encoding: 'utf8',
+    });
   });
 
   test('the build exits non-zero', () => {
@@ -94,14 +86,10 @@ describe('a 1.0 configuration is rejected', () => {
 
 describe('a canonical configuration builds what 1.6 built', () => {
   beforeAll(() => {
-    execFileSync(
-      'node',
-      [ASTRO_BIN, 'build', '--root', FIXTURE, '--config', 'astro.canonical.config.mjs'],
-      {
-        cwd: PACKAGE_ROOT,
-        stdio: 'ignore',
-      },
-    );
+    execFileSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE, '--config', 'astro.canonical.config.mjs'], {
+      cwd: PACKAGE_ROOT,
+      stdio: 'ignore',
+    });
   });
 
   test('emits exactly the 1.6 file set', () => {
@@ -111,13 +99,7 @@ describe('a canonical configuration builds what 1.6 built', () => {
   const byteCheck = installedAstroMajor === EXPECTED_ASTRO_MAJOR ? test : test.skip;
   byteCheck(`every emitted file is byte-identical to 1.6 (Astro ${EXPECTED_ASTRO_MAJOR})`, () => {
     const differing = Object.entries(EXPECTED)
-      .filter(
-        ([path, encoded]) =>
-          Buffer.compare(
-            Buffer.from(encoded, 'base64'),
-            readFileSync(join(CANONICAL_DIST, path)),
-          ) !== 0,
-      )
+      .filter(([path, encoded]) => Buffer.compare(Buffer.from(encoded, 'base64'), readFileSync(join(CANONICAL_DIST, path))) !== 0)
       .map(([path]) => path);
     expect(differing).toEqual([]);
   });
@@ -140,8 +122,6 @@ describe('a canonical configuration builds what 1.6 built', () => {
     // markdown.frontmatter, and the sitemap filenameBase tracked into robots.txt.
     expect(readFileSync(join(CANONICAL_DIST, 'index.md'), 'utf8')).toMatch(/^---\n/);
     expect(readFileSync(join(CANONICAL_DIST, 'robots.txt'), 'utf8')).toContain('/compat-index.xml');
-    expect(readFileSync(join(CANONICAL_DIST, '.well-known/domain-profile.json'), 'utf8')).toContain(
-      'hello@compat.example.com',
-    );
+    expect(readFileSync(join(CANONICAL_DIST, '.well-known/domain-profile.json'), 'utf8')).toContain('hello@compat.example.com');
   });
 });

@@ -96,9 +96,7 @@ export function groupSections(pages, sections, defaultSection) {
     if (!order.includes(title)) order.push(title);
   }
 
-  return order
-    .map((title) => ({ title, pages: buckets.get(title) ?? [] }))
-    .filter((s) => s.pages.length > 0);
+  return order.map((title) => ({ title, pages: buckets.get(title) ?? [] })).filter((s) => s.pages.length > 0);
 }
 
 /**
@@ -113,10 +111,7 @@ export function groupSections(pages, sections, defaultSection) {
  */
 export function isLlmsEligible(p, config) {
   if (p.aeoTokens.includes('no-llms') || p.directives?.includeInLlms === false) return false;
-  const companionOptOut =
-    !config.markdown.enabled ||
-    p.aeoTokens.includes('no-dotmd') ||
-    p.directives?.generateMarkdown === false;
+  const companionOptOut = !config.markdown.enabled || p.aeoTokens.includes('no-dotmd') || p.directives?.generateMarkdown === false;
   if (companionOptOut && !config.corpus.index.includeHtmlOnly) return false;
   return true;
 }
@@ -129,10 +124,7 @@ export function isLlmsEligible(p, config) {
  * @returns {string}
  */
 export function llmsEntryHref(p, config) {
-  const companionOptOut =
-    !config.markdown.enabled ||
-    p.aeoTokens.includes('no-dotmd') ||
-    p.directives?.generateMarkdown === false;
+  const companionOptOut = !config.markdown.enabled || p.aeoTokens.includes('no-dotmd') || p.directives?.generateMarkdown === false;
   return companionOptOut ? p.url : p.mdHref;
 }
 
@@ -145,13 +137,7 @@ export function llmsEntryHref(p, config) {
  * @returns {LlmsPage[]}
  */
 export function selectFullTxtPages(pages, config) {
-  const eligible = pages.filter(
-    (p) =>
-      !p.aeoTokens.includes('no-llms') &&
-      !p.aeoTokens.includes('no-llms-full') &&
-      p.directives?.includeInLlms !== false &&
-      p.directives?.includeInLlmsFull !== false,
-  );
+  const eligible = pages.filter((p) => !p.aeoTokens.includes('no-llms') && !p.aeoTokens.includes('no-llms-full') && p.directives?.includeInLlms !== false && p.directives?.includeInLlmsFull !== false);
   if (config.corpus.full.mode === 'first-page-only') return eligible.slice(0, 1);
   if (config.corpus.full.mode === 'index') {
     // The homepage of a locale family is its locale-relative root: the domain-
@@ -185,11 +171,7 @@ export function renderLlmsEntryLine(p, config) {
  */
 export function renderLlmsTxt(pages, config, siteMeta, opts = {}) {
   const eligible = pages.filter((p) => isLlmsEligible(p, config));
-  const groups = groupSections(
-    eligible,
-    config.corpus.index.sections,
-    config.corpus.index.defaultSection,
-  );
+  const groups = groupSections(eligible, config.corpus.index.sections, config.corpus.index.defaultSection);
 
   const lines = [`# ${siteMeta.name}`, ''];
   if (siteMeta.description) lines.push(`> ${siteMeta.description}`, '');

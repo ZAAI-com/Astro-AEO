@@ -12,14 +12,7 @@ describe('isOwnedArtifactPath', () => {
         indexNow: { enabled: true },
       },
     });
-    for (const path of [
-      '/llms.txt',
-      '/llms-full.txt',
-      '/robots.txt',
-      '/.well-known/astro-aeo-indexnow-v1.json',
-      '/.well-known/domain-profile.json',
-      '/index/sitemap.xml',
-    ]) {
+    for (const path of ['/llms.txt', '/llms-full.txt', '/robots.txt', '/.well-known/astro-aeo-indexnow-v1.json', '/.well-known/domain-profile.json', '/index/sitemap.xml']) {
       expect(isOwnedArtifactPath(path, config), path).toBe(true);
     }
   });

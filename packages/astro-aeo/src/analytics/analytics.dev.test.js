@@ -20,11 +20,7 @@ test('development records console alongside a configured module and excludes col
   delete env.NODE_OPTIONS;
   for (const key of Object.keys(env)) if (/^(VITEST|__VITEST|TINYPOOL)/.test(key)) delete env[key];
   let output = '';
-  const server = spawn(
-    process.execPath,
-    [ASTRO_BIN, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)],
-    { cwd: PACKAGE_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] },
-  );
+  const server = spawn(process.execPath, [ASTRO_BIN, 'dev', '--root', root, '--host', '127.0.0.1', '--port', String(port)], { cwd: PACKAGE_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stdout.on('data', (data) => {
     output += data;
   });
@@ -36,14 +32,7 @@ test('development records console alongside a configured module and excludes col
       const request = httpRequest(`http://127.0.0.1:${port}/docs${path}`, {}, (response) => {
         const chunks = [];
         response.on('data', (chunk) => chunks.push(chunk));
-        response.on('end', () =>
-          resolve(
-            new Response(Buffer.concat(chunks), {
-              status: response.statusCode,
-              headers: response.headers,
-            }),
-          ),
-        );
+        response.on('end', () => resolve(new Response(Buffer.concat(chunks), { status: response.statusCode, headers: response.headers })));
       });
       request.on('error', reject);
       request.end();

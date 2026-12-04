@@ -23,14 +23,8 @@ export function normalizedCandidateId(value, canonical) {
  */
 function locatedGraphEntities(input, pointer = '') {
   if (!input || typeof input !== 'object') return [];
-  if (Array.isArray(input))
-    return input.flatMap((value, index) => locatedGraphEntities(value, `${pointer}/${index}`));
-  if (Array.isArray(input.entries))
-    return /** @type {any[]} */ (input.entries).flatMap((entry, index) =>
-      entry?.entity
-        ? [{ entity: entry.entity, pointer: `${pointer}/entries/${index}/entity` }]
-        : [],
-    );
+  if (Array.isArray(input)) return input.flatMap((value, index) => locatedGraphEntities(value, `${pointer}/${index}`));
+  if (Array.isArray(input.entries)) return /** @type {any[]} */ (input.entries).flatMap((entry, index) => (entry?.entity ? [{ entity: entry.entity, pointer: `${pointer}/entries/${index}/entity` }] : []));
   if (Array.isArray(input['@graph']))
     return /** @type {any[]} */ (input['@graph']).map((entity, index) => ({
       entity,
@@ -66,11 +60,7 @@ export function graphInputs(input, provenance) {
   }
   if (Array.isArray(/** @type {any} */ (input)['@graph'])) {
     const entities = /** @type {any[]} */ (/** @type {any} */ (input)['@graph']);
-    return entities.flatMap((entity) =>
-      entity && typeof entity === 'object' && !Array.isArray(entity)
-        ? [{ entity, provenance }]
-        : [],
-    );
+    return entities.flatMap((entity) => (entity && typeof entity === 'object' && !Array.isArray(entity) ? [{ entity, provenance }] : []));
   }
   if (/** @type {any} */ (input).entity) {
     const entry = /** @type {any} */ (input);
@@ -95,15 +85,7 @@ export function graphInputs(input, provenance) {
  * @param {readonly string[]} input.infer
  * @param {ReadonlyArray<{ name: string; item: string }> | null} input.breadcrumbTrail
  */
-export function inferredEntities({
-  page,
-  html,
-  config,
-  site,
-  canonicalUrl,
-  infer,
-  breadcrumbTrail,
-}) {
+export function inferredEntities({ page, html, config, site, canonicalUrl, infer, breadcrumbTrail }) {
   const entities = [];
   const siteUrl = stableCanonical(site.siteUrl);
   // biome-ignore format: the formatter would move a JSDoc cast onto a wider expression
@@ -161,9 +143,7 @@ export function inferredEntities({
  */
 function breadcrumbEntity(html, canonical, catalogTrail) {
   const document = parseDocument(html);
-  const container = [...document.querySelectorAll('nav,[role="navigation"]')].find((element) =>
-    /breadcrumb/i.test(element.getAttribute('aria-label') ?? element.getAttribute('class') ?? ''),
-  );
+  const container = [...document.querySelectorAll('nav,[role="navigation"]')].find((element) => /breadcrumb/i.test(element.getAttribute('aria-label') ?? element.getAttribute('class') ?? ''));
   const links = container
     ? [...container.querySelectorAll('a[href]')]
         .map((linkElement) => ({
@@ -188,8 +168,7 @@ function breadcrumbEntity(html, canonical, catalogTrail) {
     if (name && canonicalItem) catalog.push({ name, item: canonicalItem });
   }
   const catalogCurrent = catalog.at(-1)?.item;
-  if (catalog.length < 2 || !catalogCurrent || !sameDocument(catalogCurrent, canonical))
-    return null;
+  if (catalog.length < 2 || !catalogCurrent || !sameDocument(catalogCurrent, canonical)) return null;
   catalog[catalog.length - 1] = { name: catalog[catalog.length - 1].name, item: canonical };
   return breadcrumbList(canonical, catalog);
 }
@@ -220,19 +199,14 @@ function breadcrumbList(canonical, items) {
 export function inspectAuthoredJsonLd(html, pathname, options) {
   const entries = [];
   const diagnostics = [];
-  const scripts = htmlElementRanges(html, 'script').filter(
-    ({ source }) => attr(source, 'type')?.toLowerCase() === 'application/ld+json',
-  );
+  const scripts = htmlElementRanges(html, 'script').filter(({ source }) => attr(source, 'type')?.toLowerCase() === 'application/ld+json');
   for (const script of scripts) {
     try {
       const entities = locatedGraphEntities(JSON.parse(script.content));
       for (const { entity, pointer } of entities) {
         try {
-          if (!entity || typeof entity !== 'object' || Array.isArray(entity))
-            throw new TypeError('Invalid JSON-LD entity');
-          const withoutContext = Object.fromEntries(
-            Object.entries(entity).filter(([key]) => key !== '@context'),
-          );
+          if (!entity || typeof entity !== 'object' || Array.isArray(entity)) throw new TypeError('Invalid JSON-LD entity');
+          const withoutContext = Object.fromEntries(Object.entries(entity).filter(([key]) => key !== '@context'));
           const result = validateGraph(
             [
               {
@@ -249,33 +223,15 @@ export function inspectAuthoredJsonLd(html, pathname, options) {
           if (!result.valid) throw new TypeError('Invalid JSON-LD entity');
           entries.push(...result.graph.entries);
         } catch {
-          diagnostics.push(
-            diagnostic(
-              'authored-jsonld-invalid',
-              options.severity,
-              'Invalid authored JSON-LD was omitted from Astro-AEO graph validation.',
-              pathname,
-            ),
-          );
+          diagnostics.push(diagnostic('authored-jsonld-invalid', options.severity, 'Invalid authored JSON-LD was omitted from Astro-AEO graph validation.', pathname));
         }
       }
     } catch {
-      diagnostics.push(
-        diagnostic(
-          'authored-jsonld-malformed',
-          options.severity,
-          'Malformed authored JSON-LD was omitted from Astro-AEO graph validation.',
-          pathname,
-        ),
-      );
+      diagnostics.push(diagnostic('authored-jsonld-malformed', options.severity, 'Malformed authored JSON-LD was omitted from Astro-AEO graph validation.', pathname));
     }
   }
   const graph = createGraph(entries, { conflictPolicy: 'first' });
-  const byId = new Map(
-    graph.entries.flatMap(({ entity }) =>
-      typeof entity['@id'] === 'string' ? [[entity['@id'], entity]] : [],
-    ),
-  );
+  const byId = new Map(graph.entries.flatMap(({ entity }) => (typeof entity['@id'] === 'string' ? [[entity['@id'], entity]] : [])));
   return { graph, byId, diagnostics };
 }
 
@@ -368,7 +324,5 @@ export function graphFindings(findings, pathname) {
 export function withDefaultOrganizationId(organization, site) {
   if (organization['@id']) return organization;
   const stableSite = stableCanonical(site.siteUrl);
-  return stableSite
-    ? { ...organization, '@id': `${stableSite.replace(/\/$/, '')}/#organization` }
-    : organization;
+  return stableSite ? { ...organization, '@id': `${stableSite.replace(/\/$/, '')}/#organization` } : organization;
 }

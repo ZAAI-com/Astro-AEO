@@ -8,14 +8,8 @@ import { spawnProcessTree, stopProcessTree } from '../lib/process-tree.mjs';
 const nodePort = 4581;
 const cloudflarePort = 4582;
 const origin = `http://127.0.0.1:${nodePort}`;
-const astroPackage = JSON.parse(
-  readFileSync(resolve(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'),
-);
-const astroBin = resolve(
-  PACKAGE_ROOT,
-  'node_modules/astro',
-  typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro,
-);
+const astroPackage = JSON.parse(readFileSync(resolve(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'));
+const astroBin = resolve(PACKAGE_ROOT, 'node_modules/astro', typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro);
 const wranglerBin = resolve(PACKAGE_ROOT, 'node_modules/wrangler/bin/wrangler.js');
 
 for (const adapter of ['node', 'cloudflare']) rebuildAdapter(adapter);
@@ -29,47 +23,26 @@ const server = spawnProcessTree(process.execPath, [entry], {
 let output = '';
 server.stdout.on('data', (chunk) => (output += chunk));
 server.stderr.on('data', (chunk) => (output += chunk));
-const cloudflare = spawnProcessTree(
-  process.execPath,
-  [
-    astroBin,
-    'preview',
-    '--ignore-lock',
-    '--root',
-    resolve(PACKAGE_ROOT, 'test/fixtures/adapters/cloudflare'),
-    '--host',
-    '127.0.0.1',
-    '--port',
-    String(cloudflarePort),
-  ],
-  {
-    cwd: PACKAGE_ROOT,
-    // Keep Astro 7.2's agent-aware preview command attached so the benchmark
-    // can measure readiness and stop the complete process tree. Astro 7.3
-    // refuses to start against a live <root>/.astro/preview.json, so
-    // --ignore-lock keeps the adapter suite from blocking this measurement.
-    env: {
-      ...process.env,
-      ASTRO_PREVIEW_BACKGROUND: '1',
-      FORCE_COLOR: '0',
-      NO_COLOR: '1',
-    },
-    stdio: ['ignore', 'pipe', 'pipe'],
+const cloudflare = spawnProcessTree(process.execPath, [astroBin, 'preview', '--ignore-lock', '--root', resolve(PACKAGE_ROOT, 'test/fixtures/adapters/cloudflare'), '--host', '127.0.0.1', '--port', String(cloudflarePort)], {
+  cwd: PACKAGE_ROOT,
+  // Keep Astro 7.2's agent-aware preview command attached so the benchmark
+  // can measure readiness and stop the complete process tree. Astro 7.3
+  // refuses to start against a live <root>/.astro/preview.json, so
+  // --ignore-lock keeps the adapter suite from blocking this measurement.
+  env: {
+    ...process.env,
+    ASTRO_PREVIEW_BACKGROUND: '1',
+    FORCE_COLOR: '0',
+    NO_COLOR: '1',
   },
-);
+  stdio: ['ignore', 'pipe', 'pipe'],
+});
 let cloudflareOutput = '';
 cloudflare.stdout.on('data', (chunk) => (cloudflareOutput += chunk));
 cloudflare.stderr.on('data', (chunk) => (cloudflareOutput += chunk));
 
 try {
-  await Promise.all([
-    waitForServer(`${origin}/docs/about/`, server, () => output),
-    waitForCloudflarePreview(
-      `http://127.0.0.1:${cloudflarePort}/docs/about/`,
-      cloudflare,
-      () => cloudflareOutput,
-    ),
-  ]);
+  await Promise.all([waitForServer(`${origin}/docs/about/`, server, () => output), waitForCloudflarePreview(`http://127.0.0.1:${cloudflarePort}/docs/about/`, cloudflare, () => cloudflareOutput)]);
   await stop(cloudflare);
   const cloudflareStartupMs = measureCloudflareStartup();
   const result = spawnSync(
@@ -145,26 +118,11 @@ function measureCloudflareStartup() {
   const profile = resolve(PACKAGE_ROOT, '.astro/aeo-benchmarks/cloudflare-startup.cpuprofile');
   mkdirSync(dirname(profile), { recursive: true });
   rmSync(profile, { force: true });
-  const result = spawnSync(
-    process.execPath,
-    [
-      wranglerBin,
-      'check',
-      'startup',
-      '--cwd',
-      resolve(PACKAGE_ROOT, 'test/fixtures/adapters/cloudflare'),
-      '--config',
-      'dist/server/wrangler.json',
-      '--args=--no-bundle',
-      '--outfile',
-      profile,
-    ],
-    {
-      cwd: PACKAGE_ROOT,
-      encoding: 'utf8',
-      env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' },
-    },
-  );
+  const result = spawnSync(process.execPath, [wranglerBin, 'check', 'startup', '--cwd', resolve(PACKAGE_ROOT, 'test/fixtures/adapters/cloudflare'), '--config', 'dist/server/wrangler.json', '--args=--no-bundle', '--outfile', profile], {
+    cwd: PACKAGE_ROOT,
+    encoding: 'utf8',
+    env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' },
+  });
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
   if (result.status !== 0) throw new Error(`Cloudflare startup profiling failed:\n${output}`);
   const active = output.match(/\bActive:\s+([0-9.]+)\s*ms\b/i);
@@ -192,8 +150,6 @@ function rebuildAdapter(adapter) {
     stdio: 'inherit',
   });
   if (result.status !== 0) {
-    throw new Error(
-      `${adapter} benchmark fixture build failed with ${result.status ?? 'no status'}`,
-    );
+    throw new Error(`${adapter} benchmark fixture build failed with ${result.status ?? 'no status'}`);
   }
 }

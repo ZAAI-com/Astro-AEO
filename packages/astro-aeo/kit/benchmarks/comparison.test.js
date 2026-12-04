@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  compareBenchmarkReports,
-  findBenchmarkRegressionExplanations,
-  hasBenchmarkRegressionExplanation,
-} from './comparison.mjs';
+import { compareBenchmarkReports, findBenchmarkRegressionExplanations, hasBenchmarkRegressionExplanation } from './comparison.mjs';
 
 const baselineEnvironment = {
   node: 'v24.0.0',
@@ -16,10 +12,7 @@ const baselineEnvironment = {
 describe('benchmark regression comparison', () => {
   it('gates portable size regressions when release CI runs on another platform', () => {
     const baseline = report({ packedBytes: 100, parseMs: 10 }, baselineEnvironment);
-    const current = report(
-      { packedBytes: 111, parseMs: 20 },
-      { ...baselineEnvironment, platform: 'linux', architecture: 'x64', ci: true },
-    );
+    const current = report({ packedBytes: 111, parseMs: 20 }, { ...baselineEnvironment, platform: 'linux', architecture: 'x64', ci: true });
 
     const comparison = compareBenchmarkReports(current, baseline);
 
@@ -47,12 +40,7 @@ describe('benchmark regression comparison', () => {
     };
 
     const comparison = compareBenchmarkReports(current, baseline);
-    expect(comparison.portable.regressions).toEqual([
-      expect.objectContaining({
-        metric: 'Cloudflare integration delta raw bytes',
-        changePercent: 11,
-      }),
-    ]);
+    expect(comparison.portable.regressions).toEqual([expect.objectContaining({ metric: 'Cloudflare integration delta raw bytes', changePercent: 11 })]);
   });
 
   it('compares timings and Worker startup only on an equivalent runner', () => {
@@ -80,40 +68,22 @@ describe('benchmark regression explanations', () => {
       changesets: [
         {
           name: 'fast-bears.md',
-          contents:
-            '---\n"astro-aeo": minor\n---\n\nBenchmark regression explanation: The bundle grows to preserve edge-safe DOM parsing.',
+          contents: '---\n"astro-aeo": minor\n---\n\nBenchmark regression explanation: The bundle grows to preserve edge-safe DOM parsing.',
         },
       ],
-      changelog: [
-        '# Changelog',
-        '',
-        '## 1.1.0',
-        '',
-        '- Benchmark regression explanation: Request latency grows because auth now runs on Markdown.',
-        '',
-        '## 1.0.0',
-        '',
-        '- Benchmark regression explanation: This older note must not decide the current release.',
-      ].join('\n'),
+      changelog: ['# Changelog', '', '## 1.1.0', '', '- Benchmark regression explanation: Request latency grows because auth now runs on Markdown.', '', '## 1.0.0', '', '- Benchmark regression explanation: This older note must not decide the current release.'].join('\n'),
     });
 
     expect(explanations).toEqual(['.changeset/fast-bears.md', 'CHANGELOG.md#1.1.0']);
   });
 
   it('rejects generic benchmark mentions and short marker text', () => {
-    expect(
-      hasBenchmarkRegressionExplanation(
-        'Adds reproducible performance benchmarks and a package size report.',
-      ),
-    ).toBe(false);
-    expect(hasBenchmarkRegressionExplanation('Benchmark regression explanation: too short')).toBe(
-      false,
-    );
+    expect(hasBenchmarkRegressionExplanation('Adds reproducible performance benchmarks and a package size report.')).toBe(false);
+    expect(hasBenchmarkRegressionExplanation('Benchmark regression explanation: too short')).toBe(false);
     expect(
       findBenchmarkRegressionExplanations({
         version: '1.1.0',
-        changelog:
-          '## 1.1.0\n\nNo accepted regression.\n\n## 1.0.0\n\nBenchmark regression explanation: This applies only to the older release.',
+        changelog: '## 1.1.0\n\nNo accepted regression.\n\n## 1.0.0\n\nBenchmark regression explanation: This applies only to the older release.',
       }),
     ).toEqual([]);
   });

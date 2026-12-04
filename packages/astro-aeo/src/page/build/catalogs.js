@@ -24,9 +24,7 @@ const UNSUPPORTED_LOCAL_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.j
  * dynamic imports. Some adapters close that runner before `config:done`, so use
  * an indirect native import for project-owned catalog modules.
  */
-const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (
-  new Function('specifier', 'return import(specifier)')
-);
+const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (new Function('specifier', 'return import(specifier)'));
 
 /** @param {string} specifier @returns {Promise<any>} */
 export function importCatalogModule(specifier) {
@@ -67,13 +65,7 @@ export function resolveCatalogSpecifier(specifier, projectRoot) {
  * @param {(specifier: string) => Promise<any>} [load]
  * @returns {Promise<LoadedCatalogModule[]>}
  */
-export async function preloadCatalogModules(
-  catalogs,
-  projectRoot,
-  logger,
-  diagnostics = [],
-  load = importCatalogModule,
-) {
+export async function preloadCatalogModules(catalogs, projectRoot, logger, diagnostics = [], load = importCatalogModule) {
   /** @type {LoadedCatalogModule[]} */
   const loaded = [];
   for (const catalog of catalogs) {
@@ -118,9 +110,7 @@ function localCatalogExtension(module, specifier) {
     return null;
   }
   try {
-    const pathname = FILE_URL.test(specifier)
-      ? fileURLToPath(new URL(specifier))
-      : specifier.replace(/[?#].*$/, '');
+    const pathname = FILE_URL.test(specifier) ? fileURLToPath(new URL(specifier)) : specifier.replace(/[?#].*$/, '');
     return extname(pathname).toLowerCase();
   } catch {
     return extname(module.replace(/[?#].*$/, '')).toLowerCase();
@@ -221,14 +211,8 @@ export async function loadCatalogPages(catalogs, load, logger, context, diagnost
             });
           }
           const directives =
-            entry.directives &&
-            typeof entry.directives === 'object' &&
-            !Array.isArray(entry.directives)
-              ? Object.fromEntries(
-                  ['index', 'includeInLlms', 'includeInLlmsFull', 'generateMarkdown']
-                    .filter((key) => typeof entry.directives[key] === 'boolean')
-                    .map((key) => [key, entry.directives[key]]),
-                )
+            entry.directives && typeof entry.directives === 'object' && !Array.isArray(entry.directives)
+              ? Object.fromEntries(['index', 'includeInLlms', 'includeInLlmsFull', 'generateMarkdown'].filter((key) => typeof entry.directives[key] === 'boolean').map((key) => [key, entry.directives[key]]))
               : undefined;
           pages.push({
             pathname,
@@ -256,12 +240,8 @@ export async function loadCatalogPages(catalogs, load, logger, context, diagnost
             ...(lastModified ? { lastModified } : {}),
             ...(typeof entry.sourcePath === 'string' ? { sourcePath: entry.sourcePath } : {}),
             ...(entry.source && typeof entry.source === 'object' ? { source: entry.source } : {}),
-            ...(entry.extraction && typeof entry.extraction === 'object'
-              ? { extraction: entry.extraction }
-              : {}),
-            ...(entry.rendering === 'prerendered' || entry.rendering === 'on-demand'
-              ? { rendering: entry.rendering }
-              : {}),
+            ...(entry.extraction && typeof entry.extraction === 'object' ? { extraction: entry.extraction } : {}),
+            ...(entry.rendering === 'prerendered' || entry.rendering === 'on-demand' ? { rendering: entry.rendering } : {}),
             ...(typeof entry.routePattern === 'string' ? { routePattern: entry.routePattern } : {}),
           });
         } else {
@@ -278,9 +258,7 @@ export async function loadCatalogPages(catalogs, load, logger, context, diagnost
       inventoryComplete = false;
       reportCatalogDiagnostic(diagnostics, logger, {
         code: 'catalog-load-failed',
-        message: `astro-aeo: the page catalog "${catalog.module}" failed to load, so it contributed nothing: ${
-          err instanceof Error ? err.message : String(err)
-        }`,
+        message: `astro-aeo: the page catalog "${catalog.module}" failed to load, so it contributed nothing: ${err instanceof Error ? err.message : String(err)}`,
         sourcePath: catalog.module,
       });
     }
@@ -310,10 +288,7 @@ export function mergeCatalogPages(concrete, catalog) {
   for (const page of concrete) {
     const pathname = normalizePath(page.pathname || '/');
     const origin = /** @type {{ origin?: string }} */ (page).origin;
-    const identity = pageCatalogIdentity(
-      origin === undefined ? null : normalizeOrigin(origin),
-      pathname,
-    );
+    const identity = pageCatalogIdentity(origin === undefined ? null : normalizeOrigin(origin), pathname);
     if (!merged.has(identity)) merged.set(identity, { ...page, pathname });
   }
   for (const descriptor of catalog) {

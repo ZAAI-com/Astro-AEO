@@ -49,46 +49,15 @@ export function renderDataReport(report, format) {
   const rows = reportRows(report);
   if (format === 'html') {
     if (report.type === 'graph') return graphHtml(report);
-    const table =
-      '<table><thead><tr><th>Item</th><th>Evidence</th></tr></thead><tbody>' +
-      rows
-        .map(
-          ([label, value]) =>
-            '<tr><td>' +
-            escapeXml(label) +
-            '</td><td><pre>' +
-            escapeXml(value) +
-            '</pre></td></tr>',
-        )
-        .join('\n') +
-      '</tbody></table>';
+    const table = '<table><thead><tr><th>Item</th><th>Evidence</th></tr></thead><tbody>' + rows.map(([label, value]) => '<tr><td>' + escapeXml(label) + '</td><td><pre>' + escapeXml(value) + '</pre></td></tr>').join('\n') + '</tbody></table>';
     return documentHtml(heading, warningHtml(report.warnings) + table);
   }
   if (format === 'markdown') {
     // biome-ignore lint/suspicious/noShadowRestrictedNames: a local cell escaper, not the legacy global
-    const escape = (/** @type {string} */ value) =>
-      escapeXml(printable(value))
-        .replaceAll('|', '&#124;')
-        .replaceAll('`', '&#96;')
-        .replaceAll('\\', '&#92;');
-    return (
-      '# ' +
-      heading +
-      '\n\n' +
-      report.warnings.map((warning) => '> ' + escape(warning)).join('\n') +
-      '\n\n| Item | Evidence |\n| --- | --- |\n' +
-      rows.map(([a, b]) => '| ' + escape(a) + ' | ' + escape(b) + ' |').join('\n') +
-      '\n'
-    );
+    const escape = (/** @type {string} */ value) => escapeXml(printable(value)).replaceAll('|', '&#124;').replaceAll('`', '&#96;').replaceAll('\\', '&#92;');
+    return '# ' + heading + '\n\n' + report.warnings.map((warning) => '> ' + escape(warning)).join('\n') + '\n\n| Item | Evidence |\n| --- | --- |\n' + rows.map(([a, b]) => '| ' + escape(a) + ' | ' + escape(b) + ' |').join('\n') + '\n';
   }
-  return (
-    heading +
-    '\n' +
-    report.warnings.map((warning) => 'warning: ' + printable(warning)).join('\n') +
-    '\n' +
-    rows.map(([a, b]) => printable(a) + ': ' + printable(b)).join('\n') +
-    '\n'
-  );
+  return heading + '\n' + report.warnings.map((warning) => 'warning: ' + printable(warning)).join('\n') + '\n' + rows.map(([a, b]) => printable(a) + ': ' + printable(b)).join('\n') + '\n';
 }
 /** @param {import('../index.js').AeoDataReportV1} report @returns {string[][]} */
 function reportRows(report) {
@@ -98,14 +67,7 @@ function reportRows(report) {
       ...(report.estimated !== undefined ? [['Estimated events', String(report.estimated)]] : []),
       ['Coverage', JSON.stringify(report.disclosure)],
       ['UTC filters (from inclusive, to exclusive)', JSON.stringify(report.filters)],
-      ...['buckets', 'paths', 'crawlers', 'representations', 'statuses'].flatMap((group) =>
-        /** @type {any} */ (report)[group].map((/** @type {any} */ item) => [
-          group + ': ' + item.key,
-          item.observed +
-            ' observed' +
-            (item.estimated === undefined ? '' : '; ' + item.estimated + ' estimated'),
-        ]),
-      ),
+      ...['buckets', 'paths', 'crawlers', 'representations', 'statuses'].flatMap((group) => /** @type {any} */ (report)[group].map((/** @type {any} */ item) => [group + ': ' + item.key, item.observed + ' observed' + (item.estimated === undefined ? '' : '; ' + item.estimated + ' estimated')])),
     ];
   if (report.type === 'changes')
     return [
@@ -123,15 +85,7 @@ function reportRows(report) {
       ...report.artifacts.map((item) => ['Artifact ' + item.pathname, JSON.stringify(item)]),
     ];
   if (report.type === 'inspect')
-    return [
-      ['Build digest', report.buildDigest],
-      ['Inventory complete', String(report.inventoryComplete)],
-      ...report.pages.map((item) => [
-        'Page ' + item.snapshot.pathname,
-        JSON.stringify(item, null, 2),
-      ]),
-      ...report.artifacts.map((item) => ['Artifact ' + item.pathname, JSON.stringify(item)]),
-    ];
+    return [['Build digest', report.buildDigest], ['Inventory complete', String(report.inventoryComplete)], ...report.pages.map((item) => ['Page ' + item.snapshot.pathname, JSON.stringify(item, null, 2)]), ...report.artifacts.map((item) => ['Artifact ' + item.pathname, JSON.stringify(item)])];
   if (report.type === 'rag')
     return [
       ['Source', report.source],
@@ -149,16 +103,11 @@ function reportRows(report) {
         }),
       ]),
     ];
-  return [
-    ...report.nodes.map((item) => ['Node ' + item.id, JSON.stringify(item)]),
-    ...report.edges.map((item) => ['Edge ' + item.from, JSON.stringify(item)]),
-  ];
+  return [...report.nodes.map((item) => ['Node ' + item.id, JSON.stringify(item)]), ...report.edges.map((item) => ['Edge ' + item.from, JSON.stringify(item)])];
 }
 /** @param {string[]} warnings */
 function warningHtml(warnings) {
-  return warnings.length
-    ? '<ul>' + warnings.map((w) => '<li>' + escapeXml(w) + '</li>').join('') + '</ul>'
-    : '';
+  return warnings.length ? '<ul>' + warnings.map((w) => '<li>' + escapeXml(w) + '</li>').join('') + '</ul>' : '';
 }
 /** @param {string} heading @param {string} body @param {string[]} [scripts] */
 function documentHtml(heading, body, scripts = []) {
@@ -178,34 +127,9 @@ function documentHtml(heading, body, scripts = []) {
 }
 /** @param {import('../index.js').GraphReportV1} report */
 function graphHtml(report) {
-  const data = JSON.stringify({ nodes: report.nodes, edges: report.edges }).replace(
-    /[<>&\u2028\u2029]/g,
-    (char) => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'),
-  );
-  const nodes = report.nodes
-    .map(
-      (n) =>
-        '<tr><td>' +
-        escapeXml(n.id) +
-        '</td><td>' +
-        escapeXml(n.label) +
-        '</td><td>' +
-        escapeXml(n.types.join(', ')) +
-        '</td></tr>',
-    )
-    .join('\n');
-  const edges = report.edges
-    .map(
-      (e) =>
-        '<tr><td>' +
-        escapeXml(e.from) +
-        '</td><td>' +
-        escapeXml(e.property) +
-        '</td><td>' +
-        escapeXml(e.to) +
-        '</td></tr>',
-    )
-    .join('\n');
+  const data = JSON.stringify({ nodes: report.nodes, edges: report.edges }).replace(/[<>&\u2028\u2029]/g, (char) => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
+  const nodes = report.nodes.map((n) => '<tr><td>' + escapeXml(n.id) + '</td><td>' + escapeXml(n.label) + '</td><td>' + escapeXml(n.types.join(', ')) + '</td></tr>').join('\n');
+  const edges = report.edges.map((e) => '<tr><td>' + escapeXml(e.from) + '</td><td>' + escapeXml(e.property) + '</td><td>' + escapeXml(e.to) + '</td></tr>').join('\n');
   const controls =
     '<noscript><p>JavaScript is disabled: all selected nodes and edges are shown below.</p></noscript>' +
     '<label>Search <input id="graph-query" type="search"></label><label>Type <select id="graph-type"><option value="">All</option></select></label>' +

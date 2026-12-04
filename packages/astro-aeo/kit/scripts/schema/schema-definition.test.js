@@ -15,29 +15,13 @@ describe('published configuration schema', () => {
 
   test('analytics adapters accept only values resolveAdapter accepts', () => {
     const adapter = (value) => conforms({ analytics: { adapter: value } });
-    expect(adapter({ type: 'webhook', url: 'https://hooks.example.test:8443/v1?team=a' })).toBe(
-      true,
-    );
-    expect(adapter({ type: 'opentelemetry', endpoint: 'https://[::1]:4318/v1/metrics' })).toBe(
-      true,
-    );
-    for (const url of [
-      'https://hooks.example.test:99999',
-      'https://user:secret@hooks.example.test',
-      'https://hooks.example.test/#x',
-      'http://hooks.example.test',
-    ]) {
+    expect(adapter({ type: 'webhook', url: 'https://hooks.example.test:8443/v1?team=a' })).toBe(true);
+    expect(adapter({ type: 'opentelemetry', endpoint: 'https://[::1]:4318/v1/metrics' })).toBe(true);
+    for (const url of ['https://hooks.example.test:99999', 'https://user:secret@hooks.example.test', 'https://hooks.example.test/#x', 'http://hooks.example.test']) {
       expect(adapter({ type: 'webhook', url }), url).toBe(false);
     }
     expect(adapter({ type: 'jsonl', path: '.astro/aeo-analytics/events-v1.jsonl' })).toBe(true);
-    for (const path of [
-      '',
-      '/var/log/events.jsonl',
-      '../events.jsonl',
-      '..',
-      'C:\\logs\\events.jsonl',
-      'a\nb',
-    ]) {
+    for (const path of ['', '/var/log/events.jsonl', '../events.jsonl', '..', 'C:\\logs\\events.jsonl', 'a\nb']) {
       expect(adapter({ type: 'jsonl', path }), JSON.stringify(path)).toBe(false);
     }
     expect(adapter({ type: 'module', module: './sink.mjs' })).toBe(true);
@@ -111,11 +95,7 @@ describe('published configuration schema', () => {
       runtimeAccepted = false;
     }
     expect(runtimeAccepted).toBe(accepted);
-    for (const value of [
-      { artifacts: { replace: [pathname] } },
-      { schema: { corpus: { graphPath: pathname } } },
-      { schema: { corpus: { mapPath: pathname } } },
-    ]) {
+    for (const value of [{ artifacts: { replace: [pathname] } }, { schema: { corpus: { graphPath: pathname } } }, { schema: { corpus: { mapPath: pathname } } }]) {
       expect(conforms(value), JSON.stringify(value)).toBe(accepted);
     }
   });
@@ -172,9 +152,7 @@ describe('published configuration schema', () => {
             state: 'private',
             key: { source: 'env', name: 'INDEXNOW_KEY' },
             keyLocation: '/indexnow.txt',
-            origins: [
-              { origin: 'https://example.com', key: { source: 'file', path: '/run/secrets/key' } },
-            ],
+            origins: [{ origin: 'https://example.com', key: { source: 'file', path: '/run/secrets/key' } }],
           },
         },
       }),
@@ -194,13 +172,7 @@ describe('published configuration schema', () => {
       { discovery: { indexNow: { key: { source: 'env', name: 'NOT VALID' } } } },
       { discovery: { indexNow: { key: { source: 'file', path: '   ' } } } },
       { discovery: { indexNow: { key: { source: 'file', path: 'key\0file' } } } },
-      {
-        discovery: {
-          indexNow: {
-            origins: [{ origin: 'https://example.com', key: { source: 'file', path: '\0' } }],
-          },
-        },
-      },
+      { discovery: { indexNow: { origins: [{ origin: 'https://example.com', key: { source: 'file', path: '\0' } }] } } },
       { discovery: { indexNow: { keyLocation: '/key.txt?secret=yes' } } },
     ]) {
       expect(conforms(invalid), JSON.stringify(invalid)).toBe(false);
@@ -215,12 +187,10 @@ function conforms(value) {
 function matches(value, schema) {
   if (schema.$ref) return matches(value, resolveReference(schema.$ref));
   if (schema.anyOf && !schema.anyOf.some((candidate) => matches(value, candidate))) return false;
-  if (schema.oneOf && schema.oneOf.filter((candidate) => matches(value, candidate)).length !== 1)
-    return false;
+  if (schema.oneOf && schema.oneOf.filter((candidate) => matches(value, candidate)).length !== 1) return false;
   if (schema.allOf && !schema.allOf.every((candidate) => matches(value, candidate))) return false;
   if (schema.not && matches(value, schema.not)) return false;
-  if (schema.if && matches(value, schema.if) && schema.then && !matches(value, schema.then))
-    return false;
+  if (schema.if && matches(value, schema.if) && schema.then && !matches(value, schema.then)) return false;
   if ('const' in schema && value !== schema.const) return false;
   if (schema.enum && !schema.enum.includes(value)) return false;
 

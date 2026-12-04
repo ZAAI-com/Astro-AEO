@@ -4,31 +4,16 @@ import { resolveConfig } from '../../config/config.js';
 
 describe('buildDomainProfile', () => {
   test('applies only the active origin override while retaining shared author fields', () => {
-    const config = resolveConfig({
-      site: {
-        profile: {
-          enabled: true,
-          name: 'Shared',
-          description: 'Shared description',
-          email: 'shared@example.test',
-          origins: { 'https://fr.example.test': { name: 'Français', email: 'fr@example.test' } },
-        },
-      },
-    });
+    const config = resolveConfig({ site: { profile: { enabled: true, name: 'Shared', description: 'Shared description', email: 'shared@example.test', origins: { 'https://fr.example.test': { name: 'Français', email: 'fr@example.test' } } } } });
     expect(buildDomainProfile(config, 'https://fr.example.test')).toMatchObject({
       name: 'Français',
       description: 'Shared description',
       email: 'fr@example.test',
       url: 'https://fr.example.test',
     });
-    expect(buildDomainProfile(config, 'https://en.example.test')).toMatchObject({
-      name: 'Shared',
-      email: 'shared@example.test',
-    });
+    expect(buildDomainProfile(config, 'https://en.example.test')).toMatchObject({ name: 'Shared', email: 'shared@example.test' });
     config.site.profile.website = 'https://authored.example.test';
-    expect(buildDomainProfile(config, 'https://fr.example.test').url).toBe(
-      'https://authored.example.test',
-    );
+    expect(buildDomainProfile(config, 'https://fr.example.test').url).toBe('https://authored.example.test');
   });
 
   test('omits empty fields, includes sameAs', () => {
@@ -53,35 +38,24 @@ describe('buildDomainProfile', () => {
   });
 
   test('website overrides siteUrl fallback', () => {
-    const config = resolveConfig({
-      site: { profile: { enabled: true, name: 'Acme', website: 'https://other.dev' } },
-    });
+    const config = resolveConfig({ site: { profile: { enabled: true, name: 'Acme', website: 'https://other.dev' } } });
     expect(buildDomainProfile(config, 'https://acme.dev').url).toBe('https://other.dev');
   });
 
   test('an email value is emitted as schema.org email', () => {
-    const config = resolveConfig({
-      site: { profile: { enabled: true, name: 'Acme', email: 'hi@acme.dev' } },
-    });
+    const config = resolveConfig({ site: { profile: { enabled: true, name: 'Acme', email: 'hi@acme.dev' } } });
     expect(buildDomainProfile(config, 'https://acme.dev').email).toBe('hi@acme.dev');
   });
 
   test('an http(s) contact value becomes a contactPoint', () => {
-    const config = resolveConfig({
-      site: { profile: { enabled: true, name: 'Acme', email: 'https://acme.dev/contact' } },
-    });
+    const config = resolveConfig({ site: { profile: { enabled: true, name: 'Acme', email: 'https://acme.dev/contact' } } });
     const profile = buildDomainProfile(config, 'https://acme.dev');
-    expect(profile.contactPoint).toEqual({
-      '@type': 'ContactPoint',
-      url: 'https://acme.dev/contact',
-    });
+    expect(profile.contactPoint).toEqual({ '@type': 'ContactPoint', url: 'https://acme.dev/contact' });
     expect(profile.email).toBeUndefined();
   });
 
   test('a bare (non-email, non-url) value becomes telephone', () => {
-    const config = resolveConfig({
-      site: { profile: { enabled: true, name: 'Acme', email: '+1-555-0100' } },
-    });
+    const config = resolveConfig({ site: { profile: { enabled: true, name: 'Acme', email: '+1-555-0100' } } });
     const profile = buildDomainProfile(config, 'https://acme.dev');
     expect(profile.telephone).toBe('+1-555-0100');
     expect(profile.email).toBeUndefined();

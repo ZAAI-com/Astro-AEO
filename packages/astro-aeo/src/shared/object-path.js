@@ -50,12 +50,7 @@ export function deepMerge(base, over) {
     // ordinary key, never reach the prototype setter or merge into an inherited value.
     const current = Object.hasOwn(out, key) ? out[key] : undefined;
     const value = isPlainObject(next) && isPlainObject(current) ? deepMerge(current, next) : next;
-    Object.defineProperty(out, key, {
-      value,
-      enumerable: true,
-      writable: true,
-      configurable: true,
-    });
+    Object.defineProperty(out, key, { value, enumerable: true, writable: true, configurable: true });
   }
   return out;
 }

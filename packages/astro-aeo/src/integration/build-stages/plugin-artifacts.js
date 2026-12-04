@@ -28,11 +28,7 @@ export async function emitPluginArtifacts(dispatcher, pages, writer, diagnostics
     const generated = await dispatcher.run(
       'artifact:generate',
       {
-        claim: {
-          id: claim.id,
-          pathname: claim.pathname,
-          ...(claim.replace ? { replace: true } : {}),
-        },
+        claim: { id: claim.id, pathname: claim.pathname, ...(claim.replace ? { replace: true } : {}) },
         pages: safePages,
         representation: null,
       },
@@ -45,11 +41,7 @@ export async function emitPluginArtifacts(dispatcher, pages, writer, diagnostics
     diagnostics.push(...generated.diagnostics);
     if (generated.isolated) continue;
     const representation = /** @type {any} */ (generated.value).representation;
-    if (
-      !representation ||
-      typeof representation.body !== 'string' ||
-      typeof representation.contentType !== 'string'
-    ) {
+    if (!representation || typeof representation.body !== 'string' || typeof representation.contentType !== 'string') {
       diagnostics.push({
         version: 1,
         code: 'plugin-artifact-missing',
@@ -78,15 +70,7 @@ export async function emitPluginArtifacts(dispatcher, pages, writer, diagnostics
     diagnostics.push(...validated.diagnostics);
     if (validated.isolated) continue;
     const validatedRepresentation = /** @type {any} */ (validated.value).representation;
-    const runtimeClaim =
-      runtimeOutput &&
-      dispatcher.runtimeManifest.plugins.some(
-        (plugin) =>
-          plugin.name === claim.plugin &&
-          plugin.claims.some(
-            (candidate) => candidate.id === claim.id && candidate.pathname === claim.pathname,
-          ),
-      );
+    const runtimeClaim = runtimeOutput && dispatcher.runtimeManifest.plugins.some((plugin) => plugin.name === claim.plugin && plugin.claims.some((candidate) => candidate.id === claim.id && candidate.pathname === claim.pathname));
     writer.write({
       route: claim.pathname,
       owner: { kind: 'plugin', name: claim.plugin, claimId: claim.id },

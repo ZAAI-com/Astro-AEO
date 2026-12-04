@@ -17,12 +17,7 @@ export const BUILTIN_TOKENIZER_IDENTITY = Object.freeze({
  * the contract rather than an implementation detail so build and runtime
  * preflight the same module in the same way.
  */
-export const CORPUS_TOKENIZER_PROBES = Object.freeze([
-  '',
-  'Astro AEO_123',
-  'Cafe\u0301 déjà vu. 東京 مرحبًا، 🌍',
-  '## Heading\n\n```js\nconst answer = 42;\n```',
-]);
+export const CORPUS_TOKENIZER_PROBES = Object.freeze(['', 'Astro AEO_123', 'Cafe\u0301 déjà vu. 東京 مرحبًا، 🌍', '## Heading\n\n```js\nconst answer = 42;\n```']);
 
 const LATIN_RUN_START = /[\p{Script=Latin}0-9_]/u;
 const LATIN_RUN_MARK = /\p{Mark}/u;
@@ -101,9 +96,7 @@ export function validateCorpusTokenizerModule(value, source) {
     throw new CorpusTokenizerError(`Corpus tokenizer "${source}" must have a non-empty version.`);
   }
   if (typeof module.approximate !== 'boolean') {
-    throw new CorpusTokenizerError(
-      `Corpus tokenizer "${source}" must declare approximate as a boolean.`,
-    );
+    throw new CorpusTokenizerError(`Corpus tokenizer "${source}" must declare approximate as a boolean.`);
   }
   if (typeof module.count !== 'function') {
     throw new CorpusTokenizerError(`Corpus tokenizer "${source}" must provide count().`);
@@ -113,10 +106,7 @@ export function validateCorpusTokenizerModule(value, source) {
     name: module.name.trim(),
     version: module.version.trim(),
     approximate: module.approximate,
-    count:
-      /** @type {(text: string, options?: import('../index.js').JsonValue) => number | Promise<number>} */ (
-        module.count
-      ),
+    count: /** @type {(text: string, options?: import('../index.js').JsonValue) => number | Promise<number>} */ (module.count),
   });
 }
 
@@ -126,9 +116,7 @@ export function validateCorpusTokenizerModule(value, source) {
  * @param {unknown} options
  */
 export function corpusTokenizerOptions(options) {
-  return options === undefined
-    ? undefined
-    : immutableJsonValue(options, 'corpus tokenizer options');
+  return options === undefined ? undefined : immutableJsonValue(options, 'corpus tokenizer options');
 }
 
 /**
@@ -142,15 +130,10 @@ export async function countCorpusTokens(tokenizer, text, options) {
   try {
     count = await tokenizer.count(normalizePublishedText(text), options);
   } catch (cause) {
-    throw new CorpusTokenizerError(
-      `Corpus tokenizer "${tokenizer.name}" failed while counting text.`,
-      { cause },
-    );
+    throw new CorpusTokenizerError(`Corpus tokenizer "${tokenizer.name}" failed while counting text.`, { cause });
   }
   if (!Number.isSafeInteger(count) || count < 0) {
-    throw new CorpusTokenizerError(
-      `Corpus tokenizer "${tokenizer.name}" returned a count that is not a non-negative safe integer.`,
-    );
+    throw new CorpusTokenizerError(`Corpus tokenizer "${tokenizer.name}" returned a count that is not a non-negative safe integer.`);
   }
   return count;
 }
@@ -171,9 +154,7 @@ export async function probeCorpusTokenizer(tokenizer, options) {
     second.push(await countCorpusTokens(tokenizer, text, options));
   }
   if (first.some((count, index) => count !== second[index])) {
-    throw new CorpusTokenizerError(
-      `Corpus tokenizer "${tokenizer.name}" is not deterministic on the contract probes.`,
-    );
+    throw new CorpusTokenizerError(`Corpus tokenizer "${tokenizer.name}" is not deterministic on the contract probes.`);
   }
   return Object.freeze(first);
 }
@@ -203,44 +184,25 @@ export async function runCorpusPlanWithTokenizer(customModule, rawOptions, plan,
       if (!runOptions.skipProbe) await probeCorpusTokenizer(custom, options);
     } catch (error) {
       if (!(error instanceof CorpusTokenizerError)) throw error;
-      const result = await executePlan(
-        BUILTIN_CORPUS_TOKENIZER,
-        undefined,
-        plan,
-        runOptions.cachedCount,
-      );
+      const result = await executePlan(BUILTIN_CORPUS_TOKENIZER, undefined, plan, runOptions.cachedCount);
       return {
         result,
         tokenizer: BUILTIN_TOKENIZER_IDENTITY,
-        fallback: {
-          ...(custom ? { name: custom.name } : {}),
-          message: error.message,
-          reason: 'preflight',
-        },
+        fallback: { ...(custom ? { name: custom.name } : {}), message: error.message, reason: 'preflight' },
       };
     }
   }
 
   const tokenizer = custom ?? BUILTIN_CORPUS_TOKENIZER;
   try {
-    const result = await executePlan(
-      tokenizer,
-      custom ? options : undefined,
-      plan,
-      runOptions.cachedCount,
-    );
+    const result = await executePlan(tokenizer, custom ? options : undefined, plan, runOptions.cachedCount);
     return {
       result,
       tokenizer: tokenizerIdentity(tokenizer),
     };
   } catch (error) {
     if (!custom || !(error instanceof CorpusTokenizerError)) throw error;
-    const result = await executePlan(
-      BUILTIN_CORPUS_TOKENIZER,
-      undefined,
-      plan,
-      runOptions.cachedCount,
-    );
+    const result = await executePlan(BUILTIN_CORPUS_TOKENIZER, undefined, plan, runOptions.cachedCount);
     return {
       result,
       tokenizer: BUILTIN_TOKENIZER_IDENTITY,
@@ -259,12 +221,7 @@ export async function runCorpusPlanWithTokenizer(customModule, rawOptions, plan,
 async function executePlan(tokenizer, options, plan, cachedCount) {
   return plan({
     tokenizer: tokenizerIdentity(tokenizer),
-    count: (text) =>
-      cachedCount
-        ? cachedCount(tokenizerIdentity(tokenizer), normalizePublishedText(text), options, () =>
-            countCorpusTokens(tokenizer, text, options),
-          )
-        : countCorpusTokens(tokenizer, text, options),
+    count: (text) => (cachedCount ? cachedCount(tokenizerIdentity(tokenizer), normalizePublishedText(text), options, () => countCorpusTokens(tokenizer, text, options)) : countCorpusTokens(tokenizer, text, options)),
   });
 }
 

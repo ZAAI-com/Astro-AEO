@@ -84,10 +84,7 @@ describe('schema entity builders', () => {
 
     for (const [builder, type] of builders) {
       const id = createId(`https://example.com/entities#${type}`);
-      const graph = createGraph([
-        builder({ '@id': id, name: type }),
-        builder({ '@id': id, description: `${type} evidence` }),
-      ]);
+      const graph = createGraph([builder({ '@id': id, name: type }), builder({ '@id': id, description: `${type} evidence` })]);
       expect(graph.entries).toHaveLength(1);
       expect(graph.entries[0].entity).toMatchObject({
         '@id': id,
@@ -95,12 +92,8 @@ describe('schema entity builders', () => {
         name: type,
         description: `${type} evidence`,
       });
-      expect(
-        validateGraph(graph, { documentCanonical: 'https://example.com/entities' }).valid,
-      ).toBe(true);
-      expect(
-        serializeGraph(graph, { documentCanonical: 'https://example.com/entities' }),
-      ).toContain(`"@type":"${type}"`);
+      expect(validateGraph(graph, { documentCanonical: 'https://example.com/entities' }).valid).toBe(true);
+      expect(serializeGraph(graph, { documentCanonical: 'https://example.com/entities' })).toContain(`"@type":"${type}"`);
     }
   });
 
@@ -160,9 +153,7 @@ describe('schema entity builders', () => {
 
 describe('schema IDs and references', () => {
   test('createId normalizes absolute IDs and resolves only against an explicit base', () => {
-    expect(createId('#person', 'https://EXAMPLE.com/about')).toBe(
-      'https://example.com/about#person',
-    );
+    expect(createId('#person', 'https://EXAMPLE.com/about')).toBe('https://example.com/about#person');
     expect(createId('urn:isbn:9780140328721')).toBe('urn:isbn:9780140328721');
     expect(() => createId('#person')).toThrow(/explicit absolute base/);
     expect(() => createId('https://user:secret@example.com/id')).toThrow(/credentials/);
@@ -255,10 +246,7 @@ describe('graph merging and ownership', () => {
   });
 
   test('scalar conflicts error by default and support explicit first and last policies', () => {
-    const inputs = [
-      createWebPage({ '@id': createId(pageId), name: 'First' }),
-      createWebPage({ '@id': createId(pageId), name: 'Last' }),
-    ];
+    const inputs = [createWebPage({ '@id': createId(pageId), name: 'First' }), createWebPage({ '@id': createId(pageId), name: 'Last' })];
     const unresolved = mergeGraph(inputs);
     const first = mergeGraph(inputs, { conflictPolicy: 'first' });
     const last = mergeGraph(inputs, { conflictPolicy: 'last' });
@@ -330,9 +318,7 @@ describe('graph validation and serialization', () => {
       documentCanonical: 'https://example.com/docs/page',
       siteUrl: 'https://example.com/docs/',
     });
-    expect(sameDocument.findings).toContainEqual(
-      expect.objectContaining({ code: 'schema.unresolved-reference', severity: 'error' }),
-    );
+    expect(sameDocument.findings).toContainEqual(expect.objectContaining({ code: 'schema.unresolved-reference', severity: 'error' }));
 
     const crossPage = createGraph([
       createWebPage({
@@ -493,9 +479,7 @@ describe('graph validation and serialization', () => {
 
     const normalized = validateGraph(graph, { documentCanonical: 'https://example.com/docs/' });
     expect(normalized).toMatchObject({ valid: true, findings: [] });
-    expect(normalized.graph.entries[0].entity.itemListElement[0].item).toBe(
-      'https://example.com/docs/',
-    );
+    expect(normalized.graph.entries[0].entity.itemListElement[0].item).toBe('https://example.com/docs/');
 
     const unsafeTypedUrl = validateGraph(
       createEntity({
@@ -511,13 +495,8 @@ describe('graph validation and serialization', () => {
       }),
     );
 
-    const unsafeUrlLikeText = validateGraph(
-      createEntity({ '@type': 'Dataset', category: 'javascript:alert(1)' }),
-      { documentCanonical: 'https://example.com/docs/' },
-    );
-    expect(unsafeUrlLikeText.findings).toContainEqual(
-      expect.objectContaining({ code: 'schema.unsafe-url', pointer: '/category' }),
-    );
+    const unsafeUrlLikeText = validateGraph(createEntity({ '@type': 'Dataset', category: 'javascript:alert(1)' }), { documentCanonical: 'https://example.com/docs/' });
+    expect(unsafeUrlLikeText.findings).toContainEqual(expect.objectContaining({ code: 'schema.unsafe-url', pointer: '/category' }));
   });
 
   test('normalizes relative URL scalars, arrays, and typed values without changing plain text', () => {
@@ -534,10 +513,7 @@ describe('graph validation and serialization', () => {
 
     expect(result.valid).toBe(true);
     expect(result.graph.entries[0].entity).toMatchObject({
-      image: [
-        'https://example.com/articles/cover.jpg',
-        { '@type': 'ImageObject', contentUrl: 'https://example.com/articles/large.jpg' },
-      ],
+      image: ['https://example.com/articles/cover.jpg', { '@type': 'ImageObject', contentUrl: 'https://example.com/articles/large.jpg' }],
       identifier: { '@type': 'URL', '@value': 'https://example.com/articles/one?download=1' },
       category: 'JavaScript programming',
       genre: 'data journalism',
@@ -562,9 +538,7 @@ describe('graph validation and serialization', () => {
     ]);
     const serialized = serializeGraph(graph);
 
-    expect(serialized).toBe(
-      '{"@context":"https://schema.org","@graph":[{"@id":"https://example.com/#thing","@type":"Thing","description":"\\u003c/script\\u003e\\u0026\\u2028\\u2029","name":"Name"}]}',
-    );
+    expect(serialized).toBe('{"@context":"https://schema.org","@graph":[{"@id":"https://example.com/#thing","@type":"Thing","description":"\\u003c/script\\u003e\\u0026\\u2028\\u2029","name":"Name"}]}');
     expect(serialized).not.toContain('roles');
     expect(serialized).not.toContain('provenance');
     expect(serialized).not.toContain('secret-plugin');

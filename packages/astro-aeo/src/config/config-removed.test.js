@@ -1,12 +1,5 @@
 import { test, expect, describe } from 'vitest';
-import {
-  LEGACY_MOVES,
-  MIGRATION_GUIDE,
-  REMOVED_TOP_LEVEL,
-  assertNoRemovedKeys,
-  liftLegacy,
-  printMigration,
-} from './config-removed.js';
+import { LEGACY_MOVES, MIGRATION_GUIDE, REMOVED_TOP_LEVEL, assertNoRemovedKeys, liftLegacy, printMigration } from './config-removed.js';
 import { getPath, setPath } from '../shared/object-path.js';
 import { AeoConfigError } from '../shared/errors.js';
 import { resolveConfig } from './config.js';
@@ -39,9 +32,7 @@ describe('LEGACY_MOVES', () => {
   test('every move names the canonical section it lands in', () => {
     for (const move of LEGACY_MOVES) {
       expect(move.section, move.from).toBeTruthy();
-      expect(move.to.startsWith(move.section === 'site.profile' ? 'site.' : move.section)).toBe(
-        true,
-      );
+      expect(move.to.startsWith(move.section === 'site.profile' ? 'site.' : move.section)).toBe(true);
     }
   });
 
@@ -51,20 +42,7 @@ describe('LEGACY_MOVES', () => {
   });
 
   test('covers the twelve removed top-level names', () => {
-    expect(REMOVED_TOP_LEVEL).toEqual([
-      'include',
-      'exclude',
-      'respectNoindex',
-      'stripTitleSuffix',
-      'dotmd',
-      'llmsTxt',
-      'llmsFullTxt',
-      'urlMap',
-      'sitemap',
-      'sitemapAlias',
-      'robotsTxt',
-      'domainProfile',
-    ]);
+    expect(REMOVED_TOP_LEVEL).toEqual(['include', 'exclude', 'respectNoindex', 'stripTitleSuffix', 'dotmd', 'llmsTxt', 'llmsFullTxt', 'urlMap', 'sitemap', 'sitemapAlias', 'robotsTxt', 'domainProfile']);
   });
 });
 
@@ -91,12 +69,8 @@ describe('liftLegacy', () => {
   });
 
   test('sitemap.enabled maps to a mode, and false means external rather than off', () => {
-    expect(
-      getPath(liftLegacy({ sitemap: { enabled: true } }).lifted, 'discovery.sitemap.mode'),
-    ).toBe('auto');
-    expect(
-      getPath(liftLegacy({ sitemap: { enabled: false } }).lifted, 'discovery.sitemap.mode'),
-    ).toBe('external');
+    expect(getPath(liftLegacy({ sitemap: { enabled: true } }).lifted, 'discovery.sitemap.mode')).toBe('auto');
+    expect(getPath(liftLegacy({ sitemap: { enabled: false } }).lifted, 'discovery.sitemap.mode')).toBe('external');
   });
 
   test('the 1.0-era aliases keep their original precedence', () => {
@@ -113,9 +87,7 @@ describe('liftLegacy', () => {
 describe('assertNoRemovedKeys', () => {
   test('canonical and empty input pass', () => {
     expect(() => assertNoRemovedKeys({})).not.toThrow();
-    expect(() =>
-      assertNoRemovedKeys({ pages: { exclude: ['/x'] }, markdown: { frontmatter: true } }),
-    ).not.toThrow();
+    expect(() => assertNoRemovedKeys({ pages: { exclude: ['/x'] }, markdown: { frontmatter: true } })).not.toThrow();
   });
 
   test('a key set to undefined is ignored, as an omitted key is', () => {
@@ -123,9 +95,7 @@ describe('assertNoRemovedKeys', () => {
   });
 
   test('a removed block is rejected even when every key inside it is undefined', () => {
-    expect(
-      errorText(() => assertNoRemovedKeys({ robotsTxt: { includeSitemap: undefined } })),
-    ).toContain('  robotsTxt -> discovery.robots');
+    expect(errorText(() => assertNoRemovedKeys({ robotsTxt: { includeSitemap: undefined } }))).toContain('  robotsTxt -> discovery.robots');
   });
 
   test('names every removed path with its canonical path, in one error', () => {
@@ -163,26 +133,18 @@ describe('assertNoRemovedKeys', () => {
 
   test('explains a mapped value', () => {
     const message = errorText(() => assertNoRemovedKeys({ sitemap: { enabled: false } }));
-    expect(message).toContain(
-      'sitemap.enabled -> discovery.sitemap.mode (false becomes "external")',
-    );
+    expect(message).toContain('sitemap.enabled -> discovery.sitemap.mode (false becomes "external")');
     expect(pastedBlock(message)).toEqual({ discovery: { sitemap: { mode: 'external' } } });
   });
 
   test('rejects a removed block with no recognized key inside', () => {
     expect(errorText(() => assertNoRemovedKeys({ dotmd: {} }))).toContain('  dotmd -> markdown');
-    expect(errorText(() => assertNoRemovedKeys({ sitemap: true }))).toContain(
-      '  sitemap -> discovery.sitemap',
-    );
-    expect(errorText(() => assertNoRemovedKeys({ domainProfile: { unknown: 1 } }))).toContain(
-      '  domainProfile -> site.profile',
-    );
+    expect(errorText(() => assertNoRemovedKeys({ sitemap: true }))).toContain('  sitemap -> discovery.sitemap');
+    expect(errorText(() => assertNoRemovedKeys({ domainProfile: { unknown: 1 } }))).toContain('  domainProfile -> site.profile');
   });
 
   test('prints function values as placeholders', () => {
-    const message = errorText(() =>
-      assertNoRemovedKeys({ llmsTxt: { sections: [{ title: 'Blog', match: () => true }] } }),
-    );
+    const message = errorText(() => assertNoRemovedKeys({ llmsTxt: { sections: [{ title: 'Blog', match: () => true }] } }));
     expect(message).toContain('undefined /* TODO */');
     expect(message).toContain('copy those by hand');
   });
@@ -198,9 +160,7 @@ describe('assertNoRemovedKeys', () => {
     lines.push(/** @type {any} */ (lines));
     const allow = new Set(['/']);
     allow.add(/** @type {any} */ (allow));
-    const message = errorText(() =>
-      assertNoRemovedKeys({ robotsTxt: { extraLines: lines, allow } }),
-    );
+    const message = errorText(() => assertNoRemovedKeys({ robotsTxt: { extraLines: lines, allow } }));
     expect(message).toContain('  robotsTxt.extraLines -> discovery.robots.extraLines');
     expect(message).toContain('  robotsTxt.allow -> discovery.robots.allow');
     expect(message).toContain('extraLines: ["User-agent: *", undefined /* circular */],');
@@ -216,31 +176,21 @@ describe('assertNoRemovedKeys', () => {
         this.self = this;
       }
     }
-    const message = errorText(() =>
-      assertNoRemovedKeys({ robotsTxt: { extraLines: [new Line()] } }),
-    );
+    const message = errorText(() => assertNoRemovedKeys({ robotsTxt: { extraLines: [new Line()] } }));
     expect(message).toContain('extraLines: [{"text":"Allow: /","self":undefined /* circular */}],');
     expect(message).toContain('Circular values are printed as placeholders, copy those by hand.');
     expect(message).not.toContain('could not be printed');
   });
 
   test('keeps an object-valued mapped key on one line', () => {
-    const message = errorText(() =>
-      assertNoRemovedKeys({ sitemap: { enabled: { a: 1, b: [2, 3] } } }),
-    );
-    expect(message).toContain(
-      '  sitemap.enabled -> discovery.sitemap.mode ({ a: 1, b: [2, 3], } becomes "auto")\n',
-    );
+    const message = errorText(() => assertNoRemovedKeys({ sitemap: { enabled: { a: 1, b: [2, 3] } } }));
+    expect(message).toContain('  sitemap.enabled -> discovery.sitemap.mode ({ a: 1, b: [2, 3], } becomes "auto")\n');
   });
 
   test('prints a value shared by two keys in full, since it is not circular', () => {
     const shared = ['/docs'];
-    const message = errorText(() =>
-      assertNoRemovedKeys({ robotsTxt: { allow: shared, disallow: [shared] } }),
-    );
-    expect(pastedBlock(message)).toEqual({
-      discovery: { robots: { allow: ['/docs'], disallow: [['/docs']] } },
-    });
+    const message = errorText(() => assertNoRemovedKeys({ robotsTxt: { allow: shared, disallow: [shared] } }));
+    expect(pastedBlock(message)).toEqual({ discovery: { robots: { allow: ['/docs'], disallow: [['/docs']] } } });
     expect(message).not.toContain('circular');
   });
 
@@ -297,54 +247,29 @@ describe('assertNoRemovedKeys', () => {
   });
 
   test('names a canonical section the config already has, so pasting cannot replace it', () => {
-    const message = errorText(() =>
-      assertNoRemovedKeys({
-        exclude: ['/a/**'],
-        pages: { include: ['/docs/**'] },
-        dotmd: { frontmatter: true },
-      }),
-    );
-    expect(message).toContain(
-      'Your config already has a "pages" block: merge these keys into it. A second "pages" key would replace the first.',
-    );
+    const message = errorText(() => assertNoRemovedKeys({ exclude: ['/a/**'], pages: { include: ['/docs/**'] }, dotmd: { frontmatter: true } }));
+    expect(message).toContain('Your config already has a "pages" block: merge these keys into it. A second "pages" key would replace the first.');
     expect(message).not.toContain('"markdown" block');
     expect(message).not.toContain('both spellings');
-    expect(pastedBlock(message)).toEqual({
-      pages: { exclude: ['/a/**'] },
-      markdown: { frontmatter: true },
-    });
+    expect(pastedBlock(message)).toEqual({ pages: { exclude: ['/a/**'] }, markdown: { frontmatter: true } });
   });
 
   test('names a key set in both spellings instead of choosing one', () => {
-    const message = errorText(() =>
-      assertNoRemovedKeys({
-        exclude: ['/a/**'],
-        pages: { exclude: ['/b/**'] },
-        sitemap: { enabled: true },
-      }),
-    );
+    const message = errorText(() => assertNoRemovedKeys({ exclude: ['/a/**'], pages: { exclude: ['/b/**'] }, sitemap: { enabled: true } }));
     expect(message).toContain('pages.exclude is set in both spellings; keep one value.');
     expect(message).toContain('Your config already has a "pages" block');
     expect(message).not.toContain('discovery.sitemap.mode is set');
   });
 
   test('a pure 1.0 config gets no merge or conflict lines', () => {
-    const message = errorText(() =>
-      assertNoRemovedKeys({
-        exclude: ['/a/**'],
-        dotmd: { frontmatter: true },
-        domainProfile: { name: 'Acme' },
-      }),
-    );
+    const message = errorText(() => assertNoRemovedKeys({ exclude: ['/a/**'], dotmd: { frontmatter: true }, domainProfile: { name: 'Acme' } }));
     expect(message).not.toContain('already has');
     expect(message).not.toContain('both spellings');
   });
 
   test('resolveConfig runs the guard before anything else', () => {
     const warnings = [];
-    const message = errorText(() =>
-      resolveConfig({ include: ['**'], unknownKey: true }, { warn: (m) => warnings.push(m) }),
-    );
+    const message = errorText(() => resolveConfig({ include: ['**'], unknownKey: true }, { warn: (m) => warnings.push(m) }));
     expect(message).toContain('include -> pages.include');
     expect(warnings).toEqual([]);
   });

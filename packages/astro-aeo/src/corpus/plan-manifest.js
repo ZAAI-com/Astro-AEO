@@ -23,32 +23,15 @@ export async function buildCorpusManifest(scope, planned, tokenizerFallback, dia
   let manifest;
   if (input.config.corpus.manifest.enabled) {
     if (!origin) {
-      diagnostics.push(
-        finding(
-          'corpus-manifest-origin-missing',
-          'error',
-          'A corpus manifest requires a stable site origin.',
-        ),
-      );
+      diagnostics.push(finding('corpus-manifest-origin-missing', 'error', 'A corpus manifest requires a stable site origin.'));
     } else if (planned.result.artifacts.length === 0) {
-      diagnostics.push(
-        finding(
-          'corpus-manifest-canonical-missing',
-          'error',
-          'The enabled corpus families produced no canonical artifact.',
-        ),
-      );
+      diagnostics.push(finding('corpus-manifest-canonical-missing', 'error', 'The enabled corpus families produced no canonical artifact.'));
     } else {
       const localeRecords = locales.flatMap((locale) => {
         // The shared global artifact is selected against every active locale,
         // including those routed to other domains: a host carrying a single
         // locale still serves the shared root artifact and must claim it.
-        const canonical = selectCanonicalArtifact(
-          locale.locale,
-          planned.result.artifacts,
-          mode,
-          topologyLocaleCount,
-        );
+        const canonical = selectCanonicalArtifact(locale.locale, planned.result.artifacts, mode, topologyLocaleCount);
         return canonical
           ? [
               {
@@ -61,13 +44,7 @@ export async function buildCorpusManifest(scope, planned, tokenizerFallback, dia
           : [];
       });
       if (localeRecords.length !== locales.length || localeRecords.length === 0) {
-        diagnostics.push(
-          finding(
-            'corpus-manifest-canonical-missing',
-            'error',
-            'No canonical corpus artifact exists for every active locale.',
-          ),
-        );
+        diagnostics.push(finding('corpus-manifest-canonical-missing', 'error', 'No canonical corpus artifact exists for every active locale.'));
       } else {
         /** @type {Map<string, string[]>} */
         const chunksByPage = new Map();
@@ -97,28 +74,16 @@ export async function buildCorpusManifest(scope, planned, tokenizerFallback, dia
                 origin,
                 id: page.id,
                 canonicalUrl: page.canonicalUrl ?? page.url,
-                markdownUrl: companion
-                  ? (page.markdownUrl ?? new URL(page.mdHref, origin).href)
-                  : null,
+                markdownUrl: companion ? (page.markdownUrl ?? new URL(page.mdHref, origin).href) : null,
                 locale: locale.locale,
                 language: locale.language,
                 section: section.title,
-                tokenCount: companion
-                  ? (planned.result.pageTokenCounts.get(`${identity}\0${locale.locale ?? ''}`) ?? 0)
-                  : null,
+                tokenCount: companion ? (planned.result.pageTokenCounts.get(`${identity}\0${locale.locale ?? ''}`) ?? 0) : null,
                 sourceStrategy: page.source?.strategy ?? 'rendered',
                 ...(page.lastModified ? { modified: page.lastModified } : {}),
                 ...(page.version ? { version: page.version } : {}),
                 ...(page.versionGroup ? { versionGroup: page.versionGroup } : {}),
-                ...(page.alternates?.some(
-                  (/** @type {any} */ alternate) => alternate.kind === 'version',
-                )
-                  ? {
-                      versionAlternates: page.alternates.filter(
-                        (/** @type {any} */ alternate) => alternate.kind === 'version',
-                      ),
-                    }
-                  : {}),
+                ...(page.alternates?.some((/** @type {any} */ alternate) => alternate.kind === 'version') ? { versionAlternates: page.alternates.filter((/** @type {any} */ alternate) => alternate.kind === 'version') } : {}),
                 chunks: chunksByPage.get(chunkIdentity) ?? [],
                 markdown: published,
               });
@@ -141,9 +106,7 @@ export async function buildCorpusManifest(scope, planned, tokenizerFallback, dia
             part: artifact.part,
             tokenCount: artifact.tokenCount,
             encoding: 'identity',
-            sourcePathname: artifact.sourcePathname
-              ? withBase(artifact.sourcePathname, input.base)
-              : null,
+            sourcePathname: artifact.sourcePathname ? withBase(artifact.sourcePathname, input.base) : null,
             contents: artifact.contents,
           })),
         });

@@ -1,16 +1,7 @@
 // @ts-check
 import { parseArgs } from 'node:util';
 import { resolve, join, relative, sep, isAbsolute } from 'node:path';
-import {
-  ReportInvocationError,
-  readText,
-  readJson,
-  readStream,
-  readBaseline,
-  writeOutput,
-  optionalJson,
-  sameFile,
-} from '../cli/io.js';
+import { ReportInvocationError, readText, readJson, readStream, readBaseline, writeOutput, optionalJson, sameFile } from '../cli/io.js';
 import { trafficReport } from './traffic.js';
 import { changesReport, changesFail } from './changes.js';
 import { inspectReport, checkManifestEvidence } from './inspect.js';
@@ -25,8 +16,7 @@ export { ReportInvocationError } from '../cli/io.js';
 export async function runReport(args, environment = {}) {
   const kind = args[0],
     cwd = resolve(environment.cwd ?? process.cwd());
-  if (!['traffic', 'changes', 'inspect', 'graph', 'rag'].includes(kind))
-    throw new ReportInvocationError('report requires traffic, changes, inspect, graph or rag.');
+  if (!['traffic', 'changes', 'inspect', 'graph', 'rag'].includes(kind)) throw new ReportInvocationError('report requires traffic, changes, inspect, graph or rag.');
   const common = {
     format: { type: /** @type {const} */ ('string') },
     output: { type: /** @type {const} */ ('string') },
@@ -68,27 +58,18 @@ export async function runReport(args, environment = {}) {
   } catch {
     throw new ReportInvocationError('Invalid report options. See astro-aeo --help.');
   }
-  if (parsed.positionals.length > 1)
-    throw new ReportInvocationError('report accepts at most one input or project directory.');
+  if (parsed.positionals.length > 1) throw new ReportInvocationError('report accepts at most one input or project directory.');
   const values = /** @type {Record<string,any>} */ (parsed.values);
-  const format =
-    values.format ?? (kind === 'graph' ? 'html' : kind === 'rag' ? 'jsonl' : 'terminal');
-  if (
-    !['terminal', 'json', 'markdown', 'html', ...(kind === 'rag' ? ['jsonl'] : [])].includes(format)
-  )
-    throw new ReportInvocationError('Unsupported report format.');
+  const format = values.format ?? (kind === 'graph' ? 'html' : kind === 'rag' ? 'jsonl' : 'terminal');
+  if (!['terminal', 'json', 'markdown', 'html', ...(kind === 'rag' ? ['jsonl'] : [])].includes(format)) throw new ReportInvocationError('Unsupported report format.');
   const path = (/** @type {string} */ value) => resolve(cwd, value);
   const input = parsed.positionals[0];
   /** @type {import('../index.js').AeoDataReportV1} */
   let report;
   let exitCode = 0;
   if (kind === 'traffic') {
-    if (values.bucket && !['day', 'minute'].includes(values.bucket))
-      throw new ReportInvocationError('--bucket must be day or minute.');
-    const text =
-      !input || input === '-'
-        ? await readStream(environment.stdin ?? process.stdin)
-        : await readText(path(input));
+    if (values.bucket && !['day', 'minute'].includes(values.bucket)) throw new ReportInvocationError('--bucket must be day or minute.');
+    const text = !input || input === '-' ? await readStream(environment.stdin ?? process.stdin) : await readText(path(input));
     report = trafficReport(text, {
       from: values.from,
       to: values.to,
@@ -96,26 +77,17 @@ export async function runReport(args, environment = {}) {
       bucket: values.bucket,
     });
   } else if (kind === 'changes') {
-    if (!values.baseline)
-      throw new ReportInvocationError('changes requires --baseline <snapshot file or URL>.');
-    if (!['none', 'added', 'changed', 'removed', 'any'].includes(values['fail-on']))
-      throw new ReportInvocationError('Unsupported --fail-on policy.');
-    const current = await readJson(
-      path(input ?? '.astro/aeo-cache/pages-v1.json'),
-      input ? undefined : cwd,
-    );
-    const baseline = await readBaseline(
-      /^https?:\/\//i.test(values.baseline) ? values.baseline : path(values.baseline),
-      environment.fetch,
-    );
+    if (!values.baseline) throw new ReportInvocationError('changes requires --baseline <snapshot file or URL>.');
+    if (!['none', 'added', 'changed', 'removed', 'any'].includes(values['fail-on'])) throw new ReportInvocationError('Unsupported --fail-on policy.');
+    const current = await readJson(path(input ?? '.astro/aeo-cache/pages-v1.json'), input ? undefined : cwd);
+    const baseline = await readBaseline(/^https?:\/\//i.test(values.baseline) ? values.baseline : path(values.baseline), environment.fetch);
     report = changesReport(baseline, current);
     exitCode = changesFail(report, values['fail-on']) ? 1 : 0;
   } else if (kind === 'inspect') {
     const root = path(input ?? '.');
     let manifest = values.manifest ? path(values.manifest) : undefined;
     const dist = values.dist ? path(values.dist) : join(root, 'dist');
-    if (!manifest && (await optionalJson(join(dist, 'llms', 'manifest.json'))))
-      manifest = join(dist, 'llms', 'manifest.json');
+    if (!manifest && (await optionalJson(join(dist, 'llms', 'manifest.json')))) manifest = join(dist, 'llms', 'manifest.json');
     report = await inspectReport(root, { manifest, pages: values.page, dist });
     if (manifest) await checkManifestEvidence(manifest, root, report);
   } else if (kind === 'graph') {
@@ -129,10 +101,7 @@ export async function runReport(args, environment = {}) {
     const root = path(input ?? '.');
     const dist = path(values.dist ?? join(input ?? '.', 'dist'));
     const manifest = values.manifest ? path(values.manifest) : undefined;
-    const maxTokens =
-      values['max-tokens'] === undefined
-        ? undefined
-        : integerOption(values['max-tokens'], 512, 1, 1000000, '--max-tokens');
+    const maxTokens = values['max-tokens'] === undefined ? undefined : integerOption(values['max-tokens'], 512, 1, 1000000, '--max-tokens');
     report = await ragReport(root, {
       dist,
       manifest,
@@ -150,30 +119,17 @@ export async function runReport(args, environment = {}) {
     const cache = join(project, '.astro', 'aeo-cache');
     const consumed = [
       ...(input && !['inspect', 'rag'].includes(kind) && input !== '-' ? [path(input)] : []),
-      ...(kind === 'changes'
-        ? [
-            path(input ?? '.astro/aeo-cache/pages-v1.json'),
-            ...(/^https?:\/\//i.test(values.baseline) ? [] : [path(values.baseline)]),
-          ]
-        : []),
+      ...(kind === 'changes' ? [path(input ?? '.astro/aeo-cache/pages-v1.json'), ...(/^https?:\/\//i.test(values.baseline) ? [] : [path(values.baseline)])] : []),
       ...(kind === 'graph' ? [path(input ?? 'dist/schema/graph.jsonld')] : []),
       ...(values.manifest ? [path(values.manifest)] : []),
-      ...(['inspect', 'rag'].includes(kind)
-        ? [join(values.dist ? path(values.dist) : join(project, 'dist'), 'llms', 'manifest.json')]
-        : []),
+      ...(['inspect', 'rag'].includes(kind) ? [join(values.dist ? path(values.dist) : join(project, 'dist'), 'llms', 'manifest.json')] : []),
     ];
-    const overwritesInput = (
-      await Promise.all(consumed.map((file) => sameFile(file, target)))
-    ).some(Boolean);
-    if (inside(cache, target) || overwritesInput)
-      throw new ReportInvocationError(
-        'Report output must not overwrite input or private build evidence.',
-      );
+    const overwritesInput = (await Promise.all(consumed.map((file) => sameFile(file, target)))).some(Boolean);
+    if (inside(cache, target) || overwritesInput) throw new ReportInvocationError('Report output must not overwrite input or private build evidence.');
     // Companion discovery reads Markdown under this output root; do not replace an input companion.
     if (kind === 'rag' && target.endsWith('.md')) {
       const dist = values.dist ? path(values.dist) : join(project, 'dist');
-      if (inside(dist, target))
-        throw new ReportInvocationError('Report output must not overwrite build companions.');
+      if (inside(dist, target)) throw new ReportInvocationError('Report output must not overwrite build companions.');
     }
     await writeOutput(target, output);
     return { output: '', exitCode, warnings: report.warnings, written: values.output, report };
@@ -189,7 +145,6 @@ function inside(parent, child) {
 /** @param {string|undefined} value @param {number} fallback @param {number} min @param {number} max @param {string} flag */
 function integerOption(value, fallback, min, max, flag) {
   const parsed = value === undefined ? fallback : /^\d+$/.test(value) ? Number(value) : NaN;
-  if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max)
-    throw new ReportInvocationError(flag + ' is outside its supported integer range.');
+  if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) throw new ReportInvocationError(flag + ' is outside its supported integer range.');
   return parsed;
 }

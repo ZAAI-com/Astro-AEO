@@ -41,16 +41,12 @@ export { enrichAccessibleNames, resolveUrls, sanitizeRoot } from './sanitize.js'
 export function assertValidSelectors(probe, path, selectors) {
   for (const selector of selectors) {
     if (typeof selector !== 'string' || selector.trim() === '') {
-      throw new AeoConfigError(
-        `astro-aeo: ${path} contains an empty selector. Remove it, or replace it with a CSS selector.`,
-      );
+      throw new AeoConfigError(`astro-aeo: ${path} contains an empty selector. Remove it, or replace it with a CSS selector.`);
     }
     try {
       probe.querySelector(selector);
     } catch {
-      throw new AeoConfigError(
-        `astro-aeo: ${path} contains an invalid CSS selector: ${JSON.stringify(selector)}.`,
-      );
+      throw new AeoConfigError(`astro-aeo: ${path} contains an invalid CSS selector: ${JSON.stringify(selector)}.`);
     }
   }
 }
@@ -86,8 +82,7 @@ function withoutRepeatedItems(matches) {
   if (matches.length < 2) return matches;
   const containers = matches.map((element) => {
     let item = element;
-    while (item.parentElement && item.parentElement.children.length === 1)
-      item = item.parentElement;
+    while (item.parentElement && item.parentElement.children.length === 1) item = item.parentElement;
     return item.parentElement;
   });
   return matches.filter((_, index) => {
@@ -105,13 +100,9 @@ function withoutRepeatedItems(matches) {
 export function selectContentRoots(document, selectors, removeSelectors = []) {
   const forbidden = [...NEVER_CONTENT, ...removeSelectors].join(',');
   for (const selector of selectors) {
-    const matches = [...document.querySelectorAll(selector)].filter(
-      (element) => !element.matches(forbidden) && !element.closest(forbidden),
-    );
+    const matches = [...document.querySelectorAll(selector)].filter((element) => !element.matches(forbidden) && !element.closest(forbidden));
     if (matches.length === 0) continue;
-    const topLevel = matches.filter(
-      (el) => !matches.some((other) => other !== el && other.contains(el)),
-    );
+    const topLevel = matches.filter((el) => !matches.some((other) => other !== el && other.contains(el)));
     const roots = withoutRepeatedItems(topLevel);
     // Only a card grid matched, such as a listing of <article> teasers: it is part
     // of the page, not the page, so a broader selector decides.
@@ -119,9 +110,7 @@ export function selectContentRoots(document, selectors, removeSelectors = []) {
     return { roots, strategy: selector, fallbackReason: undefined };
   }
 
-  const reason = selectors.length
-    ? `no element matched ${selectors.map((s) => JSON.stringify(s)).join(', ')}`
-    : 'no selectors configured';
+  const reason = selectors.length ? `no element matched ${selectors.map((s) => JSON.stringify(s)).join(', ')}` : 'no selectors configured';
 
   if (document.body && document.body.childNodes.length > 0 && !document.body.closest(forbidden)) {
     return { roots: [document.body], strategy: 'body', fallbackReason: reason };
@@ -170,11 +159,7 @@ export function cleanRoot(root, { removeSelectors, keepSelectors }) {
   normalizeDefinitionLists(root);
   const unmarked = (/** @type {Element} */ el) => !el.hasAttribute(KEEP_ATTRIBUTE);
   // Markdown has no syntax for audio or video, so their sources survive as HTML.
-  markTopLevelRawHtml(
-    root,
-    'table, video, audio',
-    (el) => unmarked(el) && (el.localName !== 'table' || !isSimpleTable(el)),
-  );
+  markTopLevelRawHtml(root, 'table, video, audio', (el) => unmarked(el) && (el.localName !== 'table' || !isSimpleTable(el)));
   return removed;
 }
 
@@ -187,11 +172,7 @@ export function cleanRoot(root, { removeSelectors, keepSelectors }) {
  */
 export function extractMarkdown(document, options, td, context = {}) {
   const inputCharacters = document.documentElement?.outerHTML?.length ?? 0;
-  const { roots, strategy, fallbackReason } = selectContentRoots(
-    document,
-    options.selectors,
-    options.removeSelectors,
-  );
+  const { roots, strategy, fallbackReason } = selectContentRoots(document, options.selectors, options.removeSelectors);
 
   let removedNodes = 0;
   let keptHtmlBlocks = 0;
@@ -199,9 +180,7 @@ export function extractMarkdown(document, options, td, context = {}) {
     removedNodes += cleanRoot(root, options);
     enrichAccessibleNames(root);
     if (context.baseUrl) resolveUrls(root, context.baseUrl);
-    keptHtmlBlocks += matchingElements(root, `[${KEEP_ATTRIBUTE}]`).filter(
-      (el) => el === root || !el.parentElement?.closest(`[${KEEP_ATTRIBUTE}]`),
-    ).length;
+    keptHtmlBlocks += matchingElements(root, `[${KEEP_ATTRIBUTE}]`).filter((el) => el === root || !el.parentElement?.closest(`[${KEEP_ATTRIBUTE}]`)).length;
     if (root.getAttribute(KEEP_ATTRIBUTE) !== null) {
       root.removeAttribute(KEEP_ATTRIBUTE);
       for (const nested of root.querySelectorAll(`[${KEEP_ATTRIBUTE}]`)) {

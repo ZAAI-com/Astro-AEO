@@ -11,9 +11,7 @@ test('JSONL serializes concurrent appends privately without truncation or initia
     await expect(stat(join(root, '.astro'))).rejects.toThrow();
     await Promise.all(Array.from({ length: 30 }, (_, id) => sink({ version: 1, id })));
     const path = join(root, '.astro/aeo-analytics/events-v1.jsonl');
-    expect((await readFile(path, 'utf8')).trim().split('\n').map(JSON.parse)).toEqual(
-      Array.from({ length: 30 }, (_, id) => ({ version: 1, id })),
-    );
+    expect((await readFile(path, 'utf8')).trim().split('\n').map(JSON.parse)).toEqual(Array.from({ length: 30 }, (_, id) => ({ version: 1, id })));
     expect((await stat(path)).mode & 0o777).toBe(0o600);
     expect(() => createJsonlSink('../outside.jsonl', root)).toThrow('inside the project');
   } finally {

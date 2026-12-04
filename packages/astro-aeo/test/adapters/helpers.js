@@ -63,9 +63,7 @@ export function unresolvedRelativeImports(root) {
       // source paths that never exist in the output and are not imports.
       const line = raw.replace(/\/\*.*?\*\//g, '');
       const specifiers = [];
-      const staticImport = line.match(
-        /^\s*(?:import|export)\s+(?:.+?\s+from\s+)?["'](\.[^"']+)["']/,
-      );
+      const staticImport = line.match(/^\s*(?:import|export)\s+(?:.+?\s+from\s+)?["'](\.[^"']+)["']/);
       if (staticImport) specifiers.push(staticImport[1]);
       for (const match of line.matchAll(/\bimport\(\s*["'](\.[^"']+)["']\s*\)/g)) {
         specifiers.push(match[1]);

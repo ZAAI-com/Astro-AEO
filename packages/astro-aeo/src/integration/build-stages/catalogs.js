@@ -1,9 +1,5 @@
 // @ts-check
-import {
-  importCatalogModule,
-  loadCatalogPages,
-  resolveCatalogSpecifier,
-} from '../../page/build/catalogs.js';
+import { importCatalogModule, loadCatalogPages, resolveCatalogSpecifier } from '../../page/build/catalogs.js';
 import { normalizeOrigin } from '../../shared/locale.js';
 import { isOwnedArtifactPath } from '../../serving/owned-artifacts.js';
 
@@ -20,17 +16,13 @@ export async function loadBuildCatalogPages(ctx) {
   // page list. Catalogs add request-time or external inventory and may enrich a
   // matching concrete descriptor with exact source and metadata.
   const catalogModules = env.catalogModules;
-  const buildCatalogs = catalogModules
-    ? catalogModules.map(({ module }) => ({ module }))
-    : config.pages.catalogs;
+  const buildCatalogs = catalogModules ? catalogModules.map(({ module }) => ({ module })) : config.pages.catalogs;
   const loadedCatalogs = buildCatalogs.length
     ? await loadCatalogPages(
         buildCatalogs,
         (/** @type {string} */ module) => {
           const preloaded = catalogModules?.find((candidate) => candidate.module === module);
-          return preloaded
-            ? Promise.resolve(preloaded.namespace)
-            : importCatalogModule(resolveCatalogSpecifier(module, env.projectRoot));
+          return preloaded ? Promise.resolve(preloaded.namespace) : importCatalogModule(resolveCatalogSpecifier(module, env.projectRoot));
         },
         logger,
         {

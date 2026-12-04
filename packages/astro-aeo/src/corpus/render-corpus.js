@@ -1,11 +1,6 @@
 // @ts-check
 import { pageMarkdown } from '../markdown/page-markdown.js';
-import {
-  groupSections,
-  isLlmsEligible,
-  renderLlmsEntryLine,
-  selectFullTxtPages,
-} from './render-llms-txt.js';
+import { groupSections, isLlmsEligible, renderLlmsEntryLine, selectFullTxtPages } from './render-llms-txt.js';
 
 /**
  * @typedef {object} CorpusFragmentPage
@@ -42,11 +37,7 @@ export function renderGroupedLlmsTxt(locales, config, siteMeta, opts = {}) {
   const lines = sitePreamble(siteMeta, opts.note);
   for (const locale of locales) {
     const eligible = locale.pages.filter((page) => isLlmsEligible(page, config));
-    const sections = groupSections(
-      eligible,
-      config.corpus.index.sections,
-      config.corpus.index.defaultSection,
-    );
+    const sections = groupSections(eligible, config.corpus.index.sections, config.corpus.index.defaultSection);
     if (sections.length === 0) continue;
     lines.push(`## ${locale.language}`, '');
     for (const section of sections) {
