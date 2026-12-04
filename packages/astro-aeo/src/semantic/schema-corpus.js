@@ -1,7 +1,16 @@
 // @ts-check
-import { createGraph, serializeGraph, validateGraph } from '../schema.js';
+import { createGraph, SchemaGraphError, serializeGraph, validateGraph } from '../schema.js';
 
 export const SCHEMA_MAP_NAMESPACE = 'https://zaai.com/astro-aeo/schema-map/1';
+
+/**
+ * Whether `renderSchemaCorpus` failed because the collected site graph is
+ * invalid (a content problem), for callers that may not import `schema`.
+ * @param {unknown} error
+ */
+export function isSchemaGraphError(error) {
+  return error instanceof SchemaGraphError;
+}
 
 /**
  * Render the experimental semantic corpus pair from already-normalized page

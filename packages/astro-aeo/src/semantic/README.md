@@ -69,7 +69,7 @@ scripts are inspected for graph assembly but never rewritten.
 | `semantic-plugin.js` | `createSemanticPlugin`: the built-in `astro-aeo:semantic` plugin, one `graph:build` hook that calls `enrichHtmlHead`. |
 | `semantic-envelope.js` | Reconciles graph values that plugins returned with the baseline and regenerates the one managed JSON-LD script (`reconcileSemanticEnvelope`, `applySemanticGraphPatch`, `removeManagedGraph`). |
 | `catalog-breadcrumbs.js` | `catalogBreadcrumbTrail`: a breadcrumb trail built only from an explicitly listed catalog chain. |
-| `schema-corpus.js` | `renderSchemaCorpus` (the experimental schema graph and map pair) and `validateCollectedSchemaGraphs` (the same cross-page checks when the corpus outputs are off). |
+| `schema-corpus.js` | `renderSchemaCorpus` (the experimental schema graph and map pair), `validateCollectedSchemaGraphs` (the same cross-page checks when the corpus outputs are off) and `isSchemaGraphError`, which lets `serving` recognize an invalid site graph without importing `schema`. |
 
 ### Allowed imports
 

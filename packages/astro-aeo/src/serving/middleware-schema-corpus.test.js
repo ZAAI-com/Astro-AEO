@@ -106,6 +106,7 @@ async function renderPage(target, state) {
 }
 
 beforeEach(() => {
+  RUNTIME.command = 'preview';
   RUNTIME.config = resolveConfig({
     corpus: { index: { enabled: false }, full: { enabled: false } },
     schema: { corpus: { enabled: true } },
@@ -416,6 +417,68 @@ describe('runtime schema corpus middleware', () => {
     expect(result.response.headers.get('cache-control')).toBe('no-store');
     expect(await result.response.text()).toBe('astro-aeo: the semantic corpus is temporarily unavailable.\n');
     expect(result.next).not.toHaveBeenCalled();
+  });
+
+  test('a cross-page graph conflict still answers the generic 500', async () => {
+    // Each page is valid alone; joined at site scope the two names for one
+    // entity are an unresolved scalar conflict, a content problem.
+    const result = await requestCorpus('/schema/graph.jsonld', {}, async (target) => {
+      const pathname = new URL(target.url).pathname;
+      const name = pathname === '/alpha/' ? 'Alpha Org' : 'Zeta Org';
+      const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', '@id': 'https://example.test/#org', name });
+      return new Response(pageHtml(pathname === '/alpha/' ? 'Alpha' : 'Zeta', `<script type="application/ld+json">${jsonld}</script>`), { headers: { 'content-type': 'text/html' } });
+    });
+    const body = await result.response.text();
+
+    expect(result.response.status).toBe(500);
+    expect(result.response.headers.get('cache-control')).toBe('no-store');
+    expect(body).toBe('astro-aeo: the semantic corpus is temporarily unavailable.\n');
+    expect(body).not.toContain('Org');
+    expect(result.next).not.toHaveBeenCalled();
+  });
+
+  /** Fresh corpus state whose second construction (the first page) throws. */
+  function brokenConstructionContext(pathname) {
+    class BrokenOneArgFetchState {
+      constructor(request) {
+        if (BrokenOneArgFetchState.calls++ > 0) {
+          throw new Error('SECRET_CONSTRUCTION_FAILURE');
+        }
+        this.manifest = {};
+        this.request = request;
+        this.renderOptions = { locals: {} };
+        this.locals = this.renderOptions.locals;
+        this.cookies = { request };
+      }
+      async rewrite() {
+        throw new Error('rewrite should not run after construction failure');
+      }
+    }
+    BrokenOneArgFetchState.calls = 0;
+    const url = new URL(`https://example.test${pathname}`);
+    const outer = new BrokenOneArgFetchState(new Request(url));
+    return {
+      request: outer.request,
+      url,
+      locals: outer.locals,
+      isPrerendered: false,
+      rewrite: vi.fn(),
+      [FETCH_STATE]: outer,
+    };
+  }
+
+  test('surfaces an unexpected schema corpus failure in development', async () => {
+    RUNTIME.command = 'dev';
+    await expect(onRequest(brokenConstructionContext('/schema/graph.jsonld'), vi.fn())).rejects.toThrow('SECRET_CONSTRUCTION_FAILURE');
+  });
+
+  test('fails closed without leaking the failure when the same construction breaks in production', async () => {
+    const response = await onRequest(brokenConstructionContext('/schema/graph.jsonld'), vi.fn());
+    const body = await response.text();
+    expect(response.status).toBe(503);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(body).toBe('astro-aeo: the semantic corpus is temporarily unavailable.\n');
+    expect(body).not.toContain('SECRET_CONSTRUCTION_FAILURE');
   });
 
   test.each([

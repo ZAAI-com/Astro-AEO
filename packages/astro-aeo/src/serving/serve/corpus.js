@@ -8,7 +8,7 @@ import { resolveSiteMeta } from '../../page/site-meta.js';
 import { isIncluded } from '../../shared/match.js';
 import { matchesExactPathname } from '../../output/artifact-path.js';
 import { cancelResponseBody, isHtmlResponse, isIdentityEncoded, isNullBodyStatus, isUtf8HtmlResponse } from '../../shared/http/respond.js';
-import { renderSchemaCorpus } from '../../semantic/schema-corpus.js';
+import { isSchemaGraphError, renderSchemaCorpus } from '../../semantic/schema-corpus.js';
 import { siteScopeUrl, stableCanonical } from '../../shared/html/canonical.js';
 import { loadRuntimePlugins } from '../../plugins/runtime/runtime-plugins.js';
 import { loadRuntimeCorpusTokenizer } from '../../corpus/runtime/load-tokenizer.js';
@@ -335,11 +335,19 @@ export async function serveSchemaCorpus(kind, runtime, fetchHtml, opts = {}) {
     return graph ? { page: enriched.page ?? page, graph } : null;
   });
   const graphPath = `${basePrefix(runtime.site.base)}${runtime.config.schema.corpus.graphPath}`;
-  const pair = renderSchemaCorpus(records, {
-    graphUrl: new URL(graphPath, siteUrl).href,
-    siteUrl: siteScopeUrl(siteUrl, runtime.site.base) ?? siteUrl,
-    strictReferences: runtime.config.schema.strictReferences,
-  });
+  let pair;
+  try {
+    pair = renderSchemaCorpus(records, {
+      graphUrl: new URL(graphPath, siteUrl).href,
+      siteUrl: siteScopeUrl(siteUrl, runtime.site.base) ?? siteUrl,
+      strictReferences: runtime.config.schema.strictReferences,
+    });
+  } catch (error) {
+    // An invalid site graph (for example two pages disagreeing about one
+    // entity) is an expected content failure; anything else is a bug to surface.
+    if (isSchemaGraphError(error)) throw new RuntimeSchemaCorpusError('The collected site graph failed validation.');
+    throw error;
+  }
   return kind === 'schema-map' ? pair.map : pair.graph;
 }
 

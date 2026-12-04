@@ -253,6 +253,12 @@ Live corpora:
   `pendingRuntimeCatalogRefresh` to `locals.cfContext.waitUntil`, because workerd cancels a
   finished request's leftover work and the refresh would never settle. Keep the one-entry,
   last-origin cache for catalogs without `revalidate`.
+- Expected corpus failures (the page limit, an incomplete collection, an invalid plan or site
+  graph, failed dynamic-route discovery) answer a short plain-text no-store `500` or `503` that
+  names no page content. Any other error is rethrown, for the text and the schema corpora alike,
+  so Astro logs it and renders the project's error page (the error overlay in `astro dev`).
+  `serveSchemaCorpus` turns an invalid site graph into `RuntimeSchemaCorpusError` through
+  `isSchemaGraphError`, because `serving` may not import `schema`.
 
 The generated modules:
 

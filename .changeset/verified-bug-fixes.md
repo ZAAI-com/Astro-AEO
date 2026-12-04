@@ -9,3 +9,4 @@ Bug fixes:
 - Setting only `discovery.indexNow.state: 'stateless'` no longer warns about a `submit: "changed"` you did not set.
 - With a custom corpus tokenizer, companion pages are counted only when `corpus.manifest` is on, the only place that count is used. Live corpus requests call the tokenizer less, and a tokenizer that fails only on a companion page no longer switches the whole corpus to the built-in tokenizer.
 - The `corpus-tokenizer-fallback` warning no longer says the plan was restarted when the configured tokenizer failed to load.
+- The live schema corpus (`/schema/graph.jsonld`, `/schema/schema-map.xml`) now lets unexpected errors through to Astro, like the text corpora, so `astro dev` shows them and servers log them. Expected failures still answer the short plain-text 500 or 503.

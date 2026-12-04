@@ -3,7 +3,7 @@
 // hooks read, and the core artifacts a request names.
 import { RUNTIME, RUNTIME_CATALOG_LOADERS, RUNTIME_CORPUS_TOKENIZER_LOADER, RUNTIME_DYNAMIC_ROUTE_SOURCE, RUNTIME_MARKDOWN_RENDERER_LOADERS, RUNTIME_PLUGIN_LOADERS } from './runtime-config.js';
 import { cancelResponseBody, isIdentityEncoded, textResponse } from '../shared/http/respond.js';
-import { buildRuntimePageInventory, pageFromHtml, renderStandaloneArtifact, RuntimeCorpusPlanError, RuntimeCorpusLimitError, RuntimeCorpusCollectionError, RuntimePageLifecycleError, serveCorpusArtifact, serveSchemaCorpus } from './serve.js';
+import { buildRuntimePageInventory, pageFromHtml, renderStandaloneArtifact, RuntimeCorpusPlanError, RuntimeCorpusLimitError, RuntimeCorpusCollectionError, RuntimePageLifecycleError, RuntimeSchemaCorpusError, serveCorpusArtifact, serveSchemaCorpus } from './serve.js';
 import { RuntimeDynamicRouteDiscoveryError } from './dynamic-routes.js';
 import { warnDevCorpusRewriteFailure } from './rewrite-diagnostics.js';
 import { createRuntimePluginPageHandles, runtimePluginArtifactFor, serveRuntimePluginArtifact } from '../plugins/runtime/runtime-plugins.js';
@@ -119,6 +119,8 @@ export async function serveOwnedArtifact(req, context, next) {
       const limited = error instanceof RuntimeCorpusLimitError;
       const incomplete = error instanceof RuntimeCorpusCollectionError;
       const discovery = error instanceof RuntimeDynamicRouteDiscoveryError;
+      const invalid = error instanceof RuntimeSchemaCorpusError;
+      if (!limited && !incomplete && !discovery && !invalid) throw error;
       return textResponse({
         body: discovery ? `${error.message}\n` : limited ? `${error.message}\n` : 'astro-aeo: the semantic corpus is temporarily unavailable.\n',
         contentType: 'text/plain; charset=utf-8',
