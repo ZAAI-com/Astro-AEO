@@ -1,0 +1,23 @@
+packages/astro-aeo/src/output/build/deferred-writer.js
+  s_6e417685d83f35::t_4232d26b419b2d 344-349,393-396
+packages/astro-aeo/src/output/build/artifacts-messages.test.js
+  s_6e417685d83f35::t_5309a8e74c732b 351,358,372
+.changeset/verified-bug-fixes.md
+  s_6e417685d83f35::t_b147f005480732 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "71b629fff4643b07792acfa47eff502973758db7",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
