@@ -38,7 +38,7 @@ const UNSHIPPED = [
   'package.json',
   'README.md',
   'LICENSE',
-  'AGENTS.md',
+  '.claude/CLAUDE.md',
   'docs/rules.md',
   '.github/workflows/W1-Test.yml',
   'kit/config/tsconfig.base.json',

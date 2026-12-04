@@ -176,7 +176,7 @@ async function generatedSources({ command, configFirst, hot = false }) {
 }
 
 describe('hook list', () => {
-  // AGENTS.md names these five as the complete list. A sixth hook, or a missing one,
+  // .claude/CLAUDE.md names these five as the complete list. A sixth hook, or a missing one,
   // changes when the integration runs inside Astro, so it should be a deliberate edit here.
   test('aeo() wires exactly five Astro hooks', () => {
     const integration = aeo();

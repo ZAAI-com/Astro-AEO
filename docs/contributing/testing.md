@@ -12,8 +12,8 @@ to it. Run the commands below from the repository root: each delegates to the pa
 `pnpm --filter astro-aeo run <script>`. They also work inside `packages/astro-aeo/`, except the
 Biome and Changesets commands, which exist only at the root.
 
-Working on this repo with an AI agent? See [`AGENTS.md`](../../AGENTS.md) for the rules that span
-features. Notable changes are tracked in
+Working on this repo with an AI agent? See [`.claude/CLAUDE.md`](../../.claude/CLAUDE.md) for the
+rules that span features. Notable changes are tracked in
 [`packages/astro-aeo/CHANGELOG.md`](../../packages/astro-aeo/CHANGELOG.md).
 
 ## Quick start
