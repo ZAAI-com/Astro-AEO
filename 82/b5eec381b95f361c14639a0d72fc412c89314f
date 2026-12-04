@@ -1,0 +1,41 @@
+packages/astro-aeo/src/integration/uncommitted-builds.js
+  s_6e417685d83f35::t_aab064895a5092 1-40
+packages/astro-aeo/src/integration/uncommitted-builds.test.js
+  s_6e417685d83f35::t_353828d85562fd 1-55
+packages/astro-aeo/src/integration/build-done.js
+  s_6e417685d83f35::t_3ebdbe1b38dc5b 9,52-54,100-116,119-120,151,214,218,248
+packages/astro-aeo/test/fixtures/sites/marker-failure/astro.config.mjs
+  s_6e417685d83f35::t_0cbe1c64b83e70 1-24
+packages/astro-aeo/test/fixtures/sites/marker-failure/package.json
+  s_6e417685d83f35::t_0cbe1c64b83e70 1-6
+packages/astro-aeo/src/integration/hooks/astro-build-done.js
+  s_6e417685d83f35::t_3ebdbe1b38dc5b 93-94
+docs/contributing/architecture.md
+  s_6e417685d83f35::t_1c537afa645b4f 380-381
+packages/astro-aeo/src/integration/README.md
+  s_6e417685d83f35::t_b7b8ac9573012d 192-194
+  s_6e417685d83f35::t_1c537afa645b4f 43,166-191,195-197,209-210
+packages/astro-aeo/src/integration/build-failure.e2e.test.js
+  s_6e417685d83f35::t_a9f4bdb64478a6 1-3,5-50,53-54
+  s_6e417685d83f35::t_f0b79114714fe9 4,51-52
+packages/astro-aeo/test/fixtures/README.md
+  s_6e417685d83f35::t_1c537afa645b4f 27
+packages/astro-aeo/test/fixtures/sites/marker-failure/src/pages/index.astro
+  s_6e417685d83f35::t_0cbe1c64b83e70 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "82b5eec381b95f361c14639a0d72fc412c89314f",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
