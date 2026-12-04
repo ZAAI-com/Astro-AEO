@@ -1,0 +1,19 @@
+packages/astro-aeo/src/page/build/catalogs.js
+  s_6e417685d83f35::t_52a5235ed577b5 115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0c6c2aaa9c933e660e944e11a0aba3501813f2e3",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
