@@ -37,8 +37,8 @@ pnpm run test:ssr      # adapter e2e (builds and boots @astrojs/node)
 pnpm run test:trailing # always/never/ignore under a base path on the Node adapter
 pnpm run test:adapters # build five adapters; request-test Node, workerd, Deno, and Bun
 pnpm run release:check # schema, compatibility, tarball, adapters, and benchmarks
-pnpm run test:starter      # the starter's node:test suite (see below)
-pnpm run typecheck:starter # the starter's JSDoc types
+pnpm run test:starter      # the starter tool's node:test suite (see below)
+pnpm run typecheck:starter # the starter tool's JSDoc types
 ```
 
 To run one file, pass its path (or part of it) as a filter. To run one test, add `-t`:
@@ -95,10 +95,10 @@ Two Node scripts outside Vitest exercise real servers: `test:trailing` (the trai
 under a base path on the Node adapter) and `test:compat:node`, which CI runs once per pinned Astro
 and Node adapter pair. Both run `kit/scripts/checks/test-node-server-compat.mjs`.
 
-## The starter package
+## The starter tool
 
-`packages/create-astro-aeo/` (the command behind `npm create astro-aeo@latest`) has no Vitest. Its
-tests sit beside its code in `src/` as `*.test.js` and use `node:test`, so the package needs no
+`packages/create-astro-aeo/` (the private repository tool behind `pnpm run create`) has no Vitest.
+Its tests sit beside its code in `src/` as `*.test.js` and use `node:test`, so the tool needs no
 dependency to test itself:
 
 ```bash
@@ -108,25 +108,17 @@ pnpm run typecheck:starter # tsc --noEmit -p src in packages/create-astro-aeo
 
 The suite covers argument parsing, the non-interactive paths (a missing folder fails instead of
 waiting for input), refusing a folder that is not empty and an unknown template, `--dry-run`,
-`--list`, package-name sanitizing, writes that would leave the folder, and the install step with a
-stand-in package manager on `PATH`. It also scaffolds every recipe into a temporary folder and
-compares the result with the files git tracks in that recipe: byte for byte, except
-`package.json`, whose `name` and `astro-aeo` range are the only differences. Inside the
-repository the starter reads `recipes/` directly through `git ls-files`, so the tests need git and
-no pack step.
+`--list`, `--version`, package-name sanitizing, writes that would leave the folder, and the install
+step with a stand-in package manager on `PATH`. It also scaffolds every recipe into a temporary
+folder and compares the result with the files git tracks in that recipe: byte for byte, except
+`package.json`, whose `name` and `astro-aeo` range are the only differences, and Markdown whose
+links leave the recipe. The starter reads `recipes/` directly through `git ls-files`, so the tests
+need git and a clone of the repository.
 
-The pack test (`src/pack-templates.test.js`) runs the function the `prepack` script runs into a
-temporary folder, never into the package's own `templates/`, which the other test files (run in
-parallel) must not see. It checks 14 templates with a manifest entry each, the `_gitignore`
-renames, the pinned `astro-aeo` range and the absence of build output, and that scaffolding from
-the packed templates gives the same project as scaffolding from `recipes/`.
-
-`packages/astro-aeo/kit/scripts/release/starter-smoke.mjs` checks the real tarball: `npm pack`
-(whose `prepack` writes `templates/` and whose `postpack` removes it again, so the checkout stays
-clean) must hold the command, the modules it reaches, `README.md`, `LICENSE` and every recipe as
-a template, and nothing else. Without `--inspect-only` it also packs `astro-aeo`, scaffolds `blog`
-and `starlight` with the packed starter, installs them with the `astro-aeo` tarball and requires
-`astro build` and an `astro-aeo audit` with no errors.
+`packages/astro-aeo/kit/scripts/release/starter-smoke.mjs`, a step of the full release gate, runs
+the starter from the working tree to scaffold `blog` and `starlight` outside the repository,
+installs them with the `astro-aeo` tarball and requires `astro build` and an `astro-aeo audit` with
+no errors (see [releasing](releasing.md#the-starter-end-to-end)).
 
 ## Naming and placement
 
@@ -212,7 +204,7 @@ push to `main`:
 | Job | What it runs |
 | --- | --- |
 | `lint` | `pnpm run check`: Biome formatting and lint, warnings included |
-| `starter` | `typecheck:starter`, `test:starter` and `starter-smoke.mjs --inspect-only`: the starter's types, its `node:test` suite, and its tarball contents |
+| `starter` | `typecheck:starter` and `test:starter`: the starter tool's types and its `node:test` suite |
 | `test` (Astro 6 and Astro 7 legs) | On pull requests, Astro 7 leg only: `kit/scripts/release/check-changesets.mjs`. Both legs: `typecheck`, `test:types`, `test:types:js`, `pnpm test`, `test:dev`. Astro 7 leg only: `test:ssr`, `test:adapters:build`. The Astro 6 leg pins `astro@6` with `vite@7` in the package (`pnpm --filter astro-aeo add -D`). |
 | `adapter-runtime` | `test:adapters:runtime` with all four runtimes selected |
 | `edge-runtime` | `test:edge` |
@@ -230,11 +222,12 @@ workflow, or a local `pnpm run release:check` runs: the complete schema freshnes
 test` covers only `schema/astro-aeo.schema.json`), the migration-docs check, the release metadata
 check, the recipe link check, the package README sync check, the compatibility report, `test:trailing`, `test:recipes`, `benchmark:audit`, the adapter
 bundle baselines, the packed-tarball and git-dependency installs, the starter's scaffold, build
-and audit from its tarball, the IndexNow network smoke test and both performance benchmarks. See [releasing](releasing.md#the-release-check).
+and audit outside the repository, the IndexNow network smoke test and both performance
+benchmarks. See [releasing](releasing.md#the-release-check).
 
 Tag publication ([`W2-Release.yml`](../../.github/workflows/W2-Release.yml)) adds
-`--require-clean`, checks that the numeric tag equals the version and changelog of both packages,
-and refuses a dirty checkout before the packed-tarball and provider gates run.
+`--require-clean`, checks that the numeric tag equals the package and changelog version, and
+refuses a dirty checkout before the packed-tarball and provider gates run.
 
 ## Lint and format
 
@@ -244,9 +237,9 @@ Biome 2.6.9 formats and lints the whole repository from its root: `.biome.json` 
 `.astro` and YAML files are not touched.
 
 The width is deliberately wide: a statement stays on one line and the editor's soft wrap does the
-rest. Two things keep 100 columns: the recipes, which users copy and the starter ships as
-templates, and JSON configuration files, whose lists read better one entry per line. Markdown is
-not formatted by Biome; wrap prose at 100 by hand.
+rest. Two things keep 100 columns: the recipes, which users copy and the starter scaffolds
+projects from, and JSON configuration files, whose lists read better one entry per line. Markdown
+is not formatted by Biome; wrap prose at 100 by hand.
 
 ```bash
 pnpm run format  # biome format --write: rewrite files in place

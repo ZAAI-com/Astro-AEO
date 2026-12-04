@@ -130,7 +130,7 @@ describe('refusals', () => {
   test('bad arguments point to --help', async () => {
     const { code, err } = await cli(['--bogus']);
     assert.equal(code, 1);
-    assert.match(err, /Run create-astro-aeo --help for usage/);
+    assert.match(err, /Pass --help for usage/);
   });
 });
 
@@ -255,7 +255,7 @@ describe('scaffolding', () => {
   });
 });
 
-describe('the installed command', () => {
+describe('the command', () => {
   test('never waits for input without a terminal', () => {
     // stdin is an open pipe that never ends: a prompt would hang until the timeout.
     const result = spawnSync(process.execPath, [BIN], {

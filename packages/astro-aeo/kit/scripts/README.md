@@ -12,12 +12,12 @@ beside the script they cover as `*.test.js` and run in the `unit` project.
 | **`release/`** | | |
 | `release-check.mjs` | Runs the release gate: each step in order, stopping at the first failure | `pnpm run release:check`; `W1-Test.yml` manual run (`--require-clean`); `W2-Release.yml` (`--tag`, `--require-tag`, `--require-clean`) |
 | `check-changesets.mjs` | Passes when `changeset status` finds coverage since a Git ref, or when the changesets were already consumed into a new version and its changelog heading | `pnpm run changeset:check`; release:check, quick and full, unless `--require-tag`; `W1-Test.yml` pull request job |
-| `sync-package-readme.mjs` | Writes `packages/astro-aeo/README.md` from the root README with its relative links re-based for the package folder, and `LICENSE` as a byte copy, also into `packages/create-astro-aeo/`; `--check` fails when a committed copy differs | `pnpm run readme:sync`; release:check, quick and full (`--check`) |
-| `check-release-metadata.mjs` | Checks the version is SemVer with an exact `CHANGELOG.md` heading and matches the tag, and that `create-astro-aeo` has the same version; with `--require-tag`, also no pending changesets, the starter's changelog heading and a passed semantic validation record | release:check, quick and full |
+| `sync-package-readme.mjs` | Writes `packages/astro-aeo/README.md` from the root README with its relative links re-based for the package folder, and `LICENSE` as a byte copy; `--check` fails when a committed copy differs | `pnpm run readme:sync`; release:check, quick and full (`--check`) |
+| `check-release-metadata.mjs` | Checks the version is SemVer with an exact `CHANGELOG.md` heading and matches the tag; with `--require-tag`, also no pending changesets and a passed semantic validation record | release:check, quick and full |
 | `release-evidence.mjs` | `releaseEvidenceErrors`: validates a `<version>-semantic-validation.md` record (heading, release row, `Passed`, no `Pending`) | Imported by `check-release-metadata.mjs` |
 | `compatibility-report.mjs` | Diffs the published surface of the working tree against a release tag; fails on an unexpected removal or change, or writes the report | release:check, last step (`--check`, or `--sizes` with `--compat-report`); `pnpm run compat:report` |
 | `package-smoke.mjs` | Packs the package, checks size and contents against the import closure of every export, then installs the tarball (or a git dependency with `--git`) into a scratch Astro project and builds it | `pnpm run package:smoke`; release:check quick (`--inspect-only`), full (plain and `--git`) |
-| `starter-smoke.mjs` | Packs `packages/create-astro-aeo` and checks the tarball holds its command, the modules it reaches and every recipe as a template, and nothing else; without `--inspect-only`, also scaffolds `blog` and `starlight` with the packed starter, installs them with the packed `astro-aeo`, builds and audits them | release:check quick (`--inspect-only`), full (plain); `W1-Test.yml` `starter` job (`--inspect-only`) |
+| `starter-smoke.mjs` | Packs `astro-aeo`, runs the starter (`packages/create-astro-aeo`, a private repository tool) from the working tree to scaffold `blog` and `starlight` outside the repository, installs them with the packed `astro-aeo`, builds and audits them | release:check full |
 | `build-benchmark-baselines.mjs` | Builds the `node-baseline` and `cloudflare-baseline` fixtures, the adapter apps without Astro-AEO | release:check full |
 | `run-release-benchmark.mjs` | Rebuilds the Node and Cloudflare adapter fixtures, serves them, and runs the microbenchmark with requests, bundles and Worker startup, enforced and complete | release:check full, unless `--skip-performance` |
 | `update-benchmark-baseline.mjs` | Writes a committed baseline from a passing benchmark report; needs the report and `--output`, never defaults | `pnpm run benchmark:baseline` |
@@ -50,11 +50,11 @@ repository (`pnpm run check` at the repository root), schema freshness, migratio
 the recipe link check, the package README and LICENSE sync check, Changeset coverage, release
 metadata, `typecheck`, `test:types`, `test:types:js`, `pnpm test`, the starter's
 `typecheck:starter` and `test:starter` (from the repository root), the packed tarball contents
-checks of both packages (`package-smoke.mjs --inspect-only`, `starter-smoke.mjs --inspect-only`),
-and the compatibility check. The full gate (no `--quick`) replaces the contents checks with
-`test:dev`, `test:ssr`, `test:trailing`, both adapter projects, `test:edge`, `test:recipes`,
-`benchmark:audit`, the adapter bundle baselines, the tarball and git-dependency installs, the
-starter's scaffold, build and audit from its tarball, and the IndexNow smoke, then
+check (`package-smoke.mjs --inspect-only`), and the compatibility check. The full gate (no
+`--quick`) replaces the contents check with `test:dev`, `test:ssr`, `test:trailing`, both adapter
+projects, `test:edge`, `test:recipes`, `benchmark:audit`, the adapter bundle baselines, the
+tarball and git-dependency installs, the starter's scaffold, build and audit outside the
+repository, and the IndexNow smoke, then
 `benchmark:projects` and `run-release-benchmark.mjs` (both skipped with `--skip-performance`),
 and ends with the same compatibility check. `--require-clean` refuses a dirty worktree first,
 and `--tag <tag>` with `--require-tag` makes the metadata step strict and drops the Changeset

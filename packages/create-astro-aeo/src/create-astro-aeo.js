@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// The `create-astro-aeo` command, which `npm create astro-aeo@latest` runs.
+// The starter's command. `pnpm run create` at the repository root runs it.
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { run } from './cli.js';

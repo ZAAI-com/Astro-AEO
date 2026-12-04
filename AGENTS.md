@@ -15,9 +15,9 @@ artifacts, and owns the corpus paths when a project page renders on demand.
 ## Where things are
 
 The repository is a pnpm workspace. Its root is a private manifest that holds the shared tooling
-(Biome, Changesets) and delegates every other script to a package. The members are the two
-published packages, `packages/astro-aeo/` and the starter `packages/create-astro-aeo/`, and the
-14 example projects in `recipes/`, which link `astro-aeo` from the working tree.
+(Biome, Changesets) and delegates every other script to a package. The members are the one
+published package, `packages/astro-aeo/`, the private starter tool `packages/create-astro-aeo/`,
+and the 14 private example projects in `recipes/`, which link `astro-aeo` from the working tree.
 
 **Paths in this file and in the feature, kit and test READMEs that start with `src/`, `schema/`,
 `test/` or `kit/scripts/` (and `kit/benchmarks/`, `kit/config/vitest.config.js`) are relative to
@@ -33,13 +33,11 @@ package's `README.md` and `LICENSE` are generated copies of the root files
 `recipes/` complete example projects, `kit/config/` the TypeScript and Biome bases shared by
 packages, and `action.yml` the GitHub Action.
 
-The starter, `packages/create-astro-aeo/`, is the command `npm create astro-aeo@latest` runs: it
-scaffolds a new project from one of the recipes. `src/` holds the CLI and its colocated tests.
-`templates/` is generated: the package's `prepack` writes every recipe there (the files git
-tracks, `.gitignore` renamed to `_gitignore`, `astro-aeo` pinned to the current version,
-Markdown links that leave the recipe turned into GitHub URLs) and
-`postpack` removes it. It is git-ignored and never committed; without it, inside the repository,
-the CLI reads `recipes/` directly through the same function.
+The starter, `packages/create-astro-aeo/`, is a private repository tool, never published: from a
+clone, `pnpm run create -- ../my-site --template blog` scaffolds a new project from one of the
+recipes. `src/` holds the CLI and its colocated tests. It reads `recipes/` of the clone it runs in
+(the files git tracks, `astro-aeo` pinned to the current version, Markdown links that leave the
+recipe turned into GitHub URLs) and fails outside a clone.
 [Its README](packages/create-astro-aeo/README.md) is the user documentation.
 
 | To learn | Read |
@@ -117,8 +115,9 @@ Change none of these without an explicit owner decision; a removal also needs a 
 
 ## Package conventions
 
-Two packages are published: `astro-aeo` and `create-astro-aeo`. A Changesets fixed group gives
-them one version, and one tag publishes both (`docs/contributing/releasing.md`).
+One package is published: `astro-aeo`, from a numeric tag (`docs/contributing/releasing.md`).
+The starter `create-astro-aeo` and the recipes are private workspace members (version `0.0.0`),
+never versioned, tagged or published.
 
 - Plain ESM JavaScript with `// @ts-check` and JSDoc. Every shipped file runs as published, with
   no build step. Users install from the npm registry; because the package sits in a workspace
@@ -133,11 +132,11 @@ them one version, and one tag publishes both (`docs/contributing/releasing.md`).
   `render.yaml` keeping comments and key order; only `src/doctor/fix/render-yaml.js` loads it, by
   dynamic `import()` (R3). Do not add another without a comparably strong reason.
 - `create-astro-aeo` has zero runtime dependencies: only Node built-ins (`parseArgs`,
-  `readline/promises`, `fs/promises`, `child_process`). It never needs the network except to
-  install a scaffolded project's dependencies when asked, and starts the package manager with an
-  argument array. Keep it that way.
-- Both packages run on Node 22.22.1+ (the floor of `sitemap` 10, which `@astrojs/sitemap` uses);
-  `astro-aeo` also needs Astro 6+. Contributors use pnpm 11 and Node 22.23.4+ (Astro 7.4's floor).
+  `readline/promises`, `fs/promises`, `child_process`), plus git to list a recipe's files. It
+  never needs the network except to install a scaffolded project's dependencies when asked, and
+  starts the package manager with an argument array. Keep it that way.
+- `astro-aeo` and the starter run on Node 22.22.1+ (the floor of `sitemap` 10, which
+  `@astrojs/sitemap` uses); `astro-aeo` also needs Astro 6+. Contributors use pnpm 11 and Node 22.23.4+ (Astro 7.4's floor).
 - No em dashes anywhere, code comments and commit messages included: use a colon, comma or
   parentheses.
 
@@ -151,7 +150,7 @@ them one version, and one tag publishes both (`docs/contributing/releasing.md`).
 - A test that spawns a build owns its fixture root, because `unit` files run in parallel.
   Details: [`docs/contributing/testing.md`](docs/contributing/testing.md).
 - The starter has no Vitest: its colocated `*.test.js` files use `node:test` and run with
-  `pnpm run test:starter`.
+  `pnpm run test:starter`. They scaffold every recipe, so they run only inside the repository.
 
 ## Commands
 
@@ -166,6 +165,7 @@ pnpm test src/page/content.test.js       # one file; add -t "name" for one test
 pnpm run typecheck                       # JSDoc types across src/
 pnpm run test:types                      # declarations on TypeScript 5.5 (also test:types:js)
 pnpm run test:starter                    # the starter's node:test suite (types: typecheck:starter)
+pnpm run create -- ../my-site            # scaffold a project from a recipe with the starter
 pnpm run format                          # Biome over the whole repository; `pnpm run check` is what CI runs
 pnpm run readme:sync                     # after editing the root README.md or LICENSE
 pnpm run schema:generate                 # after a configuration or report contract change
@@ -183,10 +183,9 @@ pnpm run release:check -- --quick        # the broad gate before handoff
   need `pnpm changeset`. Docs, tests and maintenance use an empty one only when CI requires it. A
   feature README under `src/` ships, so editing it counts, and so does the root `README.md`,
   whose synced copy ships. `src/README.md`, `src/output/README.md` and `src/shared/README.md`
-  are maintainer notes that `files` excludes. Changesets lives at the root; the root manifest
-  and the recipes are private members that are never versioned or tagged. A recipe change that
-  should reach starter users needs a hand-written `create-astro-aeo` changeset, because the
-  templates are generated and no pattern sees it.
+  are maintainer notes that `files` excludes. Changesets lives at the root; the root manifest,
+  the starter and the recipes are private members that are never versioned or tagged, so a
+  change to them alone needs no changeset.
 - Before handoff, run checks proportional to the change, then `pnpm run release:check -- --quick`.
   Never run two full release gates on one machine at once: they bind fixed loopback ports and
   build into the same fixture folders. Versioning, the full gate and publication are in

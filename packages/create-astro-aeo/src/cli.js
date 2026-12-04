@@ -60,7 +60,7 @@ export async function run(argv, io) {
 
     const folder = options.target ?? (prompter ? await prompter.text('Where should the new project go?', DEFAULT_FOLDER) : undefined);
     if (folder === undefined) {
-      throw new UsageError('missing the project folder; pass it first, for example: npm create astro-aeo@latest my-site');
+      throw new UsageError('missing the project folder; pass it first, for example: pnpm run create -- ../my-site');
     }
     const target = resolve(io.cwd, folder);
     // Relative to where the user is, unless that climbs out of it: then the absolute path.
@@ -112,7 +112,7 @@ export async function run(argv, io) {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     io.stderr.write(`create-astro-aeo: ${message}\n`);
-    if (error instanceof UsageError) io.stderr.write('Run create-astro-aeo --help for usage.\n');
+    if (error instanceof UsageError) io.stderr.write('Pass --help for usage.\n');
     return 1;
   } finally {
     prompter?.close();

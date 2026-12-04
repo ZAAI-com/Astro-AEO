@@ -38,6 +38,12 @@ describe('parseOptions', () => {
     assert.equal(parseOptions(['-v']).version, true);
   });
 
+  test('skips the leading -- that pnpm run passes on', () => {
+    assert.deepEqual(parseOptions(['--', 'my-site', '--template', 'blog']), parseOptions(['my-site', '--template', 'blog']));
+    assert.equal(parseOptions(['--', '--help']).help, true);
+    assert.equal(parseOptions(['--']).target, undefined);
+  });
+
   test('rejects unknown options, extra folders and contradictions as usage errors', () => {
     for (const argv of [['--templates', 'blog'], ['--template'], ['one', 'two'], ['--install', '--no-install'], [''], ['--template', ' ']]) {
       assert.throws(() => parseOptions(argv), UsageError, JSON.stringify(argv));

@@ -1,42 +1,42 @@
 # create-astro-aeo
 
-Start a new Astro project with [Astro-AEO](https://github.com/ZAAI-com/Astro-AEO) already set up,
-from one of its example recipes.
+A repository tool that starts a new Astro project with [Astro-AEO](../../README.md) already set
+up, from one of the example projects in [`recipes/`](../../recipes/README.md). It is private and
+never published: it runs from a clone of the repository, where it reads the recipes. Without a
+clone, copy a recipe folder instead (the root [README](../../README.md#recipes) explains how).
+
+From the root of a clone, after `pnpm install`:
 
 ```bash
-npm create astro-aeo@latest
+pnpm run create -- ../my-site --template blog
 ```
 
-The same with the other package managers:
+or, without pnpm's script runner:
 
 ```bash
-pnpm create astro-aeo
-yarn create astro-aeo
-bun create astro-aeo
+node packages/create-astro-aeo/src/create-astro-aeo.js ../my-site --template blog
 ```
 
-It asks three questions: the folder for the project, the template, and whether to install the
-dependencies now. Each question has an option, so a script can answer all of them and never wait
-for input:
+A relative folder is taken from the repository root, so `../my-site` puts the project next to the
+clone. Without options it asks three questions: the folder for the project, the template, and
+whether to install the dependencies now. Each question has an option, so a script can answer all
+of them and never wait for input:
 
 ```bash
-npm create astro-aeo@latest my-site -- --template blog --install
-pnpm create astro-aeo my-docs --template starlight --yes
+pnpm run create -- ../my-docs --template starlight --yes
 ```
 
-npm passes options to the starter only after `--`; pnpm, yarn and bun pass them directly.
-
-Scaffolding works offline: every template is bundled in the package. Only installing the
-dependencies uses the network, and only when you ask for it.
+Scaffolding works offline. Only installing the dependencies uses the network, and only when you
+ask for it.
 
 ## Templates
 
-Every template is one of the projects in the repository's [`recipes/`](../../recipes/README.md)
-folder: a small, complete Astro site that builds on its own and passes `astro-aeo audit` with no
-errors. Print them with `--list`:
+Every template is one of the projects in [`recipes/`](../../recipes/README.md): a small, complete
+Astro site that builds on its own and passes `astro-aeo audit` with no errors. Print them with
+`--list`:
 
 ```bash
-npm create astro-aeo@latest -- --list
+pnpm run create -- --list
 ```
 
 | Template | Shows |
@@ -47,7 +47,7 @@ npm create astro-aeo@latest -- --list
 | `saas`, `commerce`, `local-business`, `i18n`, `ssr` | an app area kept out, product graphs, a local business, two languages, on-demand rendering |
 | `emdash`, `emdash-blog`, `emdash-marketing`, `emdash-portfolio`, `emdash-starter`, `emdash-cloudflare` | sites managed in [EmDash](https://emdashcms.com/), one per EmDash template, a mix of them, and the mix on Cloudflare |
 
-The EmDash templates keep their content in a database. The next steps the starter prints include
+The EmDash templates keep their content in a database. The next steps the tool prints include
 creating it (`npm run db:setup` loads the sample content), and each project's `README.md` explains
 the rest. Every project's `README.md` says what it shows and which files to look at.
 
@@ -63,7 +63,7 @@ the rest. Every project's `README.md` says what it shows and which files to look
 | `--dry-run` | Print the files it would write and the command it would run, and write nothing. |
 | `--force` | Scaffold into a folder that is not empty, overwriting files of the same name. |
 | `-h`, `--help` | Print the usage and exit. |
-| `-v`, `--version` | Print the version and exit. |
+| `-v`, `--version` | Print the `astro-aeo` version that new projects pin (as `^<version>`), the one in `packages/astro-aeo/package.json`, and exit. The tool has no version of its own. |
 
 Questions appear only for what no option settles, and only in an interactive terminal. Without a
 terminal (in CI, for example) the folder is required, the template defaults to `marketing`, and
@@ -73,18 +73,32 @@ nothing is installed unless `--install` is given.
 
 1. Refuses a folder that is not empty, unless `--force` is given. A folder holding only `.git`
    counts as empty.
-2. Copies the template into the folder, and never writes outside it.
-3. Sets the `name` in `package.json`. The rest of the template stays as it is, including its
-   `astro-aeo` dependency, which is pinned to the release the starter came with.
+2. Copies the files git tracks in the recipe into the folder (never `node_modules`, `dist` or other
+   build output), and never writes outside it.
+3. Sets the `name` in `package.json` and pins its `astro-aeo` dependency to
+   `^<version of packages/astro-aeo>`. Relative Markdown links that leave the recipe (to a sibling
+   recipe, say) become GitHub URLs, because the copy has no siblings. The rest of the recipe stays
+   as it is.
 4. With `--install` (or a yes to the question), runs `npm install`, `pnpm install`, `yarn install`
-   or `bun install`, whichever package manager started it.
+   or `bun install`, whichever package manager started it: `pnpm run create` installs with pnpm,
+   and `node` on its own with npm.
 5. Prints the next steps for that package manager: install, build, and audit the build.
+
+## Working on it
+
+It has zero runtime dependencies (only Node built-ins) and no build step. Its tests sit beside its
+code in `src/` and use `node:test`; from the repository root:
+
+```bash
+pnpm run test:starter      # node --test "src/**/*.test.js"
+pnpm run typecheck:starter # tsc --noEmit -p src
+```
+
+[Testing](../../docs/contributing/testing.md#the-starter-tool) says what the suite covers, and
+the full release gate scaffolds `blog` and `starlight` with it, installs them with the packed
+`astro-aeo`, builds and audits them.
 
 ## Requirements
 
-Node 22.22.1 or newer runs the starter. The templates use Astro 7.4, which needs Node 22.23.4 or
-newer to build them.
-
-## License
-
-MIT
+Node 22.22.1 or newer runs the tool. The templates use Astro 7.4, which needs Node 22.23.4 or newer
+to build them.

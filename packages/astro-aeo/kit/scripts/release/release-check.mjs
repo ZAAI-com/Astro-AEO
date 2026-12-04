@@ -47,8 +47,9 @@ const steps = [
   ['Oldest supported TypeScript consumer', 'pnpm', ['run', 'test:types']],
   ['JavaScript/JSDoc consumer', 'pnpm', ['run', 'test:types:js']],
   ['Unit, CLI, and static build tests', 'pnpm', ['test']],
-  // The starter package, create-astro-aeo, has its own types and node:test suite, which
-  // scaffolds every recipe; both run from the workspace root through its delegating scripts.
+  // The starter, create-astro-aeo (a private repository tool), has its own types and
+  // node:test suite, which scaffolds every recipe; both run from the workspace root through
+  // its delegating scripts.
   ['Starter types', 'pnpm', ['run', 'typecheck:starter'], REPO_ROOT],
   ['Starter CLI and scaffolding tests', 'pnpm', ['run', 'test:starter'], REPO_ROOT],
 ];

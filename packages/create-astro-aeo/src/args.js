@@ -8,13 +8,13 @@ export const DEFAULT_TEMPLATE = 'marketing';
 export const DEFAULT_FOLDER = 'astro-aeo-site';
 
 export const USAGE = `Usage:
-  npm create astro-aeo@latest [folder] -- [options]
-  pnpm create astro-aeo [folder] [options]
-  yarn create astro-aeo [folder] [options]
-  bun create astro-aeo [folder] [options]
+  pnpm run create -- [folder] [options]
+  node packages/create-astro-aeo/src/create-astro-aeo.js [folder] [options]
 
-Creates a new Astro project with Astro-AEO from one of its example recipes.
-Scaffolding works offline; only installing dependencies uses the network.
+Creates a new Astro project with Astro-AEO from one of the recipes in recipes/.
+Run it from the root of a clone of the Astro-AEO repository: a relative folder is
+taken from there, so ../my-site puts the project next to the clone. Scaffolding
+works offline; only installing dependencies uses the network.
 
 Options:
   --template <name>  The recipe to start from (see --list). Default: ${DEFAULT_TEMPLATE}
@@ -52,14 +52,15 @@ nothing is installed unless --install is given.
 export class UsageError extends Error {}
 
 /**
- * @param {string[]} argv The arguments after the script name.
+ * @param {string[]} argv The arguments after the script name. A leading `--` is skipped:
+ *   `pnpm run create -- my-site` passes it on, and no folder is named `--`.
  * @returns {Options}
  */
 export function parseOptions(argv) {
   /** @type {ReturnType<typeof parse>} */
   let parsed;
   try {
-    parsed = parse(argv);
+    parsed = parse(argv[0] === '--' ? argv.slice(1) : argv);
   } catch (error) {
     throw new UsageError(error instanceof Error ? error.message : String(error));
   }

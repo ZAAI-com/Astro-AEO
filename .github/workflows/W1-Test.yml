@@ -59,8 +59,8 @@ jobs:
       - name: Check formatting and lint rules
         run: pnpm run check
 
-  # The starter package: zero runtime dependencies, its own node:test suite (which scaffolds
-  # every recipe from the files git tracks) and its own type check.
+  # The starter, a private repository tool: zero runtime dependencies, its own node:test
+  # suite (which scaffolds every recipe from the files git tracks) and its own type check.
   starter:
     name: create-astro-aeo
     runs-on: ubuntu-latest
