@@ -45,7 +45,7 @@ recipe turned into GitHub URLs), fails outside a clone and refuses a target fold
 | --- | --- |
 | The feature list, entry files and zones | [`src/README.md`](../packages/astro-aeo/src/README.md) |
 | Build and request flows, the architecture guard | [`docs/docs/contributing/architecture.md`](../docs/docs/contributing/architecture.md) |
-| Running and placing tests, what CI runs | [`docs/docs/contributing/testing.md`](../docs/docs/contributing/testing.md), [`test/README.md`](../packages/astro-aeo/test/README.md) |
+| Running and placing tests, what CI runs | [`test/README.md`](../packages/astro-aeo/test/README.md) |
 | Changesets, release gates, the tag | [`kit/scripts/release/README.md`](../packages/astro-aeo/kit/scripts/release/README.md) |
 | Tooling and every script | [`kit/README.md`](../packages/astro-aeo/kit/README.md), shared configs in [`kit/config/README.md`](../kit/config/README.md) |
 
@@ -149,7 +149,7 @@ never versioned, tagged or published.
 - One Vitest config, `kit/config/vitest.config.js`, defines seven projects. Every caller passes
   `--config` and `--project`; the package scripts do it for you.
 - A test that spawns a build owns its fixture root, because `unit` files run in parallel.
-  Details: [`docs/docs/contributing/testing.md`](../docs/docs/contributing/testing.md).
+  Details: [`test/README.md`](../packages/astro-aeo/test/README.md).
 - The starter has no Vitest: its colocated `*.test.js` files use `node:test` and run with
   `pnpm run test:starter`. They scaffold every recipe, so they run only inside the repository.
 

@@ -98,8 +98,8 @@ pnpm run test:starter      # node --test "src/**/*.test.js"
 pnpm run typecheck:starter # tsc --noEmit -p src
 ```
 
-[Testing](../../docs/docs/contributing/testing.md#the-starter-tool) says what the suite covers, and
-the full release gate scaffolds `blog` and `starlight` with it, installs them with the packed
+[The starter tool](../astro-aeo/test/README.md#the-starter-tool) says what the suite covers, and the
+full release gate scaffolds `blog` and `starlight` with it, installs them with the packed
 `astro-aeo`, builds and audits them.
 
 ## Requirements

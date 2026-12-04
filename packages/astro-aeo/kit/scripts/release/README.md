@@ -1,12 +1,12 @@
 # Releasing
 
-How a change becomes an npm release today: changesets, the release check, the compatibility
-report, the tarball check, the benchmarks, the release evidence record, and the tag that
-publishes. Only `astro-aeo` is published; the starter `create-astro-aeo` is a private repository
-tool. For the test suites themselves see [testing](../../../../../docs/docs/contributing/testing.md);
-for a one-line summary of each script in this folder see [`kit/scripts/README.md`](../README.md).
-Paths that start with `src/`, `schema/`, `test/` or `kit/` (other than the shared `kit/config/`
-bases) are relative to `packages/astro-aeo/`.
+How a change becomes an npm release today: changesets, the release check, the compatibility report,
+the tarball check, the benchmarks, the release evidence record, and the tag that publishes. Only
+`astro-aeo` is published; the starter `create-astro-aeo` is a private repository tool. For the test
+suites themselves see the [test README](../../../test/README.md); for a one-line summary of each
+script in this folder see [`kit/scripts/README.md`](../README.md). Paths that start with `src/`,
+`schema/`, `test/` or `kit/` (other than the shared `kit/config/` bases) are relative to
+`packages/astro-aeo/`.
 
 ## Roles
 
@@ -76,7 +76,7 @@ Both modes start with these steps:
 
 | Step | Command | What it protects |
 | --- | --- | --- |
-| Formatting and lint rules | `pnpm run check` | Biome finds no formatting difference, lint error or lint warning. Fix with `pnpm run format`; see [testing](../../../../../docs/docs/contributing/testing.md#lint-and-format). |
+| Formatting and lint rules | `pnpm run check` | Biome finds no formatting difference, lint error or lint warning. Fix with `pnpm run format`; see [lint and format](../../../test/README.md#lint-and-format). |
 | Configuration schema freshness | `kit/scripts/schema/check-schema.mjs` | Every committed `schema/*.json` equals its generator's output, the configuration schema covers every resolved option, and its defaults match `resolveConfig()`. Fix with `pnpm run schema:generate`; never hand-edit the schema files. |
 | Migration documentation freshness | `kit/scripts/checks/check-migration-docs.mjs` | The "Migrating to 2.0" section of `docs/README.md` names both sides of every removed 1.0 key. |
 | Recipes link the working tree | `kit/scripts/checks/check-recipe-links.mjs` | Every folder under `recipes/` is a workspace member whose plain `astro-aeo` range resolves to `packages/astro-aeo` in the lockfile and in its `node_modules`, so `test:recipes` never tests a registry copy. |
@@ -88,7 +88,7 @@ Both modes start with these steps:
 | JavaScript/JSDoc consumer | `pnpm run test:types:js` | The declarations from checked JavaScript |
 | Unit, CLI, and static build tests | `pnpm test` | The default suite, golden builds included |
 | Starter types | `pnpm run typecheck:starter` (repository root) | JSDoc types across `packages/create-astro-aeo/src/` |
-| Starter CLI and scaffolding tests | `pnpm run test:starter` (repository root) | The starter's `node:test` suite, which scaffolds every recipe (see [testing](../../../../../docs/docs/contributing/testing.md#the-starter-tool)) |
+| Starter CLI and scaffolding tests | `pnpm run test:starter` (repository root) | The starter's `node:test` suite, which scaffolds every recipe (see [the starter tool](../../../test/README.md#the-starter-tool)) |
 
 The quick gate then runs:
 
@@ -189,8 +189,8 @@ the published subpaths, and type-checks a TypeScript and a JSDoc consumer on Typ
 
 The starter, `packages/create-astro-aeo/`, is never packed or published: it reads `recipes/` in the
 clone it runs in. Its `node:test` suite compares every scaffolded recipe with the files git tracks
-(see [testing](../../../../../docs/docs/contributing/testing.md#the-starter-tool)); this step proves
-that such a project also works outside the repository, against the package as npm would install it.
+(see [the starter tool](../../../test/README.md#the-starter-tool)); this step proves that such a
+project also works outside the repository, against the package as npm would install it.
 [`kit/scripts/release/starter-smoke.mjs`](starter-smoke.mjs) packs `astro-aeo`, runs the starter
 from the working tree to scaffold `blog` and `starlight` into scratch folders outside the
 repository, checks that each pins `astro-aeo` to `^<version of packages/astro-aeo>`, installs each
@@ -267,11 +267,12 @@ describes. The compatibility report files for the version are written by the rep
 4. The maintainer merges to `main` and pushes a numeric tag equal to the version, such as
    `2.0.1`, with no leading `v`.
 
-The tag triggers [`W2-Release.yml`](../../../../../.github/workflows/W2-Release.yml) (tags matching
-`[0-9]*.[0-9]*.[0-9]*`):
+The tag triggers [`W2-Release.yml`](../../../../../.github/workflows/W2-Release.yml) (tags
+matching `[0-9]*.[0-9]*.[0-9]*`):
 
-1. `astro-node-runtime` runs [`X1-Node-Compat.yml`](../../../../../.github/workflows/X1-Node-Compat.yml), the
-   real Node-server contract on the pinned Astro and Node adapter pairs.
+1. `astro-node-runtime` runs
+   [`X1-Node-Compat.yml`](../../../../../.github/workflows/X1-Node-Compat.yml), the real
+   Node-server contract on the pinned Astro and Node adapter pairs.
 2. `publish`, which needs that job, checks out the full history (the project benchmark builds the
    `1.6.0` tag), installs Node, Deno and Bun from `kit/config/.tool-versions`, verifies that npm
    is 11.5.1 or newer, installs with `--frozen-lockfile`, and runs

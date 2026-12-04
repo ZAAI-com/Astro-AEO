@@ -1,36 +1,61 @@
 # Tests
 
+How to run, write and place tests in this repository, and what continuous integration (CI) runs.
 Most tests sit beside the code they cover, as `*.test.js` under `src/` and `kit/`. This folder
 holds the suites that cover the whole package or the repository, the pieces tests share, and
-the fixtures. Paths here are relative to `packages/astro-aeo/`, except `recipes/`, which is at
-the repository root. Development commands are also listed in
-[docs/docs/contributing/testing.md](../../../docs/docs/contributing/testing.md).
+the fixtures. The package is authored as plain ESM JavaScript with JSDoc types and hand-written
+declaration files (`src/index.d.ts` and the other public `.d.ts` files), so it needs no build
+step. Tests therefore run against the working tree as it would ship. For the module layout see
+[architecture](../../../docs/docs/contributing/architecture.md); for the release gate see the
+[release guide](../kit/scripts/release/README.md).
 
-## Vitest projects
+The package lives in `packages/astro-aeo/` of a pnpm workspace. Paths on this page that start
+with `src/`, `schema/`, `test/` or `kit/` are relative to it, except the shared `kit/config/`
+bases, which sit at the repository root like `recipes/`. Run the commands below from the
+repository root: each delegates to the package with `pnpm --filter astro-aeo run <script>`. They
+also work inside `packages/astro-aeo/`, except the Biome and Changesets commands, which exist
+only at the root.
 
-One config, [`kit/config/vitest.config.js`](../kit/config/vitest.config.js), defines seven
-projects. Always run them through the package scripts, which pass `--config` and `--project`
-(from the repository root or from `packages/astro-aeo/`). With `projects` set, a bare
-`vitest run` would run every suite, and Vitest does not discover a config outside its working
-directory, so a caller that bypasses the scripts must pass both.
+Working on this repo with an AI agent? See [`.claude/CLAUDE.md`](../../../.claude/CLAUDE.md) for
+the rules that span features. Notable changes are tracked in
+[`packages/astro-aeo/CHANGELOG.md`](../CHANGELOG.md).
 
-| Project | Contains | Files | Run |
-| --- | --- | --- | --- |
-| `unit` | Unit, CLI and build e2e tests, repository checks | `src/**` and `kit/**` `*.test.js` (not `*.dev.test.js` or `*.ssr.test.js`), `test/repo/`, `test/e2e/` | `pnpm test`, or `pnpm test <file>` for one file |
-| `ssr` | Builds and boots an adapter server | `src/**/*.ssr.test.js` | `pnpm run test:ssr` |
-| `dev` | Starts `astro dev`, one file at a time | `src/**/*.dev.test.js` | `pnpm run test:dev` |
-| `adapters-build` | Builds the Node, Cloudflare, Deno, Vercel, Netlify and static Cloudflare fixtures | `test/adapters/build.test.js` | `pnpm run test:adapters:build` |
-| `adapters-runtime` | The request contract on Node, workerd, Deno and Bun | `test/adapters/runtime.test.js`, `test/adapters/static-cloudflare.test.js` | `pnpm run test:adapters:runtime` |
-| `edge` | The Cloudflare edge handler in real workerd | `test/edge/` | `pnpm run test:edge` |
-| `recipes` | Builds and audits every project in `recipes/` | `test/recipes/` | `pnpm run test:recipes` |
+## Quick start
 
-The adapter, edge and recipe projects run one file at a time with longer timeouts.
-`ASTRO_AEO_ADAPTER_RUNTIMES` (default `node,cloudflare,deno,bun`) selects the runtimes
-`adapters-runtime` exercises. The recipes are workspace members: each is built with the Astro
-it installs, after `recipes.test.js` checks that its `astro-aeo` links this working tree
-(`kit/scripts/checks/check-recipe-links.mjs`). `pnpm run test:adapters` runs both adapter projects. Only `unit` runs in `pnpm test`; the others
-are opt-in because they build or boot real servers. `pnpm run release:check` runs all of them
-(see [kit/scripts/README.md](../kit/scripts/README.md#the-release-gate)).
+Contributors need pnpm 11 (`packageManager` pins `pnpm@11.17.0`) and Node 22.23.4 or newer, the
+floor of the locked Astro 7.4 development dependency. CI installs the Node version pinned in
+`kit/config/.tool-versions` (`nodejs 24.23.0`). The published package itself runs on Node 22.22.1
+or newer.
+
+```bash
+pnpm install
+pnpm test              # colocated unit + CLI + build e2e tests (Vitest)
+pnpm run test:watch    # Vitest in watch mode
+pnpm run test:dev      # dev-server e2e (spawns astro dev)
+pnpm run typecheck     # tsc --noEmit against JSDoc types
+pnpm run test:types    # public declarations on the TypeScript 5.5 floor
+pnpm run test:types:js # the same declarations from a checked JavaScript consumer
+pnpm run demo:dev      # run the demo site in test/fixtures/sites/demo
+pnpm run demo:build    # build the demo site
+pnpm run demo:validate # run the validator CLI on the demo build
+pnpm run test:ssr      # adapter e2e (builds and boots @astrojs/node)
+pnpm run test:trailing # always/never/ignore under a base path on the Node adapter
+pnpm run test:adapters # build five adapters; request-test Node, workerd, Deno, and Bun
+pnpm run release:check # schema, compatibility, tarball, adapters, and benchmarks
+pnpm run test:starter      # the starter tool's node:test suite (see below)
+pnpm run typecheck:starter # the starter tool's JSDoc types
+```
+
+To run one file, pass its path (or part of it) as a filter. To run one test, add `-t`:
+
+```bash
+pnpm test src/page/content.test.js
+pnpm test src/page/content.test.js -t "some test name"
+pnpm run test:dev src/serving/middleware.dev.test.js
+```
+
+Before handing off a change, run checks proportional to it, then `pnpm run release:check -- --quick`
+as a broad local gate (see [the release check](../kit/scripts/release/README.md#the-release-check)).
 
 ## Naming and placement
 
@@ -41,10 +66,18 @@ are opt-in because they build or boot real servers. `pnpm run release:check` run
 | `*.dev.test.js` | Starts `astro dev`; collected only under `src/`, by the `dev` project |
 | `*.ssr.test.js` | Builds and boots an adapter server; collected only under `src/`, by the `ssr` project |
 
-A new test goes beside the code it tests. A suite that builds a whole site to check the package
-as a whole goes in `test/e2e/`. A check of the repository itself (layout, links, paths,
-workflows) goes in `test/repo/`. A test that spawns a build must own its fixture root: see
-[fixtures/README.md](fixtures/README.md).
+- Tests are colocated next to the source they cover as `*.test.js`, under `src/` or `kit/`. The
+  `src/` root holds no tests (the architecture guard's R9).
+- A default-configuration test that shells out to `astro build` is named `*.e2e.test.js`. It runs
+  in `unit`, so CI's Node compatibility legs run it too.
+- `*.dev.test.js` and `*.ssr.test.js` must sit under `src/`: those projects include only `src/**`,
+  and `unit` excludes both suffixes everywhere.
+- A suite that builds a whole site to check the package as a whole goes in `test/e2e/`. A check of
+  the repository itself (layout, links, paths, workflows) goes in `test/repo/`.
+- Any test that spawns a build must own its fixture root. Vitest runs `unit` files in parallel,
+  and two Astro builds cannot safely share an output folder. See
+  [fixtures/README.md](fixtures/README.md).
+- Add or update tests with every behavior change.
 
 ## Folders
 
@@ -53,7 +86,7 @@ workflows) goes in `test/repo/`. A test that spawns a build must own its fixture
 | `adapters/` | The adapter build and runtime suites, and `helpers.js` (build an adapter fixture, start and stop its server, fetch with a host header) |
 | `edge/` | `cloudflare-workerd.test.js`: the Cloudflare handler in workerd in front of a real static build |
 | `recipes/` | `recipes.test.js` builds and audits each recipe; `emdash.test.js` builds the EmDash recipes, seeds their databases and checks them on a running server |
-| `contracts/` | Expectation tables several suites share, so they cannot disagree: `accept.js` (re-exports the shipped Accept table), `hreflang-url.js`, `schema-components.js`, `tab-panels.js`. They are not tests |
+| `contracts/` | Expectation tables several suites share, so they cannot disagree: `accept.js` (re-exports the shipped Accept table, which the middleware, the edge handlers and the workerd suite all test against), `hreflang-url.js`, `schema-components.js`, `tab-panels.js`. They are not tests |
 | `setup/` | `paths.js` and the global setup `clear-processing-caches.js` |
 | `repo/` | Repository checks: the architecture guard (`architecture.config.js`, `architecture.rules.js`, `architecture.test.js`), Markdown links, the path tripwire, the sort locale guard, the roots, the cache setup, the workflows and `action.yml` |
 | `e2e/` | Whole-package builds: the demo site, the 1.0 and 1.2 golden outputs, the 1.0 to 2.0 config compatibility, the 1.2 representations |
@@ -75,6 +108,58 @@ workflows) goes in `test/repo/`. A test that spawns a build must own its fixture
 Tests do not compute the repository root or a fixture path themselves (no per-file `REPO`
 constant, no counting `..` from `import.meta.url`), so a file move changes one line here.
 
+## Vitest projects
+
+One config, [`kit/config/vitest.config.js`](../kit/config/vitest.config.js), defines seven
+projects. Its global setup runs once per run, whichever projects are selected (see
+[global setup](#global-setup)). The defaults are a 120-second test and hook timeout and an
+exclusion of `test/fixtures/**` and `recipes/**`.
+
+| Project | Script | Files | Needs |
+| --- | --- | --- | --- |
+| `unit` | `pnpm test` (or `pnpm test <file>` for one file), `test:watch` | `src/**/*.test.{js,ts}`, `kit/**/*.test.{js,ts}`, `test/repo/**/*.test.js`, `test/e2e/**/*.test.js`, minus `*.dev.test.js` and `*.ssr.test.js` | Node only: unit, CLI and build e2e tests and the repository checks. The `*.e2e.test.js` files spawn `astro build`. Files run in parallel. |
+| `ssr` | `test:ssr` | `src/**/*.ssr.test.js` | Builds and boots an `@astrojs/node` server |
+| `dev` | `test:dev` | `src/**/*.dev.test.js` | Spawns `astro dev`; one file at a time |
+| `adapters-build` | `test:adapters:build` | `test/adapters/build.test.js` | Builds the Node, Cloudflare, Deno, Vercel, Netlify and static Cloudflare fixtures; one file at a time, 180-second timeout |
+| `adapters-runtime` | `test:adapters:runtime` | `test/adapters/runtime.test.js`, plus `test/adapters/static-cloudflare.test.js` when `cloudflare` is selected | The request contract on Node, workerd (through `astro preview`), Deno and Bun; one file at a time, 180-second timeout |
+| `edge` | `test:edge` | `test/edge/**/*.test.js` | The Cloudflare edge handler in real workerd, through Wrangler; one file at a time, 180-second timeout |
+| `recipes` | `test:recipes` | `test/recipes/**/*.test.js` | Builds and audits every project under `recipes/`; the EmDash recipes also seed a database and run a server; 300-second timeout |
+
+Only `unit` runs in `pnpm test`; the others are opt-in because they build or boot real servers.
+`pnpm run release:check` runs all of them (see
+[kit/scripts/README.md](../kit/scripts/README.md#the-release-gate)). The recipes are workspace
+members: each is built with the Astro it installs, after `recipes.test.js` checks that its
+`astro-aeo` links this working tree (`kit/scripts/checks/check-recipe-links.mjs`).
+
+Always run the projects through the package scripts, which pass `--config` and `--project` (from
+the repository root or from `packages/astro-aeo/`). With `projects` set, a bare `vitest run`
+would run every project, the slow ones included, and Vitest does not discover a config outside its
+working directory, so a caller that bypasses the scripts must pass both. Run it in the package
+folder:
+
+```bash
+cd packages/astro-aeo
+pnpm exec vitest run --config kit/config/vitest.config.js --project unit src/page
+```
+
+`pnpm run test:adapters` runs `test:adapters:build` and then `test:adapters:runtime`. The build
+half verifies provider artifacts even where a provider's local runtime is not installed. Vercel
+and Netlify are build and artifact checks only. Bun serves the Node fixture's build, because Astro
+has no official Bun adapter.
+
+**Runtimes.** `ASTRO_AEO_ADAPTER_RUNTIMES` selects the runtimes `adapters-runtime` exercises, as
+a comma-separated subset of `node,cloudflare,deno,bun` (the default when unset); any other name
+is an error. When the variable is unset, a missing Deno or Bun skips that runtime's suite. When it
+is set, a selected runtime that is missing fails. Deno and Bun are pinned exactly in
+`kit/config/.tool-versions` (`deno 2.9.8`, `bun 1.4.5`), and
+`kit/scripts/checks/check-runtime-version.mjs` checks the installed version before their suites
+run. workerd is not in that file: it comes from the npm dependencies (Wrangler and the Cloudflare
+adapter) at the version the lockfile resolves.
+
+Two Node scripts outside Vitest exercise real servers: `test:trailing` (the trailing-slash matrix
+under a base path on the Node adapter) and `test:compat:node`, which CI runs once per pinned Astro
+and Node adapter pair. Both run `kit/scripts/checks/test-node-server-compat.mjs`.
+
 ## Global setup
 
 Every run starts with [`setup/clear-processing-caches.js`](setup/clear-processing-caches.js),
@@ -85,3 +170,151 @@ edits, so a warm cache could serve Markdown extracted by older code. The setup w
 `.astro/aeo-cache/processing-v1`, keeping the ownership and IndexNow ledgers beside it. It does
 not descend into `node_modules`, `dist`, `src`, `public`, `seed`, dot-folders or symbolic
 links. `test/repo/clear-caches.test.js` covers it.
+
+## Fixtures and frozen files
+
+Fixtures live in `test/fixtures/`, grouped by kind: `sites/`, `adapters/`, `golden/`,
+`consumers/`, `prebuilt/`, `corpus/`, `html/` and `shared/`.
+[`test/fixtures/README.md`](fixtures/README.md) describes each one.
+
+Some files record what a published release produced and must never be regenerated from the
+current implementation:
+
+- `test/fixtures/golden/golden-1.0/expected.json`: output of the actual 1.0 release.
+- `test/fixtures/golden/config-compat/expected-1.6.json`: output of the published 1.6.1 release.
+- `test/fixtures/golden/golden-1.2/expected.json`: the 1.2 managed graph and component payloads.
+
+The package's [`.gitattributes`](../.gitattributes) marks these files and the prebuilt and
+real-page HTML fixtures `-text`, so Git never converts their line endings. Git attributes sit
+beside the files they rule: `packages/astro-aeo/`, `packages/create-astro-aeo/`, `docs/` and
+`recipes/` each have a `.gitattributes` (LF line endings, plus which files GitHub treats as
+generated, vendored or documentation). Files at the root and in `kit/`, `.github/` and
+`.changeset/` have no attributes.
+
+Release history is frozen too: `kit/benchmarks/baselines/` (changed only through the baseline
+updater, see [benchmarks](../kit/scripts/release/README.md#benchmarks)) and
+`kit/release-evidence/`.
+
+## Golden and compatibility suites
+
+| Suite | Fixture | What it proves |
+| --- | --- | --- |
+| `test/e2e/golden-output.e2e.test.js` | `golden/golden-1.0` | Static byte compatibility with the actual 1.0 implementation. Its configuration is translated into canonical keys. The emitted file set is compared on every Astro major; the bytes only on Astro 7, the major they were frozen against. |
+| `test/e2e/config-compat.e2e.test.js` | `golden/config-compat` | A 1.0-spelled configuration is rejected and names every removed key, and a canonical build is byte-identical to the bytes 1.6.1 produced (Astro 7 rendering). |
+| `test/e2e/golden-1.2.e2e.test.js` | `golden/golden-1.2` | The default managed graph keeps stable canonical IDs, and the six pre-1.2 JSON-LD component payloads stay byte-identical. |
+| `test/e2e/representations-1.2.e2e.test.js` | `sites/representations-1.2` | Authored content-collection and standalone Markdown are preserved. |
+
+These files are evidence about past releases. Regenerating one from the current code would turn
+it into a snapshot of the current code, and the test could no longer detect a change. When a test
+fails, fix the code, or treat the difference as a deliberate output change and record it in a
+changeset. Keep `config-compat`'s two configurations (`astro.legacy.config.mjs` and
+`astro.canonical.config.mjs`) aligned. The release compatibility report runs
+`golden-output.e2e.test.js` and `config-compat.e2e.test.js` as its byte-parity tests.
+
+## The starter tool
+
+`packages/create-astro-aeo/` (the private repository tool behind `pnpm run create`) has no Vitest.
+Its tests sit beside its code in `src/` as `*.test.js` and use `node:test`, so the tool needs no
+dependency to test itself:
+
+```bash
+pnpm run test:starter      # node --test "src/**/*.test.js" in packages/create-astro-aeo
+pnpm run typecheck:starter # tsc --noEmit -p src in packages/create-astro-aeo
+```
+
+The suite covers argument parsing, the non-interactive paths (a missing folder fails instead of
+waiting for input), refusing a target inside the clone (also through a symbolic link), a folder
+that is not empty and an unknown template, `--dry-run`, `--list`, `--version`, package-name
+sanitizing, writes that would leave the folder, and the install step with a stand-in package
+manager on `PATH`. It also scaffolds every recipe into a temporary folder and compares the result
+with the files git tracks in that recipe: byte for byte, except `package.json`, whose `name` and
+`astro-aeo` range are the only differences, and Markdown whose links leave the recipe. The starter
+reads `recipes/` directly through `git ls-files`, so the tests need git and a clone of the
+repository.
+
+`kit/scripts/release/starter-smoke.mjs`, a step of the full release gate, runs the starter from
+the working tree to scaffold `blog` and `starlight` outside the repository, installs them with the
+`astro-aeo` tarball and requires `astro build` and an `astro-aeo audit` with no errors (see
+[the starter end to end](../kit/scripts/release/README.md#the-starter-end-to-end)).
+
+## Type checks
+
+| Script | Compiler | What it checks |
+| --- | --- | --- |
+| `typecheck` | Current TypeScript (`tsc --noEmit -p src`) | JSDoc types in every `src/**/*.js` and the `.d.ts` files, tests excluded. Options come from the shared base at the repository root, `kit/config/tsconfig.base.json` (`checkJs`, `strict`). |
+| `test:types` | TypeScript 5.5.4 (the `typescript-floor` dependency) | The published declarations as a TypeScript project sees them, through `test/fixtures/consumers/types-consumer/consumer.ts` |
+| `test:types:js` | TypeScript 5.5.4 | The same declarations from a checked JavaScript consumer, `test/fixtures/consumers/js-consumer/consumer.js` |
+
+When a `.js` file has a hand-written `.d.ts` beside it with the same name, `tsc` takes the
+declaration and leaves the `.js` file out of the program. `typecheck` therefore never checks the
+JSDoc of entry files such as `src/index.js` or `src/page.js`; their declarations are checked only
+through the two consumers, and their behavior through tests.
+
+Both consumer projects use `skipLibCheck`, as a downstream Astro project does, so an assertion
+placed only inside a declaration file is not a drift guard. Exercise a public type in
+`consumer.ts` or `consumer.js` instead. Update the declarations and the consumer files in the
+same change as the code.
+
+## Lint and format
+
+Biome 2.6.9 formats and lints the whole repository from its root with the configuration in
+`kit/config/biome.base.jsonc` (2-space indent, 300-column lines, single quotes, the
+`recommended` lint preset), which the root scripts pass as `--config-path`. The root holds no
+Biome configuration, so an editor's Biome extension has to be pointed at that file (in VS Code,
+the `biome.configurationPath` setting). The package's fixtures and `schema/`, recipe seed data,
+Markdown, `.astro` and YAML files are not touched.
+
+The width is deliberately wide: a statement stays on one line and the editor's soft wrap does the
+rest. Two things keep 100 columns: the recipes, which users copy and the starter scaffolds
+projects from, and JSON configuration files, whose lists read better one entry per line. Markdown
+is not formatted by Biome; wrap prose at 100 by hand.
+
+```bash
+pnpm run format  # biome format --write: rewrite files in place
+pnpm run lint    # biome lint: report rule violations
+pnpm run check   # biome ci --error-on-warnings: what CI and the release check run
+```
+
+`pnpm run check` fails on a formatting difference, a lint error or a lint warning. It runs as the
+`lint` job of `W1-Test.yml` on every pull request and as the first step of `release:check`, quick
+gate included. The usual fix is `pnpm run format`.
+
+When a rule flags code that is right as written, add
+`// biome-ignore lint/<group>/<rule>: <reason>` on the line above; the reason is required. A rule
+that does not fit the codebase at all is switched off in `biome.base.jsonc` with its reason.
+[`kit/config/README.md`](../../../kit/config/README.md) lists the conventions, including how to
+write a JSDoc type so that Biome does not report its import as unused.
+
+## What CI runs
+
+[`W1-Test.yml`](../../../.github/workflows/W1-Test.yml) runs on every pull request to `main` and
+every push to `main`:
+
+| Job | What it runs |
+| --- | --- |
+| `lint` | `pnpm run check`: Biome formatting and lint, warnings included |
+| `starter` | `typecheck:starter` and `test:starter`: the starter tool's types and its `node:test` suite |
+| `test` (Astro 6 and Astro 7 legs) | On pull requests, Astro 7 leg only: `kit/scripts/release/check-changesets.mjs`. Both legs: `typecheck`, `test:types`, `test:types:js`, `pnpm test`, `test:dev`. Astro 7 leg only: `test:ssr`, `test:adapters:build`. The Astro 6 leg pins `astro@6` with `vite@7` in the package (`pnpm --filter astro-aeo add -D`). |
+| `adapter-runtime` | `test:adapters:runtime` with all four runtimes selected |
+| `edge-runtime` | `test:edge` |
+| `action-smoke` | The repository's audit action (`uses: ./`) on a valid and a broken prebuilt build, without SARIF upload, with `working-directory: packages/astro-aeo` so it runs the package's own CLI |
+| `astro-node-runtime` | [`X1-Node-Compat.yml`](../../../.github/workflows/X1-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
+| `node-compat` (Node 22.22.1, 24, 26) | Runs in `packages/astro-aeo/`. Installs with the `kit/config/.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks, the CLI, and the starter's `node:test` suite (in `packages/create-astro-aeo/`). The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
+
+A manual dispatch of W1-Test runs all of the above plus two jobs that pull requests never run:
+`release-readiness` (the full `release:check -- --require-clean`) and `action-upload` (a real
+SARIF upload).
+
+Pull requests and tagged publication therefore both run real pinned Node servers on Astro 6.2,
+6.3 and 7. The following run only in the full release gate, which a W1-Test dispatch, the tag
+workflow, or a local `pnpm run release:check` runs: the complete schema freshness check
+(`pnpm test` covers only `schema/astro-aeo.schema.json`), the migration-docs check, the release
+metadata check, the recipe link check, the package README sync check, the compatibility report,
+`test:trailing`, `test:recipes`, `benchmark:audit`, the adapter bundle baselines, the
+packed-tarball and git-dependency installs, the starter's scaffold, build and audit outside the
+repository, the IndexNow network smoke test and both performance benchmarks. See
+[the release check](../kit/scripts/release/README.md#the-release-check).
+
+Tag publication ([`W2-Release.yml`](../../../.github/workflows/W2-Release.yml)) adds
+`--require-clean`, checks that the numeric tag equals the package and changelog version, and
+refuses a dirty checkout before the packed-tarball and provider gates run.

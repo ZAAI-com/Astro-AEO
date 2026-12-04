@@ -13,7 +13,7 @@ repository links to sit in `docs/docs/`. Paths below are relative to `docs/`.
 | [`README.md`](../README.md) | The repository README: the user documentation's landing page, also published as the package README |
 | [`docs/README.md`](README.md) | This index |
 | [`docs/migrating.md`](migrating.md) | Upgrade notes for 1.2, 1.3 and 1.4 (the 2.0 notes stay in the [README](../README.md#migrating-to-20)) |
-| [`docs/contributing/`](contributing/) | Maintainer guides: [architecture](contributing/architecture.md), [testing](contributing/testing.md) and [releasing](../../packages/astro-aeo/kit/scripts/release/README.md) |
+| [`docs/contributing/`](contributing/) | Maintainer guides: [architecture](contributing/architecture.md), [testing](../../packages/astro-aeo/test/README.md) and [releasing](../../packages/astro-aeo/kit/scripts/release/README.md) |
 | [`SETUP_PROMPT.md`](../SETUP_PROMPT.md) | A prompt that has an AI coding assistant install and configure Astro-AEO |
 | [`STANDARDS_AND_COMPATIBILITY.md`](../STANDARDS_AND_COMPATIBILITY.md) | Standards status, complementary tools and supported surfaces |
 | [`rules.md`](../rules.md) | Every audit rule ID, generated from `src/audit/rules.js` |
