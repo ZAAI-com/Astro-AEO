@@ -60,6 +60,11 @@ describe('logical corpus artifact planner', () => {
     expect(failed.manifest.tokenizer).toEqual(build.manifest.tokenizer);
     expect(failed.manifestText).toBe(build.manifestText.replace('"preflight"', '"count"'));
     expect(failed.manifestText).not.toMatch(/private|secret|never publish/);
+    const fallbackMessages = (plan) => plan.diagnostics.filter((diagnostic) => diagnostic.code === 'corpus-tokenizer-fallback').map((diagnostic) => diagnostic.message);
+    const preflightText = 'The configured tokenizer failed preflight; the corpus was planned with astro-aeo-approx@1.';
+    expect(fallbackMessages(build)).toEqual([preflightText]);
+    expect(fallbackMessages(runtime)).toEqual([preflightText]);
+    expect(fallbackMessages(failed)).toEqual(['The configured tokenizer failed; the complete corpus plan was restarted with astro-aeo-approx@1.']);
     const normal = await planCorpusArtifacts({ ...input, config: resolveConfig({ corpus: { manifest: { enabled: true } } }) });
     expect(normal.manifest).not.toHaveProperty('tokenizerFallback');
   });

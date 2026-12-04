@@ -38,8 +38,10 @@ an orphan chunk. Small-corpus allocation uses the same indivisible units.
 
 The built-in `astro-aeo-approx@1` counter is deterministic and explicitly approximate. A custom
 local tokenizer module must default-export API version 1 with stable `name`, `version`,
-`approximate`, and `count()` fields. It is probed twice. Any load or count failure restarts the
-whole plan with the built-in tokenizer so a manifest never mixes identities. The manifest records
+`approximate`, and `count()` fields. It is probed twice. A load or preflight failure plans with the
+built-in tokenizer from the start, and a count failure restarts the whole plan with it, so a
+manifest never mixes identities. The `corpus-tokenizer-fallback` warning names which of the two
+happened. The manifest records
 `tokenizerFallback: { reason: "preflight" | "count" }` when this happens, without module paths,
 exception messages, or options. Successful and unconfigured plans omit the field.
 
@@ -212,8 +214,10 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
   reader of those counts, so without it a live corpus request makes no tokenizer call per
   companion, and a tokenizer that fails only on a companion cannot force a fallback.
 - One tokenizer transaction covers a whole plan, every version included. When a custom tokenizer
-  fails preflight or any count, the whole plan runs (again) with `astro-aeo-approx@1`, so no
-  manifest mixes tokenizer identities. A failed build preflight records `corpus-tokenizer-load-failed`.
+  fails to load or fails preflight, the plan runs with `astro-aeo-approx@1` from the start; when
+  it fails any count, the whole plan restarts with `astro-aeo-approx@1`. Either way no manifest
+  mixes tokenizer identities, and the `corpus-tokenizer-fallback` warning says which of the two
+  happened. A failed build preflight records `corpus-tokenizer-load-failed`.
 - `CORPUS_TOKENIZER_PROBES` are part of the tokenizer contract, so the build and the runtime
   preflight a module the same way. At runtime a module whose name, version or `approximate` flag
   differs from the preflight is replaced by the built-in counter.

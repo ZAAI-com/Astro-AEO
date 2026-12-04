@@ -178,7 +178,9 @@ async function planUnversionedCorpus(input) {
 
   const tokenizerFallback = planned.fallback?.reason ?? input.tokenizerFallback ?? (input.config.corpus.tokenizer && input.tokenizer === undefined ? 'preflight' : undefined);
   if (tokenizerFallback) {
-    diagnostics.push(finding('corpus-tokenizer-fallback', 'warning', 'The configured tokenizer failed; the complete corpus plan was restarted with astro-aeo-approx@1.'));
+    // Only a count failure restarts a plan; a preflight failure plans once with the built-in tokenizer.
+    const message = tokenizerFallback === 'count' ? 'The configured tokenizer failed; the complete corpus plan was restarted with astro-aeo-approx@1.' : 'The configured tokenizer failed preflight; the corpus was planned with astro-aeo-approx@1.';
+    diagnostics.push(finding('corpus-tokenizer-fallback', 'warning', message));
   }
 
   if (tokenizerFallback) for (const record of planned.result.ragRecords ?? []) record.tokenizerFallback = { reason: tokenizerFallback };
