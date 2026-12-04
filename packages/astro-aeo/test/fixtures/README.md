@@ -46,8 +46,8 @@ package scripts and the release gate run them.
 
 ## Frozen files
 
-These files are fixed bytes. `.gitattributes` marks them `-text`, so Git never converts their
-line endings, and no test, script or tool may regenerate them.
+These files are fixed bytes. The package's [`.gitattributes`](../../.gitattributes) marks them
+`-text`, so Git never converts their line endings, and no test, script or tool may regenerate them.
 
 | Files | Provenance |
 | --- | --- |

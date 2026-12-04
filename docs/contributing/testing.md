@@ -161,6 +161,13 @@ current implementation:
 - `test/fixtures/golden/config-compat/expected-1.6.json`: output of the published 1.6.1 release.
 - `test/fixtures/golden/golden-1.2/expected.json`: the 1.2 managed graph and component payloads.
 
+The package's [`.gitattributes`](../../packages/astro-aeo/.gitattributes) marks these files and
+the prebuilt and real-page HTML fixtures `-text`, so Git never converts their line endings. Git
+attributes sit beside the files they rule: `packages/astro-aeo/`, `packages/create-astro-aeo/`,
+`docs/` and `recipes/` each have a `.gitattributes` (LF line endings, plus which files GitHub
+treats as generated, vendored or documentation). Files at the root and in `kit/`, `.github/` and
+`.changeset/` have no attributes.
+
 Release history is frozen too: `kit/benchmarks/baselines/` (changed only through the baseline
 updater, see [releasing](releasing.md#benchmarks)) and `docs/release-evidence/`.
 
