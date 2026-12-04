@@ -15,6 +15,8 @@ import {
   declarationSurface,
   exportSurface,
   formatExpected,
+  packagePrefixIn,
+  packageView,
   parityFromVitestJson,
   publishedRoots,
   readFirst,
@@ -911,5 +913,50 @@ describe('--print-changes', () => {
     expect(formatExpected(compareSurfaces(surfaces, surfaces, {}), '2.0.1')).toBe(
       '// Removals and changes from 2.0.1.\nexport const EXPECTED_REMOVALS = {};\n\nexport const EXPECTED_CHANGES = {};\n',
     );
+  });
+});
+
+describe('package folder in a release tree', () => {
+  /** @param {Record<string, string>} tree Repository-relative path to contents. */
+  const reader = (tree) => (/** @type {string} */ path) => tree[path] ?? null;
+  const manifest = JSON.stringify({ name: 'astro-aeo', version: '2.0.1' });
+  // Releases up to 2.0.1: the package is the repository.
+  const rootLayout = {
+    'package.json': manifest,
+    'src/index.js': 'root layout',
+    'docs/rules.md': '',
+  };
+  // Later releases: a private workspace root, the package in packages/astro-aeo/.
+  const workspaceLayout = {
+    'package.json': JSON.stringify({ name: 'astro-aeo-workspace', private: true }),
+    'packages/astro-aeo/package.json': manifest,
+    'packages/astro-aeo/src/index.js': 'workspace layout',
+    'recipes/blog/package.json': JSON.stringify({ name: 'astro-aeo-recipe-blog' }),
+    'docs/rules.md': '',
+  };
+
+  // At the root, the package's view is the whole tree; publishedRoots narrows it later.
+  test.each([
+    ['the root layout', rootLayout, '', ['docs/rules.md', 'package.json', 'src/index.js']],
+    [
+      'the workspace layout',
+      workspaceLayout,
+      'packages/astro-aeo/',
+      ['package.json', 'src/index.js'],
+    ],
+  ])('finds the package in %s', (_label, tree, prefix, expected) => {
+    const files = Object.keys(tree);
+    expect(packagePrefixIn(files, reader(tree), 'astro-aeo', 'packages/astro-aeo')).toBe(prefix);
+    const view = packageView(files, reader(tree), prefix);
+    expect(view.files.sort()).toEqual(expected);
+    expect(JSON.parse(view.read('package.json') ?? '{}').name).toBe('astro-aeo');
+    expect(view.read('src/index.js')).toBe(tree[`${prefix}src/index.js`]);
+  });
+
+  test('a root manifest of another name is not the package', () => {
+    const tree = { 'package.json': JSON.stringify({ name: 'astro-aeo-workspace' }) };
+    expect(() =>
+      packagePrefixIn(Object.keys(tree), reader(tree), 'astro-aeo', 'packages/astro-aeo'),
+    ).toThrow('no package.json for astro-aeo at packages/astro-aeo/ or the root');
   });
 });

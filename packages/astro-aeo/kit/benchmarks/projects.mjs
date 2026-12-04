@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, symlink, writeFile, utimes } from 'node:f
 import { spawn, execFileSync } from 'node:child_process';
 import { RELEASE_THRESHOLDS } from './thresholds.mjs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PACKAGE_ROOT, REPO_ROOT } from '../scripts/lib/paths.mjs';
 
@@ -35,7 +35,11 @@ try {
         cwd: REPO_ROOT,
         stdio: 'inherit',
       });
-      await symlink(join(PACKAGE_ROOT, 'node_modules'), join(baseline, 'node_modules'), 'dir');
+      await symlink(
+        join(PACKAGE_ROOT, 'node_modules'),
+        join(await packageFolder(baseline), 'node_modules'),
+        'dir',
+      );
       createdBaseline = true;
     }
   }
@@ -56,7 +60,7 @@ try {
   }
   // Each tree names its own entry, so a tree with another internal layout still builds.
   const currentEntry = await packageEntry(PACKAGE_ROOT);
-  const baselineEntry = await packageEntry(baseline);
+  const baselineEntry = await packageEntry(await packageFolder(baseline));
   const samples = Number(option('--samples', '3'));
   const baselineProjectMax = Number(option('--baseline-project-max-pages', '1000'));
   const counts = option('--counts', '10,1000,10000').split(',').map(Number);
@@ -244,6 +248,23 @@ try {
       cwd: REPO_ROOT,
       stdio: 'inherit',
     });
+}
+
+/**
+ * The package's folder in a checkout: where this working tree keeps it (packages/astro-aeo/),
+ * or the checkout's root for a release from before the package moved, such as 1.6.0.
+ *
+ * @param {string} checkout  Root of a repository checkout.
+ */
+async function packageFolder(checkout) {
+  const nested = join(checkout, relative(REPO_ROOT, PACKAGE_ROOT));
+  try {
+    const pkg = JSON.parse(await readFile(join(nested, 'package.json'), 'utf8'));
+    if (pkg.name === 'astro-aeo') return nested;
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  return checkout;
 }
 
 /**

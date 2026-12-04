@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readdir, readFile } from 'node:fs/promises';
-import { join, relative, resolve, sep } from 'node:path';
+import { relative, resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { PACKAGE_ROOT, REPO_ROOT } from '../lib/paths.mjs';
 
@@ -28,8 +28,9 @@ if (pending.length > 0) {
 
 const currentPackage = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
 const currentChangelog = await readFile(resolve(PACKAGE_ROOT, 'CHANGELOG.md'), 'utf8');
-const basePackage = JSON.parse(gitShow(`${since}:${packagePath('package.json')}`));
-const baseChangelog = gitShow(`${since}:${packagePath('CHANGELOG.md')}`);
+const baseDirectory = basePackageDirectory();
+const basePackage = JSON.parse(gitShow(`${since}:${baseDirectory}package.json`));
+const baseChangelog = gitShow(`${since}:${baseDirectory}CHANGELOG.md`);
 const version = String(currentPackage.version);
 const releaseHeading = new RegExp(`^## ${escapeRegex(version)}\\s*$`, 'm');
 
@@ -60,9 +61,24 @@ function gitShow(specifier) {
   return result.stdout;
 }
 
-/** Repository-relative Git path of a file in the package. */
-function packagePath(file) {
-  return relative(REPO_ROOT, join(PACKAGE_ROOT, file)).split(sep).join('/');
+/**
+ * The package's folder at the base reference, as a Git path prefix: where the working tree
+ * has it, or the repository root (`''`) for a base from before the package moved into
+ * packages/astro-aeo/.
+ */
+function basePackageDirectory() {
+  const current = relative(REPO_ROOT, PACKAGE_ROOT).split(sep).join('/');
+  for (const prefix of current ? [`${current}/`, ''] : ['']) {
+    const result = spawnSync('git', ['show', `${since}:${prefix}package.json`], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+    });
+    if (result.status === 0 && JSON.parse(result.stdout).name === currentPackage.name)
+      return prefix;
+  }
+  throw new Error(
+    `Could not find the ${currentPackage.name} package.json at ${since}. Fetch the base branch before checking changesets.`,
+  );
 }
 
 function compareVersions(left, right) {

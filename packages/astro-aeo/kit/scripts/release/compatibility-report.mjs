@@ -525,25 +525,61 @@ function matches(pattern, entry) {
   return pattern.endsWith('*') ? entry.startsWith(pattern.slice(0, -1)) : pattern === entry;
 }
 
+/**
+ * The package's folder inside a tree, as a path prefix: the working tree's folder when the
+ * tree has the package there, otherwise the tree's root. Releases up to 2.0.1 kept the
+ * package at the repository root; later ones keep it in packages/astro-aeo/, where the root
+ * `package.json` is the private workspace manifest. A candidate counts only when its
+ * `package.json` names the package.
+ *
+ * @param {string[]} files Repository-relative paths in the tree.
+ * @param {ReadText} readRepo Reads a repository-relative path from the tree.
+ * @param {string} name The package name.
+ * @param {string} folder The package's folder in the working tree, repository-relative
+ *   (`''` when the package is the repository).
+ * @returns {string} `''` for the root, otherwise the folder with a trailing `/`.
+ */
+export function packagePrefixIn(files, readRepo, name, folder) {
+  const listed = new Set(files);
+  for (const prefix of folder ? [`${folder}/`, ''] : ['']) {
+    if (!listed.has(`${prefix}package.json`)) continue;
+    try {
+      if (JSON.parse(readRepo(`${prefix}package.json`) ?? '{}').name === name) return prefix;
+    } catch {}
+  }
+  throw new Error(`no package.json for ${name} at ${folder ? `${folder}/ or ` : ''}the root`);
+}
+
+/**
+ * A tree's files and reader, relative to the package's folder in that tree.
+ *
+ * @param {string[]} files Repository-relative paths in the tree.
+ * @param {ReadText} readRepo Reads a repository-relative path from the tree.
+ * @param {string} prefix From `packagePrefixIn`.
+ * @returns {{ read: ReadText; files: string[] }}
+ */
+export function packageView(files, readRepo, prefix) {
+  return {
+    files: files.filter((file) => file.startsWith(prefix)).map((file) => file.slice(prefix.length)),
+    read: (path) => readRepo(`${prefix}${path}`),
+  };
+}
+
 /** @param {string} ref @returns {{ read: ReadText; files: string[] }} */
 function gitTree(ref) {
-  const listed = git(['ls-tree', '-r', '--name-only', ref]);
-  return {
-    files: listed
-      .split('\n')
-      .filter(Boolean)
-      .map((file) => relative(PACKAGE_ROOT, join(REPO_ROOT, file)).split(sep).join('/'))
-      .filter((file) => !file.startsWith('../')),
-    read: (path) => {
-      const repoPath = relative(REPO_ROOT, join(PACKAGE_ROOT, path)).split(sep).join('/');
-      const result = spawnSync('git', ['show', `${ref}:${repoPath}`], {
-        cwd: REPO_ROOT,
-        encoding: 'utf8',
-        maxBuffer: 64 * 1024 * 1024,
-      });
-      return result.status === 0 ? result.stdout : null;
-    },
+  const files = git(['ls-tree', '-r', '--name-only', ref]).split('\n').filter(Boolean);
+  /** @type {ReadText} */
+  const readRepo = (path) => {
+    const result = spawnSync('git', ['show', `${ref}:${path}`], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    return result.status === 0 ? result.stdout : null;
   };
+  const name = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8')).name;
+  const folder = relative(REPO_ROOT, PACKAGE_ROOT).split(sep).join('/');
+  return packageView(files, readRepo, packagePrefixIn(files, readRepo, name, folder));
 }
 
 /**

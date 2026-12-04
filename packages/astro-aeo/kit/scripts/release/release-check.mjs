@@ -31,8 +31,12 @@ const metadataArgs = ['kit/scripts/release/check-release-metadata.mjs'];
 if (tag) metadataArgs.push('--tag', tag);
 if (requireTag) metadataArgs.push('--require-tag');
 
+// Each step is [name, command, arguments] and runs in the package folder, or
+// [name, command, arguments, directory] to run elsewhere. Biome checks the whole
+// repository, so its step runs at the workspace root, where the `check` script lives.
+/** @type {Array<[string, string, string[], string?]>} */
 const steps = [
-  ['Formatting and lint rules', 'pnpm', ['run', 'check']],
+  ['Formatting and lint rules', 'pnpm', ['run', 'check'], REPO_ROOT],
   ['Configuration schema freshness', 'node', ['kit/scripts/schema/check-schema.mjs']],
   ['Migration documentation freshness', 'node', ['kit/scripts/checks/check-migration-docs.mjs']],
   ['Recipes link the working tree', 'node', ['kit/scripts/checks/check-recipe-links.mjs']],
@@ -114,10 +118,10 @@ steps.push([
 const started = Date.now();
 /** @type {{ name: string; status: string }[]} */
 const completed = [];
-for (const [name, command, commandArgs] of steps) {
+for (const [name, command, commandArgs, directory = PACKAGE_ROOT] of steps) {
   console.log(`\n==> ${name}`);
   const result = spawnSync(command, commandArgs, {
-    cwd: PACKAGE_ROOT,
+    cwd: directory,
     stdio: 'inherit',
     env: { ...process.env, ASTRO_AEO_RELEASE_STEPS: JSON.stringify(completed) },
   });

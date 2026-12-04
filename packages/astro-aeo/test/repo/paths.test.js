@@ -183,10 +183,17 @@ function workflowCandidates(source, document) {
     (job.steps ?? []).forEach((/** @type {any} */ step, /** @type {number} */ index) => {
       const where = `job ${jobId}, step ${JSON.stringify(step.name ?? step.id ?? step.uses ?? `#${index + 1}`)}`;
       local(step.uses, where);
-      // `with:` paths and action references resolve from the workspace, not the step directory.
-      for (const value of Object.values(step.with ?? {})) {
-        if (typeof value === 'string')
-          candidates.push(...textCandidates(value, REPO_ROOT, { source, where }));
+      // `with:` paths and action references resolve from the workspace, not the step
+      // directory, unless the action takes a `working-directory` input as this repository's
+      // own action does: its other inputs then resolve from that directory.
+      const inputs = step.with ?? {};
+      const inputBase =
+        typeof inputs['working-directory'] === 'string'
+          ? workingDirectory(inputs['working-directory'], where)
+          : REPO_ROOT;
+      for (const [name, value] of Object.entries(inputs)) {
+        if (typeof value === 'string' && name !== 'working-directory' && inputBase)
+          candidates.push(...textCandidates(value, inputBase, { source, where }));
       }
       if (typeof step.run !== 'string') return;
       // A directory known only at run time (a composite action's input, for example)
@@ -277,32 +284,6 @@ const sources = {
   ),
 };
 
-/**
- * Paths the move of the package into packages/astro-aeo/ left stale in CI and Conductor
- * files, as `missingPaths` prints them. The commit that rewires CI empties this list.
- *
- * @type {ReadonlyArray<string>}
- */
-const PENDING_REWIRE = [
-  'kit/scripts/checks/test-node-server-compat.mjs (named by .github/workflows/W-Node-Compat.yml, job server, step "Run the real Node-server compatibility contract")',
-  'kit/scripts/release/check-changesets.mjs (named by .github/workflows/W1-Test.yml, job test, step "Require a Changeset or an already-versioned release")',
-  'test/fixtures/prebuilt/dist-valid (named by .github/workflows/W1-Test.yml, job action-smoke, step "A clean build passes")',
-  'test/fixtures/prebuilt/dist-broken (named by .github/workflows/W1-Test.yml, job action-smoke, step "A broken build fails after writing its report")',
-  'test/fixtures/prebuilt/dist-valid (named by .github/workflows/W1-Test.yml, job action-upload, step "Audit the valid fixture and upload its SARIF to code scanning")',
-  'src/index.js (named by .github/workflows/W1-Test.yml, job node-compat, step "Smoke import under Node")',
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: a step name quoting a GitHub expression
-  'kit/config/vitest.config.js (named by .github/workflows/W1-Test.yml, job node-compat, step "Default test suite under Node ${{ matrix.node }}")',
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: a step name quoting a GitHub expression
-  'test/fixtures/consumers/types-consumer/tsconfig.json (named by .github/workflows/W1-Test.yml, job node-compat, step "TypeScript 5.5 consumer under Node ${{ matrix.node }}")',
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: a step name quoting a GitHub expression
-  'test/fixtures/consumers/js-consumer/tsconfig.json (named by .github/workflows/W1-Test.yml, job node-compat, step "TypeScript 5.5 consumer under Node ${{ matrix.node }}")',
-  'src/cli/astro-aeo.js (named by .github/workflows/W1-Test.yml, job node-compat, step "CLI runs under Node")',
-  'test/fixtures/prebuilt/dist-valid (named by .github/workflows/W1-Test.yml, job node-compat, step "CLI runs under Node")',
-  'test/fixtures/sites/demo/dist (named by .conductor/scripts/archive.sh, line 5)',
-  'test/fixtures/sites/demo/.astro (named by .conductor/scripts/archive.sh, line 5)',
-  'test/fixtures/sites/demo (named by .conductor/scripts/run-demo.sh, line 12)',
-];
-
 // Floors sit a little below today's counts (workflows 31, package.json 76 of which
 // 47 are exports, conductor 9). A sudden drop means the extractor stopped seeing
 // paths, not that the paths are fine. Lower a floor only when paths were removed on purpose.
@@ -318,13 +299,7 @@ describe('repository paths named by tooling', () => {
   );
 
   test.each(Object.keys(sources))('every path %s names exists', (group) => {
-    const missing = missingPaths(sources[/** @type {keyof typeof sources} */ (group)]);
-    expect(missing.filter((line) => !PENDING_REWIRE.includes(line))).toEqual([]);
-  });
-
-  test('the pending list holds only paths that are still missing', () => {
-    const missing = Object.values(sources).flatMap((candidates) => missingPaths(candidates));
-    expect(PENDING_REWIRE.filter((line) => !missing.includes(line))).toEqual([]);
+    expect(missingPaths(sources[/** @type {keyof typeof sources} */ (group)])).toEqual([]);
   });
 
   // `pnpm test` at the root runs `pnpm --filter astro-aeo run test`; a delegate that names
@@ -393,6 +368,16 @@ describe('path extractor', () => {
               uses: './',
               with: { target: 'packages/astro-aeo/test/fixtures/prebuilt/dist-valid/' },
             },
+            // The action's other inputs resolve from its `working-directory` input.
+            {
+              name: 'Audit in the package',
+              uses: './',
+              with: {
+                'working-directory': 'packages/astro-aeo',
+                target: 'test/fixtures/prebuilt/dist-valid',
+                'sarif-file': 'test/fixtures/prebuilt/dist-gone/out.sarif',
+              },
+            },
           ],
         },
         compat: { uses: './.github/workflows/W-Missing.yml' },
@@ -400,6 +385,7 @@ describe('path extractor', () => {
     };
     expect(missingPaths(workflowCandidates('.github/workflows/fake.yml', workflow))).toEqual([
       'test/fixtures/prebuilt/dist-renamed (named by .github/workflows/fake.yml, job smoke, step "CLI runs")',
+      'packages/astro-aeo/test/fixtures/prebuilt/dist-gone/out.sarif (named by .github/workflows/fake.yml, job smoke, step "Audit in the package")',
       '.github/workflows/W-Missing.yml (named by .github/workflows/fake.yml, job compat)',
     ]);
   });

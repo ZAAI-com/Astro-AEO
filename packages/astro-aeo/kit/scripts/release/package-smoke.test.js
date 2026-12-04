@@ -4,7 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { PACKAGE_ROOT } from '../lib/paths.mjs';
-import { checkPackContents, derivePackRequirements, packageEntries } from './package-smoke.mjs';
+import {
+  checkPackContents,
+  derivePackRequirements,
+  gitDependency,
+  packageEntries,
+} from './package-smoke.mjs';
 
 // Spelled in two parts so this file never shows the repository tripwire a line that
 // counts `..` from its own location.
@@ -174,5 +179,17 @@ describe('derivePackRequirements', () => {
       `relative reference does not resolve to a file: static reference './missing.js' in index.js, from export "."`,
       `file reference cannot be derived: new URL(process.env.NAME ?? 'x', import.meta.url) in index.js, from export "."; start it with a literal path`,
     ]);
+  });
+});
+
+describe('git dependency specifier', () => {
+  test("selects the package folder of a workspace with pnpm's path selector", () => {
+    expect(gitDependency('abc123', '/repo', '/repo/packages/astro-aeo')).toBe(
+      'git+file:///repo#abc123&path:/packages/astro-aeo',
+    );
+  });
+
+  test('names no folder when the package is the repository', () => {
+    expect(gitDependency('abc123', '/repo', '/repo')).toBe('git+file:///repo#abc123');
   });
 });

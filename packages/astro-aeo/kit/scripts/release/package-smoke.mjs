@@ -219,6 +219,21 @@ function trackedFiles() {
   return result.stdout.split('\0').filter(Boolean);
 }
 
+/**
+ * The pnpm specifier that installs the package from this repository at `revision`. The
+ * package lives in a workspace folder, so pnpm's `&path:` selector names that folder;
+ * npm, yarn and bun have no equivalent and cannot install it from Git.
+ *
+ * @param {string} revision Commit to install.
+ * @param {string} [repoRoot]
+ * @param {string} [packageRoot]
+ * @returns {string}
+ */
+export function gitDependency(revision, repoRoot = REPO_ROOT, packageRoot = PACKAGE_ROOT) {
+  const folder = relative(repoRoot, packageRoot).split(sep).join('/');
+  return `git+${pathToFileURL(repoRoot).href}#${revision}${folder ? `&path:/${folder}` : ''}`;
+}
+
 // Importable for its pure checks; runs only as a script.
 if (isEntryPoint(import.meta.url)) await main();
 
@@ -264,9 +279,7 @@ async function main() {
       const revision = gitInstall
         ? run('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, capture: true }).trim()
         : null;
-      const dependency = gitInstall
-        ? `git+${pathToFileURL(REPO_ROOT).href}#${revision}`
-        : `file:${tarball}`;
+      const dependency = gitInstall ? gitDependency(revision ?? '') : `file:${tarball}`;
       console.log(
         `Installing ${gitInstall ? `Git HEAD ${revision} (committed files only)` : 'the working-tree tarball'}.`,
       );
