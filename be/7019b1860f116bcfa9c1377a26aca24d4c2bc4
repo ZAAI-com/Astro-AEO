@@ -1,0 +1,47 @@
+docs/contributing/releasing.md
+  s_6e417685d83f35::t_4822d324acd4f1 272-273
+packages/astro-aeo/test/repo/paths.test.js
+  s_6e417685d83f35::t_28917dbb498be8 55,320,322
+packages/astro-aeo/kit/README.md
+  s_6e417685d83f35::t_28917dbb498be8 27
+kit/config/README.md
+  s_6e417685d83f35::t_a91f3b272ccc88 14-15
+  s_6e417685d83f35::t_94e40d5570d199 12-13
+  s_6e417685d83f35::t_db52a7149a63cc 16-17
+packages/astro-aeo/kit/scripts/checks/check-runtime-version.mjs
+  s_6e417685d83f35::t_28917dbb498be8 6,18
+packages/astro-aeo/kit/scripts/lib/paths.mjs
+  s_6e417685d83f35::t_28917dbb498be8 39
+docs/contributing/testing.md
+  s_6e417685d83f35::t_28917dbb498be8 215
+  s_6e417685d83f35::t_4822d324acd4f1 23-24,90-92
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_ab09907b393801 25,29,32,54,76,100,160,164,167,185,202,247,288
+.github/workflows/W2-Release.yml
+  s_6e417685d83f35::t_ab09907b393801 28,46,49
+.github/workflows/X1-Node-Compat.yml
+  s_6e417685d83f35::t_ab09907b393801 42
+packages/astro-aeo/kit/scripts/README.md
+  s_6e417685d83f35::t_94e40d5570d199 37
+packages/astro-aeo/test/repo/workflows.test.js
+  s_6e417685d83f35::t_28917dbb498be8 21,26,30,35,37,42
+docs/STANDARDS_AND_COMPATIBILITY.md
+  s_6e417685d83f35::t_28917dbb498be8 42
+  s_6e417685d83f35::t_4822d324acd4f1 59-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "be7019b1860f116bcfa9c1377a26aca24d4c2bc4",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
