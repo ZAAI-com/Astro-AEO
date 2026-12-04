@@ -1,0 +1,24 @@
+kit/config/README.md
+  s_6e417685d83f35::t_ed577437303f26 20-27
+  s_6e417685d83f35::t_23d710a9f8c6de 4-6,10
+docs/contributing/testing.md
+  s_6e417685d83f35::t_4930eca3ecea49 235,237-240
+package.json
+  s_6e417685d83f35::t_54764ce5266c69 16-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9c0c1cdbf63af67c70c1ba1caf75de2bcf37a2b0",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
