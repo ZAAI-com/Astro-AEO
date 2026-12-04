@@ -1,0 +1,952 @@
+packages/astro-aeo/src/integration/index-config.test.js
+  s_6e417685d83f35::t_be0385cf438265 7,90,106,131,133
+packages/astro-aeo/src/serving/build/virtual-plugin.js
+  s_6e417685d83f35::t_be0385cf438265 11,48,72,103,106-107,111,158,165,256
+packages/astro-aeo/src/emdash.d.ts
+  s_6e417685d83f35::t_be0385cf438265 49
+packages/astro-aeo/src/shared/http/accept-contract.js
+  s_6e417685d83f35::t_be0385cf438265 16-17,19,21,25-27,32,34-37,39-40
+packages/astro-aeo/src/serving/artifact-handlers.js
+  s_6e417685d83f35::t_be0385cf438265 4,6,9,55,61,91,108-113,115-117,123,147-157,175,197,216,220
+packages/astro-aeo/src/corpus/plan-helpers.js
+  s_6e417685d83f35::t_be0385cf438265 34-35,49,65,89,95,100-102,126
+packages/astro-aeo/src/shared/http/respond.js
+  s_6e417685d83f35::t_be0385cf438265 5,140,147
+packages/astro-aeo/src/page/build/catalogs.js
+  s_6e417685d83f35::t_be0385cf438265 27,68,113,214-215,243-244,261,291
+packages/astro-aeo/src/audit/cli/formats/terminal.js
+  s_6e417685d83f35::t_be0385cf438265 18,22,24,26,29
+packages/astro-aeo/kit/scripts/lib/import-closure.test.js
+  s_6e417685d83f35::t_be0385cf438265 52,80,85,94
+packages/astro-aeo/src/semantic/head-graph.js
+  s_6e417685d83f35::t_be0385cf438265 26-27,63,88,146,171,202,208-209,226,230,234,327
+packages/astro-aeo/src/audit/site-rules.test.js
+  s_6e417685d83f35::t_be0385cf438265 8,12,14,16,20-23,35-37,42,49-51,58-62,72-73,81,94,100
+packages/astro-aeo/kit/benchmarks/comparison.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,15,43,71,74,81-82,86
+packages/astro-aeo/src/analytics/observe.js
+  s_6e417685d83f35::t_be0385cf438265 2,6-7,11-12,17-18,21-22,36,44,46,61,70-71,79-80,118
+packages/astro-aeo/src/semantic/head.js
+  s_6e417685d83f35::t_be0385cf438265 4,6-9,27,31,33,36,41,46,48,51,54,56,59,67,69,76,79-80,102,130,140,150-154,157,159-164,167,184,203,234
+packages/astro-aeo/src/corpus/build/preload-tokenizer.js
+  s_6e417685d83f35::t_be0385cf438265 4,7,21,62
+packages/astro-aeo/src/corpus/versions/version-corpus.e2e.test.js
+  s_6e417685d83f35::t_be0385cf438265 57-58,80,86-87,95,97,104,106,112,118,122,125-126
+packages/astro-aeo/src/renderers/runtime/load-renderers.test.js
+  s_6e417685d83f35::t_be0385cf438265 40,51,60-62,79-80
+packages/astro-aeo/src/serving/middleware-branches.test.js
+  s_6e417685d83f35::t_be0385cf438265 87-88,236,304-305
+packages/astro-aeo/src/audit/cli/formats/markdown.js
+  s_6e417685d83f35::t_be0385cf438265 12,14-15,17,23-24
+packages/astro-aeo/src/plugins/safe-diagnostics.js
+  s_6e417685d83f35::t_be0385cf438265 42
+packages/astro-aeo/src/adapters.d.ts
+  s_6e417685d83f35::t_be0385cf438265 3
+packages/astro-aeo/kit/scripts/release/update-benchmark-baseline.mjs
+  s_6e417685d83f35::t_be0385cf438265 16,19
+packages/astro-aeo/src/analytics/node/jsonl-sink.test.js
+  s_6e417685d83f35::t_be0385cf438265 14
+packages/astro-aeo/src/starlight/markdown.js
+  s_6e417685d83f35::t_be0385cf438265 11,33,59
+packages/astro-aeo/src/output/build/transaction.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,39,44,49-51,53,107-118,143,162,179
+packages/astro-aeo/src/audit/validate.test.js
+  s_6e417685d83f35::t_be0385cf438265 74,90,101,111,116-118,120,128,132,152,162,180,192,195,200,203,208,215,218,221,226,232,238,248,268,381,396,405,415-416,429-430
+packages/astro-aeo/src/semantic/schema-corpus.js
+  s_6e417685d83f35::t_be0385cf438265 31,38,49,100,109,111,125-127,132
+packages/astro-aeo/src/semantic/semantic-plugin.js
+  s_6e417685d83f35::t_be0385cf438265 20,41
+packages/astro-aeo/src/renderers/runtime/load-renderers.js
+  s_6e417685d83f35::t_be0385cf438265 40,42,48,53
+packages/astro-aeo/src/reports/run-report.js
+  s_6e417685d83f35::t_be0385cf438265 4,19,61,63-64,71-72,80-83,90,104,122,125,127-128,132,148
+packages/astro-aeo/src/serving/rewrite-diagnostics.js
+  s_6e417685d83f35::t_be0385cf438265 64,88,94,119,128
+packages/astro-aeo/src/extract/chrome.js
+  s_6e417685d83f35::t_be0385cf438265 10,17,28,136,158,185,208
+packages/astro-aeo/src/config/validate-corpus.js
+  s_6e417685d83f35::t_be0385cf438265 6,31,52,56,58-59,63,84
+packages/astro-aeo/kit/scripts/lib/import-closure.mjs
+  s_6e417685d83f35::t_be0385cf438265 48,66,77,90,92,94,111,123,139,146,157,159,278
+packages/astro-aeo/kit/scripts/schema/rag-schema.mjs
+  s_6e417685d83f35::t_be0385cf438265 4,17,26-27,34,50,72,78
+packages/astro-aeo/kit/config/vitest.config.js
+  s_6e417685d83f35::t_be0385cf438265 18,68,73
+packages/astro-aeo/src/config/config-profile.js
+  s_6e417685d83f35::t_be0385cf438265 11-13,16,21,24,26-27,29-31,34,37
+packages/astro-aeo/src/integration/build-done.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,26,33,69,77,80,84,137,148,183,189,195,199,205,211,215-219,223,227,234,237,246,260,262,264,266,281,285,310,313,320,324,351,353,360,365,387,415,417,419,426,430,438,447,451,470,473-475,480,483,487,493-494,500,507,512,541,553,570,575,586,631-632,690,706-707,711,723-724,752,763-764,792,802,816,830,832-833,846,867,869-870,881,898,902-903,909,933,937-938,943,951,953-954,970-971,975,1004,1013,1041,1045,1057,1093,1112,1138,1140,1163,1181,1188,1192-1194,1211,1222-1223,1234,1240,1273,1275,1287,1294-1295,1300,1304,1306,1311,1325-1332,1334,1336,1344,1351,1364,1368,1387,1394-1395,1411-1412,1416-1417,1438,1442,1446,1454,1597,1627,1638,1652,1657,1660,1675-1676,1687,1690,1698,1709,1738,1741,1791,1798,1811,1823,1829,1838,1845,1851,1855,1863-1864,1874,1877,1883
+packages/astro-aeo/kit/scripts/release/starter-smoke.mjs
+  s_6e417685d83f35::t_be0385cf438265 35,120,150,166,184,190,203
+packages/astro-aeo/src/edge.d.ts
+  s_6e417685d83f35::t_be0385cf438265 14,28,31
+packages/astro-aeo/src/serving/build/serialize.js
+  s_6e417685d83f35::t_be0385cf438265 15,50,61
+packages/astro-aeo/src/corpus/corpus-tokenizer.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,47-48,59,65,67
+packages/astro-aeo/src/plugins/plugin-validation.js
+  s_6e417685d83f35::t_be0385cf438265 31,34,43-45,50,65,72,79,89-93,100,122,129,136,143,151,174,186,193,199,201,208,248,284,292,303,307
+packages/create-astro-aeo/src/args.test.js
+  s_6e417685d83f35::t_be0385cf438265 22-32,42,50
+packages/astro-aeo/test/e2e/golden-1.2.e2e.test.js
+  s_6e417685d83f35::t_be0385cf438265 21,29
+packages/astro-aeo/src/integration/build-stages/plugin-artifacts.js
+  s_6e417685d83f35::t_be0385cf438265 31,44,73
+packages/astro-aeo/src/corpus/markdown-units.test.js
+  s_6e417685d83f35::t_be0385cf438265 8,14
+packages/astro-aeo/src/audit/local.js
+  s_6e417685d83f35::t_be0385cf438265 9,44,53,66,71,92,104,112,152,195,207,234,263,286,304,329,331,336,345,347
+packages/astro-aeo/src/shared/locale.test.js
+  s_6e417685d83f35::t_be0385cf438265 33-34,38,46,60,70,72,76,78,88,112,123,131,136,167,178,194,198,204,207,217,220,232,238,249
+packages/astro-aeo/kit/scripts/lib/process-tree.mjs
+  s_6e417685d83f35::t_be0385cf438265 64
+packages/astro-aeo/src/corpus/corpus-topology.test.js
+  s_6e417685d83f35::t_be0385cf438265 3,15-38
+packages/astro-aeo/src/analytics/analytics.dev.test.js
+  s_6e417685d83f35::t_be0385cf438265 23,35
+packages/astro-aeo/src/serving/middleware-limit.test.js
+  s_6e417685d83f35::t_be0385cf438265 61
+packages/astro-aeo/src/serving/serve/inventory.js
+  s_6e417685d83f35::t_be0385cf438265 30,40,48
+packages/astro-aeo/src/corpus/rag/rag-plan.test.js
+  s_6e417685d83f35::t_be0385cf438265 27-28,41-60,63,68,89-90,101,106,111,114-129,131-138,155,160,166,174,196-198,207
+packages/astro-aeo/src/output/build/artifacts.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,44-49,65,99,115-116,155-156,229,244,273,280,306,314,364,388,412-413,452,508-510,546-547,554,607,609,645,738,751,764,779-780,818-819,829,837-838,846-847,859-860,876,911,929,936,948,995-997,1030,1037,1057,1142-1143,1148,1150
+packages/astro-aeo/kit/benchmarks/audit.mjs
+  s_6e417685d83f35::t_be0385cf438265 13,27-28,44
+packages/astro-aeo/src/integration/hooks/config-setup.js
+  s_6e417685d83f35::t_be0385cf438265 7,14,16,27,45,61,69,72,86,90-91,118,121,126
+packages/astro-aeo/src/corpus/build/emit-corpus.test.js
+  s_6e417685d83f35::t_be0385cf438265 68,78,81,88,95,103,106,121-122,134-135,165,177-178,180,203-204,218,231,238-239,243,253
+packages/astro-aeo/src/schema/constants.js
+  s_6e417685d83f35::t_be0385cf438265 8,10
+packages/astro-aeo/src/shared/match.js
+  s_6e417685d83f35::t_be0385cf438265 61-62,75
+packages/astro-aeo/src/cache/processing-cache.test.js
+  s_6e417685d83f35::t_be0385cf438265 3,10,43,53,66,70,106,111-112,131,137,146,167,177,272,297,318,354,392,442
+packages/astro-aeo/src/schema/schema-google.test.js
+  s_6e417685d83f35::t_be0385cf438265 3,7,9,12-17,20-22,24,26-29,32,36,43,48,50,61-62,79-80,85-86,91-92,98-100,102-103,106,109,112-114,117,121-122,126-127,131,146-149,156,159-175,185-186,192-193,195,198,200-205,208,211-212,214,222-223,227-230,232-235,240,243-246,251,254,258-260,262-263,265-266,275-276,279,293-297,300,309-310,313-314,317-332,335-336,341,345-346
+packages/astro-aeo/src/renderers/build/preload-renderers.js
+  s_6e417685d83f35::t_be0385cf438265 5,7,9,34,62,71,94,117,131,158,162,165,191,195,202
+packages/astro-aeo/test/adapters/helpers.js
+  s_6e417685d83f35::t_be0385cf438265 66
+packages/astro-aeo/kit/benchmarks/request-latency.test.js
+  s_6e417685d83f35::t_be0385cf438265 63
+packages/astro-aeo/src/integration/build-stages/pages.js
+  s_6e417685d83f35::t_be0385cf438265 5,7,22,71-74,104-105,109,113,129,166,168,173,176
+packages/astro-aeo/src/page/page-version.js
+  s_6e417685d83f35::t_be0385cf438265 18
+packages/astro-aeo/src/edge/runtime/netlify-handler.js
+  s_6e417685d83f35::t_be0385cf438265 17,19
+packages/astro-aeo/src/doctor/fix/vercel-json.js
+  s_6e417685d83f35::t_be0385cf438265 22,37,39,41,45-46,52
+packages/astro-aeo/src/serving/middleware-corpus-auth.test.js
+  s_6e417685d83f35::t_be0385cf438265 87,144-150,152,237,241,262,265,309,375,484-525
+packages/astro-aeo/src/serving/middleware-project-routes.test.js
+  s_6e417685d83f35::t_be0385cf438265 35-57,63,77,94,115,134,145
+packages/astro-aeo/src/corpus/render-llms-txt.js
+  s_6e417685d83f35::t_be0385cf438265 99,114,127,140,174
+packages/create-astro-aeo/src/scaffold.js
+  s_6e417685d83f35::t_be0385cf438265 79
+packages/astro-aeo/src/emdash/catalog.js
+  s_6e417685d83f35::t_be0385cf438265 46,57
+packages/astro-aeo/test/repo/docs-links.test.js
+  s_6e417685d83f35::t_be0385cf438265 16,107,145,150,157,169,171,173,179,192
+packages/astro-aeo/src/cache/private-lock.js
+  s_6e417685d83f35::t_be0385cf438265 3,27,61,101,212,226
+packages/astro-aeo/test/repo/workflows.test.js
+  s_6e417685d83f35::t_be0385cf438265 16,30,39
+packages/astro-aeo/src/plugins/build/dispatcher.test.js
+  s_6e417685d83f35::t_be0385cf438265 39,118,121,139,218,220,226,229,334,364,377-379,402-403,423,427
+packages/astro-aeo/src/schema/components/schema-components.e2e.test.js
+  s_6e417685d83f35::t_be0385cf438265 13
+packages/astro-aeo/src/corpus/runtime/load-tokenizer.js
+  s_6e417685d83f35::t_be0385cf438265 2,26,31-32
+packages/astro-aeo/kit/scripts/checks/check-recipe-links.mjs
+  s_6e417685d83f35::t_be0385cf438265 59,64,68,70,74,121
+packages/astro-aeo/src/audit/facts.js
+  s_6e417685d83f35::t_be0385cf438265 60,89,99,106,130,138,140,155,158-159,164
+packages/astro-aeo/src/serving/owned-artifacts.test.js
+  s_6e417685d83f35::t_be0385cf438265 15
+packages/astro-aeo/src/starlight/markdown.test.js
+  s_6e417685d83f35::t_be0385cf438265 10,14-15,31,55,79,101,105
+packages/astro-aeo/src/cli/csp.js
+  s_6e417685d83f35::t_be0385cf438265 7-8
+packages/astro-aeo/src/discovery/sitemap/build/sitemap-plan.test.js
+  s_6e417685d83f35::t_be0385cf438265 6,54-57
+packages/astro-aeo/src/discovery/sitemap/build/sitemap-finalize.test.js
+  s_6e417685d83f35::t_be0385cf438265 10,14,76,90,98,114,128,131,136,168,173,179,184,240,258,267,269-277,285
+packages/astro-aeo/kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_be0385cf438265 12,16-17,19,32-33,35,54-55,83,87,90,114-115,126,130,134,145,149,162
+packages/astro-aeo/src/serving/owned-artifacts.js
+  s_6e417685d83f35::t_be0385cf438265 13,15-16
+packages/astro-aeo/src/markdown/page-markdown.js
+  s_6e417685d83f35::t_be0385cf438265 13,19
+packages/astro-aeo/src/doctor/fix/fix.js
+  s_6e417685d83f35::t_be0385cf438265 68-69,73,76,80,82,85,90-91,96,99,101,121-122
+packages/astro-aeo/src/audit/score.js
+  s_6e417685d83f35::t_be0385cf438265 29,32,34-35,50,59,67
+packages/astro-aeo/kit/scripts/release/check-release-metadata.mjs
+  s_6e417685d83f35::t_be0385cf438265 30,53,73,77,82,95
+packages/astro-aeo/src/discovery/crawler-registry.js
+  s_6e417685d83f35::t_be0385cf438265 28,30-42,52-54
+packages/astro-aeo/src/output/build/writer-content.js
+  s_6e417685d83f35::t_be0385cf438265 10,36,50,52,61
+packages/astro-aeo/src/serving/fallback-routes.dev.test.js
+  s_6e417685d83f35::t_be0385cf438265 19,162,372-405
+packages/astro-aeo/src/audit/closure.test.js
+  s_6e417685d83f35::t_be0385cf438265 8,11,13,15-16,20,24,41,43,46-47
+packages/create-astro-aeo/src/pack-templates.js
+  s_6e417685d83f35::t_be0385cf438265 22,24-25
+packages/astro-aeo/src/corpus/rag/rag-records.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,18,37-38,40-41,50-51,57,73,87-88,92-93,102
+packages/astro-aeo/src/schema/components/schema-components.ssr.test.js
+  s_6e417685d83f35::t_be0385cf438265 14,20,55-56,65
+packages/create-astro-aeo/src/cli.js
+  s_6e417685d83f35::t_be0385cf438265 55,62,64,73,76-77,90,96,103,141,147,149,151
+packages/astro-aeo/src/cache/private-lock.test.js
+  s_6e417685d83f35::t_be0385cf438265 5,28,136,211,270,297
+packages/astro-aeo/src/cache/evidence.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,17,22,32,34,41,51,60,73,76,147
+packages/astro-aeo/src/config/config.test.js
+  s_6e417685d83f35::t_be0385cf438265 7,9-10,23,88,112,114-115,119,123-124,137-138,147,187-188,223-224,226-231,340,357,371,391,416-421,423,431,443,445,455,457,465,469-470,474,485,489,494,505,507,513,515,520,527,536,547,555,622-623,628-635,640,652
+packages/astro-aeo/src/corpus/rag/rag.ssr.test.js
+  s_6e417685d83f35::t_be0385cf438265 22,36-40,78-80,87,118,127
+packages/astro-aeo/src/output/build/claim-resolution.js
+  s_6e417685d83f35::t_be0385cf438265 9,81,84,89,118,127,134,141,143,155,177,187,197-198,214-215,241,250-251,262
+packages/astro-aeo/src/reports/graph.js
+  s_6e417685d83f35::t_be0385cf438265 9,17,23-24,35,38,41,44,49-50,52,55,58-59,64,66,82-84
+packages/astro-aeo/src/discovery/sitemap/build/sitemap-validate.test.js
+  s_6e417685d83f35::t_be0385cf438265 21-22,37,50,73,86,105,114-115,122,132,140,142-143,156,212
+packages/astro-aeo/src/corpus/corpus-blocks.js
+  s_6e417685d83f35::t_be0385cf438265 54,117,127,130,139
+packages/astro-aeo/kit/scripts/release/build-benchmark-baselines.mjs
+  s_6e417685d83f35::t_be0385cf438265 10-14
+packages/astro-aeo/src/config/config.js
+  s_6e417685d83f35::t_be0385cf438265 9,12-14,30,43,45,69,72-73,212,229,237
+packages/astro-aeo/src/corpus/versions/version-corpus.js
+  s_6e417685d83f35::t_be0385cf438265 16-17,54,57-59,63,67-69,78-80,83,87,89-90
+packages/astro-aeo/test/e2e/config-compat.e2e.test.js
+  s_6e417685d83f35::t_be0385cf438265 21,31,39-42,89-92,102,125
+packages/astro-aeo/test/e2e/index.e2e.test.js
+  s_6e417685d83f35::t_be0385cf438265 67,86-87
+packages/astro-aeo/src/audit/regions.js
+  s_6e417685d83f35::t_be0385cf438265 37,45,55,70,73-74,83
+packages/astro-aeo/src/markdown/markdown-doc.test.js
+  s_6e417685d83f35::t_be0385cf438265 21,30,32,39,43,48,53
+packages/astro-aeo/kit/scripts/schema/check-schema.mjs
+  s_6e417685d83f35::t_be0385cf438265 18,22-23,28,65,87,94-95
+packages/astro-aeo/src/shared/hash.test.js
+  s_6e417685d83f35::t_be0385cf438265 14-15
+packages/astro-aeo/src/markdown/markdown-doc.js
+  s_6e417685d83f35::t_be0385cf438265 37
+packages/astro-aeo/kit/benchmarks/run.mjs
+  s_6e417685d83f35::t_be0385cf438265 21,34,67,69,93,95-96,145,239,279,332,335,337-338,342-343,347,354,357,360,363,365-366,429,431-432,437,449,460,468
+packages/astro-aeo/src/doctor/doctor.js
+  s_6e417685d83f35::t_be0385cf438265 7,32,34,38,40-43,49,73,81,89,93-94,104,113,115,126,145,165,167,170,176,179,181,200-201,203,208,210,217,219,221,231-232,266,268,275-276,303,306,317,319,322-324,328-329,331,335,368,370,376,379,406,424,432,475,479,486-487,498-500,506,511,516-517,522,528,532
+packages/astro-aeo/src/schema/schema-google.js
+  s_6e417685d83f35::t_be0385cf438265 12,27-28,30,35,38,41,43-45,50,60,110,113,134,185,194,196,198,212,215,219,252,274,277,281,288,309-312,316,318,324-325,333,337,343,347-348,353,359,362,371-372,375-377,382-383,385-386,390-391,393,395,397,399-400,402,406,409-411,418-419,422,424,426,431-435,440,446-447,480-481,499,505,507
+packages/astro-aeo/src/integration/build-stages/schema-corpus.js
+  s_6e417685d83f35::t_be0385cf438265 66-67
+packages/astro-aeo/src/audit/cli/formats/audit-formats.test.js
+  s_6e417685d83f35::t_be0385cf438265 15-17,20,24,35-38,56-58,65,71,73,94,96,124,133,135,149-150,155,160,166,168
+packages/astro-aeo/src/audit/editorial.js
+  s_6e417685d83f35::t_be0385cf438265 3,9,39,64-65,75,113,127,135,167,183,191,206,215,222,233,244,254,257,259,262,266,272-273,301,305-312,323,330-331,341-342,346,363,380-383,385,388,390,393-397
+packages/astro-aeo/src/discovery/sitemap/build/sitemap-alias.test.js
+  s_6e417685d83f35::t_be0385cf438265 55,71
+packages/astro-aeo/kit/scripts/checks/check-runtime-version.mjs
+  s_6e417685d83f35::t_be0385cf438265 11-12,18,29
+packages/astro-aeo/src/schema.d.ts
+  s_6e417685d83f35::t_be0385cf438265 1,54,57,67-69,122,155,161,169,173,177,201-218
+packages/astro-aeo/src/starlight/starlight-versions.ssr.test.js
+  s_6e417685d83f35::t_be0385cf438265 15-19,25,35,69,77,82
+packages/create-astro-aeo/src/pack-templates.test.js
+  s_6e417685d83f35::t_be0385cf438265 28,84,97
+packages/astro-aeo/src/serving/serve/errors.js
+  s_6e417685d83f35::t_be0385cf438265 7
+packages/astro-aeo/src/serving/response-isolation.js
+  s_6e417685d83f35::t_be0385cf438265 4-5,19,40,65
+packages/astro-aeo/kit/scripts/release/compatibility-report.test.js
+  s_6e417685d83f35::t_be0385cf438265 34-35,59-60,64-66,72,83,85,91-92,94-95,111,116-117,128,154,166,214-215,230,244,251,257-258,277,282,326,419,424,429,491-493,520,524,553,562,571,582-583,594,604,608,619,639,646,648,679,716,726,752,764
+packages/astro-aeo/src/starlight/marker.test.js
+  s_6e417685d83f35::t_be0385cf438265 13-14,20-21,26-27,30,35-38,49-50,55-56,58,64,66,78,80,83
+packages/astro-aeo/src/config/config-features.js
+  s_6e417685d83f35::t_be0385cf438265 45,62,64,72,74,84,88,91,93,117,122,127,132,143,148,152,154-156,158,165
+packages/astro-aeo/test/repo/roots.test.js
+  s_6e417685d83f35::t_be0385cf438265 80-84,91,96,102-104,111,116
+packages/astro-aeo/src/extract/figures.js
+  s_6e417685d83f35::t_be0385cf438265 4,11,14,52,54,68,84,96,159,161
+packages/astro-aeo/kit/benchmarks/project-worker.mjs
+  s_6e417685d83f35::t_be0385cf438265 41,43,47
+packages/astro-aeo/src/audit/cli/validate-report.js
+  s_6e417685d83f35::t_be0385cf438265 17
+packages/astro-aeo/src/audit/cli/audit.js
+  s_6e417685d83f35::t_be0385cf438265 15,54,57,74-77,84,96,103,113,127,130,137,150-152
+packages/astro-aeo/kit/benchmarks/fixture-parity.test.js
+  s_6e417685d83f35::t_be0385cf438265 13
+packages/astro-aeo/src/doctor/fix/headers.js
+  s_6e417685d83f35::t_be0385cf438265 19-20,25,30,32,42
+packages/astro-aeo/src/analytics/node/jsonl-sink.js
+  s_6e417685d83f35::t_be0385cf438265 8,12,20,29,31
+packages/astro-aeo/src/discovery/sitemap/build/sitemap-finalize.js
+  s_6e417685d83f35::t_be0385cf438265 30,34,37,55,62-64,68,71,74,137,141
+packages/astro-aeo/src/serving/middleware.dev.test.js
+  s_6e417685d83f35::t_be0385cf438265 66,85,97,142,146
+packages/astro-aeo/src/audit/score.test.js
+  s_6e417685d83f35::t_be0385cf438265 9,14,27,34,42,49-50,55
+packages/astro-aeo/src/schema/schema.test.js
+  s_6e417685d83f35::t_be0385cf438265 87,95-96,156,249,321,482,498-499,516,541
+packages/astro-aeo/src/analytics/delivery.js
+  s_6e417685d83f35::t_be0385cf438265 24,44,60,65,77,80
+packages/astro-aeo/kit/benchmarks/audit-fixture.mjs
+  s_6e417685d83f35::t_be0385cf438265 22-24,32
+packages/astro-aeo/src/reports/report-formats.js
+  s_6e417685d83f35::t_be0385cf438265 52,57-58,60,70,88,106,110,130-132
+packages/astro-aeo/src/cache/evidence.js
+  s_6e417685d83f35::t_be0385cf438265 54,63-64,70,83,85,91,101-102,107-108,123,137,164
+packages/astro-aeo/src/audit/finding.test.js
+  s_6e417685d83f35::t_be0385cf438265 3,7,28,32-33,48,52,56,61,63,74
+packages/astro-aeo/kit/scripts/release/starter-smoke.test.js
+  s_6e417685d83f35::t_be0385cf438265 18,29,36,51,60
+packages/astro-aeo/src/serving/middleware.ssr.test.js
+  s_6e417685d83f35::t_be0385cf438265 36-41,53,66,193,234,273,427,441
+packages/astro-aeo/src/output/build/transaction.js
+  s_6e417685d83f35::t_be0385cf438265 3,35,57,116-117,136-137,150,155
+packages/astro-aeo/src/starlight/marker.js
+  s_6e417685d83f35::t_be0385cf438265 25,29-31,40,46,48,76,80,90
+packages/astro-aeo/src/edge/runtime/observation.test.js
+  s_6e417685d83f35::t_be0385cf438265 6,9-34,43,52,57,59,62
+packages/astro-aeo/src/reports/reports.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,59,66,74,88,98,112,145-147,152,162-172,206,226,237,246-247,253,313,320,322,343-356,360,386,391,455,485,531,542,587,632-633,647,651,676,698-699,724,727-728,730,733,749-750,826,832-833,835-836,875,878-879,882,904-906
+packages/astro-aeo/src/shared/object-path.js
+  s_6e417685d83f35::t_be0385cf438265 53
+packages/astro-aeo/src/plugins/build/dispatcher.js
+  s_6e417685d83f35::t_be0385cf438265 14,18,42,52,54,58,73,76,95,100,102,113,165,173,177,180,186,192,206,208-209,219,225,227,234,239,242,255,263
+packages/astro-aeo/src/renderers/mdx.test.js
+  s_6e417685d83f35::t_be0385cf438265 17,23,46-51
+packages/astro-aeo/src/renderers/defuddle.test.js
+  s_6e417685d83f35::t_be0385cf438265 8,39-45
+packages/astro-aeo/kit/benchmarks/projects.mjs
+  s_6e417685d83f35::t_be0385cf438265 19,36,61,69,83,87,95-96,111-115,124,132,139-140,159,162-163,171,175,181
+packages/astro-aeo/src/components.d.ts
+  s_6e417685d83f35::t_be0385cf438265 3,77,92,94,188
+packages/astro-aeo/src/edge/runtime/handler.js
+  s_6e417685d83f35::t_be0385cf438265 5,32,50,67,133,135-136,143,146,193,198
+packages/astro-aeo/src/integration/runtime-snapshot.js
+  s_6e417685d83f35::t_be0385cf438265 5,50,89,93,102,132,136-137
+packages/astro-aeo/src/corpus/runtime/load-tokenizer.test.js
+  s_6e417685d83f35::t_be0385cf438265 9,12
+packages/astro-aeo/src/doctor/fix/fix.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,32,48,64,72-73,93-94,101,105,113,120-129,131-137,145,153-154,212-213,228,256,259-265,270
+packages/astro-aeo/src/starlight/starlight.test.js
+  s_6e417685d83f35::t_be0385cf438265 21,28,36-37,65,73,77,81-82,117
+packages/astro-aeo/test/recipes/emdash.test.js
+  s_6e417685d83f35::t_be0385cf438265 43,62,70,148,223,249-250
+packages/astro-aeo/src/corpus/corpus-plan.test.js
+  s_6e417685d83f35::t_be0385cf438265 28,55,58,77,92,112-113,120-121,130,133,138-139,153,157
+packages/astro-aeo/test/edge/cloudflare-workerd.test.js
+  s_6e417685d83f35::t_be0385cf438265 15,17,26,32
+packages/astro-aeo/src/plugins/stages.js
+  s_6e417685d83f35::t_be0385cf438265 4
+packages/astro-aeo/src/corpus/markdown-units.js
+  s_6e417685d83f35::t_be0385cf438265 20,30
+packages/astro-aeo/test/e2e/representations-1.2.e2e.test.js
+  s_6e417685d83f35::t_be0385cf438265 53,61
+packages/astro-aeo/src/corpus/corpus-manifest.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,89
+packages/astro-aeo/src/extract/sanitize.js
+  s_6e417685d83f35::t_be0385cf438265 15,23,82
+packages/astro-aeo/src/integration/integration-lifecycle.test.js
+  s_6e417685d83f35::t_be0385cf438265 15,89-90,99,102-106,181,194,381,396,398-399,401-402,408,412-420,430,441,461,475,486-488,506,517,520,565,579,617,621
+packages/astro-aeo/src/audit/local.test.js
+  s_6e417685d83f35::t_be0385cf438265 50-101,136,139-140,144-150,152-181,190,197,208,216,231,234,239,242,259,262,274,298,313,319,336,346,355-356,360-361,376-377,385,392,415,421,432-435,439-441
+packages/astro-aeo/src/analytics/analytics.ssr.test.js
+  s_6e417685d83f35::t_be0385cf438265 11,14,28,37-41,79,95,101
+packages/astro-aeo/src/integration/build-stages/indexnow.js
+  s_6e417685d83f35::t_be0385cf438265 2-3,23,63-64,74,87,119,158,164,192-194
+packages/astro-aeo/src/cli/astro-aeo.js
+  s_6e417685d83f35::t_be0385cf438265 108,112,127,144,172,183-184,189-190,192-193,239
+packages/astro-aeo/src/corpus/rag/build/rag-store.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,37,40-41,48-49,62,76,78,90,111,151
+packages/astro-aeo/test/contracts/tab-panels.js
+  s_6e417685d83f35::t_be0385cf438265 29
+packages/astro-aeo/src/serving/page-handlers.js
+  s_6e417685d83f35::t_be0385cf438265 4,11-12,15,29,66,82,121-123,133,173
+packages/astro-aeo/src/markdown/build/dotmd.test.js
+  s_6e417685d83f35::t_be0385cf438265 12,16,21,27,44,53,103,123,128,207
+packages/astro-aeo/src/edge/runtime/cloudflare-handler.js
+  s_6e417685d83f35::t_be0385cf438265 25,36-37,43-44
+packages/astro-aeo/test/repo/action.test.js
+  s_6e417685d83f35::t_be0385cf438265 14
+packages/astro-aeo/src/corpus/render-corpus.test.js
+  s_6e417685d83f35::t_be0385cf438265 3,25,29,61,66-67,75
+packages/astro-aeo/src/extract/extractor.js
+  s_6e417685d83f35::t_be0385cf438265 44,49,85,103,105,113,162,175,183
+packages/astro-aeo/src/serving/html-response.js
+  s_6e417685d83f35::t_be0385cf438265 9,11,18,26,42,67,93,107,137
+packages/astro-aeo/src/audit/cli/formats/html.js
+  s_6e417685d83f35::t_be0385cf438265 20,24,27,32,34
+packages/astro-aeo/src/config/validate-options.js
+  s_6e417685d83f35::t_be0385cf438265 18,28-29,32-33,57,61,65,69,87,102,105,107,116-117,128,149,188,192
+packages/astro-aeo/src/extract/raw-html.js
+  s_6e417685d83f35::t_be0385cf438265 4,10,13,72,107,146,150
+packages/astro-aeo/src/integration/build-stages/semantic.js
+  s_6e417685d83f35::t_be0385cf438265 6,29,66,83,87,103,109,164,167-168,173,211-212,214,219,239,245,249,254,279,301,308
+packages/astro-aeo/src/shared/locale.js
+  s_6e417685d83f35::t_be0385cf438265 33,53,55-56,122,125,129,151,157,170,172,212,214,218,236,243,245,259,281-282,284,289,292,294,318,335,357
+packages/astro-aeo/src/schema/entity-id.test.js
+  s_6e417685d83f35::t_be0385cf438265 12,16
+packages/astro-aeo/src/output/artifact-path.js
+  s_6e417685d83f35::t_be0385cf438265 21,50
+packages/astro-aeo/src/shared/node/public-ip.js
+  s_6e417685d83f35::t_be0385cf438265 32,53
+packages/astro-aeo/src/discovery/indexnow/cli/indexnow-prepare.js
+  s_6e417685d83f35::t_be0385cf438265 17,19,42-43,54,80,92-93,95,106,109,143,147,153,171,184,193,225,264
+packages/astro-aeo/test/repo/architecture.config.js
+  s_6e417685d83f35::t_be0385cf438265 14,20,76,83,97,111,123,173
+packages/astro-aeo/src/integration/indexnow-provider.js
+  s_6e417685d83f35::t_be0385cf438265 5,29,40,69
+packages/astro-aeo/kit/scripts/checks/check-migration-docs.mjs
+  s_6e417685d83f35::t_be0385cf438265 20
+packages/astro-aeo/kit/scripts/schema/schema-definition.mjs
+  s_6e417685d83f35::t_be0385cf438265 60,67,174,190,236,246,277,301,306,310,315,319,365,378,397,433,444,476,503,581,606,622-623
+packages/astro-aeo/src/serving/dynamic-routes.js
+  s_6e417685d83f35::t_be0385cf438265 30,87,101,104,132,145,166,179,254,259,273,275,282,294,358,406,451
+packages/astro-aeo/src/starlight/starlight.e2e.test.js
+  s_6e417685d83f35::t_be0385cf438265 9,55,64,66
+packages/astro-aeo/src/corpus/corpus-plan.js
+  s_6e417685d83f35::t_be0385cf438265 132,137,210-212,215,276
+packages/astro-aeo/src/extract/tabs.test.js
+  s_6e417685d83f35::t_be0385cf438265 11,22-24,38,42,46,51-52,60,74-77,85,89-94,103,110,132,137-138
+packages/astro-aeo/src/output/build/ownership.js
+  s_6e417685d83f35::t_be0385cf438265 58,89,93,100,103,121,128,133,138,154,181
+packages/astro-aeo/src/audit/site-rules.js
+  s_6e417685d83f35::t_be0385cf438265 29,46-47,85,99,103,106,111,115,119-120,146,152,179,187-188,197,217-218,225,227,230,245,291,311,316,333,345,356,367,370,388-389,405,410,417,426,438,440-441
+packages/astro-aeo/src/audit/validate-corpus.test.js
+  s_6e417685d83f35::t_be0385cf438265 27,39,60,75-76,79,81-82,113
+packages/astro-aeo/src/schema/json.js
+  s_6e417685d83f35::t_be0385cf438265 45,50,102,107,122,196,201
+packages/astro-aeo/kit/scripts/release/package-smoke.test.js
+  s_6e417685d83f35::t_be0385cf438265 7,22,39,48,52,70,76,82,87,95,131,135,145
+packages/astro-aeo/src/audit/applicability.js
+  s_6e417685d83f35::t_be0385cf438265 13,18-23,25-26,28,30
+packages/astro-aeo/src/corpus/corpus-blocks.test.js
+  s_6e417685d83f35::t_be0385cf438265 3,7,17,87-88
+packages/astro-aeo/src/corpus/build/preload-tokenizer.test.js
+  s_6e417685d83f35::t_be0385cf438265 24
+packages/astro-aeo/src/audit/live.test.js
+  s_6e417685d83f35::t_be0385cf438265 9,52,61-80,82-91,95,97,116-117,126,130,135,141,144,148,159,175,177,185,189-190,195,202-203,210,224,232,236-237,252,255
+packages/astro-aeo/src/serving/serve/site.js
+  s_6e417685d83f35::t_be0385cf438265 40,55,85
+packages/astro-aeo/src/serving/serve/standalone.js
+  s_6e417685d83f35::t_be0385cf438265 22,25,28
+packages/astro-aeo/src/serving/serve/catalogs.js
+  s_6e417685d83f35::t_be0385cf438265 71,105,142,145,199,203-205,210,214,216,220,226-227,232
+packages/astro-aeo/kit/benchmarks/request-latency.mjs
+  s_6e417685d83f35::t_be0385cf438265 27,44,55
+packages/astro-aeo/kit/scripts/checks/test-node-server-compat.mjs
+  s_6e417685d83f35::t_be0385cf438265 5,8,13,17,19,50,54,60,64-65,83
+packages/astro-aeo/src/audit/cli/formats/junit.js
+  s_6e417685d83f35::t_be0385cf438265 24,27,32,34
+packages/astro-aeo/src/integration/edge.test.js
+  s_6e417685d83f35::t_be0385cf438265 57,68,86,96,99,115-116,137-138,140-141
+packages/astro-aeo/src/audit/rules.js
+  s_6e417685d83f35::t_be0385cf438265 26,51,53-55,80-83,89,91,93,95,142,184-186,228,235,263,265,267-268,292
+packages/astro-aeo/kit/scripts/release/check-release-metadata.test.js
+  s_6e417685d83f35::t_be0385cf438265 31,36-37,39,57,62
+packages/astro-aeo/src/serving/fresh-state.js
+  s_6e417685d83f35::t_be0385cf438265 13,26,133,158,167,249
+packages/astro-aeo/src/integration/allowed-domains.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,9,38-40,46,53,57,69-70,82
+packages/astro-aeo/src/corpus/versions/version-pages.test.js
+  s_6e417685d83f35::t_be0385cf438265 6,17,26,34,36-39,44,52-53,69,78-79
+packages/astro-aeo/src/discovery/indexnow/build/indexnow.test.js
+  s_6e417685d83f35::t_be0385cf438265 7,24,45-47,53,66,71-74,76,135-140,142-143,147,150
+packages/astro-aeo/src/reports/cli.test.js
+  s_6e417685d83f35::t_be0385cf438265 5,11
+packages/astro-aeo/src/analytics/observe.test.js
+  s_6e417685d83f35::t_be0385cf438265 25,92,94-106,108-119,134,136,142,167-176,178,180-200,205,216,218,224-225,228
+packages/astro-aeo/src/plugins/plugin-version-validation.test.js
+  s_6e417685d83f35::t_be0385cf438265 5,19
+packages/astro-aeo/src/reports/traffic.js
+  s_6e417685d83f35::t_be0385cf438265 10,12,20,34-35,44,47,59,63,67
+packages/astro-aeo/test/e2e/golden-output.e2e.test.js
+  s_6e417685d83f35::t_be0385cf438265 10,53
+packages/astro-aeo/src/corpus/corpus-plan-matrix.test.js
+  s_6e417685d83f35::t_be0385cf438265 48,55,60,71,89,128,132,149,154,159,164,221-222,239-258,266,268,274,299,327-328
+packages/astro-aeo/src/emdash/inventory.js
+  s_6e417685d83f35::t_be0385cf438265 109,130-131,140
+packages/create-astro-aeo/src/scaffold.test.js
+  s_6e417685d83f35::t_be0385cf438265 7,64,98,108,111
+packages/astro-aeo/src/discovery/sitemap/sitemap-xml.js
+  s_6e417685d83f35::t_be0385cf438265 64,89,103,162,211-212,266,277,284,289,327-328,346,394
+packages/astro-aeo/src/serving/rewrite-fallback.dev.test.js
+  s_6e417685d83f35::t_be0385cf438265 126,196
+packages/astro-aeo/src/output/build/deferred-writer.js
+  s_6e417685d83f35::t_be0385cf438265 7,14,22,39,47,83,103,118,121,124,134,193,237-239,271,299,304,308,334,346,394,410,421,456,461,481,508,529,532,537,543
+packages/astro-aeo/src/emdash/emdash.test.js
+  s_6e417685d83f35::t_be0385cf438265 39,46,53,63,67-68,86,134,162-164,166
+packages/astro-aeo/test/contracts/schema-components.js
+  s_6e417685d83f35::t_be0385cf438265 5,7-9,21
+packages/astro-aeo/src/serving/dynamic-routes.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,18,59,71,73,82,86,90,115,129,158,214-215,230,246,304
+packages/astro-aeo/src/integration/hooks/routes-resolved.js
+  s_6e417685d83f35::t_be0385cf438265 37,55-59,63,70,80,86,93,115-116,130,132,134,136
+packages/astro-aeo/src/shared/http/negotiate.js
+  s_6e417685d83f35::t_be0385cf438265 13,142,156
+packages/astro-aeo/src/audit/regions.test.js
+  s_6e417685d83f35::t_be0385cf438265 14,19,21-22,30-31,34,36,41,43-44,47-48
+packages/astro-aeo/src/integration/build-stages/catalogs.js
+  s_6e417685d83f35::t_be0385cf438265 2,19,25
+packages/astro-aeo/src/serving/serve/corpus.js
+  s_6e417685d83f35::t_be0385cf438265 10,17,19,43,54,62,65,91-97,99-103,105-107,109-140,155,162,164,167,174,179-181,196-199,207,224-225,229,238,249,258-262,330
+packages/astro-aeo/src/edge/runtime/handler.test.js
+  s_6e417685d83f35::t_be0385cf438265 5,38,41,45,59-60,64,66,71-72,79-80,102,104,108,144,193-194,213,228,248,252,271,284-285,295,310,335,340,350-379
+packages/astro-aeo/src/semantic/schema-corpus.test.js
+  s_6e417685d83f35::t_be0385cf438265 5,23,32-33,38-39,70,73,109,175,179,189,192,197,206,227,245,258,265
+packages/astro-aeo/src/defuddle.js
+  s_6e417685d83f35::t_be0385cf438265 7,56,61-62,74
+packages/astro-aeo/src/starlight/versions.js
+  s_6e417685d83f35::t_be0385cf438265 26
+packages/astro-aeo/src/shared/html/canonical.js
+  s_6e417685d83f35::t_be0385cf438265 37,79,119-124
+packages/astro-aeo/src/corpus/corpus-artifacts.js
+  s_6e417685d83f35::t_be0385cf438265 12,76,79,94,107,125,127,177,179,182
+packages/astro-aeo/src/corpus/rag/build/rag-store.js
+  s_6e417685d83f35::t_be0385cf438265 31-32
+packages/astro-aeo/src/emdash/url-pattern.test.js
+  s_6e417685d83f35::t_be0385cf438265 6,8,12,14,18-19,25,36
+packages/astro-aeo/src/page/catalog-failure.e2e.test.js
+  s_6e417685d83f35::t_be0385cf438265 24-26
+packages/astro-aeo/src/discovery/build/url-map.js
+  s_6e417685d83f35::t_be0385cf438265 42
+packages/astro-aeo/src/integration/fallback-routes.js
+  s_6e417685d83f35::t_be0385cf438265 8,28,80,138,178
+packages/astro-aeo/src/audit/cli/formats/sarif.js
+  s_6e417685d83f35::t_be0385cf438265 15,46,51-53,66
+packages/astro-aeo/src/shared/hash.js
+  s_6e417685d83f35::t_be0385cf438265 67
+packages/astro-aeo/src/integration/build-stages/writer.js
+  s_6e417685d83f35::t_be0385cf438265 41,58,63
+packages/astro-aeo/src/shared/http/respond.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,22,74-76,98-99
+packages/astro-aeo/src/extract/tabs.js
+  s_6e417685d83f35::t_be0385cf438265 24,48,52,65,79
+packages/astro-aeo/src/reports/inspect.js
+  s_6e417685d83f35::t_be0385cf438265 20-21,25,46,51-53,65,72,81,95,99,114,116,119,128-130,132,136-137,142
+packages/astro-aeo/src/discovery/indexnow/cli/indexnow-submit.js
+  s_6e417685d83f35::t_be0385cf438265 7,10,52,70,83,93,99,113,118,123,126,132,150,153,158,165,195-196,198,251,289,298,309,409,425,485,495,502
+packages/create-astro-aeo/src/templates.js
+  s_6e417685d83f35::t_be0385cf438265 66,75,88,117,159,219,255,274,318,351,429
+packages/astro-aeo/src/schema/entity-id.js
+  s_6e417685d83f35::t_be0385cf438265 24
+packages/astro-aeo/src/markdown/markdown-companion.js
+  s_6e417685d83f35::t_be0385cf438265 21
+packages/astro-aeo/test/adapters/static-cloudflare.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,24
+packages/astro-aeo/src/shared/json-value.js
+  s_6e417685d83f35::t_be0385cf438265 86
+packages/astro-aeo/src/reports/changes.js
+  s_6e417685d83f35::t_be0385cf438265 13,22-23,29,56
+packages/astro-aeo/src/corpus/plan-families.js
+  s_6e417685d83f35::t_be0385cf438265 13-15,34,38,41,43,63,67,78,85,212,252,280,295-296,305,313-314
+packages/astro-aeo/kit/scripts/checks/indexnow-network-smoke.mjs
+  s_6e417685d83f35::t_be0385cf438265 6,9,15,23,35,39,51,60,64,67
+packages/astro-aeo/src/config/config-removed.js
+  s_6e417685d83f35::t_be0385cf438265 26,28,32-37,41-67,104,106,137,156,194,219,237,299,301
+packages/astro-aeo/src/serving/request-facts.js
+  s_6e417685d83f35::t_be0385cf438265 4,19,49,58,86,130,133-134,189,191
+packages/astro-aeo/src/integration/hooks/astro-build-done.js
+  s_6e417685d83f35::t_be0385cf438265 28,31,36,38,46,48,50,56,65
+packages/astro-aeo/src/cli/formatting.js
+  s_6e417685d83f35::t_be0385cf438265 20,50
+packages/astro-aeo/src/schema/merge.js
+  s_6e417685d83f35::t_be0385cf438265 3-4,70,117,123,151,175,205-207,236-237,245,254,271,278,281,287,293,320,323,333,344,411
+packages/astro-aeo/src/output/build/artifacts-messages.test.js
+  s_6e417685d83f35::t_be0385cf438265 56,92,97,99,106,126-127,142-143,158-159,176-177,196-197,212-213,240-241,260-261,277-279,286-290,317-318,343-344,351,372,468,476-477,503-507,529-533,543,572,586-588,632-662,681,684-685
+packages/astro-aeo/src/discovery/indexnow/cli/indexnow-prepare.test.js
+  s_6e417685d83f35::t_be0385cf438265 6,19-25,36,49,53,56,59,85-86,100,172,181-182,209,217,289-290,294,341,394,428,440,472,477
+packages/astro-aeo/src/audit/cli/audit-cli.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,19,40,44,47,60-65,67-71,74-82,96,118,153,155,159-166,172-173,175,210,217-218,231,233,245,248,257,264-267,272-273,276
+packages/astro-aeo/src/serving/middleware-corpus-failure.test.js
+  s_6e417685d83f35::t_be0385cf438265 27,30,103,105,121-133,144,146,170
+packages/astro-aeo/src/extract/extractor.test.js
+  s_6e417685d83f35::t_be0385cf438265 3,8,16,23,28,46,74,81,89,96,106,114,134-135,145,151,162-163,174,179,184-185,197,211,227,239,251,256,265-268,271,325,327,343,350,353,367-369,373-379,394-395,406,411,419-420,424,434,439,441,446,451,456,461,466,468,474,480-481,485,490,495,500,505,510,518,522-523,526-527,529,537,542,549,552,557,562,567,572,574,578,583-585,588,590-592,599,610,614,620,627,641,657,661-662,666
+packages/astro-aeo/src/discovery/build/emit-domain-profile.test.js
+  s_6e417685d83f35::t_be0385cf438265 7,14,16,41,46,51,53,58
+packages/astro-aeo/src/semantic/head.test.js
+  s_6e417685d83f35::t_be0385cf438265 25,48-51,54,58-61,96,99,186,204,236,256-257,285,290,295,353,371-379,415,422-424,432,437,441-442,445-446,450-451,453,458-459,462,466-468,478,497-498,529,538,544,566,577,584,592,604,618,624-625,629-630,651
+packages/astro-aeo/src/plugins/build/runtime-modules.test.js
+  s_6e417685d83f35::t_be0385cf438265 101-102,106,129
+packages/astro-aeo/src/output/build/immediate-writer.js
+  s_6e417685d83f35::t_be0385cf438265 8,14,37-38,42,44,47,52,55,58,64,68,72,151-152
+packages/astro-aeo/test/recipes/recipes.test.js
+  s_6e417685d83f35::t_be0385cf438265 6,21,36-56
+packages/astro-aeo/src/serving/build/virtual-plugin.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,17-18,46,115,166,228,235,307-310,458-459
+packages/astro-aeo/src/integration/hooks/config-done.js
+  s_6e417685d83f35::t_be0385cf438265 6,26,29,37,44,46,55,57,59,68,82
+packages/astro-aeo/src/doctor/fix/render-yaml.js
+  s_6e417685d83f35::t_be0385cf438265 20,22,26-27,29,33,37,42-43,46,56
+packages/astro-aeo/src/shared/diagnostics.js
+  s_6e417685d83f35::t_be0385cf438265 15
+packages/astro-aeo/test/repo/architecture.test.js
+  s_6e417685d83f35::t_be0385cf438265 24,64,76-77,80,88,97,121,136,153,174,200,208,250,258-259,278,302,327-328,347,362,367-368,383,391,404,412-413,426,449,455-457,478,483-484,493,498-499,503,508-509,512,515,520,530,535-536,551,556,568,571,576,587,590-591,595,600,602,612,615,618,623-624,628,630-631,635-636,640,645-646,653-654,658,664,678-679,682,687,699-700,707,710,715,728,730,739,745-746
+packages/astro-aeo/kit/scripts/schema/schema-definition.test.js
+  s_6e417685d83f35::t_be0385cf438265 18-20,24,98,155,175,190,193
+packages/astro-aeo/src/serving/serve.test.js
+  s_6e417685d83f35::t_be0385cf438265 25,43,56-57,65,92,102,226,284,331,339,351,354,376,425,466-467,472,547,622,629-630,665,727,747,800-808,825-826,828-836,843,848,851-868,877,882,891-912,919,952,978-979,981-986,1004,1042-1044,1077,1093,1126,1150,1181,1241,1257,1264,1274,1394,1397,1419,1452,1466,1508,1640,1642,1662
+packages/astro-aeo/src/analytics/delivery.test.js
+  s_6e417685d83f35::t_be0385cf438265 2-3,10,18,34,38,75,82
+packages/astro-aeo/src/discovery/indexnow/build/indexnow-state.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,11,29,44,57,96,114,124,137,149,177
+packages/astro-aeo/src/index.d.ts
+  s_6e417685d83f35::t_be0385cf438265 26,138,183,275,465,560,919,921,1036,1094,1112,1161,1174,1176,1179
+packages/astro-aeo/src/corpus/build/emit-corpus.js
+  s_6e417685d83f35::t_be0385cf438265 37,39-40,42,44,88,106,137-138,144,149,151,157,179,181
+packages/astro-aeo/src/audit/validate-corpus.js
+  s_6e417685d83f35::t_be0385cf438265 44,49,52,61,64,66,96,99,112,114,123,128,132,137,142,147,154,157,166,171,176,180,184,190,194,197,207,210,213,216,221,226,235,239,242,253-255,261-262,271,274,280-281,286,289,294,315,321,324,327,337,341,343,346,352-353,361,363,372-374,395,397,411,416,425,433,443,491,496,505,563,591,600,605
+packages/astro-aeo/src/serving/html-fetcher.js
+  s_6e417685d83f35::t_be0385cf438265 8-11,42,48,70,87,112,157,167,267
+packages/astro-aeo/src/audit/live-discovery.js
+  s_6e417685d83f35::t_be0385cf438265 20,42,62,74,80,87,95,104-105,109,111,118,124,134,139,141-142,144,148,153,156-157,163-165,167-168,175,177,180,186,194,196,208,218,223,228
+packages/astro-aeo/src/semantic/head-metadata.js
+  s_6e417685d83f35::t_be0385cf438265 6,24,37,41,45,48,52,74-75,88,92,110,112,143,151,194,225-226,240,252-253,272-273,278-279,311,319
+packages/astro-aeo/src/shared/html/html-head-ranges.js
+  s_6e417685d83f35::t_be0385cf438265 29,67,93,289
+packages/astro-aeo/src/shared/html/html-document.js
+  s_6e417685d83f35::t_be0385cf438265 33
+packages/astro-aeo/src/corpus/llms-txt-sections.test.js
+  s_6e417685d83f35::t_be0385cf438265 8,33
+packages/astro-aeo/src/shared/json-value.test.js
+  s_6e417685d83f35::t_be0385cf438265 13-15
+packages/astro-aeo/src/edge/netlify.d.ts
+  s_6e417685d83f35::t_be0385cf438265 8
+packages/astro-aeo/kit/scripts/schema/audit-report-schema.mjs
+  s_6e417685d83f35::t_be0385cf438265 23-24,37,41,45,61
+packages/astro-aeo/src/serving/middleware-build-owned-corpus.test.js
+  s_6e417685d83f35::t_be0385cf438265 34,49,61-71,73-79
+packages/astro-aeo/src/audit/rules.test.js
+  s_6e417685d83f35::t_be0385cf438265 15,21,53
+packages/astro-aeo/src/edge/runtime/vercel-handler.js
+  s_6e417685d83f35::t_be0385cf438265 3,26,55,58,67-68,74,77,80,83
+packages/astro-aeo/src/audit/finding.js
+  s_6e417685d83f35::t_be0385cf438265 39,133,145
+packages/astro-aeo/src/markdown/page-markdown.test.js
+  s_6e417685d83f35::t_be0385cf438265 19,40,43-44,46-48
+packages/astro-aeo/test/adapters/build.test.js
+  s_6e417685d83f35::t_be0385cf438265 5-6,59-61,96-102,115-119,127,131,133-134,136,139,153-187,189-209,211-227
+packages/astro-aeo/src/renderers/markdown-renderers.js
+  s_6e417685d83f35::t_be0385cf438265 56,63,68,75,80,87,97,134,137,140,147-148,150,177,183
+packages/astro-aeo/src/corpus/render-corpus.js
+  s_6e417685d83f35::t_be0385cf438265 3,40
+packages/astro-aeo/kit/scripts/schema/analytics-schema.mjs
+  s_6e417685d83f35::t_be0385cf438265 2,12,16,18,21,29-30
+packages/astro-aeo/src/corpus/plan-text.js
+  s_6e417685d83f35::t_be0385cf438265 50,61,65-66,87-88,102,104
+packages/astro-aeo/src/starlight/starlight.ssr.test.js
+  s_6e417685d83f35::t_be0385cf438265 16-21,28,34
+packages/astro-aeo/test/adapters/runtime.test.js
+  s_6e417685d83f35::t_be0385cf438265 4,7-8,10,88,98,129,152,334,353
+packages/astro-aeo/src/serving/middleware-plugin.test.js
+  s_6e417685d83f35::t_be0385cf438265 70,75,216,227,239-240,268,288,306
+packages/astro-aeo/src/doctor/doctor.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,47,52,60,67,74-75,79-80,82,84-88,95,105,116-127,133,141,144,153,157,163,175,177,182,218,223,238,264,267,279,323,325,331,345-347,355-369,372,374-375,380,398-400,407,415
+packages/astro-aeo/src/corpus/versions/version-corpus.test.js
+  s_6e417685d83f35::t_be0385cf438265 24,31,39-64,86,95,109
+packages/astro-aeo/src/corpus/rag/rag-records.js
+  s_6e417685d83f35::t_be0385cf438265 19,25,75,80-81,91,93,95,118,125,127,132-133,150,152,157-158,169,176,183
+packages/astro-aeo/src/page/page-meta.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,28,44,76,84,93,103,119,124,160
+packages/astro-aeo/test/repo/paths.test.js
+  s_6e417685d83f35::t_be0385cf438265 42,174,177,185,187,240,266,268-269,278-281,304,322,327,329,385-386
+packages/astro-aeo/src/corpus/plan-manifest.js
+  s_6e417685d83f35::t_be0385cf438265 26,28,34,47,77,81,86,109
+packages/astro-aeo/src/corpus/corpus-topology.js
+  s_6e417685d83f35::t_be0385cf438265 10,34,46,68,75,77,93,95,100,110,117,123
+packages/astro-aeo/src/serving/dynamic-routes.dev.test.js
+  s_6e417685d83f35::t_be0385cf438265 188,269,271-272,283,293,312,330,333
+packages/astro-aeo/src/audit/build.test.js
+  s_6e417685d83f35::t_be0385cf438265 15,27-29,33,38-39
+packages/astro-aeo/src/edge/cloudflare.d.ts
+  s_6e417685d83f35::t_be0385cf438265 9,11,14
+packages/astro-aeo/src/output/build/stale-outputs.js
+  s_6e417685d83f35::t_be0385cf438265 8,29,31,72,85
+packages/astro-aeo/src/edge/edge.e2e.test.js
+  s_6e417685d83f35::t_be0385cf438265 26,30,47,55-58
+packages/astro-aeo/src/analytics/build/analytics-plugin.test.js
+  s_6e417685d83f35::t_be0385cf438265 7,13,19,23,25,30-33,38-40,49,52,57,62-63,72,74-79,81-82,84,86-90,92-93,97-98
+packages/astro-aeo/src/audit/validate.js
+  s_6e417685d83f35::t_be0385cf438265 39,42-43,65,75,81,116,118,129,141,181,194,200,228,232,237,266,270,275,287,361,363,374,427,429,435,442,457,462,467,528
+packages/astro-aeo/src/starlight.d.ts
+  s_6e417685d83f35::t_be0385cf438265 38
+packages/astro-aeo/src/page/page-model.js
+  s_6e417685d83f35::t_be0385cf438265 9,139,170,172-173,197,230-233,241,248,255-257,260-261,280,284,295,302,321,345,362
+packages/astro-aeo/src/page/build/catalogs.test.js
+  s_6e417685d83f35::t_be0385cf438265 4,15,38,46-63,68,78,81-90,94-97,101-115,156,166,289,295
+packages/astro-aeo/src/integration/strip-markers.test.js
+  s_6e417685d83f35::t_be0385cf438265 14,22,25,34,47
+packages/astro-aeo/src/plugins/runtime/runtime-plugins.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,44,74,88-92,98,102,138,144,203,226-227,229-230,278,295,312,326,344,390,420-422,438,466-468,483,487
+packages/astro-aeo/src/plugins/runtime/runtime-plugins.js
+  s_6e417685d83f35::t_be0385cf438265 129,208,211,221,228,230,239,251,254,283,302,307,311,313,317,321,326,330,334,336,354-355,374,384,412,425,432-433,438-439,451,464,471
+packages/astro-aeo/src/semantic/semantic-envelope.js
+  s_6e417685d83f35::t_be0385cf438265 4,20,42,58,63,86,98,109,126,163,176,187,189,211,248,254,263,325,422,471,478,517,523,611,616,646,657,662,670
+packages/astro-aeo/kit/scripts/release/sync-package-readme.test.js
+  s_6e417685d83f35::t_be0385cf438265 6,12-13,27,52-53,61,71
+packages/astro-aeo/src/cli/io.js
+  s_6e417685d83f35::t_be0385cf438265 41-44,57,66,71,128,133,159,173
+packages/astro-aeo/src/shared/html/canonical.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,9,14,18,22-23,27,43,48
+packages/astro-aeo/src/page.js
+  s_6e417685d83f35::t_be0385cf438265 39,78
+packages/astro-aeo/src/page/page-marker.js
+  s_6e417685d83f35::t_be0385cf438265 40,48,88
+packages/astro-aeo/src/analytics/analytics-middleware.test.js
+  s_6e417685d83f35::t_be0385cf438265 4,10-11,36-52,91-109,126
+packages/astro-aeo/src/corpus/render-llms-txt.test.js
+  s_6e417685d83f35::t_be0385cf438265 20,58,79,84,114,168
+packages/astro-aeo/src/analytics.d.ts
+  s_6e417685d83f35::t_be0385cf438265 3,58,61
+packages/astro-aeo/src/integration/build-done.js
+  s_6e417685d83f35::t_be0385cf438265 16,22,102,144,156,160,181,200,212-214,225,229,232,262,313-314
+packages/astro-aeo/src/discovery/crawler-registry.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,42
+packages/astro-aeo/src/page/build/collect.js
+  s_6e417685d83f35::t_be0385cf438265 101,167,201,211-212,220,225,251,254-255,264,269,285,291
+packages/astro-aeo/src/emdash/inventory.test.js
+  s_6e417685d83f35::t_be0385cf438265 46-47,63,76,81,87,89,93,97,104,112,114,126,134-135,143-146,152-153,159,168,179
+packages/astro-aeo/src/config/primitives.js
+  s_6e417685d83f35::t_be0385cf438265 10,56
+packages/astro-aeo/src/extract.d.ts
+  s_6e417685d83f35::t_be0385cf438265 12
+packages/astro-aeo/src/cache/stage-cache.js
+  s_6e417685d83f35::t_be0385cf438265 57,60-61
+packages/astro-aeo/src/corpus/corpus-manifest.js
+  s_6e417685d83f35::t_be0385cf438265 37,67-68,123,128,133
+packages/astro-aeo/src/edge/plugin.js
+  s_6e417685d83f35::t_be0385cf438265 33-34
+packages/astro-aeo/src/corpus/corpus-artifacts.test.js
+  s_6e417685d83f35::t_be0385cf438265 38-39,41,63,72-74,91-92,107,125,160,199,230-231,259,362-363,399,419,428
+packages/astro-aeo/src/emdash.js
+  s_6e417685d83f35::t_be0385cf438265 30,40,43,47,71,90,118,171,181-182,195,197,202
+packages/astro-aeo/src/serving/fallback.test.js
+  s_6e417685d83f35::t_be0385cf438265 5-10
+packages/astro-aeo/src/serving/middleware.js
+  s_6e417685d83f35::t_be0385cf438265 7-8,18,46,78,101
+packages/astro-aeo/src/audit/live-discovery.test.js
+  s_6e417685d83f35::t_be0385cf438265 17,26,41,51,66,87,89,92,119,130,142,146-147,156,161
+packages/astro-aeo/src/reports/rag.js
+  s_6e417685d83f35::t_be0385cf438265 4,27,34,43-44,53,56,58,64,66-68,81,85,98,100,108-110,112,115,137-139,141,159-161,167,181,207,221,227,246
+packages/astro-aeo/src/analytics/build/analytics-plugin.js
+  s_6e417685d83f35::t_be0385cf438265 11,25-26,37,63,69,83,91-92,94
+packages/astro-aeo/src/extract/html-to-md.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,135,142,145-146
+packages/astro-aeo/src/discovery/indexnow/cli/indexnow-submit.test.js
+  s_6e417685d83f35::t_be0385cf438265 3,8,10,21-27,67,74,76,92,94,102,108,128,284,290-291,344,422,473-474
+packages/astro-aeo/kit/scripts/release/package-smoke.mjs
+  s_6e417685d83f35::t_be0385cf438265 162,184,265,272,274-275,289-290,340,370-371,375,405-406,408,410
+packages/astro-aeo/kit/scripts/release/sync-package-readme.mjs
+  s_6e417685d83f35::t_be0385cf438265 85,186-187
+packages/astro-aeo/src/integration/allowed-domains.js
+  s_6e417685d83f35::t_be0385cf438265 54,117-118
+packages/astro-aeo/src/analytics.js
+  s_6e417685d83f35::t_be0385cf438265 3
+packages/astro-aeo/src/page/build/collect.test.js
+  s_6e417685d83f35::t_be0385cf438265 7,22,24,50,52,58,81,107-108,141,145,150-160,171,191,207,220,255-264,282-283,297,307-308,344-345,370,435,467,478,482-491,493,509,514-524
+packages/astro-aeo/src/discovery/indexnow/cli/indexnow-cli.test.js
+  s_6e417685d83f35::t_be0385cf438265 32-34
+packages/astro-aeo/src/reports/contracts.js
+  s_6e417685d83f35::t_be0385cf438265 13,22,24,32-34,55-56,58,67-68,79,84
+packages/astro-aeo/kit/scripts/schema/report-schemas.mjs
+  s_6e417685d83f35::t_be0385cf438265 7,9-14,16,18,24,34,40,72,80,84-85,89
+packages/astro-aeo/src/markdown/alternate-link.js
+  s_6e417685d83f35::t_be0385cf438265 2,21,30,41
+packages/astro-aeo/src/extract/dom.js
+  s_6e417685d83f35::t_be0385cf438265 5,30,43,47-49
+packages/astro-aeo/src/discovery/sitemap/build/sitemap-alias.js
+  s_6e417685d83f35::t_be0385cf438265 35,72,83
+packages/astro-aeo/src/markdown/markdown-companion.test.js
+  s_6e417685d83f35::t_be0385cf438265 22
+packages/create-astro-aeo/src/package-manager.test.js
+  s_6e417685d83f35::t_be0385cf438265 7
+packages/astro-aeo/src/serving/rewrite-diagnostics.test.js
+  s_6e417685d83f35::t_be0385cf438265 4,9,18,72,93,101,107,120,133,139,164,225,232
+packages/astro-aeo/src/serving/middleware-head.test.js
+  s_6e417685d83f35::t_be0385cf438265 33,35,62-78,81,139,160,167
+packages/astro-aeo/src/schema/serialize-jsonld.js
+  s_6e417685d83f35::t_be0385cf438265 17
+packages/astro-aeo/kit/scripts/release/release-evidence.test.js
+  s_6e417685d83f35::t_be0385cf438265 21-22,26
+packages/astro-aeo/src/starlight.js
+  s_6e417685d83f35::t_be0385cf438265 22,32,41,56-57,77-78,80,82,85,90,92,97,104,109,115,118,142
+packages/astro-aeo/src/serving/middleware-corpus-completeness.test.js
+  s_6e417685d83f35::t_be0385cf438265 54-55,81,119,176-188,191,195,208-228,240-253,255-283,285-292,294-298,305,313
+packages/astro-aeo/src/cache/diagnostics.js
+  s_6e417685d83f35::t_be0385cf438265 70,89,94
+packages/astro-aeo/src/schema/validate.js
+  s_6e417685d83f35::t_be0385cf438265 4,41,46,53-56,59,64,93,101,127,158,168,211,217,233,246,251,275,291,299,316
+packages/astro-aeo/src/page/page-marker.test.js
+  s_6e417685d83f35::t_be0385cf438265 7,47,77,89,94,98,100,164,187,194,217,223
+packages/astro-aeo/kit/scripts/release/check-changesets.mjs
+  s_6e417685d83f35::t_be0385cf438265 20,35-36,42,47,64,66
+packages/astro-aeo/kit/scripts/release/run-release-benchmark.mjs
+  s_6e417685d83f35::t_be0385cf438265 11-12,26-36,38-39,45,121-125,153
+packages/astro-aeo/src/content.js
+  s_6e417685d83f35::t_be0385cf438265 114
+packages/astro-aeo/test/repo/clear-caches.test.js
+  s_6e417685d83f35::t_be0385cf438265 49
+packages/astro-aeo/src/output/artifact-path.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,13
+packages/astro-aeo/test/contracts/hreflang-url.js
+  s_6e417685d83f35::t_be0385cf438265 14-31
+packages/astro-aeo/src/integration/build-stages/context.js
+  s_6e417685d83f35::t_be0385cf438265 58-59,61
+packages/astro-aeo/src/integration/sitemap-finalizer.js
+  s_6e417685d83f35::t_be0385cf438265 13
+packages/astro-aeo/src/plugins/recovery.test.js
+  s_6e417685d83f35::t_be0385cf438265 7,30,33,77-94,97
+packages/astro-aeo/src/corpus/corpus-tokenizer.js
+  s_6e417685d83f35::t_be0385cf438265 20,99,109,119,133,136,157,187,191,198,205,224
+packages/astro-aeo/src/shared/http/negotiate.test.js
+  s_6e417685d83f35::t_be0385cf438265 14,42
+packages/astro-aeo/src/serving/middleware-dynamic-routes.test.js
+  s_6e417685d83f35::t_be0385cf438265 29,92-95,97-104,107
+packages/astro-aeo/src/integration/integration-hooks.test.js
+  s_6e417685d83f35::t_be0385cf438265 163,178,209,403,407,494,827-828,830,845,849-850,853-863,877,880,882,891,893,906,918,948,953,978,987,989,997-1012,1035,1045,1057-1058,1072,1075-1080,1087,1101,1106-1115,1120,1139,1201,1206,1244,1254-1257,1261,1274
+packages/astro-aeo/src/discovery/indexnow/cli/indexnow-io.test.js
+  s_6e417685d83f35::t_be0385cf438265 40-41,47
+packages/astro-aeo/src/config/validate-discovery.js
+  s_6e417685d83f35::t_be0385cf438265 8,19,22,24,43-44,47,54,60,70,80,112,116,132,135,138,178,197,212,218
+packages/astro-aeo/src/semantic/semantic-envelope.test.js
+  s_6e417685d83f35::t_be0385cf438265 13,41,69,81
+packages/astro-aeo/src/config/config-removed.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,35,45,72-73,90,98,136,142-143,147,163,179,186-187,192-193,250-251,254,258,265,272
+packages/astro-aeo/src/serving/middleware-redirect.test.js
+  s_6e417685d83f35::t_be0385cf438265 55-59,70,119-133,153-162,164-166,196,203,206,221,246,294,497,500,524,610-623
+packages/astro-aeo/src/discovery/build/emit-robots-txt.test.js
+  s_6e417685d83f35::t_be0385cf438265 26,51,59,73,95,112,152,155,201,217-219,234
+packages/astro-aeo/src/discovery/indexnow/cli/indexnow-io.js
+  s_6e417685d83f35::t_be0385cf438265 2,23,127
+packages/astro-aeo/src/content.d.ts
+  s_6e417685d83f35::t_be0385cf438265 1,13
+packages/astro-aeo/src/extract/extract.test.js
+  s_6e417685d83f35::t_be0385cf438265 7,15-17,20-21
+packages/astro-aeo/src/starlight/starlight-versions.e2e.test.js
+  s_6e417685d83f35::t_be0385cf438265 8,14,26-27,30-31,37,42-43
+packages/astro-aeo/src/renderers/markdown-renderers.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,31,80,102,110-112,187
+packages/astro-aeo/src/markdown/alternate-link.test.js
+  s_6e417685d83f35::t_be0385cf438265 19,27
+kit/config/biome.base.jsonc
+  s_6e417685d83f35::t_be0385cf438265 29,85-90
+  s_6e417685d83f35::t_9422245862d5bc 40-45
+packages/astro-aeo/src/serving/build/serialize.test.js
+  s_6e417685d83f35::t_be0385cf438265 2
+packages/astro-aeo/src/discovery/indexnow/build/indexnow-state.js
+  s_6e417685d83f35::t_be0385cf438265 128,131,135,156,187-188,197,217,229,232-233,249-250,252,265,279,282,304-305,312,315,322,325,348,353,366,371,373-375,383,402,416,419,433,440,473,481-482,484,493,496,539,551,565,567,575,592,599,613
+packages/astro-aeo/test/repo/architecture.rules.js
+  s_6e417685d83f35::t_be0385cf438265 99,120,136,150,163-164,182,188,191,194,241,245-246,249-251,271,275,278,280,283,363,367,369,372,374,383,389,412-414,416,429,439,454,456-457,460,485,491-492,497,526,530,549,553,556,559,561,564-565,585,609,611,614,617,619-620,625,643-644,664,667-669
+packages/astro-aeo/src/discovery/build/emit-robots-txt.js
+  s_6e417685d83f35::t_be0385cf438265 22
+packages/astro-aeo/src/plugins/plugin-validation.test.js
+  s_6e417685d83f35::t_be0385cf438265 3,71-72,80,83-85,87,131-132,142
+packages/astro-aeo/src/discovery/sitemap/build/sitemap-plan.js
+  s_6e417685d83f35::t_be0385cf438265 44
+packages/astro-aeo/src/corpus/versions/version-pages.js
+  s_6e417685d83f35::t_be0385cf438265 27,45,76,87,92,119
+packages/astro-aeo/src/discovery/indexnow/build/indexnow.js
+  s_6e417685d83f35::t_be0385cf438265 5,28,66,87,91,102,119,127,133,136-137,142,164,173,261
+packages/create-astro-aeo/src/templates.test.js
+  s_6e417685d83f35::t_be0385cf438265 8,43,49,55,65,100,117,123,126,131-132,184
+packages/astro-aeo/src/plugins/build/runtime-modules.js
+  s_6e417685d83f35::t_be0385cf438265 5,47,52,56
+packages/astro-aeo/src/serving/middleware-schema-corpus.test.js
+  s_6e417685d83f35::t_be0385cf438265 37,209,325,376,417
+packages/astro-aeo/kit/scripts/checks/check-recipe-links.test.js
+  s_6e417685d83f35::t_be0385cf438265 51,55,59-60,66,71-72
+packages/astro-aeo/src/page/content.test.js
+  s_6e417685d83f35::t_be0385cf438265 4,7,12,20,40,45,66,70,84,86,98,107,113,115-116
+packages/astro-aeo/src/semantic/head-html.js
+  s_6e417685d83f35::t_be0385cf438265 6,39,44,71
+packages/astro-aeo/src/discovery/sitemap/sitemap-xml.test.js
+  s_6e417685d83f35::t_be0385cf438265 9,24,31-32,37,44,49,60,65,68,73-74,92,98-99,105,109,130,134,148,154-156,159,163-164,167
+packages/astro-aeo/src/cache/processing-cache.js
+  s_6e417685d83f35::t_be0385cf438265 120,163,181,188,229,239,244,250,303,316,335,337,344
+packages/astro-aeo/src/markdown/build/dotmd.js
+  s_6e417685d83f35::t_be0385cf438265 8,42,86
+packages/astro-aeo/src/serving/middleware-mixed.ssr.test.js
+  s_6e417685d83f35::t_be0385cf438265 29,38,44
+packages/astro-aeo/src/page/page-model.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,10,15,24,39,87,90,101,104,117,155,232,261,268,288,311,333,346,356,360,449
+packages/astro-aeo/src/renderers/build/preload-renderers.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,28,47,49,74,77,79,84,113,118,120-122,147-149
+packages/astro-aeo/src/serving/serve/page.js
+  s_6e417685d83f35::t_be0385cf438265 9,38,55-56,59-61,82,84-85,89,91-92,105,110,115,117,119,130,157,161,178-180,198,206-207,212,226,254,273,284-285,297
+packages/astro-aeo/src/audit/report.test.js
+  s_6e417685d83f35::t_be0385cf438265 13,18,24,43,49,58,68-69,77
+packages/astro-aeo/src/discovery/sitemap/build/sitemap-validate.js
+  s_6e417685d83f35::t_be0385cf438265 43,59,66,72-73,78,80-81,92,96,104,117,121,127,139,144,148,159,165,168,179-180,187,191,234,263,275,291,369
+packages/astro-aeo/src/schema/entity.js
+  s_6e417685d83f35::t_be0385cf438265 3,238
+packages/astro-aeo/kit/scripts/release/release-check.mjs
+  s_6e417685d83f35::t_be0385cf438265 43-44,57,59,73-74,79,82,84
+packages/astro-aeo/kit/scripts/schema/rule-docs.mjs
+  s_6e417685d83f35::t_be0385cf438265 22
+packages/astro-aeo/src/discovery/sitemap/sitemap.e2e.test.js
+  s_6e417685d83f35::t_be0385cf438265 30
+packages/astro-aeo/kit/benchmarks/comparison.mjs
+  s_6e417685d83f35::t_be0385cf438265 24,27,44,50,92
+packages/astro-aeo/src/audit/editorial.test.js
+  s_6e417685d83f35::t_be0385cf438265 10-11,16,18,22-23,25-26,29-30,33-34,38-39,42,46,53,61,73,80-84,89-97,99,109-112,125-126,129-146,152-153,156,158,160,170-171,175,178,181-185,189-195,204-206,208-211,213-216,219-220,227,230-231,233,235-240,242
+packages/astro-aeo/src/serving/serve/markdown.js
+  s_6e417685d83f35::t_be0385cf438265 30-31
+packages/astro-aeo/src/analytics/analytics-middleware.js
+  s_6e417685d83f35::t_be0385cf438265 35,37-38,42,44-46,87-88,131,137,139
+packages/astro-aeo/kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_be0385cf438265 20,107,149,154,185,204,215,249,272,277,305,308,329,342-343,374,387,397,408,411,425,430,432,507,575,598,618,628,672,680,698,726,739,744,763,771-772,776,797,814,826,840,842
+packages/astro-aeo/src/config/config-features.test.js
+  s_6e417685d83f35::t_be0385cf438265 13,15,17,22,26,58,70-72
+packages/astro-aeo/src/discovery/render-robots-txt.js
+  s_6e417685d83f35::t_be0385cf438265 31,35,37,50,57,63,101,118,140,169,172
+packages/astro-aeo/src/serving/middleware-catalog-refresh.test.js
+  s_6e417685d83f35::t_be0385cf438265 35,64,69
+packages/astro-aeo/src/cache/incremental.test.js
+  s_6e417685d83f35::t_be0385cf438265 23,26,47,56,65,69,81,130
+packages/astro-aeo/src/discovery/build/url-map.test.js
+  s_6e417685d83f35::t_be0385cf438265 26,67,69,111-112,125,159,164
+packages/astro-aeo/src/audit/live.js
+  s_6e417685d83f35::t_be0385cf438265 51,79,85,101,162,164,169,176,189,192-193,268,271,273,275,279,308,344-345
+packages/create-astro-aeo/src/cli.test.js
+  s_6e417685d83f35::t_be0385cf438265 119,157,278-285,287,289
+packages/astro-aeo/src/extract/html-to-md.js
+  s_6e417685d83f35::t_be0385cf438265 43,64,118
+packages/astro-aeo/src/extract/code-blocks.js
+  s_6e417685d83f35::t_be0385cf438265 69,74,76,79-80
+packages/astro-aeo/src/audit/report.js
+  s_6e417685d83f35::t_be0385cf438265 55-58,100
+packages/astro-aeo/src/mdx.js
+  s_6e417685d83f35::t_be0385cf438265 26,39,49,132,205
+packages/astro-aeo/src/corpus/rag/rag-plan.js
+  s_6e417685d83f35::t_be0385cf438265 2,18,22-23,27,32,45,61-62,64
+packages/astro-aeo/src/shared/match.test.js
+  s_6e417685d83f35::t_be0385cf438265 2,21,39-40
+packages/astro-aeo/src/extract/real-pages.test.js
+  s_6e417685d83f35::t_be0385cf438265 25-27,30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "13f722f379ebff7e3ba02bd20fb70ccb979640ce",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
