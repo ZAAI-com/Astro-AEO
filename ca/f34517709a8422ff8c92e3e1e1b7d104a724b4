@@ -1,0 +1,60 @@
+packages/create-astro-aeo/src/pack-templates.test.js
+  s_6e417685d83f35::t_1b6db0079184d8 1-9,11-27,32-45,50-107,117-160,162-174
+  s_6e417685d83f35::t_ac4eff4eca8aa5 10,161
+  s_6e417685d83f35::t_096da9132fe9bd 28-31,46-49,108-116
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_096da9132fe9bd 84-87
+packages/create-astro-aeo/package.json
+  s_6e417685d83f35::t_8b2f2e21485c83 22,26-27,50-52
+packages/astro-aeo/kit/scripts/release/starter-smoke.test.js
+  s_6e417685d83f35::t_2d7aa3d69a29b8 1-77,82-112
+  s_6e417685d83f35::t_096da9132fe9bd 78-81
+docs/contributing/releasing.md
+  s_6e417685d83f35::t_4de4ba2f64312b 90,107,181-206
+  s_6e417685d83f35::t_f28e5150d238c7 207
+docs/contributing/testing.md
+  s_6e417685d83f35::t_f1b0aa76adb8a4 232-233
+  s_6e417685d83f35::t_4de4ba2f64312b 118-130,215
+kit/config/README.md
+  s_6e417685d83f35::t_4de4ba2f64312b 19-22
+.gitignore
+  s_6e417685d83f35::t_8b2f2e21485c83 28-30
+packages/create-astro-aeo/src/cli.js
+  s_6e417685d83f35::t_907501f2b5efe3 5,75-77
+AGENTS.md
+  s_6e417685d83f35::t_4de4ba2f64312b 37-41
+packages/create-astro-aeo/src/templates.js
+  s_6e417685d83f35::t_8b2f2e21485c83 11-15,18-19,39-46,51-52,239-278,280,282-284,290-303
+  s_6e417685d83f35::t_db7c6cbc614fb6 138,147-157,279
+  s_6e417685d83f35::t_e5ac173908227e 281
+packages/astro-aeo/kit/scripts/README.md
+  s_6e417685d83f35::t_4de4ba2f64312b 20,53-57
+packages/create-astro-aeo/src/pack-templates.js
+  s_6e417685d83f35::t_8b2f2e21485c83 1-5,8-17,19-30,32-34
+  s_6e417685d83f35::t_83cea491f9c6bc 6-7,18,31
+packages/create-astro-aeo/README.md
+  s_6e417685d83f35::t_4de4ba2f64312b 29-31
+packages/create-astro-aeo/src/cli.test.js
+  s_6e417685d83f35::t_907501f2b5efe3 241-252
+packages/astro-aeo/kit/scripts/release/starter-smoke.mjs
+  s_6e417685d83f35::t_3acdf45c8dd7ab 1-195,199-219,223-227
+  s_6e417685d83f35::t_096da9132fe9bd 196-198,220-222
+packages/astro-aeo/kit/scripts/release/release-check.mjs
+  s_6e417685d83f35::t_096da9132fe9bd 101-105,117-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "caf34517709a8422ff8c92e3e1e1b7d104a724b4",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
