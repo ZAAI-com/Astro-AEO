@@ -242,6 +242,16 @@ describe('resolveConfig', () => {
     ).toThrow(/manifest\.enabled requires/);
   });
 
+  test('accepts Windows drive and UNC paths for corpus.tokenizer.module', () => {
+    expect(resolveConfig({ corpus: { tokenizer: { module: 'C:\\p\\t.js' } } }).corpus.tokenizer?.module).toBe('C:\\p\\t.js');
+    for (const module of ['c:/p/t.js', '\\\\srv\\share\\t.js', 'FILE:///p/t.js']) {
+      expect(resolveConfig({ corpus: { tokenizer: { module } } }).corpus.tokenizer?.module).toBe(module);
+    }
+    for (const module of ['  https://example.com/tokenizer.js', 'data:text/javascript,export default 1', 'node:fs', 'C:t.js']) {
+      expect(() => resolveConfig({ corpus: { tokenizer: { module } } })).toThrow(/must be local/);
+    }
+  });
+
   test('resolves crawler policy and explicit Content Signals', () => {
     const c = resolveConfig({
       discovery: {

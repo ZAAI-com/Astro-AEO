@@ -1,8 +1,10 @@
 // @ts-check
 // Generic configuration validators and resolvers shared by the section validators.
+import { win32 } from 'node:path';
 import { isPlainObject } from '../shared/object-path.js';
 import { AeoConfigError } from '../shared/errors.js';
 import { cloneJsonValue } from '../shared/json-value.js';
+import { FILE_URL, URL_SCHEME } from '../shared/node/module-specifier.js';
 
 /** @param {unknown} value @param {string} label @param {boolean} fallback */
 export function resolveBoolean(value, label, fallback) {
@@ -46,6 +48,18 @@ export function assertOnlyKeys(value, keys, label) {
 /** @param {unknown} value */
 export function isModuleReference(value) {
   return value instanceof URL || (typeof value === 'string' && value.trim().length > 0);
+}
+
+/**
+ * Whether a module option string names a remote module: it starts with a URL scheme other
+ * than `file:` (any letter case) and is not a Windows drive or UNC path such as `C:\x.js`.
+ * Surrounding whitespace is ignored, as the module resolvers trim it.
+ *
+ * @param {string} value
+ */
+export function isRemoteModuleString(value) {
+  const v = value.trim();
+  return URL_SCHEME.test(v) && !FILE_URL.test(v) && !win32.isAbsolute(v);
 }
 
 /** @param {unknown} value @param {string} label */

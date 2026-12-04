@@ -71,4 +71,13 @@ describe('1.6 configuration contracts', () => {
     expect(() => resolveConfig({ analytics: { adapter: { type: 'module', module: './adapter.js', options: { fn() {} } } } })).toThrow('analytics.adapter.options');
     expect(resolveConfig({ analytics: { adapter: { type: 'module', module: new URL('file:///tmp/adapter.js'), options: { safe: true } } } }).analytics.adapter.module).toBe('file:///tmp/adapter.js');
   });
+
+  test('module adapters accept Windows paths and FILE: URLs, and reject padded remote URLs', () => {
+    for (const module of ['C:\\site\\adapter.js', 'c:/site/adapter.js', '\\\\srv\\share\\adapter.js', 'FILE:///site/adapter.js']) {
+      expect(resolveConfig({ analytics: { adapter: { type: 'module', module } } }).analytics.adapter).toEqual({ type: 'module', module });
+    }
+    for (const module of ['  https://example.test/adapter.js', 'data:text/javascript,export default 1', 'node:fs', 'C:adapter.js']) {
+      expect(() => resolveConfig({ analytics: { adapter: { type: 'module', module } } })).toThrow('analytics.adapter.module must be a local module specifier or file URL');
+    }
+  });
 });

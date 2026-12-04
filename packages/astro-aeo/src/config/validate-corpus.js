@@ -3,7 +3,7 @@
 // the runtime page limit.
 import { isPlainObject } from '../shared/object-path.js';
 import { AeoConfigError } from '../shared/errors.js';
-import { assertOptionObject, cloneConfigJson, isModuleReference, resolveBoolean, resolvePositiveSafeInteger } from './primitives.js';
+import { assertOptionObject, cloneConfigJson, isModuleReference, isRemoteModuleString, resolveBoolean, resolvePositiveSafeInteger } from './primitives.js';
 
 /**
  * @param {import('../index.js').CorpusSmallOptions | undefined} input
@@ -55,7 +55,7 @@ export function validateCorpusTokenizer(input) {
   if (module instanceof URL && module.protocol !== 'file:') {
     throw new AeoConfigError('astro-aeo: corpus.tokenizer.module must be local; remote URL modules are not supported.');
   }
-  if (typeof module === 'string' && /^[a-z][a-z\d+.-]*:/i.test(module.trim()) && !/^file:/i.test(module.trim())) {
+  if (typeof module === 'string' && isRemoteModuleString(module)) {
     throw new AeoConfigError('astro-aeo: corpus.tokenizer.module must be local; remote URL modules are not supported.');
   }
   return {

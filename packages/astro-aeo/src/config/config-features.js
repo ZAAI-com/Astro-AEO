@@ -3,6 +3,7 @@ import { AeoConfigError } from '../shared/errors.js';
 import { isPlainObject, getPath } from '../shared/object-path.js';
 import { cloneJsonValue } from '../shared/json-value.js';
 import { isPageVersion } from '../page/page-version.js';
+import { isRemoteModuleString } from './primitives.js';
 
 /** Validate scalar options before defaults can hide malformed input. @param {any} config */
 export function validateScalarOptions(config) {
@@ -124,7 +125,7 @@ function resolveAdapter(input) {
   }
   if (value.type === 'module') {
     const specifier = value.module instanceof URL ? value.module.href : value.module;
-    if (typeof specifier !== 'string' || !specifier.trim() || /[\x00-\x1f]/.test(specifier) || (/^[a-z][a-z\d+.-]*:/i.test(specifier) && !specifier.startsWith('file:'))) {
+    if (typeof specifier !== 'string' || !specifier.trim() || /[\x00-\x1f]/.test(specifier) || isRemoteModuleString(specifier)) {
       fail(`${path}.module`, 'must be a local module specifier or file URL');
     }
     let options;
