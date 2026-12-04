@@ -13,10 +13,10 @@ import { REPO_ROOT } from '../setup/paths.js';
  * Files whose own links are not checked: history, generated output, and the content pages
  * of recipe sites, whose links are URLs of the built site rather than repository paths.
  */
-const SKIP_SOURCES = [/^packages\/astro-aeo\/CHANGELOG\.md$/, /^docs\/release-evidence\//, /^docs\/rules\.md$/, /^packages\/astro-aeo\/test\/fixtures\//, /^recipes\/[^/]+\/src\//, /(^|\/)node_modules\//];
+const SKIP_SOURCES = [/^packages\/astro-aeo\/CHANGELOG\.md$/, /^packages\/astro-aeo\/kit\/release-evidence\//, /^docs\/rules\.md$/, /^packages\/astro-aeo\/test\/fixtures\//, /^recipes\/[^/]+\/src\//, /(^|\/)node_modules\//];
 
 /** Targets whose anchors are not checked (existence still is): frozen history. */
-const HISTORY_TARGETS = [/^packages\/astro-aeo\/CHANGELOG\.md$/, /^docs\/release-evidence\//];
+const HISTORY_TARGETS = [/^packages\/astro-aeo\/CHANGELOG\.md$/, /^packages\/astro-aeo\/kit\/release-evidence\//];
 
 /**
  * Known broken links, as `source -> target`. Keep this list short and explain each entry.

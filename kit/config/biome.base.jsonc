@@ -11,7 +11,7 @@
       "**",
       "!!packages/astro-aeo/test/fixtures",
       "!packages/astro-aeo/schema",
-      "!docs/release-evidence",
+      "!packages/astro-aeo/kit/release-evidence",
       "!docs/rules.md",
       "!packages/astro-aeo/kit/benchmarks/baselines",
       "!packages/astro-aeo/kit/benchmarks/results",

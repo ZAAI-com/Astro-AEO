@@ -20,19 +20,19 @@ published package, `packages/astro-aeo/`, the private starter tool `packages/cre
 and the 14 private example projects in `recipes/`, which link `astro-aeo` from the working tree.
 
 **Paths in this file and in the feature, kit and test READMEs that start with `src/`, `schema/`,
-`test/` or `kit/scripts/` (and `kit/benchmarks/`, `kit/config/vitest.config.js`) are relative to
-`packages/astro-aeo/`.** Everything else (`docs/`, `recipes/`, `.github/`, `.changeset/`,
-`action.yml`, the shared `kit/config/` bases) is at the repository root, and paths in the
-starter are written in full (`packages/create-astro-aeo/...`).
+`test/` or `kit/scripts/` (and `kit/benchmarks/`, `kit/release-evidence/`,
+`kit/config/vitest.config.js`) are relative to `packages/astro-aeo/`.** Everything else (`docs/`,
+`recipes/`, `.github/`, `.changeset/`, `action.yml`, the shared `kit/config/` bases) is at the
+repository root, and paths in the starter are written in full (`packages/create-astro-aeo/...`).
 
 In the package: `src/` is the shipped code, one folder per feature, and `schema/` holds generated
-JSON schemas (also shipped). `kit/` is maintainer tooling and `test/` the whole-package suites,
-repository checks and fixtures. Only `src`, `schema`, `README.md` and `LICENSE` ship; the
-package's `README.md` and `LICENSE` are generated copies of `docs/README.md` and the root
-`LICENSE` (`pnpm run readme:sync`). At the root: `docs/` holds the README (GitHub shows it on the
-repository's front page), the contributor pages and release evidence,
-`recipes/` complete example projects, `kit/config/` the TypeScript and Biome bases shared by
-packages, and `action.yml` the GitHub Action.
+JSON schemas (also shipped). `kit/` is maintainer tooling (with `kit/release-evidence/`, one record
+per release decision, gate or sign-off) and `test/` the whole-package suites, repository checks and
+fixtures. Only `src`, `schema`, `README.md` and `LICENSE` ship; the package's `README.md` and
+`LICENSE` are generated copies of `docs/README.md` and the root `LICENSE` (`pnpm run readme:sync`).
+At the root: `docs/` holds the README (GitHub shows it on the repository's front page) and the
+contributor pages, `recipes/` complete example projects, `kit/config/` the TypeScript and Biome
+bases shared by packages, and `action.yml` the GitHub Action.
 
 The starter, `packages/create-astro-aeo/`, is a private repository tool, never published: from a
 clone, `pnpm run create -- ../my-site --template blog` scaffolds a new project from one of the

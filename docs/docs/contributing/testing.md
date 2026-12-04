@@ -169,7 +169,7 @@ treats as generated, vendored or documentation). Files at the root and in `kit/`
 `.changeset/` have no attributes.
 
 Release history is frozen too: `kit/benchmarks/baselines/` (changed only through the baseline
-updater, see [releasing](../../../packages/astro-aeo/kit/scripts/release/README.md#benchmarks)) and `docs/release-evidence/`.
+updater, see [releasing](../../../packages/astro-aeo/kit/scripts/release/README.md#benchmarks)) and `kit/release-evidence/`.
 
 ## Golden and compatibility suites
 

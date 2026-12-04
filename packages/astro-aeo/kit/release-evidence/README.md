@@ -11,7 +11,7 @@ Each file is named `<version>-<kind>.<ext>`, for example `2.0.1-semantic-validat
 | --- | --- | --- |
 | `semantic-validation.md` | The release owner, by hand: the human sign-off for the release, with its gate results | `kit/scripts/release/check-release-metadata.mjs` under `--require-tag` (the tag workflow): the current version's record must exist, carry the heading `# Astro-AEO <version> semantic validation evidence` and a Release row naming the version, report `**Passed**` as overall status and contain no `Pending` (rules in `kit/scripts/release/release-evidence.mjs`) |
 | `compatibility-report.md`, `compatibility-report.json` | `kit/scripts/release/compatibility-report.mjs`, through `pnpm run compat:report` or `pnpm run release:check -- --compat-report`: the public surface diffed against the previous release, with gate and size results | Reviewers. The script itself reads no record; the comment on `EXPECTED_REMOVALS` points to the 2.0.0 report for that release's list |
-| `decisions.md` | The release owner: a decision ledger (1.6.0, 2.0.0) | Readers of the root README, which links the 1.6.0 ledger |
+| `decisions.md` | The release owner: a decision ledger (1.6.0, 2.0.0) | Readers of the project README (`docs/README.md`), which links the 1.6.0 ledger |
 | `release-preparation.md`, `roadmap-closure.md` | The release owner: one-off records for 1.6.0 and 2.0.0 | Reviewers |
 
 Screenshots, submitted fixtures and gate logs stay local (`.context/` is ignored); a record

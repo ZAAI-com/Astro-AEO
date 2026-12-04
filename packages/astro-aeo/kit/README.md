@@ -11,6 +11,7 @@ Paths below are relative to `packages/astro-aeo/`.
 | `config/` | `vitest.config.js`, the one Vitest config with its seven projects (see [`test/README.md`](../test/README.md)) |
 | [`scripts/`](scripts/README.md) | The release gate (with the release guide, [`scripts/release/README.md`](scripts/release/README.md)), schema generators, standalone checks and their shared helpers |
 | [`benchmarks/`](benchmarks/README.md) | Performance harnesses, their thresholds and committed measurements |
+| [`release-evidence/`](release-evidence/README.md) | One record per release decision, gate or sign-off, never rewritten |
 
 The configs shared by every package, the TypeScript and Biome bases, stay at the repository
 root in [`kit/config/`](../../../kit/config/README.md).
@@ -66,7 +67,7 @@ Changesets commands exist only at the root, because they cover the whole reposit
 | `pnpm run benchmark:audit` | The offline audit of 10,000 pages, with ceilings |
 | `pnpm run benchmark:projects` | Real-project and warm-cache evidence against `1.6.0` |
 | `pnpm run package:smoke` | Packs the package, installs it into a scratch Astro project and builds it |
-| `pnpm run compat:report` | Writes the compatibility report under `docs/release-evidence/` |
+| `pnpm run compat:report` | Writes the compatibility report under `kit/release-evidence/` |
 | `pnpm run release:check -- --quick` | The quick release gate; drop `--quick` for the full gate |
 
 [`scripts/README.md`](scripts/README.md) describes what each gate runs, and

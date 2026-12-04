@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile, readdir } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
-import { releaseEvidenceErrors } from './release-evidence.mjs';
+import { EVIDENCE_DIR, releaseEvidenceErrors } from './release-evidence.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../lib/paths.mjs';
 
 const pkg = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
@@ -31,7 +31,7 @@ if (requireTag && pending.length > 0) {
   errors.push(`unconsumed changesets remain: ${pending.join(', ')}`);
 }
 if (requireTag) {
-  const evidencePath = resolve(REPO_ROOT, 'docs', 'release-evidence', `${pkg.version}-semantic-validation.md`);
+  const evidencePath = resolve(EVIDENCE_DIR, `${pkg.version}-semantic-validation.md`);
   try {
     const evidence = await readFile(evidencePath, 'utf8');
     errors.push(...releaseEvidenceErrors(evidence, pkg.version));

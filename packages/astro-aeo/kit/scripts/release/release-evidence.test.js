@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { releaseEvidenceErrors } from './release-evidence.mjs';
+import { EVIDENCE_DIR, releaseEvidenceErrors } from './release-evidence.mjs';
 
 const passed = `# Astro-AEO 1.2.0 semantic validation evidence
 
@@ -24,5 +26,13 @@ describe('release semantic validation evidence', () => {
 
   test('rejects a record for a different package version', () => {
     expect(releaseEvidenceErrors(passed, '1.2.1')).toEqual(expect.arrayContaining([expect.stringContaining('heading'), expect.stringContaining('release')]));
+  });
+});
+
+describe('the release evidence folder', () => {
+  // The folder the metadata check reads and the compatibility report writes: a published
+  // release's signed-off record must be found there and still pass.
+  test('holds the passed record of the 2.0.1 release', () => {
+    expect(releaseEvidenceErrors(readFileSync(join(EVIDENCE_DIR, '2.0.1-semantic-validation.md'), 'utf8'), '2.0.1')).toEqual([]);
   });
 });

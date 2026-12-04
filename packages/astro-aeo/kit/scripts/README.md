@@ -16,7 +16,7 @@ report, the tarball check, the benchmarks, the release evidence and the tag.
 | `check-changesets.mjs` | Passes when `changeset status` finds coverage since a Git ref, or when the changesets were already consumed into a new version and its changelog heading | `pnpm run changeset:check`; release:check, quick and full, unless `--require-tag`; `W1-Test.yml` pull request job |
 | `sync-package-readme.mjs` | Writes `packages/astro-aeo/README.md` from the repository's `docs/README.md` with its relative links re-based for the package folder, and `LICENSE` as a byte copy of the root's; `--check` fails when a committed copy differs | `pnpm run readme:sync`; release:check, quick and full (`--check`) |
 | `check-release-metadata.mjs` | Checks the version is SemVer with an exact `CHANGELOG.md` heading and matches the tag; with `--require-tag`, also no pending changesets and a passed semantic validation record | release:check, quick and full |
-| `release-evidence.mjs` | `releaseEvidenceErrors`: validates a `<version>-semantic-validation.md` record (heading, release row, `Passed`, no `Pending`) | Imported by `check-release-metadata.mjs` |
+| `release-evidence.mjs` | `releaseEvidenceErrors`: validates a `<version>-semantic-validation.md` record (heading, release row, `Passed`, no `Pending`); `EVIDENCE_DIR`: the records folder, `kit/release-evidence/` | Imported by `check-release-metadata.mjs`, `compatibility-report.mjs` |
 | `compatibility-report.mjs` | Diffs the published surface of the working tree against a release tag; fails on an unexpected removal or change, or writes the report | release:check, last step (`--check`, or `--sizes` with `--compat-report`); `pnpm run compat:report` |
 | `package-smoke.mjs` | Packs the package, checks size and contents against the import closure of every export, then installs the tarball (or a git dependency with `--git`) into a scratch Astro project and builds it | `pnpm run package:smoke`; release:check quick (`--inspect-only`), full (plain and `--git`) |
 | `starter-smoke.mjs` | Packs `astro-aeo`, runs the starter (`packages/create-astro-aeo`, a private repository tool) from the working tree to scaffold `blog` and `starlight` outside the repository, installs them with the packed `astro-aeo`, builds and audits them | release:check full |
@@ -65,14 +65,14 @@ protects.
 
 ## The compatibility report
 
-`compatibility-report.mjs` compares what a consumer sees (export subpaths, bin, dependencies,
-peer dependencies, engines, declarations, configuration schema paths, CLI commands, audit rule
-IDs and artifact owners) between the working tree and a release tag (`--base`, default the
-latest release in `DEFAULT_BASE`). Every intended difference is listed in the script:
-`EXPECTED_REMOVALS` for removals and `EXPECTED_CHANGES` for changed values such as a retargeted
-export. `--check` fails on anything unlisted and writes nothing; the release gate runs it this
-way. `--print-changes` prints every difference in the shape of those two tables, ready to
-review and paste. Without either flag it writes `docs/release-evidence/<version>-compatibility-report.md`
-and `.json`, with `--run-parity` to run the byte-parity e2e tests and `--sizes` to compare
-package sizes with the base release; `pnpm run compat:report` uses both. See
+`compatibility-report.mjs` compares what a consumer sees (export subpaths, bin, dependencies, peer
+dependencies, engines, declarations, configuration schema paths, CLI commands, audit rule IDs and
+artifact owners) between the working tree and a release tag (`--base`, default the latest release in
+`DEFAULT_BASE`). Every intended difference is listed in the script: `EXPECTED_REMOVALS` for removals
+and `EXPECTED_CHANGES` for changed values such as a retargeted export. `--check` fails on anything
+unlisted and writes nothing; the release gate runs it this way. `--print-changes` prints every
+difference in the shape of those two tables, ready to review and paste. Without either flag it
+writes `kit/release-evidence/<version>-compatibility-report.md` and `.json`, with `--run-parity` to
+run the byte-parity e2e tests and `--sizes` to compare package sizes with the base release;
+`pnpm run compat:report` uses both. See
 [the compatibility report](release/README.md#the-compatibility-report) in the release guide.

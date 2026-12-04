@@ -22,6 +22,7 @@ import { tmpdir } from 'node:os';
 import { join, posix, relative, sep } from 'node:path';
 import { isEntryPoint } from '../lib/entry.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../lib/paths.mjs';
+import { EVIDENCE_DIR } from './release-evidence.mjs';
 
 /** The default base: the latest release tag. */
 export const DEFAULT_BASE = '2.0.1';
@@ -828,7 +829,7 @@ async function main() {
     sizes: args.includes('--sizes') ? measureSizes(base) : null,
     toolchain: toolchain(),
   };
-  const stem = join(REPO_ROOT, 'docs', 'release-evidence', `${pkg.version}-compatibility-report`);
+  const stem = join(EVIDENCE_DIR, `${pkg.version}-compatibility-report`);
   writeFileSync(`${stem}.json`, `${JSON.stringify(report, null, 2)}\n`);
   writeFileSync(`${stem}.md`, renderMarkdown(report));
   console.log(`Wrote ${relative(REPO_ROOT, stem)}.md and .json.`);

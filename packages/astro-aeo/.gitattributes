@@ -13,5 +13,6 @@ test/fixtures/html/extract-real/** -text
 schema/*.json linguist-generated
 kit/benchmarks/baselines/*.json linguist-generated
 kit/benchmarks/results/*.json linguist-generated
+kit/release-evidence/*.json linguist-generated
 
 test/fixtures/** linguist-vendored

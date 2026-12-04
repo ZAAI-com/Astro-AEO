@@ -292,6 +292,6 @@ MIT (c) 2026 ZAAI. Built and maintained by [ZAAI](https://zaai.com). Sibling pro
 
 See [standards and supported surfaces](STANDARDS_AND_COMPATIBILITY.md),
 [benchmark methodology](../packages/astro-aeo/kit/benchmarks/README.md), and the
-[1.6.0 decision ledger](release-evidence/1.6.0-decisions.md).
+[1.6.0 decision ledger](../packages/astro-aeo/kit/release-evidence/1.6.0-decisions.md).
 Release checks include tarball and commit-pinned Git installs plus TypeScript and JS/JSDoc consumers.
 Local provider contracts do not certify deployed behavior.

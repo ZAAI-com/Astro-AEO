@@ -140,7 +140,7 @@ exported names.
 | --- | --- |
 | `--check` | Compare and exit non-zero on an unexpected difference. Writes nothing. Used by both gates. |
 | `--print-changes` | Print every removal and change from the base in the shape of the two tables, to review and paste. Writes nothing. |
-| (neither) | Write `docs/release-evidence/<version>-compatibility-report.md` and `.json`, including the steps the current `release:check` run passed and the byte-parity results, then fail on an unexpected difference or a failed parity test |
+| (neither) | Write `kit/release-evidence/<version>-compatibility-report.md` and `.json`, including the steps the current `release:check` run passed and the byte-parity results, then fail on an unexpected difference or a failed parity test |
 | `--run-parity` | Run the byte-parity tests (`golden-output.e2e.test.js`, `config-compat.e2e.test.js`) itself instead of reading the gate's result |
 | `--sizes` | Pack the working tree and read the base release's size from npm |
 
@@ -237,11 +237,11 @@ method, follow the steps in `kit/benchmarks/README.md`; the updater writes only 
 
 ## Release evidence
 
-Each release has records under [`docs/release-evidence/`](../../../../../docs/release-evidence/README.md). With
+Each release has records under [`kit/release-evidence/`](../../release-evidence/README.md). With
 `--require-tag`, the release metadata check also requires:
 
 - no pending changeset files (every changeset consumed by `changeset version`);
-- `docs/release-evidence/<version>-semantic-validation.md`, containing:
+- `kit/release-evidence/<version>-semantic-validation.md`, containing:
   - the line `# Astro-AEO <version> semantic validation evidence`;
   - the table row ``| Release | `<version>` |``;
   - the table row `| Overall status | **Passed** |`;
@@ -258,7 +258,7 @@ describes. The compatibility report files for the version are written by the rep
    the version in `packages/astro-aeo/package.json` and writes the `## <version>` section of
    `packages/astro-aeo/CHANGELOG.md` (the root `CHANGELOG.md` only points there). The private
    root, starter and recipes are never versioned.
-2. Write `docs/release-evidence/<version>-semantic-validation.md` and complete its sign-off.
+2. Write `kit/release-evidence/<version>-semantic-validation.md` and complete its sign-off.
    Optionally write the compatibility report with `pnpm run compat:report` or
    `pnpm run release:check -- --compat-report`.
 3. Run the full gate: locally with `pnpm run release:check` on an otherwise idle machine, or on a

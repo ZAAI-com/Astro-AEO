@@ -17,7 +17,7 @@ repository links to sit in `docs/docs/`. Paths below are relative to `docs/`.
 | [`SETUP_PROMPT.md`](../SETUP_PROMPT.md) | A prompt that has an AI coding assistant install and configure Astro-AEO |
 | [`STANDARDS_AND_COMPATIBILITY.md`](../STANDARDS_AND_COMPATIBILITY.md) | Standards status, complementary tools and supported surfaces |
 | [`rules.md`](../rules.md) | Every audit rule ID, generated from `src/audit/rules.js` |
-| [`release-evidence/`](../release-evidence/README.md) | One record per release decision, gate or sign-off, never rewritten |
+| [`packages/astro-aeo/kit/release-evidence/`](../../packages/astro-aeo/kit/release-evidence/README.md) | One record per release decision, gate or sign-off, never rewritten |
 | The five stubs below | Old page paths kept for published links |
 
 ## Stubs

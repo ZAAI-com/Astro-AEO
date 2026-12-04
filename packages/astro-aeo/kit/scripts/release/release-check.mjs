@@ -12,7 +12,7 @@ const tagIndex = args.indexOf('--tag');
 const tag = tagIndex >= 0 ? args[tagIndex + 1] : undefined;
 const requireTag = args.includes('--require-tag');
 const requireClean = args.includes('--require-clean');
-// Writes docs/release-evidence/<version>-compatibility-report.{md,json} with this run's
+// Writes kit/release-evidence/<version>-compatibility-report.{md,json} with this run's
 // step results instead of only checking the surface diff.
 const writeCompatReport = args.includes('--compat-report');
 

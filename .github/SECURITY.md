@@ -49,7 +49,7 @@ cross-runtime bundle execution are especially helpful.
 Schema.org vocabulary coverage and graph validity do not establish Google rich-result eligibility
 or guarantee placement in any answer engine. The experimental schema corpus is an Astro-AEO format,
 not a standardized discovery protocol. Dated manual external checks for the release are tracked in
-the [1.2 semantic validation record](../docs/release-evidence/1.2.0-semantic-validation.md).
+the [1.2 semantic validation record](../packages/astro-aeo/kit/release-evidence/1.2.0-semantic-validation.md).
 
 ### Opt-in analytics
 
