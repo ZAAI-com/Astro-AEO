@@ -24,6 +24,7 @@ its bytes.
 | `catalog-failures` | `src/page/catalog-failure.e2e.test.js` |
 | `demo` | `test/e2e/index.e2e.test.js`, `src/serving/middleware.dev.test.js`, `pnpm run demo:dev`, `demo:build`, `demo:validate` |
 | `edge-static` | `src/edge/edge.e2e.test.js`, `test/edge/cloudflare-workerd.test.js` |
+| `marker-failure` | `src/integration/build-failure.e2e.test.js` |
 | `marker-paths` | `src/page/marker-paths.e2e.test.js` |
 | `representations-1.2` | `test/e2e/representations-1.2.e2e.test.js` |
 | `schema-tools` | `src/schema/components/schema-components.e2e.test.js` (`static/`), `schema-components.ssr.test.js` (`node/`) |

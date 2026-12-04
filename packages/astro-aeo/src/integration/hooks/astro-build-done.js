@@ -90,5 +90,7 @@ export async function onAstroBuildDone(state, options) {
     edgeProvider: state.edgeProvider,
     adapterName: state.adapterName,
     serverOutput: state.serverOutput,
+    // Only a real build arms the exit guard; dev and preview never run this hook.
+    guardExit: true,
   });
 }

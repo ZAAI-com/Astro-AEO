@@ -6,6 +6,7 @@ import { stageBuildEvidence } from '../cache/evidence.js';
 import { PLUGIN_PAGE_LOSS_CODES } from '../plugins/build/dispatcher.js';
 import { createDistHtmlSource } from '../page/build/dist-html.js';
 import { stripSourceMarkers } from './strip-markers.js';
+import { guardUncommittedBuild } from './uncommitted-builds.js';
 import { resolveSiteMeta } from '../config/config.js';
 import { emitDotMd } from '../markdown/build/dotmd.js';
 import { stageCorpusArtifacts } from '../corpus/build/emit-corpus.js';
@@ -48,6 +49,9 @@ import { stageSchemaCorpus } from './build-stages/schema-corpus.js';
  * @property {boolean} [serverOutput]
  * @property {import('../shared/locale.js').LocaleSnapshot} [i18n]
  * @property {import('../index.js').CorpusTokenizerModule} [corpusTokenizer]
+ * @property {boolean} [guardExit]
+ *   Abort the writer when the process exits before it commits. Only the build hook sets it,
+ *   so a direct caller (a test) never adds a process listener.
  */
 
 /**
@@ -93,8 +97,27 @@ export async function onBuildDone(config, options, env) {
   /** @type {{ pathname: string }[] | null} */
   let markerPages = null;
 
+  /** Disarms this build's exit guard; a no-op until the guard is armed. */
+  let disarmExitGuard = () => {};
+  /** @param {ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter>} writer */
+  const armExitGuard = (writer) => {
+    if (env.guardExit !== true) return;
+    // A later integration can throw before the sitemap finalizer commits this
+    // writer, and then Astro exits: abort it there, so the staged redactions
+    // still run and the writer settles, which releases the locks.
+    disarmExitGuard = guardUncommittedBuild(() => {
+      try {
+        writer.abort(new Error('astro-aeo: the build ended before its artifacts were committed.'));
+      } catch {
+        // abort always rethrows; the process is already exiting with its own status.
+      }
+    });
+  };
+
   let locksReleased = false;
   const releaseLocks = () => {
+    // A settled writer (committed, failed, or aborted) has nothing left to abort.
+    disarmExitGuard();
     if (locksReleased) return;
     locksReleased = true;
     processingCache.close();
@@ -125,6 +148,7 @@ export async function onBuildDone(config, options, env) {
       recordMarkerPages: (pages) => {
         markerPages = pages;
       },
+      armExitGuard,
     });
   } catch (error) {
     // The writer of a failed hook is never returned, so its staged marker
@@ -187,10 +211,11 @@ function stripMarkersAfterFailure(pages, output, diagnostics, logger) {
  *   releaseLocks: () => void;
  *   writeManifest: (pages: import('../page/page-model.js').BuildPage[]) => void;
  *   recordMarkerPages: (pages: { pathname: string }[]) => void;
+ *   armExitGuard: (writer: ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter>) => void;
  * }} session
  */
 async function onBuildDoneLocked(config, options, env, session) {
-  const { rawPages, logger, dir, buildDiagnostics, buildStarted, processingCache, indexNowPrivate, releaseLocks, writeManifest, recordMarkerPages } = session;
+  const { rawPages, logger, dir, buildDiagnostics, buildStarted, processingCache, indexNowPrivate, releaseLocks, writeManifest, recordMarkerPages, armExitGuard } = session;
   const ctx = createBuildContext({
     config,
     env,
@@ -220,6 +245,7 @@ async function onBuildDoneLocked(config, options, env, session) {
     onSettled: releaseLocks,
     staleDeletion: !processingReadOnly,
   });
+  armExitGuard(writer);
 
   const semanticPages = await stageSemanticGraphs(ctx, pages, catalogPages, writer);
 

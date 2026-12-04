@@ -377,7 +377,8 @@ pin protects a consumer bundle or an extraction boundary.
 - **The source marker is private transport.** `AeoPage` (feature `page`) emits it only while the
   middleware's collection flag is set. The build strips it from every page unconditionally, and
   request-time responses are redacted before they are converted or forwarded, errors and opted-out
-  pages included.
+  pages included. A build that fails after Astro-AEO's step still strips it before the process
+  ends ([When a build fails](../../packages/astro-aeo/src/integration/README.md#when-a-build-fails)).
 - **The build and the runtime agree on who owns the corpus.** The build decides with
   `runtimeOwnsCorpus` in `src/integration/runtime-snapshot.js`, and the runtime snapshot carries
   the facts the middleware needs (`buildOwnsCorpora`, `dynamicPagesUnreachable`), so the

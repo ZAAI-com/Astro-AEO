@@ -40,6 +40,7 @@ Paths are relative to this folder. Root entry files are named from the package r
 | `build-stages/plugin-artifacts.js` | Runs `artifact:generate` and `artifact:validate` for plugin artifact claims, and the `build:complete` stage. |
 | `build-stages/indexnow.js` | Stages the IndexNow public and private state in the same transaction, without resolving a secret or sending a request. |
 | `strip-markers.js` | Removes every private source marker from the built HTML. Build time. |
+| `uncommitted-builds.js` | The one `process.on('exit')` listener that aborts the writer of a build that never committed, so a build that fails after `onBuildDone` still strips its markers and releases its locks. |
 | `sitemap-finalizer.js` | The `astro-aeo/sitemap-finalizer` integration: finalizes the sitemap outputs in its own `astro:build:done` and commits the retained writer, or its own when the main hook never ran. |
 | `fallback-routes.js` | Injects the runtime fallback routes (entry `src/serving/fallback.js`) for artifact paths, skips a path the project routes itself, and recognizes those routes later. |
 | `content-routes.js` | `declareContentRoutes` and `contentRoutesFor`: route patterns an ecosystem integration declares as content (Starlight declares `/[...slug]`), keyed by the integration object. |
@@ -162,6 +163,38 @@ Build orchestration (`build-done.js` and `build-stages/`):
   unreadable, or a plugin lost a page), the writer withholds stale deletion and the processing
   cache does not sweep.
 
+### When a build fails
+
+Nothing is written until the sitemap finalizer commits the writer, and Astro runs the
+`astro:build:done` hooks one after another, stopping at the first that throws. The private source
+markers (`data-astro-aeo-marker`, `data-astro-aeo-head`) are still in the built HTML until then,
+and the processing cache and IndexNow locks are held. Each way a build can fail after Astro-AEO's
+step is cleaned up:
+
+- **A stage inside `onBuildDone` throws.** Its catch removes the markers straight from the built
+  HTML and releases the locks, then rethrows the original error.
+- **The sitemap finalizer throws** before or inside `report()`. It calls `writer.abort(error)`,
+  which applies only the staged redactions and settles the writer (releasing the locks), then
+  rethrows the original error.
+- **An integration listed after `aeo()` throws** (a project's own, or the sitemap integration
+  Astro-AEO adds), so the finalizer never runs. `onBuildDone` arms `uncommitted-builds.js` once its
+  writer exists, only from `hooks/astro-build-done.js` (never in `astro dev` or `astro preview`).
+  The Astro CLI then ends with `process.exit(1)`, and the `'exit'` listener aborts every writer
+  that has not settled. The whole abort path is synchronous (file reads and writes, lock release,
+  the manifest rewrite), because an `'exit'` listener cannot wait. A writer that settles (it
+  committed, failed in its commit, or was aborted) disarms itself through `onSettled`. Nothing
+  drains the set at the next `astro:config:setup`, because two builds may run in one process.
+
+What cannot be covered:
+
+- An integration or adapter that fails before Astro-AEO's step runs. Nothing was staged, so
+  Astro-AEO has nothing to clean up, and the markers stay in the failed output.
+- A process that is killed by a signal. No code runs. The locks free themselves, because a later
+  build reclaims a lock whose process is gone; the markers stay in the failed output until the
+  next build replaces it.
+- A host program that catches the build error and keeps running (for example a script that calls
+  Astro's `build()` and continues). The cleanup then happens only when that process exits.
+
 ### Tests
 
 | Test | Project | Covers |
@@ -173,6 +206,8 @@ Build orchestration (`build-done.js` and `build-stages/`):
 | `index-config.test.js` | `unit` | Runtime configuration projection warnings and the config-mode IndexNow provider. |
 | `allowed-domains.test.js` | `unit` | Origin matching against `security.allowedDomains`. |
 | `strip-markers.test.js` | `unit` | Source marker removal from built HTML. |
+| `uncommitted-builds.test.js` | `unit` | The exit drain, called directly: each armed callback runs once, a throwing one does not stop the others, release, and a single `'exit'` listener. |
+| `build-failure.e2e.test.js` | `unit` | Builds `test/fixtures/sites/marker-failure`, where an integration after `aeo()` throws: the build fails, and no marker and no lock remain. |
 
 Whole-build tests that exercise this folder live in `test/e2e/` and also run in the `unit`
 project: `index.e2e.test.js` (`test/fixtures/sites/demo`), `representations-1.2.e2e.test.js`,

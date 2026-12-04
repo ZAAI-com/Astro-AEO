@@ -1,0 +1,14 @@
+---
+import { AeoHead, AeoPage } from 'astro-aeo/components';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Home</title>
+    <AeoHead infer={false} graph={{ '@type': 'Thing', name: 'Head graph' }} />
+  </head>
+  <body>
+    <AeoPage markdown={'# Authored home\n\nPrivate source channel.'} title="Home" sourcePath="fixture:home" />
+    <main><h1>Rendered home</h1></main>
+  </body>
+</html>
