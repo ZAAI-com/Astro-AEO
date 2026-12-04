@@ -72,6 +72,13 @@ an edge bundle pays for every file on each cold start. `artifact-path.js` import
   rolls back, and the deferred writer keeps the last successful manifest.
 - A failed commit is final. The failure has already released the build's locks, so a later
   `commit()` or `report()` rethrows the same error (or `AggregateError`) without running again.
+- `abort(error)` ends a deferred writer that will never commit, for a build that failed after the
+  writer was created. It takes the failed-commit path: only the staged redactions are applied
+  (never the other transforms, artifacts or private state), a redaction that fails is reported as
+  `artifact-redaction-failed`, the writer settles once with `{ committed: false }`, and it throws
+  `error` (an `AggregateError` when a redaction failed). After it, `commit()` and `report()`
+  rethrow that failure. On a writer that already committed or settled, `abort` only rethrows
+  `error`. The immediate writer has nothing pending, so its `abort` only rethrows.
 - Preserve destination overlap diagnostics and transaction safety when optimizing ancestry
   checks.
 - Output order (ownership manifest groups, owner counts, claimant order) uses the pinned English

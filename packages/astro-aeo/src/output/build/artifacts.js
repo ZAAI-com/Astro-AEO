@@ -35,6 +35,11 @@ export { normalizeArtifactPathname } from './writer-paths.js';
 /** @typedef {{ pattern: RegExp; prerendered: boolean }} RouteMatcher */
 
 /**
+ * Both writers have the same methods, so callers type the writer as
+ * `ReturnType<typeof createArtifactWriter>`. `commit()` and `report()` write;
+ * `abort(error)` ends a writer that will never commit (redactions only, then
+ * it settles) and always throws.
+ *
  * @param {object} deps
  * @param {URL} deps.distDir
  * @param {{ info: (m: string) => void; warn: (m: string) => void }} deps.logger

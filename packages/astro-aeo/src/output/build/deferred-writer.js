@@ -487,6 +487,20 @@ export function createDeferredArtifactWriter(deps) {
     return { total, byOwner };
   }
 
+  /**
+   * End a writer that will never commit, for a build that failed after this
+   * writer was created. Runs the path a failed commit uses: only the staged
+   * redactions are applied (never the other transforms, artifacts or private
+   * state), the writer settles once and the failure is final. A writer that
+   * already committed or settled is left alone and `error` is rethrown as is.
+   * @param {unknown} error
+   * @returns {never}
+   */
+  function abort(error) {
+    if (committed || settled) throw error;
+    throwAfterRedactions(error);
+  }
+
   function report() {
     const value = commit();
     const details = Object.entries(value.byOwner)
@@ -525,6 +539,7 @@ export function createDeferredArtifactWriter(deps) {
     },
     commit,
     report,
+    abort,
     resolve: resolveClaims,
     /** The exact artifact list the ownership ledger records, kept entries included.
      * Private evidence derived from ownership must hash this list, not the

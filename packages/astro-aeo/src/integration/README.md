@@ -145,7 +145,10 @@ Build orchestration (`build-done.js` and `build-stages/`):
   `markerDescriptors` is taken before `page:discovered` can isolate a page.
 - `onBuildDone` does not commit. It returns the deferred writer, `hooks/astro-build-done.js` keeps
   it as `state.artifactWriter`, and the sitemap finalizer commits it with `writer.report()` in its
-  own `astro:build:done`.
+  own `astro:build:done`. When the finalizer throws before or inside `report()`, it calls
+  `writer.abort(error)` on that writer, which applies only the staged marker redactions and
+  releases the locks, and then rethrows the original error. A writer that already committed or
+  failed in `report()` has settled, so `abort` changes nothing there.
 - When setup or a stage throws, `onBuildDone` removes the source markers straight from the built
   HTML (the pages discovery found, or Astro's pages when discovery never ran) and releases the
   processing cache and IndexNow locks before it rethrows the original error; its writer is never
@@ -163,7 +166,7 @@ Build orchestration (`build-done.js` and `build-stages/`):
 
 | Test | Project | Covers |
 |---|---|---|
-| `integration-lifecycle.test.js` | `unit` | Characterization of `aeo()` across its hooks: generated virtual modules, the development loopback address, `astro:config:done` without setup, the `allowedDomains` latch, and the sitemap finalizer. |
+| `integration-lifecycle.test.js` | `unit` | Characterization of `aeo()` across its hooks: generated virtual modules, the development loopback address, `astro:config:done` without setup, the `allowedDomains` latch, and the sitemap finalizer, including one that throws. |
 | `integration-hooks.test.js` | `unit` | Fallback route injection, route ownership, corpus ownership, deferred route diagnostics, development warnings, and the `allowedDomains` warning. |
 | `build-done.test.js` | `unit` | The staged plugin pipeline, catalog origins, lock release, and the build stage order, including the shared diagnostics array and the writer position. |
 | `edge.test.js` | `unit` | Static edge plugin gating, the edge manifest and the deployment facts. |

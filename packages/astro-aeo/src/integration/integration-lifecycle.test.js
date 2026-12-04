@@ -2,12 +2,15 @@
 // does today across its hook lifecycle so that moving the hooks into their own files can
 // be shown to change nothing. They describe current behavior, not desired behavior.
 import { describe, expect, test, vi } from 'vitest';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findNonSerializable } from '../serving/build/serialize.js';
+import * as sitemapFinalize from '../discovery/sitemap/build/sitemap-finalize.js';
 import { PACKAGE_ROOT } from '../../test/setup/paths.js';
+
+vi.mock('../discovery/sitemap/build/sitemap-finalize.js', { spy: true });
 
 /** @type {Array<() => Record<string, unknown>>} */
 const snapshotGetters = [];
@@ -531,9 +534,9 @@ describe('allowed-domains warning latch', () => {
 
 describe('sitemap finalizer', () => {
   /**
-   * @param {{ runMainBuild: boolean; sitemapXml?: string; userConfig?: Record<string, unknown> }} options
+   * @param {{ runMainBuild: boolean; sitemapXml?: string; userConfig?: Record<string, unknown>; indexHtml?: string }} options
    */
-  async function finalize({ runMainBuild, sitemapXml, userConfig = {} }) {
+  async function finalize({ runMainBuild, sitemapXml, userConfig = {}, indexHtml }) {
     const root = createRoot('aeo-lifecycle-finalizer-');
     try {
       const { logger, warnings, infos } = createLogger();
@@ -556,18 +559,29 @@ describe('sitemap finalizer', () => {
       hooks['astro:routes:resolved']({ routes: [ROUTES[0]] });
       const dist = join(root, 'dist');
       if (sitemapXml) writeFileSync(join(dist, 'sitemap-index.xml'), sitemapXml);
+      if (indexHtml) writeFileSync(join(dist, 'index.html'), indexHtml);
       const dir = pathToFileURL(`${dist}/`);
       const manifestPath = join(root, '.astro', 'aeo-cache', 'diagnostics-v1.json');
       /** @type {string[]} */
       let codesBeforeFinalizer = [];
       if (runMainBuild) {
-        await hooks['astro:build:done']({ dir, pages: [], assets: new Map(), logger });
+        await hooks['astro:build:done']({ dir, pages: indexHtml ? [{ pathname: '/' }] : [], assets: new Map(), logger });
         codesBeforeFinalizer = JSON.parse(readFileSync(manifestPath, 'utf8')).diagnostics.map((/** @type {any} */ d) => d.code);
       }
       const names = updated.integrations.map((/** @type {any} */ value) => value.name);
       expect(names).toEqual(['astro-aeo/sitemap-finalizer']);
       const finalizer = updated.integrations[0];
-      const returned = finalizer.hooks['astro:build:done']({ dir, logger });
+      /** @type {unknown} */
+      let returned;
+      /** @type {unknown} */
+      let thrown;
+      try {
+        returned = finalizer.hooks['astro:build:done']({ dir, logger });
+      } catch (error) {
+        thrown = error;
+      }
+      const html = indexHtml ? readFileSync(join(dist, 'index.html'), 'utf8') : null;
+      const lockHeld = existsSync(join(root, '.astro', 'aeo-cache', 'processing-v1', 'lock'));
       let robots = null;
       try {
         robots = readFileSync(join(dist, 'robots.txt'), 'utf8');
@@ -580,7 +594,7 @@ describe('sitemap finalizer', () => {
       } catch {
         /* not written */
       }
-      return { returned, warnings, infos, robots, codesBeforeFinalizer, codesAfterFinalizer };
+      return { returned, thrown, html, lockHeld, warnings, infos, robots, codesBeforeFinalizer, codesAfterFinalizer };
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -592,6 +606,7 @@ describe('sitemap finalizer', () => {
       userConfig: { discovery: { sitemap: { mode: 'external' }, robots: { enabled: true } } },
     });
     expect(result.returned).toBeUndefined();
+    expect(result.thrown).toBeUndefined();
     expect(result.robots).toMatchInlineSnapshot(`
       "User-agent: *
       Allow: /
@@ -619,5 +634,24 @@ describe('sitemap finalizer', () => {
     expect(result.codesBeforeFinalizer).not.toContain('sitemap-url-origin');
     expect(result.codesAfterFinalizer).toContain('sitemap-url-origin');
     expect(result.warnings.filter((message) => message.includes('unexpected origin'))).toHaveLength(1);
+  });
+
+  test('a throwing finalizer still strips markers and releases locks', async () => {
+    const failure = new Error('sitemap finalize failed');
+    vi.mocked(sitemapFinalize.finalizeSitemapOutputs).mockImplementationOnce(() => {
+      throw failure;
+    });
+    const marker = '<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker>{"markdown":"# Private"}</script>';
+    const head = '<script type="application/vnd.astro-aeo-head+json" data-astro-aeo-head>{"title":"private"}</script>';
+    const result = await finalize({
+      runMainBuild: true,
+      indexHtml: `<!doctype html><html><head><title>Home</title>${head}</head><body>${marker}<main>Home</main></body></html>`,
+    });
+    expect(result.thrown).toBe(failure);
+    expect(result.html).not.toContain('data-astro-aeo-marker');
+    expect(result.html).not.toContain('data-astro-aeo-head');
+    expect(result.html).toContain('<main>Home</main>');
+    expect(result.lockHeld).toBe(false);
+    expect(result.robots).toBeNull();
   });
 });

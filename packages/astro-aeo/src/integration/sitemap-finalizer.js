@@ -15,26 +15,39 @@ export function sitemapFinalizerIntegration(config, state, collisionInputs, reta
     name: 'astro-aeo/sitemap-finalizer',
     hooks: {
       'astro:build:done': ({ dir, logger }) => {
-        const inputs = collisionInputs();
-        const writer =
-          retainedWriter() ??
-          createArtifactWriter({
-            distDir: dir,
+        const retained = retainedWriter();
+        try {
+          const inputs = collisionInputs();
+          const writer =
+            retained ??
+            createArtifactWriter({
+              distDir: dir,
+              logger,
+              routePaths: inputs.routePaths,
+              routeMatchers: inputs.routeMatchers,
+              publicDir: inputs.publicDir,
+            });
+          finalizeSitemapOutputs(dir, config, {
+            siteUrl: state.siteUrl,
+            base: state.base,
+            sitemapExpected: state.expected,
             logger,
-            routePaths: inputs.routePaths,
-            routeMatchers: inputs.routeMatchers,
-            publicDir: inputs.publicDir,
+            ...inputs,
+            writer,
+            onDiagnostic,
           });
-        finalizeSitemapOutputs(dir, config, {
-          siteUrl: state.siteUrl,
-          base: state.base,
-          sitemapExpected: state.expected,
-          logger,
-          ...inputs,
-          writer,
-          onDiagnostic,
-        });
-        writer.report();
+          writer.report();
+        } catch (error) {
+          // A throw before the commit leaves the build's markers and locks behind:
+          // abort applies the staged redactions and settles. A writer that already
+          // committed or failed in report() has settled, so abort changes nothing.
+          try {
+            retained?.abort?.(error);
+          } catch {
+            // abort always rethrows; the original error is the one Astro reports.
+          }
+          throw error;
+        }
       },
     },
   };

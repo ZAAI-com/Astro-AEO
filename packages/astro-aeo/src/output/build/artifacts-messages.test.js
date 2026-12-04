@@ -3,7 +3,7 @@
 // branch. Everything goes through the public `createArtifactWriter` facade so the
 // pins hold while the writer's internals move between modules.
 import { test, expect, describe, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -747,5 +747,109 @@ describe('onSettled fires exactly once on every exit path', () => {
     });
     expect(outcome.result).toEqual(errors);
     expect(outcome.settled).toEqual([{ committed }]);
+  });
+});
+
+describe('abort ends a writer that never committed', () => {
+  const ABORTED = { type: 'Error', message: 'finalizer failed' };
+
+  test('applies only the redactions, writes no artifact and settles once', () => {
+    const outcome = observe(({ deferred }) => {
+      const html = file(join(dir, 'index.html'), '<head>head-marker</head><p>marker</p>');
+      const writer = deferred();
+      writer.stageTransform(html, 'enrichment', (value) => value.replace('<p>', '<p class="enriched">'));
+      writer.stageRedaction(html, 'marker-redaction', (value) => value.replaceAll('head-marker', '').replaceAll('marker', ''));
+      writer.write(write('/llms.txt'));
+      writer.stagePrivateWrite(join(dir, 'private.json'), '{}');
+      const error = new Error('finalizer failed');
+      const aborted = thrown(() => writer.abort(error));
+      let later;
+      try {
+        writer.commit();
+      } catch (caught) {
+        later = caught;
+      }
+      let reported;
+      try {
+        writer.report();
+      } catch (caught) {
+        reported = caught;
+      }
+      return {
+        aborted,
+        sameError: later === error && reported === error,
+        html: readFileSync(html, 'utf8'),
+        artifact: existsSync(join(dir, 'llms.txt')),
+        privateState: existsSync(join(dir, 'private.json')),
+      };
+    });
+    expect(outcome).toEqual({
+      diagnostics: [],
+      warnings: [],
+      infos: [],
+      settled: [{ committed: false }],
+      result: { aborted: ABORTED, sameError: true, html: '<head></head><p></p>', artifact: false, privateState: false },
+    });
+  });
+
+  test('reports a failed redaction and rethrows it with the abort error', () => {
+    const outcome = observe(({ deferred }) => {
+      const html = file(join(dir, 'index.html'), '<p>marker</p>');
+      const writer = deferred();
+      writer.stageRedaction(html, 'broken', () => {
+        throw new Error('redaction exploded');
+      });
+      return thrown(() => writer.abort(new Error('finalizer failed')));
+    });
+    expect(outcome).toEqual({
+      diagnostics: [diagnostic('artifact-redaction-failed', 'error', 'astro-aeo: 1 mandatory marker redaction(s) failed while aborting the build.')],
+      warnings: ['astro-aeo: 1 mandatory marker redaction(s) failed while aborting the build.'],
+      infos: [],
+      settled: [{ committed: false }],
+      result: { type: 'AggregateError', message: AGGREGATE, errors: [ABORTED, { type: 'Error', message: 'redaction exploded' }] },
+    });
+  });
+
+  test('after a successful commit it only rethrows and changes nothing', () => {
+    const outcome = observe(({ deferred }) => {
+      const html = file(join(dir, 'index.html'), '<p>marker</p>');
+      const writer = deferred();
+      writer.stageRedaction(html, 'marker-redaction', (value) => value.replace('marker', ''));
+      writer.write(write('/llms.txt'));
+      writer.commit();
+      writeFileSync(html, '<p>rebuilt marker</p>');
+      const before = readFileSync(join(dir, 'llms.txt'), 'utf8');
+      const aborted = thrown(() => writer.abort(new Error('finalizer failed')));
+      return { aborted, html: readFileSync(html, 'utf8'), artifact: readFileSync(join(dir, 'llms.txt'), 'utf8') === before, report: writer.commit() };
+    });
+    expect(outcome).toEqual({
+      diagnostics: [],
+      warnings: [],
+      infos: [],
+      settled: [{ committed: true }],
+      result: { aborted: ABORTED, html: '<p>rebuilt marker</p>', artifact: true, report: { total: 1, byOwner: { llmsTxt: 1 } } },
+    });
+  });
+
+  test('after a failed commit it only rethrows its own error', () => {
+    const outcome = observe(({ deferred }) => {
+      const writer = deferred();
+      conflicting(writer);
+      const first = thrown(() => writer.commit());
+      const aborted = thrown(() => writer.abort(new Error('finalizer failed')));
+      return { first, aborted, later: thrown(() => writer.commit()) };
+    });
+    expect(outcome).toEqual({
+      diagnostics: [SAME],
+      warnings: [CONFLICT('core "llmsTxt", core "urlMap"', '/same.txt')],
+      infos: [],
+      settled: [{ committed: false }],
+      result: { first: VALIDATION(1), aborted: ABORTED, later: VALIDATION(1) },
+    });
+  });
+
+  test('the immediate writer rethrows the error', () => {
+    const outcome = observe(({ immediate }) => thrown(() => immediate().abort(new Error('finalizer failed'))));
+    expect(outcome).toEqual({ diagnostics: [], warnings: [], infos: [], settled: [], result: ABORTED });
   });
 });

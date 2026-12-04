@@ -155,6 +155,14 @@ export function createImmediateArtifactWriter({ distDir, logger, routePaths, rou
     commit() {
       return ownershipReport();
     },
+    /**
+     * Nothing is pending, so there is nothing to undo or redact: rethrow.
+     * @param {unknown} error
+     * @returns {never}
+     */
+    abort(error) {
+      throw error;
+    },
     /** @param {string} path @param {string} _owner @param {(contents: string) => string} transform */
     stageTransform(path, _owner, transform) {
       return applyTransform(path, transform);
