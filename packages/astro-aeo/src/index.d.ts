@@ -648,7 +648,7 @@ export interface IndexNowOriginOptions {
 
 export interface DiscoveryIndexNowOptions {
   enabled?: boolean;
-  /** Submit changed URLs or every current URL. Default: `changed`. */
+  /** Submit changed URLs or every current URL. Default: `changed` (`all` when `state` is `stateless`). */
   submit?: 'changed' | 'all';
   /** Persistence and removal-notification strategy. Default: `public`. */
   state?: 'public' | 'private' | 'stateless';

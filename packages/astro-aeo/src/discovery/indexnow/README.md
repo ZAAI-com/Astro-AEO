@@ -10,7 +10,8 @@ npx astro-aeo indexnow submit
 
 `public` state publishes a key-free `/.well-known/astro-aeo-indexnow-v1.json` and verifies its
 deployed digest before submission. `private` uses only the transferred CI acknowledgment ledger.
-`stateless` sends all current URLs and cannot notify removals. The default queue is
+`stateless` sends all current URLs and cannot notify removals, so `submit` defaults to `"all"`
+there; an explicit `submit: "changed"` is resolved to `"all"` with a warning. The default queue is
 `.astro/aeo-cache/indexnow/pending-v1.json`.
 
 A removal is inferred from a URL's absence, so it is only trustworthy when the build saw every

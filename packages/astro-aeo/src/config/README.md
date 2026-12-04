@@ -116,7 +116,7 @@ aeo({
 
     indexNow: {
       enabled: false,
-      submit: 'changed',              // 'changed' | 'all'
+      submit: 'changed',              // 'changed' | 'all'; 'all' when state is 'stateless'
       state: 'public',                // 'public' | 'private' | 'stateless'
       strict: false,
       key: { source: 'env', name: 'ASTRO_AEO_INDEXNOW_KEY' },

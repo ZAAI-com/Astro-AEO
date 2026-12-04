@@ -345,6 +345,13 @@ describe('resolveConfig', () => {
     });
   });
 
+  test('does not warn when stateless mode leaves submit unset', () => {
+    const warnings = [];
+    const c = resolveConfig({ discovery: { indexNow: { state: 'stateless' } } }, { warn: (message) => warnings.push(message) });
+    expect(c.discovery.indexNow.submit).toBe('all');
+    expect(warnings).toEqual([]);
+  });
+
   test('forces stateless IndexNow preparation to all and validates unsafe descriptors', () => {
     const warnings = [];
     const c = resolveConfig({ discovery: { indexNow: { state: 'stateless', submit: 'changed' } } }, { warn: (message) => warnings.push(message) });

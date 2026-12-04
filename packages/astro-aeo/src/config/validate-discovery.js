@@ -103,15 +103,16 @@ export function validateRobotsOptions(input = {}) {
  */
 export function validateIndexNowOptions(input = {}, logger) {
   assertOptionObject(input, 'discovery.indexNow');
-  let submit = input.submit ?? 'changed';
   const state = input.state ?? 'public';
+  // Stateless mode has no earlier state to diff against, so it submits all current URLs.
+  let submit = input.submit ?? (state === 'stateless' ? 'all' : 'changed');
   if (!['changed', 'all'].includes(submit)) {
     throw new AeoConfigError('astro-aeo: discovery.indexNow.submit must be "changed" or "all".');
   }
   if (!['public', 'private', 'stateless'].includes(state)) {
     throw new AeoConfigError('astro-aeo: discovery.indexNow.state must be "public", "private", or "stateless".');
   }
-  if (state === 'stateless' && submit === 'changed') {
+  if (state === 'stateless' && input.submit === 'changed') {
     submit = 'all';
     logger?.warn('astro-aeo: discovery.indexNow.state "stateless" submits all current URLs; submit "changed" was resolved to "all".');
   }
