@@ -38,7 +38,6 @@ const UNSHIPPED = [
   'package.json',
   'README.md',
   'LICENSE',
-  'CHANGELOG.md',
   'AGENTS.md',
   'docs/rules.md',
   '.github/workflows/W1-Test.yml',
