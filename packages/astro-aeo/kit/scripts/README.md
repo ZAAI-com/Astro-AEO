@@ -30,7 +30,7 @@ beside the script they cover as `*.test.js` and run in the `unit` project.
 | `rag-schema.mjs` | Builds `rag-record-v1.schema.json` and `rag-index-v1.schema.json` | Imported by `generate-schema.mjs`, `check-schema.mjs`, `report-schemas.mjs` |
 | `report-schemas.mjs` | Builds the report, page snapshot and processing trace schemas | Imported by `generate-schema.mjs`, `check-schema.mjs` |
 | `rule-docs.mjs` | `renderRuleDocs`: renders `docs/rules.md` from the audit rule registry | Imported by `generate-rule-docs.mjs`, `src/audit/rules.test.js` (which fails when `docs/rules.md` is stale) |
-| `generate-rule-docs.mjs` | Writes `docs/rules.md` | By hand: `node kit/scripts/schema/generate-rule-docs.mjs` |
+| `generate-rule-docs.mjs` | Writes `docs/rules.md` | By hand: `node kit/scripts/schema/generate-rule-docs.mjs` in `packages/astro-aeo/` (the header of `docs/rules.md` spells the command from the repository root) |
 | **`checks/`** | | |
 | `check-migration-docs.mjs` | Fails unless the README's "Migrating to 2.0" section names every removed 1.0 key in `LEGACY_MOVES` and its canonical path | release:check, quick and full |
 | `check-recipe-links.mjs` | Fails unless every folder under `recipes/` is a workspace member whose plain `astro-aeo` range resolves to this working tree (`packages/astro-aeo`) in `pnpm-lock.yaml` and in its `node_modules`, not to a registry copy | release:check, quick and full; `test/recipes/recipes.test.js` |

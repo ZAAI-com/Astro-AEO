@@ -5,7 +5,7 @@ export function renderRuleDocs() {
   const lines = [
     '# Astro-AEO rules',
     '',
-    'Generated from `src/audit/rules.js` by `node kit/scripts/schema/generate-rule-docs.mjs`. Do not edit by hand.',
+    'Generated from `packages/astro-aeo/src/audit/rules.js` by `node packages/astro-aeo/kit/scripts/schema/generate-rule-docs.mjs`. Do not edit by hand.',
     '',
     'A rule ID is the `code` of a build diagnostic or validator finding, and the `ruleId` of an audit',
     'finding. The severity shown is the usual one: a few rules are configurable, and a finding always',
