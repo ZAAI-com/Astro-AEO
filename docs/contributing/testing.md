@@ -267,7 +267,3 @@ When a rule flags code that is right as written, add
 that does not fit the codebase at all is switched off in `biome.base.jsonc` with its reason.
 [`kit/config/README.md`](../../kit/config/README.md) lists the conventions, including how to
 write a JSDoc type so that Biome does not report its import as unused.
-
-The two commits that formatted the whole tree (first at 100 columns, then at 300) are listed in
-`.git-blame-ignore-revs`, so `git blame` skips them. GitHub reads that file by itself; locally, run
-`git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
