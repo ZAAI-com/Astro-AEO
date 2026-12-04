@@ -1,0 +1,25 @@
+packages/astro-aeo/kit/scripts/README.md
+  s_6e417685d83f35::t_86e880ad7452f8 33
+packages/astro-aeo/kit/scripts/schema/rule-docs.mjs
+  s_6e417685d83f35::t_86e880ad7452f8 8
+packages/astro-aeo/src/audit/README.md
+  s_6e417685d83f35::t_86e880ad7452f8 272-273
+docs/rules.md
+  s_6e417685d83f35::t_2345b1c04866d6 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "df93e5346ddc7a3341da2afed0cd10a143c6707e",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
