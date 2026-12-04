@@ -1,0 +1,50 @@
+{
+  "name": "astro-aeo-workspace",
+  "private": true,
+  "description": "Workspace root of the astro-aeo repository. The published package is packages/astro-aeo.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.22.1"
+  },
+  "packageManager": "pnpm@11.17.0",
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@changesets/cli": "^3.1.0"
+  },
+  "scripts": {
+    "lint": "biome lint",
+    "format": "biome format --write",
+    "check": "biome ci --error-on-warnings",
+    "changeset": "changeset",
+    "test": "pnpm --filter astro-aeo run test",
+    "test:adapters": "pnpm --filter astro-aeo run test:adapters",
+    "test:adapters:build": "pnpm --filter astro-aeo run test:adapters:build",
+    "test:adapters:runtime": "pnpm --filter astro-aeo run test:adapters:runtime",
+    "test:compat:node": "pnpm --filter astro-aeo run test:compat:node",
+    "test:edge": "pnpm --filter astro-aeo run test:edge",
+    "test:recipes": "pnpm --filter astro-aeo run test:recipes",
+    "test:dev": "pnpm --filter astro-aeo run test:dev",
+    "test:ssr": "pnpm --filter astro-aeo run test:ssr",
+    "test:trailing": "pnpm --filter astro-aeo run test:trailing",
+    "test:watch": "pnpm --filter astro-aeo run test:watch",
+    "typecheck": "pnpm --filter astro-aeo run typecheck",
+    "test:types": "pnpm --filter astro-aeo run test:types",
+    "schema:generate": "pnpm --filter astro-aeo run schema:generate",
+    "schema:check": "pnpm --filter astro-aeo run schema:check",
+    "changeset:check": "pnpm --filter astro-aeo run changeset:check",
+    "benchmark": "pnpm --filter astro-aeo run benchmark",
+    "benchmark:check": "pnpm --filter astro-aeo run benchmark:check",
+    "benchmark:audit": "pnpm --filter astro-aeo run benchmark:audit",
+    "benchmark:baseline": "pnpm --filter astro-aeo run benchmark:baseline",
+    "indexnow:smoke": "pnpm --filter astro-aeo run indexnow:smoke",
+    "package:smoke": "pnpm --filter astro-aeo run package:smoke",
+    "release:check": "pnpm --filter astro-aeo run release:check",
+    "compat:report": "pnpm --filter astro-aeo run compat:report",
+    "demo:dev": "pnpm --filter astro-aeo run demo:dev",
+    "demo:build": "pnpm --filter astro-aeo run demo:build",
+    "demo:validate": "pnpm --filter astro-aeo run demo:validate",
+    "test:types:js": "pnpm --filter astro-aeo run test:types:js",
+    "benchmark:projects": "pnpm --filter astro-aeo run benchmark:projects"
+  }
+}

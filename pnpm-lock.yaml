@@ -7,6 +7,15 @@ settings:
 importers:
 
   .:
+    devDependencies:
+      '@biomejs/biome':
+        specifier: 2.6.9
+        version: 2.6.9
+      '@changesets/cli':
+        specifier: ^3.1.0
+        version: 3.1.0
+
+  packages/astro-aeo:
     dependencies:
       '@astrojs/sitemap':
         specifier: ^3.7.6
@@ -45,12 +54,6 @@ importers:
       '@astrojs/vercel':
         specifier: 11.0.22
         version: 11.0.22(astro@7.4.13(@netlify/blobs@11.1.9(supports-color@10.2.2))(@types/node@26.6.11)(@vercel/functions@3.11.2(ws@8.23.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(react@19.3.1)(rollup@4.62.3)(supports-color@10.2.2)(ws@8.23.0)
-      '@biomejs/biome':
-        specifier: 2.6.9
-        version: 2.6.9
-      '@changesets/cli':
-        specifier: ^3.1.0
-        version: 3.1.0
       '@deno/astro-adapter':
         specifier: 0.6.0
         version: 0.6.0(@opentelemetry/api@1.9.1)(astro@7.4.13(@netlify/blobs@11.1.9(supports-color@10.2.2))(@types/node@26.6.11)(@vercel/functions@3.11.2(ws@8.23.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -230,9 +233,6 @@ packages:
     peerDependenciesMeta:
       oxc-transform-react:
         optional: true
-
-  '@astrojs/runtime@0.1.1':
-    resolution: {integrity: sha512-2Tr9IJ4aQBPDFzlSLq139eWS9OZnuhL0yU2al8cCpnTE/RszygSyGIP8piBmEio1zDUaItb/+YxxsrmldUCBmg==}
 
   '@astrojs/runtime@0.1.2':
     resolution: {integrity: sha512-qLNoKPjASZmKtkvQNYqax7DHIe5+0TC1PX8n2AkA87Bv+JxiaFZtPepdm0lwcRbL/jLoiRvHXVCliFC1CRFQxA==}
@@ -3434,10 +3434,6 @@ packages:
   chownr@3.0.0:
     resolution: {integrity: sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g==}
     engines: {node: '>=18'}
-
-  ci-info@4.4.0:
-    resolution: {integrity: sha512-77PSwercCZU2Fc4sX94eF8k8Pxte6JAwL4/ICZLFjJLqegs7kCuAsqqj/70NQF6TvDpgFjkubQB2FW2ZZddvQg==}
-    engines: {node: '>=8'}
 
   ci-info@4.5.0:
     resolution: {integrity: sha512-d1uM8k5UZEyPza1n/MG3ko8nKupKN0KJpFsipgPcgaCCvV+IqIfJ+NzTjetlLM+UcXZx3+cLrNr76+eAO7G1Mw==}
@@ -6976,11 +6972,6 @@ snapshots:
       - babel-plugin-react-compiler
       - vite
 
-  '@astrojs/runtime@0.1.1':
-    dependencies:
-      '@oslojs/encoding': 1.1.0
-      clsx: 2.1.1
-
   '@astrojs/runtime@0.1.2':
     dependencies:
       '@oslojs/encoding': 1.1.0
@@ -7027,7 +7018,7 @@ snapshots:
 
   '@astrojs/telemetry@3.4.2':
     dependencies:
-      ci-info: 4.4.0
+      ci-info: 4.5.0
       dset: 3.1.4
       is-docker: 4.0.0
       package-manager-detector: 1.9.0
@@ -7063,7 +7054,7 @@ snapshots:
     dependencies:
       '@astrojs/compiler-rs': 0.5.3
       '@astrojs/internal-helpers': 0.13.2
-      '@astrojs/runtime': 0.1.1
+      '@astrojs/runtime': 0.1.2
       common-ancestor-path: 2.0.0
       devalue: 6.0.3
       magic-string: 1.4.5
@@ -10250,8 +10241,6 @@ snapshots:
       readdirp: 5.1.1
 
   chownr@3.0.0: {}
-
-  ci-info@4.4.0: {}
 
   ci-info@4.5.0: {}
 

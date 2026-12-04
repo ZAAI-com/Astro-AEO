@@ -8,6 +8,7 @@
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": [],
+  "privatePackages": { "version": false, "tag": false },
   "changedFilePatterns": [
     "src/**",
     "schema/**",

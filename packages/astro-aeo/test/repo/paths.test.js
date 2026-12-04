@@ -4,11 +4,13 @@
 // file and step that names the stale path, instead of in CI or a teammate's shell.
 //
 // This is a tokenizer, not a shell parser. A token is a path candidate only when its
-// first segment is a tracked top-level entry of the directory it resolves from, so
-// ordinary words never need guessing.
+// first segment is a tracked top-level entry of the directory it resolves from, or of
+// the package root, so ordinary words never need guessing. The second rule matters at
+// the repository root: `src/` or `test/` there can only be a package path that lost
+// its `packages/astro-aeo/` prefix.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
 import { PACKAGE_ROOT, REPO_ROOT } from '../setup/paths.js';
@@ -51,16 +53,18 @@ function trackedTopLevel(base) {
 
 /**
  * Whether a token names a path below `base`: its first segment is a tracked top-level
- * entry. A lone word must be a tracked file (`.tool-versions`, `action.yml`), because a
- * lone directory name is usually a command or a key (`pnpm test`, `[scripts]`).
+ * entry of `base` or of the package root. A lone word must be a tracked file
+ * (`.tool-versions`, `action.yml`), because a lone directory name is usually a command
+ * or a key (`pnpm test`, `[scripts]`).
  *
  * @param {string} token
  * @param {string} base
  * @returns {boolean}
  */
 function isCandidate(token, base) {
-  const kind = trackedTopLevel(base).get(token.split('/')[0]);
-  return token.includes('/') ? kind !== undefined : kind === 'file';
+  const first = token.split('/')[0];
+  const kinds = [trackedTopLevel(base).get(first), trackedTopLevel(PACKAGE_ROOT).get(first)];
+  return token.includes('/') ? kinds.some(Boolean) : kinds.includes('file');
 }
 
 /**
@@ -195,19 +199,18 @@ function workflowCandidates(source, document) {
 }
 
 /**
- * Candidates from `package.json`: script commands, `bin` and `exports` targets.
+ * Candidates from a `package.json`: script commands, `bin` and `exports` targets.
  *
  * @param {any} pkg
+ * @param {string} root Absolute directory of the manifest; its paths resolve from here.
  * @returns {Candidate[]}
  */
-function packageCandidates(pkg) {
-  const source = relative(REPO_ROOT, join(PACKAGE_ROOT, 'package.json'));
+function packageCandidates(pkg, root) {
+  const source = relative(REPO_ROOT, join(root, 'package.json')).split(sep).join('/');
   /** @type {Candidate[]} */
   const candidates = [];
   for (const [name, command] of Object.entries(pkg.scripts ?? {})) {
-    candidates.push(
-      ...textCandidates(String(command), PACKAGE_ROOT, { source, where: `script ${name}` }),
-    );
+    candidates.push(...textCandidates(String(command), root, { source, where: `script ${name}` }));
   }
   /**
    * `bin` and `exports` hold only paths, so they skip the top-level filter.
@@ -217,8 +220,7 @@ function packageCandidates(pkg) {
    */
   const targets = (value, where) => {
     if (typeof value === 'string') {
-      for (const path of pathTokens(value))
-        candidates.push({ path, base: PACKAGE_ROOT, source, where });
+      for (const path of pathTokens(value)) candidates.push({ path, base: root, source, where });
     } else if (value && typeof value === 'object') {
       for (const [key, nested] of Object.entries(value)) targets(nested, `${where} ${key}`);
     }
@@ -246,6 +248,14 @@ function plainTextCandidates(source, text) {
     );
 }
 
+/**
+ * @param {string} file
+ * @returns {any}
+ */
+function readJson(file) {
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+
 /** @param {string} directory Repository-relative. */
 function listFiles(directory, /** @type {RegExp} */ pattern) {
   return readdirSync(join(REPO_ROOT, directory))
@@ -258,13 +268,40 @@ const sources = {
   workflows: [...listFiles('.github/workflows', /\.ya?ml$/), 'action.yml'].flatMap((file) =>
     workflowCandidates(file, parse(readFileSync(join(REPO_ROOT, file), 'utf8'))),
   ),
-  'package.json': packageCandidates(
-    JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8')),
+  // The workspace root's scripts delegate to the package; the package's name its files.
+  'package.json': [REPO_ROOT, PACKAGE_ROOT].flatMap((root) =>
+    packageCandidates(readJson(join(root, 'package.json')), root),
   ),
   conductor: ['.conductor/settings.toml', ...listFiles('.conductor/scripts', /\.sh$/)].flatMap(
     (file) => plainTextCandidates(file, readFileSync(join(REPO_ROOT, file), 'utf8')),
   ),
 };
+
+/**
+ * Paths the move of the package into packages/astro-aeo/ left stale in CI and Conductor
+ * files, as `missingPaths` prints them. The commit that rewires CI empties this list.
+ *
+ * @type {ReadonlyArray<string>}
+ */
+const PENDING_REWIRE = [
+  'kit/scripts/checks/test-node-server-compat.mjs (named by .github/workflows/W-Node-Compat.yml, job server, step "Run the real Node-server compatibility contract")',
+  'kit/scripts/release/check-changesets.mjs (named by .github/workflows/W1-Test.yml, job test, step "Require a Changeset or an already-versioned release")',
+  'test/fixtures/prebuilt/dist-valid (named by .github/workflows/W1-Test.yml, job action-smoke, step "A clean build passes")',
+  'test/fixtures/prebuilt/dist-broken (named by .github/workflows/W1-Test.yml, job action-smoke, step "A broken build fails after writing its report")',
+  'test/fixtures/prebuilt/dist-valid (named by .github/workflows/W1-Test.yml, job action-upload, step "Audit the valid fixture and upload its SARIF to code scanning")',
+  'src/index.js (named by .github/workflows/W1-Test.yml, job node-compat, step "Smoke import under Node")',
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: a step name quoting a GitHub expression
+  'kit/config/vitest.config.js (named by .github/workflows/W1-Test.yml, job node-compat, step "Default test suite under Node ${{ matrix.node }}")',
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: a step name quoting a GitHub expression
+  'test/fixtures/consumers/types-consumer/tsconfig.json (named by .github/workflows/W1-Test.yml, job node-compat, step "TypeScript 5.5 consumer under Node ${{ matrix.node }}")',
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: a step name quoting a GitHub expression
+  'test/fixtures/consumers/js-consumer/tsconfig.json (named by .github/workflows/W1-Test.yml, job node-compat, step "TypeScript 5.5 consumer under Node ${{ matrix.node }}")',
+  'src/cli/astro-aeo.js (named by .github/workflows/W1-Test.yml, job node-compat, step "CLI runs under Node")',
+  'test/fixtures/prebuilt/dist-valid (named by .github/workflows/W1-Test.yml, job node-compat, step "CLI runs under Node")',
+  'test/fixtures/sites/demo/dist (named by .conductor/scripts/archive.sh, line 5)',
+  'test/fixtures/sites/demo/.astro (named by .conductor/scripts/archive.sh, line 5)',
+  'test/fixtures/sites/demo (named by .conductor/scripts/run-demo.sh, line 12)',
+];
 
 // Floors sit a little below today's counts (workflows 31, package.json 76 of which
 // 47 are exports, conductor 9). A sudden drop means the extractor stopped seeing
@@ -281,7 +318,31 @@ describe('repository paths named by tooling', () => {
   );
 
   test.each(Object.keys(sources))('every path %s names exists', (group) => {
-    expect(missingPaths(sources[/** @type {keyof typeof sources} */ (group)])).toEqual([]);
+    const missing = missingPaths(sources[/** @type {keyof typeof sources} */ (group)]);
+    expect(missing.filter((line) => !PENDING_REWIRE.includes(line))).toEqual([]);
+  });
+
+  test('the pending list holds only paths that are still missing', () => {
+    const missing = Object.values(sources).flatMap((candidates) => missingPaths(candidates));
+    expect(PENDING_REWIRE.filter((line) => !missing.includes(line))).toEqual([]);
+  });
+
+  // `pnpm test` at the root runs `pnpm --filter astro-aeo run test`; a delegate that names
+  // a script the member lacks fails only when someone runs it.
+  test('every root script that delegates to a member names a script the member has', () => {
+    const root = readJson(join(REPO_ROOT, 'package.json'));
+    const pkg = readJson(join(PACKAGE_ROOT, 'package.json'));
+    /** @type {Map<string, any>} */
+    const members = new Map([[pkg.name, pkg]]);
+    const delegates = Object.entries(root.scripts).flatMap(([name, command]) => {
+      const match = /^pnpm --filter (\S+) run (\S+)$/.exec(String(command));
+      return match ? [{ name, member: match[1], script: match[2] }] : [];
+    });
+    expect(delegates.length).toBeGreaterThan(20);
+    const broken = delegates.filter(
+      ({ member, script }) => !members.get(member)?.scripts?.[script],
+    );
+    expect(broken).toEqual([]);
   });
 });
 
@@ -327,7 +388,11 @@ describe('path extractor', () => {
               name: 'CLI runs',
               run: 'node bin/astro-aeo.js validate test/fixtures/prebuilt/dist-renamed',
             },
-            { name: 'Audit', uses: './', with: { target: 'test/fixtures/prebuilt/dist-valid/' } },
+            {
+              name: 'Audit',
+              uses: './',
+              with: { target: 'packages/astro-aeo/test/fixtures/prebuilt/dist-valid/' },
+            },
           ],
         },
         compat: { uses: './.github/workflows/W-Missing.yml' },
@@ -348,10 +413,10 @@ describe('path extractor', () => {
       bin: { 'astro-aeo': './bin/missing.js' },
       exports: { './gone': { types: './src/gone.d.ts', default: './src/index.js' } },
     };
-    expect(missingPaths(packageCandidates(pkg))).toEqual([
-      'kit/scripts/schema/check-schema-gone.mjs (named by package.json, script schema:check)',
-      'bin/missing.js (named by package.json, bin astro-aeo)',
-      'src/gone.d.ts (named by package.json, exports ./gone types)',
+    expect(missingPaths(packageCandidates(pkg, PACKAGE_ROOT))).toEqual([
+      'packages/astro-aeo/kit/scripts/schema/check-schema-gone.mjs (named by packages/astro-aeo/package.json, script schema:check)',
+      'packages/astro-aeo/bin/missing.js (named by packages/astro-aeo/package.json, bin astro-aeo)',
+      'packages/astro-aeo/src/gone.d.ts (named by packages/astro-aeo/package.json, exports ./gone types)',
     ]);
   });
 

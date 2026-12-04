@@ -1,5 +1,5 @@
 {
-  "extends": "../kit/config/tsconfig.base.json",
+  "extends": "../../../kit/config/tsconfig.base.json",
   "include": ["**/*.js", "**/*.d.ts"],
   "exclude": ["**/*.test.js", "**/*.test.ts"]
 }

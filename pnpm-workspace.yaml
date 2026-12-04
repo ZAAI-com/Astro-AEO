@@ -1,3 +1,16 @@
+# The published package lives in packages/. Test fixtures under
+# packages/astro-aeo/test/fixtures/ are never members: they resolve astro-aeo
+# and its dependencies by walking up to packages/astro-aeo/node_modules.
+packages:
+  - 'packages/*'
+
+# A member that names another member's package by a plain semver range links the
+# working tree instead of downloading a registry copy.
+linkWorkspacePackages: true
+# `pnpm add` writes plain ranges, never `workspace:` specifiers, so a member's
+# package.json stays installable outside this repository.
+saveWorkspaceProtocol: false
+
 # esbuild (pulled in by Astro and Vitest) needs its install script to run.
 # pnpm blocks dependency build scripts by default; approve esbuild explicitly.
 # sharp is pulled in by Astro 6 (image service); it ships prebuilt binaries

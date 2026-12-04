@@ -3,7 +3,7 @@ import { statSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { PACKAGE_ROOT, REPO_ROOT } from '../../../test/setup/paths.js';
@@ -23,8 +23,15 @@ const { getChangedPackagesSinceRef } = await import(
 );
 const { readConfig } = await import(pathToFileURL(cliRequire.resolve('@changesets/config')).href);
 
+// The throwaway repository mirrors this one: a private workspace root whose
+// pnpm-workspace.yaml lists the package folder. Changesets matches `changedFilePatterns`
+// against paths relative to each member, so the package's folder name never appears in them.
+const PACKAGE_DIR = relative(REPO_ROOT, PACKAGE_ROOT).split(sep).join('/');
+/** @param {string[]} paths Package-relative. */
+const inPackage = (paths) => paths.map((path) => `${PACKAGE_DIR}/${path}`);
+
 /** Every path is committed to a throwaway repository, then edited alone or in groups. */
-const SHIPPED = [
+const SHIPPED = inPackage([
   'package.json',
   'README.md',
   'LICENSE',
@@ -35,25 +42,50 @@ const SHIPPED = [
   'src/cli/astro-aeo.js',
   'src/corpus/README.md',
   'schema/astro-aeo.schema.json',
-];
-const COLOCATED_TESTS = [
+]);
+const COLOCATED_TESTS = inPackage([
   'src/config/config.test.js',
   'cli/audit.test.js',
   'components/index.test.ts',
-];
+]);
 const UNSHIPPED = [
-  'docs/rules.md',
-  'kit/scripts/release/release-check.mjs',
-  'test/fixtures/sites/demo/package.json',
-  '.github/workflows/W1-Test.yml',
-  'test/adapters/helpers.js',
-  'kit/benchmarks/run.mjs',
-  'AGENTS.md',
+  ...inPackage([
+    'kit/scripts/release/release-check.mjs',
+    'test/fixtures/sites/demo/package.json',
+    'test/adapters/helpers.js',
+    'kit/benchmarks/run.mjs',
+    'CHANGELOG.md',
+    'src/README.md',
+    'src/output/README.md',
+    'src/shared/README.md',
+  ]),
+  // Repository files outside every member. The root README and LICENSE reach the
+  // tarball only through the package's synced copies, which are shipped files above.
+  'package.json',
+  'README.md',
+  'LICENSE',
   'CHANGELOG.md',
-  'src/README.md',
-  'src/output/README.md',
-  'src/shared/README.md',
+  'AGENTS.md',
+  'docs/rules.md',
+  '.github/workflows/W1-Test.yml',
+  'kit/config/tsconfig.base.json',
 ];
+
+/**
+ * File contents in the throwaway repository: valid manifests, plain text otherwise.
+ *
+ * @param {string} path
+ * @param {boolean} edited
+ */
+function contents(path, edited) {
+  if (path === `${PACKAGE_DIR}/package.json`) {
+    return `{"name":"fixture","version":"${edited ? '1.0.1' : '1.0.0'}"}\n`;
+  }
+  if (path === 'package.json') {
+    return `{"name":"workspace","private":true,"description":"${edited ? 'edited' : 'base'}"}\n`;
+  }
+  return edited ? 'edited\n' : 'base\n';
+}
 
 let repo = '';
 
@@ -61,11 +93,9 @@ beforeAll(async () => {
   repo = await mkdtemp(join(tmpdir(), 'astro-aeo-changesets-'));
   for (const path of [...SHIPPED, ...COLOCATED_TESTS, ...UNSHIPPED]) {
     await mkdir(dirname(join(repo, path)), { recursive: true });
-    await writeFile(
-      join(repo, path),
-      path === 'package.json' ? '{"name":"fixture","version":"1.0.0"}\n' : 'base\n',
-    );
+    await writeFile(join(repo, path), contents(path, false));
   }
+  await writeFile(join(repo, 'pnpm-workspace.yaml'), `packages:\n  - '${PACKAGE_DIR}'\n`);
   git('init', '--quiet');
   git('add', '--all');
   git(
@@ -137,7 +167,9 @@ describe('changeset changedFilePatterns', () => {
 
   test('a shipped file still counts when it changes alongside unshipped ones', async () => {
     expect(await changedWith([...COLOCATED_TESTS, ...UNSHIPPED])).toBe(false);
-    expect(await changedWith([...COLOCATED_TESTS, ...UNSHIPPED, 'src/index.js'])).toBe(true);
+    expect(
+      await changedWith([...COLOCATED_TESTS, ...UNSHIPPED, ...inPackage(['src/index.js'])]),
+    ).toBe(true);
   });
 });
 
@@ -158,11 +190,7 @@ async function changedEach(paths) {
  * @param {string[]} paths
  */
 async function changedWith(paths) {
-  for (const path of paths)
-    await writeFile(
-      join(repo, path),
-      path === 'package.json' ? '{"name":"fixture","version":"1.0.1"}\n' : 'edited\n',
-    );
+  for (const path of paths) await writeFile(join(repo, path), contents(path, true));
   try {
     const packages = await getChangedPackagesSinceRef({
       cwd: repo,

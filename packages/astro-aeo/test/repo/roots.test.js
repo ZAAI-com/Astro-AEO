@@ -1,6 +1,6 @@
 // @ts-check
 import { accessSync, constants, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { isAbsolute, join, relative } from 'node:path';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { ASTRO_BIN, CLI_BIN, PACKAGE_ROOT, REPO_ROOT, fixture } from '../setup/paths.js';
 
@@ -21,9 +21,9 @@ describe('repository roots', () => {
     }
   });
 
-  // Until the monorepo move the package is the repository.
-  test('the roots coincide in the current layout', () => {
-    expect(PACKAGE_ROOT).toBe(REPO_ROOT);
+  // The package is a member of the pnpm workspace, two levels below the repository root.
+  test('the package sits in packages/astro-aeo of the workspace', () => {
+    expect(relative(REPO_ROOT, PACKAGE_ROOT).split(sep).join('/')).toBe('packages/astro-aeo');
   });
 
   test('fixture() resolves an existing fixture directory', () => {

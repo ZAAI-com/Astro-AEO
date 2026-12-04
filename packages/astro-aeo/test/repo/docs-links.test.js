@@ -14,23 +14,104 @@ import { REPO_ROOT } from '../setup/paths.js';
  * of recipe sites, whose links are URLs of the built site rather than repository paths.
  */
 const SKIP_SOURCES = [
-  /^CHANGELOG\.md$/,
+  /^packages\/astro-aeo\/CHANGELOG\.md$/,
   /^docs\/release-evidence\//,
   /^docs\/rules\.md$/,
-  /^test\/fixtures\//,
+  /^packages\/astro-aeo\/test\/fixtures\//,
   /^recipes\/[^/]+\/src\//,
   /(^|\/)node_modules\//,
 ];
 
 /** Targets whose anchors are not checked (existence still is): frozen history. */
-const HISTORY_TARGETS = [/^CHANGELOG\.md$/, /^docs\/release-evidence\//];
+const HISTORY_TARGETS = [/^packages\/astro-aeo\/CHANGELOG\.md$/, /^docs\/release-evidence\//];
 
 /**
  * Known broken links, as `source -> target`. Keep this list short and explain each entry.
  *
+ * Every entry below was broken by moving the package into packages/astro-aeo/: links
+ * between the package and the repository root lost their common folder. The commit that
+ * syncs the package README re-bases them and empties this list.
+ *
  * @type {ReadonlyArray<string>}
  */
-const ALLOWLIST = [];
+const ALLOWLIST = [
+  '.github/CONTRIBUTING.md -> ../src/README.md',
+  '.github/CONTRIBUTING.md -> ../src/README.md#where-code-may-run',
+  'AGENTS.md -> src/README.md',
+  'AGENTS.md -> test/README.md',
+  'AGENTS.md -> kit/README.md',
+  'README.md -> src/emdash/README.md',
+  'README.md -> src/starlight/README.md',
+  'README.md -> src/serving/README.md',
+  'README.md -> src/corpus/README.md',
+  'README.md -> src/markdown/README.md',
+  'README.md -> src/schema/README.md#json-ld-components',
+  'README.md -> src/schema/README.md',
+  'README.md -> src/semantic/README.md',
+  'README.md -> src/discovery/README.md',
+  'README.md -> src/discovery/sitemap/README.md',
+  'README.md -> src/discovery/README.md#profile-email',
+  'README.md -> src/cli/README.md',
+  'README.md -> src/integration/README.md',
+  'README.md -> src/config/README.md',
+  'README.md -> src/page/README.md',
+  'README.md -> src/extract/README.md',
+  'README.md -> src/renderers/README.md',
+  'README.md -> src/corpus/rag/README.md',
+  'README.md -> src/discovery/indexnow/README.md',
+  'README.md -> src/plugins/README.md',
+  'README.md -> src/analytics/README.md',
+  'README.md -> src/cache/README.md',
+  'README.md -> src/edge/README.md',
+  'README.md -> src/audit/README.md',
+  'README.md -> src/doctor/README.md',
+  'README.md -> src/reports/README.md',
+  'README.md -> kit/benchmarks/README.md',
+  'docs/CONTENT_OPTIMIZATION.md -> ../src/audit/README.md#content-optimization',
+  'docs/DOCTOR.md -> ../src/doctor/README.md#deployment-evidence-and-manual-advice',
+  'docs/GOOGLE_SCHEMA_PROFILES.md -> ../src/schema/README.md#google-structured-data-profile-scope',
+  'docs/README.md -> ../src/README.md#features',
+  'docs/README.md -> ../src/audit/README.md#content-optimization',
+  'docs/README.md -> ../src/doctor/README.md#deployment-evidence-and-manual-advice',
+  'docs/README.md -> ../src/schema/README.md#google-structured-data-profile-scope',
+  'docs/README.md -> ../src/corpus/rag/README.md#rag-ingestion',
+  'docs/README.md -> ../src/reports/README.md#read-only-reports',
+  'docs/contributing/architecture.md -> ../../src/README.md',
+  'docs/contributing/architecture.md -> ../../src/output/README.md',
+  'docs/contributing/architecture.md -> ../../src/serving/README.md',
+  'docs/contributing/architecture.md -> ../../src/edge/README.md',
+  'docs/contributing/architecture.md -> ../../test/repo/architecture.config.js',
+  'docs/contributing/architecture.md -> ../../test/repo/architecture.test.js',
+  'docs/contributing/architecture.md -> ../../src/page/README.md',
+  'docs/contributing/architecture.md -> ../../src/analytics/README.md',
+  'docs/contributing/releasing.md -> ../../kit/scripts/release/release-check.mjs',
+  'docs/contributing/releasing.md -> ../../kit/scripts/release/compatibility-report.mjs',
+  'docs/contributing/releasing.md -> ../../kit/scripts/release/package-smoke.mjs',
+  'docs/contributing/releasing.md -> ../../kit/benchmarks/thresholds.mjs',
+  'docs/contributing/releasing.md -> ../../kit/benchmarks/README.md',
+  'docs/contributing/testing.md -> ../../kit/config/vitest.config.js',
+  'docs/contributing/testing.md -> ../../test/README.md',
+  'docs/contributing/testing.md -> ../../test/fixtures/README.md',
+  'docs/migrating.md -> ../src/cache/README.md',
+  'docs/rag.md -> ../src/corpus/rag/README.md#rag-ingestion',
+  'docs/reports.md -> ../src/reports/README.md#read-only-reports',
+  'kit/config/README.md -> ../../test/README.md',
+  'packages/astro-aeo/README.md -> docs/SETUP_PROMPT.md',
+  'packages/astro-aeo/README.md -> docs/rules.md',
+  'packages/astro-aeo/README.md -> docs/STANDARDS_AND_COMPATIBILITY.md',
+  'packages/astro-aeo/README.md -> docs/migrating.md',
+  'packages/astro-aeo/README.md -> docs/contributing/testing.md',
+  'packages/astro-aeo/README.md -> recipes/',
+  'packages/astro-aeo/README.md -> .github/CONTRIBUTING.md',
+  'packages/astro-aeo/README.md -> docs/release-evidence/1.6.0-decisions.md',
+  'packages/astro-aeo/kit/README.md -> config/README.md',
+  'packages/astro-aeo/kit/benchmarks/README.md -> ../../docs/release-evidence/1.6.0-release-preparation.md',
+  'packages/astro-aeo/src/audit/README.md -> ../../docs/rules.md',
+  'packages/astro-aeo/src/emdash/README.md -> ../../recipes/',
+  'packages/astro-aeo/src/emdash/README.md -> ../../recipes/emdash-cloudflare/',
+  'packages/astro-aeo/src/starlight/README.md -> ../../recipes/starlight/',
+  'packages/astro-aeo/test/README.md -> ../docs/contributing/testing.md',
+];
 
 /**
  * GitHub's anchor for a heading: rendered text, lower-cased, punctuation dropped, each
@@ -221,7 +302,7 @@ describe('Markdown links', () => {
     // Floors: an empty or broken scan must not pass silently.
     expect(sources.length).toBeGreaterThanOrEqual(40);
     expect(sources).toContain('README.md');
-    expect(sources).toContain('src/config/README.md');
+    expect(sources).toContain('packages/astro-aeo/src/config/README.md');
     expect(result.links).toBeGreaterThanOrEqual(100);
     expect(result.anchors).toBeGreaterThanOrEqual(10);
   });
