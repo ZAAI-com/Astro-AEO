@@ -56,6 +56,9 @@ export async function servePluginTarget(req, context, next) {
         RUNTIME.command,
         req.requestHeadersAvailable,
       );
+      // Only GET and HEAD reach this handler, and for those serveRuntimePluginArtifact
+      // always returns a response. The fall-through stays as the guard for a
+      // dispatcher that someday admits more methods.
       if (response) return response;
     } catch (error) {
       if (!(error instanceof RuntimeDynamicRouteDiscoveryError) && !(error instanceof RuntimeCorpusLimitError)) {

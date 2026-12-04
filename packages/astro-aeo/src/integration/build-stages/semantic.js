@@ -211,6 +211,8 @@ function createSemanticHeadTransform(ctx, captured) {
       const pluginHtml = applyHtmlDelta(removeManagedGraph(refreshedInternal.html), removeManagedGraph(baseline.html), removeManagedGraph(enrichedHtml));
       const replayed = applySemanticGraphPatch(refreshedInternal.graph, reconciled.changes.managedPatch);
       if (!replayed.valid) {
+        // One finding per page on purpose: the transform throws right below, so a
+        // single finding explains why this page aborted the build.
         if (!ctx.diagnostics.some((diagnostic) => diagnostic.code === 'plugin-graph-inconsistent' && diagnostic.pathname === page.pathname)) {
           ctx.diagnostics.push({
             version: 1,

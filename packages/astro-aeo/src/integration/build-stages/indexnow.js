@@ -103,6 +103,9 @@ export function stageIndexNowBuild(options) {
       origins: priorQueue.origins.filter((item) => configuredOrigins.has(item.origin)),
     },
   });
+  // Cannot fire in a build: validateIndexNowOptions resolves the one combination that
+  // warns (stateless with submit "changed") first. It stays because the rule ID is
+  // registered (a frozen surface) and `astro-aeo indexnow prepare` still reaches the text.
   for (const warning of prepared.warnings)
     diagnostics.push({
       version: 1,
