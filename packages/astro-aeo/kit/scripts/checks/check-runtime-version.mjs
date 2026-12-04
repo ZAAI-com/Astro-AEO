@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { REPO_ROOT } from '../lib/paths.mjs';
 
-const TOOL_VERSIONS = readFileSync(join(REPO_ROOT, '.tool-versions'), 'utf8');
+const TOOL_VERSIONS = readFileSync(join(REPO_ROOT, 'kit/config/.tool-versions'), 'utf8');
 
 // Each pinned runtime prints its version differently: `deno --version` starts
 // with "deno 2.9.8", while `bun --version` prints the bare "1.4.5".
@@ -15,7 +15,7 @@ const RUNTIMES = {
 /** @param {'deno' | 'bun'} name */
 export function pinnedRuntimeVersion(name) {
   const version = TOOL_VERSIONS.match(new RegExp(`^${name} (\\d+\\.\\d+\\.\\d+)$`, 'm'))?.[1];
-  if (!version) throw new Error(`The ${RUNTIMES[name].label} runtime must have an exact .tool-versions pin.`);
+  if (!version) throw new Error(`The ${RUNTIMES[name].label} runtime must have an exact kit/config/.tool-versions pin.`);
   return version;
 }
 

@@ -25,7 +25,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .tool-versions
+          node-version-file: kit/config/.tool-versions
           cache: 'pnpm'
           registry-url: 'https://registry.npmjs.org'
       - name: Verify npm supports Trusted Publishing
@@ -43,10 +43,10 @@ jobs:
           NODE
       - uses: denoland/setup-deno@v2
         with:
-          deno-version-file: .tool-versions
+          deno-version-file: kit/config/.tool-versions
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version-file: .tool-versions
+          bun-version-file: kit/config/.tool-versions
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Verify release tag, package, adapters, and performance

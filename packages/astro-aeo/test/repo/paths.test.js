@@ -52,7 +52,7 @@ function trackedTopLevel(base) {
 /**
  * Whether a token names a path below `base`: its first segment is a tracked top-level
  * entry of `base` or of the package root. A lone word must be a tracked file
- * (`.tool-versions`, `action.yml`), because a lone directory name is usually a command
+ * (`action.yml`, `pnpm-lock.yaml`), because a lone directory name is usually a command
  * or a key (`pnpm test`, `[scripts]`).
  *
  * @param {string} token
@@ -317,9 +317,9 @@ describe('path extractor', () => {
       // biome-ignore lint/suspicious/noTemplateCurlyInString: shell and workflow syntax under test
       'cp node_modules/astro/package.json . 2>/dev/null; echo ${{ inputs.target }}',
       // Lone words: only a tracked top-level file counts, never a directory name.
-      'pnpm test && test -s kit && cat .tool-versions',
+      'pnpm test && test -s kit && cat action.yml',
     ].join('\n');
-    expect(pathTokens(text).filter((token) => isCandidate(token, REPO_ROOT))).toEqual(['kit/scripts/release/release-check.mjs', 'test/fixtures/sites/demo', 'test/fixtures/sites/demo', 'test/fixtures/sites/demo/dist', '.tool-versions']);
+    expect(pathTokens(text).filter((token) => isCandidate(token, REPO_ROOT))).toEqual(['kit/scripts/release/release-check.mjs', 'test/fixtures/sites/demo', 'test/fixtures/sites/demo', 'test/fixtures/sites/demo/dist', 'action.yml']);
   });
 
   test('requires only the part of a generated output path that precedes the output', () => {

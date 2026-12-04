@@ -34,7 +34,7 @@ beside the script they cover as `*.test.js` and run in the `unit` project.
 | **`checks/`** | | |
 | `check-migration-docs.mjs` | Fails unless the README's "Migrating to 2.0" section names every removed 1.0 key in `LEGACY_MOVES` and its canonical path | release:check, quick and full |
 | `check-recipe-links.mjs` | Fails unless every folder under `recipes/` is a workspace member whose plain `astro-aeo` range resolves to this working tree (`packages/astro-aeo`) in `pnpm-lock.yaml` and in its `node_modules`, not to a registry copy | release:check, quick and full; `test/recipes/recipes.test.js` |
-| `check-runtime-version.mjs` | `checkRuntimeVersion`: the installed Deno or Bun must equal its exact pin in `.tool-versions` | Imported by `test/adapters/runtime.test.js` |
+| `check-runtime-version.mjs` | `checkRuntimeVersion`: the installed Deno or Bun must equal its exact pin in the repository's `kit/config/.tool-versions` | Imported by `test/adapters/runtime.test.js` |
 | `test-node-server-compat.mjs` | Builds the Node adapter fixture and checks a real Node server under a base path, for one trailing-slash mode or all three (`--trailing-matrix`) | `pnpm run test:compat:node`; `pnpm run test:trailing` (release:check full); `X1-Node-Compat.yml` |
 | `indexnow-network-smoke.mjs` | Drives the unmodified IndexNow transport against a real origin, the only check with real DNS and TLS | `pnpm run indexnow:smoke`; release:check full |
 | **`lib/`** | | |

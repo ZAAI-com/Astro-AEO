@@ -269,8 +269,8 @@ The tag triggers [`W2-Release.yml`](../../.github/workflows/W2-Release.yml) (tag
 1. `astro-node-runtime` runs [`X1-Node-Compat.yml`](../../.github/workflows/X1-Node-Compat.yml), the
    real Node-server contract on the pinned Astro and Node adapter pairs.
 2. `publish`, which needs that job, checks out the full history (the project benchmark builds the
-   `1.6.0` tag), installs Node from `.tool-versions`, Deno and Bun, verifies that npm is 11.5.1 or
-   newer, installs with `--frozen-lockfile`, and runs
+   `1.6.0` tag), installs Node, Deno and Bun from `kit/config/.tool-versions`, verifies that npm
+   is 11.5.1 or newer, installs with `--frozen-lockfile`, and runs
    `pnpm run release:check -- --tag "$GITHUB_REF_NAME" --require-tag --require-clean` with all four
    adapter runtimes selected.
 3. It then runs `npm publish --provenance --access public` in `packages/astro-aeo/`, so only the

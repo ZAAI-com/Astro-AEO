@@ -20,7 +20,8 @@ features. Notable changes are tracked in
 
 Contributors need pnpm 11 (`packageManager` pins `pnpm@11.17.0`) and Node 22.23.4 or newer, the
 floor of the locked Astro 7.4 development dependency. CI installs the Node version pinned in
-`.tool-versions` (`nodejs 24.23.0`). The published package itself runs on Node 22.22.1 or newer.
+`kit/config/.tool-versions` (`nodejs 24.23.0`). The published package itself runs on Node 22.22.1
+or newer.
 
 ```bash
 pnpm install
@@ -86,9 +87,9 @@ has no official Bun adapter.
 **Runtimes.** `ASTRO_AEO_ADAPTER_RUNTIMES` selects runtimes as a comma-separated subset of
 `node,cloudflare,deno,bun` (the default when unset); any other name is an error. When the variable
 is unset, a missing Deno or Bun skips that runtime's suite. When it is set, a selected runtime that
-is missing fails. Deno and Bun are pinned exactly in `.tool-versions` (`deno 2.9.8`, `bun 1.4.5`),
-and `kit/scripts/checks/check-runtime-version.mjs` checks the installed version before their
-suites run. workerd is not in `.tool-versions`: it comes from the npm dependencies (Wrangler and
+is missing fails. Deno and Bun are pinned exactly in `kit/config/.tool-versions` (`deno 2.9.8`,
+`bun 1.4.5`), and `kit/scripts/checks/check-runtime-version.mjs` checks the installed version
+before their suites run. workerd is not in that file: it comes from the npm dependencies (Wrangler and
 the Cloudflare adapter) at the version the lockfile resolves.
 
 Two Node scripts outside Vitest exercise real servers: `test:trailing` (the trailing-slash matrix
@@ -211,7 +212,7 @@ push to `main`:
 | `edge-runtime` | `test:edge` |
 | `action-smoke` | The repository's audit action (`uses: ./`) on a valid and a broken prebuilt build, without SARIF upload, with `working-directory: packages/astro-aeo` so it runs the package's own CLI |
 | `astro-node-runtime` | [`X1-Node-Compat.yml`](../../.github/workflows/X1-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
-| `node-compat` (Node 22.22.1, 24, 26) | Runs in `packages/astro-aeo/`. Installs with the `.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks, the CLI, and the starter's `node:test` suite (in `packages/create-astro-aeo/`). The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
+| `node-compat` (Node 22.22.1, 24, 26) | Runs in `packages/astro-aeo/`. Installs with the `kit/config/.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks, the CLI, and the starter's `node:test` suite (in `packages/create-astro-aeo/`). The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
 
 A manual dispatch of W1-Test runs all of the above plus two jobs that pull requests never run:
 `release-readiness` (the full `release:check -- --require-clean`) and `action-upload` (a real

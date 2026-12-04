@@ -22,14 +22,14 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .tool-versions
+          node-version-file: kit/config/.tool-versions
           cache: 'pnpm'
       - uses: denoland/setup-deno@v2
         with:
-          deno-version-file: .tool-versions
+          deno-version-file: kit/config/.tool-versions
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version-file: .tool-versions
+          bun-version-file: kit/config/.tool-versions
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       # Run the publication gate before tagging on a fresh runner. Tag and
@@ -51,7 +51,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .tool-versions
+          node-version-file: kit/config/.tool-versions
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -73,7 +73,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .tool-versions
+          node-version-file: kit/config/.tool-versions
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -97,7 +97,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .tool-versions
+          node-version-file: kit/config/.tool-versions
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -157,14 +157,14 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .tool-versions
+          node-version-file: kit/config/.tool-versions
           cache: 'pnpm'
       - uses: denoland/setup-deno@v2
         with:
-          deno-version-file: .tool-versions
+          deno-version-file: kit/config/.tool-versions
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version-file: .tool-versions
+          bun-version-file: kit/config/.tool-versions
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Request contract on Node, workerd, Deno, and Bun
@@ -182,7 +182,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .tool-versions
+          node-version-file: kit/config/.tool-versions
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -199,7 +199,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .tool-versions
+          node-version-file: kit/config/.tool-versions
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -244,7 +244,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .tool-versions
+          node-version-file: kit/config/.tool-versions
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -285,7 +285,7 @@ jobs:
       # exercise the published artifact on that runtime.
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .tool-versions
+          node-version-file: kit/config/.tool-versions
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

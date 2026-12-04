@@ -39,7 +39,7 @@ fails with the canonical replacement.
 | Astro 7.2.0 + Node adapter 11.1.0, and Astro 7.3.1 + Node adapter 11.1.5 + Node 24 | Pinned request-state boundaries in CI. |
 | Astro 7.4.13 + Node adapter 11.1.14 + Node 24 | Pinned Host-trust boundary in CI: from Astro 7.4 the Node adapter builds the request URL from `Host` only for `security.allowedDomains`, so the fixture lists its site host. Astro 7.4 requires Node 22.23.4 or newer. |
 | Astro 6, 7 | Default output and declaration consumers in CI. Node 22.22.1, 24 and 26 run plain public imports and the default suite, build e2e included: Node 24 and 26 on the locked Astro 7, Node 22.22.1 on Astro 6 with Vite 7, because Astro 7.4 requires Node 22.23.4. |
-| Node, workerd, Deno, Bun | Local request contracts. Bun runs the Node adapter's standalone build, because Astro has no official Bun adapter. Deno and Bun are pinned exactly in `.tool-versions`; a different installed version fails the contract. |
+| Node, workerd, Deno, Bun | Local request contracts. Bun runs the Node adapter's standalone build, because Astro has no official Bun adapter. Deno and Bun are pinned exactly in `kit/config/.tool-versions`; a different installed version fails the contract. |
 | Vercel and Netlify | Local emitted-handler contracts and build/artifact checks, not deployed certification. |
 | Git and tarball dependencies | Plain ESM source, Astro builds, optional-peer isolation, TypeScript 5.5 and JS/JSDoc consumers. Git evidence names the tested committed revision. |
 
@@ -56,8 +56,8 @@ optional. Analytics does not install provider handlers; edge observation require
 `.github/renovate.json` groups Astro/adapter changes for compatibility review and manages npm, GitHub
 Actions and the shared Deno and Bun pins. Automerge is disabled. Activating the Renovate app in the
 repository remains an owner action, not something this configuration proves has happened.
-[Renovate asdf manager](https://docs.renovatebot.com/modules/manager/asdf/) supports `.tool-versions`,
-which also pins the primary CI Node;
+[Renovate asdf manager](https://docs.renovatebot.com/modules/manager/asdf/) finds a `.tool-versions`
+file in any folder, so it updates `kit/config/.tool-versions`, which also pins the primary CI Node;
 [setup-node](https://github.com/actions/setup-node/blob/main/docs/advanced-usage.md),
 [setup-deno](https://github.com/denoland/setup-deno#version-from-file) and
 [setup-bun](https://github.com/oven-sh/setup-bun) read the same file.

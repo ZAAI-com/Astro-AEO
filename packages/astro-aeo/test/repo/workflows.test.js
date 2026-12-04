@@ -18,28 +18,28 @@ function setupSteps(action) {
 }
 
 describe('GitHub workflows', () => {
-  // The adapter runtime contract requires the exact .tool-versions Deno and Bun.
+  // The adapter runtime contract requires the exact kit/config/.tool-versions Deno and Bun.
   // A floating install passes until the next release, then fails the tag gate.
   test.each([
     ['Deno', 'denoland/setup-deno', 'deno'],
     ['Bun', 'oven-sh/setup-bun', 'bun'],
-  ])('install %s only from the .tool-versions pin', (_label, action, key) => {
+  ])('install %s only from the kit/config/.tool-versions pin', (_label, action, key) => {
     const steps = setupSteps(action);
     expect(steps.length).toBeGreaterThan(0);
     for (const step of steps) {
-      expect(step, step.name).toMatchObject({ with: { [`${key}-version-file`]: '.tool-versions' } });
+      expect(step, step.name).toMatchObject({ with: { [`${key}-version-file`]: 'kit/config/.tool-versions' } });
       expect(step.with, step.name).not.toHaveProperty(`${key}-version`);
     }
   });
 
-  // CI runs on the Node pinned in .tool-versions, so a run is reproducible and Renovate
+  // CI runs on the Node pinned in kit/config/.tool-versions, so a run is reproducible and Renovate
   // owns the upgrade. Only a matrix leg, which tests one Node on purpose, names a version.
-  test('install Node only from the .tool-versions pin or a matrix leg', () => {
+  test('install Node only from the kit/config/.tool-versions pin or a matrix leg', () => {
     const steps = setupSteps('actions/setup-node');
     const pinned = steps.filter((step) => !String(step.with['node-version'] ?? '').includes('matrix.'));
     expect(pinned.length).toBeGreaterThan(0);
     for (const step of pinned) {
-      expect(step, step.job).toMatchObject({ with: { 'node-version-file': '.tool-versions' } });
+      expect(step, step.job).toMatchObject({ with: { 'node-version-file': 'kit/config/.tool-versions' } });
       expect(step.with, step.job).not.toHaveProperty('node-version');
     }
   });

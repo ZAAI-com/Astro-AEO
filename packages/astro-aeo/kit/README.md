@@ -24,7 +24,7 @@ marker file:
 | Export | Marker | Holds |
 | --- | --- | --- |
 | `PACKAGE_ROOT` | nearest `package.json` | The published package: `src`, `schema`, `package.json`, `CHANGELOG.md` |
-| `REPO_ROOT` | nearest `pnpm-workspace.yaml` | The repository: `.changeset`, `.github`, `action.yml`, `docs`, `recipes`, `.tool-versions` |
+| `REPO_ROOT` | nearest `pnpm-workspace.yaml` | The repository: `.changeset`, `.github`, `action.yml`, `docs`, `recipes`, `kit/config` (with `.tool-versions`) |
 
 `PACKAGE_ROOT` is `packages/astro-aeo/` and `REPO_ROOT` the workspace root two levels above it
 (`test/repo/roots.test.js` pins that). Tests take the same roots through
