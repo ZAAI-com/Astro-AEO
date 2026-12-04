@@ -1,0 +1,25 @@
+.changeset/features-first-layout.md
+  s_6e417685d83f35::t_a326cca3b1537c 20-23
+docs/contributing/testing.md
+  s_6e417685d83f35::t_7ca836c9677a4c 242,246-250,267-268
+.git-blame-ignore-revs
+  s_6e417685d83f35::t_26004beda466d2 11-13
+kit/config/README.md
+  s_6e417685d83f35::t_7ca836c9677a4c 24-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ee814895c70b2bc3ee14f1b7e581292754789b0e",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
