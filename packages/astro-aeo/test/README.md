@@ -1,12 +1,12 @@
 # Tests
 
 How to run, write and place tests in this repository, and what continuous integration (CI) runs.
-Most tests sit beside the code they cover, as `*.test.js` under `src/` and `kit/`. This folder
-holds the suites that cover the whole package or the repository, the pieces tests share, and
-the fixtures. The package is authored as plain ESM JavaScript with JSDoc types and hand-written
-declaration files (`src/index.d.ts` and the other public `.d.ts` files), so it needs no build
-step. Tests therefore run against the working tree as it would ship. For the module layout see
-[architecture](../../../docs/docs/contributing/architecture.md); for the release gate see the
+Most tests sit beside the code they cover, as `*.test.js` under `src/` and `kit/`. This folder holds
+the suites that cover the whole package or the repository, the pieces tests share, and the fixtures.
+The package is authored as plain ESM JavaScript with JSDoc types and hand-written declaration files
+(`src/index.d.ts` and the other public `.d.ts` files), so it needs no build step. Tests therefore
+run against the working tree as it would ship. For the module layout see the
+[source map](../src/README.md); for the release gate see the
 [release guide](../kit/scripts/release/README.md).
 
 The package lives in `packages/astro-aeo/` of a pnpm workspace. Paths on this page that start

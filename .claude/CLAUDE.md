@@ -43,8 +43,7 @@ recipe turned into GitHub URLs), fails outside a clone and refuses a target fold
 
 | To learn | Read |
 | --- | --- |
-| The feature list, entry files and zones | [`src/README.md`](../packages/astro-aeo/src/README.md) |
-| Build and request flows, the architecture guard | [`docs/docs/contributing/architecture.md`](../docs/docs/contributing/architecture.md) |
+| The feature list, entry files, zones, build and request flows, the architecture guard | [`src/README.md`](../packages/astro-aeo/src/README.md) |
 | Running and placing tests, what CI runs | [`test/README.md`](../packages/astro-aeo/test/README.md) |
 | Changesets, release gates, the tag | [`kit/scripts/release/README.md`](../packages/astro-aeo/kit/scripts/release/README.md) |
 | Tooling and every script | [`kit/README.md`](../packages/astro-aeo/kit/README.md), shared configs in [`kit/config/README.md`](../kit/config/README.md) |
