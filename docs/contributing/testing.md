@@ -210,7 +210,7 @@ push to `main`:
 | `adapter-runtime` | `test:adapters:runtime` with all four runtimes selected |
 | `edge-runtime` | `test:edge` |
 | `action-smoke` | The repository's audit action (`uses: ./`) on a valid and a broken prebuilt build, without SARIF upload, with `working-directory: packages/astro-aeo` so it runs the package's own CLI |
-| `astro-node-runtime` | [`W-Node-Compat.yml`](../../.github/workflows/W-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
+| `astro-node-runtime` | [`X1-Node-Compat.yml`](../../.github/workflows/X1-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
 | `node-compat` (Node 22.22.1, 24, 26) | Runs in `packages/astro-aeo/`. Installs with the `.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks, the CLI, and the starter's `node:test` suite (in `packages/create-astro-aeo/`). The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
 
 A manual dispatch of W1-Test runs all of the above plus two jobs that pull requests never run:

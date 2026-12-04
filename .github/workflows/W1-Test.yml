@@ -262,7 +262,7 @@ jobs:
           node -e "const s=JSON.parse(require('fs').readFileSync('astro-aeo-upload.sarif','utf8'));console.log(s.runs[0].results.length,'results')"
 
   astro-node-runtime:
-    uses: ./.github/workflows/W-Node-Compat.yml
+    uses: ./.github/workflows/X1-Node-Compat.yml
 
   node-compat:
     name: node ${{ matrix.node }} compat

@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   astro-node-runtime:
-    uses: ./.github/workflows/W-Node-Compat.yml
+    uses: ./.github/workflows/X1-Node-Compat.yml
 
   publish:
     needs: astro-node-runtime
