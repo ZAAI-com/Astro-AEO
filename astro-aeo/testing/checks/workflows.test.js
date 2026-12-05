@@ -99,6 +99,34 @@ describe('GitHub workflows', () => {
   });
 });
 
+// A tag can be moved to other code after review; a commit cannot. Renovate reads the version
+// comment to propose updates, so a pin without one is never maintained.
+describe('pinned actions', () => {
+  const files = [...workflows.map(({ name }) => `.github/workflows/${name}`), HELPER, 'action.yml'];
+  // A YAML parser drops comments, so the raw lines are read.
+  const uses = files.flatMap((file) =>
+    readFileSync(join(REPO_ROOT, file), 'utf8')
+      .split('\n')
+      .flatMap((line, index) => {
+        const match = /^\s*(?:-\s+)?uses:\s*(\S+)(.*)$/.exec(line);
+        return match ? [{ where: `${file}:${index + 1}`, reference: match[1], rest: match[2] }] : [];
+      }),
+  );
+
+  test('finds the uses lines of every workflow, the helper and the root action', () => {
+    expect(uses.length).toBeGreaterThanOrEqual(30);
+    expect(new Set(uses.map(({ where }) => where.split(':')[0]))).toEqual(new Set(files));
+  });
+
+  test('pins every third-party action to a full commit with the version in a comment', () => {
+    for (const { where, reference, rest } of uses) {
+      if (reference.startsWith('./')) continue;
+      expect(reference, `${where} pins a commit`).toMatch(/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/);
+      expect(rest, `${where} names the version`).toMatch(/^\s+# v\d/);
+    }
+  });
+});
+
 describe('setup-ci helper', () => {
   test('is a composite action whose run steps all declare the bash shell', () => {
     expect(helper.runs.using).toBe('composite');

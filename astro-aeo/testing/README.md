@@ -354,6 +354,11 @@ and the publish job passes `registry-url`. A matrix leg that tests one Node, and
 steps, stay in the job. `workflows.test.js` guards this: no workflow sets up pnpm, Deno or Bun
 itself, and Node only for a matrix leg.
 
+Every third-party action, in the workflows, the helper and the root `action.yml`, is pinned to a
+full commit with its version in a comment (`uses: owner/repo@<40 hex> # v1.2.3`), so a moved tag
+cannot change what CI runs. Renovate reads the comment and proposes updates to both; the same test
+file fails on a tag or a pin without a version comment.
+
 A manual dispatch of W1-Test runs all of the above plus two jobs that pull requests never run:
 `release-readiness` (the full `release:check -- --require-clean`) and `action-upload` (a real
 SARIF upload).

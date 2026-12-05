@@ -17,7 +17,7 @@ jobs:
     needs: astro-node-runtime
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           # The release benchmark builds the published 1.6.0 tag, so fetch tags too.
