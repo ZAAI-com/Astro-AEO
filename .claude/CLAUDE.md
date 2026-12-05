@@ -21,7 +21,7 @@ published package, `astro-aeo/` (the only package folder at the root), the priva
 example projects in `examples/`, which link `astro-aeo` from the working tree.
 
 **Paths in this file and in the feature, tool and test READMEs that start with `src/`, `schema/`,
-`release/`, `benchmarks/`, `testing/`, `fixtures/`, `ops/` or `test/` are relative to `astro-aeo/`.**
+`release/`, `benchmarks/`, `testing/`, `fixtures/` or `ops/` are relative to `astro-aeo/`.**
 Everything else (`docs/`, `examples/`, `.github/`, `.changeset/`, `action.yml`, the shared
 `kit/config/` bases) is at the repository root, and paths in the starter are written in full
 (`bundles/create-astro-aeo/...`).
@@ -31,16 +31,16 @@ features), and `schema/` holds generated JSON schemas (also shipped). The mainta
 sorted by job: `release/` is the release gate and its checks (with `release/evidence/`, one record
 per release decision, gate or sign-off), `benchmarks/` the performance harnesses, `testing/` the
 Vitest config, the helpers tests share and the repository checks (`testing/checks/`, with the
-architecture guard), `fixtures/` the test sites and frozen expected output as plain data, and
-`ops/` the generators and shared helpers.
-`astro-aeo/docs/` (always written in full)
-holds the pages about the whole package that no feature owns: the upgrade notes for 1.2 to 1.4, the
-AI setup prompt and the standards and compatibility page. Only `src`, `schema`, `README.md` and
-`LICENSE` ship; the package's `README.md` and `LICENSE` are generated copies of `docs/README.md` and
-the root `LICENSE` (`pnpm run readme:sync`). At the root: `docs/` holds the README (GitHub shows it
-on the repository's front page) and `rules.md`, the generated audit rule reference (both frozen, see
-below), `examples/` complete example projects, `kit/config/` the TypeScript and Biome bases shared
-by packages, and `action.yml` the GitHub Action.
+architecture guard), `fixtures/` the test sites and frozen expected output as plain data, and `ops/`
+the generators and shared helpers. There is no `test/` folder: a test sits beside the code it covers
+(see "Tests"). `astro-aeo/docs/` (always written in full) holds the pages about the whole package
+that no feature owns: the upgrade notes for 1.2 to 1.4, the AI setup prompt and the standards and
+compatibility page. Only `src`, `schema`, `README.md` and `LICENSE` ship; the package's `README.md`
+and `LICENSE` are generated copies of `docs/README.md` and the root `LICENSE`
+(`pnpm run readme:sync`). At the root: `docs/` holds the README (GitHub shows it on the
+repository's front page) and `rules.md`, the generated audit rule reference (both frozen, see
+below), `examples/` complete example projects (and the two tests that build them), `kit/config/`
+the TypeScript and Biome bases shared by packages, and `action.yml` the GitHub Action.
 
 The starter, `bundles/create-astro-aeo/`, is a private repository tool, never published: from a
 clone, `pnpm run create -- ../my-site --template blog` scaffolds a new project from one of the
@@ -164,6 +164,9 @@ never versioned, tagged or published.
 ## Tests
 
 - Put a test beside its code as `<name>.test.js`; add or update tests with every behavior change.
+  Tests of a feature sit in its folder under `src/` (a test that builds a whole site sits in
+  `src/engine/integration/`, the feature that runs the build); tests of a tool sit beside it in
+  `release/`, `benchmarks/`, `testing/` and `ops/`; repository-wide checks are in `testing/checks/`.
   Name it `*.e2e.test.js` if it runs `astro build`, `*.dev.test.js` if it starts `astro dev`,
   `*.ssr.test.js` if it builds and boots an adapter server, `*.adapters.test.js` if it builds or
   runs the adapter fixtures, and `*.edge.test.js` if it runs the edge handler in workerd (the last
@@ -174,7 +177,7 @@ never versioned, tagged or published.
   never from counting `..`; the expectation tables several suites share are in `testing/contracts/`.
 - The two tests of the examples, `examples/examples.test.js` and `examples/emdash.test.js`, sit in
   the repository's `examples/` folder, outside the package; the `examples` project collects them
-  with the include `../examples/*.test.js`.
+  with the include `../examples/*.test.js`. They are the only tests outside the package.
 - A test that spawns a build owns its fixture root, because `unit` files run in parallel.
   Details: [`testing/README.md`](../astro-aeo/testing/README.md).
 - The starter has no Vitest: its colocated `*.test.js` files use `node:test` and run with

@@ -67,6 +67,8 @@ export const FORBIDDEN = [
   // Feature READMEs are user documentation and ship. These three describe the source
   // tree, the output writer and the shared helpers to maintainers only.
   [/^src\/(?:base\/(?:output|shared)\/)?README\.md$/, 'a maintainer note'],
+  // `test` is not a folder of the package any more (tests sit beside their code); it stays in
+  // the list so that a `test/` folder that ever comes back cannot ship by accident.
   [/^(?:ops|release|benchmarks|testing|fixtures|test|docs|examples|\.github|\.changeset)\//, 'repository tooling, not package code'],
 ];
 

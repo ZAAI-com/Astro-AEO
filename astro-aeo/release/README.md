@@ -6,7 +6,7 @@ the tarball check, the benchmarks, the release evidence record, and the tag that
 holds the scripts of that flow and their tests (a one-line summary of each is in
 [Scripts](#scripts)), and [`evidence/`](evidence/README.md) holds one record per release. For the
 test suites themselves see the [test README](../testing/README.md). Paths that start with `src/`,
-`schema/`, `test/`, `fixtures/`, `release/`, `benchmarks/`, `testing/` or `ops/` are relative to `astro-aeo/`;
+`schema/`, `fixtures/`, `release/`, `benchmarks/`, `testing/` or `ops/` are relative to `astro-aeo/`;
 the shared `kit/config/` bases are at the repository root.
 
 ## Roles
@@ -32,7 +32,7 @@ A change needs a changeset when it touches a file that ships. `changedFilePatter
 
 | Counts | Does not count |
 | --- | --- |
-| `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, the three maintainer notes (`src/README.md`, `src/base/output/README.md`, `src/base/shared/README.md`), and everything outside those paths (`release/`, `benchmarks/`, `testing/`, `fixtures/`, `ops/`, `test/`, `docs/`, `CHANGELOG.md` in the package; the root `docs/`, `examples/`, `.github/` and every other file outside the package) |
+| `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, the three maintainer notes (`src/README.md`, `src/base/output/README.md`, `src/base/shared/README.md`), and everything outside those paths (`release/`, `benchmarks/`, `testing/`, `fixtures/`, `ops/`, `docs/`, `CHANGELOG.md` in the package; the root `docs/`, `examples/`, `.github/` and every other file outside the package) |
 
 Changesets matches the patterns against paths relative to each workspace member, so `src/**`
 covers `astro-aeo/src/**`. The root manifest, the starter and the examples are private
@@ -167,7 +167,7 @@ code, not from a hand-written list:
 
 Forbidden in the tarball: test files, any `tsconfig.json`, the three maintainer notes
 (`src/README.md`, `src/base/output/README.md`, `src/base/shared/README.md`), anything under `ops/`,
-`release/`, `benchmarks/`, `testing/`, `fixtures/`, `test/`, `docs/`, `examples/`, `.github/` or `.changeset/`, and any file git does not track.
+`release/`, `benchmarks/`, `testing/`, `fixtures/`, `docs/`, `examples/`, `.github/` or `.changeset/` (and a `test/` folder, should one ever return), and any file git does not track.
 
 `files` in `package.json` spells its two root files `./README.md` and `./LICENSE`. The leading
 `./` matters: npm turns a plain `README.md` entry into a rule that matches that file name at any

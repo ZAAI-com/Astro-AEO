@@ -6,8 +6,13 @@
 // This is a tokenizer, not a shell parser. A token is a path candidate only when its
 // first segment is a tracked top-level entry of the directory it resolves from, or of
 // the package root, so ordinary words never need guessing. The second rule matters at
-// the repository root: `src/` or `test/` there can only be a package path that lost
-// its `astro-aeo/` prefix.
+// the repository root: `src/` there can only be a package path that lost its
+// `astro-aeo/` prefix.
+//
+// That rule cannot see a folder the package no longer has: `test/` is not a tracked
+// top-level entry anywhere now, so `test/fixtures/...` would be taken for a word and
+// pass. `RETIRED` names the folders and subfolders earlier layouts had; a token below
+// one is reported as stale, whether or not something exists there again.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -25,6 +30,14 @@ import { PACKAGE_ROOT, REPO_ROOT } from '../paths.js';
 
 /** Segments under which build output appears; only the part before them must exist. */
 const GENERATED = new Set(['dist', '.astro', 'coverage', '.wrangler', '.vercel', '.netlify']);
+
+/**
+ * Folders of the package that earlier layouts had and the current one does not: the
+ * `test/` folder (its tests now sit beside their code) and `kit/` (the shared configs
+ * moved to the repository root), and the subfolders of `ops/` that became `release/`,
+ * `benchmarks/`, `testing/` and `fixtures/`.
+ */
+const RETIRED = ['test', 'kit', 'ops/scripts', 'ops/config', 'ops/benchmarks', 'ops/release-evidence'];
 
 /** @type {Map<string, Map<string, 'file' | 'directory'>>} */
 const topLevelCache = new Map();
@@ -50,16 +63,32 @@ function trackedTopLevel(base) {
 }
 
 /**
+ * Whether a path is below a retired package folder. From the package folder it always is;
+ * from another directory only when that directory has no top-level entry of that name, so
+ * the repository root's own `kit/` stays valid.
+ *
+ * @param {string} path
+ * @param {string} base Absolute directory the path resolves from.
+ * @returns {boolean}
+ */
+function isRetired(path, base) {
+  const retired = RETIRED.find((name) => path.startsWith(`${name}/`));
+  return retired !== undefined && (base === PACKAGE_ROOT || !trackedTopLevel(base).has(retired.split('/')[0]));
+}
+
+/**
  * Whether a token names a path below `base`: its first segment is a tracked top-level
  * entry of `base` or of the package root. A lone word must be a tracked file
  * (`action.yml`, `pnpm-lock.yaml`), because a lone directory name is usually a command
- * or a key (`pnpm test`, `[scripts]`).
+ * or a key (`pnpm test`, `[scripts]`). A token below a retired folder is always a
+ * candidate, so that it can be reported.
  *
  * @param {string} token
  * @param {string} base
  * @returns {boolean}
  */
 function isCandidate(token, base) {
+  if (isRetired(token, base)) return true;
   const first = token.split('/')[0];
   const kinds = [trackedTopLevel(base).get(first), trackedTopLevel(PACKAGE_ROOT).get(first)];
   return token.includes('/') ? kinds.some(Boolean) : kinds.includes('file');
@@ -122,17 +151,18 @@ function requiredPart(path) {
 
 /**
  * @param {Candidate[]} candidates
- * @returns {string[]} One line per missing path, naming who names it.
+ * @returns {string[]} One line per missing or retired path, naming who names it.
  */
 function missingPaths(candidates) {
   return candidates
     .filter(({ path, base }) => {
+      if (isRetired(path, base)) return true;
       const required = requiredPart(path);
       return required !== '' && !existsSync(join(base, required));
     })
     .map(({ path, base, source, where }) => {
       const shown = base === REPO_ROOT ? path : `${relative(REPO_ROOT, base) || '.'}/${path}`;
-      return `${shown} (named by ${source}, ${where})`;
+      return `${shown} (named by ${source}, ${where})${isRetired(path, base) ? ' is below a retired folder' : ''}`;
     });
 }
 
@@ -381,6 +411,35 @@ describe('path extractor', () => {
       'astro-aeo/bin/missing.js (named by astro-aeo/package.json, bin astro-aeo)',
       'astro-aeo/src/gone.d.ts (named by astro-aeo/package.json, exports ./gone types)',
     ]);
+  });
+
+  describe('retired folders', () => {
+    const origin = { source: '.github/workflows/fake.yml', where: 'job build, step "Run"' };
+
+    test('none of them is tracked in the package', () => {
+      for (const name of RETIRED) {
+        expect(execFileSync('git', ['ls-files', '--', name], { cwd: PACKAGE_ROOT, encoding: 'utf8' }), name).toBe('');
+      }
+    });
+
+    test('reports a path below a retired folder, from the package folder or the root', () => {
+      const text = 'node test/fixtures/sites/demo/run.mjs && cat kit/scripts/x.mjs && node ops/scripts/y.mjs ops/config/z.js ops/benchmarks/a ops/release-evidence/b.md';
+      const stale = (/** @type {string} */ path) => `${path} (named by .github/workflows/fake.yml, job build, step "Run") is below a retired folder`;
+      expect(missingPaths(textCandidates(text, PACKAGE_ROOT, origin))).toEqual(['test/fixtures/sites/demo/run.mjs', 'kit/scripts/x.mjs', 'ops/scripts/y.mjs', 'ops/config/z.js', 'ops/benchmarks/a', 'ops/release-evidence/b.md'].map((path) => stale(`astro-aeo/${path}`)));
+      // At the repository root `kit/` is the shared configs folder: `kit/scripts/` is a missing path there, not a retired one.
+      const named = '(named by .github/workflows/fake.yml, job build, step "Run")';
+      expect(missingPaths(textCandidates(text, REPO_ROOT, origin))).toEqual([stale('test/fixtures/sites/demo/run.mjs'), `kit/scripts/x.mjs ${named}`, ...['ops/scripts/y.mjs', 'ops/config/z.js', 'ops/benchmarks/a', 'ops/release-evidence/b.md'].map(stale)]);
+    });
+
+    test('keeps the repository root kit/config valid and plain words alone', () => {
+      expect(missingPaths(textCandidates('biome ci --config-path kit/config/biome.base.jsonc', REPO_ROOT, origin))).toEqual([]);
+      expect(isRetired('kit/config/biome.base.jsonc', REPO_ROOT)).toBe(false);
+      expect(isRetired('kit/config/biome.base.jsonc', PACKAGE_ROOT)).toBe(true);
+      // A command word is not a path, and the live subfolders of ops/ are not retired.
+      expect(pathTokens('pnpm test && node --test src/a.test.js').filter((token) => isCandidate(token, PACKAGE_ROOT))).toEqual(['src/a.test.js']);
+      expect(isRetired('ops/lib/paths.mjs', PACKAGE_ROOT)).toBe(false);
+      expect(missingPaths(textCandidates('node ops/lib/paths.mjs', PACKAGE_ROOT, origin))).toEqual([]);
+    });
   });
 
   test('reports a missing path in a Conductor script, ignoring comments', () => {

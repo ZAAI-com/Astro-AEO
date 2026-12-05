@@ -1,10 +1,11 @@
 # Tests
 
 How to run, write and place tests in this repository, and what continuous integration (CI) runs.
-Most tests sit beside the code they cover, as `*.test.js` under `src/`, `release/`, `benchmarks/`,
-`testing/` and `ops/`. This folder, `testing/`, holds the Vitest config, the pieces tests share, the
-repository checks and this guide; `test/` holds the suites that cover the whole package, and the
-fixtures they use sit in `fixtures/` at the package top.
+Every test sits beside the code it covers, as `*.test.js` under `src/`, `release/`,
+`benchmarks/`, `testing/` and `ops/`, except the two tests of the example projects, which sit in
+`examples/` at the repository root. This folder, `testing/`, holds the Vitest config, the pieces
+tests share, the repository checks and this guide; the fixtures the tests use sit in `fixtures/` at
+the package top.
 The package is authored as plain ESM JavaScript with JSDoc types and hand-written declaration files
 (`src/entries/index.d.ts` and the other public `.d.ts` files), so it needs no build step. Tests
 therefore run against the working tree as it would ship. For the module layout see the
@@ -12,9 +13,9 @@ therefore run against the working tree as it would ship. For the module layout s
 [release guide](../release/README.md).
 
 The package lives in `astro-aeo/` at the root of a pnpm workspace. Paths on this page that start
-with `src/`, `schema/`, `test/`, `fixtures/`, `release/`, `benchmarks/`, `testing/` or `ops/` are
-relative to it; the shared `kit/config/` bases sit at the repository root like `examples/`. Run the commands below from the
-repository root: each delegates to the package with `pnpm --filter astro-aeo run <script>`. They
+with `src/`, `schema/`, `fixtures/`, `release/`, `benchmarks/`, `testing/` or `ops/` are relative
+to it; the shared `kit/config/` bases sit at the repository root like `examples/`. Run the commands
+below from the repository root: each delegates to the package with `pnpm --filter astro-aeo run <script>`. They
 also work inside `astro-aeo/`, except the Biome and Changesets commands, which exist
 only at the root.
 
@@ -70,8 +71,9 @@ as a broad local gate (see [the release check](../release/README.md#the-release-
 | `*.adapters.test.js` | Builds the adapter fixtures or runs their request contract; collected only under `src/`, by the `adapters-build` and `adapters-runtime` projects, which list their files |
 | `*.edge.test.js` | Runs the edge handler in workerd through Wrangler; collected only under `src/`, by the `edge` project |
 
-- Tests are colocated next to the source they cover as `*.test.js`, under `src/`, `release/`, `benchmarks/`, `testing/` or `ops/`.
-  The `src/` root and `src/entries/` hold no tests (the architecture guard's R9).
+- Tests are colocated next to the code they cover as `*.test.js`, under `src/`, `release/`,
+  `benchmarks/`, `testing/` or `ops/`. The `src/` root and `src/entries/` hold no tests (the
+  architecture guard's R9). Only the two tests of the examples sit elsewhere: in `examples/`.
 - A default-configuration test that shells out to `astro build` is named `*.e2e.test.js`. It runs
   in `unit`, so CI's Node compatibility legs run it too.
 - `*.dev.test.js`, `*.ssr.test.js`, `*.adapters.test.js` and `*.edge.test.js` must sit under `src/`:
@@ -88,15 +90,17 @@ as a broad local gate (see [the release check](../release/README.md#the-release-
 
 ## Folders
 
+There is no `test/` folder: a test sits beside the code it covers. Where the code is not a feature
+of `src/`, the test sits in the tool's folder.
+
 | Folder | Holds |
 | --- | --- |
+| `src/<area>/<feature>/` | The tests of that feature, beside its code. A test that builds a whole site sits in the feature that runs the build, `src/engine/integration/`: `demo-site.e2e.test.js` (the demo site) and the 1.0 and 1.2 golden outputs, the 1.0 to 2.0 config compatibility and the 1.2 representations (see [Golden and compatibility suites](#golden-and-compatibility-suites)). The adapter suites sit in `src/request/serving/` (`adapter-build.adapters.test.js`, `adapter-runtime.adapters.test.js`, `static-cloudflare.adapters.test.js`) and the workerd suite in `src/request/edge/` (`cloudflare-workerd.edge.test.js`: the Cloudflare handler in front of a real static build) |
+| `release/`, `benchmarks/`, `ops/` | The tests of the scripts beside them |
 | `testing/` (this folder) | `vitest.config.js`, `paths.js`, the global setup `clear-processing-caches.js`, `adapter-helpers.js` (build an adapter fixture, start and stop its server, fetch with a host header), the two runners `check-runtime-version.mjs` and `test-node-server-compat.mjs`, and this guide |
 | `testing/contracts/` | Expectation tables several suites share, so they cannot disagree: `hreflang-url.js`, `schema-components.js`, `tab-panels.js`. They are not tests. The Accept table is not here: it ships as `src/base/shared/http/accept-contract.js`, which the middleware, the edge handlers and the workerd suite all import and test against directly |
 | `testing/checks/` | Repository checks: the architecture guard (`architecture.config.js`, `architecture.rules.js`, `architecture.test.js`), Markdown links, the path tripwire, the sort locale guard, the roots, the cache setup, the workflows and `action.yml`; and the example link and migration docs scripts |
-| `src/request/serving/` | Beside the middleware's own tests, the adapter suites: `adapter-build.adapters.test.js`, `adapter-runtime.adapters.test.js` and `static-cloudflare.adapters.test.js` |
-| `src/request/edge/` | Beside the edge handlers' own tests, `cloudflare-workerd.edge.test.js`: the Cloudflare handler in workerd in front of a real static build |
-| `examples/` (repository root) | Not in the package: the two tests of the examples folder sit beside the projects they build. `examples.test.js` builds and audits each example; `emdash.test.js` builds the EmDash examples, seeds their databases and checks them on a running server |
-| `src/engine/integration/` | Beside the feature's own tests, the five whole-package builds: the demo site (`demo-site.e2e.test.js`), the 1.0 and 1.2 golden outputs, the 1.0 to 2.0 config compatibility, the 1.2 representations |
+| `examples/` (repository root) | Not in the package: the two tests of the examples sit beside the projects they build. `examples.test.js` builds and audits each example; `emdash.test.js` builds the EmDash examples, seeds their databases and checks them on a running server |
 | [`fixtures/`](../fixtures/README.md) | Not in this folder: it sits at the package top. Sites, frozen expected output, prebuilt build output, HTML samples, consumers, adapter projects |
 
 ## Paths

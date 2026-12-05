@@ -106,10 +106,15 @@ describe('tool roots', () => {
   });
 
   // Tests take the roots from testing/paths.js, so a moved test keeps finding the package.
+  // Every test sits beside its code, in src/ or a tool folder, except the two in the repository's examples/.
   test('tests take their roots from testing/paths.js', () => {
-    const tests = [...scripts(join(PACKAGE_ROOT, 'src')), ...scripts(join(PACKAGE_ROOT, 'testing'))].filter((file) => file.endsWith('.test.js'));
-    const files = [...tests, ...scripts(join(PACKAGE_ROOT, 'test'))].filter((file) => file !== SELF);
-    expect(files.length).toBeGreaterThan(150);
+    const tests = ['src', 'release', 'benchmarks', 'testing', 'ops'].flatMap((folder) => scripts(join(PACKAGE_ROOT, folder))).filter((file) => file.endsWith('.test.js'));
+    const exampleTests = readdirSync(join(REPO_ROOT, 'examples'))
+      .filter((name) => name.endsWith('.test.js'))
+      .map((name) => join(REPO_ROOT, 'examples', name));
+    expect(exampleTests.map((file) => relative(REPO_ROOT, file))).toEqual(['examples/emdash.test.js', 'examples/examples.test.js']);
+    const files = [...tests, ...exampleTests].filter((file) => file !== SELF);
+    expect(files.length).toBeGreaterThan(190);
     const offenders = files.flatMap((file) =>
       readFileSync(file, 'utf8')
         .split('\n')
