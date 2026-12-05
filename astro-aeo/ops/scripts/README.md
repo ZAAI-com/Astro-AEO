@@ -21,7 +21,7 @@ report, the tarball check, the benchmarks, the release evidence and the tag.
 | `package-smoke.mjs` | Packs the package, checks size and contents against the import closure of every export, then installs the tarball (or a git dependency with `--git`) into a scratch Astro project and builds it | `pnpm run package:smoke`; release:check quick (`--inspect-only`), full (plain and `--git`) |
 | `starter-smoke.mjs` | Packs `astro-aeo`, runs the starter (`bundles/create-astro-aeo`, a private repository tool) from the working tree to scaffold `blog` and `starlight` outside the repository, installs them with the packed `astro-aeo`, builds and audits them | release:check full |
 | `build-benchmark-baselines.mjs` | Builds the `node-baseline` and `cloudflare-baseline` fixtures, the adapter apps without Astro-AEO | release:check full |
-| `run-release-benchmark.mjs` | Rebuilds the Node and Cloudflare adapter fixtures, serves them, and runs the microbenchmark with requests, bundles and Worker startup, enforced and complete | release:check full, unless `--skip-performance` |
+| `run-release-benchmark.mjs` | Rebuilds the Node and Cloudflare adapter fixtures, serves them, and runs the microbenchmark with requests, build output sizes and Worker startup, enforced and complete | release:check full, unless `--skip-performance` |
 | `update-benchmark-baseline.mjs` | Writes a committed baseline from a passing benchmark report; needs the report and `--output`, never defaults | `pnpm run benchmark:baseline` |
 | **`schema/`** | | |
 | `generate-schema.mjs` | Writes every JSON schema in `schema/` | `pnpm run schema:generate` |
@@ -54,7 +54,7 @@ metadata, `typecheck`, `test:types`, `test:types:js`, `pnpm test`, the starter's
 `typecheck:starter` and `test:starter` (from the repository root), the packed tarball contents
 check (`package-smoke.mjs --inspect-only`), and the compatibility check. The full gate (no
 `--quick`) replaces the contents check with `test:dev`, `test:ssr`, `test:trailing`, both adapter
-projects, `test:edge`, `test:examples`, `benchmark:audit`, the adapter bundle baselines, the
+projects, `test:edge`, `test:examples`, `benchmark:audit`, the Adapter bundle baselines step, the
 tarball and git-dependency installs, the starter's scaffold, build and audit outside the
 repository, and the IndexNow smoke, then
 `benchmark:projects` and `run-release-benchmark.mjs` (both skipped with `--skip-performance`),

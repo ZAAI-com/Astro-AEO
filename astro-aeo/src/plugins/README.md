@@ -75,7 +75,7 @@ types) are declared in `src/entries/index.d.ts`, not in this folder.
 ### Allowed imports
 
 `plugins` may import `output`, `page`, `schema` and `shared`. It is imported by `serving` and
-`integration`. The folder is mixed. Its root files and `runtime/` are edge-safe: they are bundled
+`integration`. The folder is mixed. Its root files and `runtime/` are edge-safe: they are built
 into the user's server or edge function through `src/serving/`, so they may not import `node:`
 modules or any Node-zone file. `build/` is in the Node zone and runs only inside Astro's build or
 development server. Enforced by `test/repo/architecture.test.js` (rules and allow table in

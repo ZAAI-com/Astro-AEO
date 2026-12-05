@@ -74,7 +74,7 @@ scripts are inspected for graph assembly but never rewritten.
 ### Allowed imports
 
 `semantic` may import `schema` and `shared`. It is imported by `serving`, `integration` and the
-`components` barrel. The whole folder is edge-safe: it is bundled into the user's server or edge
+`components` barrel. The whole folder is edge-safe: it is built into the user's server or edge
 function, so it may not import `node:` modules or any Node-zone file. The same code runs at build
 time (`src/integration/build-stages/`) and at request time (`src/serving/`). Enforced by
 `test/repo/architecture.test.js` (rules and allow table in

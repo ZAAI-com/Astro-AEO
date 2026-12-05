@@ -43,7 +43,7 @@ dependency order: every feature may import it, and it imports no feature.
 import it. Files inside `shared` import each other freely within their zone.
 
 `node/` is the only Node-zone part. Everything else here is edge-safe and ends up in consumer
-SSR and edge bundles, so it may not import `node:` or a Node builtin, and its only bare import
+server and edge builds, so it may not import `node:` or a Node builtin, and its only bare import
 is `linkedom/worker` (in `html/html-document.js`). Code that needs Node goes in `node/`, and
 edge-safe files must not import from `node/`.
 
@@ -51,7 +51,7 @@ edge-safe files must not import from `node/`.
 
 - `match.js`, `http/negotiate.js` and `http/respond.js` are in the import closure of all three
   static edge providers, which must stay under 12 files. Adding an import to one of them grows
-  every edge bundle and can break that limit.
+  every edge build and can break that limit.
 - `html/canonical.js` is the only file the `schema` feature imports from outside itself (from
   `src/schema/json.js`), so the schema code could become a package of its own with one helper
   copied. Keep `canonical.js` free of new dependencies; today it imports only

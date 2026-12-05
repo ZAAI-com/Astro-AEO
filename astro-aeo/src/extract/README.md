@@ -95,7 +95,7 @@ const { markdown, diagnostics } = await extractHtml(html, {
 
 ### File map
 
-Edge-safe: bundled into the user's server or edge function, so it may not import `node:`
+Edge-safe: built into the user's server or edge function, so it may not import `node:`
 modules.
 
 | File | Role |
@@ -117,7 +117,7 @@ Every file is edge-safe and runs at build time, at request time and in `extractH
 
 `extract` may import only `shared`. It is imported by `renderers` (through
 `src/entries/defuddle.js`), `page`, `serving` and `config` (which validates extraction selectors
-with it). The folder is edge-safe: it is bundled into the user's server or edge function, so it may
+with it). The folder is edge-safe: it is built into the user's server or edge function, so it may
 not import `node:` modules or any Node-zone file, and its only bare imports are `turndown` and
 `linkedom/worker`. Enforced by `test/repo/architecture.test.js` (rules and allow table in
 [`architecture.config.js`](../../test/repo/architecture.config.js)).

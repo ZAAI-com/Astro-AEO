@@ -57,7 +57,7 @@ Everything here runs at build time or in the CLI, never at request time.
 
 `cache` may import only `shared`. It is imported by `page` and `corpus` (only from their `build/`
 folders), `discovery` (IndexNow), `audit`, `reports`, `doctor` and `integration`. The whole folder
-is in the Node zone: it may use `node:` modules, and no edge-safe file (one bundled into the user's
+is in the Node zone: it may use `node:` modules, and no edge-safe file (one built into the user's
 server or edge function) may import it, not even the pure `stage-cache.js`. Enforced by
 `test/repo/architecture.test.js` (rules and allow table in
 [`architecture.config.js`](../../test/repo/architecture.config.js)).

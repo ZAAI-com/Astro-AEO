@@ -177,7 +177,7 @@ manifest reader from `src/edge/runtime/handler.js`, the ownership helpers and
 - Each editor is a text-to-text function that returns `{ status, text }` or throws `FixRefusal`.
   An `unchanged` result writes nothing and makes no backup.
 - `fix/render-yaml.js` is the only file that imports `yaml`, and only through a dynamic
-  `import()`, so the package never reaches a runtime bundle. Rule R3 enforces both.
+  `import()`, so the package never reaches runtime build output. Rule R3 enforces both.
 - Snippet hosts are printed, never written.
 
 ### Tests

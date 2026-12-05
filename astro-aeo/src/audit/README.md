@@ -260,7 +260,7 @@ Paths are relative to this folder.
 and `shared` (`ALLOW` in [`architecture.config.js`](../../test/repo/architecture.config.js)). It is
 imported by `integration` (`build.js`, through the build writer), `doctor` (`facts.js`) and the bin
 entry `src/cli/astro-aeo.js`. The whole folder is in the Node zone, so no edge-safe file (anything
-bundled into SSR or edge output) may import it. `cli/` is a zone folder and `formats` a declared
+built into SSR or edge output) may import it. `cli/` is a zone folder and `formats` a declared
 sub-area of `audit`; by rule R11 only the bin entry and files inside `cli/` import `cli/`. Enforced
 by `test/repo/architecture.test.js`.
 

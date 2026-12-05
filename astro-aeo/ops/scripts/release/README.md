@@ -109,7 +109,7 @@ The full gate first requires `package.json` to define every script it calls, the
 | Static edge handler in workerd | `pnpm run test:edge` | The Cloudflare edge handler in a real runtime |
 | Examples build and audit clean | `pnpm run test:examples` | Every example builds and audits with no errors |
 | Offline audit of 10,000 pages | `pnpm run benchmark:audit` | Audit time and heap ceilings, and identical bytes across two runs |
-| Adapter bundle baselines | `build-benchmark-baselines.mjs` | Builds the Node and Cloudflare fixtures without Astro-AEO, for bundle deltas |
+| Adapter bundle baselines | `build-benchmark-baselines.mjs` | Builds the Node and Cloudflare fixtures without Astro-AEO, for build output deltas |
 | Packed tarball install and Astro build | `package-smoke.mjs` | [The tarball check](#the-tarball-check), installed from the tarball |
 | Git dependency install and Astro build | `package-smoke.mjs --git` | The same, installed from the committed `HEAD` as a git dependency with pnpm's subdirectory selector (`#<commit>&path:/astro-aeo`), the only form that installs a workspace member from git |
 | Starter scaffolds, builds and audits | `starter-smoke.mjs` | [The starter end to end](#the-starter-end-to-end): `blog` and `starlight` scaffolded by the starter from the working tree, installed outside the repository with the packed `astro-aeo`, built and audited with no errors |
@@ -215,8 +215,8 @@ ceilings and the comparison rules are documented in
   tag.
 
 The absolute safety ceilings in `ops/benchmarks/thresholds.mjs` always fail the gate. A relative
-regression is a compared metric more than 10 percent above the baseline. Package and bundle byte
-counts are compared on every runner. Timing, memory, corpus, request and startup metrics are
+regression is a compared metric more than 10 percent above the baseline. Package and build output
+byte counts are compared on every runner. Timing, memory, corpus, request and startup metrics are
 compared only when the Node version, platform, architecture, CI mode and declared runner class
 (`ASTRO_AEO_BENCHMARK_RUNNER`) match the baseline.
 

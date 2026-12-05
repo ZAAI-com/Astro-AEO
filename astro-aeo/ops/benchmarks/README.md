@@ -1,8 +1,9 @@
 # Astro-AEO release benchmarks
 
 The benchmark harness records extraction time, retained heap, package size, runtime corpus fan-out,
-optional request latency, and optional adapter bundle sizes as JSON. Run the commands on this page
-in the package folder, `astro-aeo/`; `.context/` is the repository root's scratch folder.
+optional request latency, and optional adapter build output sizes as JSON. Run the commands on
+this page in the package folder, `astro-aeo/`; `.context/` is the repository root's scratch
+folder.
 
 ```bash
 node --expose-gc ops/benchmarks/run.mjs
@@ -36,8 +37,8 @@ To inspect built adapter artifacts, pass `--node-bundle` or `--cloudflare-bundle
 file or directory. Source maps are excluded. Add `--node-baseline-bundle` or
 `--cloudflare-baseline-bundle` for the equivalent build without Astro-AEO; the report then records
 raw and gzip deltas. A custom runner may pass locally profiled active startup time as
-`--cloudflare-startup-ms`. `--require-complete` fails when requests, either bundle, or that Worker
-startup measurement is absent.
+`--cloudflare-startup-ms`. `--require-complete` fails when requests, either build output, or that
+Worker startup measurement is absent.
 
 The release check builds minimal Node and Cloudflare fixtures without Astro-AEO, then compares them
 with the equivalent adapter fixtures. This keeps the reported delta separate from Astro and adapter
@@ -53,13 +54,14 @@ framework code that both builds share.
   approved on 2026-10-04; prior ceilings were 450,000 / 1,530,000 bytes. The 1.5.3
   review-fix snapshot measured 400,193 packed and 1,523,619 unpacked bytes across 185 files.
   Bounded schema processing, offline URL bases, Markdown filtering and component guards account
-  for the growth; packed and runtime bundle ceilings stay unchanged. The measured
+  for the growth; packed and runtime build output ceilings stay unchanged. The measured
   1.5.2 package is 383,686 packed and 1,460,846 unpacked bytes across 174 files; 1.5.0 was 377,711
   packed and 1,443,195 unpacked across 173 files. 1.4.0 was 355,650 packed and 1,375,031 unpacked
   (1.3.1 was 290,286 and 1,163,361; 1.3 was 272,377 and 1,106,331). Since 2.0.1 both package
   ceilings are deliberately loose: they exist to catch a dependency-scale mistake, such as shipped
-  fixtures or a bundled dependency, not to gate ordinary correctness work. The absolute bundle,
-  startup, memory, and request ceilings below stay close to their measurements and remain binding.
+  fixtures or a vendored dependency, not to gate ordinary correctness work. The absolute build
+  output, startup, memory, and request ceilings below stay close to their measurements and remain
+  binding.
 - 100 KB parse p95 below 50 ms and conversion p95 below 150 ms.
 - A denser 100 KB document built from the 1.5 extraction cases (hidden separators and tree glyphs,
   a definition term with an icon, a two-image figure, a Shiki code block) converts with a p95 below
@@ -72,17 +74,17 @@ framework code that both builds share.
 - Cloudflare output at most 51.2 MB raw and 2.4 MB gzip, with locally profiled Worker startup
   active time below 800 ms.
 
-The committed 1.4 baseline records package and Node/Cloudflare bundle byte counts plus a complete
-reference measurement on the declared M2 Pro runner. The portable measurements always receive the 10 percent comparison in tag CI. The initial 1.2
-reference deliberately omits timing and memory samples because it was recorded on a shared,
-non-idle machine; the absolute timing, memory, request, and Worker-startup ceilings remain enforced
-by every complete release run. A later complete reference may add those comparisons only after it
-is measured on a controlled runner. Timing and retained-heap comparisons run only when the exact
-Node version, platform, architecture, CI mode, and explicitly declared runner class match. Set
-`ASTRO_AEO_BENCHMARK_RUNNER` to a stable runner-class name when repeating measurements on controlled
-hardware.
+The committed 1.4 baseline records package and Node/Cloudflare build output byte counts plus a
+complete reference measurement on the declared M2 Pro runner. The portable measurements always
+receive the 10 percent comparison in tag CI. The initial 1.2 reference deliberately omits timing and
+memory samples because it was recorded on a shared, non-idle machine; the absolute timing, memory,
+request, and Worker-startup ceilings remain enforced by every complete release run. A later complete
+reference may add those comparisons only after it is measured on a controlled runner. Timing and
+retained-heap comparisons run only when the exact Node version, platform, architecture, CI mode, and
+explicitly declared runner class match. Set `ASTRO_AEO_BENCHMARK_RUNNER` to a stable runner-class
+name when repeating measurements on controlled hardware.
 
-A portable package or bundle change over 10 percent always requires an explanation. Timing,
+A portable package or build output change over 10 percent always requires an explanation. Timing,
 memory, corpus, request, and startup changes over 10 percent require one when the runner matches
 the committed reference environment. Incomparable runners still enforce every absolute ceiling
 but do not claim a relative regression. Explanations use at least 20 characters after this marker:
@@ -117,7 +119,7 @@ local workloads prevent a repeatable timing result. It enforces the same absolut
 not claim a reference-runner timing comparison, and does not replace final semantic sign-off.
 
 A shared machine can measure the deterministic sizes but not the timings. Pass `--sizes-only` to
-record just the package and bundle byte counts:
+record just the package and build output byte counts:
 
 ```bash
 ASTRO_AEO_BENCHMARK_RUNNER=portable-size-only \
@@ -170,7 +172,7 @@ Fixed-input public output ceilings are 12,856 / 1,245,586 / 12,648,586 bytes for
 1.6.0; the last is a measured current contract, not historical extrapolation. Every sample's output-byte ceiling, the warm build's digest and
 output byte count, and repeated cold output byte counts are blocking. These are byte-count and
 digest checks, not file-by-file content comparisons. Other page counts require a reviewed byte contract. These guards do not increase
-a prior output allowance. The project gate applies the explicitly approved package ceilings. Bundle bytes and retained heap are still
+a prior output allowance. The project gate applies the explicitly approved package ceilings. Build output bytes and retained heap are still
 blocking in the complete microbenchmark gate. Output growth cannot be hidden in a timing ratio.
 
 The 5% timing-overhead target is evaluated only on the declared controlled reference runner.

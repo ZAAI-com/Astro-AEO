@@ -17,7 +17,7 @@ set by `markdown.alternateLink` (`'auto'`, `'always'` or `'never'`) in the
 
 ### File map
 
-Edge-safe: bundled into the user's server or edge function, so it may not import `node:`
+Edge-safe: built into the user's server or edge function, so it may not import `node:`
 modules. Build time: runs in Node inside the integration, never at request time.
 
 | File | Role |
@@ -31,7 +31,7 @@ modules. Build time: runs in Node inside the integration, never at request time.
 ### Allowed imports
 
 `markdown` may import `page` and `shared`. It is imported by `corpus`, `serving`, `audit` and
-`integration`. The folder is mixed: its root files are edge-safe, meaning they are bundled into
+`integration`. The folder is mixed: its root files are edge-safe, meaning they are built into
 the user's server or edge function and may not import `node:` modules or any Node-zone file;
 `build/` is in the Node zone and may read and write files. Enforced by
 `test/repo/architecture.test.js` (rules and allow table in

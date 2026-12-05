@@ -85,6 +85,6 @@ the package does not export.
 adapter projects without Astro-AEO: the same `src/` files and the same `site`, `base` and
 `output`, with the integration left out of the configuration. The full release gate builds them
 with `ops/scripts/release/build-benchmark-baselines.mjs`, and
-`ops/scripts/release/run-release-benchmark.mjs` compares each adapter bundle with its baseline,
+`ops/scripts/release/run-release-benchmark.mjs` compares each adapter build with its baseline,
 so the report shows the bytes Astro-AEO adds apart from what Astro and the adapter contribute.
 `ops/benchmarks/fixture-parity.test.js` keeps each pair's `src/` identical.

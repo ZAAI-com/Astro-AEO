@@ -28,7 +28,7 @@ disclosure through the private advisory.
 
 Astro-AEO processes rendered HTML and writes public artifacts, so reports involving path
 traversal, marker disclosure, unsafe HTML retention, authentication bypass, secret leakage, or
-cross-runtime bundle execution are especially helpful.
+cross-runtime execution of build output are especially helpful.
 
 ## Security boundaries
 
@@ -56,7 +56,7 @@ the [1.2 semantic validation record](../astro-aeo/ops/release-evidence/1.2.0-sem
 - Observation reads only method, public pathname, User-Agent and response representation
   metadata. Events omit IP, query, referrer, cookies, authorization, raw headers and bodies.
   Crawler identities are bounded claims, not authentication. Unknown paths become `(unlisted)`.
-- Disabled integration analytics adds no observation imports to server bundles. Node JSONL
+- Disabled integration analytics adds no observation imports to server builds. Node JSONL
   delivery enters only supported generated modules, with private permissions and symlink
   refusal. Development console delivery is mandatory.
 - Webhooks resolve header secrets at runtime, require HTTPS, reject redirects and time out
@@ -95,7 +95,7 @@ the [1.2 semantic validation record](../astro-aeo/ops/release-evidence/1.2.0-sem
   companion over the network, from the address the development server reported at startup. The
   destination is never derived from the request, no caller headers or cookies are sent, and
   redirects are not followed. This transport is generated only for `astro dev` and is absent from
-  production and adapter bundles.
+  production and adapter builds.
 - Injected provider fallback routes are inert `404` responders when Astro-AEO pre-middleware
   declines. They do not bypass project `.md` routes or authorize replacement of project/public
   artifacts.

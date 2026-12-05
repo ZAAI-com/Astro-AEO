@@ -38,7 +38,7 @@ Astro-AEO's core Turndown converter. Missing optional peers warn and retain norm
 
 ### File map
 
-Edge-safe: bundled into the user's server or edge function, so it may not import `node:`
+Edge-safe: built into the user's server or edge function, so it may not import `node:`
 modules. Build time: runs in Node inside the integration, never at request time.
 
 | File | Role |
@@ -56,7 +56,7 @@ Both adapters are declared in `src/entries/adapters.d.ts`.
 `renderers` may import `extract` and `shared` (`extract` only from `src/entries/defuddle.js`). It is
 imported by `page` (`buildPage` calls the dispatcher), `serving` (runtime loading) and
 `integration` (preflight). The folder is mixed: the root file, `runtime/` and both adapters are
-edge-safe, meaning they are bundled into the user's server or edge function and may not import
+edge-safe, meaning they are built into the user's server or edge function and may not import
 `node:` modules or any Node-zone file; `build/` is in the Node zone. Each adapter may import its
 own peer and nothing else outside the bare-import allowlist (`BARE_ALLOW_PER_FILE`). Enforced by
 `test/repo/architecture.test.js` (rules and allow table in

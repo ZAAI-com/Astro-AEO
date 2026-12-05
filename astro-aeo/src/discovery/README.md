@@ -60,7 +60,7 @@ sub-areas have their own: [sitemap](sitemap/README.md#working-on-this-code) and
 
 `discovery` (this folder and both sub-areas) may import `cache`, `output` and `shared`. It is
 imported by `serving`, `analytics`, `audit`, `config`, `integration` and the bin entry
-(`src/cli/astro-aeo.js`). The folder is mixed. Its root files are edge-safe: they are bundled into
+(`src/cli/astro-aeo.js`). The folder is mixed. Its root files are edge-safe: they are built into
 the user's server or edge function (through `src/serving/serve/standalone.js` and
 `src/analytics/observe.js`), so they may not import `node:` modules or any Node-zone file. Every
 `build/` folder (here and in the sub-areas) and `indexnow/cli/` are in the Node zone: they run in

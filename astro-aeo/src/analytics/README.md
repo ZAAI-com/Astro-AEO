@@ -21,7 +21,7 @@ The `astro-aeo/analytics` export includes `AnalyticsEventV1` (and `astro-aeo/ana
 `createAnalytics`, `createConsoleSink`, `createWebhookSink` and `createOpenTelemetrySink`.
 Console events start with `astro-aeo:analytics-v1 `. Development always uses console,
 including when another sink is configured. Disabled and omitted analytics have identical
-analytics-free server bundles. No browser script is installed.
+analytics-free server builds. No browser script is installed.
 
 Delivery options:
 
@@ -91,7 +91,7 @@ surface is rejected.
 
 `analytics` may import `corpus`, `discovery`, `page`, `serving` and `shared`. It is imported only by
 `integration`. The folder is mixed. Its root files and `src/entries/analytics.js` are edge-safe:
-they are bundled into the user's server or edge function, so they may not import `node:` modules or
+they are built into the user's server or edge function, so they may not import `node:` modules or
 any Node-zone file. `build/` and `node/` are in the Node zone. The generated module crosses that
 line on purpose, so its targets are pinned (see below). Enforced by `test/repo/architecture.test.js`
 (rules and allow table in [`architecture.config.js`](../../test/repo/architecture.config.js)).
@@ -104,7 +104,7 @@ line on purpose, so its targets are pinned (see below). Enforced by `test/repo/a
   `src/integration/hooks/config-setup.js` adds the plugin only when analytics is enabled (and,
   with a static edge plugin, only in development). The ordinary runtime projection
   (`runtimeConfigProjection` in `src/serving/build/serialize.js`) drops the `analytics`
-  configuration, so omitted and disabled analytics produce the same analytics-free server bundle.
+  configuration, so omitted and disabled analytics produce the same analytics-free server build.
 - The generated module imports shipped files by absolute path. Its targets and their zones are
   pinned in `GENERATED` (rule R12): `src/entries/middleware.js`, `src/serving/runtime-config.js`,
   `analytics-middleware.js` and `delivery.js` are edge-safe, `node/jsonl-sink.js` is Node. A new
@@ -137,7 +137,7 @@ line on purpose, so its targets are pinned (see below). Enforced by `test/repo/a
 | `analytics-middleware.test.js` | `unit` | The wrapper: facts captured before a rewrite, provider lifetimes, development console, artifact identities. |
 | `build/analytics-plugin.test.js` | `unit` | Identical projection when absent or disabled, surface mapping, rejection of unobservable builds. |
 | `node/jsonl-sink.test.js` | `unit` | Private serialized appends, refusal of symlinks, recovery after failure. |
-| `analytics.ssr.test.js` | `ssr` | Builds `test/fixtures/sites/analytics-node`: absent and disabled bundles are byte-identical and analytics-free, and the real middleware records bounded observations once. |
+| `analytics.ssr.test.js` | `ssr` | Builds `test/fixtures/sites/analytics-node`: absent and disabled builds are byte-identical and analytics-free, and the real middleware records bounded observations once. |
 | `analytics.dev.test.js` | `dev` | `astro dev` on the same fixture: console output alongside a configured module, collection and loopback re-entries excluded. |
 | `src/edge/runtime/observation.test.js` | `unit` | Observers injected into the static edge handlers. |
 

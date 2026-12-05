@@ -235,7 +235,7 @@ static output calls the one decision function in `src/edge/runtime/handler.js`. 
 
 ## Where code may run
 
-Parts of `src/` are bundled into the user's server output and edge functions. A `node:` import
+Parts of `src/` are built into the user's server output and edge functions. A `node:` import
 there does not fail in this repository's tests; it fails later, in the user's build or at the
 edge. So every file under `src/` is in one of two zones, set by its path in
 [`test/repo/architecture.config.js`](../test/repo/architecture.config.js).
@@ -245,7 +245,7 @@ edge. So every file under `src/` is in one of two zones, set by its path in
   and the entries `src/entries/index.js`, `src/entries/starlight.js` and
   `src/entries/emdash.js`. This code runs only in Node: in Astro's build and config hooks, in
   the dev server, or in the CLI. It may use anything, including `node:` modules.
-- **Edge-safe.** Everything else. It is bundled into consumers' SSR and edge output, so it must
+- **Edge-safe.** Everything else. It is built into consumers' SSR and edge output, so it must
   not import `node:` or a Node builtin, may reach only other edge-safe files, may import only
   the allowed bare packages (`turndown`, `linkedom/worker`, `astro:*`, `astro-aeo:*`,
   `virtual:astro-aeo/*`, plus one optional peer each for `src/entries/mdx.js` and
@@ -265,7 +265,7 @@ that feature (`SUB_AREAS`):
 
 The folder convention follows: put build-time code of an otherwise edge-safe feature in its
 `build/` folder, Node-only helpers in `node/`, command code in `cli/`, and code for edge or server
-bundles in the feature folder itself or in `runtime/` or `components/`.
+builds in the feature folder itself or in `runtime/` or `components/`.
 
 The declared sub-areas are `shared/html`, `shared/http`, `audit/formats`, `corpus/rag`,
 `corpus/versions`, `discovery/indexnow`, `discovery/sitemap`, `doctor/fix`,
@@ -341,7 +341,7 @@ Some references are invisible to a plain import graph. Each is pinned by a test.
 | Mechanism | What it carries | Pinned by |
 | --- | --- | --- |
 | Virtual module `astro-aeo:runtime-config`, served by `src/serving/build/virtual-plugin.js` and read only by `src/serving/runtime-config.js` | The runtime snapshot (`runtimeSnapshot` in `src/integration/runtime-snapshot.js`: the serializable configuration projection, site facts, route facts, ownership flags), lazy loaders for catalogs, Markdown renderers, runtime plugins and the corpus tokenizer, the standalone Markdown sources (imported with `?raw`, leading frontmatter stripped), and the two development sources below, or `null` | `src/serving/build/virtual-plugin.test.js`; R3 allows `astro-aeo:` imports in edge-safe code |
-| Virtual module `astro-aeo:dynamic-routes` | Development only: lazy imports of prerendered dynamic route modules, as a startup list or, for `devDynamicDiscovery: 'hot'`, through Astro's `virtual:astro:routes` | `test/adapters/build.test.js` asserts its sentinels are absent from every adapter bundle |
+| Virtual module `astro-aeo:dynamic-routes` | Development only: lazy imports of prerendered dynamic route modules, as a startup list or, for `devDynamicDiscovery: 'hot'`, through Astro's `virtual:astro:routes` | `test/adapters/build.test.js` asserts its sentinels are absent from every adapter build |
 | Virtual module `astro-aeo:dev-loopback` | Development only: the loopback origin and nonce, and an import of `src/serving/dev-loopback.js` by absolute path | `test/adapters/build.test.js` (sentinels absent); R5 (no static importer of the loopback) |
 | Virtual module `astro-aeo:analytics-middleware`, from `src/analytics/build/analytics-plugin.js` | Generated only when analytics is enabled (outside `astro dev`, not when a static edge plugin is configured). Its plugin also resolves `astro-aeo/middleware`, so the registered middleware becomes this module. It imports shipped files by absolute path: `src/entries/middleware.js`, `src/serving/runtime-config.js`, `src/analytics/analytics-middleware.js`, `src/analytics/delivery.js` and, for the JSONL sink, `src/analytics/node/jsonl-sink.js` | R12 pins exactly those targets and their zones; `src/analytics/build/analytics-plugin.test.js` |
 | Virtual modules `virtual:astro-aeo/starlight-options` and `virtual:astro-aeo/emdash` | The Starlight plugin's options for its route middleware; the EmDash bridge, the only module that imports `emdash`, resolved from the project root | `src/starlight/starlight.test.js`, `src/emdash/emdash.test.js` |
@@ -387,15 +387,15 @@ To change the structure on purpose, edit `architecture.config.js` as
 ## Invariants that span features
 
 - **Runtime configuration is serializable.** Middleware cannot close over integration state, so
-  the configuration crosses into the server bundle as source text (`toSource` in
+  the configuration crosses into the server build as source text (`toSource` in
   `src/serving/build/serialize.js`). `runtimeConfigProjection` drops `plugins` and `analytics`
   and empties the inline renderers and sitemap options. Options that are functions still apply
   during `astro build`, and `astro:config:setup` warns that they are skipped at request time.
   Analytics configuration reaches only its generated entry.
-- **Development-only code never reaches a production or adapter bundle.** The loopback transport
+- **Development-only code never reaches a production or adapter build.** The loopback transport
   and the dynamic-route loaders are reachable only through virtual modules the plugin emits in
   `astro dev`; elsewhere their sources are `null`. R4 and R5 check the source tree, and the
-  adapter build test checks the built bundles for their sentinels.
+  adapter build test checks the build output for their sentinels.
 - **Development dynamic-route records carry only route mechanics and lazy imports.** Never route
   props, content bodies, exception details, environment values or secrets.
 - **The middleware entry is the bare specifier `astro-aeo/middleware`, registered with
@@ -517,5 +517,5 @@ Edit `architecture.config.js` only when the structure really changes:
 
 Raise a floor when the tree grows; lower one only when code was removed on purpose. Never loosen a
 pin (the closure limit, the bare-import allowlist, the pinned importers or edges, the generated
-targets) just to make a change pass: each pin protects a consumer bundle or an extraction
+targets) just to make a change pass: each pin protects a consumer's build output or an extraction
 boundary.

@@ -310,7 +310,7 @@ Pull requests and tagged publication therefore both run real pinned Node servers
 workflow, or a local `pnpm run release:check` runs: the complete schema freshness check
 (`pnpm test` covers only `schema/astro-aeo.schema.json`), the migration-docs check, the release
 metadata check, the example link check, the package README sync check, the compatibility report,
-`test:trailing`, `test:examples`, `benchmark:audit`, the adapter bundle baselines, the
+`test:trailing`, `test:examples`, `benchmark:audit`, the Adapter bundle baselines step, the
 packed-tarball and git-dependency installs, the starter's scaffold, build and audit outside the
 repository, the IndexNow network smoke test and both performance benchmarks. See
 [the release check](../ops/scripts/release/README.md#the-release-check).

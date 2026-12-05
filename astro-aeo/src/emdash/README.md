@@ -126,7 +126,7 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 |---|---|
 | `src/entries/emdash.js` | Entry for `astro-aeo/emdash`. Validates the options, reads collection URL patterns from the seed file that `package.json` names, registers `aeo()` with the EmDash defaults (`emdashDefaults`) and adds the Vite plugin that serves `virtual:astro-aeo/emdash`. Config time, Node zone. |
 | `src/entries/emdash.d.ts` | Hand-written public types for `astro-aeo/emdash`. |
-| `catalog.js` | Published as `astro-aeo/emdash/catalog`. The page catalog `emdashAeo()` registers: it imports the bridge lazily and lists pages through it. Request time, inside the server bundle (Node or workerd), edge-safe. |
+| `catalog.js` | Published as `astro-aeo/emdash/catalog`. The page catalog `emdashAeo()` registers: it imports the bridge lazily and lists pages through it. Request time, inside the server build (Node or workerd), edge-safe. |
 | `inventory.js` | `listEmDashPages`: every published entry of each collection with a URL pattern, plus taxonomy archive pages, read through an injected reader with EmDash's sitemap rules applied. Pure, edge-safe. |
 | `url-pattern.js` | Resolves EmDash URL patterns (`{slug}`, `{id}`, date tokens) to paths, parses EmDash dates, and turns a pattern into an `llms.txt` section glob. Pure, edge-safe. |
 
@@ -136,7 +136,7 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 [`architecture.config.js`](../../test/repo/architecture.config.js)); no feature imports it. The
 feature is mixed: `src/entries/emdash.js` is in the Node zone (it is one of `NODE_ENTRIES` and reads
 files with `node:fs`), while every file in this folder is edge-safe, because `catalog.js` runs in
-the consumer's server bundle, including workerd. Only `src/entries/emdash.js` imports `config` and
+the consumer's server build, including workerd. Only `src/entries/emdash.js` imports `config` and
 `integration`; `catalog.js` uses `defineCmsAdapter` from `src/entries/content.js`, an entry owned by
 `page`. Enforced by `test/repo/architecture.test.js`.
 

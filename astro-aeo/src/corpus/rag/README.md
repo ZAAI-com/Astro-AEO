@@ -112,7 +112,7 @@ provided chunks to avoid silently splitting fences again in a framework's defaul
 
 ### File map
 
-Edge-safe: bundled into the user's server or edge function, so it may not import `node:`
+Edge-safe: built into the user's server or edge function, so it may not import `node:`
 modules. Build time: runs in Node inside the integration, never at request time.
 
 | File | Role |
@@ -127,7 +127,7 @@ The planner that calls these, the tokenizer and the Markdown units live one leve
 ### Allowed imports
 
 This sub-area belongs to the `corpus` feature, so it follows the corpus allowance: `cache`,
-`markdown`, `page` and `shared`. `rag-records.js` and `rag-plan.js` are edge-safe (bundled into the
+`markdown`, `page` and `shared`. `rag-records.js` and `rag-plan.js` are edge-safe (built into the
 user's server or edge function, so no `node:` modules and no Node-zone files) and reuse
 `../markdown-units.js`, `../corpus-tokenizer.js` and `../corpus-manifest.js`. `build/rag-store.js` is
 in the Node zone and is the only file here that imports `cache` (`canonicalStringify`,

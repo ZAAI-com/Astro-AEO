@@ -83,9 +83,9 @@ of them has been verified on a deployed provider yet, so treat a first deploymen
 
 `edge` may import only `output` and `shared`. It is imported by `integration` (the plugin and
 the manifest) and `doctor` (which reads the manifest with `readEdgeManifest`). The folder is mixed. Everything outside
-`build/` is edge-safe: it is bundled into the host's edge runtime, so it may not import `node:`
+`build/` is edge-safe: it is built into the host's edge runtime, so it may not import `node:`
 modules or any Node-zone file. `build/` is in the Node zone. Analytics observers are referenced by
-type only, so a provider bundle never contains analytics code. Enforced by
+type only, so a provider's build output never contains analytics code. Enforced by
 `test/repo/architecture.test.js` (rules and allow table in
 [`architecture.config.js`](../../test/repo/architecture.config.js)).
 

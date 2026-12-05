@@ -41,7 +41,7 @@ standalone build, since Astro has no official Bun adapter). The emitted Vercel a
 handlers run in process against a smaller set: `.md` `GET`, `HEAD` and `304`, the runtime
 artifacts, `robots.txt` passthrough, and the Markdown `404` for an unknown `.md`. Separate
 assertions verify that Vercel routes runtime artifacts to `_render` before its catch-all 404 fallback
-and that Netlify does not short-circuit `.md` through bundled custom-404 content.
+and that Netlify does not short-circuit `.md` through custom-404 content in the build output.
 
 The stock `@astrojs/cloudflare()` adapter needs no extra wiring. If you replace its worker
 entrypoint with a hand-written `astro/fetch` handler, wrap the app response in
@@ -204,7 +204,7 @@ prerender pass, where it only turns on collection and buffers the page.
 
 `serving` may import `corpus`, `discovery`, `extract`, `markdown`, `output`, `page`, `plugins`,
 `renderers`, `semantic` and `shared`. It is imported by `analytics` and `integration`. The folder
-is mixed. Its root files, `serve/` and `src/entries/middleware.js` are edge-safe: they are bundled
+is mixed. Its root files, `serve/` and `src/entries/middleware.js` are edge-safe: they are built
 into the user's server or edge function, so they may not import `node:` modules or any Node-zone
 file, and their bare imports must come from `BARE_ALLOW` (rule R3). `build/` is in the Node zone and
 runs inside Vite during `astro dev` and `astro build`. Enforced by `test/repo/architecture.test.js`
@@ -263,10 +263,10 @@ The generated modules:
 
 - `build/virtual-plugin.js` transports the runtime snapshot because middleware cannot close over
   integration state. It creates lazy catalog and development dynamic-route loaders plus a `?raw`
-  registry that carries standalone Markdown source into server bundles after stripping only
+  registry that carries standalone Markdown source into server builds after stripping only
   leading frontmatter. Startup discovery uses the public route snapshot; experimental hot discovery
   uses Astro's private route module (`virtual:astro:routes`) and must never enter production or
-  adapter bundles.
+  adapter builds.
 - Runtime configuration must remain serializable. Function options apply during builds but cannot
   cross the virtual-module boundary: `runtimeConfigProjection` drops plugins, analytics, inline
   renderer functions and sitemap options, and `findNonSerializable` with `nonSerializableWarning`
@@ -291,9 +291,9 @@ The development rewrite fallback:
 - `dev-loopback.js` has no static importer (rule R5). It is reached only through the
   `astro-aeo:dev-loopback` module, which `build/virtual-plugin.js` references only in development
   (`DEV_LOOPBACK_SOURCE` is `null` everywhere else). `test/adapters/build.test.js` asserts that its
-  sentinels and the dynamic-route loader's are absent from every adapter bundle.
+  sentinels and the dynamic-route loader's are absent from every adapter build.
 - `rewrite-diagnostics.js` is imported only by `artifact-handlers.js`, `html-fetcher.js`,
-  `page-handlers.js` and `request-facts.js` (rule R5). It does ship in production bundles: its
+  `page-handlers.js` and `request-facts.js` (rule R5). It does ship in production builds: its
   failure sink feeds aggregate completeness checks there, while its terminal warnings fire only
   when the command is `dev`.
 - No static edge provider closure may reach `dev-loopback.js`, `rewrite-diagnostics.js` or any
@@ -312,7 +312,7 @@ The development rewrite fallback:
 | `static-adapter-corpus.ssr.test.js` | `ssr` | Static output with an adapter on `test/fixtures/sites/static-adapter`. |
 | `middleware.dev.test.js` | `dev` | `astro dev` endpoints and parity with the build on `test/fixtures/sites/demo`, with `test/contracts/tab-panels.js`. |
 | `dynamic-routes.dev.test.js`, `fallback-routes.dev.test.js`, `rewrite-fallback.dev.test.js` | `dev` | Development dynamic-route discovery, artifacts behind a redirect-owned `/404`, and the rewrite fallback for overlapping dynamic routes. Each writes its own temporary project under `.astro/` in the package root. |
-| `test/adapters/build.test.js`, `test/adapters/runtime.test.js` | `adapters-build`, `adapters-runtime` | Adapter bundles without development sentinels, and the request contract on Node, workerd, Deno and Bun. |
+| `test/adapters/build.test.js`, `test/adapters/runtime.test.js` | `adapters-build`, `adapters-runtime` | Adapter builds without development sentinels, and the request contract on Node, workerd, Deno and Bun. |
 
 The Accept table is `ACCEPT_CONTRACT` in `src/shared/http/accept-contract.js`. The middleware's
 negotiation (`src/shared/http/negotiate.test.js`) and the static edge handlers are tested against

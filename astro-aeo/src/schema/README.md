@@ -222,7 +222,7 @@ in the architecture guard (`components`), not part of `schema`.
 
 `schema` may import only `shared`. It is imported by `page`, `semantic`, `plugins`, `audit`,
 `starlight` and the `components` barrel. The whole folder, `components/` included, is edge-safe:
-it is bundled into the user's server or edge function, so it may not import `node:` modules or any
+it is built into the user's server or edge function, so it may not import `node:` modules or any
 Node-zone file. Enforced by `test/repo/architecture.test.js` (rules and allow table in
 [`architecture.config.js`](../../test/repo/architecture.config.js)).
 

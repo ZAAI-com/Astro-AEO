@@ -206,7 +206,7 @@ All of it runs in Node, never at request time: `resolveConfig` is called by the 
 `config` may import `discovery`, `extract`, `output`, `page` and `shared`. Only `integration`,
 `starlight` and `emdash` import it (the last two for `assertNoRemovedKeys`, and `emdash` for
 `DEFAULT_SECTIONS`). The whole folder is in the Node zone: it may use `node:` modules, and no
-edge-safe file (one bundled into the user's server or edge function) may import it. Code that the
+edge-safe file (one built into the user's server or edge function) may import it. Code that the
 runtime also needs, such as `resolveSiteMeta`, therefore lives in an edge-safe feature and is only
 re-exported here. Enforced by `test/repo/architecture.test.js` (rules and allow table in
 [`architecture.config.js`](../../test/repo/architecture.config.js)).

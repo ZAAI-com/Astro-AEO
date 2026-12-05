@@ -126,7 +126,7 @@ header, the trusted rewrite capability exists only in process, and caller creden
 are not copied into corpus renders. The one exception is the development rewrite
 fallback described under [Dynamic routes and catalogs](../page/README.md#dynamic-routes-and-catalogs), which re-requests a single page
 from the development server's own bound address after an in-process rewrite has failed,
-and which is never present in a production or adapter bundle. `corpus.runtime.maxPages` defaults to 50. A larger
+and which is never present in a production or adapter build. `corpus.runtime.maxPages` defaults to 50. A larger
 corpus returns `503` with `Cache-Control: no-store`, without partial output. Raise the
 limit or select `'unlimited'` only when the deployment can safely absorb that work.
 A hybrid inventory containing a prerendered page that Astro cannot rewrite also returns `503`,
@@ -160,7 +160,7 @@ and direct `.md` requests remain independent of aggregate discovery.
 
 ### File map
 
-Edge-safe: bundled into the user's server or edge function, so it may not import `node:`
+Edge-safe: built into the user's server or edge function, so it may not import `node:`
 modules. Build time: runs in Node inside the integration, never at request time.
 
 | File | Role |
@@ -189,7 +189,7 @@ modules. Build time: runs in Node inside the integration, never at request time.
 
 `corpus` may import `cache`, `markdown`, `page` and `shared`. It is imported by `serving`,
 `analytics`, `audit`, `reports` and `integration`. The folder is mixed: its root files,
-`versions/`, `runtime/` and the root of `rag/` are edge-safe, meaning they are bundled into the
+`versions/`, `runtime/` and the root of `rag/` are edge-safe, meaning they are built into the
 user's server or edge function and may not import `node:` modules or any Node-zone file. `build/`
 and `rag/build/` are in the Node zone, and only they import `cache` (which is wholly Node).
 Enforced by `test/repo/architecture.test.js` (rules and allow table in

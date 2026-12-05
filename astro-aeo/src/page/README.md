@@ -49,7 +49,8 @@ reaches a browser and never appears in a `.md` file.
 
 Standalone `.md` page routes need no marker: Astro-AEO reads their source directly,
 removes only leading YAML frontmatter, and embeds on-demand sources through a Vite
-`?raw` registry in the server bundle. The release bundle-size gate measures this cost.
+`?raw` registry in the server build. The release gate's size check of the build output
+measures this cost.
 
 ## Dynamic routes and catalogs
 
@@ -128,7 +129,7 @@ export default {
 
 A catalog that cannot resolve, import, evaluate, or run `listPages()` warns and
 contributes nothing rather than failing the build or server startup. Catalogs run in
-configured order in both builds and server bundles; the first descriptor wins when
+configured order both at build time and in server builds; the first descriptor wins when
 two catalogs name the same normalized path. `context` contains the command, site URL,
 base path, and trailing-slash policy.
 
@@ -195,7 +196,7 @@ See [EmDash CMS](../emdash/README.md).
 
 ### File map
 
-Edge-safe: bundled into the user's server or edge function, so it may not import `node:`
+Edge-safe: built into the user's server or edge function, so it may not import `node:`
 modules. Build time: runs in Node inside the integration, never at request time.
 
 | File | Role |
@@ -221,7 +222,7 @@ modules. Build time: runs in Node inside the integration, never at request time.
 `page` may import `cache`, `extract`, `renderers`, `schema` and `shared`. It is imported by almost
 every later feature: `components`, `markdown`, `corpus`, `plugins`, `serving`, `analytics`,
 `audit`, `reports`, `config`, `integration`, `starlight` and `emdash`. The folder is mixed. Its
-root files, `AeoPage.astro` and both entries are edge-safe: they are bundled into the user's
+root files, `AeoPage.astro` and both entries are edge-safe: they are built into the user's
 server or edge function, so they may not import `node:` modules or any Node-zone file. `build/` is
 in the Node zone and is the only part that may read the filesystem, run git, import `cache`
 (which is wholly Node) or use the `Function` constructor for native imports. Enforced by
@@ -261,7 +262,7 @@ in the Node zone and is the only part that may read the filesystem, run git, imp
   discover routes.
 - Build and runtime key catalog pages with the same `pageCatalogIdentity`, so a percent-encoded
   catalog path and Astro's decoded path are one page. `resolveCatalogSpecifier` resolves a catalog
-  the same way for preflight, build collection and runtime bundling, and trims surrounding
+  the same way for preflight, build collection and the runtime build, and trims surrounding
   whitespace like the other module resolvers.
 - `build/catalogs.js` is deliberately not part of `astro-aeo/page`: that subpath stays
   `defineAeoPage` plus types. `src/entries/content.js` imports nothing from `astro:content`, so a

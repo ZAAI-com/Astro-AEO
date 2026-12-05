@@ -106,7 +106,7 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 `starlight` may import `config`, `integration`, `page`, `schema` and `shared` (`ALLOW` in
 [`architecture.config.js`](../../test/repo/architecture.config.js)); no feature imports it. The
 feature is mixed: `src/entries/starlight.js` is in the Node zone (it is one of `NODE_ENTRIES`),
-while every file in this folder is edge-safe, because `route-data.js` is bundled into the consumer's
+while every file in this folder is edge-safe, because `route-data.js` is built into the consumer's
 SSR output. An edge-safe file may reach only edge-safe files, so only `src/entries/starlight.js`
 imports `config` and `integration`; the files in this folder use `page`, `schema` and `shared`.
 Enforced by `test/repo/architecture.test.js`.
@@ -153,9 +153,10 @@ Enforced by `test/repo/architecture.test.js`.
 
 The four fixtures need Astro 7, because the pinned Starlight requires it; the two e2e files skip
 themselves on Astro 6. Each fixture declares its own `astro` and `@astrojs/starlight` dependencies
-so Vite bundles Starlight. The [`starlight` example](../../../examples/starlight/) is built and audited by
-`test/examples/examples.test.js`, and `test/fixtures/consumers/types-consumer/consumer.ts` checks the
-declarations.
+so Vite compiles Starlight into the build. The
+[`starlight` example](../../../examples/starlight/) is built and audited by
+`test/examples/examples.test.js`, and `test/fixtures/consumers/types-consumer/consumer.ts`
+checks the declarations.
 
 ```bash
 pnpm test src/starlight            # unit and e2e

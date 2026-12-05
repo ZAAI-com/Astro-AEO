@@ -68,8 +68,8 @@ The architecture guard, `test/repo/architecture.test.js`, enforces most of these
 - **Zones.** The Node zone is `NODE_FEATURES` (`audit`, `cache`, `cli`, `config`, `doctor`,
   `integration`, `reports`), any `build/`, `cli/` or `node/` folder of a feature, and
   `NODE_ENTRIES` (`src/entries/index.js`, `src/entries/starlight.js`,
-  `src/entries/emdash.js`). Every other `src/` file is edge-safe: it enters consumer SSR and
-  edge bundles, so it never imports `node:` or a Node builtin, never reaches a Node-zone file,
+  `src/entries/emdash.js`). Every other `src/` file is edge-safe: it enters consumer server and
+  edge builds, so it never imports `node:` or a Node builtin, never reaches a Node-zone file,
   takes bare imports only from `BARE_ALLOW`, and never uses `eval`, `Function` or a computed
   `import()` (R1, R2, R3, R14). Logic the build and the request-time server share lives there,
   so both produce the same bytes. Keep its imports light.
@@ -78,13 +78,13 @@ The architecture guard, `test/repo/architecture.test.js`, enforces most of these
 - **`src/` root** holds only `README.md` and `tsconfig.json`. The entry files (the `exports`
   targets that belong in no feature folder) sit in `src/entries/`, which holds nothing else (R9).
   Every other file sits in a feature folder (R10).
-- **Runtime configuration stays serializable.** It crosses into server bundles as source text
+- **Runtime configuration stays serializable.** It crosses into server builds as source text
   through `astro-aeo:runtime-config`. Function options apply during builds only; keep warnings and
   fallbacks explicit (`src/serving/build/serialize.test.js`).
-- **Development-only code never reaches a production or adapter bundle.** The loopback
+- **Development-only code never reaches a production or adapter build.** The loopback
   (`src/serving/dev-loopback.js`) and the dynamic-route loaders are reached only through virtual
   modules emitted in `astro dev`: R5 forbids a static importer of the loopback, R4 keeps it out of
-  edge closures, and `test/adapters/build.test.js` checks every adapter bundle for their
+  edge closures, and `test/adapters/build.test.js` checks every adapter build for their
   sentinels. `src/serving/rewrite-diagnostics.js` does ship; R5 pins its four importers.
 - **Middleware entry.** The bare specifier `astro-aeo/middleware`, registered with
   `order: 'pre'`. Vite resolves it, and registering it must not require an adapter
