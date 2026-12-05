@@ -1,0 +1,31 @@
+astro-aeo/testing/README.md
+  s_6e417685d83f35::t_5ddb4b49318e0c 357-361
+.github/actions/setup-ci/action.yml
+  s_6e417685d83f35::t_f71d4365db9882 15-16,22,26
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_f71d4365db9882 18,38,54,71,126,141,152,191,227,247
+action.yml
+  s_6e417685d83f35::t_f71d4365db9882 64
+.github/workflows/W2-Release.yml
+  s_6e417685d83f35::t_f71d4365db9882 20
+astro-aeo/testing/checks/workflows.test.js
+  s_6e417685d83f35::t_c346d7df0dd413 102-129
+.github/workflows/X1-Node-Compat.yml
+  s_6e417685d83f35::t_f71d4365db9882 36,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "161629514e351f1a0e36ea8f5ff94a917c3718d9",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
