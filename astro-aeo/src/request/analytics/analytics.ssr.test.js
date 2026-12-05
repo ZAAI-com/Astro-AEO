@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { request as httpRequest } from 'node:http';
 import { readdirSync, readFileSync, existsSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../test/setup/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../testing/paths.js';
 const root = fixture('sites', 'analytics-node');
 function files(dir, prefix = '') {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? files(join(dir, entry.name), `${prefix}${entry.name}/`) : [[`${prefix}${entry.name}`, readFileSync(join(dir, entry.name), 'utf8')]]));

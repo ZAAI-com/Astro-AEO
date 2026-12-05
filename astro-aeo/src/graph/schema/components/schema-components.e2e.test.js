@@ -2,8 +2,8 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../../test/setup/paths.js';
-import { verifySchemaComponents } from '../../../../test/contracts/schema-components.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../../testing/paths.js';
+import { verifySchemaComponents } from '../../../../testing/contracts/schema-components.js';
 
 const FIXTURE = fixture('sites', 'schema-tools', 'static');
 

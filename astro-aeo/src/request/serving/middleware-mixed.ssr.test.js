@@ -3,7 +3,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../test/setup/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../testing/paths.js';
 
 // A separate root preserves the direct prerendered regression without hiding
 // this mixed inventory's inability to render every page in the server bundle.

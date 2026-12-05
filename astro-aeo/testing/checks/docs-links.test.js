@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { REPO_ROOT } from '../setup/paths.js';
+import { REPO_ROOT } from '../paths.js';
 
 /**
  * Files whose own links are not checked: history, generated output, and the content pages

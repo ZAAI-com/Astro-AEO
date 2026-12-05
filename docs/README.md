@@ -133,7 +133,7 @@ Each feature has its own page.
 | AI-assisted installation | [Setup prompt](../astro-aeo/docs/SETUP_PROMPT.md) |
 | Standards status, complementary tools, supported surfaces | [Standards and compatibility](../astro-aeo/docs/STANDARDS_AND_COMPATIBILITY.md) |
 | Upgrade notes for 1.2, 1.3 and 1.4 | [Migrating from earlier versions](../astro-aeo/docs/migrating.md) |
-| Development commands and test suites | [Development](../astro-aeo/test/README.md) |
+| Development commands and test suites | [Development](../astro-aeo/testing/README.md) |
 
 ## EmDash CMS
 
@@ -282,7 +282,7 @@ Kept: the flat `AeoPageRecord` fields (`url`, `mdHref`, `title`, `description`, 
 ## Contributing
 
 See [.github/CONTRIBUTING.md](../.github/CONTRIBUTING.md) for the workflow and
-[astro-aeo/test/README.md](../astro-aeo/test/README.md) for the development commands
+[astro-aeo/testing/README.md](../astro-aeo/testing/README.md) for the development commands
 and test suites.
 
 ## License

@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
-import { REPO_ROOT } from '../setup/paths.js';
+import { REPO_ROOT } from '../paths.js';
 
 const directory = join(REPO_ROOT, '.github/workflows');
 const workflows = readdirSync(directory)

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { clearProcessingCachesBelow } from '../setup/clear-processing-caches.js';
+import { clearProcessingCachesBelow } from '../clear-processing-caches.js';
 
 /** @param {string} project */
 const processing = (project) => join(project, '.astro', 'aeo-cache', 'processing-v1');

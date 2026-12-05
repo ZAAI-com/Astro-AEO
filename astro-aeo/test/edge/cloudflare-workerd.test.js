@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { ACCEPT_CONTRACT } from '../contracts/accept.js';
-import { startProcess, stopProcess, waitForReady } from '../adapters/helpers.js';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../setup/paths.js';
+import { ACCEPT_CONTRACT } from '../../src/base/shared/http/accept-contract.js';
+import { startProcess, stopProcess, waitForReady } from '../../testing/adapter-helpers.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../testing/paths.js';
 
 // The Cloudflare handler in real workerd, in front of the real static build: the
 // assets binding, streamed bodies and header handling are the platform's, not a mock's.

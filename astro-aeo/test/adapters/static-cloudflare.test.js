@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { ASTRO_BIN, buildAdapter, fetchWithHost, fixture, startProcess, stopProcess, waitForReady } from './helpers.js';
+import { ASTRO_BIN, buildAdapter, fetchWithHost, fixture, startProcess, stopProcess, waitForReady } from '../../testing/adapter-helpers.js';
 
 // Issue #8 was reported against @astrojs/cloudflare, and its author could not confirm
 // whether /llms-full.txt ever reached the worker. `astro preview` on this adapter runs

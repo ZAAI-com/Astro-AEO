@@ -5,7 +5,7 @@ the tarball check, the benchmarks, the release evidence record, and the tag that
 `astro-aeo` is published; the starter `create-astro-aeo` is a private repository tool. This folder
 holds the scripts of that flow and their tests (a one-line summary of each is in
 [Scripts](#scripts)), and [`evidence/`](evidence/README.md) holds one record per release. For the
-test suites themselves see the [test README](../test/README.md). Paths that start with `src/`,
+test suites themselves see the [test README](../testing/README.md). Paths that start with `src/`,
 `schema/`, `test/`, `fixtures/`, `release/`, `benchmarks/`, `testing/` or `ops/` are relative to `astro-aeo/`;
 the shared `kit/config/` bases are at the repository root.
 
@@ -32,7 +32,7 @@ A change needs a changeset when it touches a file that ships. `changedFilePatter
 
 | Counts | Does not count |
 | --- | --- |
-| `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, the three maintainer notes (`src/README.md`, `src/base/output/README.md`, `src/base/shared/README.md`), and everything outside those paths (`test/`, `ops/`, `docs/`, `CHANGELOG.md` in the package; the root `docs/`, `examples/`, `.github/` and every other file outside the package) |
+| `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, the three maintainer notes (`src/README.md`, `src/base/output/README.md`, `src/base/shared/README.md`), and everything outside those paths (`release/`, `benchmarks/`, `testing/`, `fixtures/`, `ops/`, `test/`, `docs/`, `CHANGELOG.md` in the package; the root `docs/`, `examples/`, `.github/` and every other file outside the package) |
 
 Changesets matches the patterns against paths relative to each workspace member, so `src/**`
 covers `astro-aeo/src/**`. The root manifest, the starter and the examples are private
@@ -77,7 +77,7 @@ Both modes start with these steps:
 
 | Step | Command | What it protects |
 | --- | --- | --- |
-| Formatting and lint rules | `pnpm run check` | Biome finds no formatting difference, lint error or lint warning. Fix with `pnpm run format`; see [lint and format](../test/README.md#lint-and-format). |
+| Formatting and lint rules | `pnpm run check` | Biome finds no formatting difference, lint error or lint warning. Fix with `pnpm run format`; see [lint and format](../testing/README.md#lint-and-format). |
 | Configuration schema freshness | `ops/generators/check-schema.mjs` | Every committed `schema/*.json` equals its generator's output, the configuration schema covers every resolved option, and its defaults match `resolveConfig()`. Fix with `pnpm run schema:generate`; never hand-edit the schema files. |
 | Migration documentation freshness | `testing/checks/check-migration-docs.mjs` | The "Migrating to 2.0" section of `docs/README.md` names both sides of every removed 1.0 key. |
 | Examples link the working tree | `testing/checks/check-example-links.mjs` | Every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to `astro-aeo/` in the lockfile and in its `node_modules`, so `test:examples` never tests a registry copy. |
@@ -89,7 +89,7 @@ Both modes start with these steps:
 | JavaScript/JSDoc consumer | `pnpm run test:types:js` | The declarations from checked JavaScript |
 | Unit, CLI, and static build tests | `pnpm test` | The default suite, golden builds included |
 | Starter types | `pnpm run typecheck:starter` (repository root) | JSDoc types across `bundles/create-astro-aeo/src/` |
-| Starter CLI and scaffolding tests | `pnpm run test:starter` (repository root) | The starter's `node:test` suite, which scaffolds every example (see [the starter tool](../test/README.md#the-starter-tool)) |
+| Starter CLI and scaffolding tests | `pnpm run test:starter` (repository root) | The starter's `node:test` suite, which scaffolds every example (see [the starter tool](../testing/README.md#the-starter-tool)) |
 
 The quick gate then runs:
 
@@ -167,7 +167,7 @@ code, not from a hand-written list:
 
 Forbidden in the tarball: test files, any `tsconfig.json`, the three maintainer notes
 (`src/README.md`, `src/base/output/README.md`, `src/base/shared/README.md`), anything under `ops/`,
-`test/`, `docs/`, `examples/`, `.github/` or `.changeset/`, and any file git does not track.
+`release/`, `benchmarks/`, `testing/`, `fixtures/`, `test/`, `docs/`, `examples/`, `.github/` or `.changeset/`, and any file git does not track.
 
 `files` in `package.json` spells its two root files `./README.md` and `./LICENSE`. The leading
 `./` matters: npm turns a plain `README.md` entry into a rule that matches that file name at any
@@ -190,7 +190,7 @@ the published subpaths, and type-checks a TypeScript and a JSDoc consumer on Typ
 
 The starter, `bundles/create-astro-aeo/`, is never packed or published: it reads `examples/` in the
 clone it runs in. Its `node:test` suite compares every scaffolded example with the files git tracks
-(see [the starter tool](../test/README.md#the-starter-tool)); this step proves that such a
+(see [the starter tool](../testing/README.md#the-starter-tool)); this step proves that such a
 project also works outside the repository, against the package as npm would install it.
 [`release/starter-smoke.mjs`](starter-smoke.mjs) packs `astro-aeo`, runs the starter
 from the working tree to scaffold `blog` and `starlight` into scratch folders outside the

@@ -77,8 +77,8 @@ scripts are inspected for graph assembly but never rewritten.
 `components` barrel. The whole folder is edge-safe: it is built into the user's server or edge
 function, so it may not import `node:` modules or any Node-zone file. The same code runs at build
 time (`src/engine/integration/build-stages/`) and at request time (`src/request/serving/`). Enforced
-by `test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+by `testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 

@@ -226,8 +226,8 @@ root files, `AeoPage.astro` and both entries are edge-safe: they are built into 
 server or edge function, so they may not import `node:` modules or any Node-zone file. `build/` is
 in the Node zone and is the only part that may read the filesystem, run git, import `cache`
 (which is wholly Node) or use the `Function` constructor for native imports. Enforced by
-`test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+`testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 

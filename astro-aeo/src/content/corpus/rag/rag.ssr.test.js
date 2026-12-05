@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { request as httpRequest } from 'node:http';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT } from '../../../../test/setup/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT } from '../../../../testing/paths.js';
 
 mkdirSync(join(PACKAGE_ROOT, '.astro'), { recursive: true });
 const root = mkdtempSync(join(PACKAGE_ROOT, '.astro/rag-ssr-'));

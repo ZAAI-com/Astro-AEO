@@ -63,8 +63,8 @@ The sub-area has the import rules of `discovery`: it may import `cache`, `output
 Its files are imported by `integration` (`hooks/config-setup.js`, `sitemap-finalizer.js`,
 `runtime-snapshot.js`), `config` (`resolveSitemapPolicy`) and `audit`. `sitemap-xml.js` is
 edge-safe: it may not import `node:` modules or any Node-zone file. `build/` is in the Node zone.
-Enforced by `test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+Enforced by `testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 
@@ -87,7 +87,7 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
 - `parseSitemapXml` is strict on purpose: an HTML-style parser repairs malformed XML and would make
   a broken sitemap look valid. DTDs and entity declarations are rejected.
 - `sitemap-validate.js` and `src/base/shared/locale.js` accept exactly the same hreflang URLs: one
-  table, `test/contracts/hreflang-url.js`, tests both.
+  table, `testing/contracts/hreflang-url.js`, tests both.
 - Every finding code that `sitemap-validate.js` and `sitemap-xml.js` emit is registered in
   `src/commands/audit/rules.js`; `src/commands/audit/rules.test.js` fails otherwise.
 
@@ -99,7 +99,7 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
 | `build/sitemap-plan.test.js` | `unit` | `resolveSitemapPlan`, `resolveSitemapPolicy` and the path checks (temporary folders). |
 | `build/sitemap-finalize.test.js` | `unit` | `finalizeSitemapOutputs`: alias, advertisement and `robots.txt`. |
 | `build/sitemap-alias.test.js` | `unit` | `emitSitemapAlias`. |
-| `build/sitemap-validate.test.js` | `unit` | `validateLocalSitemap`, with the shared table `test/contracts/hreflang-url.js`. |
+| `build/sitemap-validate.test.js` | `unit` | `validateLocalSitemap`, with the shared table `testing/contracts/hreflang-url.js`. |
 | `sitemap.e2e.test.js` | `unit` | Real builds of `fixtures/sites/sitemap-filtered` (no sitemap advertised when filtering removes every page) and `fixtures/sites/sitemap-owned` (an endpoint-owned alias survives). |
 | `test/e2e/index.e2e.test.js` | `unit` | The demo build auto-generates a sitemap and `robots.txt` references it. |
 

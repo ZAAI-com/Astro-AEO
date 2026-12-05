@@ -9,7 +9,7 @@ import * as privateLock from './private-lock.js';
 import { extractionProducer } from '../shared/node/package-version.js';
 import { canonicalStringify, describeProcessingCacheReset, openProcessingCache } from './processing-cache.js';
 import { cachedStage } from './stage-cache.js';
-import { PACKAGE_ROOT } from '../../../test/setup/paths.js';
+import { PACKAGE_ROOT } from '../../../testing/paths.js';
 
 vi.mock('./private-lock.js', { spy: true });
 

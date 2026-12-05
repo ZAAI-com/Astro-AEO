@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { AuditInvocationError, runAudit } from './audit.js';
-import { CLI_BIN, PACKAGE_ROOT, fixture } from '../../../../test/setup/paths.js';
+import { CLI_BIN, PACKAGE_ROOT, fixture } from '../../../../testing/paths.js';
 
 const VALID = fixture('prebuilt', 'dist-valid');
 const BROKEN = fixture('prebuilt', 'dist-broken');

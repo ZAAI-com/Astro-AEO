@@ -2,8 +2,8 @@ import { test, expect, describe, beforeAll, afterAll } from 'vitest';
 import { spawn } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../test/setup/paths.js';
-import { verifyTabPanels } from '../../../test/contracts/tab-panels.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../testing/paths.js';
+import { verifyTabPanels } from '../../../testing/contracts/tab-panels.js';
 
 const DEMO = fixture('sites', 'demo');
 const PORT = 4329;

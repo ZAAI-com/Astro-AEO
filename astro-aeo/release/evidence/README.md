@@ -21,7 +21,7 @@ lists their hashes instead.
 
 A record stays exactly as it was when its release shipped. Do not edit an old record to fix a
 link, update a path or reformat it. The Markdown link check
-(`test/repo/docs-links.test.js`) treats this folder as history: it skips the links inside
+(`testing/checks/docs-links.test.js`) treats this folder as history: it skips the links inside
 records and does not verify anchors into them.
 
 The consequence is that paths and links inside a record refer to the repository layout at that

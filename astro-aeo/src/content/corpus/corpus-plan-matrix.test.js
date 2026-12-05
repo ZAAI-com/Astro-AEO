@@ -4,7 +4,7 @@ import { resolveConfig } from '../../engine/config/config.js';
 import { createLocaleSnapshot } from '../../base/shared/locale.js';
 import { planCorpusArtifacts } from './corpus-artifacts.js';
 import { countApproximateTokens } from './corpus-tokenizer.js';
-import { fixture } from '../../../test/setup/paths.js';
+import { fixture } from '../../../testing/paths.js';
 
 // Pins for the unversioned corpus planner. The order of artifacts, diagnostics,
 // token counts and cache-hook calls is behavior: these tests record all of it so a

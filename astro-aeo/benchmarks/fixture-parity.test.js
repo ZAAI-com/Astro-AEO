@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { fixture } from '../test/setup/paths.js';
+import { fixture } from '../testing/paths.js';
 
 describe('benchmark fixture parity', () => {
   for (const adapter of ['node', 'cloudflare']) {

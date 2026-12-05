@@ -65,8 +65,8 @@ into the user's server or edge function (through `src/request/serving/serve/stan
 `src/request/analytics/observe.js`), so they may not import `node:` modules or any Node-zone file.
 Every `build/` folder (here and in the sub-areas) and `indexnow/cli/` are in the Node zone: they run
 in Astro's build or in the CLI and may use the filesystem. Enforced by
-`test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../test/repo/architecture.config.js)).
+`testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../testing/checks/architecture.config.js)).
 
 ### Invariants
 

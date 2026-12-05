@@ -192,8 +192,8 @@ modules. Build time: runs in Node inside the integration, never at request time.
 `versions/`, `runtime/` and the root of `rag/` are edge-safe, meaning they are built into the
 user's server or edge function and may not import `node:` modules or any Node-zone file. `build/`
 and `rag/build/` are in the Node zone, and only they import `cache` (which is wholly Node).
-Enforced by `test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+Enforced by `testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 

@@ -132,8 +132,8 @@ user's server or edge function, so no `node:` modules and no Node-zone files) an
 `../markdown-units.js`, `../corpus-tokenizer.js` and `../corpus-manifest.js`. `build/rag-store.js` is
 in the Node zone and is the only file here that imports `cache` (`canonicalStringify`,
 `evidenceHash`). Outside `corpus`, `integration`, `serving` and `reports` import these modules.
-Enforced by `test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../../test/repo/architecture.config.js)).
+Enforced by `testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 

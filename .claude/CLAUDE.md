@@ -20,17 +20,20 @@ published package, `astro-aeo/` (the only package folder at the root), the priva
 `bundles/create-astro-aeo/` (every other package lives in `bundles/`), and the 14 private
 example projects in `examples/`, which link `astro-aeo` from the working tree.
 
-**Paths in this file and in the feature, ops and test READMEs that start with `src/`, `schema/`,
-`test/`, `fixtures/`, `release/`, `benchmarks/`, `testing/` or `ops/` are relative to `astro-aeo/`.** Everything else (`docs/`,
-`examples/`, `.github/`, `.changeset/`, `action.yml`, the shared `kit/config/` bases) is at the
-repository root, and paths in the starter are written in full (`bundles/create-astro-aeo/...`).
+**Paths in this file and in the feature, tool and test READMEs that start with `src/`, `schema/`,
+`release/`, `benchmarks/`, `testing/`, `fixtures/`, `ops/` or `test/` are relative to `astro-aeo/`.**
+Everything else (`docs/`, `examples/`, `.github/`, `.changeset/`, `action.yml`, the shared
+`kit/config/` bases) is at the repository root, and paths in the starter are written in full
+(`bundles/create-astro-aeo/...`).
 
 In the package: `src/` is the shipped code, one folder per area (each holding the folders of its
-features), and `schema/` holds generated JSON schemas (also shipped). `release/` is the release gate and
-its checks (with `release/evidence/`, one record per release decision, gate or sign-off),
-`benchmarks/` the performance harnesses, `testing/` the Vitest config and test tooling, `ops/` the
-generators and shared helpers, `fixtures/` the test sites and frozen expected output as plain
-data, and `test/` the whole-package suites and repository checks. `astro-aeo/docs/` (always written in full)
+features), and `schema/` holds generated JSON schemas (also shipped). The maintainer tooling is
+sorted by job: `release/` is the release gate and its checks (with `release/evidence/`, one record
+per release decision, gate or sign-off), `benchmarks/` the performance harnesses, `testing/` the
+Vitest config, the helpers tests share and the repository checks (`testing/checks/`, with the
+architecture guard), `fixtures/` the test sites and frozen expected output as plain data, and
+`ops/` the generators and shared helpers. `test/` holds the whole-package suites that no feature
+owns. `astro-aeo/docs/` (always written in full)
 holds the pages about the whole package that no feature owns: the upgrade notes for 1.2 to 1.4, the
 AI setup prompt and the standards and compatibility page. Only `src`, `schema`, `README.md` and
 `LICENSE` ship; the package's `README.md` and `LICENSE` are generated copies of `docs/README.md` and
@@ -49,7 +52,7 @@ example turned into GitHub URLs), fails outside a clone and refuses a target fol
 | To learn | Read |
 | --- | --- |
 | The feature list, entry files, zones, build and request flows, the architecture guard | [`src/README.md`](../astro-aeo/src/README.md) |
-| Running and placing tests, what CI runs | [`test/README.md`](../astro-aeo/test/README.md) |
+| Running and placing tests, what CI runs | [`testing/README.md`](../astro-aeo/testing/README.md) |
 | Changesets, release gates, the tag | [`release/README.md`](../astro-aeo/release/README.md) |
 | Tooling and every script | [`ops/README.md`](../astro-aeo/ops/README.md) (generators, helpers and the pointers to `release/`, `benchmarks/` and `testing/`), shared configs in [`kit/config/README.md`](../kit/config/README.md) |
 
@@ -63,8 +66,8 @@ example turned into GitHub URLs), fails outside a clone and refuses a target fol
 
 ## Invariants that span features
 
-The architecture guard, `test/repo/architecture.test.js`, enforces most of these from the data in
-`test/repo/architecture.config.js`; each failure names its rule (`R1` to `R15`).
+The architecture guard, `testing/checks/architecture.test.js`, enforces most of these from the data in
+`testing/checks/architecture.config.js`; each failure names its rule (`R1` to `R15`).
 
 - **Zones.** The Node zone is `NODE_FEATURES` (`audit`, `cache`, `cli`, `config`, `doctor`,
   `integration`, `reports`), any `build/`, `cli/` or `node/` folder of a feature, and
@@ -128,7 +131,7 @@ Change none of these without an explicit owner decision; a removal also needs a 
   must not change.
 - `LEGACY_MOVES`, which does not grow: a future rename needs its own deprecation cycle.
 - `action.yml` at the repository root: inputs reach the shell only as environment variables, and
-  the exit status comes after the SARIF upload (`test/repo/action.test.js`).
+  the exit status comes after the SARIF upload (`testing/checks/action.test.js`).
 - `.github/workflows/W2-Release.yml`: npm Trusted Publishing is bound to that file name.
 
 ## Package conventions
@@ -165,8 +168,10 @@ never versioned, tagged or published.
   `*.ssr.test.js` if it builds and boots an adapter server (those two only under `src/`).
 - One Vitest config, `testing/vitest.config.js`, defines seven projects. Every caller passes
   `--config` and `--project`; the package scripts do it for you.
+- Tests take the roots and fixture paths from `testing/paths.js` (`fixture('sites', 'demo')`),
+  never from counting `..`; the expectation tables several suites share are in `testing/contracts/`.
 - A test that spawns a build owns its fixture root, because `unit` files run in parallel.
-  Details: [`test/README.md`](../astro-aeo/test/README.md).
+  Details: [`testing/README.md`](../astro-aeo/testing/README.md).
 - The starter has no Vitest: its colocated `*.test.js` files use `node:test` and run with
   `pnpm run test:starter`. They scaffold every example, so they run only inside the repository.
 

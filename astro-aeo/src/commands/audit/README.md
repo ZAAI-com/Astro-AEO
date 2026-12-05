@@ -257,12 +257,12 @@ Paths are relative to this folder.
 ### Allowed imports
 
 `audit` may import `cache`, `cli`, `corpus`, `discovery`, `markdown`, `output`, `page`, `schema` and
-`shared` (`ALLOW` in [`architecture.config.js`](../../../test/repo/architecture.config.js)). It is
+`shared` (`ALLOW` in [`architecture.config.js`](../../../testing/checks/architecture.config.js)). It is
 imported by `integration` (`build.js`, through the build writer), `doctor` (`facts.js`) and the bin
 entry `src/commands/cli/astro-aeo.js`. The whole folder is in the Node zone, so no edge-safe file
 (anything built into SSR or edge output) may import it. `cli/` is a zone folder and `formats` a
 declared sub-area of `audit`; by rule R11 only the bin entry and files inside `cli/` import `cli/`.
-Enforced by `test/repo/architecture.test.js`.
+Enforced by `testing/checks/architecture.test.js`.
 
 ### Invariants
 

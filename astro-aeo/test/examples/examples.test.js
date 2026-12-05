@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { auditDist } from '../../src/commands/audit/local.js';
 import { checkExampleLinks, readRepositoryFacts } from '../../testing/checks/check-example-links.mjs';
-import { installedBin, PACKAGE_ROOT, REPO_ROOT } from '../setup/paths.js';
+import { installedBin, PACKAGE_ROOT, REPO_ROOT } from '../../testing/paths.js';
 
 const EXAMPLES = join(REPO_ROOT, 'examples');
 const names = readdirSync(EXAMPLES)

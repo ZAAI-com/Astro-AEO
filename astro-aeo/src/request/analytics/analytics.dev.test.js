@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { request as httpRequest } from 'node:http';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../test/setup/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../testing/paths.js';
 const root = fixture('sites', 'analytics-node');
 const events = (output) =>
   output

@@ -9,7 +9,7 @@ import { countApproximateTokens, normalizePublishedText } from '../../content/co
 import { normalizeCorpusManifest } from '../../content/corpus/corpus-manifest.js';
 import { buildRobotsTxt } from '../../discovery/build/emit-robots-txt.js';
 import { resolveConfig } from '../../engine/config/config.js';
-import { fixture } from '../../../test/setup/paths.js';
+import { fixture } from '../../../testing/paths.js';
 
 const FIX = fixture('prebuilt');
 

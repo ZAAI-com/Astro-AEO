@@ -50,8 +50,8 @@ The sub-area has the import rules of `discovery`: it may import `cache` (for
 (`build-done.js`, `build-stages/indexnow.js`, `indexnow-provider.js`) and by `src/entries/index.js`.
 `cli/` is imported only by the bin entry `src/commands/cli/astro-aeo.js` and by files inside `cli/`
 (rule R11). Both folders are in the Node zone, so nothing here is built into the user's server.
-Enforced by `test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+Enforced by `testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 
@@ -87,7 +87,7 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
 | `cli/indexnow-io.test.js` | `unit` | Private state I/O refusing symlinked files and ancestors. |
 | `cli/indexnow-prepare.test.js` | `unit` | `prepareIndexNow`. |
 | `cli/indexnow-submit.test.js` | `unit` | `submitIndexNow` and the safe HTTPS transport, with injected DNS and request functions. |
-| `cli/indexnow-cli.test.js` | `unit` | Dispatch through the real bin entry (`CLI_BIN` from `test/setup/paths.js`). |
+| `cli/indexnow-cli.test.js` | `unit` | Dispatch through the real bin entry (`CLI_BIN` from `testing/paths.js`). |
 
 None uses a shared fixture: the tests that touch the file system create temporary folders.
 

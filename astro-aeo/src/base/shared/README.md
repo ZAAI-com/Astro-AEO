@@ -58,12 +58,12 @@ edge-safe files must not import from `node/`.
   `html/html-head-ranges.js`.
 - `http/accept-contract.js` is the single Accept table. The middleware, the three static edge
   handlers and the `doctor --url` probe of a deployment are all tested against it, and tests
-  import it through `test/contracts/accept.js`. Markdown has to be asked for explicitly and
+  import it from there directly. Markdown has to be asked for explicitly and
   strictly outrank HTML: a wildcard, a tie, a missing header and a malformed one all resolve to
   HTML.
 - Output order never depends on the machine's locale. Sort with `compareCodeUnits` or
   `compareEnglish`, never with `localeCompare`, whose default locale is the machine's
-  (`test/repo/sort-locale.test.js` fails on any call in `src/`).
+  (`testing/checks/sort-locale.test.js` fails on any call in `src/`).
 - `object-path.js` holds the shared plain-object helpers.
 - `html/html-document.js` is where pages are parsed; other modules take a `Document` instead of
   importing a parser. The one other `linkedom/worker` import is `src/content/extract/html-to-md.js`,
@@ -79,11 +79,11 @@ edge-safe files must not import from `node/`.
 | `compare.test.js` | `compareCodeUnits` and `compareEnglish` |
 | `hash.test.js` | Canonical JSON and SHA-256 |
 | `json-value.test.js` | JSON cloning and freezing |
-| `locale.test.js` | Locale snapshots and alternates, against `test/contracts/hreflang-url.js` |
+| `locale.test.js` | Locale snapshots and alternates, against `testing/contracts/hreflang-url.js` |
 | `match.test.js` | Pathname normalization and matching |
 | `object-path.test.js` | Path access and merging |
 | `html/canonical.test.js` | Canonical URL helpers |
-| `http/negotiate.test.js` | Accept parsing, against `test/contracts/accept.js` |
+| `http/negotiate.test.js` | Accept parsing, against `http/accept-contract.js` |
 | `http/respond.test.js` | Response helpers |
 
 Run them with `pnpm test src/shared`. The files without a test of their own are covered through

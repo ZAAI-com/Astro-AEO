@@ -19,7 +19,7 @@ setup actions recognize the format by it.
 Only configs shared by every package of the workspace live here. A config that belongs to one
 package stays with it: the Vitest config, with its seven projects, is
 `astro-aeo/testing/vitest.config.js`, described in the package's
-[`test/README.md`](../../astro-aeo/test/README.md#vitest-projects).
+[`testing/README.md`](../../astro-aeo/testing/README.md#vitest-projects).
 
 Biome checks the whole repository from its root. It skips the package's fixtures, generated
 schemas and benchmark data, the rule docs, release evidence, example seed data, `.astro` files,

@@ -6,12 +6,12 @@ files `package.json` exports that belong in no feature folder; its root holds on
 `src/` when it is an area of its own (`src/discovery/`). This page is the cross-feature picture of
 `astro-aeo` for someone who knows JavaScript and Astro but not this codebase. Each of the 23 feature
 folders has its own README for the detail of that feature; [Features](#features) lists them. Testing
-and releasing have their own pages: the [test README](../test/README.md) and the
+and releasing have their own pages: the [test README](../testing/README.md) and the
 [release guide](../release/README.md). User documentation starts at the repository
 [README](../../docs/README.md).
 
-The layout is data in [`test/repo/architecture.config.js`](../test/repo/architecture.config.js),
-and [`test/repo/architecture.test.js`](../test/repo/architecture.test.js) enforces its zone,
+The layout is data in [`testing/checks/architecture.config.js`](../testing/checks/architecture.config.js),
+and [`testing/checks/architecture.test.js`](../testing/checks/architecture.test.js) enforces its zone,
 import and layout rules (see [the guard](#the-guard)).
 
 The repository is a pnpm workspace. The published package lives in `astro-aeo/` at the root, and
@@ -241,7 +241,7 @@ static output calls the one decision function in `src/request/edge/runtime/handl
 Parts of `src/` are built into the user's server output and edge functions. A `node:` import
 there does not fail in this repository's tests; it fails later, in the user's build or at the
 edge. So every file under `src/` is in one of two zones, set by its path in
-[`test/repo/architecture.config.js`](../test/repo/architecture.config.js).
+[`testing/checks/architecture.config.js`](../testing/checks/architecture.config.js).
 
 - **Node zone.** A file in a Node feature (`audit`, `cache`, `cli`, `config`, `doctor`,
   `integration`, `reports`), a file below a `build/`, `cli/` or `node/` folder of any feature,
@@ -275,7 +275,7 @@ The declared sub-areas are `shared/html`, `shared/http`, `audit/formats`, `corpu
 `integration/build-stages`, `integration/hooks` and `serving/serve`. A sub-area takes its zone
 from its feature and from any zone folder inside it.
 
-A violation fails `test/repo/architecture.test.js` with one line per offender, in the form
+A violation fails `testing/checks/architecture.test.js` with one line per offender, in the form
 `<rule> <file> -> <target> (<detail>)`. For example, an edge-safe file importing `node:fs` and
 another reaching a build module would read:
 
@@ -380,7 +380,7 @@ Some references are invisible to a plain import graph. Each is pinned by a test.
 
 ## The guard
 
-[`test/repo/architecture.test.js`](../test/repo/architecture.test.js) parses every production
+[`testing/checks/architecture.test.js`](../testing/checks/architecture.test.js) parses every production
 file under `src/` with the TypeScript parser, builds the import graph and runs the rules in
 `architecture.rules.js` on it. Each rule also runs on small synthetic graphs in the same file, so
 a rule that silently stopped matching fails there. In plain terms:
@@ -533,10 +533,10 @@ and this page are excluded from the package (`files` in `package.json`).
    stays outside them.
 2. Put its test beside it as `<name>.test.js`. Name it `*.e2e.test.js` if it runs `astro build`,
    `*.dev.test.js` if it starts `astro dev`, and `*.ssr.test.js` if it builds and boots an
-   adapter server. Whole-package suites go in `test/e2e/`, repository checks in `test/repo/`.
-   [`test/README.md`](../test/README.md) lists the projects that collect each kind.
+   adapter server. Whole-package suites go in `test/e2e/`, repository checks in `testing/checks/`.
+   [`testing/README.md`](../testing/README.md) lists the projects that collect each kind.
 3. Update nothing else if the folder already exists and the imports fit the table above. Run
-   `pnpm test test/repo/architecture.test.js`; each failure names its rule (`R1` to `R15`), the
+   `pnpm test testing/checks/architecture.test.js`; each failure names its rule (`R1` to `R15`), the
    file and the import.
 
 Edit `architecture.config.js` only when the structure really changes:

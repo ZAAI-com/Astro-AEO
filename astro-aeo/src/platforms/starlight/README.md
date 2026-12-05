@@ -104,12 +104,12 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 ### Allowed imports
 
 `starlight` may import `config`, `integration`, `page`, `schema` and `shared` (`ALLOW` in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)); no feature imports it. The
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)); no feature imports it. The
 feature is mixed: `src/entries/starlight.js` is in the Node zone (it is one of `NODE_ENTRIES`),
 while every file in this folder is edge-safe, because `route-data.js` is built into the consumer's
 SSR output. An edge-safe file may reach only edge-safe files, so only `src/entries/starlight.js`
 imports `config` and `integration`; the files in this folder use `page`, `schema` and `shared`.
-Enforced by `test/repo/architecture.test.js`.
+Enforced by `testing/checks/architecture.test.js`.
 
 ### Invariants
 

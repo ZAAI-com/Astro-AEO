@@ -133,12 +133,12 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 ### Allowed imports
 
 `emdash` may import `config`, `integration` and `page` (`ALLOW` in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)); no feature imports it. The
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)); no feature imports it. The
 feature is mixed: `src/entries/emdash.js` is in the Node zone (it is one of `NODE_ENTRIES` and reads
 files with `node:fs`), while every file in this folder is edge-safe, because `catalog.js` runs in
 the consumer's server build, including workerd. Only `src/entries/emdash.js` imports `config` and
 `integration`; `catalog.js` uses `defineCmsAdapter` from `src/entries/content.js`, an entry owned by
-`page`. Enforced by `test/repo/architecture.test.js`.
+`page`. Enforced by `testing/checks/architecture.test.js`.
 
 ### Invariants
 

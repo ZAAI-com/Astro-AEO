@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname, join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT } from '../../../test/setup/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT } from '../../../testing/paths.js';
 
 // A generated artifact is a middleware claim, not a route, so Astro's router treats
 // every artifact path as unmatched and falls back to `/404`. When a project declares

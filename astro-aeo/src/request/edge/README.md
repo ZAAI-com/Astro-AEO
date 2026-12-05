@@ -86,8 +86,8 @@ the manifest) and `doctor` (which reads the manifest with `readEdgeManifest`). T
 `build/` is edge-safe: it is built into the host's edge runtime, so it may not import `node:`
 modules or any Node-zone file. `build/` is in the Node zone. Analytics observers are referenced by
 type only, so a provider's build output never contains analytics code. Enforced by
-`test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+`testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 
@@ -115,20 +115,19 @@ type only, so a provider's build output never contains analytics code. Enforced 
   User-Agent, never the visitor's headers.
 - Provider subpaths declare only the runtime exports they actually provide.
 - `src/base/shared/http/accept-contract.js` is the single Accept table for the middleware, these
-  handlers and the workerd suite, which import it through `test/contracts/accept.js` (a
-  re-export).
+  handlers and the workerd suite, which import it directly.
 
 ### Tests
 
 | Test | Project | Covers |
 | --- | --- | --- |
-| `runtime/handler.test.js` | `unit` | The shared negotiator and all three provider handlers against `test/contracts/accept.js`. |
+| `runtime/handler.test.js` | `unit` | The shared negotiator and all three provider handlers against `ACCEPT_CONTRACT`. |
 | `runtime/observation.test.js` | `unit` | Injected observers: provider lifetimes, failing observers never changing HTTP, Vercel subrequests excluded. |
 | `edge.e2e.test.js` | `unit` | Runs `astro build` on `fixtures/sites/edge-static` and checks the emitted manifest. |
 | `test/edge/cloudflare-workerd.test.js` | `edge` | The Cloudflare handler in real workerd (through Wrangler) in front of the same fixture's build, against the Accept table. |
-| `test/repo/architecture.test.js` | `unit` | The provider closures (rule R4). |
+| `testing/checks/architecture.test.js` | `unit` | The provider closures (rule R4). |
 
 ```bash
-pnpm test src/edge test/repo/architecture.test.js
+pnpm test src/edge testing/checks/architecture.test.js
 pnpm run test:edge
 ```

@@ -52,12 +52,12 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 
 `integration` may import `analytics`, `audit`, `cache`, `config`, `corpus`, `discovery`, `edge`,
 `markdown`, `output`, `page`, `plugins`, `renderers`, `semantic`, `serving` and `shared` (`ALLOW` in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)). `starlight` and `emdash`
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)). `starlight` and `emdash`
 import it, through their Node-zone entries `src/entries/starlight.js` and `src/entries/emdash.js`.
 The whole folder and `src/entries/index.js` are in the Node zone, so no edge-safe file may import
 them; code that must run at request time reaches the runtime through the Vite plugin and the
 middleware, not through an import. `hooks` and `build-stages` are declared sub-areas. Enforced by
-`test/repo/architecture.test.js`.
+`testing/checks/architecture.test.js`.
 
 ### Invariants
 

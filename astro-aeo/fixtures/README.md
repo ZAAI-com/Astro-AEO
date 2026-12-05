@@ -1,7 +1,7 @@
 # Fixtures
 
 Inputs and frozen expectations for the tests, grouped by kind as `fixtures/<kind>/<name>`.
-Tests reach them through `fixture(kind, name)` from [`test/setup/paths.js`](../test/setup/paths.js).
+Tests reach them through `fixture(kind, name)` from [`testing/paths.js`](../testing/paths.js).
 Biome and Vitest's file search both leave this folder alone, so neither tool rewrites its bytes.
 
 ## Kinds
@@ -15,7 +15,7 @@ Biome and Vitest's file search both leave this folder alone, so neither tool rew
 | `corpus/` | `plan-matrix`: one text snapshot per cell of the corpus planner matrix, plus the hook order | `src/content/corpus/corpus-plan-matrix.test.js` |
 | `consumers/` | `types-consumer` (TypeScript 5.5) and `js-consumer` (JavaScript with JSDoc) | `pnpm run test:types`, `pnpm run test:types:js` |
 | `adapters/` | One project per adapter (`node`, `cloudflare`, `deno`, `netlify`, `vercel`, `static-cloudflare`), the two benchmark baseline apps, and `shared/` (pages and modules the adapter projects import) | `test/adapters/`, `testing/test-node-server-compat.mjs`, the benchmark scripts |
-| `shared/` | `TabPanels.astro`, imported by the `demo` and `ssr-node` sites | The tab panel contract in `test/contracts/tab-panels.js` |
+| `shared/` | `TabPanels.astro`, imported by the `demo` and `ssr-node` sites | The tab panel contract in `testing/contracts/tab-panels.js` |
 
 | Site | Used by |
 | --- | --- |

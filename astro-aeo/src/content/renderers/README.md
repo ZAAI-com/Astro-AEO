@@ -59,8 +59,8 @@ imported by `page` (`buildPage` calls the dispatcher), `serving` (runtime loadin
 edge-safe, meaning they are built into the user's server or edge function and may not import
 `node:` modules or any Node-zone file; `build/` is in the Node zone. Each adapter may import its
 own peer and nothing else outside the bare-import allowlist (`BARE_ALLOW_PER_FILE`). Enforced by
-`test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+`testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 

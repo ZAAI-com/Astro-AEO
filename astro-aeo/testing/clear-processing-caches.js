@@ -8,10 +8,10 @@
 // Projects are found by a bounded walk rather than a list, so a nested project
 // (fixtures/sites/schema-tools/node) is cleared and regrouping fixtures
 // needs no edit here. The roots come from the dependency-free ops helper, not
-// test/setup/paths.js, which reads installed packages on import.
+// testing/paths.js, which reads installed packages on import.
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { PACKAGE_ROOT, REPO_ROOT } from '../../ops/lib/paths.mjs';
+import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
 
 /** Folders that hold sources, output or dependencies, never a project of their own. */
 const SKIPPED = new Set(['node_modules', 'dist', 'src', 'public', 'seed']);

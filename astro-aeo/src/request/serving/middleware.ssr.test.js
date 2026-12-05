@@ -3,8 +3,8 @@ import { execFileSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../test/setup/paths.js';
-import { verifyTabPanels } from '../../../test/contracts/tab-panels.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../testing/paths.js';
+import { verifyTabPanels } from '../../../testing/contracts/tab-panels.js';
 
 // The on-demand half of the contract. Everything here is untestable against a
 // static build or `astro dev`, because Astro does not expose request headers to a

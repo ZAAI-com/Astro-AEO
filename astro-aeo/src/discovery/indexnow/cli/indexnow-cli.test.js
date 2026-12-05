@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test } from 'vitest';
 import { serializeIndexNowQueue } from '../build/indexnow-state.js';
 import { writePrivateFile } from './indexnow-io.js';
-import { CLI_BIN } from '../../../../test/setup/paths.js';
+import { CLI_BIN } from '../../../../testing/paths.js';
 
 const roots = [];
 afterEach(() => {

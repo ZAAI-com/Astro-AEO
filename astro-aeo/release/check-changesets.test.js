@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { PACKAGE_ROOT, REPO_ROOT } from '../test/setup/paths.js';
+import { PACKAGE_ROOT, REPO_ROOT } from '../testing/paths.js';
 
 const packageJson = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
 const writtenConfig = JSON.parse(await readFile(resolve(REPO_ROOT, '.changeset', 'config.json'), 'utf8'));
@@ -32,7 +32,7 @@ const inPackage = (paths) => paths.map((path) => `${PACKAGE_DIR}/${path}`);
 const SHIPPED = inPackage(['package.json', 'README.md', 'LICENSE', 'src/entries/index.js', 'src/request/edge/runtime/handler.js', 'src/entries/components.js', 'src/commands/audit/cli/audit.js', 'src/commands/cli/astro-aeo.js', 'src/content/corpus/README.md', 'schema/astro-aeo.schema.json']);
 const COLOCATED_TESTS = inPackage(['src/engine/config/config.test.js', 'cli/audit.test.js', 'components/index.test.ts']);
 const UNSHIPPED = [
-  ...inPackage(['release/release-check.mjs', 'fixtures/sites/demo/package.json', 'test/adapters/helpers.js', 'benchmarks/run.mjs', 'release/evidence/2.0.1-semantic-validation.md', 'docs/migrating.md', 'CHANGELOG.md', 'src/README.md', 'src/base/output/README.md', 'src/base/shared/README.md']),
+  ...inPackage(['release/release-check.mjs', 'fixtures/sites/demo/package.json', 'testing/adapter-helpers.js', 'benchmarks/run.mjs', 'release/evidence/2.0.1-semantic-validation.md', 'docs/migrating.md', 'CHANGELOG.md', 'src/README.md', 'src/base/output/README.md', 'src/base/shared/README.md']),
   // Repository files outside every member. docs/README.md and the root LICENSE reach the
   // tarball only through the package's synced copies, which are shipped files above.
   'package.json',

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findNonSerializable } from '../../request/serving/build/serialize.js';
 import * as sitemapFinalize from '../../discovery/sitemap/build/sitemap-finalize.js';
-import { PACKAGE_ROOT } from '../../../test/setup/paths.js';
+import { PACKAGE_ROOT } from '../../../testing/paths.js';
 
 vi.mock('../../discovery/sitemap/build/sitemap-finalize.js', { spy: true });
 

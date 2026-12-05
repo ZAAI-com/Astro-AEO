@@ -171,10 +171,10 @@ Paths are relative to this folder.
 ### Allowed imports
 
 `reports` may import `cache`, `cli`, `corpus`, `output`, `page` and `shared` (`ALLOW` in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)). Only the bin entry
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)). Only the bin entry
 `src/commands/cli/astro-aeo.js` imports it. The whole folder is in the Node zone. File access goes
 through the `cli` helpers (`src/commands/cli/io.js`), and HTML uses `src/commands/cli/csp.js` and
-`src/commands/cli/formatting.js`. Enforced by `test/repo/architecture.test.js`.
+`src/commands/cli/formatting.js`. Enforced by `testing/checks/architecture.test.js`.
 
 ### Invariants
 

@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname, join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT } from '../../../test/setup/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT } from '../../../testing/paths.js';
 
 const TEMP_PARENT = join(PACKAGE_ROOT, '.astro');
 mkdirSync(TEMP_PARENT, { recursive: true });

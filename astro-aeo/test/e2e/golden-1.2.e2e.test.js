@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../setup/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../testing/paths.js';
 
 const FIXTURE = fixture('golden', 'golden-1.2');
 const HTML_PATH = join(FIXTURE, 'dist/index.html');

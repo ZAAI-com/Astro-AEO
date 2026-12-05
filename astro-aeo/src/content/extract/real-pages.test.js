@@ -3,7 +3,7 @@ import { test, expect, describe, beforeAll } from 'vitest';
 import { parseDocument } from '../../base/shared/html/html-document.js';
 import { extractMarkdown } from './extractor.js';
 import { createTurndown, DEFAULT_EXTRACTION } from './html-to-md.js';
-import { fixture } from '../../../test/setup/paths.js';
+import { fixture } from '../../../testing/paths.js';
 
 // Markup copied from live pages (zaai.com, powerbeat.ai) that used to reach the
 // Markdown as raw, class-laden HTML. The snapshots show converter drift exactly.

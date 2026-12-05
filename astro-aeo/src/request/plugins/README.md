@@ -78,8 +78,8 @@ types) are declared in `src/entries/index.d.ts`, not in this folder.
 `integration`. The folder is mixed. Its root files and `runtime/` are edge-safe: they are built into
 the user's server or edge function through `src/request/serving/`, so they may not import `node:`
 modules or any Node-zone file. `build/` is in the Node zone and runs only inside Astro's build or
-development server. Enforced by `test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+development server. Enforced by `testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 

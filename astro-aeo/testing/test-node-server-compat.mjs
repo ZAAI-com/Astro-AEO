@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPO, buildAdapter, fetchWithHost, fixture, startProcess, stopProcess, waitForReady } from '../test/adapters/helpers.js';
+import { REPO, buildAdapter, fetchWithHost, fixture, startProcess, stopProcess, waitForReady } from './adapter-helpers.js';
 
 const astro = JSON.parse(readFileSync(join(REPO, 'node_modules/astro/package.json'), 'utf8'));
 const nodeAdapter = JSON.parse(readFileSync(join(REPO, 'node_modules/@astrojs/node/package.json'), 'utf8'));

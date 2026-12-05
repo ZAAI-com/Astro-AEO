@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { PACKAGE_ROOT } from '../setup/paths.js';
+import { PACKAGE_ROOT } from '../paths.js';
 
 /** Production JavaScript under `src/` that Git tracks or would track. */
 function productionSources() {

@@ -47,19 +47,19 @@ Paths are relative to this folder.
 ### Allowed imports
 
 The folder is two dependency units (`ENTRY_OWNERS` and `ALLOW` in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)). The helpers `csp.js`,
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)). The helpers `csp.js`,
 `formatting.js` and `io.js` form the `cli` unit: it imports no other feature, and `audit` and
 `reports` import it. The bin entry `astro-aeo.js` is the `bin` unit: it may import `audit`,
 `discovery`, `doctor`, `reports` and `shared`, and nothing imports it. One unit would be a cycle,
 because the bin imports `audit` and `audit` uses the helpers. The whole folder is in the Node zone.
 By rule R11, a feature's `cli/` folder (`src/commands/audit/cli/`, `src/discovery/indexnow/cli/`) is
 imported only by `astro-aeo.js` and by files inside that same folder. Enforced by
-`test/repo/architecture.test.js`.
+`testing/checks/architecture.test.js`.
 
 ### Invariants
 
 - `astro-aeo.js` stays executable, keeps its `#!/usr/bin/env node` line, and its help text keeps a
-  `Usage:` block (rule R13). `test/setup/paths.js` reads `CLI_BIN` from `package.json` `bin`.
+  `Usage:` block (rule R13). `testing/paths.js` reads `CLI_BIN` from `package.json` `bin`.
 - The command lines in the `Usage:` block are a published surface:
   `release/compatibility-report.mjs` reads them and fails on a removed command that its
   `EXPECTED_REMOVALS` does not list.
@@ -87,8 +87,8 @@ the `unit` project.
 
 | Test | Covers |
 |---|---|
-| `test/repo/architecture.test.js` | Rules R11 and R13 for the bin entry and the `cli/` folders. |
-| `test/repo/roots.test.js` | `CLI_BIN` is an existing executable file. |
+| `testing/checks/architecture.test.js` | Rules R11 and R13 for the bin entry and the `cli/` folders. |
+| `testing/checks/roots.test.js` | `CLI_BIN` is an existing executable file. |
 | `src/commands/reports/cli.test.js` | `--help` and `report` through the bin. |
 | `src/commands/audit/cli/audit-cli.test.js` | `audit` and `validate` through the bin. |
 | `src/commands/doctor/doctor.test.js` | `doctor` and `fix` through the bin. |
@@ -99,5 +99,5 @@ the `unit` project.
 | `test/e2e/index.e2e.test.js` | `validate` on the demo build. |
 
 ```bash
-pnpm test src/commands/reports/cli.test.js src/commands/audit/cli src/commands/doctor src/discovery/indexnow/cli test/repo
+pnpm test src/commands/reports/cli.test.js src/commands/audit/cli src/commands/doctor src/discovery/indexnow/cli testing/checks
 ```

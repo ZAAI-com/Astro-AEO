@@ -12,7 +12,7 @@ import { join, posix } from 'node:path';
 import ts from 'typescript-floor';
 import { describe, expect, test } from 'vitest';
 import { sourceSpecifiers } from '../../ops/lib/import-closure.mjs';
-import { PACKAGE_ROOT } from '../setup/paths.js';
+import { PACKAGE_ROOT } from '../paths.js';
 import * as config from './architecture.config.js';
 import * as rules from './architecture.rules.js';
 

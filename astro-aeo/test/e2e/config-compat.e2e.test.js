@@ -2,7 +2,7 @@ import { test, expect, describe, beforeAll } from 'vitest';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../setup/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../testing/paths.js';
 import { LEGACY_MOVES } from '../../src/engine/config/config-removed.js';
 
 // The 2.0 compatibility guarantee, asserted by building the same site twice:

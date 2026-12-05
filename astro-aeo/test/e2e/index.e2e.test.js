@@ -2,8 +2,8 @@ import { test, expect, describe, beforeAll } from 'vitest';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { ASTRO_BIN, CLI_BIN, PACKAGE_ROOT, fixture } from '../setup/paths.js';
-import { verifyTabPanels } from '../contracts/tab-panels.js';
+import { ASTRO_BIN, CLI_BIN, PACKAGE_ROOT, fixture } from '../../testing/paths.js';
+import { verifyTabPanels } from '../../testing/contracts/tab-panels.js';
 
 const DEMO = fixture('sites', 'demo');
 const DIST = join(DEMO, 'dist');

@@ -93,8 +93,8 @@ surface is rejected.
 `integration`. The folder is mixed. Its root files and `src/entries/analytics.js` are edge-safe:
 they are built into the user's server or edge function, so they may not import `node:` modules or
 any Node-zone file. `build/` and `node/` are in the Node zone. The generated module crosses that
-line on purpose, so its targets are pinned (see below). Enforced by `test/repo/architecture.test.js`
-(rules and allow table in [`architecture.config.js`](../../../test/repo/architecture.config.js)).
+line on purpose, so its targets are pinned (see below). Enforced by `testing/checks/architecture.test.js`
+(rules and allow table in [`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 

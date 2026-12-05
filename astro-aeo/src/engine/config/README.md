@@ -209,8 +209,8 @@ All of it runs in Node, never at request time: `resolveConfig` is called by the 
 `DEFAULT_SECTIONS`). The whole folder is in the Node zone: it may use `node:` modules, and no
 edge-safe file (one built into the user's server or edge function) may import it. Code that the
 runtime also needs, such as `resolveSiteMeta`, therefore lives in an edge-safe feature and is only
-re-exported here. Enforced by `test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+re-exported here. Enforced by `testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 

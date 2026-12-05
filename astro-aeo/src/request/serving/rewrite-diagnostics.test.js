@@ -2,7 +2,7 @@
 import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { companionRewriteWarning, corpusRewriteWarning, createFetchFailureSink, isForbiddenPrerenderedRewriteError, isNoMatchingStaticPathError, resetRewriteWarningsForTest, rewriteFailureCause, warnDevCompanionRewriteFailure, warnDevCorpusRewriteFailure } from './rewrite-diagnostics.js';
-import { PACKAGE_ROOT } from '../../../test/setup/paths.js';
+import { PACKAGE_ROOT } from '../../../testing/paths.js';
 
 /** The shape Astro throws: an AstroError carrying a stable `title`. */
 function noMatchingStaticPath(pathname = '/alpha/') {

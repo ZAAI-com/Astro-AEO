@@ -13,7 +13,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
-import { PACKAGE_ROOT, REPO_ROOT } from '../setup/paths.js';
+import { PACKAGE_ROOT, REPO_ROOT } from '../paths.js';
 
 /**
  * @typedef {object} Candidate

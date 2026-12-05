@@ -1,6 +1,6 @@
 // @ts-check
 import { describe, expect, test } from 'vitest';
-import { ACCEPT_CONTRACT } from '../../../../test/contracts/accept.js';
+import { ACCEPT_CONTRACT } from '../../../base/shared/http/accept-contract.js';
 import { createCloudflareHandler } from './cloudflare-handler.js';
 import { EDGE_MANIFEST_PATHNAME, createEdgeNegotiator, readEdgeManifest, withVaryAccept } from './handler.js';
 import { createNetlifyHandler } from './netlify-handler.js';

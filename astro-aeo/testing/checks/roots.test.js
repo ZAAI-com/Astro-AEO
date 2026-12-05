@@ -2,7 +2,10 @@
 import { accessSync, constants, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { ASTRO_BIN, CLI_BIN, PACKAGE_ROOT, REPO_ROOT, fixture } from '../setup/paths.js';
+import { ASTRO_BIN, CLI_BIN, PACKAGE_ROOT, REPO_ROOT, fixture } from '../paths.js';
+
+/** This file holds sample lines of the patterns it detects, so the scans leave it out. */
+const SELF = join(PACKAGE_ROOT, 'testing/checks/roots.test.js');
 
 describe('repository roots', () => {
   test('PACKAGE_ROOT is the astro-aeo package', () => {
@@ -86,7 +89,7 @@ describe('tool roots', () => {
   // so the roots stay right when a tool moves or the package moves into a workspace.
   test('the tool folders take their roots from ops/lib/paths.mjs', () => {
     const helper = join(PACKAGE_ROOT, 'ops/lib/paths.mjs');
-    const files = ['ops', 'release', 'benchmarks', 'testing'].flatMap((folder) => scripts(join(PACKAGE_ROOT, folder))).filter((file) => file !== helper);
+    const files = ['ops', 'release', 'benchmarks', 'testing'].flatMap((folder) => scripts(join(PACKAGE_ROOT, folder))).filter((file) => file !== helper && file !== SELF);
     expect(files.length).toBeGreaterThan(30);
     const offenders = files.flatMap((file) =>
       readFileSync(file, 'utf8')
@@ -102,10 +105,10 @@ describe('tool roots', () => {
     expect(climbsToAFolder("const FALLBACK = fileURLToPath(new URL('../serving/fallback.js', import.meta.url));")).toBe(false);
   });
 
-  // Tests take the roots from test/setup/paths.js, so a moved test keeps finding the package.
-  test('tests take their roots from test/setup/paths.js', () => {
-    const self = join(PACKAGE_ROOT, 'test/repo/roots.test.js');
-    const files = [...scripts(join(PACKAGE_ROOT, 'src')).filter((file) => file.endsWith('.test.js')), ...scripts(join(PACKAGE_ROOT, 'test'))].filter((file) => file !== self);
+  // Tests take the roots from testing/paths.js, so a moved test keeps finding the package.
+  test('tests take their roots from testing/paths.js', () => {
+    const tests = [...scripts(join(PACKAGE_ROOT, 'src')), ...scripts(join(PACKAGE_ROOT, 'testing'))].filter((file) => file.endsWith('.test.js'));
+    const files = [...tests, ...scripts(join(PACKAGE_ROOT, 'test'))].filter((file) => file !== SELF);
     expect(files.length).toBeGreaterThan(150);
     const offenders = files.flatMap((file) =>
       readFileSync(file, 'utf8')

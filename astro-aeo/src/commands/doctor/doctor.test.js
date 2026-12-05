@@ -9,7 +9,7 @@ import { outputRootId, representationMetadata } from '../../base/output/build/ow
 import { prefersMarkdown } from '../../base/shared/http/negotiate.js';
 import { DoctorInvocationError, runDoctor } from './doctor.js';
 import { runFix } from './fix/fix.js';
-import { CLI_BIN } from '../../../test/setup/paths.js';
+import { CLI_BIN } from '../../../testing/paths.js';
 
 /** @type {string[]} */
 const roots = [];

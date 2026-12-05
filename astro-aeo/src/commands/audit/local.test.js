@@ -9,7 +9,7 @@ import { createAuditReport, serializeAuditReport } from './report.js';
 import { createPageSnapshot } from '../../base/cache/evidence.js';
 import { outputRootId } from '../../base/output/build/ownership.js';
 import { scoreFindings } from './score.js';
-import { fixture } from '../../../test/setup/paths.js';
+import { fixture } from '../../../testing/paths.js';
 
 /** @type {string[]} */
 const roots = [];

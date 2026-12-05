@@ -119,8 +119,8 @@ Every file is edge-safe and runs at build time, at request time and in `extractH
 `src/entries/defuddle.js`), `page`, `serving` and `config` (which validates extraction selectors
 with it). The folder is edge-safe: it is built into the user's server or edge function, so it may
 not import `node:` modules or any Node-zone file, and its only bare imports are `turndown` and
-`linkedom/worker`. Enforced by `test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+`linkedom/worker`. Enforced by `testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 
@@ -155,7 +155,7 @@ not import `node:` modules or any Node-zone file, and its only bare imports are 
 | `real-pages.test.js` | Markup copied from live pages in `fixtures/html/extract-real`: each `.html` input (with an optional `.options.json`) is compared with its `.md` file snapshot. |
 
 The demo build in `test/e2e/index.e2e.test.js` also checks tab panels through
-`test/contracts/tab-panels.js`. All run in the `unit` project:
+`testing/contracts/tab-panels.js`. All run in the `unit` project:
 
 ```bash
 pnpm test src/content/extract/

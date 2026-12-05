@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { auditDist } from '../../src/commands/audit/local.js';
 import { spawnProcessTree } from '../../ops/lib/process-tree.mjs';
-import { fetchWithHost, stopProcess, waitForReady } from '../adapters/helpers.js';
-import { installedBin, REPO_ROOT } from '../setup/paths.js';
+import { fetchWithHost, stopProcess, waitForReady } from '../../testing/adapter-helpers.js';
+import { installedBin, REPO_ROOT } from '../../testing/paths.js';
 
 // Every EmDash site renders on demand, so a build emits no page HTML. Each example
 // is built once here, audited, then served from its standalone Node entry so the

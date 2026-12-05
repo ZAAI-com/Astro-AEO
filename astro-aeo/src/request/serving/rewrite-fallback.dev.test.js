@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname, join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT } from '../../../test/setup/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT } from '../../../testing/paths.js';
 
 // Astro's `findRouteToRewrite` commits to the first route whose pattern matches,
 // and its only rejection branch reads `route.distURL`, which a development

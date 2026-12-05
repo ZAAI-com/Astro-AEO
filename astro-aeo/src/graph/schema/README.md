@@ -223,8 +223,8 @@ in the architecture guard (`components`), not part of `schema`.
 `schema` may import only `shared`. It is imported by `page`, `semantic`, `plugins`, `audit`,
 `starlight` and the `components` barrel. The whole folder, `components/` included, is edge-safe:
 it is built into the user's server or edge function, so it may not import `node:` modules or any
-Node-zone file. Enforced by `test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+Node-zone file. Enforced by `testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 
@@ -258,7 +258,7 @@ Node-zone file. Enforced by `test/repo/architecture.test.js` (rules and allow ta
 | `schema.test.js` | `unit` | The graph API through `src/entries/schema.js`: builders, IDs and references, merging and ownership, validation and serialization. |
 | `entity-id.test.js` | `unit` | `resolveEntityId`. |
 | `schema-google.test.js` | `unit` | Google profiles and warnings, and the `google-*` findings the audit produces through `auditPages` only for a Google schema target. |
-| `components/schema-components.e2e.test.js` | `unit` | Runs `astro build` on `fixtures/sites/schema-tools/static` and checks every component's output against `test/contracts/schema-components.js`. |
+| `components/schema-components.e2e.test.js` | `unit` | Runs `astro build` on `fixtures/sites/schema-tools/static` and checks every component's output against `testing/contracts/schema-components.js`. |
 | `components/schema-components.ssr.test.js` | `ssr` | The same contract on pages rendered on demand by `fixtures/sites/schema-tools/node`. |
 | `test/e2e/golden-1.2.e2e.test.js` | `unit` | The serialized output of the six components that existed in 1.2, frozen in `fixtures/golden/golden-1.2/expected.json`. |
 

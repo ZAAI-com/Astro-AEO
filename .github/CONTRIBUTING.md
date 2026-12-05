@@ -9,7 +9,7 @@ projects in `examples/` are members that link it from the working tree. Paths su
 
 Start with the contributor pages: the [source map](../astro-aeo/src/README.md) (how the
 features fit together; it lists every feature folder),
-[testing](../astro-aeo/test/README.md) (running and placing tests) and
+[testing](../astro-aeo/testing/README.md) (running and placing tests) and
 [releasing](../astro-aeo/release/README.md) (changesets and the release
 gates). Read a folder's README before you change it.
 
@@ -41,7 +41,7 @@ because Vitest runs files concurrently and two Astro builds cannot safely share 
 - Use plain ESM JavaScript with `// @ts-check` and JSDoc.
 - Keep edge-safe code free of `node:` imports. Edge-safe code is every file under `src/` outside
   the Node zone; the [source map](../astro-aeo/src/README.md#where-code-may-run) says which files those are,
-  and `test/repo/architecture.test.js` enforces it.
+  and `testing/checks/architecture.test.js` enforces it.
 - Update public declarations in the same change as their implementation.
 - Keep configuration changes additive within a major. A rename keeps the old key working with
   a warning until the next major, which removes it with a named error.

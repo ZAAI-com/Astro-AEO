@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { buildAdapter, emittedJavaScript, fixture, nonEmptyFile, readJson, unresolvedRelativeImports } from './helpers.js';
+import { buildAdapter, emittedJavaScript, fixture, nonEmptyFile, readJson, unresolvedRelativeImports } from '../../testing/adapter-helpers.js';
 import { DEVELOPMENT_DYNAMIC_ROUTE_LOADER_SENTINEL, DEVELOPMENT_LOOPBACK_SENTINEL } from '../../src/request/serving/build/virtual-plugin.js';
 
 const serverEntryAdapters = ['node', 'cloudflare', 'deno'];

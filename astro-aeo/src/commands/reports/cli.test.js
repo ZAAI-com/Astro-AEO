@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { CLI_BIN } from '../../../test/setup/paths.js';
+import { CLI_BIN } from '../../../testing/paths.js';
 it('routes actual report stdin through the CLI and keeps JSON stdout clean', () => {
   const result = spawnSync(process.execPath, [CLI_BIN, 'report', 'traffic', '-', '--format', 'json'], { input: '', encoding: 'utf8' });
   expect(result.status).toBe(0);

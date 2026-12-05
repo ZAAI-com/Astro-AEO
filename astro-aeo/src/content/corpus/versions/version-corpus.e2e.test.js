@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT } from '../../../../test/setup/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT } from '../../../../testing/paths.js';
 import { runDoctor } from '../../../commands/doctor/doctor.js';
 import { runReport } from '../../../commands/reports/run-report.js';
 import { gunzipSync } from 'node:zlib';

@@ -25,7 +25,7 @@ export default defineConfig({
   root: PACKAGE_ROOT,
   test: {
     // The root `globalSetup` runs once per run, whichever projects are selected.
-    globalSetup: ['test/setup/clear-processing-caches.js'],
+    globalSetup: ['testing/clear-processing-caches.js'],
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'fixtures/**', 'examples/**'],
     // The build e2e spawns `astro build`, which is slower than the default timeouts.
     testTimeout: 120000,
@@ -40,9 +40,9 @@ export default defineConfig({
             'ops/**/*.test.{js,ts}',
             'release/**/*.test.{js,ts}',
             'benchmarks/**/*.test.{js,ts}',
+            // `testing/checks/` holds the repository-wide checks (roots, path tripwire, architecture guard).
             'testing/**/*.test.{js,ts}',
-            // Repository-wide checks (roots, path tripwire). The rest of test/ has its own projects.
-            'test/repo/**/*.test.js',
+            // Whole-package builds; the other folders of test/ have their own projects.
             'test/e2e/**/*.test.js',
           ],
           // The two e2e suites that boot a server are opt-in: *.dev.test.js spawns

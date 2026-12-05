@@ -16,7 +16,7 @@ import * as diagnosticsManifest from '../../base/cache/diagnostics.js';
 import * as schemaCorpus from '../../graph/semantic/schema-corpus.js';
 import * as evidence from '../../base/cache/evidence.js';
 import * as distHtml from '../../content/page/build/dist-html.js';
-import { PACKAGE_ROOT } from '../../../test/setup/paths.js';
+import { PACKAGE_ROOT } from '../../../testing/paths.js';
 
 vi.mock('../../base/cache/private-lock.js', { spy: true });
 vi.mock('../../base/cache/diagnostics.js', { spy: true });

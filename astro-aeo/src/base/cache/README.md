@@ -59,8 +59,8 @@ Everything here runs at build time or in the CLI, never at request time.
 folders), `discovery` (IndexNow), `audit`, `reports`, `doctor` and `integration`. The whole folder
 is in the Node zone: it may use `node:` modules, and no edge-safe file (one built into the user's
 server or edge function) may import it, not even the pure `stage-cache.js`. Enforced by
-`test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)).
+`testing/checks/architecture.test.js` (rules and allow table in
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
 ### Invariants
 
@@ -111,7 +111,7 @@ Private-file staging is also covered by `src/engine/integration/build-done.test.
 pnpm test src/base/cache/
 ```
 
-The Vitest config's root `globalSetup`, `test/setup/clear-processing-caches.js`, runs before
+The Vitest config's root `globalSetup`, `testing/clear-processing-caches.js`, runs before
 every test run. Fixture and example builds import the working tree, but the processing cache keys on
 the package version, so a warm cache would hide extractor edits. It deletes only `processing-v1`
 folders, never the rest of `.astro/aeo-cache`.

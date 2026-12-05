@@ -148,12 +148,12 @@ Paths are relative to this folder.
 ### Allowed imports
 
 `doctor` may import `audit`, `cache`, `edge`, `output` and `shared` (`ALLOW` in
-[`architecture.config.js`](../../../test/repo/architecture.config.js)). Only the bin entry
+[`architecture.config.js`](../../../testing/checks/architecture.config.js)). Only the bin entry
 `src/commands/cli/astro-aeo.js` imports it. The whole folder is in the Node zone; `fix` is a
 declared sub-area. It uses `extractPageFacts` from `audit`, the deployment facts path from `cache`,
 the edge manifest reader from `src/request/edge/runtime/handler.js`, the ownership helpers and
 `commitFileTransaction` from `output`, and `ACCEPT_CONTRACT` from `shared`. Enforced by
-`test/repo/architecture.test.js`.
+`testing/checks/architecture.test.js`.
 
 ### Invariants
 
@@ -166,7 +166,7 @@ the edge manifest reader from `src/request/edge/runtime/handler.js`, the ownersh
 - The probe is anonymous and bounded: an `http:` or `https:` URL without credentials, a fixed set of
   requests to that origin, `credentials: 'omit'`, no redirect followed, and a timeout per request.
   Its negotiation check uses `ACCEPT_CONTRACT` (`src/base/shared/http/accept-contract.js`), the
-  table the middleware and the edge handlers are tested against through `test/contracts/accept.js`.
+  table the middleware and the edge handlers are tested against.
 - Doctor refuses a project directory that is a symbolic link, and uses the build facts in
   `.astro/aeo-cache/deployment-v1.json` only after checking their shape.
 - `fix` is a dry run unless `--write` is given, edits exactly one file, and refuses anything
