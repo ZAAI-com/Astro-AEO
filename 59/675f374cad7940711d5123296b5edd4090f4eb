@@ -1,0 +1,41 @@
+astro-aeo/src/README.md
+  s_6e417685d83f35::t_39d2f3668141bf 19
+astro-aeo/testing/checks/roots.test.js
+  s_6e417685d83f35::t_d638db83e12c79 117
+  s_6e417685d83f35::t_edb9c216ff3708 109,111-116
+astro-aeo/testing/checks/paths.test.js
+  s_6e417685d83f35::t_904eb7c3f783c9 9-15,34-41,65-78,83-84,91,154,159,165
+  s_6e417685d83f35::t_3b78f9305af06a 416-428,432-444
+  s_6e417685d83f35::t_e74758af801a85 429-431
+astro-aeo/testing/README.md
+  s_6e417685d83f35::t_2e5bb709a32b4e 74-76,93-95,98-99,103
+  s_6e417685d83f35::t_904eb7c3f783c9 8
+  s_6e417685d83f35::t_ec396e4b6440d7 4-7,16-18
+.github/CONTRIBUTING.md
+  s_6e417685d83f35::t_39d2f3668141bf 8
+astro-aeo/release/README.md
+  s_6e417685d83f35::t_39d2f3668141bf 9,35,170
+astro-aeo/release/package-smoke.mjs
+  s_6e417685d83f35::t_39d2f3668141bf 70-71
+.claude/CLAUDE.md
+  s_6e417685d83f35::t_842511ecf59fa3 34-38,169
+  s_6e417685d83f35::t_5f13c5aabfdb86 24,167-168,180
+  s_6e417685d83f35::t_2e5f035e9d096d 39
+  s_6e417685d83f35::t_239661b0a63762 40-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "59675f374cad7940711d5123296b5edd4090f4eb",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
