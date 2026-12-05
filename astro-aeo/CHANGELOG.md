@@ -2,6 +2,55 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 2.1.0
+
+### Minor Changes
+
+- Reorganize the package's internal source layout by feature. Public import paths, the `astro-aeo`
+  command, the GitHub Action and all generated output are unchanged. The feature folders are grouped
+  into areas (`src/<area>/<feature>/`, for example `src/base/output/`). The entry files that belong
+  to no feature now sit in `src/entries/`, and the `exports` map points there under the same
+  subpaths.
+
+  The documentation moved with the code. The repository README, now `docs/README.md`, is a short
+  landing page, and each feature has its own reference in its folder's `README.md`, which ships in
+  the package. The setup prompt, the standards and compatibility page and the upgrade notes for 1.2
+  to 1.4 moved to `astro-aeo/docs/`. The guides that earlier READMEs linked to as separate
+  pages (content optimization, doctor, Google schema profiles, RAG ingestion and reports) are now
+  sections of the audit, doctor, schema, RAG and reports READMEs; their old GitHub addresses, linked
+  from the READMEs of earlier releases, no longer resolve.
+
+  The package now lives in the `astro-aeo/` folder at the root of the repository, beside the example
+  projects. Installing from npm is unchanged. A git dependency on the repository root
+  (`"astro-aeo": "github:ZAAI-com/Astro-AEO"`) no longer works with npm, yarn or Bun; install from
+  the npm registry, or with pnpm use `pnpm add "github:ZAAI-com/Astro-AEO#path:/astro-aeo"`.
+
+  Benchmark regression explanation: the release benchmark compares against the published 1.6.0
+  baseline, so it still reports the Cloudflare build output growth that 2.0.0 explained (`linkedom`
+  0.18.15's prebuilt worker). This release moves and splits source files and adds no runtime behavior.
+  The package tarball is also larger than the baseline (581 kB packed and 2.1 MB unpacked, against
+  495 kB and 1.9 MB in 1.6.0). Part of that is code added in 2.0.0 and 2.0.1; the rest is the
+  feature READMEs, which now ship with their reference and maintainer sections and never reach a
+  consumer's build output. Both sizes stay under the package size ceilings.
+
+### Patch Changes
+
+- Bug fixes:
+
+  - `corpus.tokenizer.module` and `analytics.adapter.module` accept Windows paths such as `C:\site\tokenizer.mjs`, like the other module options. They were rejected as remote URLs. `analytics.adapter.module` also accepts `FILE:` URLs in any letter case, and a remote URL with leading spaces is now rejected when the configuration is read instead of disabling delivery during the build.
+  - A page catalog whose `module` has spaces around it now loads instead of being skipped with a warning.
+  - Setting only `discovery.indexNow.state: 'stateless'` no longer warns about a `submit: "changed"` you did not set.
+  - With a custom corpus tokenizer, companion pages are counted only when `corpus.manifest` is on, the only place that count is used. Live corpus requests call the tokenizer less, and a tokenizer that fails only on a companion page no longer switches the whole corpus to the built-in tokenizer.
+  - The `corpus-tokenizer-fallback` warning no longer says the plan was restarted when the configured tokenizer failed to load.
+  - The live schema corpus (`/schema/graph.jsonld`, `/schema/schema-map.xml`) now lets unexpected errors through to Astro, like the text corpora, so `astro dev` shows them and servers log them. Expected failures still answer the short plain-text 500 or 503.
+  - Builds keep two schema graph findings that differ only by their JSON pointer, and two graph plugin diagnostics that differ only by the plugin that reported them, as request time already did.
+  - When the schema corpus fails because two pages disagree about the same entity, the finding now names the page and keeps its JSON pointer.
+  - The order of entries in the schema graph, the schema map and the build's ownership records no longer depends on the language setting of the machine that builds or serves the site.
+  - An artifact commit error now names the transform that returned a non-string value, not the first transform of the page.
+  - A failed build whose diagnostics manifest could not be updated now says so, instead of reporting a marker cleanup failure.
+  - The diagnostics manifest now also records a marker cleanup failure that happens while a validation error stops the build.
+  - When a build fails during or after Astro-AEO's own build step, Astro-AEO still removes its private source markers from the built HTML and releases its build locks.
+
 ## 2.0.1
 
 Benchmark regression explanation: the release benchmark still compares against the published 1.6.0
