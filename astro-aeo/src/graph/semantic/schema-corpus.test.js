@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { describe, expect, test } from 'vitest';
-import { resolveConfig } from '../../config/config.js';
+import { resolveConfig } from '../../engine/config/config.js';
 import { createGraph } from '../../entries/schema.js';
 import { enrichHtmlHead } from './head.js';
 import { renderSchemaCorpus, SCHEMA_MAP_NAMESPACE, siteFindingLocations, validateCollectedSchemaGraphs } from './schema-corpus.js';

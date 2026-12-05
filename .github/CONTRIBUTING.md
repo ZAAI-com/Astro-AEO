@@ -50,10 +50,11 @@ because Vitest runs files concurrently and two Astro builds cannot safely share 
 - Do not add a runtime dependency without explaining why the existing browser APIs and five
   dependencies cannot provide the capability.
 
-When adding a configuration option, update its default and validation (`src/config/config.js` and
-`CONFIG_SHAPE`), the schema definition, the public and resolved types, the configuration reference
-in `src/config/README.md`, the changelog (through a changeset) and the consumer type fixture, then
-regenerate the JSON schema with `pnpm run schema:generate` instead of editing it by hand.
+When adding a configuration option, update its default and validation (`src/engine/config/config.js`
+and `CONFIG_SHAPE`), the schema definition, the public and resolved types, the configuration
+reference in `src/engine/config/README.md`, the changelog (through a changeset) and the consumer
+type fixture, then regenerate the JSON schema with `pnpm run schema:generate` instead of editing it
+by hand.
 
 ## Changesets and pull requests
 

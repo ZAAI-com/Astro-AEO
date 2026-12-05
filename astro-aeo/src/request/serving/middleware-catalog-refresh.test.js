@@ -11,7 +11,7 @@ const catalog = vi.hoisted(() => ({
 }));
 
 vi.mock('./runtime-config.js', async () => {
-  const { resolveConfig } = await import('../../config/config.js');
+  const { resolveConfig } = await import('../../engine/config/config.js');
   catalog.listPages = vi.fn(async () => {
     const revision = catalog.revision;
     if (catalog.gate) await catalog.gate;

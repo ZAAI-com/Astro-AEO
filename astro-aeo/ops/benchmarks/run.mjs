@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import { parseDocument } from '../../src/base/shared/html/html-document.js';
 import { DEFAULT_EXTRACTION, htmlToMarkdownWithDiagnostics } from '../../src/content/extract/html-to-md.js';
-import { resolveConfig } from '../../src/config/config.js';
+import { resolveConfig } from '../../src/engine/config/config.js';
 import { RuntimeCorpusLimitError, serveLlmsIndex } from '../../src/request/serving/serve.js';
 import { RELEASE_THRESHOLDS } from './thresholds.mjs';
 import { compareBenchmarkReports, findBenchmarkRegressionExplanations } from './comparison.mjs';

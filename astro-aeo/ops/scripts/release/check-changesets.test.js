@@ -30,7 +30,7 @@ const inPackage = (paths) => paths.map((path) => `${PACKAGE_DIR}/${path}`);
 
 /** Every path is committed to a throwaway repository, then edited alone or in groups. */
 const SHIPPED = inPackage(['package.json', 'README.md', 'LICENSE', 'src/entries/index.js', 'src/request/edge/runtime/handler.js', 'src/entries/components.js', 'src/commands/audit/cli/audit.js', 'src/commands/cli/astro-aeo.js', 'src/content/corpus/README.md', 'schema/astro-aeo.schema.json']);
-const COLOCATED_TESTS = inPackage(['src/config/config.test.js', 'cli/audit.test.js', 'components/index.test.ts']);
+const COLOCATED_TESTS = inPackage(['src/engine/config/config.test.js', 'cli/audit.test.js', 'components/index.test.ts']);
 const UNSHIPPED = [
   ...inPackage([
     'ops/scripts/release/release-check.mjs',

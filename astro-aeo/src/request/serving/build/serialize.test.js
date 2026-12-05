@@ -1,6 +1,6 @@
 import { test, expect, describe } from 'vitest';
 import { findNonSerializable, nonSerializableWarning, runtimeConfigProjection, toSource } from './serialize.js';
-import { resolveConfig } from '../../../config/config.js';
+import { resolveConfig } from '../../../engine/config/config.js';
 
 /** Evaluate emitted source the way the virtual module's importer would. */
 const roundTrip = (value) => new Function(`return (${toSource(value)});`)();

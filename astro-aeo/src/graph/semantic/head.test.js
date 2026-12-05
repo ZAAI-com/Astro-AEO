@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { resolveConfig } from '../../config/config.js';
+import { resolveConfig } from '../../engine/config/config.js';
 import { serializeJsonLd } from '../schema/serialize-jsonld.js';
 import { enrichHtmlHead, stripAeoHeadMarkers } from './head.js';
 

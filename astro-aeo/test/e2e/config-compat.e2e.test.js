@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../setup/paths.js';
-import { LEGACY_MOVES } from '../../src/config/config-removed.js';
+import { LEGACY_MOVES } from '../../src/engine/config/config-removed.js';
 
 // The 2.0 compatibility guarantee, asserted by building the same site twice:
 //
@@ -78,7 +78,7 @@ describe('a 1.0 configuration is rejected', () => {
     ].map((from) => {
       const move = LEGACY_MOVES.find((candidate) => candidate.from === from);
       expect(move, from).toBeDefined();
-      return /** @type {import('../../src/config/config-removed.js').LegacyMove} */ (move);
+      return /** @type {import('../../src/engine/config/config-removed.js').LegacyMove} */ (move);
     });
     for (const move of used) expect(output, move.from).toContain(`${move.from} -> ${move.to}`);
   });

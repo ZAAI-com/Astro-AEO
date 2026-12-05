@@ -127,7 +127,7 @@ describe('relativeImportClosure on this repository', () => {
     const files = local(closure.files.keys());
 
     expect(files.length).toBeGreaterThan(80);
-    expect(files).toContain('src/config/config.js');
+    expect(files).toContain('src/engine/config/config.js');
     // Reached only through `new URL('./runtime/fallback.js', import.meta.url)`.
     expect(files).toContain('src/request/serving/fallback.js');
     expect(closure.unresolved).toEqual([]);

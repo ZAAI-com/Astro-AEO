@@ -35,7 +35,7 @@ A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its
 - **[domain-profile.json](src/discovery/README.md#profile-email)**: a `/.well-known/domain-profile.json` identity file for authoritative answers about your site.
 - **[Validator CLI](src/commands/cli/README.md)**: `npx astro-aeo validate` checks your build for common AEO mistakes.
 - **[Dev-server preview](src/request/serving/README.md)**: `llms.txt`, `robots.txt`, and `.md` companions are served live in `astro dev`.
-- **[Git last-modified](src/integration/README.md)**: freshness dates from git history or `article:modified_time`, with zero config.
+- **[Git last-modified](src/engine/integration/README.md)**: freshness dates from git history or `article:modified_time`, with zero config.
 
 ## Installation
 
@@ -97,7 +97,7 @@ aeo({
 });
 ```
 
-The [configuration reference](src/config/README.md) lists every option with its default.
+The [configuration reference](src/engine/config/README.md) lists every option with its default.
 
 ## Documentation
 
@@ -105,7 +105,7 @@ Each feature has its own page.
 
 | Topic | Page |
 |---|---|
-| Every option and its default | [Configuration reference](src/config/README.md) |
+| Every option and its default | [Configuration reference](src/engine/config/README.md) |
 | Per-page options, authored sources, dynamic routes, catalogs, content and CMS helpers | [Pages](src/content/page/README.md) |
 | Which part of a rendered page becomes Markdown | [Extraction](src/content/extract/README.md) |
 | Custom renderers and the MDX and Defuddle adapters | [Markdown renderers](src/content/renderers/README.md) |
@@ -129,7 +129,7 @@ Each feature has its own page.
 | Every audit rule ID | [Audit rules](../docs/rules.md) |
 | `astro-aeo doctor` and `astro-aeo fix` | [Doctor and fix](src/commands/doctor/README.md) |
 | `astro-aeo report` | [Read-only data reports](src/commands/reports/README.md) |
-| How build and request-time processing fit together | [How It Works](src/integration/README.md) |
+| How build and request-time processing fit together | [How It Works](src/engine/integration/README.md) |
 | AI-assisted installation | [Setup prompt](docs/SETUP_PROMPT.md) |
 | Standards status, complementary tools, supported surfaces | [Standards and compatibility](docs/STANDARDS_AND_COMPATIBILITY.md) |
 | Upgrade notes for 1.2, 1.3 and 1.4 | [Migrating from earlier versions](docs/migrating.md) |

@@ -1,6 +1,6 @@
 import { test, expect, describe, vi } from 'vitest';
 import { absoluteUrl, basePrefix, buildPage, mdHrefFor, mdPathnameFor, pagePathForMdPath, urlPath } from './page-model.js';
-import { resolveConfig } from '../../config/config.js';
+import { resolveConfig } from '../../engine/config/config.js';
 import { defineAeoPage } from '../../entries/page.js';
 import { serializeJsonLd } from '../../graph/schema/serialize-jsonld.js';
 import mdxRenderer from '../../entries/mdx.js';

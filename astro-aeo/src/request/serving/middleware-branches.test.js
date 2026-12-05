@@ -9,7 +9,7 @@ const loopback = vi.hoisted(() => ({
 }));
 
 vi.mock('./runtime-config.js', async () => {
-  const { resolveConfig } = await import('../../config/config.js');
+  const { resolveConfig } = await import('../../engine/config/config.js');
   return {
     RUNTIME: {
       command: 'preview',
@@ -67,7 +67,7 @@ vi.mock('./serve.js', async (importOriginal) => {
 
 const { onRequest, isInternalAeoRequest } = await import('../../entries/middleware.js');
 const { RUNTIME } = await import('./runtime-config.js');
-const { resolveConfig } = await import('../../config/config.js');
+const { resolveConfig } = await import('../../engine/config/config.js');
 const serve = await import('./serve.js');
 const { COLLECT_FLAG } = await import('../../content/page/page-marker.js');
 const FETCH_STATE = Symbol.for('astro.fetchState');

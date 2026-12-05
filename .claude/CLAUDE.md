@@ -94,12 +94,12 @@ The architecture guard, `test/repo/architecture.test.js`, enforces most of these
   Keep its policies and messages stable (`src/base/output/build/artifacts-messages.test.js`).
 - **The source marker is private transport.** `AeoPage` and the Starlight route data emit it only
   under the collection flag; the build always strips it, and request-time responses are redacted,
-  errors and opted-out pages included (`src/integration/strip-markers.test.js`,
+  errors and opted-out pages included (`src/engine/integration/strip-markers.test.js`,
   `src/content/page/marker-paths.e2e.test.js`).
 - **Five hooks.** `src/entries/index.js` wires exactly `astro:config:setup`, `astro:server:start`,
   `astro:config:done`, `astro:routes:resolved` and `astro:build:done`; `astro:server:start` only
   records the development server's address for the loopback
-  (`src/integration/integration-lifecycle.test.js`).
+  (`src/engine/integration/integration-lifecycle.test.js`).
 
 ## Frozen surface
 
@@ -188,9 +188,9 @@ pnpm run release:check -- --quick        # the broad gate before handoff
 
 ## Configuration, schema and releases
 
-- A configuration change keeps these aligned: `src/config/config.js` and `CONFIG_SHAPE`,
+- A configuration change keeps these aligned: `src/engine/config/config.js` and `CONFIG_SHAPE`,
   `ops/scripts/schema/schema-definition.mjs`, the declarations (`ResolvedAstroAeoConfig`
-  included), the reference in `src/config/README.md`, a changeset, tests, and
+  included), the reference in `src/engine/config/README.md`, a changeset, tests, and
   `test/fixtures/consumers/types-consumer/consumer.ts`. Then run `pnpm run schema:generate`;
   never hand-edit `schema/astro-aeo.schema.json` or anything else in `schema/`.
 - Published behavior, configuration, types, generated output or runtime compatibility changes

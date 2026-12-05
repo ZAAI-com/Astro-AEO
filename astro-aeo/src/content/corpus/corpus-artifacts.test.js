@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { resolveConfig } from '../../config/config.js';
+import { resolveConfig } from '../../engine/config/config.js';
 import { createLocaleSnapshot } from '../../base/shared/locale.js';
 import { planCorpusArtifacts } from './corpus-artifacts.js';
 import { BUILTIN_CORPUS_TOKENIZER } from './corpus-tokenizer.js';

@@ -68,11 +68,11 @@ server or edge function) may import it, not even the pure `stage-cache.js`. Enfo
   copies only selected metadata from a page record (pathname, source strategy and path, extraction
   diagnostics, diagnostics), never source or rendered content, and keeps only well-formed version 1
   diagnostics. It is written with mode `0600`: staged through the build's writer by
-  `src/integration/build-stages/writer.js`, or written atomically (temporary file, then rename)
-  by `writeDiagnosticsManifest`, which `src/integration/build-done.js` calls.
-- `deployment-v1.json` (mode `0600`, staged by `src/integration/build-stages/writer.js`) holds
-  output mode, adapter name, base, build format, trailing slash, negotiation mode, edge provider and
-  an ownership digest. Names and modes only, never a path or an environment value.
+  `src/engine/integration/build-stages/writer.js`, or written atomically (temporary file, then
+  rename) by `writeDiagnosticsManifest`, which `src/engine/integration/build-done.js` calls.
+- `deployment-v1.json` (mode `0600`, staged by `src/engine/integration/build-stages/writer.js`)
+  holds output mode, adapter name, base, build format, trailing slash, negotiation mode, edge
+  provider and an ownership digest. Names and modes only, never a path or an environment value.
 - `pages-v1.json` and `trace-v1.json` are mode `0600` and share one content-derived `buildDigest`.
   They hold hashes, labels and counts: no source bodies, source locations, URLs or diagnostic
   messages. Trace outcomes and cache reasons are filtered through fixed allowlists. Private RAG
@@ -104,7 +104,7 @@ server or edge function) may import it, not even the pure `stage-cache.js`. Enfo
 | `diagnostics.test.js` | The manifest holds only private metadata, never page content. |
 | `evidence.test.js` | Snapshot hashes, redaction, `0600` modes, digest parity and output restoration. |
 
-Private-file staging is also covered by `src/integration/build-done.test.js`. All run in the
+Private-file staging is also covered by `src/engine/integration/build-done.test.js`. All run in the
 `unit` project:
 
 ```bash

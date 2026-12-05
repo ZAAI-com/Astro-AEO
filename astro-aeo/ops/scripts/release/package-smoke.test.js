@@ -19,7 +19,7 @@ describe('package contents derived from this repository', () => {
   test('derives a complete, resolvable requirement set', () => {
     expect(requirements.problems).toEqual([]);
     expect(requirements.required.size).toBeGreaterThan(200);
-    for (const path of ['package.json', 'README.md', 'LICENSE', 'src/commands/cli/astro-aeo.js', 'src/config/config.js', 'src/commands/doctor/doctor.js']) {
+    for (const path of ['package.json', 'README.md', 'LICENSE', 'src/commands/cli/astro-aeo.js', 'src/engine/config/config.js', 'src/commands/doctor/doctor.js']) {
       expect(requirements.required.has(path), path).toBe(true);
     }
     // Reached without an import statement: a literal URL and the analytics `local()` helper.
@@ -31,12 +31,12 @@ describe('package contents derived from this repository', () => {
 
   test('fails when a file an export target imports is missing', () => {
     const errors = checkPackContents({
-      files: files.filter((path) => path !== 'src/config/config.js'),
+      files: files.filter((path) => path !== 'src/engine/config/config.js'),
       tracked: files,
       requirements,
     });
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatch(/^required package file is absent: src\/config\/config\.js \(static reference '.+' in src\/.+, from export "[^"]+" \(default\)\)$/);
+    expect(errors[0]).toMatch(/^required package file is absent: src\/engine\/config\/config\.js \(static reference '.+' in src\/.+, from export "[^"]+" \(default\)\)$/);
   });
 
   test('fails when an export target itself is missing', () => {
@@ -73,7 +73,7 @@ describe('package contents derived from this repository', () => {
 
   test('fails when a maintainer note is present, and lets a feature README ship', () => {
     const notes = ['src/README.md', 'src/base/output/README.md', 'src/base/shared/README.md'];
-    const shipped = ['README.md', 'src/content/corpus/README.md', 'src/content/corpus/rag/README.md', 'src/integration/README.md'];
+    const shipped = ['README.md', 'src/content/corpus/README.md', 'src/content/corpus/rag/README.md', 'src/engine/integration/README.md'];
     const errors = checkPackContents({
       files: [...new Set([...files, ...shipped, ...notes])],
       tracked: [...new Set([...files, ...shipped, ...notes])],

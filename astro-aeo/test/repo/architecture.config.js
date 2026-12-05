@@ -26,8 +26,7 @@ export const AREAS = {
   discovery: ['discovery'],
   request: ['serving', 'edge', 'analytics', 'plugins'],
   commands: ['cli', 'audit', 'doctor', 'reports'],
-  config: ['config'],
-  integration: ['integration'],
+  engine: ['integration', 'config'],
   starlight: ['starlight'],
   emdash: ['emdash'],
 };

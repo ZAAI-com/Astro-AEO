@@ -43,9 +43,9 @@ Two words recur below:
 
 ## The build flow
 
-`src/entries/index.js` creates one state object per `aeo()` call (`src/integration/state.js`)
-and wires five Astro hooks to modules in `src/integration/hooks/` and
-`src/integration/runtime-snapshot.js`.
+`src/entries/index.js` creates one state object per `aeo()` call (`src/engine/integration/state.js`)
+and wires five Astro hooks to modules in `src/engine/integration/hooks/` and
+`src/engine/integration/runtime-snapshot.js`.
 Astro decides the call order. In a build, `astro:config:setup` comes first and
 `astro:build:done` last; `astro:routes:resolved` and `astro:config:done` may arrive in either
 order, and the code is written not to depend on which comes first. In `astro dev`,
@@ -68,14 +68,14 @@ flowchart TD
   build --> final
 ```
 
-1. **`astro:config:setup`** (`hooks/config-setup.js`) resolves the configuration (`src/config/`),
-   warns about options that are functions and so cannot reach request time, and creates the
-   plugin dispatcher with the internal semantic plugin. It decides whether to register
-   `@astrojs/sitemap`, rejects a static edge plugin on a project with an adapter, and injects the
-   fallback routes (`fallback-routes.js`) when an adapter is configured, or in `astro dev` when the
-   project's own `/404` is a redirect. It then calls `updateConfig` to add the sitemap finalizer
-   integration and the Vite plugins (the runtime-config plugin, and the analytics plugin when
-   analytics is enabled), and registers the middleware with
+1. **`astro:config:setup`** (`hooks/config-setup.js`) resolves the configuration
+   (`src/engine/config/`), warns about options that are functions and so cannot reach request time,
+   and creates the plugin dispatcher with the internal semantic plugin. It decides whether to
+   register `@astrojs/sitemap`, rejects a static edge plugin on a project with an adapter, and
+   injects the fallback routes (`fallback-routes.js`) when an adapter is configured, or in
+   `astro dev` when the project's own `/404` is a redirect. It then calls `updateConfig` to add the
+   sitemap finalizer integration and the Vite plugins (the runtime-config plugin, and the analytics
+   plugin when analytics is enabled), and registers the middleware with
    `addMiddleware({ order: 'pre', entrypoint: 'astro-aeo/middleware' })`.
 2. **`astro:routes:resolved`** (`hooks/routes-resolved.js`) rebuilds the route facts on every
    call: concrete route paths and dynamic matchers (used for collision checks), page route
@@ -93,12 +93,14 @@ flowchart TD
 5. **`astro:build:done`** (`hooks/astro-build-done.js`) decides who owns the corpus. The runtime
    owns it when a project page renders on demand or the site has more than one configured origin
    (`runtimeOwnsCorpus`). Adapter presence alone is not evidence, because the injected fallback
-   routes themselves promote the build to server output. The hook merges the catalog, renderer
-   and route diagnostics into one array and calls `onBuildDone` in `src/integration/build-done.js`,
-   which returns the writer. The hook keeps that writer in the state object.
+   routes themselves promote the build to server output. The hook merges the catalog, renderer and
+   route diagnostics into one array and calls `onBuildDone` in
+   `src/engine/integration/build-done.js`, which returns the writer. The hook keeps that writer in
+   the state object.
 
 `onBuildDone` opens the processing cache (`src/base/cache/`) and the IndexNow private state, then
-runs these stages in order (modules under `src/integration/build-stages/` unless named otherwise):
+runs these stages in order (modules under `src/engine/integration/build-stages/` unless named
+otherwise):
 
 1. Load catalogs and keep the descriptors this build may publish (`catalogs.js`).
 2. Merge Astro's concrete pages with the catalog descriptors and run the `page:discovered` plugin
@@ -116,9 +118,9 @@ runs these stages in order (modules under `src/integration/build-stages/` unless
 10. Stage `llms.txt`, `llms-full.txt` and RAG records (`src/content/corpus/build/emit-corpus.js`),
     or reserve their paths for the middleware when the runtime owns the corpus.
 11. Stage the domain profile (`src/discovery/build/emit-domain-profile.js`).
-12. Strip the source marker from every page that had one (`src/integration/strip-markers.js`).
-    This runs unconditionally, after every generator, so it also covers pages all generators
-    skipped.
+12. Strip the source marker from every page that had one
+    (`src/engine/integration/strip-markers.js`). This runs unconditionally, after every generator,
+    so it also covers pages all generators skipped.
 13. Stage the URL map (`src/discovery/build/url-map.js`).
 14. Withhold stale-file deletion when the page inventory is incomplete.
 15. Stage IndexNow (`indexnow.js`), run the plugins' build-complete stage, and stage build
@@ -132,7 +134,7 @@ project routes, `public/` files and existing destinations, applies the validatio
 writes through `commitFileTransaction`: every write is staged before any destination is moved, and
 a caught error rolls back. See [`src/base/output/README.md`](base/output/README.md).
 
-**The sitemap finalizer.** `src/integration/sitemap-finalizer.js` is a second integration,
+**The sitemap finalizer.** `src/engine/integration/sitemap-finalizer.js` is a second integration,
 `astro-aeo/sitemap-finalizer`, which `astro:config:setup` appends to the project's integration
 list, so Astro runs its `astro:build:done` after Astro-AEO's own. It takes the retained writer,
 stages `robots.txt` and the sitemap alias and validates the sitemap
@@ -341,14 +343,14 @@ Some references are invisible to a plain import graph. Each is pinned by a test.
 
 | Mechanism | What it carries | Pinned by |
 | --- | --- | --- |
-| Virtual module `astro-aeo:runtime-config`, served by `src/request/serving/build/virtual-plugin.js` and read only by `src/request/serving/runtime-config.js` | The runtime snapshot (`runtimeSnapshot` in `src/integration/runtime-snapshot.js`: the serializable configuration projection, site facts, route facts, ownership flags), lazy loaders for catalogs, Markdown renderers, runtime plugins and the corpus tokenizer, the standalone Markdown sources (imported with `?raw`, leading frontmatter stripped), and the two development sources below, or `null` | `src/request/serving/build/virtual-plugin.test.js`; R3 allows `astro-aeo:` imports in edge-safe code |
+| Virtual module `astro-aeo:runtime-config`, served by `src/request/serving/build/virtual-plugin.js` and read only by `src/request/serving/runtime-config.js` | The runtime snapshot (`runtimeSnapshot` in `src/engine/integration/runtime-snapshot.js`: the serializable configuration projection, site facts, route facts, ownership flags), lazy loaders for catalogs, Markdown renderers, runtime plugins and the corpus tokenizer, the standalone Markdown sources (imported with `?raw`, leading frontmatter stripped), and the two development sources below, or `null` | `src/request/serving/build/virtual-plugin.test.js`; R3 allows `astro-aeo:` imports in edge-safe code |
 | Virtual module `astro-aeo:dynamic-routes` | Development only: lazy imports of prerendered dynamic route modules, as a startup list or, for `devDynamicDiscovery: 'hot'`, through Astro's `virtual:astro:routes` | `test/adapters/build.test.js` asserts its sentinels are absent from every adapter build |
 | Virtual module `astro-aeo:dev-loopback` | Development only: the loopback origin and nonce, and an import of `src/request/serving/dev-loopback.js` by absolute path | `test/adapters/build.test.js` (sentinels absent); R5 (no static importer of the loopback) |
 | Virtual module `astro-aeo:analytics-middleware`, from `src/request/analytics/build/analytics-plugin.js` | Generated only when analytics is enabled (outside `astro dev`, not when a static edge plugin is configured). Its plugin also resolves `astro-aeo/middleware`, so the registered middleware becomes this module. It imports shipped files by absolute path: `src/entries/middleware.js`, `src/request/serving/runtime-config.js`, `src/request/analytics/analytics-middleware.js`, `src/request/analytics/delivery.js` and, for the JSONL sink, `src/request/analytics/node/jsonl-sink.js` | R12 pins exactly those targets and their zones; `src/request/analytics/build/analytics-plugin.test.js` |
 | Virtual modules `virtual:astro-aeo/starlight-options` and `virtual:astro-aeo/emdash` | The Starlight plugin's options for its route middleware; the EmDash bridge, the only module that imports `emdash`, resolved from the project root | `src/starlight/starlight.test.js`, `src/emdash/emdash.test.js` |
-| `new URL('<path>', import.meta.url)` | Files read or imported by path: the fallback route entry `src/request/serving/fallback.js` (from `src/integration/fallback-routes.js`), `package.json`, the schemas `src/commands/reports/contracts.js` reads by name, and the generated-module targets above | R12 (every such URL resolves; a computed one must match a tracked file); the tarball check requires every target to ship |
+| `new URL('<path>', import.meta.url)` | Files read or imported by path: the fallback route entry `src/request/serving/fallback.js` (from `src/engine/integration/fallback-routes.js`), `package.json`, the schemas `src/commands/reports/contracts.js` reads by name, and the generated-module targets above | R12 (every such URL resolves; a computed one must match a tracked file); the tarball check requires every target to ship |
 | Bare self-specifiers | `astro-aeo/middleware` (registered by `astro:config:setup`), `astro-aeo/starlight/route-data` (Starlight route middleware, order `post`), `astro-aeo/emdash/catalog` (the EmDash catalog module) | `src/request/analytics/build/analytics-plugin.test.js`, `src/starlight/starlight.test.js`, `src/emdash/emdash.test.js`; `ops/scripts/release/package-smoke.mjs` resolves `astro-aeo/middleware` in an installed consumer |
-| Non-enumerable property on the integration object | `Symbol.for('astro-aeo.indexnow.prepare-input')`, defined in `src/entries/index.js`, which the `indexnow prepare` command reads from the loaded Astro configuration | `src/integration/index-config.test.js` |
+| Non-enumerable property on the integration object | `Symbol.for('astro-aeo.indexnow.prepare-input')`, defined in `src/entries/index.js`, which the `indexnow prepare` command reads from the loaded Astro configuration | `src/engine/integration/index-config.test.js` |
 
 ## The guard
 
@@ -417,10 +419,10 @@ To change the structure on purpose, edit `architecture.config.js` as
   middleware's collection flag is set. The build strips it from every page unconditionally, and
   request-time responses are redacted before they are converted or forwarded, errors and opted-out
   pages included. A build that fails after Astro-AEO's step still strips it before the process
-  ends ([When a build fails](integration/README.md#when-a-build-fails)).
+  ends ([When a build fails](engine/integration/README.md#when-a-build-fails)).
 - **The build and the runtime agree on who owns the corpus.** The build decides with
-  `runtimeOwnsCorpus` in `src/integration/runtime-snapshot.js`, and the runtime snapshot carries
-  the facts the middleware needs (`buildOwnsCorpora`, `dynamicPagesUnreachable`), so the
+  `runtimeOwnsCorpus` in `src/engine/integration/runtime-snapshot.js`, and the runtime snapshot
+  carries the facts the middleware needs (`buildOwnsCorpora`, `dynamicPagesUnreachable`), so the
   middleware declines rather than shadow emitted corpus bytes with a shorter live render.
   `robots.txt` and the domain profile depend only on configuration and are never declined.
 
@@ -474,7 +476,6 @@ says why. The other exports point into `schema/` (generated JSON schemas) and `p
 | [`commands/cli`](commands/cli/README.md) | The `astro-aeo` bin entry and the formatting, I/O and CSP helpers its commands share | Node |
 | [`commands/doctor`](commands/doctor/README.md) | `astro-aeo doctor` and `astro-aeo fix` | Node |
 | [`commands/reports`](commands/reports/README.md) | Read-only `astro-aeo report` data reports | Node |
-| [`config`](config/README.md) | Resolves and validates configuration, including the removed 1.0 keys | Node |
 | [`content/corpus`](content/corpus/README.md) | `llms.txt`, `llms-full.txt`, chunks, manifests, versions and RAG records | edge-safe, except `build/` |
 | [`content/extract`](content/extract/README.md) | Turns rendered HTML into Markdown: selectors, DOM passes, Turndown | edge-safe |
 | [`content/markdown`](content/markdown/README.md) | `.md` companions and the alternate link tag | edge-safe, except `build/` |
@@ -482,9 +483,10 @@ says why. The other exports point into `schema/` (generated JSON schemas) and `p
 | [`content/renderers`](content/renderers/README.md) | Source-aware Markdown renderers and the MDX and Defuddle adapters | edge-safe, except `build/` |
 | [`discovery`](discovery/README.md) | `robots.txt`, domain profile, crawler registry, URL map, sitemap, IndexNow | edge-safe, except `build/`, `cli/` |
 | [`emdash`](emdash/README.md) | EmDash CMS integration and its catalog | edge-safe (entry `src/entries/emdash.js` is Node) |
+| [`engine/config`](engine/config/README.md) | Resolves and validates configuration, including the removed 1.0 keys | Node |
+| [`engine/integration`](engine/integration/README.md) | The Astro integration: hooks, build stages, fallback routes | Node |
 | [`graph/schema`](graph/schema/README.md) | Schema.org graph API, JSON-LD components, Google profile checks | edge-safe |
 | [`graph/semantic`](graph/semantic/README.md) | `AeoHead` and the managed head metadata and graph | edge-safe |
-| [`integration`](integration/README.md) | The Astro integration: hooks, build stages, fallback routes | Node |
 | [`request/analytics`](request/analytics/README.md) | Opt-in request analytics: observation middleware, delivery, the JSONL sink | edge-safe, except `build/`, `node/` |
 | [`request/edge`](request/edge/README.md) | Static edge negotiation: the build plugin and the Cloudflare, Netlify and Vercel handlers | edge-safe, except `build/` |
 | [`request/plugins`](request/plugins/README.md) | Plugin API: validation, stages, build and request-time dispatch | edge-safe, except `build/` |

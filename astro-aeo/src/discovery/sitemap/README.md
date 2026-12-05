@@ -68,7 +68,7 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
 
 ### Invariants
 
-- Astro-AEO never writes sitemap XML. `src/integration/hooks/config-setup.js` adds the
+- Astro-AEO never writes sitemap XML. `src/engine/integration/hooks/config-setup.js` adds the
   auto-registered `@astrojs/sitemap` (when the plan says so) before the separate
   `astro-aeo/sitemap-finalizer` integration, whose `astro:build:done` hook runs
   `finalizeSitemapOutputs` once the sitemap files exist.

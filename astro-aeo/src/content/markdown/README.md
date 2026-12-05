@@ -2,7 +2,7 @@
 
 Every eligible page gets a `.md` companion: its authored Markdown when the page supplies it,
 otherwise Markdown extracted from the rendered HTML. The `markdown` options are listed in the
-[configuration reference](../../config/README.md). Each part is documented where it lives:
+[configuration reference](../../engine/config/README.md). Each part is documented where it lives:
 
 - [Serving .md companions and content negotiation](../../request/serving/README.md)
 - [Extraction](../extract/README.md): which part of a rendered page becomes Markdown
@@ -11,7 +11,7 @@ otherwise Markdown extracted from the rendered HTML. The `markdown` options are 
 
 Each eligible page also links to its companion with `<link rel="alternate" type="text/markdown">`,
 set by `markdown.alternateLink` (`'auto'`, `'always'` or `'never'`) in the
-[configuration reference](../../config/README.md).
+[configuration reference](../../engine/config/README.md).
 
 ## Working on this code
 

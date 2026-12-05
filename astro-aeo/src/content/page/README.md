@@ -208,7 +208,7 @@ modules. Build time: runs in Node inside the integration, never at request time.
 | `page-version.js` | `isPageVersion` (a version label that is one safe path segment) and `isVersionGroup`. Edge-safe. |
 | `source-kind.js` | The source kinds (`markdown`, `mdx`, `astro`, `cms`, `rendered`, `custom`) and `sourceKindFor`, which infers one from a source path. Edge-safe. |
 | `route-facts.js` | `routePatternFor`: the route pattern a pathname matches, from route mechanics only. Edge-safe. |
-| `site-meta.js` | `resolveSiteMeta`: the site name and description for corpus headers (explicit `site`, then `site.profile`, then the home page title, then the hostname). Edge-safe, re-exported by `src/config/config.js`. |
+| `site-meta.js` | `resolveSiteMeta`: the site name and description for corpus headers (explicit `site`, then `site.profile`, then the home page title, then the hostname). Edge-safe, re-exported by `src/engine/config/config.js`. |
 | `AeoPage.astro` | The `<AeoPage>` component. Emits the marker script only while the collection flag is set. Exported through `src/entries/components.js`. |
 | `build/collect.js` | `collectPages`: reads each built page, resolves authored source (marker, Markdown route or catalog), reads git dates and calls `buildPage`, with the processing cache. Build time. |
 | `build/catalogs.js` | Catalog preflight (`preloadCatalogModules`), specifier resolution, listing (`loadCatalogPages`) and the overlay merge with concrete routes (`mergeCatalogPages`). Build time. |
@@ -244,8 +244,9 @@ in the Node zone and is the only part that may read the filesystem, run git, imp
   prerender pass or a request-time rewrite. An ordinary page request never carries it. The payload
   goes through the same XSS-safe serializer as the JSON-LD components.
 - Marker removal is an unconditional build-time pass, independent of generators
-  (`src/integration/strip-markers.js`). At request time, collected responses are also stripped
-  before conversion or forwarding, including errors and opted-out pages (in `src/request/serving/`).
+  (`src/engine/integration/strip-markers.js`). At request time, collected responses are also
+  stripped before conversion or forwarding, including errors and opted-out pages (in
+  `src/request/serving/`).
 - `readMarker` prefers an authored marker over an `inferred` one. Inferred facts still fill a
   missing `version`, `versionGroup` or `versionLinks`, and an inferred `localeFallback` always
   survives.
@@ -287,8 +288,8 @@ in the Node zone and is the only part that may read the filesystem, run git, imp
 | `marker-paths.e2e.test.js` | Builds `test/fixtures/sites/marker-paths`: markers are removed from file-format and status pages. |
 
 The build-time marker pass and inferred markers are also covered by
-`src/integration/strip-markers.test.js` and `src/starlight/marker.test.js`. All of these run in the
-`unit` project:
+`src/engine/integration/strip-markers.test.js` and `src/starlight/marker.test.js`. All of these run
+in the `unit` project:
 
 ```bash
 pnpm test src/content/page/

@@ -2,7 +2,7 @@ import { test, expect, vi } from 'vitest';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { resolveConfig } from '../../../config/config.js';
+import { resolveConfig } from '../../../engine/config/config.js';
 import { runtimeConfigProjection } from '../../serving/build/serialize.js';
 import { analyticsMiddlewarePlugin, preloadAnalytics, validateAnalyticsSurface, analyticsSurface, ANALYTICS_MIDDLEWARE_ID } from './analytics-plugin.js';
 import aeo from '../../../entries/index.js';

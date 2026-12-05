@@ -193,7 +193,7 @@ describe('Markdown links', () => {
     // Floors: an empty or broken scan must not pass silently.
     expect(sources.length).toBeGreaterThanOrEqual(40);
     expect(sources).toContain('docs/README.md');
-    expect(sources).toContain('astro-aeo/src/config/README.md');
+    expect(sources).toContain('astro-aeo/src/engine/config/README.md');
     expect(result.links).toBeGreaterThanOrEqual(100);
     expect(result.anchors).toBeGreaterThanOrEqual(10);
   });

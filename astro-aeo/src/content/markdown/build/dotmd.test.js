@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { createArtifactWriter } from '../../../base/output/build/artifacts.js';
-import { resolveConfig } from '../../../config/config.js';
+import { resolveConfig } from '../../../engine/config/config.js';
 import { emitDotMd, hasMarkdownAlternateLink, matchMarkdownAlternateLinks } from './dotmd.js';
 
 describe('hasMarkdownAlternateLink', () => {

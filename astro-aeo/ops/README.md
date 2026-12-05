@@ -33,7 +33,7 @@ marker file:
 
 Only `paths.mjs` may find a root from its own location. No other file under `ops/scripts/` or
 `ops/benchmarks/` may count `..` from `import.meta.url`; `test/repo/roots.test.js` fails on any
-line that does. (Imports such as `'../../../src/config/config.js'` are ordinary module imports
+line that does. (Imports such as `'../../../src/engine/config/config.js'` are ordinary module imports
 and are allowed.)
 
 ## Common commands

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { resolveConfig } from '../../config/config.js';
+import { resolveConfig } from '../../engine/config/config.js';
 import { planCorpusArtifacts } from '../../content/corpus/corpus-artifacts.js';
 import { createLocaleSnapshot } from '../../base/shared/locale.js';
 import { renderMarkdownDocument } from '../../content/markdown/markdown-doc.js';

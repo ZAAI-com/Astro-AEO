@@ -21,7 +21,7 @@ wrote in a private ownership ledger, so a later build can refresh or remove exac
 | `artifact-path.js` | edge-safe | `assertExactPathname`, `exactPathnameIdentity` and `matchesExactPathname`: the one canonical spelling of a configured artifact pathname |
 | `build/artifacts.js` | Node | Facade: `createArtifactWriter`, the `Artifact` and `ArtifactOwner` types, and re-exports. Callers import only this file |
 | `build/deferred-writer.js` | Node | The writer the build uses: collects claims, arbitrates, commits in one transaction, redacts, settles. Defines `ArtifactValidationError` |
-| `build/immediate-writer.js` | Node | Writes each artifact at once, for callers that do not ask for `deferred` (for example `src/integration/sitemap-finalizer.js`) |
+| `build/immediate-writer.js` | Node | Writes each artifact at once, for callers that do not ask for `deferred` (for example `src/engine/integration/sitemap-finalizer.js`) |
 | `build/claim-resolution.js` | Node | `resolveClaimSet`: arbitrates every claim against its peers, project routes, `public/` and existing output |
 | `build/stale-outputs.js` | Node | Finds outputs the prior ledger recorded that this build no longer claims, and the ledger a read-only build keeps |
 | `build/ownership.js` | Node | The ownership manifest: path, version, output-root digest, reading, ETags, safe recorded paths |
@@ -29,7 +29,7 @@ wrote in a private ownership ledger, so a later build can refresh or remove exac
 | `build/writer-content.js` | Node | `OWNER_ORDER`, owner normalization and labels, content snapshots |
 | `build/writer-paths.js` | Node | Served-path, base, label and filesystem helpers, and the route pattern matcher |
 
-The build creates the deferred writer in `src/integration/build-stages/writer.js`.
+The build creates the deferred writer in `src/engine/integration/build-stages/writer.js`.
 `src/commands/doctor/fix/fix.js` also uses `commitFileTransaction`, and the audit, doctor and
 reports features read the ownership manifest through `build/ownership.js`.
 

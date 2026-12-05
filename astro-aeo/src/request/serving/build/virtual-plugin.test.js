@@ -1,6 +1,6 @@
 import { test, expect, describe, vi } from 'vitest';
 import { aeoRuntimeConfigPlugin, DEV_ON_DEMAND_WARNING_KEY, DEVELOPMENT_DYNAMIC_ROUTE_LOADER_SENTINEL, DYNAMIC_ROUTES_ID, RUNTIME_CONFIG_ID } from './virtual-plugin.js';
-import { resolveConfig } from '../../../config/config.js';
+import { resolveConfig } from '../../../engine/config/config.js';
 
 let evaluatedHotModule = 0;
 

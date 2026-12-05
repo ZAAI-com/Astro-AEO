@@ -101,8 +101,8 @@ line on purpose, so its targets are pinned (see below). Enforced by `test/repo/a
 - `src/entries/analytics.js` is the node-free public observation and delivery API.
 - Enabled analytics generates a separate middleware module, `astro-aeo:analytics-middleware`:
   `analyticsMiddlewarePlugin` resolves `astro-aeo/middleware` to it, and
-  `src/integration/hooks/config-setup.js` adds the plugin only when analytics is enabled (and,
-  with a static edge plugin, only in development). The ordinary runtime projection
+  `src/engine/integration/hooks/config-setup.js` adds the plugin only when analytics is enabled
+  (and, with a static edge plugin, only in development). The ordinary runtime projection
   (`runtimeConfigProjection` in `src/request/serving/build/serialize.js`) drops the `analytics`
   configuration, so omitted and disabled analytics produce the same analytics-free server build.
 - The generated module imports shipped files by absolute path. Its targets and their zones are

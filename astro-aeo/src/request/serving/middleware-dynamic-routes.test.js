@@ -4,7 +4,7 @@ const discovery = vi.hoisted(() => ({ loads: 0 }));
 const secret = 'SECRET_GET_STATIC_PATHS_FAILURE';
 
 vi.mock('./runtime-config.js', async () => {
-  const { resolveConfig } = await import('../../config/config.js');
+  const { resolveConfig } = await import('../../engine/config/config.js');
   return {
     RUNTIME: {
       command: 'dev',

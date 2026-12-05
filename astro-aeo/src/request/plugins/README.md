@@ -110,7 +110,7 @@ development server. Enforced by `test/repo/architecture.test.js` (rules and allo
   cache keys do not depend on the checkout location.
 - `PLUGIN_PAGE_LOSS_CODES` names the isolations that lose a live page (as opposed to
   `plugin-scope-isolated`). Code that reasons about inventory completeness, such as IndexNow's
-  removal check in `src/integration/build-done.js`, reads this list instead of restating it.
+  removal check in `src/engine/integration/build-done.js`, reads this list instead of restating it.
 
 ### Tests
 

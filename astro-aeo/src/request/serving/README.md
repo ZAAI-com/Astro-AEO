@@ -183,7 +183,7 @@ edge layer: see [Static edge negotiation](../edge/README.md).
 | `dev-loopback.js` | Development-only transport: re-requests one page over the development server's own address after an in-process rewrite threw. |
 | `dynamic-routes.js` | `discoverRuntimeDynamicPaths`: in development only, evaluates `getStaticPaths()` of dynamic page routes through lazy loaders so an aggregate corpus can include their paths. |
 | `owned-artifacts.js` | `isOwnedArtifactPath`: whether a pathname is an artifact path Astro-AEO serves under the current configuration. |
-| `fallback.js` | The endpoint behind the injected fallback routes (`src/integration/fallback-routes.js`): `404` with `no-store`. Reaching it means the middleware declined. |
+| `fallback.js` | The endpoint behind the injected fallback routes (`src/engine/integration/fallback-routes.js`): `404` with `no-store`. Reaching it means the middleware declined. |
 | `runtime-config.js` | Imports the generated `astro-aeo:runtime-config` module and re-exports its values with types: `RUNTIME`, the catalog, renderer, plugin and tokenizer loaders, and the dynamic-route and loopback sources. |
 | `serve.js` | The public surface of `serve/` and the shared typedefs (`Runtime`, `HtmlLoad`, the loader types). Importers and their test mocks use this module. |
 | `serve/site.js` | Base, origin, locale-snapshot and path helpers. |
@@ -215,8 +215,8 @@ runs inside Vite during `astro dev` and `astro build`. Enforced by `test/repo/ar
 Request handling:
 
 - The entry stays the bare specifier `astro-aeo/middleware`, registered with `order: 'pre'` in
-  `src/integration/hooks/config-setup.js`, and Vite resolves it. `addMiddleware` itself must not
-  introduce an adapter requirement. When analytics is enabled,
+  `src/engine/integration/hooks/config-setup.js`, and Vite resolves it. `addMiddleware` itself must
+  not introduce an adapter requirement. When analytics is enabled,
   `src/request/analytics/build/analytics-plugin.js` resolves the same specifier to its generated
   wrapper.
 - Astro blanks request headers and query strings for prerendered routes. Content negotiation is

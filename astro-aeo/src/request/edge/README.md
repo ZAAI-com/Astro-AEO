@@ -97,14 +97,14 @@ type only, so a provider's build output never contains analytics code. Enforced 
   have fewer than 12 files (each costs cold-start time), stay within `edge`, `output` and `shared`,
   and never reach a Node-zone file, `dev-loopback.js`, `rewrite-diagnostics.js` or any
   `middleware.js`. Today each closure has 9 files.
-- The edge plugin registers no hook. `src/integration/hooks/config-setup.js` finds it with
+- The edge plugin registers no hook. `src/engine/integration/hooks/config-setup.js` finds it with
   `edgeProviderOf` and rejects it when the project's raw `astroConfig.adapter` is set (never
   `serverOutput`, which Astro-AEO's own fallback routes turn on for any adapter) or when
-  `markdown.negotiation` is `'off'`. `src/integration/hooks/routes-resolved.js` rejects it when a
-  page renders on demand (`hasOnDemandProjectPage`).
-- `src/integration/build-done.js` writes the manifest as the core artifact `edgeManifest`. Its body
-  comes from a `produce` callback that the deferred writer runs after ownership resolution and
-  before anything hashes it, so a displaced companion is never listed. `produce` is a core-only
+  `markdown.negotiation` is `'off'`. `src/engine/integration/hooks/routes-resolved.js` rejects it
+  when a page renders on demand (`hasOnDemandProjectPage`).
+- `src/engine/integration/build-done.js` writes the manifest as the core artifact `edgeManifest`.
+  Its body comes from a `produce` callback that the deferred writer runs after ownership resolution
+  and before anything hashes it, so a displaced companion is never listed. `produce` is a core-only
   facility: plugin envelopes keep a string body.
 - The handlers fail closed to the unmodified HTML response for a missing, malformed or
   future-version manifest. Only a valid manifest is cached, so a deploy that fixes a bad one takes

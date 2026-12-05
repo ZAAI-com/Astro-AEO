@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { resolveConfig } from '../../config/config.js';
+import { resolveConfig } from '../../engine/config/config.js';
 import { renderGroupedLlmsFullTxt, renderGroupedLlmsTxt, renderLanguageDirectory, renderSectionedCorpus } from './render-corpus.js';
 
 const siteMeta = { name: 'Site', description: 'A site.' };

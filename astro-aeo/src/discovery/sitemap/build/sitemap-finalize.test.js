@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { createArtifactWriter } from '../../../base/output/build/artifacts.js';
-import { resolveConfig } from '../../../config/config.js';
+import { resolveConfig } from '../../../engine/config/config.js';
 import { finalizeSitemapOutputs } from './sitemap-finalize.js';
 
 const VALID_SITEMAP = '<?xml version="1.0" encoding="UTF-8"?>' + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + '<url><loc>https://example.com/</loc></url></urlset>';

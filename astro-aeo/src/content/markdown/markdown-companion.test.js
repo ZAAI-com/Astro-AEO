@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { hasMarkdownCompanion } from './markdown-companion.js';
-import { resolveConfig } from '../../config/config.js';
+import { resolveConfig } from '../../engine/config/config.js';
 
 describe('hasMarkdownCompanion', () => {
   const config = resolveConfig({});

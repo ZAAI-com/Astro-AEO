@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 // there cannot expand getStaticPaths(), so it would shadow the file with a shorter
 // one. The middleware declines instead, and only when the two answers would differ.
 vi.mock('./runtime-config.js', async () => {
-  const { resolveConfig } = await import('../../config/config.js');
+  const { resolveConfig } = await import('../../engine/config/config.js');
   return {
     RUNTIME: {
       command: 'preview',
@@ -29,7 +29,7 @@ vi.mock('./runtime-config.js', async () => {
 
 const { onRequest } = await import('../../entries/middleware.js');
 const { RUNTIME } = await import('./runtime-config.js');
-const { resolveConfig } = await import('../../config/config.js');
+const { resolveConfig } = await import('../../engine/config/config.js');
 
 const INVENTORY_ARTIFACTS = ['/llms.txt', '/llms-full.txt', '/schema/graph.jsonld', '/schema/schema-map.xml'];
 

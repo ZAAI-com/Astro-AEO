@@ -76,20 +76,20 @@ scripts are inspected for graph assembly but never rewritten.
 `semantic` may import `schema` and `shared`. It is imported by `serving`, `integration` and the
 `components` barrel. The whole folder is edge-safe: it is built into the user's server or edge
 function, so it may not import `node:` modules or any Node-zone file. The same code runs at build
-time (`src/integration/build-stages/`) and at request time (`src/request/serving/`). Enforced by
-`test/repo/architecture.test.js` (rules and allow table in
+time (`src/engine/integration/build-stages/`) and at request time (`src/request/serving/`). Enforced
+by `test/repo/architecture.test.js` (rules and allow table in
 [`architecture.config.js`](../../../test/repo/architecture.config.js)).
 
 ### Invariants
 
 - Build and request time run the same `enrichHtmlHead`, registered as the internal
   `astro-aeo:semantic` plugin on `graph:build`: the build passes it to the dispatcher as an internal
-  plugin (`src/integration/hooks/config-setup.js`), request time loads it in
+  plugin (`src/engine/integration/hooks/config-setup.js`), request time loads it in
   `src/request/serving/serve/page.js`. Prerendered and on-demand pages therefore get the same head and graph.
 - `AeoHead` only serializes its props into the marker. Precedence and deduplication belong to
-  `enrichHtmlHead`, which also removes the marker. The build (`src/integration/strip-markers.js`)
-  and the middleware (`redactAeoHeadMarkers` in `src/request/serving/html-response.js`) strip any
-  marker left in a response.
+  `enrichHtmlHead`, which also removes the marker. The build
+  (`src/engine/integration/strip-markers.js`) and the middleware (`redactAeoHeadMarkers` in
+  `src/request/serving/html-response.js`) strip any marker left in a response.
 - `enrichHtmlHead` edits the head through targeted ranges and leaves other bytes alone. Authored
   JSON-LD scripts are inspected, never rewritten: the only script it writes is the one managed
   script (`data-astro-aeo-graph`).
@@ -100,7 +100,7 @@ time (`src/integration/build-stages/`) and at request time (`src/request/serving
   reuse its result. Bump that version when its output changes for a reason the cache key does not
   cover.
 - `renderSchemaCorpus` is pure, so the build writer
-  (`src/integration/build-stages/schema-corpus.js`) and the request-time responder
+  (`src/engine/integration/build-stages/schema-corpus.js`) and the request-time responder
   (`src/request/serving/serve/corpus.js`) produce byte-identical files.
 - Output order (graph entries, schema map entries, entity tie-breakers) uses the pinned English
   collation (`compareEnglish` in `src/base/shared/compare.js`), never the machine's locale.

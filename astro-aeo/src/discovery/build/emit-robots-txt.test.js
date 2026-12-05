@@ -1,6 +1,6 @@
 import { test, expect, describe } from 'vitest';
 import { buildRobotsTxt } from './emit-robots-txt.js';
-import { resolveConfig } from '../../config/config.js';
+import { resolveConfig } from '../../engine/config/config.js';
 
 describe('buildRobotsTxt', () => {
   test('allow then disallow, with sitemap and llms hints', () => {

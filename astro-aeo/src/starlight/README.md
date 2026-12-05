@@ -129,8 +129,8 @@ Enforced by `test/repo/architecture.test.js`.
   `{ fallback }`, never partial Markdown; `marker.js` stores that as `sourceFallback` and the page
   falls back to rendered extraction.
 - `src/entries/starlight.js` declares the `/[...slug]` route shape through `declareContentRoutes`
-  (`src/integration/content-routes.js`). Starlight's external page routes then count as content
-  routes for corpus ownership, and no other integration's routes are opted in.
+  (`src/engine/integration/content-routes.js`). Starlight's external page routes then count as
+  content routes for corpus ownership, and no other integration's routes are opted in.
 - Versions come only from explicit configuration. `versions.js` matches configured prefixes
   against the public `route.id`, before or after the locale segment, and reads no upstream plugin
   state and no source directory.

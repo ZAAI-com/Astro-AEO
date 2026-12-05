@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { resolveConfig } from '../../../config/config.js';
+import { resolveConfig } from '../../../engine/config/config.js';
 import { planCorpusArtifacts } from '../corpus-artifacts.js';
 import { createPluginDispatcher } from '../../../request/plugins/build/dispatcher.js';
 import { validateRagReplacement } from './rag-records.js';

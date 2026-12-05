@@ -1,6 +1,6 @@
 import { test, expect, describe } from 'vitest';
 import { renderLlmsTxt, renderLlmsFullTxt, selectFullTxtPages } from './render-llms-txt.js';
-import { resolveConfig } from '../../config/config.js';
+import { resolveConfig } from '../../engine/config/config.js';
 
 /** @param {Partial<any>} over */
 const page = (over) => ({

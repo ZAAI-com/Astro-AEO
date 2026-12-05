@@ -9,7 +9,7 @@ const FOLDER = 'astro-aeo';
 
 describe('rebaseTarget', () => {
   test('drops the package folder from a link into it', () => {
-    expect(rebaseTarget('astro-aeo/src/config/README.md', FOLDER)).toBe('src/config/README.md');
+    expect(rebaseTarget('astro-aeo/src/engine/config/README.md', FOLDER)).toBe('src/engine/config/README.md');
     expect(rebaseTarget('astro-aeo/src/graph/schema/README.md#json-ld-components', FOLDER)).toBe('src/graph/schema/README.md#json-ld-components');
     expect(rebaseTarget('./astro-aeo/CHANGELOG.md', FOLDER)).toBe('CHANGELOG.md');
     expect(rebaseTarget('astro-aeo/', FOLDER)).toBe('./');
@@ -31,7 +31,7 @@ describe('rebaseTarget', () => {
   });
 
   test('resolves a target against the folder of a source in a subfolder first', () => {
-    expect(rebaseTarget('../astro-aeo/src/config/README.md', FOLDER, 'docs')).toBe('src/config/README.md');
+    expect(rebaseTarget('../astro-aeo/src/engine/config/README.md', FOLDER, 'docs')).toBe('src/engine/config/README.md');
     expect(rebaseTarget('../astro-aeo/', FOLDER, 'docs')).toBe('./');
     expect(rebaseTarget('rules.md#rule-ids', FOLDER, 'docs')).toBe('../docs/rules.md#rule-ids');
     expect(rebaseTarget('./docs/migrating.md', FOLDER, 'docs')).toBe('../docs/docs/migrating.md');
@@ -55,14 +55,14 @@ describe('rebaseTarget', () => {
 describe('rebaseMarkdownLinks', () => {
   test('rewrites inline links, images, titles, angle brackets, definitions and HTML', () => {
     const source = [
-      'See [config](astro-aeo/src/config/README.md) and [rules](docs/rules.md "Rules").',
+      'See [config](astro-aeo/src/engine/config/README.md) and [rules](docs/rules.md "Rules").',
       '![logo](docs/logo.png) <a href="docs/x.md">x</a> <img src="docs/y.png">',
       '[spaced](<docs/a b.md>) and [top](#top) and [site](https://zaai.com/astro-aeo/).',
       '[ref]: docs/migrating.md#migrating-to-20',
     ].join('\n');
     expect(rebaseMarkdownLinks(source, FOLDER)).toBe(
       [
-        'See [config](src/config/README.md) and [rules](../docs/rules.md "Rules").',
+        'See [config](src/engine/config/README.md) and [rules](../docs/rules.md "Rules").',
         '![logo](../docs/logo.png) <a href="../docs/x.md">x</a> <img src="../docs/y.png">',
         '[spaced](<../docs/a b.md>) and [top](#top) and [site](https://zaai.com/astro-aeo/).',
         '[ref]: ../docs/migrating.md#migrating-to-20',
@@ -77,7 +77,7 @@ describe('rebaseMarkdownLinks', () => {
 
   test('re-bases every link form from a source in a subfolder', () => {
     const source = [
-      'See [config](../astro-aeo/src/config/README.md) and [rules](rules.md "Rules").',
+      'See [config](../astro-aeo/src/engine/config/README.md) and [rules](rules.md "Rules").',
       '![logo](logo.png) <a href="../.github/x.md">x</a> <img src="docs/y.png">',
       '[spaced](<a b.md>) and [top](#top) and [site](https://zaai.com/astro-aeo/).',
       '[ref]: docs/migrating.md#migrating-to-20',
@@ -88,7 +88,7 @@ describe('rebaseMarkdownLinks', () => {
     ].join('\n');
     expect(rebaseMarkdownLinks(source, FOLDER, 'docs')).toBe(
       [
-        'See [config](src/config/README.md) and [rules](../docs/rules.md "Rules").',
+        'See [config](src/engine/config/README.md) and [rules](../docs/rules.md "Rules").',
         '![logo](../docs/logo.png) <a href="../.github/x.md">x</a> <img src="../docs/docs/y.png">',
         '[spaced](<../docs/a b.md>) and [top](#top) and [site](https://zaai.com/astro-aeo/).',
         '[ref]: ../docs/docs/migrating.md#migrating-to-20',

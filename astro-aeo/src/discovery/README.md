@@ -81,7 +81,7 @@ in Astro's build or in the CLI and may use the filesystem. Enforced by
   not change when it grows. Analytics events record `CRAWLER_REGISTRY_VERSION` as
   `registryVersion`.
 - `robots.txt` is written last, by `src/discovery/sitemap/build/sitemap-finalize.js` (run from
-  `src/integration/sitemap-finalizer.js` in `astro:build:done`), because its `Sitemap:` and
+  `src/engine/integration/sitemap-finalizer.js` in `astro:build:done`), because its `Sitemap:` and
   `# llms.txt:` lines depend on what the build actually emitted.
 - Build output goes through the shared artifact writer (`src/base/output/build/artifacts.js`) with
   an owner name and a conflict policy, never with a direct file write. The owner names are listed in

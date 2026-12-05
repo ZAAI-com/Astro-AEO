@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import emdashAeo, { emdashDefaults } from '../entries/emdash.js';
-import { resolveConfig } from '../config/config.js';
+import { resolveConfig } from '../engine/config/config.js';
 
 const EMDASH = { name: 'emdash', hooks: {} };
 const roots = [];

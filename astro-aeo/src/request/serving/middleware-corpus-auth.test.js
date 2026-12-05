@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('./runtime-config.js', async () => {
-  const { resolveConfig } = await import('../../config/config.js');
+  const { resolveConfig } = await import('../../engine/config/config.js');
   return {
     RUNTIME: {
       command: 'preview',

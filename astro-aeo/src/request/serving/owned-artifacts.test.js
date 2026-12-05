@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { resolveConfig } from '../../config/config.js';
+import { resolveConfig } from '../../engine/config/config.js';
 import { isOwnedArtifactPath } from './owned-artifacts.js';
 
 describe('isOwnedArtifactPath', () => {
