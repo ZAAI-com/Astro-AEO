@@ -1,0 +1,31 @@
+name: Set up CI
+description: Install pnpm, the Node pinned in kit/config/.tool-versions (optionally Deno and Bun from the same file) and the workspace dependencies. Run it after actions/checkout.
+
+inputs:
+  runtimes:
+    description: "Set to 'true' to also install Deno and Bun from kit/config/.tool-versions, for the adapter runtime contract."
+    default: 'false'
+  registry-url:
+    description: Registry URL for actions/setup-node, which writes the npm auth configuration for it. Empty leaves npm's configuration alone.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: kit/config/.tool-versions
+        cache: 'pnpm'
+        registry-url: ${{ inputs.registry-url }}
+    - if: ${{ inputs.runtimes == 'true' }}
+      uses: denoland/setup-deno@v2
+      with:
+        deno-version-file: kit/config/.tool-versions
+    - if: ${{ inputs.runtimes == 'true' }}
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version-file: kit/config/.tool-versions
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile

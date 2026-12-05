@@ -346,6 +346,14 @@ every push to `main`:
 | `astro-node-runtime` | [`X1-Node-Compat.yml`](../../.github/workflows/X1-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
 | `node-compat` (Node 22.22.1, 24, 26) | Runs in `astro-aeo/`. Installs with the `kit/config/.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks, the CLI, and the starter's `node:test` suite (in `bundles/create-astro-aeo/`). The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
 
+Every job sets itself up the same way: after its own `actions/checkout`, it runs the local
+composite action [`.github/actions/setup-ci`](../../.github/actions/setup-ci/action.yml), which
+installs pnpm, the Node pinned in `kit/config/.tool-versions` and the locked dependencies. Jobs
+that run the adapter runtime contract pass `runtimes: 'true'` to get the pinned Deno and Bun too,
+and the publish job passes `registry-url`. A matrix leg that tests one Node, and the Astro pin
+steps, stay in the job. `workflows.test.js` guards this: no workflow sets up pnpm, Deno or Bun
+itself, and Node only for a matrix leg.
+
 A manual dispatch of W1-Test runs all of the above plus two jobs that pull requests never run:
 `release-readiness` (the full `release:check -- --require-clean`) and `action-upload` (a real
 SARIF upload).

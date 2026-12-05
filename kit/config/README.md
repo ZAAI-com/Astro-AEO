@@ -9,7 +9,7 @@ file here directly.
 | --- | --- | --- | --- |
 | `biome.base.jsonc` | Biome (lint and format) | `pnpm run lint`, `format`, `check` at the repository root, which pass `--config-path kit/config/biome.base.jsonc`, and editor Biome extensions pointed at it | None |
 | `tsconfig.base.json` | TypeScript compiler options | `pnpm run typecheck` (`tsc --noEmit -p src` in `astro-aeo/`), `pnpm run typecheck:starter` (the same in `bundles/create-astro-aeo/`) and editors opening a file in a package's `src/` | `astro-aeo/src/tsconfig.json` and `bundles/create-astro-aeo/src/tsconfig.json`: each extends it and declares its program (every `.js`, and in `astro-aeo` every `.d.ts`, under `src/` except tests) |
-| `.tool-versions` | Pinned Node, Deno and Bun (asdf format) | `node-version-file`, `deno-version-file` and `bun-version-file` in `.github/workflows/`, `astro-aeo/testing/check-runtime-version.mjs` (the adapter runtime suites), and Renovate's `asdf` manager, which finds the file in any folder | None |
+| `.tool-versions` | Pinned Node, Deno and Bun (asdf format) | `node-version-file`, `deno-version-file` and `bun-version-file` in `.github/actions/setup-ci/action.yml`, the one place the workflows set these up, `astro-aeo/testing/check-runtime-version.mjs` (the adapter runtime suites), and Renovate's `asdf` manager, which finds the file in any folder | None |
 
 A local version manager that looks for `.tool-versions` in the working folder and its parents
 (asdf, mise) no longer picks the pins up automatically, since the file is not at the root: install

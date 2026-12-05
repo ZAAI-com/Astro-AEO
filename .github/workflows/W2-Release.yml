@@ -22,11 +22,9 @@ jobs:
           persist-credentials: false
           # The release benchmark builds the published 1.6.0 tag, so fetch tags too.
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/setup-ci
         with:
-          node-version-file: kit/config/.tool-versions
-          cache: 'pnpm'
+          runtimes: 'true'
           registry-url: 'https://registry.npmjs.org'
       - name: Verify npm supports Trusted Publishing
         run: |
@@ -41,14 +39,6 @@ jobs:
           }
           console.log(`npm ${version} supports Trusted Publishing.`);
           NODE
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version-file: kit/config/.tool-versions
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: kit/config/.tool-versions
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
       - name: Verify release tag, package, adapters, and performance
         run: pnpm run release:check -- --tag "$GITHUB_REF_NAME" --require-tag --require-clean
         env:

@@ -286,6 +286,14 @@ function listFiles(directory, /** @type {RegExp} */ pattern) {
     .map((name) => `${directory}/${name}`);
 }
 
+/** The composite actions below `.github/actions/`, each in its own folder with an `action.yml`. */
+function localActionFiles() {
+  return readdirSync(join(REPO_ROOT, '.github/actions'))
+    .sort()
+    .map((name) => `.github/actions/${name}/action.yml`)
+    .filter((file) => existsSync(join(REPO_ROOT, file)));
+}
+
 /** The package workspace members: the published package (`astro-aeo/`, the one package at the root) and every folder under `bundles/` with a manifest (the private starter tool). */
 const MEMBER_ROOTS = [
   PACKAGE_ROOT,
@@ -295,13 +303,13 @@ const MEMBER_ROOTS = [
 ].sort();
 
 const sources = {
-  workflows: [...listFiles('.github/workflows', /\.ya?ml$/), 'action.yml'].flatMap((file) => workflowCandidates(file, parse(readFileSync(join(REPO_ROOT, file), 'utf8')))),
+  workflows: [...listFiles('.github/workflows', /\.ya?ml$/), ...localActionFiles(), 'action.yml'].flatMap((file) => workflowCandidates(file, parse(readFileSync(join(REPO_ROOT, file), 'utf8')))),
   // The workspace root's scripts delegate to the packages; the packages' name their files.
   'package.json': [REPO_ROOT, ...MEMBER_ROOTS].flatMap((root) => packageCandidates(readJson(join(root, 'package.json')), root)),
   conductor: ['.conductor/settings.toml', ...listFiles('.conductor/scripts', /\.sh$/)].flatMap((file) => plainTextCandidates(file, readFileSync(join(REPO_ROOT, file), 'utf8'))),
 };
 
-// Floors sit a little below today's counts (workflows 31, package.json 76 of which
+// Floors sit a little below today's counts (workflows 46, package.json 76 of which
 // 47 are exports, conductor 9). A sudden drop means the extractor stopped seeing
 // paths, not that the paths are fine. Lower a floor only when paths were removed on purpose.
 const FLOORS = { workflows: 18, 'package.json': 66, conductor: 7 };
@@ -310,6 +318,12 @@ describe('repository paths named by tooling', () => {
   test.each(Object.keys(FLOORS))('%s names enough paths for the check to mean something', (group) => {
     const key = /** @type {keyof typeof FLOORS} */ (group);
     expect(sources[key].length).toBeGreaterThanOrEqual(FLOORS[key]);
+  });
+
+  // A composite action under `.github/actions/` is read like a workflow: its `with:` inputs and run steps count.
+  test('reads the paths of the composite actions below .github/actions', () => {
+    const helper = sources.workflows.filter(({ source }) => source === '.github/actions/setup-ci/action.yml');
+    expect(helper.map(({ path }) => path)).toContain('kit/config/.tool-versions');
   });
 
   test.each(Object.keys(sources))('every path %s names exists', (group) => {
