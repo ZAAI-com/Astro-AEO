@@ -30,8 +30,8 @@ wrote in a private ownership ledger, so a later build can refresh or remove exac
 | `build/writer-paths.js` | Node | Served-path, base, label and filesystem helpers, and the route pattern matcher |
 
 The build creates the deferred writer in `src/integration/build-stages/writer.js`.
-`src/doctor/fix/fix.js` also uses `commitFileTransaction`, and the audit, doctor and reports
-features read the ownership manifest through `build/ownership.js`.
+`src/commands/doctor/fix/fix.js` also uses `commitFileTransaction`, and the audit, doctor and
+reports features read the ownership manifest through `build/ownership.js`.
 
 ### Allowed imports
 

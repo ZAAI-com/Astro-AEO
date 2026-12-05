@@ -33,7 +33,7 @@ A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its
 - **[robots.txt](src/discovery/README.md)**: allow search and retrieval bots, block training crawlers, with automatic `Sitemap:` and `llms.txt` hints.
 - **[Sitemap](src/discovery/sitemap/README.md)**: auto-wires the official [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/), verifies its build output before adding the `robots.txt` hint, and mirrors the index to a conventional `/sitemap.xml` when that target is free.
 - **[domain-profile.json](src/discovery/README.md#profile-email)**: a `/.well-known/domain-profile.json` identity file for authoritative answers about your site.
-- **[Validator CLI](src/cli/README.md)**: `npx astro-aeo validate` checks your build for common AEO mistakes.
+- **[Validator CLI](src/commands/cli/README.md)**: `npx astro-aeo validate` checks your build for common AEO mistakes.
 - **[Dev-server preview](src/request/serving/README.md)**: `llms.txt`, `robots.txt`, and `.md` companions are served live in `astro dev`.
 - **[Git last-modified](src/integration/README.md)**: freshness dates from git history or `article:modified_time`, with zero config.
 
@@ -124,11 +124,11 @@ Each feature has its own page.
 | Negotiation on static Cloudflare, Netlify and Vercel sites | [Static edge negotiation](src/request/edge/README.md) |
 | Starlight docs sites | [Starlight plugin](src/starlight/README.md) |
 | EmDash CMS sites | [EmDash CMS integration](src/emdash/README.md) |
-| `astro-aeo validate` | [Validator CLI](src/cli/README.md) |
-| `astro-aeo audit`, publishing advice, content optimization | [Audit](src/audit/README.md) |
+| `astro-aeo validate` | [Validator CLI](src/commands/cli/README.md) |
+| `astro-aeo audit`, publishing advice, content optimization | [Audit](src/commands/audit/README.md) |
 | Every audit rule ID | [Audit rules](../docs/rules.md) |
-| `astro-aeo doctor` and `astro-aeo fix` | [Doctor and fix](src/doctor/README.md) |
-| `astro-aeo report` | [Read-only data reports](src/reports/README.md) |
+| `astro-aeo doctor` and `astro-aeo fix` | [Doctor and fix](src/commands/doctor/README.md) |
+| `astro-aeo report` | [Read-only data reports](src/commands/reports/README.md) |
 | How build and request-time processing fit together | [How It Works](src/integration/README.md) |
 | AI-assisted installation | [Setup prompt](docs/SETUP_PROMPT.md) |
 | Standards status, complementary tools, supported surfaces | [Standards and compatibility](docs/STANDARDS_AND_COMPATIBILITY.md) |
@@ -155,15 +155,16 @@ handler on the Cloudflare, Netlify or Vercel edge. The plugin and the handlers a
 ## Audit
 
 `npx astro-aeo audit` checks a build directory or a deployed URL for broken links and anchors,
-duplicate metadata, companion quality, JSON-LD validity and hreflang, in seven report formats. Options,
-scores and content advice are in [Audit](src/audit/README.md); every rule is listed in
-[docs/rules.md](../docs/rules.md).
+duplicate metadata, companion quality, JSON-LD validity and hreflang, in seven report formats.
+Options, scores and content advice are in [Audit](src/commands/audit/README.md); every
+rule is listed in [docs/rules.md](../docs/rules.md).
 
 ## Doctor and fix
 
 `npx astro-aeo doctor` reports what your project is set up to deploy and, with `--url`, what the
 deployment really does. `npx astro-aeo fix` makes a static host serve `.md` files as Markdown by
-editing one file. Both are described in [Doctor and fix](src/doctor/README.md).
+editing one file. Both are described in
+[Doctor and fix](src/commands/doctor/README.md).
 
 ## GitHub Action
 

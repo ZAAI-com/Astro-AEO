@@ -329,7 +329,7 @@ jobs:
           node node_modules/typescript-floor/bin/tsc --noEmit -p test/fixtures/consumers/types-consumer/tsconfig.json
           node node_modules/typescript-floor/bin/tsc --noEmit -p test/fixtures/consumers/js-consumer/tsconfig.json
       - name: CLI runs under Node
-        run: node src/cli/astro-aeo.js validate test/fixtures/prebuilt/dist-valid
+        run: node src/commands/cli/astro-aeo.js validate test/fixtures/prebuilt/dist-valid
       # The starter declares the same Node floor; its suite needs only Node and git.
       - name: Starter tests under Node ${{ matrix.node }}
         working-directory: bundles/create-astro-aeo

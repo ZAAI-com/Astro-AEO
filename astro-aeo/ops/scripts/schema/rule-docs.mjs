@@ -1,11 +1,11 @@
-import { AUDIT_CATEGORIES, listRules } from '../../../src/audit/rules.js';
+import { AUDIT_CATEGORIES, listRules } from '../../../src/commands/audit/rules.js';
 
 /** Render `docs/rules.md`, the page every finding's `helpUrl` points into. */
 export function renderRuleDocs() {
   const lines = [
     '# Astro-AEO rules',
     '',
-    'Generated from `astro-aeo/src/audit/rules.js` by `node astro-aeo/ops/scripts/schema/generate-rule-docs.mjs`. Do not edit by hand.',
+    'Generated from `astro-aeo/src/commands/audit/rules.js` by `node astro-aeo/ops/scripts/schema/generate-rule-docs.mjs`. Do not edit by hand.',
     '',
     'A rule ID is the `code` of a build diagnostic or validator finding, and the `ruleId` of an audit',
     'finding. The severity shown is the usual one: a few rules are configurable, and a finding always',

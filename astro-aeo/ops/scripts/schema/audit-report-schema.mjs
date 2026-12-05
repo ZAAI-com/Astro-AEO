@@ -1,5 +1,5 @@
-import { AUDIT_CATEGORIES } from '../../../src/audit/rules.js';
-import { SCORE_RUBRIC } from '../../../src/audit/score.js';
+import { AUDIT_CATEGORIES } from '../../../src/commands/audit/rules.js';
+import { SCORE_RUBRIC } from '../../../src/commands/audit/score.js';
 
 const SEVERITIES = ['info', 'warning', 'error'];
 const count = { type: 'integer', minimum: 0 };

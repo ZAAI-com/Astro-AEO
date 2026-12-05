@@ -8,7 +8,7 @@ import { stagePrivateRag } from './rag-store.js';
 import { stageCorpusArtifacts } from '../../build/emit-corpus.js';
 import { createArtifactWriter } from '../../../../base/output/build/artifacts.js';
 import { createPageSnapshot, evidenceHash } from '../../../../base/cache/evidence.js';
-import { validateCorpusArtifacts } from '../../../../audit/validate-corpus.js';
+import { validateCorpusArtifacts } from '../../../../commands/audit/validate-corpus.js';
 import { renderMarkdownDocument } from '../../../markdown/markdown-doc.js';
 import { resolveConfig } from '../../../../config/config.js';
 

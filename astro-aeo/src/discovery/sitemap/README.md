@@ -89,7 +89,7 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
 - `sitemap-validate.js` and `src/base/shared/locale.js` accept exactly the same hreflang URLs: one
   table, `test/contracts/hreflang-url.js`, tests both.
 - Every finding code that `sitemap-validate.js` and `sitemap-xml.js` emit is registered in
-  `src/audit/rules.js`; `src/audit/rules.test.js` fails otherwise.
+  `src/commands/audit/rules.js`; `src/commands/audit/rules.test.js` fails otherwise.
 
 ### Tests
 

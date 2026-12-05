@@ -35,7 +35,7 @@ const CLI_BIN = 'astro-aeo';
  * first candidate it has, so a future move adds one path here and the old tags
  * keep reading theirs.
  */
-const AUDIT_RULES_CANDIDATES = ['src/audit/rules.js'];
+const AUDIT_RULES_CANDIDATES = ['src/commands/audit/rules.js', 'src/audit/rules.js'];
 const SCHEMA_CANDIDATES = ['schema/astro-aeo.schema.json'];
 
 /** Folders walked when a tree's `package.json` has no `files` list. */
@@ -59,7 +59,7 @@ export const EXPECTED_REMOVALS = {};
  * @type {Record<string, string[]>}
  */
 export const EXPECTED_CHANGES = {
-  bin: ['astro-aeo: ./bin/astro-aeo.js -> ./src/cli/astro-aeo.js'],
+  bin: ['astro-aeo: ./bin/astro-aeo.js -> ./src/commands/cli/astro-aeo.js'],
   exports: [
     '. [default]: ./src/index.js -> ./src/entries/index.js',
     '. [types]: ./src/index.d.ts -> ./src/entries/index.d.ts',

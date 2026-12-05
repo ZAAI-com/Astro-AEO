@@ -10,7 +10,7 @@ Biome and Vitest's file search both leave this folder alone, so neither tool rew
 | --- | --- | --- |
 | `sites/` | Buildable Astro projects, one per scenario (table below) | `*.e2e.test.js`, `*.ssr.test.js` and `*.dev.test.js` suites, the `demo:*` scripts |
 | `golden/` | Sites with frozen expected output: `golden-1.0`, `golden-1.2`, `config-compat` | `test/e2e/golden-output.e2e.test.js`, `golden-1.2.e2e.test.js`, `config-compat.e2e.test.js` |
-| `prebuilt/` | Committed build output (`dist-valid`, `dist-broken`, `dist-nollms`) that the validator and audit read as input | `src/audit/validate.test.js`, `src/audit/local.test.js`, `src/audit/cli/audit-cli.test.js`, the action jobs in `.github/workflows/W1-Test.yml` |
+| `prebuilt/` | Committed build output (`dist-valid`, `dist-broken`, `dist-nollms`) that the validator and audit read as input | `src/commands/audit/validate.test.js`, `src/commands/audit/local.test.js`, `src/commands/audit/cli/audit-cli.test.js`, the action jobs in `.github/workflows/W1-Test.yml` |
 | `html/` | `extract-real`: markup copied from live pages, with the Markdown each one converts to | `src/content/extract/real-pages.test.js` |
 | `corpus/` | `plan-matrix`: one text snapshot per cell of the corpus planner matrix, plus the hook order | `src/content/corpus/corpus-plan-matrix.test.js` |
 | `consumers/` | `types-consumer` (TypeScript 5.5) and `js-consumer` (JavaScript with JSDoc) | `pnpm run test:types`, `pnpm run test:types:js` |

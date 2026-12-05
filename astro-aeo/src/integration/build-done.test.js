@@ -10,7 +10,7 @@ import { createSemanticPlugin } from '../graph/semantic/semantic-plugin.js';
 import { createGraph } from '../entries/schema.js';
 import { createLocaleSnapshot } from '../base/shared/locale.js';
 import { onBuildDone } from './build-done.js';
-import { runDoctor } from '../doctor/doctor.js';
+import { runDoctor } from '../commands/doctor/doctor.js';
 import * as privateLock from '../base/cache/private-lock.js';
 import * as diagnosticsManifest from '../base/cache/diagnostics.js';
 import * as schemaCorpus from '../graph/semantic/schema-corpus.js';

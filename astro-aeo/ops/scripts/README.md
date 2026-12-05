@@ -27,11 +27,11 @@ report, the tarball check, the benchmarks, the release evidence and the tag.
 | `generate-schema.mjs` | Writes every JSON schema in `schema/` | `pnpm run schema:generate` |
 | `check-schema.mjs` | Fails when a committed schema in `schema/` differs from what the generators produce | `pnpm run schema:check`; release:check, quick and full |
 | `schema-definition.mjs` | Builds the configuration schema, `astro-aeo.schema.json` | Imported by `generate-schema.mjs`, `check-schema.mjs` |
-| `audit-report-schema.mjs` | Builds `audit-report-v1.schema.json` | Imported by `generate-schema.mjs`, `check-schema.mjs`, `src/audit/report.test.js` |
+| `audit-report-schema.mjs` | Builds `audit-report-v1.schema.json` | Imported by `generate-schema.mjs`, `check-schema.mjs`, `src/commands/audit/report.test.js` |
 | `analytics-schema.mjs` | Builds `analytics-event-v1.schema.json` | Imported by `generate-schema.mjs`, `check-schema.mjs` |
 | `rag-schema.mjs` | Builds `rag-record-v1.schema.json` and `rag-index-v1.schema.json` | Imported by `generate-schema.mjs`, `check-schema.mjs`, `report-schemas.mjs` |
 | `report-schemas.mjs` | Builds the report, page snapshot and processing trace schemas | Imported by `generate-schema.mjs`, `check-schema.mjs` |
-| `rule-docs.mjs` | `renderRuleDocs`: renders `docs/rules.md` from the audit rule registry | Imported by `generate-rule-docs.mjs`, `src/audit/rules.test.js` (which fails when `docs/rules.md` is stale) |
+| `rule-docs.mjs` | `renderRuleDocs`: renders `docs/rules.md` from the audit rule registry | Imported by `generate-rule-docs.mjs`, `src/commands/audit/rules.test.js` (which fails when `docs/rules.md` is stale) |
 | `generate-rule-docs.mjs` | Writes `docs/rules.md` | By hand: `node ops/scripts/schema/generate-rule-docs.mjs` in `astro-aeo/` (the header of `docs/rules.md` spells the command from the repository root) |
 | **`checks/`** | | |
 | `check-migration-docs.mjs` | Fails unless the README's "Migrating to 2.0" section names every removed 1.0 key in `LEGACY_MOVES` and its canonical path | release:check, quick and full |

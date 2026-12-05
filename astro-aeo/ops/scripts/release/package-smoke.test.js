@@ -19,7 +19,7 @@ describe('package contents derived from this repository', () => {
   test('derives a complete, resolvable requirement set', () => {
     expect(requirements.problems).toEqual([]);
     expect(requirements.required.size).toBeGreaterThan(200);
-    for (const path of ['package.json', 'README.md', 'LICENSE', 'src/cli/astro-aeo.js', 'src/config/config.js', 'src/doctor/doctor.js']) {
+    for (const path of ['package.json', 'README.md', 'LICENSE', 'src/commands/cli/astro-aeo.js', 'src/config/config.js', 'src/commands/doctor/doctor.js']) {
       expect(requirements.required.has(path), path).toBe(true);
     }
     // Reached without an import statement: a literal URL and the analytics `local()` helper.

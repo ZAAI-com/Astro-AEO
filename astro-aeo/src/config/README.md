@@ -157,8 +157,9 @@ aeo({
 All 1.3 corpus, i18n, cache, crawler, and IndexNow outputs shown above are implemented. New corpus
 families, gzip, crawler presets, Content Signals, and IndexNow remain disabled until configured. The
 1.4 `audit` command and its SARIF, JUnit, HTML, Markdown, and GitHub report formats are implemented
-(see [Audit](../audit/README.md)), and so are [static edge negotiation](../request/edge/README.md)
-and the [`doctor` and `fix`](../doctor/README.md) deployment commands.
+(see [Audit](../commands/audit/README.md)), and so are
+[static edge negotiation](../request/edge/README.md) and the
+[`doctor` and `fix`](../commands/doctor/README.md) deployment commands.
 
 `validation.onBuild` decides what can fail a build, at the severity chosen by `validation.failOn`:
 

@@ -245,9 +245,9 @@ Node-zone file. Enforced by `test/repo/architecture.test.js` (rules and allow ta
   points at an `@id` defined elsewhere is reported as provisional.
 - A component never fails rendering over a bad `id`: `resolveEntityId` drops a value that does not
   parse or that resolves to the page itself.
-- The `ruleId` values `checkGoogleSchema` emits are rule IDs in `src/audit/rules.js`, and the
-  finding codes of `validate.js` are checked against that registry by `src/audit/rules.test.js`.
-  A new code needs a registry entry.
+- The `ruleId` values `checkGoogleSchema` emits are rule IDs in `src/commands/audit/rules.js`, and
+  the finding codes of `validate.js` are checked against that registry by
+  `src/commands/audit/rules.test.js`. A new code needs a registry entry.
 - `GOOGLE_PROFILES` records the date the profiles were checked against Google's documentation
   (`VERIFIED` in `schema-google.js`). Update it when a profile changes.
 

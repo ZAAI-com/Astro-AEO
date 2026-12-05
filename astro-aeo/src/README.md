@@ -330,7 +330,7 @@ themselves, sit above it.
 Two units are single files. `src/entries/components.js` (unit `components`) re-exports
 `AeoPage` from `page`, `AeoHead` from `semantic` and the JSON-LD components from `schema`; owned
 by any one of those it would either close a cycle or let that feature import the other two. The
-bin entry `src/cli/astro-aeo.js` (unit `bin`) dispatches to every command, while the `cli`
+bin entry `src/commands/cli/astro-aeo.js` (unit `bin`) dispatches to every command, while the `cli`
 feature holds helpers that import nothing and that `audit` uses; one `cli` unit would be a cycle.
 The comment on `ENTRY_OWNERS` explains both. Each other file in `src/entries/` belongs to the
 feature that owns its subpath (`ENTRY_OWNERS`).
@@ -346,7 +346,7 @@ Some references are invisible to a plain import graph. Each is pinned by a test.
 | Virtual module `astro-aeo:dev-loopback` | Development only: the loopback origin and nonce, and an import of `src/request/serving/dev-loopback.js` by absolute path | `test/adapters/build.test.js` (sentinels absent); R5 (no static importer of the loopback) |
 | Virtual module `astro-aeo:analytics-middleware`, from `src/request/analytics/build/analytics-plugin.js` | Generated only when analytics is enabled (outside `astro dev`, not when a static edge plugin is configured). Its plugin also resolves `astro-aeo/middleware`, so the registered middleware becomes this module. It imports shipped files by absolute path: `src/entries/middleware.js`, `src/request/serving/runtime-config.js`, `src/request/analytics/analytics-middleware.js`, `src/request/analytics/delivery.js` and, for the JSONL sink, `src/request/analytics/node/jsonl-sink.js` | R12 pins exactly those targets and their zones; `src/request/analytics/build/analytics-plugin.test.js` |
 | Virtual modules `virtual:astro-aeo/starlight-options` and `virtual:astro-aeo/emdash` | The Starlight plugin's options for its route middleware; the EmDash bridge, the only module that imports `emdash`, resolved from the project root | `src/starlight/starlight.test.js`, `src/emdash/emdash.test.js` |
-| `new URL('<path>', import.meta.url)` | Files read or imported by path: the fallback route entry `src/request/serving/fallback.js` (from `src/integration/fallback-routes.js`), `package.json`, the schemas `src/reports/contracts.js` reads by name, and the generated-module targets above | R12 (every such URL resolves; a computed one must match a tracked file); the tarball check requires every target to ship |
+| `new URL('<path>', import.meta.url)` | Files read or imported by path: the fallback route entry `src/request/serving/fallback.js` (from `src/integration/fallback-routes.js`), `package.json`, the schemas `src/commands/reports/contracts.js` reads by name, and the generated-module targets above | R12 (every such URL resolves; a computed one must match a tracked file); the tarball check requires every target to ship |
 | Bare self-specifiers | `astro-aeo/middleware` (registered by `astro:config:setup`), `astro-aeo/starlight/route-data` (Starlight route middleware, order `post`), `astro-aeo/emdash/catalog` (the EmDash catalog module) | `src/request/analytics/build/analytics-plugin.test.js`, `src/starlight/starlight.test.js`, `src/emdash/emdash.test.js`; `ops/scripts/release/package-smoke.mjs` resolves `astro-aeo/middleware` in an installed consumer |
 | Non-enumerable property on the integration object | `Symbol.for('astro-aeo.indexnow.prepare-input')`, defined in `src/entries/index.js`, which the `indexnow prepare` command reads from the loaded Astro configuration | `src/integration/index-config.test.js` |
 
@@ -458,20 +458,22 @@ feature folder it sits in.
 | `astro-aeo/emdash` | `src/entries/emdash.js` | `src/entries/emdash.d.ts` | emdash | Node |
 | `astro-aeo/emdash/catalog` | `src/emdash/catalog.js` | none | emdash | edge-safe |
 
-The bin `astro-aeo` is `src/cli/astro-aeo.js`. It is a dependency unit of its own (`bin`), apart
-from the helpers beside it in `src/cli/`, and `src/entries/components.js` is a unit of its own
-too (`components`); [Which feature may import which](#which-feature-may-import-which) says why.
-The other exports point into `schema/` (generated JSON schemas) and `package.json`.
+The bin `astro-aeo` is `src/commands/cli/astro-aeo.js`. It is a dependency unit of its own (`bin`),
+apart from the helpers beside it in `src/commands/cli/`, and `src/entries/components.js` is a unit
+of its own too (`components`); [Which feature may import which](#which-feature-may-import-which)
+says why. The other exports point into `schema/` (generated JSON schemas) and `package.json`.
 
 ## Features
 
 | Folder (below `src/`) | Purpose | Zone |
 | --- | --- | --- |
-| [`audit`](audit/README.md) | Audit engine, rule registry, validator, and the `audit` command with its report formats | Node |
 | [`base/cache`](base/cache/README.md) | Incremental processing cache, private build evidence, diagnostics manifest | Node |
 | [`base/output`](base/output/README.md) | The build's single artifact writer, ownership ledger and file transaction | edge-safe, except `build/` |
 | [`base/shared`](base/shared/README.md) | Small helpers any feature may use; imports no feature | edge-safe, except `node/` |
-| [`cli`](cli/README.md) | The `astro-aeo` bin entry and the formatting, I/O and CSP helpers its commands share | Node |
+| [`commands/audit`](commands/audit/README.md) | Audit engine, rule registry, validator, and the `audit` command with its report formats | Node |
+| [`commands/cli`](commands/cli/README.md) | The `astro-aeo` bin entry and the formatting, I/O and CSP helpers its commands share | Node |
+| [`commands/doctor`](commands/doctor/README.md) | `astro-aeo doctor` and `astro-aeo fix` | Node |
+| [`commands/reports`](commands/reports/README.md) | Read-only `astro-aeo report` data reports | Node |
 | [`config`](config/README.md) | Resolves and validates configuration, including the removed 1.0 keys | Node |
 | [`content/corpus`](content/corpus/README.md) | `llms.txt`, `llms-full.txt`, chunks, manifests, versions and RAG records | edge-safe, except `build/` |
 | [`content/extract`](content/extract/README.md) | Turns rendered HTML into Markdown: selectors, DOM passes, Turndown | edge-safe |
@@ -479,12 +481,10 @@ The other exports point into `schema/` (generated JSON schemas) and `package.jso
 | [`content/page`](content/page/README.md) | Page model: per-page options, `AeoPage`, sources, catalogs, build collection | edge-safe, except `build/` |
 | [`content/renderers`](content/renderers/README.md) | Source-aware Markdown renderers and the MDX and Defuddle adapters | edge-safe, except `build/` |
 | [`discovery`](discovery/README.md) | `robots.txt`, domain profile, crawler registry, URL map, sitemap, IndexNow | edge-safe, except `build/`, `cli/` |
-| [`doctor`](doctor/README.md) | `astro-aeo doctor` and `astro-aeo fix` | Node |
 | [`emdash`](emdash/README.md) | EmDash CMS integration and its catalog | edge-safe (entry `src/entries/emdash.js` is Node) |
 | [`graph/schema`](graph/schema/README.md) | Schema.org graph API, JSON-LD components, Google profile checks | edge-safe |
 | [`graph/semantic`](graph/semantic/README.md) | `AeoHead` and the managed head metadata and graph | edge-safe |
 | [`integration`](integration/README.md) | The Astro integration: hooks, build stages, fallback routes | Node |
-| [`reports`](reports/README.md) | Read-only `astro-aeo report` data reports | Node |
 | [`request/analytics`](request/analytics/README.md) | Opt-in request analytics: observation middleware, delivery, the JSONL sink | edge-safe, except `build/`, `node/` |
 | [`request/edge`](request/edge/README.md) | Static edge negotiation: the build plugin and the Cloudflare, Netlify and Vercel handlers | edge-safe, except `build/` |
 | [`request/plugins`](request/plugins/README.md) | Plugin API: validation, stages, build and request-time dispatch | edge-safe, except `build/` |

@@ -9,7 +9,7 @@
 // - every file those entries reach through relative imports, `import()` and
 //   `new URL('<literal>', import.meta.url)` (directly or through a local helper);
 // - for a computed `new URL('<dir>/' + name + '<suffix>', import.meta.url)`, every
-//   tracked file matching that pattern. `src/reports/contracts.js` reads
+//   tracked file matching that pattern. `src/commands/reports/contracts.js` reads
 //   `schema/<name>.schema.json` this way; the schemas named in `exports` are also
 //   required as export targets.
 // Nothing that is a test, a tsconfig.json, a maintainer note, repository tooling or

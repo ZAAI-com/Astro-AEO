@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { auditDist } from '../../src/audit/local.js';
+import { auditDist } from '../../src/commands/audit/local.js';
 import { checkExampleLinks, readRepositoryFacts } from '../../ops/scripts/checks/check-example-links.mjs';
 import { installedBin, PACKAGE_ROOT, REPO_ROOT } from '../setup/paths.js';
 

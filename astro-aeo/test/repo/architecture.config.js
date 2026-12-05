@@ -23,13 +23,10 @@ export const AREAS = {
   base: ['shared', 'output', 'cache'],
   graph: ['schema', 'semantic'],
   content: ['page', 'extract', 'renderers', 'markdown', 'corpus'],
-  cli: ['cli'],
   discovery: ['discovery'],
   request: ['serving', 'edge', 'analytics', 'plugins'],
+  commands: ['cli', 'audit', 'doctor', 'reports'],
   config: ['config'],
-  audit: ['audit'],
-  reports: ['reports'],
-  doctor: ['doctor'],
   integration: ['integration'],
   starlight: ['starlight'],
   emdash: ['emdash'],
@@ -75,7 +72,7 @@ export const ENTRY_OWNERS = {
   'src/entries/edge.js': 'edge',
   'src/entries/starlight.js': 'starlight',
   'src/entries/emdash.js': 'emdash',
-  'src/cli/astro-aeo.js': 'bin',
+  'src/commands/cli/astro-aeo.js': 'bin',
 };
 
 /**

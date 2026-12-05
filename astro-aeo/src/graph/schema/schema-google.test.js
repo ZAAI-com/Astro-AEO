@@ -1,8 +1,8 @@
 // @ts-check
 import { describe, expect, it, vi } from 'vitest';
 import { checkGoogleSchema, GOOGLE_PROFILES, warnGoogleSchema, jsonLdEntities } from './schema-google.js';
-import { extractPageFacts } from '../../audit/facts.js';
-import { auditPages } from '../../audit/site-rules.js';
+import { extractPageFacts } from '../../commands/audit/facts.js';
+import { auditPages } from '../../commands/audit/site-rules.js';
 
 const warnings = (entity, options) => checkGoogleSchema(entity, options).filter((finding) => finding.severity === 'warning');
 const author = { '@type': 'Person', name: 'Ada', url: 'https://example.org/ada' };
