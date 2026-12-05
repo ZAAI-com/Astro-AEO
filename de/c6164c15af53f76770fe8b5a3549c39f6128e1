@@ -1,0 +1,19 @@
+package.json
+  s_9f348e294d7a84::t_5ada339bc2db64 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dec6164c15af53f76770fe8b5a3549c39f6128e1",
+  "prompts": {},
+  "sessions": {
+    "s_9f348e294d7a84": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7eb85bab-242f-4c5c-9a5c-45664aec734c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
