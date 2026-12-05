@@ -2,17 +2,51 @@
 // Data for the architecture guard (`architecture.test.js`). Rules live in
 // `architecture.rules.js`; this file only says what the layout is.
 //
-// Paths are package-relative with forward slashes. `src/` holds one folder per feature
-// (`FEATURES`), the entries folder (`ENTRIES`) with the files `package.json` exports that
-// sit in no feature folder, and at its root only `SRC_ROOT_OPTIONAL`. Every rule applies
-// to the whole tree, including the unused-allowance check of R6, R9, R10 and the pins on
-// `ENTRY_OWNERS`. The guard skips those four while this file has a `LEGACY` export, and
-// fails if one comes back.
+// Paths are package-relative with forward slashes. `src/` holds one folder per area
+// (`AREAS`), each holding the folders of its features, the entries folder (`ENTRIES`) with
+// the files `package.json` exports that sit in no feature folder, and at its root only
+// `SRC_ROOT_OPTIONAL`. Every rule applies to the whole tree, including the unused-allowance
+// check of R6, R9, R10 and the pins on `ENTRY_OWNERS`. The guard skips those four while this
+// file has a `LEGACY` export, and fails if one comes back.
 
 /** @typedef {import('./architecture.rules.js').Zone} Zone */
 
-/** The 23 feature folders of `src/`. */
-export const FEATURES = ['shared', 'cli', 'schema', 'extract', 'output', 'cache', 'renderers', 'page', 'semantic', 'discovery', 'edge', 'markdown', 'plugins', 'config', 'corpus', 'serving', 'audit', 'reports', 'analytics', 'doctor', 'integration', 'starlight', 'emdash'];
+/**
+ * The areas of `src/`, each with the features it groups. A feature sits in
+ * `src/<area>/<feature>/`, except a feature that is its own area (listed alone under its own
+ * name), which sits in `src/<feature>/`. A folder directly under `src/` is an area or the
+ * entries folder; an area folder holds only the folders of its features (R10).
+ *
+ * @type {Readonly<Record<string, readonly string[]>>}
+ */
+export const AREAS = {
+  shared: ['shared'],
+  cli: ['cli'],
+  schema: ['schema'],
+  extract: ['extract'],
+  output: ['output'],
+  cache: ['cache'],
+  renderers: ['renderers'],
+  page: ['page'],
+  semantic: ['semantic'],
+  discovery: ['discovery'],
+  edge: ['edge'],
+  markdown: ['markdown'],
+  plugins: ['plugins'],
+  config: ['config'],
+  corpus: ['corpus'],
+  serving: ['serving'],
+  audit: ['audit'],
+  reports: ['reports'],
+  analytics: ['analytics'],
+  doctor: ['doctor'],
+  integration: ['integration'],
+  starlight: ['starlight'],
+  emdash: ['emdash'],
+};
+
+/** The 23 features, in the order of `AREAS`. */
+export const FEATURES = Object.values(AREAS).flat();
 
 // Zone rule: a file under `src/` is in the Node zone when its feature is one of
 // `NODE_FEATURES`, or a folder below its feature is one of `NODE_SEGMENTS`, or it is one
@@ -22,7 +56,7 @@ export const NODE_FEATURES = ['audit', 'cache', 'cli', 'config', 'doctor', 'inte
 export const NODE_SEGMENTS = ['build', 'cli', 'node'];
 export const NODE_ENTRIES = ['src/entries/index.js', 'src/entries/emdash.js', 'src/entries/starlight.js'];
 
-/** R9, R10: the one folder of `src/` that is not a feature. It holds the export targets that sit in no feature folder. */
+/** R9, R10: the one folder of `src/` that is not an area. It holds the export targets that sit in no feature folder. */
 export const ENTRIES = 'src/entries/';
 
 /**

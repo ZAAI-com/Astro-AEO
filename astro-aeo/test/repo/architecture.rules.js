@@ -4,9 +4,10 @@
 // the offenders, so `architecture.test.js` runs them on the real tree and on small
 // synthetic graphs alike. Nothing in this module reads the filesystem.
 //
-// Paths are package-relative with forward slashes (`src/shared/match.js`). A reference
-// (`Ref`) is one specifier of one file: `to` is the tracked file a relative specifier
-// names, `null` when it names none, and `undefined` for a bare specifier.
+// Paths are package-relative with forward slashes (`src/shared/match.js`). A feature folder
+// sits at `src/<feature>/` when the feature is its own area, else at `src/<area>/<feature>/`
+// (`placeOf`). A reference (`Ref`) is one specifier of one file: `to` is the tracked file a
+// relative specifier names, `null` when it names none, and `undefined` for a bare specifier.
 
 /** @typedef {'edge' | 'node'} Zone */
 /** @typedef {'static' | 'dynamic' | 'typeOnly' | 'url'} RefKind */
@@ -42,9 +43,18 @@
  * @property {string} [detail]
  */
 
+/** @typedef {Readonly<Record<string, readonly string[]>>} Areas Area name to the features it groups. */
+
+/**
+ * @typedef {object} Place Where a file sits in the feature layout.
+ * @property {string} feature
+ * @property {string} folder The feature folder with a trailing slash (`src/page/`, `src/content/page/`).
+ * @property {string[]} below The folders between the feature folder and the file.
+ */
+
 /**
  * @typedef {object} LayoutConfig
- * @property {readonly string[]} features
+ * @property {Areas} areas
  * @property {readonly string[]} nodeFeatures Features wholly in the Node zone.
  * @property {readonly string[]} nodeSegments Folder names below a feature that are Node.
  * @property {readonly string[]} nodeEntries Entry files outside the Node features that are in
@@ -60,6 +70,7 @@
  * @property {(path: string) => Zone | undefined} zoneOf `undefined` outside `src/` and the
  *   legacy table.
  * @property {(path: string) => string | undefined} featureOf `undefined` for a legacy path.
+ * @property {(path: string) => Place | undefined} placeOf See `placeOf`.
  * @property {(path: string) => string | undefined} legacyKey The `LEGACY.zones` key that
  *   classifies `path`, if any.
  */
@@ -75,6 +86,76 @@ const isRuntime = (ref) => /** @type {readonly string[]} */ (RUNTIME_KINDS).incl
 
 /** @param {string} path A parsed source file (not a declaration). */
 export const isSource = (path) => SOURCE.test(path) && !DECLARATION.test(path);
+
+/**
+ * @param {string} area
+ * @param {readonly string[]} features
+ */
+const isOwnArea = (area, features) => features.length === 1 && features[0] === area;
+
+/**
+ * Each feature's folder below `src/`, without slashes at either end: `<area>/<feature>`, or
+ * `<feature>` for a feature that is its own area (listed alone under its own name).
+ *
+ * @param {Areas} areas
+ * @returns {Map<string, string>}
+ */
+export function featureFolders(areas) {
+  /** @type {Map<string, string>} */
+  const folders = new Map();
+  for (const [area, features] of Object.entries(areas)) {
+    for (const feature of features) folders.set(feature, isOwnArea(area, features) ? feature : `${area}/${feature}`);
+  }
+  return folders;
+}
+
+/**
+ * The feature folder `path` lies inside, at either depth. `undefined` outside `src/`, at its
+ * root, in the entries folder, for a file of an area's own (not in one of its feature
+ * folders) and in any folder the table does not name. The feature's own name is never one of
+ * the `below` folders, so the feature `cli` is not read as a `cli/` folder.
+ *
+ * @param {Areas} areas
+ * @param {string} path
+ * @returns {Place | undefined}
+ */
+export function placeOf(areas, path) {
+  if (!path.startsWith('src/')) return undefined;
+  const segments = path.slice('src/'.length).split('/');
+  const [top] = segments;
+  if (!Object.hasOwn(areas, top)) return undefined;
+  const depth = isOwnArea(top, areas[top]) ? 1 : 2;
+  if (depth === 2 && !areas[top].includes(segments[1])) return undefined;
+  if (segments.length <= depth) return undefined;
+  return { feature: segments[depth - 1], folder: `src/${segments.slice(0, depth).join('/')}/`, below: segments.slice(depth, -1) };
+}
+
+/**
+ * The areas table is well formed: every area holds a feature, every feature is listed once,
+ * a feature that shares its name with an area is that area's only feature (so a path reads
+ * one way), and no area takes a reserved folder name.
+ *
+ * @param {Areas} areas
+ * @param {readonly string[]} reserved The entries folder and the old top-level folder names.
+ * @returns {Offender[]}
+ */
+export function areaProblems(areas, reserved) {
+  /** @type {Offender[]} */
+  const offenders = [];
+  /** @type {Map<string, string>} */
+  const seen = new Map();
+  for (const [area, features] of Object.entries(areas)) {
+    if (reserved.includes(area)) offenders.push({ rule: 'AREAS', file: area, detail: 'reserved folder name' });
+    if (features.length === 0) offenders.push({ rule: 'AREAS', file: area, detail: 'holds no feature' });
+    for (const feature of features) {
+      const first = seen.get(feature);
+      if (first !== undefined) offenders.push({ rule: 'AREAS', file: area, target: feature, detail: `already listed in ${first}` });
+      else seen.set(feature, area);
+      if (Object.hasOwn(areas, feature) && !isOwnArea(area, features)) offenders.push({ rule: 'AREAS', file: area, target: feature, detail: 'a feature named like an area must be that area alone' });
+    }
+  }
+  return offenders;
+}
 
 /**
  * @param {LayoutConfig} config
@@ -96,22 +177,21 @@ export function createLayout(config) {
     if (key !== undefined) return legacy[key];
     if (!path.startsWith('src/')) return undefined;
     if (config.nodeEntries.includes(path)) return 'node';
-    const segments = path.slice('src/'.length).split('/');
-    if (segments.length === 1) return 'edge';
-    if (config.nodeFeatures.includes(segments[0])) return 'node';
-    return segments.slice(1, -1).some((segment) => config.nodeSegments.includes(segment)) ? 'node' : 'edge';
+    const place = placeOf(config.areas, path);
+    if (place !== undefined && config.nodeFeatures.includes(place.feature)) return 'node';
+    // Outside every feature folder (the root, `entries/`, a stray folder), the folders below the top one count.
+    const below = place?.below ?? path.slice('src/'.length).split('/').slice(1, -1);
+    return below.some((segment) => config.nodeSegments.includes(segment)) ? 'node' : 'edge';
   }
 
   /** @param {string} path */
   function featureOf(path) {
     if (legacyKey(path) !== undefined || !path.startsWith('src/')) return undefined;
     if (Object.hasOwn(config.entryOwners, path)) return config.entryOwners[path];
-    const segments = path.slice('src/'.length).split('/');
-    if (segments.length === 1) return undefined;
-    return config.features.includes(segments[0]) ? segments[0] : undefined;
+    return placeOf(config.areas, path)?.feature;
   }
 
-  return { zoneOf, featureOf, legacyKey };
+  return { zoneOf, featureOf, legacyKey, placeOf: (path) => placeOf(config.areas, path) };
 }
 
 /**
@@ -476,13 +556,26 @@ export function r9SrcRoot(graph, options) {
 }
 
 /**
- * R10 (final mode): every file below `src/<folder>/` sits in a feature, has an allowed
- * kind, and every subfolder is a zone name or a declared sub-area. The entries folder is
- * the one top-level folder that is not a feature (R9 rules it). Old folder names may not
- * come back as top-level folders of `src/`; below a feature, the sub-area rule decides.
+ * R9 input: the export targets under `src/` that lie in no feature folder, each once. R9
+ * wants every one of them in the entries folder.
+ *
+ * @param {readonly string[]} targets
+ * @param {Layout} layout
+ */
+export function targetsOutsideFeatures(targets, layout) {
+  return [...new Set(targets.filter((target) => target.startsWith('src/') && layout.placeOf(target) === undefined))];
+}
+
+/**
+ * R10 (final mode): every file below `src/<folder>/` sits in a feature folder, has an
+ * allowed kind, and every subfolder below its feature folder is a zone name or a declared
+ * sub-area. A folder directly under `src/` is an area or the entries folder (R9 rules that
+ * one); an area that groups features holds only their folders, no file of its own. Old
+ * folder names may not come back as top-level folders of `src/`; below a feature, the
+ * sub-area rule decides.
  *
  * @param {Graph} graph
- * @param {{ features: readonly string[], zoneFolders: readonly string[], subAreas: Readonly<Record<string, readonly string[]>>, legacyFolders: readonly string[], nestedEntries: readonly string[], entries: string }} options
+ * @param {{ areas: Areas, zoneFolders: readonly string[], subAreas: Readonly<Record<string, readonly string[]>>, legacyFolders: readonly string[], nestedEntries: readonly string[], entries: string }} options
  *   `nestedEntries`: export targets below a feature (a `.d.ts` may sit beside them).
  *   `entries`: the entries folder with a trailing slash (`src/entries/`).
  * @returns {Offender[]}
@@ -490,20 +583,29 @@ export function r9SrcRoot(graph, options) {
 export function r10NoLooseFiles(graph, options) {
   /** @type {Offender[]} */
   const offenders = [];
+  const folders = featureFolders(options.areas);
+  /** @param {string[]} segments A path below `src/` that lies in no feature folder. */
+  function misplaced(segments) {
+    const [top, next] = segments;
+    if (Object.hasOwn(options.areas, top)) return segments.length === 2 ? `loose file in area ${top}` : `${next} is not a feature of area ${top}`;
+    if (folders.has(top)) return `feature ${top} belongs in src/${folders.get(top)}/`;
+    return `${top} is neither an area nor a feature`;
+  }
   for (const file of graph.files) {
     if (!file.startsWith('src/') || file.startsWith(options.entries)) continue; // R9 rules the entries folder
     const segments = file.slice(4).split('/');
     if (segments.length === 1) continue; // R9
-    const [feature, ...rest] = segments;
-    const name = /** @type {string} */ (rest.pop());
-    if (options.legacyFolders.includes(feature)) offenders.push({ rule: 'R10', file, detail: `old folder name ${feature}` });
-    if (!options.features.includes(feature)) {
-      offenders.push({ rule: 'R10', file, detail: `${feature} is not a feature` });
+    const [top] = segments;
+    const name = /** @type {string} */ (segments.at(-1));
+    if (options.legacyFolders.includes(top)) offenders.push({ rule: 'R10', file, detail: `old folder name ${top}` });
+    const place = placeOf(options.areas, file);
+    if (place === undefined) {
+      offenders.push({ rule: 'R10', file, detail: misplaced(segments) });
       continue;
     }
-    for (const folder of rest) {
-      if (!options.zoneFolders.includes(folder) && !(options.subAreas[feature] ?? []).includes(folder)) {
-        offenders.push({ rule: 'R10', file, detail: `subfolder ${folder} is neither a zone nor a declared sub-area of ${feature}` });
+    for (const folder of place.below) {
+      if (!options.zoneFolders.includes(folder) && !(options.subAreas[place.feature] ?? []).includes(folder)) {
+        offenders.push({ rule: 'R10', file, detail: `subfolder ${folder} is neither a zone nor a declared sub-area of ${place.feature}` });
       }
     }
     if (DECLARATION.test(name)) {
@@ -528,11 +630,11 @@ export function r10NoLooseFiles(graph, options) {
 export function r11CliFolders(graph, layout, options) {
   /** @param {string} path */
   function cliFolder(path) {
-    const segments = path.split('/');
-    // src/<feature>/.../cli/<file>: a `cli` folder below a feature, not the cli feature.
-    const index = segments.indexOf('cli', 2);
-    if (segments[0] !== 'src' || index < 0 || index === segments.length - 1) return undefined;
-    return segments.slice(0, index + 1).join('/') + '/';
+    // A `cli` folder below a feature folder, at either depth; never the feature named `cli`.
+    const place = layout.placeOf(path);
+    const index = place === undefined ? -1 : place.below.indexOf('cli');
+    if (place === undefined || index < 0) return undefined;
+    return `${place.folder}${place.below.slice(0, index + 1).join('/')}/`;
   }
   /** @type {Offender[]} */
   const offenders = [];

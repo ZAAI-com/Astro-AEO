@@ -161,7 +161,7 @@ function collect() {
 
 const { tracked, graph, texts } = collect();
 const layout = rules.createLayout({
-  features: config.FEATURES,
+  areas: config.AREAS,
   nodeFeatures: config.NODE_FEATURES,
   nodeSegments: config.NODE_SEGMENTS,
   nodeEntries: config.NODE_ENTRIES,
@@ -297,6 +297,12 @@ describe('architecture guard: configuration', () => {
     expect([...PINNED].filter((path) => !tracked.has(pin(path))).sort()).toEqual([]);
   });
 
+  test('AREAS lists every feature once, in one place, under no reserved name', () => {
+    const reserved = [config.ENTRIES.split('/')[1], ...config.LEGACY_FOLDERS];
+    expect(config.FEATURES.length).toBe(23);
+    expect(rules.format(rules.areaProblems(config.AREAS, reserved))).toEqual([]);
+  });
+
   test('ALLOW is listed in a topological order', () => {
     const keys = Object.keys(config.ALLOW);
     const late = keys.flatMap((unit, index) => config.ALLOW[unit].filter((dependency) => keys.indexOf(dependency) > index).map((dependency) => `${unit} -> ${dependency}`));
@@ -307,6 +313,11 @@ describe('architecture guard: configuration', () => {
     expect(isFinalMode({ LEGACY: { zones: {}, renamed: {} }, FEATURES: [] })).toBe(false);
     expect(isFinalMode({ FEATURES: [] })).toBe(true);
     expect(FINAL).toBe(true);
+  });
+
+  test.skipIf(!FINAL)('final: every feature folder AREAS derives holds a tracked file', () => {
+    const empty = [...rules.featureFolders(config.AREAS).values()].filter((folder) => ![...tracked].some((file) => file.startsWith(`src/${folder}/`)));
+    expect(empty).toEqual([]);
   });
 
   test.skipIf(!FINAL)('final: every entry owner names a tracked file', () => {
@@ -400,7 +411,7 @@ describe('architecture guard: generated code and package', () => {
     .map(({ target }) => target);
 
   test.skipIf(!FINAL)('R9 (final): the src/ root holds only README.md and tsconfig.json, src/entries/ only the export targets outside the features', () => {
-    const exportTargets = [...new Set(exportFiles.filter((target) => target.startsWith('src/') && !config.FEATURES.includes(target.split('/')[1])))];
+    const exportTargets = rules.targetsOutsideFeatures(exportFiles, layout);
     expect(exportTargets.length).toBeGreaterThan(20);
     expect(rules.format(rules.r9SrcRoot({ files: [...tracked], refs: [] }, { exportTargets, optional: config.SRC_ROOT_OPTIONAL, entries: config.ENTRIES }))).toEqual([]);
   });
@@ -410,7 +421,7 @@ describe('architecture guard: generated code and package', () => {
       .exportTargets(pkg.exports)
       .map(({ target }) => target)
       .filter((target) => /^src\/.+\/.+\.js$/.test(target) && !target.startsWith(config.ENTRIES));
-    const options = { features: config.FEATURES, zoneFolders: config.ZONE_FOLDERS, subAreas: config.SUB_AREAS, legacyFolders: config.LEGACY_FOLDERS, nestedEntries, entries: config.ENTRIES };
+    const options = { areas: config.AREAS, zoneFolders: config.ZONE_FOLDERS, subAreas: config.SUB_AREAS, legacyFolders: config.LEGACY_FOLDERS, nestedEntries, entries: config.ENTRIES };
     expect(rules.format(rules.r10NoLooseFiles({ files: [...tracked], refs: [] }, options))).toEqual([]);
   });
 });
@@ -418,14 +429,37 @@ describe('architecture guard: generated code and package', () => {
 // ---------------------------------------------------------------------------------------
 // Every rule on synthetic graphs
 
+/** @param {string[]} features Each one its own area, as in the layout before areas. */
+const ownAreas = (features) => Object.fromEntries(features.map((feature) => [feature, [feature]]));
+
 const SYNTHETIC = rules.createLayout({
-  features: ['shared', 'page', 'serving', 'audit', 'edge', 'schema', 'cli', 'output'],
+  areas: ownAreas(['shared', 'page', 'serving', 'audit', 'edge', 'schema', 'cli', 'output']),
   nodeFeatures: ['audit', 'cli'],
   nodeSegments: ['build', 'cli', 'node'],
   nodeEntries: ['src/entries/index.js'],
   entryOwners: { 'src/entries/index.js': 'audit', 'src/entries/page.js': 'page', 'src/cli/bin.js': 'bin' },
   legacyZones: { 'src/core/': 'edge', 'src/lib/': 'node', 'src/lib/errors.js': 'edge', 'src/page/old.js': 'node', 'bin/': 'node' },
 });
+
+/** Features grouped into areas at depth two, beside `discovery`, which is its own area. */
+const NESTED_AREAS = { base: ['shared', 'output'], content: ['page'], discovery: ['discovery'], request: ['serving', 'edge'], commands: ['cli', 'audit'] };
+/**
+ * `cli` is edge-safe here on purpose: a file of the feature `cli` takes its zone from the
+ * feature, never from its folder name, which is also a zone folder name. `NESTED_NODE_CLI`
+ * is the real case, with `cli` a Node feature.
+ *
+ * @param {string[]} nodeFeatures
+ */
+const nestedLayout = (nodeFeatures) =>
+  rules.createLayout({
+    areas: NESTED_AREAS,
+    nodeFeatures,
+    nodeSegments: ['build', 'cli', 'node'],
+    nodeEntries: ['src/entries/index.js'],
+    entryOwners: { 'src/entries/index.js': 'audit', 'src/commands/cli/bin.js': 'bin' },
+  });
+const NESTED = nestedLayout(['audit']);
+const NESTED_NODE_CLI = nestedLayout(['audit', 'cli']);
 
 /**
  * @param {string} from
@@ -492,6 +526,59 @@ describe('architecture rules: layout', () => {
 
   test('features come from the folder or the entry owner, never from a legacy path', () => {
     expect(['src/page/new.js', 'src/page/old.js', 'src/entries/page.js', 'src/cli/bin.js', 'src/cli/io.js', 'src/core/a.js', 'src/entries/extra.js', 'src/unknown/x.js'].map((path) => SYNTHETIC.featureOf(path))).toEqual(['page', undefined, 'page', 'bin', 'cli', undefined, undefined, undefined]);
+  });
+
+  test('areas: a feature folder is src/<area>/<feature>/, or src/<feature>/ for a feature that is its own area', () => {
+    expect(Object.fromEntries(rules.featureFolders(NESTED_AREAS))).toEqual({ shared: 'base/shared', output: 'base/output', page: 'content/page', discovery: 'discovery', serving: 'request/serving', edge: 'request/edge', cli: 'commands/cli', audit: 'commands/audit' });
+    const paths = ['src/content/page/build/a.js', 'src/discovery/sitemap/x.js', 'src/commands/cli/io.js', 'src/commands/audit/cli/a.js', 'src/content/README.md', 'src/content/stray/x.js', 'src/page/x.js', 'src/entries/index.js', 'src/README.md', 'ops/x.js'];
+    expect(paths.map((path) => NESTED.placeOf(path))).toEqual([
+      { feature: 'page', folder: 'src/content/page/', below: ['build'] },
+      { feature: 'discovery', folder: 'src/discovery/', below: ['sitemap'] },
+      { feature: 'cli', folder: 'src/commands/cli/', below: [] },
+      { feature: 'audit', folder: 'src/commands/audit/', below: ['cli'] },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  test('zones at depth two come from the feature and the folders below it, never from the area or the feature name', () => {
+    const paths = [
+      'src/content/page/a.js',
+      'src/content/page/build/c.js',
+      'src/base/shared/node/v.js',
+      'src/request/edge/runtime/handler.js',
+      'src/commands/audit/rules.js',
+      'src/commands/cli/io.js',
+      'src/commands/cli/node/x.js',
+      'src/discovery/sitemap/build/s.js',
+      'src/discovery/robots.js',
+      'src/entries/index.js',
+      'src/content/x.js',
+    ];
+    expect(paths.map((path) => NESTED.zoneOf(path))).toEqual(['edge', 'node', 'node', 'edge', 'node', 'edge', 'node', 'node', 'edge', 'node', 'edge']);
+    expect(['src/commands/cli/io.js', 'src/commands/cli/bin.js'].map((path) => NESTED_NODE_CLI.zoneOf(path))).toEqual(['node', 'node']);
+  });
+
+  test('features at depth two come from the feature folder or the entry owner, never from an area', () => {
+    const paths = ['src/content/page/a.js', 'src/commands/cli/bin.js', 'src/commands/cli/io.js', 'src/commands/audit/cli/audit.js', 'src/discovery/robots.js', 'src/content/x.js', 'src/content/stray/x.js', 'src/page/x.js'];
+    expect(paths.map((path) => NESTED.featureOf(path))).toEqual(['page', 'bin', 'cli', 'audit', 'discovery', undefined, undefined, undefined]);
+  });
+
+  test('the areas table passes when well formed and names reserved, empty and ambiguous entries', () => {
+    expect(rules.areaProblems(NESTED_AREAS, ['entries', 'core'])).toEqual([]);
+    expect(rules.areaProblems(ownAreas(['page', 'cli']), ['entries'])).toEqual([]);
+    const bad = { entries: ['x'], empty: [], base: ['shared', 'page'], page: ['page'], commands: ['shared'] };
+    expect(rules.format(rules.areaProblems(bad, ['entries']))).toEqual([
+      'AREAS base -> page (a feature named like an area must be that area alone)',
+      'AREAS commands -> shared (already listed in base)',
+      'AREAS empty (holds no feature)',
+      'AREAS entries (reserved folder name)',
+      'AREAS page -> page (already listed in base)',
+    ]);
   });
 
   test('currentPath finds the old path of a pinned module until it moves', () => {
@@ -657,6 +744,20 @@ describe('architecture rules: features', () => {
     expect(rules.r11CliFolders(g, SYNTHETIC, { bin: 'src/cli/bin.js' })).toEqual([]);
   });
 
+  test('R11 at depth two passes for the bin entry, the folder itself, and importers of the feature cli', () => {
+    const g = graphOf([edge('src/commands/cli/bin.js', 'src/commands/audit/cli/audit.js'), edge('src/commands/audit/cli/audit.js', 'src/commands/audit/cli/formats/a.js'), edge('src/commands/audit/x.js', 'src/commands/cli/io.js'), edge('src/content/page/a.js', 'src/commands/cli/io.js')]);
+    expect(rules.r11CliFolders(g, NESTED, { bin: 'src/commands/cli/bin.js' })).toEqual([]);
+  });
+
+  test('R11 at depth two names other importers of a cli/ folder, the feature cli included', () => {
+    const g = graphOf([edge('src/commands/audit/report.js', 'src/commands/audit/cli/audit.js'), edge('src/commands/cli/io.js', 'src/commands/audit/cli/audit.js'), edge('src/commands/cli/io.js', 'src/request/serving/cli/x.js', 'dynamic')]);
+    expect(rules.format(rules.r11CliFolders(g, NESTED, { bin: 'src/commands/cli/bin.js' }))).toEqual([
+      'R11 src/commands/audit/report.js -> src/commands/audit/cli/audit.js (only the bin entry imports src/commands/audit/cli/)',
+      'R11 src/commands/cli/io.js -> src/commands/audit/cli/audit.js (only the bin entry imports src/commands/audit/cli/)',
+      'R11 src/commands/cli/io.js -> src/request/serving/cli/x.js (only the bin entry imports src/request/serving/cli/)',
+    ]);
+  });
+
   test('R11 names any other importer of a feature cli/ folder', () => {
     const g = graphOf([edge('src/audit/report.js', 'src/audit/cli/audit.js'), edge('src/page/cli/x.js', 'src/audit/cli/formats/a.js', 'dynamic')]);
     expect(rules.format(rules.r11CliFolders(g, SYNTHETIC, { bin: 'src/cli/bin.js' }))).toEqual(['R11 src/audit/report.js -> src/audit/cli/audit.js (only the bin entry imports src/audit/cli/)', 'R11 src/page/cli/x.js -> src/audit/cli/formats/a.js (only the bin entry imports src/audit/cli/)']);
@@ -728,7 +829,16 @@ describe('architecture rules: generated code and package', () => {
     ]);
   });
 
-  const r10 = { features: ['page', 'discovery', 'edge'], zoneFolders: ['build', 'runtime', 'cli', 'node', 'components'], subAreas: { discovery: ['sitemap'] }, legacyFolders: ['core', 'lib'], nestedEntries: ['src/edge/p.js'], entries: 'src/entries/' };
+  test('R9 takes as entry targets the export targets outside every feature folder, at either depth', () => {
+    expect(rules.targetsOutsideFeatures(['src/entries/a.js', 'src/edge/p.js', 'src/unknown/x.js', 'schema/a.json'], SYNTHETIC)).toEqual(['src/entries/a.js', 'src/unknown/x.js']);
+    const targets = ['src/entries/index.js', 'src/entries/index.d.ts', 'src/entries/index.js', 'src/request/edge/p.js', 'src/request/edge/p.d.ts', 'src/edge/old.js', 'src/content/x.js', 'schema/a.json'];
+    const outside = rules.targetsOutsideFeatures(targets, NESTED);
+    expect(outside).toEqual(['src/entries/index.js', 'src/entries/index.d.ts', 'src/edge/old.js', 'src/content/x.js']);
+    const g = graphOf([], ['src/entries/index.js', 'src/entries/index.d.ts', 'src/request/edge/p.js', 'src/request/edge/p.d.ts', 'src/edge/old.js', 'src/content/x.js']);
+    expect(rules.format(rules.r9SrcRoot(g, { ...r9, exportTargets: outside }))).toEqual(['R9 src/content/x.js (export target outside src/entries/ and every feature)', 'R9 src/edge/old.js (export target outside src/entries/ and every feature)']);
+  });
+
+  const r10 = { areas: ownAreas(['page', 'discovery', 'edge']), zoneFolders: ['build', 'runtime', 'cli', 'node', 'components'], subAreas: { discovery: ['sitemap'] }, legacyFolders: ['core', 'lib'], nestedEntries: ['src/edge/p.js'], entries: 'src/entries/' };
 
   test('R10 passes for feature files, zone folders, sub-areas, a declaration beside a nested entry, and leaves src/entries/ to R9', () => {
     const g = graphOf([], ['src/README.md', 'src/entries/index.js', 'src/entries/index.d.ts', 'src/page/x.js', 'src/page/x.test.js', 'src/page/build/y.js', 'src/page/A.astro', 'src/page/README.md', 'src/discovery/sitemap/build/z.js', 'src/edge/p.js', 'src/edge/p.d.ts']);
@@ -738,9 +848,9 @@ describe('architecture rules: generated code and package', () => {
   test('R10 names old folders, loose folders, undeclared subfolders, odd kinds and stray declarations', () => {
     const g = graphOf([], ['src/core/x.js', 'src/page/lib/y.js', 'src/misc/z.js', 'src/page/misc/w.js', 'src/page/notes.txt', 'src/page/q.d.ts', 'src/page/entries/e.js']);
     expect(rules.format(rules.r10NoLooseFiles(g, r10))).toEqual([
-      'R10 src/core/x.js (core is not a feature)',
+      'R10 src/core/x.js (core is neither an area nor a feature)',
       'R10 src/core/x.js (old folder name core)',
-      'R10 src/misc/z.js (misc is not a feature)',
+      'R10 src/misc/z.js (misc is neither an area nor a feature)',
       'R10 src/page/entries/e.js (subfolder entries is neither a zone nor a declared sub-area of page)',
       'R10 src/page/lib/y.js (subfolder lib is neither a zone nor a declared sub-area of page)',
       'R10 src/page/misc/w.js (subfolder misc is neither a zone nor a declared sub-area of page)',
@@ -750,9 +860,49 @@ describe('architecture rules: generated code and package', () => {
   });
 
   test('R10 forbids an old folder name only at the top of src/; below a feature, sub-areas decide', () => {
-    const options = { ...r10, features: [...r10.features, 'integration'], subAreas: { ...r10.subAreas, integration: ['hooks'] }, legacyFolders: [...r10.legacyFolders, 'hooks'] };
+    const options = { ...r10, areas: { ...r10.areas, integration: ['integration'] }, subAreas: { ...r10.subAreas, integration: ['hooks'] }, legacyFolders: [...r10.legacyFolders, 'hooks'] };
     const g = graphOf([], ['src/hooks/x.js', 'src/integration/hooks/x.js', 'src/page/hooks/x.js']);
-    expect(rules.format(rules.r10NoLooseFiles(g, options))).toEqual(['R10 src/hooks/x.js (hooks is not a feature)', 'R10 src/hooks/x.js (old folder name hooks)', 'R10 src/page/hooks/x.js (subfolder hooks is neither a zone nor a declared sub-area of page)']);
+    expect(rules.format(rules.r10NoLooseFiles(g, options))).toEqual(['R10 src/hooks/x.js (hooks is neither an area nor a feature)', 'R10 src/hooks/x.js (old folder name hooks)', 'R10 src/page/hooks/x.js (subfolder hooks is neither a zone nor a declared sub-area of page)']);
+  });
+
+  const r10Nested = { ...r10, areas: NESTED_AREAS, subAreas: { discovery: ['sitemap'], serving: ['serve'] }, legacyFolders: ['core', 'hooks'], nestedEntries: ['src/request/edge/p.js'] };
+
+  test('R10 at depth two passes for feature files in areas, zone folders, sub-areas and a nested entry', () => {
+    const g = graphOf(
+      [],
+      [
+        'src/README.md',
+        'src/entries/index.js',
+        'src/content/page/x.js',
+        'src/content/page/x.test.js',
+        'src/content/page/build/y.js',
+        'src/content/page/A.astro',
+        'src/content/page/README.md',
+        'src/request/serving/serve/z.js',
+        'src/request/edge/p.js',
+        'src/request/edge/p.d.ts',
+        'src/commands/cli/io.js',
+        'src/commands/audit/cli/a.js',
+        'src/discovery/sitemap/build/s.js',
+      ],
+    );
+    expect(rules.r10NoLooseFiles(g, r10Nested)).toEqual([]);
+  });
+
+  test('R10 at depth two names loose files in an area, folders it does not hold, misplaced features and old names', () => {
+    const g = graphOf([], ['src/content/README.md', 'src/content/notes.js', 'src/content/stray/x.js', 'src/content/discovery/x.js', 'src/page/x.js', 'src/misc/z.js', 'src/hooks/x.js', 'src/content/page/serve/w.js', 'src/request/serving/q.d.ts']);
+    expect(rules.format(rules.r10NoLooseFiles(g, r10Nested))).toEqual([
+      'R10 src/content/README.md (loose file in area content)',
+      'R10 src/content/discovery/x.js (discovery is not a feature of area content)',
+      'R10 src/content/notes.js (loose file in area content)',
+      'R10 src/content/page/serve/w.js (subfolder serve is neither a zone nor a declared sub-area of page)',
+      'R10 src/content/stray/x.js (stray is not a feature of area content)',
+      'R10 src/hooks/x.js (hooks is neither an area nor a feature)',
+      'R10 src/hooks/x.js (old folder name hooks)',
+      'R10 src/misc/z.js (misc is neither an area nor a feature)',
+      'R10 src/page/x.js (feature page belongs in src/content/page/)',
+      'R10 src/request/serving/q.d.ts (declaration beside no nested entry)',
+    ]);
   });
 });
 

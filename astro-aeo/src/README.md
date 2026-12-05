@@ -371,10 +371,12 @@ a rule that silently stopped matching fails there. In plain terms:
   entry and files in that folder.
 - **Layout and package** (R9, R10, R12, R13). The `src/` root holds only `README.md` and
   `tsconfig.json`, and `src/entries/` holds exactly the `default` and `types` export targets
-  that sit in no feature folder, with no subfolder and no test. Every other file sits in a
-  feature folder, in a subfolder that is a zone name or a declared sub-area, and is `.js`,
-  `.astro`, `README.md`, or a `.d.ts` beside a nested entry. Old top-level folder names may not
-  return. Module-relative URLs
+  that sit in no feature folder, with no subfolder and no test. Every other folder directly
+  under `src/` is an area of `AREAS`: a feature sits in `src/<area>/<feature>/`, or in
+  `src/<feature>/` when it is its own area, and an area that groups features holds only their
+  folders. Every other file sits in a feature folder, in a subfolder that is a zone name or a
+  declared sub-area, and is `.js`, `.astro`, `README.md`, or a `.d.ts` beside a nested entry.
+  Old top-level folder names may not return. Module-relative URLs
   resolve, and the generated-code targets match their pins. Every `exports`, `bin` and `files`
   target exists, and the bin is executable and contains a `Usage:` block.
 - **Collector sanity.** Floors on the number of files, edges and edge-safe files, and on the size
@@ -511,7 +513,7 @@ Edit `architecture.config.js` only when the structure really changes:
 | --- | --- |
 | New import between two features | Add the pair to `ALLOW`, if the direction is right |
 | New subfolder name inside a feature | `SUB_AREAS` for that feature |
-| New feature | `FEATURES`, an `ALLOW` row in dependency order, `NODE_FEATURES` if it is Node-only, and a README |
+| New feature | Its area's row in `AREAS` (or a row of its own), an `ALLOW` row in dependency order, `NODE_FEATURES` if it is Node-only, and a README |
 | New entry file (a subpath no feature folder holds) | It goes in `src/entries/` and must be an export target: `package.json` `exports`, an `ENTRY_OWNERS` row, its declaration beside it, and `NODE_ENTRIES` if it is Node-only. Nothing else may sit at the `src/` root |
 | Many files added | Optionally raise `FLOORS`, the minimum counts that stop a broken collector from passing |
 
