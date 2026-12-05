@@ -102,8 +102,9 @@ own peer and nothing else outside the bare-import allowlist (`BARE_ALLOW_PER_FIL
 | `mdx.test.js` | The MDX adapter, including that ESM is never evaluated. |
 | `defuddle.test.js` | The Defuddle adapter and the shared converter. |
 
-Renderer reuse by the processing cache is covered in `src/cache/incremental.test.js`. All run in
-the `unit` project; both optional peers are dev dependencies, so the adapter tests run everywhere:
+Renderer reuse by the processing cache is covered in `src/base/cache/incremental.test.js`. All run
+in the `unit` project; both optional peers are dev dependencies, so the adapter tests run
+everywhere:
 
 ```bash
 pnpm test src/renderers/

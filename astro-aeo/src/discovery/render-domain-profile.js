@@ -1,5 +1,5 @@
 // @ts-check
-import { normalizeOrigin } from '../shared/locale.js';
+import { normalizeOrigin } from '../base/shared/locale.js';
 
 /**
  * The /.well-known/domain-profile.json body. Pure, so the build and the runtime

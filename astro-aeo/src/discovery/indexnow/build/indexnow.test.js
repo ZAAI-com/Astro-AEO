@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import * as privateLock from '../../../cache/private-lock.js';
+import * as privateLock from '../../../base/cache/private-lock.js';
 import { sha256 } from './indexnow-state.js';
 import { collectIndexNowFingerprints, indexNowLockReleaseDiagnostic, indexNowPaths, indexNowStatePathname, readIndexNowPrivateState } from './indexnow.js';
 

@@ -2,10 +2,10 @@
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { authoredCanonical, isLocalDevelopmentHostname } from '../../../shared/html/canonical.js';
+import { authoredCanonical, isLocalDevelopmentHostname } from '../../../base/shared/html/canonical.js';
 import { parseSitemapXml } from '../sitemap-xml.js';
-import { compareCodeUnits } from '../../../shared/compare.js';
-import { normalizeOrigin } from '../../../shared/locale.js';
+import { compareCodeUnits } from '../../../base/shared/compare.js';
+import { normalizeOrigin } from '../../../base/shared/locale.js';
 
 /**
  * @typedef {object} SitemapFinding
@@ -171,7 +171,7 @@ export function validateLocalSitemap(input) {
       /** @type {{ language: string; url: string }[]} */
       const alternates = [];
       // Plain http: hreflang is for local contexts only, the same rule the build
-      // applies in src/shared/locale.js: an entry served from a local development
+      // applies in src/base/shared/locale.js: an entry served from a local development
       // host may list it, a public one may not.
       const localHttp = isLocalDevelopmentHostname(canonical.hostname);
       for (const alternate of entry.alternates) {

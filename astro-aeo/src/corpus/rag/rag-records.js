@@ -1,11 +1,11 @@
 // @ts-check
-import { inspectRootPathname } from '../../shared/match.js';
+import { inspectRootPathname } from '../../base/shared/match.js';
 import { planMarkdownUnits } from '../markdown-units.js';
-import { canonicalJson, sha256Digest } from '../../shared/hash.js';
-import { compareCodeUnits } from '../../shared/compare.js';
+import { canonicalJson, sha256Digest } from '../../base/shared/hash.js';
+import { compareCodeUnits } from '../../base/shared/compare.js';
 import { normalizePublishedText } from '../corpus-tokenizer.js';
 import { pageMarkdown } from '../../markdown/page-markdown.js';
-import { isPlainObject } from '../../shared/object.js';
+import { isPlainObject } from '../../base/shared/object.js';
 
 /** @typedef {import('../../entries/index.js').RagRecordV1} RagRecord */
 

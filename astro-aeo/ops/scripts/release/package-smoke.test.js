@@ -72,7 +72,7 @@ describe('package contents derived from this repository', () => {
   });
 
   test('fails when a maintainer note is present, and lets a feature README ship', () => {
-    const notes = ['src/README.md', 'src/output/README.md', 'src/shared/README.md'];
+    const notes = ['src/README.md', 'src/base/output/README.md', 'src/base/shared/README.md'];
     const shipped = ['README.md', 'src/corpus/README.md', 'src/corpus/rag/README.md', 'src/integration/README.md'];
     const errors = checkPackContents({
       files: [...new Set([...files, ...shipped, ...notes])],

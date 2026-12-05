@@ -1,6 +1,6 @@
 // @ts-check
 import { pageMarkdown } from '../markdown/page-markdown.js';
-import { matchPath } from '../shared/match.js';
+import { matchPath } from '../base/shared/match.js';
 import { isoDate } from '../markdown/markdown-doc.js';
 
 /**

@@ -1,8 +1,8 @@
 // @ts-check
 import { isAbsolute, resolve, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { AeoConfigError } from '../../shared/errors.js';
-import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../shared/node/module-specifier.js';
+import { AeoConfigError } from '../../base/shared/errors.js';
+import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../base/shared/node/module-specifier.js';
 
 /**
  * Resolve the runtime half of configured plugins into literal imports for the

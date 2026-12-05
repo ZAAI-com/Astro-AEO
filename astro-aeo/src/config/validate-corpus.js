@@ -1,8 +1,8 @@
 // @ts-check
 // Validators for the `corpus` section: small, chunks, manifest, tokenizer, compression and
 // the runtime page limit.
-import { isPlainObject } from '../shared/object-path.js';
-import { AeoConfigError } from '../shared/errors.js';
+import { isPlainObject } from '../base/shared/object-path.js';
+import { AeoConfigError } from '../base/shared/errors.js';
 import { assertOptionObject, cloneConfigJson, isModuleReference, isRemoteModuleString, resolveBoolean, resolvePositiveSafeInteger } from './primitives.js';
 
 /**

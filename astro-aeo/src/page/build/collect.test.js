@@ -1,4 +1,4 @@
-import { sha256Digest } from '../../shared/hash.js';
+import { sha256Digest } from '../../base/shared/hash.js';
 import { afterEach, test, expect, describe } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,7 +8,7 @@ import { absoluteUrl, collectPages, mdHrefFor, resolveHtmlPath, stripLeadingFron
 import { resolveConfig } from '../../config/config.js';
 import mdxRenderer from '../../entries/mdx.js';
 import { _clearGitCache } from './git-mtime.js';
-import { openProcessingCache } from '../../cache/processing-cache.js';
+import { openProcessingCache } from '../../base/cache/processing-cache.js';
 
 const roots = [];
 afterEach(() => {

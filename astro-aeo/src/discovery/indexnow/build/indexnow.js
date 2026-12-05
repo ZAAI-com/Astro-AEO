@@ -1,7 +1,7 @@
 // @ts-check
 import { chmodSync, lstatSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { acquirePrivateLock, lockFailureCause } from '../../../cache/private-lock.js';
+import { acquirePrivateLock, lockFailureCause } from '../../../base/cache/private-lock.js';
 import { INDEXNOW_ACK_FILENAME, INDEXNOW_PENDING_FILENAME, INDEXNOW_PREPARE_INPUT_FILENAME, fingerprintIndexNowPage, normalizeOrigin, parseIndexNowAcknowledgment, parseIndexNowQueue } from './indexnow-state.js';
 
 export const INDEXNOW_PUBLIC_PATH = '/.well-known/astro-aeo-indexnow-v1.json';

@@ -3,12 +3,12 @@
 // semantic enrichment for every other page.
 import { RUNTIME, RUNTIME_CATALOG_LOADERS, RUNTIME_MARKDOWN_RENDERER_LOADERS, RUNTIME_PLUGIN_LOADERS } from './runtime-config.js';
 import { mdPathnameFor, basePrefix } from '../page/page-model.js';
-import { normalizePath } from '../shared/match.js';
+import { normalizePath } from '../base/shared/match.js';
 import { stripMarkersFromHtml } from '../page/page-marker.js';
 import { stripAeoHeadMarkers } from '../semantic/head.js';
 import { withMarkdownAlternateLink } from '../markdown/alternate-link.js';
-import { prefersMarkdown } from '../shared/http/negotiate.js';
-import { cancelResponseBody, MARKDOWN_CONTENT_TYPE, isHtmlResponse, isIdentityEncoded, isNullBodyStatus, isUtf8HtmlResponse, textResponse } from '../shared/http/respond.js';
+import { prefersMarkdown } from '../base/shared/http/negotiate.js';
+import { cancelResponseBody, MARKDOWN_CONTENT_TYPE, isHtmlResponse, isIdentityEncoded, isNullBodyStatus, isUtf8HtmlResponse, textResponse } from '../base/shared/http/respond.js';
 import { catalogRuntimePath, enrichRuntimePageGraph, pageFromHtml, runtimeCatalogPagesFor, serveMarkdown } from './serve.js';
 import { companionRewriteWarning, warnDevCompanionRewriteFailure } from './rewrite-diagnostics.js';
 import { htmlFetcher } from './html-fetcher.js';

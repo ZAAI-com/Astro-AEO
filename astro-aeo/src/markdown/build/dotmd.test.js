@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { createArtifactWriter } from '../../output/build/artifacts.js';
+import { createArtifactWriter } from '../../base/output/build/artifacts.js';
 import { resolveConfig } from '../../config/config.js';
 import { emitDotMd, hasMarkdownAlternateLink, matchMarkdownAlternateLinks } from './dotmd.js';
 

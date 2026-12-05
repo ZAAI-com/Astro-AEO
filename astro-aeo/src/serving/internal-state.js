@@ -4,7 +4,7 @@
 // development loopback paths are read by `isInternalAeoRequest`, which the
 // generated analytics middleware imports through the public entry.
 import { COLLECT_FLAG } from '../page/page-marker.js';
-import { inspectRootPathname } from '../shared/match.js';
+import { inspectRootPathname } from '../base/shared/match.js';
 import { RUNTIME } from './runtime-config.js';
 
 // Paths currently being re-requested over the development loopback. Astro blanks

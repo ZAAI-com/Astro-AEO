@@ -1,7 +1,7 @@
 // @ts-check
 import { createHash } from 'node:crypto';
 import { htmlRegions } from './regions.js';
-import { parseDocument } from '../shared/html/html-document.js';
+import { parseDocument } from '../base/shared/html/html-document.js';
 import { extractEditorialFacts } from './editorial.js';
 
 /**

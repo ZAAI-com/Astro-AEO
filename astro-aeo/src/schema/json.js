@@ -1,7 +1,7 @@
 // @ts-check
 // JSON helpers of the schema graph API: cloning, guards, sorting, equality, pointers and the
 // URL and reserved-keyword assertions.
-import { isLoopbackHostname } from '../shared/html/canonical.js';
+import { isLoopbackHostname } from '../base/shared/html/canonical.js';
 import { DANGEROUS_SCHEMES, FORBIDDEN_KEYS } from './constants.js';
 
 /**

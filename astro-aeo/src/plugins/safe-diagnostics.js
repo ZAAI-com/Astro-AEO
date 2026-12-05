@@ -1,7 +1,7 @@
 // @ts-check
 // Safety helpers both plugin dispatchers share: the build one and the request-time one.
 // Edge-safe: no `node:` imports.
-import { immutableJsonValue } from '../shared/json-value.js';
+import { immutableJsonValue } from '../base/shared/json-value.js';
 
 /**
  * Trusted normalized pipeline records can contain own optional properties set

@@ -4,14 +4,14 @@
 // reads `localeGroups` from here rather than from the planner it is called by.
 import { isRagEligible } from './rag/rag-records.js';
 import { pageMarkdown } from '../markdown/page-markdown.js';
-import { normalizeOrigin } from '../shared/locale.js';
+import { normalizeOrigin } from '../base/shared/locale.js';
 import { groupSections, isLlmsEligible, selectFullTxtPages } from './render-llms-txt.js';
-import { compareCodeUnits } from '../shared/compare.js';
-import { withBase } from '../shared/base-path.js';
+import { compareCodeUnits } from '../base/shared/compare.js';
+import { withBase } from '../base/shared/base-path.js';
 
 /** @typedef {import('./corpus-artifacts.js').CorpusTextArtifact} CorpusTextArtifact */
 
-/** @param {any[]} pages @param {import('../shared/locale.js').LocaleSnapshot | undefined} i18n @param {import('../entries/index.js').ResolvedAstroAeoConfig} config */
+/** @param {any[]} pages @param {import('../base/shared/locale.js').LocaleSnapshot | undefined} i18n @param {import('../entries/index.js').ResolvedAstroAeoConfig} config */
 export function localeGroups(pages, i18n, config) {
   /** @type {Map<string, { locale: string|null; language: string|null; origin?: string; pages: any[] }>} */
   const groups = new Map();

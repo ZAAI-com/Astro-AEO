@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
  * @param {URL} distDir
  * @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {string} siteUrl  Site origin without trailing slash (fallback for website).
- * @param {ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>} writer
+ * @param {ReturnType<typeof import('../../base/output/build/artifacts.js').createArtifactWriter>} writer
  */
 export function emitDomainProfile(distDir, config, siteUrl, writer) {
   if (!config.site.profile.enabled) return;

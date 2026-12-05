@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_EXTRACTION, extractHtml } from '../entries/extract.js';
-import { AeoConfigError } from '../shared/errors.js';
+import { AeoConfigError } from '../base/shared/errors.js';
 
 describe('astro-aeo/extract', () => {
   test('uses the shared defaults and exposes diagnostics', async () => {

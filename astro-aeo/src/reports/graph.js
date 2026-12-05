@@ -1,5 +1,5 @@
 // @ts-check
-import { evidenceHash } from '../cache/evidence.js';
+import { evidenceHash } from '../base/cache/evidence.js';
 import { ReportInvocationError } from '../cli/io.js';
 
 /** Extract references without fetching contexts, linked documents or remote assets.

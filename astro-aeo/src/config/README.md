@@ -225,8 +225,8 @@ re-exported here. Enforced by `test/repo/architecture.test.js` (rules and allow 
   not rejected; a key set to `undefined` is treated exactly like an absent key, both for warnings
   and for defaults. Subtrees marked `PASSTHROUGH` (for example `site.organization`,
   `metadata.defaults`, `corpus.tokenizer.options`) are not checked key by key.
-- Invalid values throw `AeoConfigError` (from `src/shared/errors.js`) with the configuration path
-  in the message.
+- Invalid values throw `AeoConfigError` (from `src/base/shared/errors.js`) with the configuration
+  path in the message.
 - When adding or changing an option, keep these aligned in the same change: `config.js` and
   `CONFIG_SHAPE`, `ops/scripts/schema/schema-definition.mjs`, the declarations in
   `src/entries/index.d.ts`, the configuration reference above, the CHANGELOG (through

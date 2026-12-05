@@ -1,10 +1,10 @@
 // @ts-check
 // Head graph inputs: AeoHead graph entries, inferred entities, breadcrumbs, inspection of
 // authored JSON-LD, and the helpers that match managed entities against authored ones.
-import { parseDocument } from '../shared/html/html-document.js';
-import { stableCanonical } from '../shared/html/canonical.js';
+import { parseDocument } from '../base/shared/html/html-document.js';
+import { stableCanonical } from '../base/shared/html/canonical.js';
 import { createGraph, createId, validateGraph } from '../entries/schema.js';
-import { htmlElementRanges } from '../shared/html/html-head-ranges.js';
+import { htmlElementRanges } from '../base/shared/html/html-head-ranges.js';
 import { attr, diagnostic } from './head-html.js';
 
 /** @param {string} value @param {string} canonical */

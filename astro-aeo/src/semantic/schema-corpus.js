@@ -1,6 +1,6 @@
 // @ts-check
 import { createGraph, SchemaGraphError, serializeGraph, validateGraph } from '../entries/schema.js';
-import { compareEnglish } from '../shared/compare.js';
+import { compareEnglish } from '../base/shared/compare.js';
 
 export const SCHEMA_MAP_NAMESPACE = 'https://zaai.com/astro-aeo/schema-map/1';
 

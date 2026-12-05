@@ -1,11 +1,11 @@
 // @ts-check
-import { cachedStage } from '../../cache/stage-cache.js';
-import { siteScopeUrl } from '../../shared/html/canonical.js';
+import { cachedStage } from '../../base/cache/stage-cache.js';
+import { siteScopeUrl } from '../../base/shared/html/canonical.js';
 import { enrichHtmlHead, stripAeoHeadMarkers } from '../../semantic/head.js';
 import { catalogBreadcrumbTrail } from '../../semantic/catalog-breadcrumbs.js';
 import { applySemanticGraphPatch, reconcileSemanticEnvelope, removeManagedGraph, sameSemanticEntities } from '../../semantic/semantic-envelope.js';
 import { isGraphEnvelope, isPageRecord } from '../../plugins/plugin-validation.js';
-import { uniqueDiagnostics } from '../../shared/diagnostics.js';
+import { uniqueDiagnostics } from '../../base/shared/diagnostics.js';
 
 /** @typedef {import('./context.js').BuildContext} BuildContext */
 /** @typedef {Extract<ReturnType<typeof reconcileSemanticEnvelope>, { valid: true }>} ReconciledEnvelope */
@@ -148,7 +148,7 @@ export async function stageSemanticGraphs(ctx, pages, catalogPages, writer) {
  * @param {{
  *   page: import('./pages.js').BuildPages[number];
  *   publicPage: import('../../entries/index.js').AeoPageRecord;
- *   semanticSite: { siteUrl: string; base: string; trailingSlash: 'always'|'never'|'ignore'; i18n?: import('../../shared/locale.js').LocaleSnapshot };
+ *   semanticSite: { siteUrl: string; base: string; trailingSlash: 'always'|'never'|'ignore'; i18n?: import('../../base/shared/locale.js').LocaleSnapshot };
  *   allowGlobal: boolean;
  *   breadcrumbTrail: ReadonlyArray<{ name: string; item: string }> | null;
  *   baseline: ReturnType<typeof enrichHtmlHead>;

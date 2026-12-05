@@ -1,7 +1,7 @@
 // @ts-check
 // Isolation of internal rewrite responses: private headers stripped, lazy
 // bodies buffered while collection is active, and request state restored once.
-import { cancelResponseBody, isIdentityEncoded, isUtf8HtmlResponse, responseBodyForbidden } from '../shared/http/respond.js';
+import { cancelResponseBody, isIdentityEncoded, isUtf8HtmlResponse, responseBodyForbidden } from '../base/shared/http/respond.js';
 import { INTERNAL_PURPOSE_HEADER, mergeCommaHeader, stripInternalHeaders } from './internal-state.js';
 
 /**

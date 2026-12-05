@@ -2,11 +2,11 @@
 import { extname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isPageVersion, isVersionGroup } from '../page-version.js';
-import { normalizeCatalogPathname, normalizePath } from '../../shared/match.js';
+import { normalizeCatalogPathname, normalizePath } from '../../base/shared/match.js';
 import { pageCatalogIdentity } from '../page-identity.js';
 import { toIsoTimestamp } from '../page-model.js';
-import { normalizeOrigin } from '../../shared/locale.js';
-import { FILE_URL, splitSpecifierSuffix } from '../../shared/node/module-specifier.js';
+import { normalizeOrigin } from '../../base/shared/locale.js';
+import { FILE_URL, splitSpecifierSuffix } from '../../base/shared/node/module-specifier.js';
 
 /**
  * Loading the page catalogs a project configured.

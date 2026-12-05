@@ -1,8 +1,8 @@
 // @ts-check
 import Defuddle from 'defuddle';
 import { createTurndown, htmlToMarkdownWithDiagnostics } from '../extract/html-to-md.js';
-import { parseDocument } from '../shared/html/html-document.js';
-import { isPlainObject } from '../shared/object.js';
+import { parseDocument } from '../base/shared/html/html-document.js';
+import { isPlainObject } from '../base/shared/object.js';
 
 const FORCED_OPTIONS = new Set(['debug', 'fetch', 'markdown', 'separateMarkdown', 'url', 'useAsync']);
 

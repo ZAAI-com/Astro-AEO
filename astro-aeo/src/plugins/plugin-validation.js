@@ -1,9 +1,9 @@
 // @ts-check
 import { isPageVersion, isVersionGroup } from '../page/page-version.js';
 import { createId, validateGraph } from '../entries/schema.js';
-import { stableCanonical } from '../shared/html/canonical.js';
-import { inspectRootPathname, normalizeCatalogPathname } from '../shared/match.js';
-import { isPlainObject } from '../shared/object.js';
+import { stableCanonical } from '../base/shared/html/canonical.js';
+import { inspectRootPathname, normalizeCatalogPathname } from '../base/shared/match.js';
+import { isPlainObject } from '../base/shared/object.js';
 
 const RENDERING = new Set(['prerendered', 'on-demand']);
 const SOURCE_KINDS = new Set(['markdown', 'mdx', 'astro', 'cms', 'rendered', 'custom']);

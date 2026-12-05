@@ -1,6 +1,6 @@
 // @ts-check
 import { renderSchemaCorpus, siteFindingLocations, validateCollectedSchemaGraphs } from '../../semantic/schema-corpus.js';
-import { siteScopeUrl, stableCanonical } from '../../shared/html/canonical.js';
+import { siteScopeUrl, stableCanonical } from '../../base/shared/html/canonical.js';
 
 /** @typedef {import('./context.js').BuildContext} BuildContext */
 

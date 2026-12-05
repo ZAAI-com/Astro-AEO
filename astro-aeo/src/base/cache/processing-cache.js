@@ -31,7 +31,7 @@ const LOCK_MESSAGES = {
  * writable; corrupt states remain read-only.
  *
  * @param {string} projectRoot
- * @param {{ enabled: boolean; producer?: CacheProducer; diagnostics?: import('../entries/index.js').Diagnostic[]; logger?: { warn: (message: string) => void } }} options
+ * @param {{ enabled: boolean; producer?: CacheProducer; diagnostics?: import('../../entries/index.js').Diagnostic[]; logger?: { warn: (message: string) => void } }} options
  */
 export function openProcessingCache(projectRoot, options) {
   const diagnostics = options.diagnostics ?? [];

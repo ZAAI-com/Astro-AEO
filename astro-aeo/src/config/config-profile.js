@@ -1,6 +1,6 @@
 // @ts-check
-import { AeoConfigError } from '../shared/errors.js';
-import { isPlainObject } from '../shared/object-path.js';
+import { AeoConfigError } from '../base/shared/errors.js';
+import { isPlainObject } from '../base/shared/object-path.js';
 
 /** Per-origin profile values inherit the shared profile, never its enablement.
  * @param {unknown} input

@@ -1,7 +1,7 @@
 // @ts-check
 // Content extraction: selector validation, content-root selection, the cleanup sequence
 // (`cleanRoot`) and `extractMarkdown`. The passes `cleanRoot` runs live in sibling files.
-import { AeoConfigError } from '../shared/errors.js';
+import { AeoConfigError } from '../base/shared/errors.js';
 import { KEEP_ATTRIBUTE, matchingElements, NEVER_CONTENT } from './dom.js';
 import { normalizeTabPanels } from './tabs.js';
 import { removeChrome } from './chrome.js';

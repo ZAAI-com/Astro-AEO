@@ -18,7 +18,7 @@ function isArtifactEnvelope(value, expected) {
 /**
  * @param {Awaited<ReturnType<typeof import('../../plugins/build/dispatcher.js').createPluginDispatcher>>} dispatcher
  * @param {import('../../entries/index.js').AeoPageRecord[]} pages
- * @param {ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>} writer
+ * @param {ReturnType<typeof import('../../base/output/build/artifacts.js').createArtifactWriter>} writer
  * @param {import('../../entries/index.js').Diagnostic[]} diagnostics
  * @param {boolean} runtimeOutput
  */

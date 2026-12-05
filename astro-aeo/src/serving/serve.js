@@ -6,7 +6,7 @@
  * @typedef {object} Runtime
  * @property {'dev'|'build'|'preview'} command
  * @property {import('../entries/index.js').ResolvedAstroAeoConfig} config
- * @property {{ siteUrl: string; stableSiteUrl?: string; base: string; trailingSlash: 'always'|'never'|'ignore'; i18n?: import('../shared/locale.js').LocaleSnapshot }} site
+ * @property {{ siteUrl: string; stableSiteUrl?: string; base: string; trailingSlash: 'always'|'never'|'ignore'; i18n?: import('../base/shared/locale.js').LocaleSnapshot }} site
  * @property {boolean} [sitemapAvailable]
  * @property {boolean} [buildOwnsCorpora]  The build emitted real corpus bytes for these paths.
  * @property {boolean} [buildGzipsCorpus]  The build wrote gzip siblings for its corpus artifacts.

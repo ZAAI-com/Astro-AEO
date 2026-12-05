@@ -4,9 +4,9 @@ import { readdir } from 'node:fs/promises';
 import { MAX_BYTES, MAX_ROWS, readText, optionalJson, safeFile, ReportInvocationError } from '../cli/io.js';
 import { assertContract, assertSnapshot } from './contracts.js';
 import { readManifest } from './inspect.js';
-import { evidenceHash } from '../cache/evidence.js';
+import { evidenceHash } from '../base/cache/evidence.js';
 import { isRagRecord, planRagRecords } from '../corpus/rag/rag-records.js';
-import { inspectRootPathname, matchPath } from '../shared/match.js';
+import { inspectRootPathname, matchPath } from '../base/shared/match.js';
 import { pagePathForMdPath } from '../page/page-model.js';
 import { BUILTIN_TOKENIZER_IDENTITY, countApproximateTokens } from '../corpus/corpus-tokenizer.js';
 

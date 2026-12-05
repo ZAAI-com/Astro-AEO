@@ -1,5 +1,5 @@
 // @ts-check
-import { parseDocument } from '../shared/html/html-document.js';
+import { parseDocument } from '../base/shared/html/html-document.js';
 import { assertValidExtractionOptions, extractMarkdown } from '../extract/extractor.js';
 import { createTurndown, DEFAULT_EXTRACTION } from '../extract/html-to-md.js';
 

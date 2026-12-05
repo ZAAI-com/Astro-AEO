@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { resolveConfig } from '../../config/config.js';
-import { createLocaleSnapshot } from '../../shared/locale.js';
+import { createLocaleSnapshot } from '../../base/shared/locale.js';
 import { planCorpusArtifacts } from '../corpus-artifacts.js';
 import { stageCorpusArtifacts } from './emit-corpus.js';
-import { canonicalStringify } from '../../cache/processing-cache.js';
+import { canonicalStringify } from '../../base/cache/processing-cache.js';
 
 const SITE = 'https://example.test';
 const FR_SITE = 'https://fr.example.test';

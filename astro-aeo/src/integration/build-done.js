@@ -1,8 +1,8 @@
 // @ts-check
 import { stagePrivateRag } from '../corpus/rag/build/rag-store.js';
 import { validateRagReplacement } from '../corpus/rag/rag-records.js';
-import { runCachedPluginStage } from '../cache/stage-cache.js';
-import { stageBuildEvidence } from '../cache/evidence.js';
+import { runCachedPluginStage } from '../base/cache/stage-cache.js';
+import { stageBuildEvidence } from '../base/cache/evidence.js';
 import { PLUGIN_PAGE_LOSS_CODES } from '../plugins/build/dispatcher.js';
 import { createDistHtmlSource } from '../page/build/dist-html.js';
 import { stripSourceMarkers } from './strip-markers.js';
@@ -12,8 +12,8 @@ import { emitDotMd } from '../markdown/build/dotmd.js';
 import { stageCorpusArtifacts } from '../corpus/build/emit-corpus.js';
 import { emitDomainProfile } from '../discovery/build/emit-domain-profile.js';
 import { emitUrlMap } from '../discovery/build/url-map.js';
-import { writeDiagnosticsManifest } from '../cache/diagnostics.js';
-import { describeProcessingCacheReset, openProcessingCache } from '../cache/processing-cache.js';
+import { writeDiagnosticsManifest } from '../base/cache/diagnostics.js';
+import { describeProcessingCacheReset, openProcessingCache } from '../base/cache/processing-cache.js';
 import { indexNowLockReleaseDiagnostic, readIndexNowPrivateState } from '../discovery/indexnow/build/indexnow.js';
 import { stageIndexNowBuild } from './build-stages/indexnow.js';
 import { EDGE_MANIFEST_ROUTE, serializeEdgeManifest } from '../edge/build/edge-manifest.js';
@@ -47,7 +47,7 @@ import { stageSchemaCorpus } from './build-stages/schema-corpus.js';
  * @property {'cloudflare'|'netlify'|'vercel'|null} [edgeProvider] Static edge negotiation provider, when configured.
  * @property {string | null} [adapterName]
  * @property {boolean} [serverOutput]
- * @property {import('../shared/locale.js').LocaleSnapshot} [i18n]
+ * @property {import('../base/shared/locale.js').LocaleSnapshot} [i18n]
  * @property {import('../entries/index.js').CorpusTokenizerModule} [corpusTokenizer]
  * @property {boolean} [guardExit]
  *   Abort the writer when the process exits before it commits. Only the build hook sets it,
@@ -99,7 +99,7 @@ export async function onBuildDone(config, options, env) {
 
   /** Disarms this build's exit guard; a no-op until the guard is armed. */
   let disarmExitGuard = () => {};
-  /** @param {ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter>} writer */
+  /** @param {ReturnType<typeof import('../base/output/build/artifacts.js').createArtifactWriter>} writer */
   const armExitGuard = (writer) => {
     if (env.guardExit !== true) return;
     // A later integration can throw before the sitemap finalizer commits this
@@ -211,7 +211,7 @@ function stripMarkersAfterFailure(pages, output, diagnostics, logger) {
  *   releaseLocks: () => void;
  *   writeManifest: (pages: import('../page/page-model.js').BuildPage[]) => void;
  *   recordMarkerPages: (pages: { pathname: string }[]) => void;
- *   armExitGuard: (writer: ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter>) => void;
+ *   armExitGuard: (writer: ReturnType<typeof import('../base/output/build/artifacts.js').createArtifactWriter>) => void;
  * }} session
  */
 async function onBuildDoneLocked(config, options, env, session) {

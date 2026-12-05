@@ -3,10 +3,10 @@ import { gzipSync } from 'node:zlib';
 import { isRagRecord } from '../rag/rag-records.js';
 import { planCorpusArtifacts } from '../corpus-artifacts.js';
 import { normalizeCorpusManifest, serializeCorpusManifest } from '../corpus-manifest.js';
-import { sha256Digest } from '../../shared/hash.js';
-import { normalizeOrigin } from '../../shared/locale.js';
-import { cachedStage } from '../../cache/stage-cache.js';
-import { withBase } from '../../shared/base-path.js';
+import { sha256Digest } from '../../base/shared/hash.js';
+import { normalizeOrigin } from '../../base/shared/locale.js';
+import { cachedStage } from '../../base/cache/stage-cache.js';
+import { withBase } from '../../base/shared/base-path.js';
 
 /**
  * Materialize the runtime-safe logical corpus plan through the shared artifact
@@ -14,7 +14,7 @@ import { withBase } from '../../shared/base-path.js';
  *
  * @param {any[]} inputPages
  * @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config
- * @param {{ siteUrl: string; base: string; siteMeta: { name: string; description: string }; writer: any; runtime?: boolean; ragHook?: import('../rag/rag-plan.js').RagHook; tokenizer?: unknown; i18n?: import('../../shared/locale.js').LocaleSnapshot; diagnostics: import('../../entries/index.js').Diagnostic[]; cache?: import('../../cache/stage-cache.js').StageCache }} env
+ * @param {{ siteUrl: string; base: string; siteMeta: { name: string; description: string }; writer: any; runtime?: boolean; ragHook?: import('../rag/rag-plan.js').RagHook; tokenizer?: unknown; i18n?: import('../../base/shared/locale.js').LocaleSnapshot; diagnostics: import('../../entries/index.js').Diagnostic[]; cache?: import('../../base/cache/stage-cache.js').StageCache }} env
  */
 export async function stageCorpusArtifacts(inputPages, config, env) {
   const origin = normalizeOrigin(env.siteUrl) ?? '';

@@ -2,7 +2,7 @@
 import { normalizeVersionPages } from '../../corpus/versions/version-pages.js';
 import { collectPages } from '../../page/build/collect.js';
 import { mergeCatalogPages } from '../../page/build/catalogs.js';
-import { createLocaleSnapshot, normalizePageAlternates, resolvePageLocale } from '../../shared/locale.js';
+import { createLocaleSnapshot, normalizePageAlternates, resolvePageLocale } from '../../base/shared/locale.js';
 import { routePatternFor } from '../../page/route-facts.js';
 import { isExtractionEnvelope, isPageDescriptor, isPageMetadata, isPageRecord } from '../../plugins/plugin-validation.js';
 

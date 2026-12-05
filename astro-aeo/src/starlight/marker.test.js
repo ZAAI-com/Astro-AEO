@@ -1,6 +1,6 @@
 // @ts-check
 import { describe, expect, it } from 'vitest';
-import { parseDocument } from '../shared/html/html-document.js';
+import { parseDocument } from '../base/shared/html/html-document.js';
 import { readMarker } from '../page/page-marker.js';
 import { starlightMarker } from './marker.js';
 

@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { spawnSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
-import { parseDocument } from '../../src/shared/html/html-document.js';
+import { parseDocument } from '../../src/base/shared/html/html-document.js';
 import { DEFAULT_EXTRACTION, htmlToMarkdownWithDiagnostics } from '../../src/extract/html-to-md.js';
 import { resolveConfig } from '../../src/config/config.js';
 import { RuntimeCorpusLimitError, serveLlmsIndex } from '../../src/serving/serve.js';

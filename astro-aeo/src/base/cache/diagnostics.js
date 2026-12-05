@@ -6,8 +6,8 @@ import { join } from 'node:path';
  * @typedef {object} AeoDiagnosticManifestV1
  * @property {1} version
  * @property {string} generatedAt
- * @property {{ pathname: string; source?: string; sourcePath?: string; extraction?: import('../entries/index.js').ExtractionDiagnostics; diagnostics: import('../entries/index.js').Diagnostic[] }[]} pages
- * @property {import('../entries/index.js').Diagnostic[]} diagnostics
+ * @property {{ pathname: string; source?: string; sourcePath?: string; extraction?: import('../../entries/index.js').ExtractionDiagnostics; diagnostics: import('../../entries/index.js').Diagnostic[] }[]} pages
+ * @property {import('../../entries/index.js').Diagnostic[]} diagnostics
  */
 
 /**
@@ -15,8 +15,8 @@ import { join } from 'node:path';
  * page record: source and rendered content must never enter this manifest.
  *
  * @param {string} projectRoot
- * @param {import('../page/page-model.js').BuildPage[]} pages
- * @param {import('../entries/index.js').Diagnostic[]} [diagnostics]
+ * @param {import('../../page/page-model.js').BuildPage[]} pages
+ * @param {import('../../entries/index.js').Diagnostic[]} [diagnostics]
  * @param {Date} [now]
  * @returns {string} final manifest path
  */
@@ -39,8 +39,8 @@ export function diagnosticsManifestPath(projectRoot) {
 }
 
 /**
- * @param {import('../page/page-model.js').BuildPage[]} pages
- * @param {import('../entries/index.js').Diagnostic[]} [diagnostics]
+ * @param {import('../../page/page-model.js').BuildPage[]} pages
+ * @param {import('../../entries/index.js').Diagnostic[]} [diagnostics]
  * @param {Date} [now]
  */
 export function serializeDiagnosticsManifest(pages, diagnostics = [], now = new Date()) {
@@ -61,7 +61,7 @@ export function serializeDiagnosticsManifest(pages, diagnostics = [], now = new 
   return `${JSON.stringify(manifest, null, 2)}\n`;
 }
 
-/** @param {unknown} diagnostics @returns {import('../entries/index.js').Diagnostic[]} */
+/** @param {unknown} diagnostics @returns {import('../../entries/index.js').Diagnostic[]} */
 export function sanitizeDiagnostics(diagnostics) {
   if (!Array.isArray(diagnostics)) return [];
   return diagnostics.flatMap((value) => {

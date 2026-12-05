@@ -1,8 +1,8 @@
 // @ts-check
 import { readFileSync } from 'node:fs';
 import { ReportInvocationError } from '../cli/io.js';
-import { inspectRootPathname } from '../shared/match.js';
-import { evidenceHash } from '../cache/evidence.js';
+import { inspectRootPathname } from '../base/shared/match.js';
+import { evidenceHash } from '../base/cache/evidence.js';
 /** @type {Map<string, any>} */
 const schemas = new Map();
 /** Packaged contracts only; no consumer modules or remotely resolved references.

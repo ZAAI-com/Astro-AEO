@@ -163,17 +163,16 @@ manifest reader from `src/edge/runtime/handler.js`, the ownership helpers and
   text matches on names no canonical option reuses.
 - The Markdown MIME check calls the same editors as `fix` (`fixHeadersFile`, `fixVercelJson`,
   `fixRenderYaml`), so the two commands cannot disagree.
-- The probe is anonymous and bounded: an `http:` or `https:` URL without credentials, a fixed set
-  of requests to that origin, `credentials: 'omit'`, no redirect followed, and a timeout per
-  request. Its negotiation check uses `ACCEPT_CONTRACT` (`src/shared/http/accept-contract.js`), the
-  table the middleware and the edge handlers are tested against through
-  `test/contracts/accept.js`.
+- The probe is anonymous and bounded: an `http:` or `https:` URL without credentials, a fixed set of
+  requests to that origin, `credentials: 'omit'`, no redirect followed, and a timeout per request.
+  Its negotiation check uses `ACCEPT_CONTRACT` (`src/base/shared/http/accept-contract.js`), the
+  table the middleware and the edge handlers are tested against through `test/contracts/accept.js`.
 - Doctor refuses a project directory that is a symbolic link, and uses the build facts in
   `.astro/aeo-cache/deployment-v1.json` only after checking their shape.
 - `fix` is a dry run unless `--write` is given, edits exactly one file, and refuses anything
   ambiguous, malformed, symlinked or outside the project. It backs the original up, with its file
   mode, under `.astro/aeo-backups/<UTC timestamp>/`, and writes the backup and the target in one
-  `commitFileTransaction` (`src/output/build/transaction.js`).
+  `commitFileTransaction` (`src/base/output/build/transaction.js`).
 - Each editor is a text-to-text function that returns `{ status, text }` or throws `FixRefusal`.
   An `unchanged` result writes nothing and makes no backup.
 - `fix/render-yaml.js` is the only file that imports `yaml`, and only through a dynamic

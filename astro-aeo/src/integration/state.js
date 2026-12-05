@@ -1,5 +1,5 @@
 // @ts-check
-import { createLocaleSnapshot } from '../shared/locale.js';
+import { createLocaleSnapshot } from '../base/shared/locale.js';
 
 /**
  * Everything one `aeo()` instance remembers between Astro's hooks. One flat object,
@@ -76,7 +76,7 @@ import { createLocaleSnapshot } from '../shared/locale.js';
  *   Live diagnostics bag passed to the artifact writer and sitemap finalizer.
  * @property {Set<string>} runtimeCanonicalUrls
  *   Absolute canonical URLs accepted by sitemap validation for runtime pages.
- * @property {ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter> | undefined} artifactWriter
+ * @property {ReturnType<typeof import('../base/output/build/artifacts.js').createArtifactWriter> | undefined} artifactWriter
  *
  * Warning latches. `allowedDomainsWarned` is never reset; the two development
  * latches are reset by `astro:config:setup`. They are two independent latches: one

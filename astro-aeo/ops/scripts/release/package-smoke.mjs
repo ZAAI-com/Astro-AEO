@@ -66,7 +66,7 @@ export const FORBIDDEN = [
   [/(?:^|\/)tsconfig\.json$/, 'a TypeScript project file'],
   // Feature READMEs are user documentation and ship. These three describe the source
   // tree, the output writer and the shared helpers to maintainers only.
-  [/^src\/(?:(?:output|shared)\/)?README\.md$/, 'a maintainer note'],
+  [/^src\/(?:base\/(?:output|shared)\/)?README\.md$/, 'a maintainer note'],
   [/^(?:ops|test|docs|examples|\.github|\.changeset)\//, 'repository tooling, not package code'],
 ];
 

@@ -1,5 +1,5 @@
 // @ts-check
-import { isPlainObject } from '../../shared/object-path.js';
+import { isPlainObject } from '../../base/shared/object-path.js';
 
 /**
  * Keep build-only sitemap callbacks out of the runtime snapshot without

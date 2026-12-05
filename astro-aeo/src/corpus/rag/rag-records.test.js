@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { planRagRecords, isRagRecord, serializeRagRecords, validateRagReplacement } from './rag-records.js';
 import { countApproximateTokens, BUILTIN_TOKENIZER_IDENTITY } from '../corpus-tokenizer.js';
-import { sha256Digest } from '../../shared/hash.js';
+import { sha256Digest } from '../../base/shared/hash.js';
 
 const page = (pathname = '/guide', extra = {}) => ({
   pathname,

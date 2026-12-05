@@ -1,8 +1,8 @@
 // @ts-check
-import { immutableJsonValue } from '../../shared/json-value.js';
-import { assertExactPathname, matchesExactPathname } from '../../output/artifact-path.js';
-import { inspectRootPathname } from '../../shared/match.js';
-import { textResponse } from '../../shared/http/respond.js';
+import { immutableJsonValue } from '../../base/shared/json-value.js';
+import { assertExactPathname, matchesExactPathname } from '../../base/output/artifact-path.js';
+import { inspectRootPathname } from '../../base/shared/match.js';
+import { textResponse } from '../../base/shared/http/respond.js';
 import { recoveredHookDiagnostic } from '../plugin-recovery.js';
 import { immutablePipelineInput, sanitizeDiagnostics } from '../safe-diagnostics.js';
 import { PLUGIN_STAGES } from '../stages.js';

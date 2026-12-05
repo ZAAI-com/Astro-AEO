@@ -19,8 +19,8 @@
     "!**/*.test.ts",
     "!src/tsconfig.json",
     "!src/README.md",
-    "!src/output/README.md",
-    "!src/shared/README.md"
+    "!src/base/output/README.md",
+    "!src/base/shared/README.md"
   ],
   "format": false
 }

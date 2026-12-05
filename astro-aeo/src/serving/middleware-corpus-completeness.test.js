@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('./runtime-config.js', async () => {
   const { resolveConfig } = await import('../config/config.js');
-  const { createLocaleSnapshot } = await import('../shared/locale.js');
+  const { createLocaleSnapshot } = await import('../base/shared/locale.js');
   return {
     RUNTIME: {
       command: 'preview',

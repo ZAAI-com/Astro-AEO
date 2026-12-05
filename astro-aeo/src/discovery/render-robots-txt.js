@@ -1,6 +1,6 @@
 // @ts-check
 import { CRAWLER_REGISTRY, crawlerRegistryEntry } from './crawler-registry.js';
-import { compareCodeUnits } from '../shared/compare.js';
+import { compareCodeUnits } from '../base/shared/compare.js';
 
 /**
  * The robots.txt body. Pure, so the build and the runtime emit the same text.

@@ -29,7 +29,7 @@ export function loopbackOrigin(address) {
  * configured origin cannot be answered by one static file, so either keeps the
  * corpus with request-time middleware.
  * @param {boolean} hasOnDemandProjectPage
- * @param {import('../shared/locale.js').LocaleSnapshot | undefined | null} localeSnapshot
+ * @param {import('../base/shared/locale.js').LocaleSnapshot | undefined | null} localeSnapshot
  */
 export function runtimeOwnsCorpus(hasOnDemandProjectPage, localeSnapshot) {
   return hasOnDemandProjectPage || (localeSnapshot?.origins?.length ?? 0) > 1;

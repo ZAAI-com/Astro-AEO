@@ -1,5 +1,5 @@
 // @ts-check
-import { createArtifactWriter } from '../../output/build/artifacts.js';
+import { createArtifactWriter } from '../../base/output/build/artifacts.js';
 import { buildRobotsTxt, rootLlmsAvailable } from '../render-robots-txt.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';

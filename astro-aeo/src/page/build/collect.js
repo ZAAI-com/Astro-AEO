@@ -8,9 +8,9 @@ import { makeTitleStripper } from '../page-meta.js';
 import { buildPage, mdPathnameFor, toIsoTimestamp } from '../page-model.js';
 import { createDistHtmlSource } from './dist-html.js';
 import { getGitLastModified } from './git-mtime.js';
-import { normalizePath } from '../../shared/match.js';
+import { normalizePath } from '../../base/shared/match.js';
 import { stripMarkersFromHtml } from '../page-marker.js';
-import { hasFunction } from '../../cache/stage-cache.js';
+import { hasFunction } from '../../base/cache/stage-cache.js';
 
 /**
  * @typedef {import('../page-model.js').BuildPage} BuildPage
@@ -31,7 +31,7 @@ import { hasFunction } from '../../cache/stage-cache.js';
  * @property {{ warn: (m: string) => void }} logger
  * @property {import('../../entries/index.js').Diagnostic[]} [diagnostics]  Build diagnostics, for reporting skipped pages.
  * @property {import('../../renderers/markdown-renderers.js').MarkdownRendererEntry[]} [renderers]
- * @property {import('../../cache/stage-cache.js').StageCache} [cache]
+ * @property {import('../../base/cache/stage-cache.js').StageCache} [cache]
  * @property {(pathname: string, stage: string, outcome: string) => void} [observe]
  */
 

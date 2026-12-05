@@ -2,7 +2,7 @@
 import { BUILTIN_CORPUS_TOKENIZER, countCorpusTokens, validateCorpusTokenizerModule, corpusTokenizerOptions } from '../corpus-tokenizer.js';
 import { serializeRagRecords } from './rag-records.js';
 import { normalizeCorpusManifest, serializeCorpusManifest } from '../corpus-manifest.js';
-import { sha256Digest } from '../../shared/hash.js';
+import { sha256Digest } from '../../base/shared/hash.js';
 
 /** @typedef {(record: import('../../entries/index.js').RagRecordV1) => Promise<{value: import('../../entries/index.js').RagRecordV1; diagnostics: import('../../entries/index.js').Diagnostic[]; isolated: boolean; dropped?: boolean}>} RagHook */
 

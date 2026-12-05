@@ -1,6 +1,6 @@
 // @ts-check
 import { DOMParser as LinkedomDOMParser } from 'linkedom/worker';
-import { parseDocument } from '../shared/html/html-document.js';
+import { parseDocument } from '../base/shared/html/html-document.js';
 import { addKeepRule, extractMarkdown, NEVER_CONTENT } from './extractor.js';
 
 /** @typedef {typeof import('turndown')} TurndownConstructor */

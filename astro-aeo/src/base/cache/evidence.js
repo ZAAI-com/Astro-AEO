@@ -15,8 +15,8 @@ export function evidenceHash(value) {
 }
 
 /** Explicit projection: no source bodies, source locations, URLs, or messages.
- * @param {any[]} pages @param {any[]} ownership @param {boolean} inventoryComplete @param {import('../entries/index.js').RagRecordV1[]} [ragRecords]
- * @returns {import('../entries/index.js').AeoPageSnapshotV1}
+ * @param {any[]} pages @param {any[]} ownership @param {boolean} inventoryComplete @param {import('../../entries/index.js').RagRecordV1[]} [ragRecords]
+ * @returns {import('../../entries/index.js').AeoPageSnapshotV1}
  */
 export function createPageSnapshot(pages, ownership, inventoryComplete, ragRecords) {
   const records = pages
@@ -75,7 +75,7 @@ export function createPageSnapshot(pages, ownership, inventoryComplete, ragRecor
  * @param {{ projectRoot: string; pages: any[]; semanticPages: {page: any; graph: any}[];
  * writer: any; inventoryComplete: boolean;
  * trace: {pathname: string; stage: string; outcome: string}[]; diagnostics: any[];
- * cacheReasons?: Record<string, number>; ragRecords?: import('../entries/index.js').RagRecordV1[] }} input
+ * cacheReasons?: Record<string, number>; ragRecords?: import('../../entries/index.js').RagRecordV1[] }} input
  */
 export function stageBuildEvidence(input) {
   /** @type {ReturnType<typeof createPageSnapshot> | undefined} */

@@ -4,7 +4,7 @@
 // reached only through the generated loader, never imported here.
 import { RUNTIME, RUNTIME_DEV_LOOPBACK_SOURCE } from './runtime-config.js';
 import { basePrefix } from '../page/page-model.js';
-import { cancelResponseBody, responseBodyForbidden } from '../shared/http/respond.js';
+import { cancelResponseBody, responseBodyForbidden } from '../base/shared/http/respond.js';
 import { isForbiddenPrerenderedRewriteError, isNoMatchingStaticPathError } from './rewrite-diagnostics.js';
 import { CORPUS_PURPOSE, decodePathname, INTERNAL_PURPOSE_HEADER, INTERNAL_REQUEST_HEADER, INTERNAL_REWRITES, LOOPBACK_COLLECT_PATHS, withCollectionFlag, withTrailingSlash } from './internal-state.js';
 import { bodylessResponse, isolateInternalResponse, isTransformableInternalResponse, restoreAfterBody } from './response-isolation.js';

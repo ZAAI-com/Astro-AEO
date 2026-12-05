@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
 import { resolveConfig } from '../config/config.js';
-import { createLocaleSnapshot } from '../shared/locale.js';
+import { createLocaleSnapshot } from '../base/shared/locale.js';
 import { planCorpusArtifacts } from './corpus-artifacts.js';
 import { countApproximateTokens } from './corpus-tokenizer.js';
 import { fixture } from '../../test/setup/paths.js';

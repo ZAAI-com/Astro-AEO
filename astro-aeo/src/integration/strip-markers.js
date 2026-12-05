@@ -15,7 +15,7 @@ import { stripAeoHeadMarkers } from '../semantic/head.js';
  *
  * @param {{ pathname: string }[]} rawPages
  * @param {ReturnType<typeof import('../page/build/dist-html.js').createDistHtmlSource>} source
- * @param {ReturnType<typeof import('../output/build/artifacts.js').createArtifactWriter>} [writer]
+ * @param {ReturnType<typeof import('../base/output/build/artifacts.js').createArtifactWriter>} [writer]
  * @returns {number} files rewritten
  */
 export function stripSourceMarkers(rawPages, source, writer) {

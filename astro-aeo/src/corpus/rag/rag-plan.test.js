@@ -5,7 +5,7 @@ import { createPluginDispatcher } from '../../plugins/build/dispatcher.js';
 import { validateRagReplacement } from './rag-records.js';
 import { countApproximateTokens } from '../corpus-tokenizer.js';
 import { isPotentialCorpusArtifactPath, corpusRoutePatterns } from '../corpus-topology.js';
-import { sha256Digest } from '../../shared/hash.js';
+import { sha256Digest } from '../../base/shared/hash.js';
 
 const origin = 'https://example.test';
 const page = (locale = 'en', version) => ({

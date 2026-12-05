@@ -135,7 +135,7 @@ Enforced by `test/repo/architecture.test.js`.
   against the public `route.id`, before or after the locale segment, and reads no upstream plugin
   state and no source directory.
 - An untranslated fallback page (`route.isFallback`) keeps its companion but leaves the requested
-  locale's corpus; `src/shared/locale.js` reports `starlight-fallback-locale-excluded`.
+  locale's corpus; `src/base/shared/locale.js` reports `starlight-fallback-locale-excluded`.
 - `starlightDefaults` calls `assertNoRemovedKeys` before it merges its defaults, so a removed-key
   error names only the project's own options.
 

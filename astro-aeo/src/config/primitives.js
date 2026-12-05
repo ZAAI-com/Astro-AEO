@@ -1,10 +1,10 @@
 // @ts-check
 // Generic configuration validators and resolvers shared by the section validators.
 import { win32 } from 'node:path';
-import { isPlainObject } from '../shared/object-path.js';
-import { AeoConfigError } from '../shared/errors.js';
-import { cloneJsonValue } from '../shared/json-value.js';
-import { FILE_URL, URL_SCHEME } from '../shared/node/module-specifier.js';
+import { isPlainObject } from '../base/shared/object-path.js';
+import { AeoConfigError } from '../base/shared/errors.js';
+import { cloneJsonValue } from '../base/shared/json-value.js';
+import { FILE_URL, URL_SCHEME } from '../base/shared/node/module-specifier.js';
 
 /** @param {unknown} value @param {string} label @param {boolean} fallback */
 export function resolveBoolean(value, label, fallback) {

@@ -1,5 +1,5 @@
 // @ts-check
-import { runCachedPluginStage } from '../../cache/stage-cache.js';
+import { runCachedPluginStage } from '../../base/cache/stage-cache.js';
 
 /** @typedef {import('../build-done.js').BuildEnv} BuildEnv */
 /** @typedef {ReturnType<typeof createBuildContext>} BuildContext */
@@ -16,7 +16,7 @@ import { runCachedPluginStage } from '../../cache/stage-cache.js';
  *   dir: URL;
  *   logger: { info: (m: string) => void; warn: (m: string) => void };
  *   diagnostics: import('../../entries/index.js').Diagnostic[];
- *   processingCache: ReturnType<typeof import('../../cache/processing-cache.js').openProcessingCache>;
+ *   processingCache: ReturnType<typeof import('../../base/cache/processing-cache.js').openProcessingCache>;
  * }} options
  */
 export function createBuildContext(options) {
@@ -46,7 +46,7 @@ export function createBuildContext(options) {
  * @param {{
  *   config: import('../../entries/index.js').ResolvedAstroAeoConfig;
  *   env: BuildEnv;
- *   processingCache: ReturnType<typeof import('../../cache/processing-cache.js').openProcessingCache>;
+ *   processingCache: ReturnType<typeof import('../../base/cache/processing-cache.js').openProcessingCache>;
  *   observe: (pathname: string, stage: string, outcome: string) => unknown;
  * }} options
  */

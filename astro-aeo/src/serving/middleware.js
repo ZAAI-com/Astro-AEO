@@ -1,7 +1,7 @@
 // @ts-check
 import { RUNTIME } from './runtime-config.js';
 import { basePrefix } from '../page/page-model.js';
-import { inspectRootPathname } from '../shared/match.js';
+import { inspectRootPathname } from '../base/shared/match.js';
 import { COLLECT_FLAG } from '../page/page-marker.js';
 import { pendingRuntimeCatalogRefresh } from './serve.js';
 import { decodePathname, INTERNAL_REWRITES, LOOPBACK_COLLECT_PATHS, withCollectionFlag } from './internal-state.js';

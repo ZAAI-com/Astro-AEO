@@ -2,7 +2,7 @@
 // A direct `.md` companion request.
 import { pagePathForMdPath } from '../../page/page-model.js';
 import { renderMarkdownDocument } from '../../markdown/markdown-doc.js';
-import { isIdentityEncoded, isNullBodyStatus } from '../../shared/http/respond.js';
+import { isIdentityEncoded, isNullBodyStatus } from '../../base/shared/http/respond.js';
 import { canonicalRuntimePath, catalogRuntimePath } from './site.js';
 import { runtimeCatalogPagesFor } from './catalogs.js';
 import { pageFromHtml } from './page.js';

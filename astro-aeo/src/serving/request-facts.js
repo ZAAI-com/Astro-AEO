@@ -3,9 +3,9 @@
 // owns the path, which artifact it names, and its memoized Markdown companion.
 import { RUNTIME, RUNTIME_CATALOG_LOADERS, RUNTIME_MARKDOWN_RENDERER_LOADERS, RUNTIME_PLUGIN_LOADERS } from './runtime-config.js';
 import { basePrefix, pagePathForMdPath } from '../page/page-model.js';
-import { normalizePath } from '../shared/match.js';
-import { exactPathnameIdentity, matchesExactPathname } from '../output/artifact-path.js';
-import { cancelResponseBody } from '../shared/http/respond.js';
+import { normalizePath } from '../base/shared/match.js';
+import { exactPathnameIdentity, matchesExactPathname } from '../base/output/artifact-path.js';
+import { cancelResponseBody } from '../base/shared/http/respond.js';
 import { artifactFor, runtimeArtifactOrigin, serveMarkdown, stripBase } from './serve.js';
 import { createFetchFailureSink } from './rewrite-diagnostics.js';
 import { encodePathname } from './internal-state.js';

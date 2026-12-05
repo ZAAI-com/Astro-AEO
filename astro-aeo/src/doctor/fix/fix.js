@@ -2,8 +2,8 @@
 import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
-import { isSafeOutputPath, isUnlinkedDirectory } from '../../output/build/ownership.js';
-import { commitFileTransaction } from '../../output/build/transaction.js';
+import { isSafeOutputPath, isUnlinkedDirectory } from '../../base/output/build/ownership.js';
+import { commitFileTransaction } from '../../base/output/build/transaction.js';
 import { fixHeadersFile } from './headers.js';
 import { fixRenderYaml } from './render-yaml.js';
 import { FixRefusal } from './fix-shared.js';
@@ -109,7 +109,7 @@ export async function runFix(args, context = {}) {
     };
   }
 
-  /** @type {import('../../output/build/transaction.js').FileOperation[]} */
+  /** @type {import('../../base/output/build/transaction.js').FileOperation[]} */
   const operations = [];
   let backupShown = '';
   if (exists) {

@@ -1,6 +1,6 @@
 // @ts-check
 import { finalizeSitemapOutputs } from '../discovery/sitemap/build/sitemap-finalize.js';
-import { createArtifactWriter } from '../output/build/artifacts.js';
+import { createArtifactWriter } from '../base/output/build/artifacts.js';
 
 /**
  * @param {ReturnType<typeof import('../config/config.js').resolveConfig>} config

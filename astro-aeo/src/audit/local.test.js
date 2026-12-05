@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { UnsafeAuditRootError, auditDist } from './local.js';
 import { auditLive } from './live.js';
 import { createAuditReport, serializeAuditReport } from './report.js';
-import { createPageSnapshot } from '../cache/evidence.js';
-import { outputRootId } from '../output/build/ownership.js';
+import { createPageSnapshot } from '../base/cache/evidence.js';
+import { outputRootId } from '../base/output/build/ownership.js';
 import { scoreFindings } from './score.js';
 import { fixture } from '../../test/setup/paths.js';
 

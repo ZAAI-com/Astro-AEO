@@ -2,7 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { lstatSync } from 'node:fs';
-import { exactPathnameIdentity } from '../output/artifact-path.js';
+import { exactPathnameIdentity } from '../base/output/artifact-path.js';
 import { corpusRoutePatterns } from '../corpus/corpus-topology.js';
 
 export const FALLBACK_ENTRYPOINT = fileURLToPath(new URL('../serving/fallback.js', import.meta.url));

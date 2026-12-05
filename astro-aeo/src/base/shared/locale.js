@@ -113,7 +113,7 @@ export function astroRouteLocale(pathname, origin, snapshot) {
  * @param {{ unresolvedLanguage: 'default'|'error'|'exclude'; siteDefaultLocale?: string }} options
  */
 export function resolvePageLocale(page, snapshot, options) {
-  /** @type {import('../entries/index.js').Diagnostic[]} */
+  /** @type {import('../../entries/index.js').Diagnostic[]} */
   const diagnostics = [];
   if (page.localeFallback)
     return {
@@ -196,7 +196,7 @@ export function resolvePageLocale(page, snapshot, options) {
  *   development host is expected even when the configured site is https.
  */
 export function normalizePageAlternates(pages, options = {}) {
-  /** @type {import('../entries/index.js').Diagnostic[]} */
+  /** @type {import('../../entries/index.js').Diagnostic[]} */
   const diagnostics = [];
   const normalizedPages = pages.map((page) => {
     // Plain http: is for local contexts only: a page served from a local

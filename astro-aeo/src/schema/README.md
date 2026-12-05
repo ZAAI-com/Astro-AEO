@@ -229,8 +229,8 @@ Node-zone file. Enforced by `test/repo/architecture.test.js` (rules and allow ta
 ### Invariants
 
 - Exactly one run-time import leaves the feature: `json.js` imports `isLoopbackHostname` from
-  `src/shared/html/canonical.js`. It is pinned as `SCHEMA_EDGES` (rule R7) so the schema code can
-  become a package of its own with one helper copied. A new edge fails the guard until it is
+  `src/base/shared/html/canonical.js`. It is pinned as `SCHEMA_EDGES` (rule R7) so the schema code
+  can become a package of its own with one helper copied. A new edge fails the guard until it is
   pinned on purpose.
 - The graph API is layered `constants`, `json`, `entity`, `merge`, `validate`: each file imports
   only files earlier in that list.

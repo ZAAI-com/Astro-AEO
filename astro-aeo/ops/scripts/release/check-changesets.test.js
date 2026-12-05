@@ -41,8 +41,8 @@ const UNSHIPPED = [
     'docs/migrating.md',
     'CHANGELOG.md',
     'src/README.md',
-    'src/output/README.md',
-    'src/shared/README.md',
+    'src/base/output/README.md',
+    'src/base/shared/README.md',
   ]),
   // Repository files outside every member. docs/README.md and the root LICENSE reach the
   // tarball only through the package's synced copies, which are shipped files above.

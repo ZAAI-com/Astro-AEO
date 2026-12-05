@@ -60,7 +60,7 @@ folders), `discovery` (IndexNow), `audit`, `reports`, `doctor` and `integration`
 is in the Node zone: it may use `node:` modules, and no edge-safe file (one built into the user's
 server or edge function) may import it, not even the pure `stage-cache.js`. Enforced by
 `test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../test/repo/architecture.config.js)).
+[`architecture.config.js`](../../../test/repo/architecture.config.js)).
 
 ### Invariants
 
@@ -108,7 +108,7 @@ Private-file staging is also covered by `src/integration/build-done.test.js`. Al
 `unit` project:
 
 ```bash
-pnpm test src/cache/
+pnpm test src/base/cache/
 ```
 
 The Vitest config's root `globalSetup`, `test/setup/clear-processing-caches.js`, runs before

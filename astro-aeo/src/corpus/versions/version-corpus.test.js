@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { resolveConfig } from '../../config/config.js';
 import { planCorpusArtifacts } from '../corpus-artifacts.js';
-import { createLocaleSnapshot } from '../../shared/locale.js';
+import { createLocaleSnapshot } from '../../base/shared/locale.js';
 import { isPotentialCorpusArtifactPath } from '../corpus-topology.js';
 
 const origin = 'https://example.test';

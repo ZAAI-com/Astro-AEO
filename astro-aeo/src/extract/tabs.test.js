@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { parseDocument } from '../shared/html/html-document.js';
+import { parseDocument } from '../base/shared/html/html-document.js';
 import { createTurndown, DEFAULT_EXTRACTION } from './html-to-md.js';
 import { extractMarkdown } from './extractor.js';
 

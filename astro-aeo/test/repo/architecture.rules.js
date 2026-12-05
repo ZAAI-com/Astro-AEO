@@ -4,7 +4,7 @@
 // the offenders, so `architecture.test.js` runs them on the real tree and on small
 // synthetic graphs alike. Nothing in this module reads the filesystem.
 //
-// Paths are package-relative with forward slashes (`src/shared/match.js`). A feature folder
+// Paths are package-relative with forward slashes (`src/base/shared/match.js`). A feature folder
 // sits at `src/<feature>/` when the feature is its own area, else at `src/<area>/<feature>/`
 // (`placeOf`). A reference (`Ref`) is one specifier of one file: `to` is the tracked file a
 // relative specifier names, `null` when it names none, and `undefined` for a bare specifier.

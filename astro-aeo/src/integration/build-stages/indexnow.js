@@ -12,7 +12,7 @@ import { prepareIndexNowQueue, serializeIndexNowAcknowledgment, serializeIndexNo
  *   env: BuildEnv;
  *   pages: import('../../page/page-model.js').AeoPageRecord[];
  *   semanticPages: { page: import('../../entries/index.js').AeoPageRecord; graph: import('../../entries/schema.js').AeoGraph }[];
- *   writer: ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>;
+ *   writer: ReturnType<typeof import('../../base/output/build/artifacts.js').createArtifactWriter>;
  *   privateState: ReturnType<typeof import('../../discovery/indexnow/build/indexnow.js').readIndexNowPrivateState>;
  *   processingReadOnly: boolean;
  *   inventoryComplete: boolean;

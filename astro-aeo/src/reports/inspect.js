@@ -2,9 +2,9 @@
 import { join } from 'node:path';
 import { optionalJson, readJson, readText, ReportInvocationError } from '../cli/io.js';
 import { assertContract, assertSnapshot } from './contracts.js';
-import { matchesOutputRootId } from '../output/build/ownership.js';
-import { evidenceHash } from '../cache/evidence.js';
-import { inspectRootPathname, matchPath } from '../shared/match.js';
+import { matchesOutputRootId } from '../base/output/build/ownership.js';
+import { evidenceHash } from '../base/cache/evidence.js';
+import { inspectRootPathname, matchPath } from '../base/shared/match.js';
 
 /** @param {string} root @param {{manifest?:string;pages?:string[];dist?:string}} [options]
  * @returns {Promise<import('../entries/index.js').InspectReportV1>} */

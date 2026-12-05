@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { resolveConfig } from './config.js';
-import { AeoConfigError } from '../shared/errors.js';
-import { setPath } from '../shared/object-path.js';
+import { AeoConfigError } from '../base/shared/errors.js';
+import { setPath } from '../base/shared/object-path.js';
 import { runtimeConfigProjection, toSource } from '../serving/build/serialize.js';
 
 describe('1.6 configuration contracts', () => {

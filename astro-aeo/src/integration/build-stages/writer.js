@@ -1,8 +1,8 @@
 // @ts-check
-import { createArtifactWriter } from '../../output/build/artifacts.js';
-import { diagnosticsManifestPath, serializeDiagnosticsManifest } from '../../cache/diagnostics.js';
+import { createArtifactWriter } from '../../base/output/build/artifacts.js';
+import { diagnosticsManifestPath, serializeDiagnosticsManifest } from '../../base/cache/diagnostics.js';
 import { recommendedAuditDiagnostics } from '../../audit/build.js';
-import { deploymentFactsPath, serializeDeploymentFacts } from '../../cache/deployment-facts.js';
+import { deploymentFactsPath, serializeDeploymentFacts } from '../../base/cache/deployment-facts.js';
 
 /** @typedef {import('./context.js').BuildContext} BuildContext */
 

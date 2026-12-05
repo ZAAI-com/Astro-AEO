@@ -9,7 +9,7 @@ const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
  *
  * @param {unknown} value
  * @param {string} [label]
- * @returns {import('../entries/index.js').JsonValue}
+ * @returns {import('../../entries/index.js').JsonValue}
  */
 export function cloneJsonValue(value, label = 'value') {
   return clone(value, label, new Set());
@@ -19,7 +19,7 @@ export function cloneJsonValue(value, label = 'value') {
  * @param {unknown} value
  * @param {string} path
  * @param {Set<object>} seen
- * @returns {import('../entries/index.js').JsonValue}
+ * @returns {import('../../entries/index.js').JsonValue}
  */
 function clone(value, path, seen) {
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
@@ -50,7 +50,7 @@ function clone(value, path, seen) {
       throw new TypeError(`${path} must contain only plain JSON objects.`);
     }
 
-    /** @type {Record<string, import('../entries/index.js').JsonValue>} */
+    /** @type {Record<string, import('../../entries/index.js').JsonValue>} */
     const output = Object.create(null);
     for (const key of Object.keys(value)) {
       if (FORBIDDEN_KEYS.has(key)) {
@@ -72,7 +72,7 @@ function clone(value, path, seen) {
  * Clone and recursively freeze JSON data.
  * @param {unknown} value
  * @param {string} [label]
- * @returns {import('../entries/index.js').JsonValue}
+ * @returns {import('../../entries/index.js').JsonValue}
  */
 export function immutableJsonValue(value, label) {
   return deepFreeze(cloneJsonValue(value, label));

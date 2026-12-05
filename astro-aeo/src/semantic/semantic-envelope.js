@@ -1,8 +1,8 @@
 // @ts-check
 import { createGraph, serializeGraph, validateGraph } from '../entries/schema.js';
 import { MANAGED_GRAPH_ATTRIBUTE } from './head.js';
-import { htmlElementRanges, htmlTagAttribute, insertIntoHead, removeHtmlElements } from '../shared/html/html-head-ranges.js';
-import { isRecord } from '../shared/object.js';
+import { htmlElementRanges, htmlTagAttribute, insertIntoHead, removeHtmlElements } from '../base/shared/html/html-head-ranges.js';
+import { isRecord } from '../base/shared/object.js';
 
 /**
  * Reconcile the two graph views exposed to lifecycle plugins and regenerate the

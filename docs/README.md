@@ -120,7 +120,7 @@ Each feature has its own page.
 | IndexNow prepare and submit | [IndexNow](../astro-aeo/src/discovery/indexnow/README.md) |
 | Plugins and their hooks | [Plugin API](../astro-aeo/src/plugins/README.md) |
 | Privacy-first request analytics | [Analytics](../astro-aeo/src/analytics/README.md) |
-| The incremental processing cache and private build evidence | [Processing cache](../astro-aeo/src/cache/README.md) |
+| The incremental processing cache and private build evidence | [Processing cache](../astro-aeo/src/base/cache/README.md) |
 | Negotiation on static Cloudflare, Netlify and Vercel sites | [Static edge negotiation](../astro-aeo/src/edge/README.md) |
 | Starlight docs sites | [Starlight plugin](../astro-aeo/src/starlight/README.md) |
 | EmDash CMS sites | [EmDash CMS integration](../astro-aeo/src/emdash/README.md) |

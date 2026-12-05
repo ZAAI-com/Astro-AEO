@@ -17,7 +17,7 @@ import {
 import { IndexNowInvocationError, attachWarnings, errorMessage, readJsonFile, writePrivateFile } from './indexnow-io.js';
 import { createSafeHttpsTransport, MAX_INDEXNOW_STATE_BYTES } from './indexnow-submit.js';
 import { INDEXNOW_PREPARE_PROVIDER, acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../build/indexnow.js';
-import { compareCodeUnits } from '../../../shared/compare.js';
+import { compareCodeUnits } from '../../../base/shared/compare.js';
 
 /**
  * @typedef {{

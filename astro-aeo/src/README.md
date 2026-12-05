@@ -1,13 +1,14 @@
 # Source map
 
-`src/` is the shipped code. It holds one folder per feature and `entries/`, the files
-`package.json` exports that belong in no feature folder; its root holds only this README and
-`tsconfig.json`. This page is the cross-feature
-picture of `astro-aeo` for someone who knows JavaScript and Astro but not this codebase. Each of
-the 23 feature folders has its own README for the detail of that feature;
-[Features](#features) lists them. Testing and releasing have their own pages: the
-[test README](../test/README.md) and the [release guide](../ops/scripts/release/README.md). User
-documentation starts at the repository [README](../../docs/README.md).
+`src/` is the shipped code. It holds one folder per feature, grouped into areas, and `entries/`, the
+files `package.json` exports that belong in no feature folder; its root holds only this README and
+`tsconfig.json`. A feature sits in `src/<area>/<feature>/` (`src/base/output/`), or directly in
+`src/` when it is an area of its own (`src/discovery/`). This page is the cross-feature picture of
+`astro-aeo` for someone who knows JavaScript and Astro but not this codebase. Each of the 23 feature
+folders has its own README for the detail of that feature; [Features](#features) lists them. Testing
+and releasing have their own pages: the [test README](../test/README.md) and the
+[release guide](../ops/scripts/release/README.md). User documentation starts at the repository
+[README](../../docs/README.md).
 
 The layout is data in [`test/repo/architecture.config.js`](../test/repo/architecture.config.js),
 and [`test/repo/architecture.test.js`](../test/repo/architecture.test.js) enforces its zone,
@@ -96,8 +97,8 @@ flowchart TD
    and route diagnostics into one array and calls `onBuildDone` in `src/integration/build-done.js`,
    which returns the writer. The hook keeps that writer in the state object.
 
-`onBuildDone` opens the processing cache (`src/cache/`) and the IndexNow private state, then runs
-these stages in order (modules under `src/integration/build-stages/` unless named otherwise):
+`onBuildDone` opens the processing cache (`src/base/cache/`) and the IndexNow private state, then
+runs these stages in order (modules under `src/integration/build-stages/` unless named otherwise):
 
 1. Load catalogs and keep the descriptors this build may publish (`catalogs.js`).
 2. Merge Astro's concrete pages with the catalog descriptors and run the `page:discovered` plugin
@@ -124,12 +125,12 @@ these stages in order (modules under `src/integration/build-stages/` unless name
     evidence, private RAG records and the processing cache.
 16. Write the diagnostics manifest.
 
-**The output writer.** `src/output/build/artifacts.js` is the single writer for everything the
+**The output writer.** `src/base/output/build/artifacts.js` is the single writer for everything the
 build emits. In a build it runs in deferred mode: `write()` records a claim and touches no file.
 Nothing reaches the disk until `commit()`, which resolves ownership between generators, plugins,
 project routes, `public/` files and existing destinations, applies the validation thresholds, then
 writes through `commitFileTransaction`: every write is staged before any destination is moved, and
-a caught error rolls back. See [`src/output/README.md`](output/README.md).
+a caught error rolls back. See [`src/base/output/README.md`](base/output/README.md).
 
 **The sitemap finalizer.** `src/integration/sitemap-finalizer.js` is a second integration,
 `astro-aeo/sitemap-finalizer`, which `astro:config:setup` appends to the project's integration
@@ -259,7 +260,7 @@ that feature (`SUB_AREAS`):
 | --- | --- | --- |
 | `build/` | Node | Build-time code |
 | `cli/` | Node | A command's code. Only the bin entry and files in the same folder may import it |
-| `node/` | Node | Other Node-only code, such as `src/shared/node/` and `src/analytics/node/` |
+| `node/` | Node | Other Node-only code, such as `src/base/shared/node/` and `src/analytics/node/` |
 | `runtime/` | edge-safe | Request-time code |
 | `components/` | edge-safe | Astro components |
 
@@ -321,7 +322,7 @@ The table is exact: an allowed pair that no import uses also fails, so remove a 
 last import goes.
 
 `shared` and `schema` are leaves. `shared` imports nothing, and `schema` leaves its feature only
-through one pinned edge (`src/schema/json.js` to `src/shared/html/canonical.js`), so the schema
+through one pinned edge (`src/schema/json.js` to `src/base/shared/html/canonical.js`), so the schema
 code could become a package of its own with one helper copied. `integration` sits near the top
 because it wires every feature into Astro; only `starlight` and `emdash`, which register `aeo()`
 themselves, sit above it.
@@ -464,11 +465,13 @@ The other exports point into `schema/` (generated JSON schemas) and `package.jso
 
 ## Features
 
-| Folder | Purpose | Zone |
+| Folder (below `src/`) | Purpose | Zone |
 | --- | --- | --- |
 | [`analytics`](analytics/README.md) | Opt-in request analytics: observation middleware, delivery, the JSONL sink | edge-safe, except `build/`, `node/` |
 | [`audit`](audit/README.md) | Audit engine, rule registry, validator, and the `audit` command with its report formats | Node |
-| [`cache`](cache/README.md) | Incremental processing cache, private build evidence, diagnostics manifest | Node |
+| [`base/cache`](base/cache/README.md) | Incremental processing cache, private build evidence, diagnostics manifest | Node |
+| [`base/output`](base/output/README.md) | The build's single artifact writer, ownership ledger and file transaction | edge-safe, except `build/` |
+| [`base/shared`](base/shared/README.md) | Small helpers any feature may use; imports no feature | edge-safe, except `node/` |
 | [`cli`](cli/README.md) | The `astro-aeo` bin entry and the formatting, I/O and CSP helpers its commands share | Node |
 | [`config`](config/README.md) | Resolves and validates configuration, including the removed 1.0 keys | Node |
 | [`corpus`](corpus/README.md) | `llms.txt`, `llms-full.txt`, chunks, manifests, versions and RAG records | edge-safe, except `build/` |
@@ -479,7 +482,6 @@ The other exports point into `schema/` (generated JSON schemas) and `package.jso
 | [`extract`](extract/README.md) | Turns rendered HTML into Markdown: selectors, DOM passes, Turndown | edge-safe |
 | [`integration`](integration/README.md) | The Astro integration: hooks, build stages, fallback routes | Node |
 | [`markdown`](markdown/README.md) | `.md` companions and the alternate link tag | edge-safe, except `build/` |
-| [`output`](output/README.md) | The build's single artifact writer, ownership ledger and file transaction | edge-safe, except `build/` |
 | [`page`](page/README.md) | Page model: per-page options, `AeoPage`, sources, catalogs, build collection | edge-safe, except `build/` |
 | [`plugins`](plugins/README.md) | Plugin API: validation, stages, build and request-time dispatch | edge-safe, except `build/` |
 | [`renderers`](renderers/README.md) | Source-aware Markdown renderers and the MDX and Defuddle adapters | edge-safe, except `build/` |
@@ -487,7 +489,6 @@ The other exports point into `schema/` (generated JSON schemas) and `package.jso
 | [`schema`](schema/README.md) | Schema.org graph API, JSON-LD components, Google profile checks | edge-safe |
 | [`semantic`](semantic/README.md) | `AeoHead` and the managed head metadata and graph | edge-safe |
 | [`serving`](serving/README.md) | Request-time middleware: `.md` companions, negotiation, owned artifacts | edge-safe, except `build/` |
-| [`shared`](shared/README.md) | Small helpers any feature may use; imports no feature | edge-safe, except `node/` |
 | [`starlight`](starlight/README.md) | Starlight plugin | edge-safe (entry `src/entries/starlight.js` is Node) |
 
 Most feature READMEs are user documentation first, and they ship in the npm package. `output`

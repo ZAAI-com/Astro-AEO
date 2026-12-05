@@ -2,7 +2,7 @@
 import { isAbsolute, resolve, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { corpusTokenizerOptions, probeCorpusTokenizer, validateCorpusTokenizerModule } from '../corpus-tokenizer.js';
-import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../shared/node/module-specifier.js';
+import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../base/shared/node/module-specifier.js';
 
 const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (new Function('specifier', 'return import(specifier)'));
 

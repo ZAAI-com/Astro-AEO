@@ -27,7 +27,7 @@ export function resolveWithinRoot(projectRoot, filepath) {
  * @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {string} projectRoot
  * @param {Date} generatedAt
- * @param {ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>} writer
+ * @param {ReturnType<typeof import('../../base/output/build/artifacts.js').createArtifactWriter>} writer
  * @returns {boolean} whether the URL map was written
  */
 export function emitUrlMap(pages, config, projectRoot, generatedAt, writer) {

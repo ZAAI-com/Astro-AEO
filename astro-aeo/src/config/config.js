@@ -1,11 +1,11 @@
 // @ts-check
 // Configuration resolution: `resolveConfig`, the defaults and the table of known keys for
 // unknown-key warnings. The section validators live in sibling files.
-import { deepMerge, isPlainObject } from '../shared/object-path.js';
+import { deepMerge, isPlainObject } from '../base/shared/object-path.js';
 import { assertNoRemovedKeys } from './config-removed.js';
-import { AeoConfigError } from '../shared/errors.js';
+import { AeoConfigError } from '../base/shared/errors.js';
 import { resolveSitemapPolicy } from '../discovery/sitemap/build/sitemap-plan.js';
-import { assertExactPathname } from '../output/artifact-path.js';
+import { assertExactPathname } from '../base/output/artifact-path.js';
 import { resolveAnalytics, resolveCacheControl, resolveCorpusRag, resolveCorpusVersions, validateScalarOptions } from './config-features.js';
 import { resolveProfileOrigins } from './config-profile.js';
 import { cloneConfigJson, resolveBoolean } from './primitives.js';

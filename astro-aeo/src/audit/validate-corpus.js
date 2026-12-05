@@ -7,9 +7,9 @@ import { countApproximateTokens, normalizePublishedText } from '../corpus/corpus
 import { normalizeCorpusManifest } from '../corpus/corpus-manifest.js';
 // Share the producer's BCP 47 normalization so the validator cannot disagree with
 // the build and runtime about what a canonical language tag is.
-import { canonicalLanguage } from '../shared/locale.js';
-import { isRecord } from '../shared/object.js';
-import { compareCodeUnits } from '../shared/compare.js';
+import { canonicalLanguage } from '../base/shared/locale.js';
+import { isRecord } from '../base/shared/object.js';
+import { compareCodeUnits } from '../base/shared/compare.js';
 
 const HASH = /^sha256:[a-f\d]{64}$/;
 const ARTIFACT_KINDS = new Set(['index', 'full', 'small', 'chunk', 'alias', 'rag']);

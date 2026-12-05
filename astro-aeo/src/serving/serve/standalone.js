@@ -3,7 +3,7 @@
 import { isPotentialCorpusArtifactPath } from '../../corpus/corpus-artifacts.js';
 import { buildRobotsTxt, rootLlmsAvailable } from '../../discovery/render-robots-txt.js';
 import { buildDomainProfile } from '../../discovery/render-domain-profile.js';
-import { matchesExactPathname } from '../../output/artifact-path.js';
+import { matchesExactPathname } from '../../base/output/artifact-path.js';
 import { effectiveSiteUrl } from './site.js';
 
 /** @typedef {import('../serve.js').Runtime} Runtime */

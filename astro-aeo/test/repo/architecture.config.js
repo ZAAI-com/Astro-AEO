@@ -20,12 +20,10 @@
  * @type {Readonly<Record<string, readonly string[]>>}
  */
 export const AREAS = {
-  shared: ['shared'],
+  base: ['shared', 'output', 'cache'],
   cli: ['cli'],
   schema: ['schema'],
   extract: ['extract'],
-  output: ['output'],
-  cache: ['cache'],
   renderers: ['renderers'],
   page: ['page'],
   semantic: ['semantic'],
@@ -130,7 +128,7 @@ export const ALLOW = {
  *
  * @type {ReadonlyArray<readonly [string, string]>}
  */
-export const SCHEMA_EDGES = [['src/schema/json.js', 'src/shared/html/canonical.js']];
+export const SCHEMA_EDGES = [['src/schema/json.js', 'src/base/shared/html/canonical.js']];
 
 /** R3: bare imports allowed anywhere in the edge-safe zone. */
 export const BARE_ALLOW = [/^turndown$/, /^linkedom\/worker$/, /^astro:/, /^astro-aeo:/, /^virtual:astro-aeo\//];

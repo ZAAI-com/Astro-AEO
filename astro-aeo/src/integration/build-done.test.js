@@ -8,24 +8,24 @@ import { resolveConfig } from '../config/config.js';
 import { createPluginDispatcher } from '../plugins/build/dispatcher.js';
 import { createSemanticPlugin } from '../semantic/semantic-plugin.js';
 import { createGraph } from '../entries/schema.js';
-import { createLocaleSnapshot } from '../shared/locale.js';
+import { createLocaleSnapshot } from '../base/shared/locale.js';
 import { onBuildDone } from './build-done.js';
 import { runDoctor } from '../doctor/doctor.js';
-import * as privateLock from '../cache/private-lock.js';
-import * as diagnosticsManifest from '../cache/diagnostics.js';
+import * as privateLock from '../base/cache/private-lock.js';
+import * as diagnosticsManifest from '../base/cache/diagnostics.js';
 import * as schemaCorpus from '../semantic/schema-corpus.js';
-import * as evidence from '../cache/evidence.js';
+import * as evidence from '../base/cache/evidence.js';
 import * as distHtml from '../page/build/dist-html.js';
 import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
-vi.mock('../cache/private-lock.js', { spy: true });
-vi.mock('../cache/diagnostics.js', { spy: true });
+vi.mock('../base/cache/private-lock.js', { spy: true });
+vi.mock('../base/cache/diagnostics.js', { spy: true });
 vi.mock('../semantic/schema-corpus.js', { spy: true });
-vi.mock('../cache/evidence.js', { spy: true });
+vi.mock('../base/cache/evidence.js', { spy: true });
 vi.mock('../page/build/dist-html.js', { spy: true });
 
 // The module is spied on above, so a wrapper needs the real lock from the unmocked module.
-const { acquirePrivateLock: realAcquirePrivateLock } = await vi.importActual('../cache/private-lock.js');
+const { acquirePrivateLock: realAcquirePrivateLock } = await vi.importActual('../base/cache/private-lock.js');
 const { createDistHtmlSource: realCreateDistHtmlSource } = await vi.importActual('../page/build/dist-html.js');
 const roots = [];
 

@@ -2,7 +2,7 @@
 // Output order must not depend on the language setting of the machine that builds or serves.
 // `String.prototype.localeCompare` without a locale uses that machine's default locale (an
 // Estonian machine sorts `/zebra` before `/t`), so shipped code compares through
-// `compareEnglish` in `src/shared/compare.js`, which pins the collation.
+// `compareEnglish` in `src/base/shared/compare.js`, which pins the collation.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,6 +27,6 @@ describe('sort locale', () => {
         if (line.includes('.localeCompare(')) hits.push(`${file}:${index + 1}`);
       });
     }
-    expect(hits, 'localeCompare uses the machine locale; use compareEnglish from src/shared/compare.js').toEqual([]);
+    expect(hits, 'localeCompare uses the machine locale; use compareEnglish from src/base/shared/compare.js').toEqual([]);
   });
 });

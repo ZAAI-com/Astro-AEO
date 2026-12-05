@@ -1,5 +1,5 @@
 // @ts-check
-import { sha256Hex } from '../shared/hash.js';
+import { sha256Hex } from '../base/shared/hash.js';
 import { normalizePublishedText } from './corpus-tokenizer.js';
 
 /**

@@ -1,10 +1,10 @@
 // @ts-check
 // Validators for i18n, cache, robots.txt and IndexNow options.
 import { isIP } from 'node:net';
-import { isPlainObject } from '../shared/object-path.js';
-import { AeoConfigError } from '../shared/errors.js';
-import { assertExactPathname } from '../output/artifact-path.js';
-import { isPublicIp } from '../shared/node/public-ip.js';
+import { isPlainObject } from '../base/shared/object-path.js';
+import { AeoConfigError } from '../base/shared/errors.js';
+import { assertExactPathname } from '../base/output/artifact-path.js';
+import { isPublicIp } from '../base/shared/node/public-ip.js';
 import { assertOnlyKeys, assertOptionObject, resolveBoolean, validateStringArray } from './primitives.js';
 
 /**

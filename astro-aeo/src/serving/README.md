@@ -314,9 +314,9 @@ The development rewrite fallback:
 | `dynamic-routes.dev.test.js`, `fallback-routes.dev.test.js`, `rewrite-fallback.dev.test.js` | `dev` | Development dynamic-route discovery, artifacts behind a redirect-owned `/404`, and the rewrite fallback for overlapping dynamic routes. Each writes its own temporary project under `.astro/` in the package root. |
 | `test/adapters/build.test.js`, `test/adapters/runtime.test.js` | `adapters-build`, `adapters-runtime` | Adapter builds without development sentinels, and the request contract on Node, workerd, Deno and Bun. |
 
-The Accept table is `ACCEPT_CONTRACT` in `src/shared/http/accept-contract.js`. The middleware's
-negotiation (`src/shared/http/negotiate.test.js`) and the static edge handlers are tested against
-it, importing it through `test/contracts/accept.js`, which re-exports it.
+The Accept table is `ACCEPT_CONTRACT` in `src/base/shared/http/accept-contract.js`. The middleware's
+negotiation (`src/base/shared/http/negotiate.test.js`) and the static edge handlers are tested
+against it, importing it through `test/contracts/accept.js`, which re-exports it.
 
 ```bash
 pnpm test src/serving

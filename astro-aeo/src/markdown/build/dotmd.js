@@ -4,7 +4,7 @@ import { renderMarkdownDocument } from '../markdown-doc.js';
 import { pageMarkdown } from '../page-markdown.js';
 import { hasMarkdownCompanion } from '../markdown-companion.js';
 import { mdPathnameFor } from '../../page/page-model.js';
-import { normalizeOrigin } from '../../shared/locale.js';
+import { normalizeOrigin } from '../../base/shared/locale.js';
 import { hasMarkdownAlternateLink, matchMarkdownAlternateLinks, withMarkdownAlternateLink } from '../alternate-link.js';
 
 export { hasMarkdownAlternateLink, matchMarkdownAlternateLinks };
@@ -15,8 +15,8 @@ export { hasMarkdownAlternateLink, matchMarkdownAlternateLinks };
  *
  * @param {import('../../page/build/collect.js').PageInfo[]} pages
  * @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config
- * @param {ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>} writer
- * @param {{ siteUrl?: string; diagnostics?: import('../../entries/index.js').Diagnostic[]; cache?: import('../../cache/stage-cache.js').StageCache }} [options]
+ * @param {ReturnType<typeof import('../../base/output/build/artifacts.js').createArtifactWriter>} writer
+ * @param {{ siteUrl?: string; diagnostics?: import('../../entries/index.js').Diagnostic[]; cache?: import('../../base/cache/stage-cache.js').StageCache }} [options]
  * @returns {number} count of .md files written
  */
 export function emitDotMd(pages, config, writer, options = {}) {
@@ -79,7 +79,7 @@ export function emitDotMd(pages, config, writer, options = {}) {
  * page's <head>. Idempotent in 'auto' mode.
  * @param {import('../../page/build/collect.js').PageInfo} page
  * @param {'auto'|'always'} mode
- * @param {ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>} writer
+ * @param {ReturnType<typeof import('../../base/output/build/artifacts.js').createArtifactWriter>} writer
  */
 function injectAlternateLink(page, mode, writer) {
   if (writer.isDeferred) {

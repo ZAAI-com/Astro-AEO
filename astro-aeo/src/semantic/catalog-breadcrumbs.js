@@ -1,6 +1,6 @@
 // @ts-check
-import { configuredCanonical } from '../shared/html/canonical.js';
-import { inspectRootPathname, normalizeCatalogPathname, normalizePath } from '../shared/match.js';
+import { configuredCanonical } from '../base/shared/html/canonical.js';
+import { inspectRootPathname, normalizeCatalogPathname, normalizePath } from '../base/shared/match.js';
 
 /**
  * Build a breadcrumb trail only from an explicitly enumerated catalog chain.

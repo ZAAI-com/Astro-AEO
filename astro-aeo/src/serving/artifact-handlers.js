@@ -2,7 +2,7 @@
 // Request-time artifacts: runtime plugin artifacts and the page handles their
 // hooks read, and the core artifacts a request names.
 import { RUNTIME, RUNTIME_CATALOG_LOADERS, RUNTIME_CORPUS_TOKENIZER_LOADER, RUNTIME_DYNAMIC_ROUTE_SOURCE, RUNTIME_MARKDOWN_RENDERER_LOADERS, RUNTIME_PLUGIN_LOADERS } from './runtime-config.js';
-import { cancelResponseBody, isIdentityEncoded, textResponse } from '../shared/http/respond.js';
+import { cancelResponseBody, isIdentityEncoded, textResponse } from '../base/shared/http/respond.js';
 import { buildRuntimePageInventory, pageFromHtml, renderStandaloneArtifact, RuntimeCorpusPlanError, RuntimeCorpusLimitError, RuntimeCorpusCollectionError, RuntimePageLifecycleError, RuntimeSchemaCorpusError, serveCorpusArtifact, serveSchemaCorpus } from './serve.js';
 import { RuntimeDynamicRouteDiscoveryError } from './dynamic-routes.js';
 import { warnDevCorpusRewriteFailure } from './rewrite-diagnostics.js';

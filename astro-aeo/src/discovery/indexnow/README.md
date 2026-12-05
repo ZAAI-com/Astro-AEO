@@ -46,7 +46,7 @@ rules.
 ### Allowed imports
 
 The sub-area has the import rules of `discovery`: it may import `cache` (for
-`src/cache/private-lock.js`), `output` and `shared`. `build/` is imported by `integration`
+`src/base/cache/private-lock.js`), `output` and `shared`. `build/` is imported by `integration`
 (`build-done.js`, `build-stages/indexnow.js`, `indexnow-provider.js`) and by `src/entries/index.js`.
 `cli/` is imported only by the bin entry `src/cli/astro-aeo.js` and by files inside `cli/` (rule
 R11). Both folders are in the Node zone, so nothing here is built into the user's server.
@@ -62,16 +62,16 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
 - Private state lives in `.astro/aeo-cache/indexnow/` (directory mode `0700`). Reads accept only
   regular, non-symlink files whose directory chain stays canonically inside the project root.
   Writes are atomic, through a sibling temporary file.
-- One exclusive lock (`acquireIndexNowLock`, built on `src/cache/private-lock.js`) covers a whole
-  build, prepare or submit transaction. A build that cannot take it, finds an unfinished submit
-  journal (`progress-v1.json`) or reads invalid state treats notification state as read-only and
-  does not replace it. Releasing the lock never throws: a failure becomes the
+- One exclusive lock (`acquireIndexNowLock`, built on `src/base/cache/private-lock.js`) covers a
+  whole build, prepare or submit transaction. A build that cannot take it, finds an unfinished
+  submit journal (`progress-v1.json`) or reads invalid state treats notification state as read-only
+  and does not replace it. Releasing the lock never throws: a failure becomes the
   `indexnow-lock-unavailable` warning.
 - A removal is inferred from absence, so `prepareIndexNowOrigin` queues removals only when
   `inventoryComplete` is true. Otherwise it withholds them, still queues additions and changes,
   and does not resurrect a removal an earlier build queued. A page whose normalization fails keeps
   its last acknowledged fingerprint, so it cannot look removed.
-- Digests use the package's one canonicalizer, `canonicalJson` from `src/shared/hash.js`, which
+- Digests use the package's one canonicalizer, `canonicalJson` from `src/base/shared/hash.js`, which
   rejects values it could not represent faithfully.
 - Every outgoing request goes through `createSafeHttpsTransport`: all addresses are resolved first,
   any non-public address is rejected, a vetted address is pinned into the request, and redirects

@@ -1,6 +1,6 @@
 // @ts-check
 import { importCatalogModule, loadCatalogPages, resolveCatalogSpecifier } from '../../page/build/catalogs.js';
-import { normalizeOrigin } from '../../shared/locale.js';
+import { normalizeOrigin } from '../../base/shared/locale.js';
 import { isOwnedArtifactPath } from '../../serving/owned-artifacts.js';
 
 /** @typedef {import('./context.js').BuildContext} BuildContext */

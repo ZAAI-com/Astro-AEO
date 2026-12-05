@@ -4,7 +4,7 @@
 import { createCorpusManifest } from './corpus-manifest.js';
 import { corpusPageIdentity } from '../page/page-identity.js';
 import { renderMarkdownDocument } from '../markdown/markdown-doc.js';
-import { withBase } from '../shared/base-path.js';
+import { withBase } from '../base/shared/base-path.js';
 import { finding, manifestSections, selectCanonicalArtifact } from './plan-helpers.js';
 
 /** @typedef {import('./plan-text.js').CorpusScope} CorpusScope */

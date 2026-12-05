@@ -35,19 +35,19 @@ features read the ownership manifest through `build/ownership.js`.
 
 ### Allowed imports
 
-`output` may import only `shared` (see the [import table](../README.md#which-feature-may-import-which)).
-Nine features import it: `discovery`, `edge`, `plugins`, `serving`, `audit`, `reports`,
-`doctor`, `config` and `integration`.
+`output` may import only `shared` (see the
+[import table](../../README.md#which-feature-may-import-which)). Nine features import it:
+`discovery`, `edge`, `plugins`, `serving`, `audit`, `reports`, `doctor`, `config` and `integration`.
 
 `build/` is in the Node zone. `artifact-path.js` is edge-safe and sits in the import closure of
 all three static edge providers (`src/edge/cloudflare.js`, `netlify.js`, `vercel.js`). Those
 closures must stay under 12 files and inside the `edge`, `output` and `shared` features, because
 an edge build pays for every file on each cold start. `artifact-path.js` imports only
-`src/shared/match.js`; do not give it more imports.
+`src/base/shared/match.js`; do not give it more imports.
 
 ### Invariants
 
-- `src/output/build/artifacts.js` is the single output writer and arbitrates collisions with
+- `src/base/output/build/artifacts.js` is the single output writer and arbitrates collisions with
   other generators, project routes, `public/`, and existing destinations. Keep its policies and
   user-visible messages stable. `build/artifacts-messages.test.js` pins every message no other
   test names verbatim, through the facade only.
@@ -82,7 +82,7 @@ an edge build pays for every file on each cold start. `artifact-path.js` imports
 - Preserve destination overlap diagnostics and transaction safety when optimizing ancestry
   checks.
 - Output order (ownership manifest groups, owner counts, claimant order) uses the pinned English
-  collation (`compareEnglish` in `src/shared/compare.js`), never the machine's locale.
+  collation (`compareEnglish` in `src/base/shared/compare.js`), never the machine's locale.
 
 ### Tests
 

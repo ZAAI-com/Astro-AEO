@@ -6,7 +6,7 @@ import { isIP } from 'node:net';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { INDEXNOW_ACK_FILENAME, acknowledgeIndexNowOperations, parseIndexNowAcknowledgment, parseIndexNowQueue, parseIndexNowStateManifest, serializeIndexNowAcknowledgment, serializeIndexNowQueue, validateRootPath } from '../build/indexnow-state.js';
 import { acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../build/indexnow.js';
-import { isPublicIp } from '../../../shared/node/public-ip.js';
+import { isPublicIp } from '../../../base/shared/node/public-ip.js';
 import { IndexNowInvocationError, IndexNowRemoteError, attachWarnings, errorMessage, readJsonFile, writePrivateFile } from './indexnow-io.js';
 
 export { isPublicIp };

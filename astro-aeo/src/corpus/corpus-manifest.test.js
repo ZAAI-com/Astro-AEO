@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { createCorpusManifest, normalizeCorpusManifest, serializeCorpusManifest } from './corpus-manifest.js';
-import { sha256Digest } from '../shared/hash.js';
+import { sha256Digest } from '../base/shared/hash.js';
 
 describe('CorpusManifestV1', () => {
   test('hashes source bytes, normalizes Markdown LF, and sorts all records', async () => {

@@ -2,8 +2,8 @@
 // Shared pieces of head enrichment: the marker constants and the small tag, attribute,
 // escaping and diagnostic helpers. A leaf, so `head.js` can re-export the constants
 // without a cycle.
-import { stableCanonical } from '../shared/html/canonical.js';
-import { headTagSources, htmlTagAttribute, insertIntoHead, removeHeadTags } from '../shared/html/html-head-ranges.js';
+import { stableCanonical } from '../base/shared/html/canonical.js';
+import { headTagSources, htmlTagAttribute, insertIntoHead, removeHeadTags } from '../base/shared/html/html-head-ranges.js';
 
 export const HEAD_MARKER_MIME = 'application/vnd.astro-aeo-head+json';
 export const HEAD_MARKER_ATTRIBUTE = 'data-astro-aeo-head';

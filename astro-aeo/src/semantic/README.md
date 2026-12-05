@@ -102,7 +102,7 @@ time (`src/integration/build-stages/`) and at request time (`src/serving/`). Enf
 - `renderSchemaCorpus` is pure, so the build writer (`src/integration/build-stages/schema-corpus.js`)
   and the request-time responder (`src/serving/serve/corpus.js`) produce byte-identical files.
 - Output order (graph entries, schema map entries, entity tie-breakers) uses the pinned English
-  collation (`compareEnglish` in `src/shared/compare.js`), never the machine's locale.
+  collation (`compareEnglish` in `src/base/shared/compare.js`), never the machine's locale.
 - Cross-page findings (`renderSchemaCorpus`, `validateCollectedSchemaGraphs` and the build's
   `SchemaGraphError` mapping, all through `siteFindingLocations`) keep the JSON pointer as
   `details.pointer` and never the entity ID; a scalar conflict also names the page whose value

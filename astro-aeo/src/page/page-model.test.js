@@ -4,7 +4,7 @@ import { resolveConfig } from '../config/config.js';
 import { defineAeoPage } from '../entries/page.js';
 import { serializeJsonLd } from '../schema/serialize-jsonld.js';
 import mdxRenderer from '../entries/mdx.js';
-import { sha256Digest } from '../shared/hash.js';
+import { sha256Digest } from '../base/shared/hash.js';
 
 const site = { siteUrl: 'https://x.com', base: '', trailingSlash: 'always' };
 const page = (body, head = '') => `<!doctype html><html><head><title>T</title>${head}</head><body><main>${body}</main></body></html>`;

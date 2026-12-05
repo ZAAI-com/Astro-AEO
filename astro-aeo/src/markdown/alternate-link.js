@@ -1,5 +1,5 @@
 // @ts-check
-import { hasHtmlHead, headTagSources, htmlElementRanges, htmlTagAttribute, insertIntoHead, replaceHeadTag } from '../shared/html/html-head-ranges.js';
+import { hasHtmlHead, headTagSources, htmlElementRanges, htmlTagAttribute, insertIntoHead, replaceHeadTag } from '../base/shared/html/html-head-ranges.js';
 
 /** @param {string} html */
 export function hasMarkdownAlternateLink(html) {

@@ -1,7 +1,7 @@
 // @ts-check
 import { lstatSync, readFileSync } from 'node:fs';
 import { resolveConfig } from '../config/config.js';
-import { createLocaleSnapshot } from '../shared/locale.js';
+import { createLocaleSnapshot } from '../base/shared/locale.js';
 import { eligibleIndexNowOrigins, indexNowPaths, indexNowStatePathname, normalizeIndexNowOrigin } from '../discovery/indexnow/build/indexnow.js';
 import { parseIndexNowPrepareInput } from '../discovery/indexnow/build/indexnow-state.js';
 

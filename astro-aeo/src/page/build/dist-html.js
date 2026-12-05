@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizePath } from '../../shared/match.js';
+import { normalizePath } from '../../base/shared/match.js';
 
 /**
  * The build's HTML source: rendered pages read back out of the build output.

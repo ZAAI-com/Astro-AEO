@@ -90,8 +90,8 @@ The architecture guard, `test/repo/architecture.test.js`, enforces most of these
   `order: 'pre'`. Vite resolves it, and registering it must not require an adapter
   (`src/analytics/build/analytics-plugin.test.js`).
 - **One output writer.** Every artifact the build emits goes through
-  `src/output/build/artifacts.js`, which arbitrates ownership and commits in one transaction. Keep
-  its policies and messages stable (`src/output/build/artifacts-messages.test.js`).
+  `src/base/output/build/artifacts.js`, which arbitrates ownership and commits in one transaction.
+  Keep its policies and messages stable (`src/base/output/build/artifacts-messages.test.js`).
 - **The source marker is private transport.** `AeoPage` and the Starlight route data emit it only
   under the collection flag; the build always strips it, and request-time responses are redacted,
   errors and opted-out pages included (`src/integration/strip-markers.test.js`,
@@ -196,7 +196,7 @@ pnpm run release:check -- --quick        # the broad gate before handoff
 - Published behavior, configuration, types, generated output or runtime compatibility changes
   need `pnpm changeset`. Docs, tests and maintenance use an empty one only when CI requires it. A
   feature README under `src/` ships, so editing it counts, and so does `docs/README.md`, whose
-  synced copy ships. `src/README.md`, `src/output/README.md` and `src/shared/README.md`
+  synced copy ships. `src/README.md`, `src/base/output/README.md` and `src/base/shared/README.md`
   are maintainer notes that `files` excludes. Changesets lives at the root; the root manifest,
   the starter and the examples are private members that are never versioned or tagged, so a
   change to them alone needs no changeset.

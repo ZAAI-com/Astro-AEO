@@ -1,8 +1,8 @@
 // @ts-check
 // Head metadata: explicit AeoHead tags, missing defaults, Open Graph and Twitter tags, and
 // diagnostics for duplicate or conflicting singleton metadata.
-import { headTagSources } from '../shared/html/html-head-ranges.js';
-import { isRecord } from '../shared/object.js';
+import { headTagSources } from '../base/shared/html/html-head-ranges.js';
+import { isRecord } from '../base/shared/object.js';
 import { attr, diagnostic, escapeAttribute, escapeText, hasMeta, hasMetaOrPending, hasRel, insertBeforeHeadEnd, link, meta, removeElements, removeVoidTags, resolveUrl } from './head-html.js';
 
 /**

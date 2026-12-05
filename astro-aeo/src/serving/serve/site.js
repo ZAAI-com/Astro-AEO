@@ -1,9 +1,9 @@
 // @ts-check
 // Request-time base, origin, locale-snapshot and path helpers.
 import { basePrefix } from '../../page/page-model.js';
-import { inspectRootPathname } from '../../shared/match.js';
-import { isLocalDevelopmentHostname } from '../../shared/html/canonical.js';
-import { normalizeOrigin } from '../../shared/locale.js';
+import { inspectRootPathname } from '../../base/shared/match.js';
+import { isLocalDevelopmentHostname } from '../../base/shared/html/canonical.js';
+import { normalizeOrigin } from '../../base/shared/locale.js';
 
 /** @typedef {import('../serve.js').Runtime} Runtime */
 
@@ -85,7 +85,7 @@ export function siteForRequest(runtime, origin) {
   return siteUrl === runtime.site.siteUrl && stableSiteUrl === runtime.site.stableSiteUrl ? runtime.site : { ...runtime.site, siteUrl, stableSiteUrl };
 }
 
-/** @param {any} page @param {any} routeLocale @param {import('../../shared/locale.js').LocaleSnapshot} snapshot @param {string} activeOrigin */
+/** @param {any} page @param {any} routeLocale @param {import('../../base/shared/locale.js').LocaleSnapshot} snapshot @param {string} activeOrigin */
 export function expectedPageOrigin(page, routeLocale, snapshot, activeOrigin) {
   if (!snapshot.primaryOrigin && snapshot.origins.length === 0) return activeOrigin;
   const locale = snapshot.locales.find((entry) => entry.locale === page.locale) ?? routeLocale;
@@ -93,7 +93,7 @@ export function expectedPageOrigin(page, routeLocale, snapshot, activeOrigin) {
   return expected ?? normalizeOrigin(page.origin) ?? activeOrigin;
 }
 
-/** @param {string} origin @returns {import('../../shared/locale.js').LocaleSnapshot} */
+/** @param {string} origin @returns {import('../../base/shared/locale.js').LocaleSnapshot} */
 export function emptyLocaleSnapshot(origin) {
   const normalized = normalizeOrigin(origin) ?? undefined;
   return {

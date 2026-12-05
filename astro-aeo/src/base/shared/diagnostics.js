@@ -6,7 +6,7 @@
  * code, severity, message, pathname and sourcePath match, a missing pathname or
  * sourcePath counting as null. With `details: true`, `details` must match as well.
  *
- * @param {import('../entries/index.js').Diagnostic[]} diagnostics
+ * @param {import('../../entries/index.js').Diagnostic[]} diagnostics
  * @param {{ details?: boolean }} [options]
  */
 export function uniqueDiagnostics(diagnostics, options = {}) {

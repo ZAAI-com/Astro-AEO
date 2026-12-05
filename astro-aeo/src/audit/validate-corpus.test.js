@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { resolveConfig } from '../config/config.js';
 import { planCorpusArtifacts } from '../corpus/corpus-artifacts.js';
-import { createLocaleSnapshot } from '../shared/locale.js';
+import { createLocaleSnapshot } from '../base/shared/locale.js';
 import { renderMarkdownDocument } from '../markdown/markdown-doc.js';
 import { validateCorpusArtifacts } from './validate-corpus.js';
 

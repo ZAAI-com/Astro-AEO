@@ -39,7 +39,7 @@ dependency order: every feature may import it, and it imports no feature.
 ### Allowed imports
 
 `shared` imports no feature (its row in the
-[import table](../README.md#which-feature-may-import-which) is empty), and every feature may
+[import table](../../README.md#which-feature-may-import-which) is empty), and every feature may
 import it. Files inside `shared` import each other freely within their zone.
 
 `node/` is the only Node-zone part. Everything else here is edge-safe and ends up in consumer

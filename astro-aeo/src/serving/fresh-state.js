@@ -3,7 +3,7 @@
 // FetchState for anonymous corpus renders, its fresh session and cache, the
 // Astro 6.0-6.2 pipeline symbol, and the snapshot that restores a direct rewrite.
 import { RUNTIME } from './runtime-config.js';
-import { cancelResponseBody } from '../shared/http/respond.js';
+import { cancelResponseBody } from '../base/shared/http/respond.js';
 import { ASTRO_6_LEGACY_PIPELINE, ASTRO_FETCH_STATE, INTERNAL_REWRITES } from './internal-state.js';
 import { bodylessResponse, isTransformableInternalResponse } from './response-isolation.js';
 

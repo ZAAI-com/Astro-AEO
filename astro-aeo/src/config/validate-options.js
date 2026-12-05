@@ -1,11 +1,11 @@
 // @ts-check
 // Validators for development dynamic discovery, catalogs, extraction selectors, renderers,
 // replacement paths, metadata defaults, schema, validation and plugins.
-import { isPlainObject } from '../shared/object-path.js';
-import { AeoConfigError } from '../shared/errors.js';
-import { parseDocument } from '../shared/html/html-document.js';
+import { isPlainObject } from '../base/shared/object-path.js';
+import { AeoConfigError } from '../base/shared/errors.js';
+import { parseDocument } from '../base/shared/html/html-document.js';
 import { assertValidExtractionOptions } from '../extract/extractor.js';
-import { assertExactPathname } from '../output/artifact-path.js';
+import { assertExactPathname } from '../base/output/artifact-path.js';
 import { cloneConfigJson, isModuleReference } from './primitives.js';
 
 /**

@@ -6,7 +6,7 @@ import { preloadCatalogModules } from '../../page/build/catalogs.js';
 import { assertInlineMarkdownRenderersSupported, preloadMarkdownRenderers } from '../../renderers/build/preload-renderers.js';
 import { corpusRoutePatterns } from '../../corpus/corpus-topology.js';
 import { allowedDomainsWarning, hostnamesMissingFromAllowedDomains } from '../allowed-domains.js';
-import { createLocaleSnapshot } from '../../shared/locale.js';
+import { createLocaleSnapshot } from '../../base/shared/locale.js';
 import { preloadCorpusTokenizer } from '../../corpus/build/preload-tokenizer.js';
 import { preloadAnalytics } from '../../analytics/build/analytics-plugin.js';
 import { runtimeOwnsCorpus } from '../runtime-snapshot.js';

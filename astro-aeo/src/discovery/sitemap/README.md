@@ -86,8 +86,8 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
   non-symlink files beneath the build output, on the configured origin.
 - `parseSitemapXml` is strict on purpose: an HTML-style parser repairs malformed XML and would make
   a broken sitemap look valid. DTDs and entity declarations are rejected.
-- `sitemap-validate.js` and `src/shared/locale.js` accept exactly the same hreflang URLs: one table,
-  `test/contracts/hreflang-url.js`, tests both.
+- `sitemap-validate.js` and `src/base/shared/locale.js` accept exactly the same hreflang URLs: one
+  table, `test/contracts/hreflang-url.js`, tests both.
 - Every finding code that `sitemap-validate.js` and `sitemap-xml.js` emit is registered in
   `src/audit/rules.js`; `src/audit/rules.test.js` fails otherwise.
 

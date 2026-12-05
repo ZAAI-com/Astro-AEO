@@ -120,7 +120,7 @@ Each feature has its own page.
 | IndexNow prepare and submit | [IndexNow](src/discovery/indexnow/README.md) |
 | Plugins and their hooks | [Plugin API](src/plugins/README.md) |
 | Privacy-first request analytics | [Analytics](src/analytics/README.md) |
-| The incremental processing cache and private build evidence | [Processing cache](src/cache/README.md) |
+| The incremental processing cache and private build evidence | [Processing cache](src/base/cache/README.md) |
 | Negotiation on static Cloudflare, Netlify and Vercel sites | [Static edge negotiation](src/edge/README.md) |
 | Starlight docs sites | [Starlight plugin](src/starlight/README.md) |
 | EmDash CMS sites | [EmDash CMS integration](src/emdash/README.md) |

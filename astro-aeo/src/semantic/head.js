@@ -1,9 +1,9 @@
 // @ts-check
 // Head enrichment entry: `enrichHtmlHead`, marker reading and stripping, and the effective
 // head page. Helpers live in `head-html.js`, `head-metadata.js` and `head-graph.js`.
-import { authoredCanonical, configuredCanonical, siteScopeUrl, stableCanonical } from '../shared/html/canonical.js';
+import { authoredCanonical, configuredCanonical, siteScopeUrl, stableCanonical } from '../base/shared/html/canonical.js';
 import { serializeGraph, validateGraph } from '../entries/schema.js';
-import { hasHtmlHead, htmlElementRanges, removeHtmlElements } from '../shared/html/html-head-ranges.js';
+import { hasHtmlHead, htmlElementRanges, removeHtmlElements } from '../base/shared/html/html-head-ranges.js';
 import { diagnostic, HEAD_MARKER_ATTRIBUTE, hasBooleanAttribute, insertBeforeHeadEnd, MANAGED_GRAPH_ATTRIBUTE } from './head-html.js';
 import { applyExplicitMetadata, fillMissingMetadata, metadataDiagnostics } from './head-metadata.js';
 import { graphFindings, graphInputs, inferredEntities, inspectAuthoredJsonLd, isInferenceEntry, matchingAuthoredEntity, normalizedCandidateId, subtractAuthoredFacts, withDefaultOrganizationId } from './head-graph.js';

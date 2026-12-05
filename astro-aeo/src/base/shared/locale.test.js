@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { HREFLANG_URL_CONTRACT } from '../../test/contracts/hreflang-url.js';
+import { HREFLANG_URL_CONTRACT } from '../../../test/contracts/hreflang-url.js';
 import { createLocaleSnapshot, normalizePageAlternates, resolvePageLocale } from './locale.js';
 
 function page(pathname, alternates = [], rendered = '') {

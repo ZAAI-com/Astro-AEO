@@ -1,6 +1,6 @@
 // @ts-check
-import { immutableJsonValue } from '../shared/json-value.js';
-import { isPlainObject } from '../shared/object.js';
+import { immutableJsonValue } from '../base/shared/json-value.js';
+import { isPlainObject } from '../base/shared/object.js';
 
 /** The identity recorded for the built-in deterministic approximation. */
 export const BUILTIN_TOKENIZER_IDENTITY = Object.freeze({

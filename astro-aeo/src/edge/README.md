@@ -114,7 +114,7 @@ type only, so a provider's build output never contains analytics code. Enforced 
   through the edge layer. The Vercel handler's own subrequests carry only a reserved internal
   User-Agent, never the visitor's headers.
 - Provider subpaths declare only the runtime exports they actually provide.
-- `src/shared/http/accept-contract.js` is the single Accept table for the middleware, these
+- `src/base/shared/http/accept-contract.js` is the single Accept table for the middleware, these
   handlers and the workerd suite, which import it through `test/contracts/accept.js` (a
   re-export).
 

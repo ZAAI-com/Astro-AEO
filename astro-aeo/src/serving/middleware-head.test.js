@@ -28,7 +28,7 @@ vi.mock('./runtime-config.js', async () => {
 const { onRequest } = await import('../entries/middleware.js');
 const { RUNTIME } = await import('./runtime-config.js');
 const { resolveConfig } = await import('../config/config.js');
-const { etagFor } = await import('../shared/http/respond.js');
+const { etagFor } = await import('../base/shared/http/respond.js');
 
 const html = (head = '', body = '<main><h1>Page</h1></main>') => `<!doctype html><html><head><title>Page</title>${head}</head><body>${body}</body></html>`;
 

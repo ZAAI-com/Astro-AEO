@@ -4,16 +4,16 @@ import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { validateDist } from './validate.js';
 import { basicManifestShape } from './validate-corpus.js';
-import { evidenceHash } from '../cache/evidence.js';
-import { diagnosticsManifestPath, sanitizeDiagnostics } from '../cache/diagnostics.js';
-import { isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest } from '../output/build/ownership.js';
+import { evidenceHash } from '../base/cache/evidence.js';
+import { diagnosticsManifestPath, sanitizeDiagnostics } from '../base/cache/diagnostics.js';
+import { isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest } from '../base/output/build/ownership.js';
 import { isRedirectStub } from '../page/page-meta.js';
 import { mdPathnameFor } from '../page/page-model.js';
 import { extractPageFacts } from './facts.js';
 import { createFinding, fromDiagnostic, fromLegacyFinding } from './finding.js';
 import { auditApplicability } from './applicability.js';
 import { auditPages } from './site-rules.js';
-import { normalizeBase } from '../shared/base-path.js';
+import { normalizeBase } from '../base/shared/base-path.js';
 
 /**
  * @typedef {import('./facts.js').PageFacts} PageFacts

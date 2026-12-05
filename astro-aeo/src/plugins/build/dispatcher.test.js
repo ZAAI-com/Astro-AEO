@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { AeoConfigError } from '../../shared/errors.js';
+import { AeoConfigError } from '../../base/shared/errors.js';
 import { createPluginDispatcher, PLUGIN_PAGE_LOSS_CODES } from './dispatcher.js';
 
 /**

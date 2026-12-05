@@ -1,5 +1,5 @@
 import { test, expect, describe } from 'vitest';
-import { parseDocument } from '../shared/html/html-document.js';
+import { parseDocument } from '../base/shared/html/html-document.js';
 import { readMarker, removeMarkers, stripMarkersFromHtml, COLLECT_FLAG } from './page-marker.js';
 import { defineAeoPage } from '../entries/page.js';
 import { loadCatalogPages } from './build/catalogs.js';

@@ -1,6 +1,6 @@
 // @ts-check
 import { ANALYTICS_CRAWLER_REGISTRY, CRAWLER_REGISTRY_VERSION } from '../discovery/crawler-registry.js';
-import { inspectRootPathname } from '../shared/match.js';
+import { inspectRootPathname } from '../base/shared/match.js';
 import { createConsoleSink } from './delivery.js';
 
 const IDENTITIES = ANALYTICS_CRAWLER_REGISTRY.map(({ token }) => ({ token, expression: new RegExp(`(?:^|[^a-z0-9-])${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^a-z0-9-])`, 'i') }));
