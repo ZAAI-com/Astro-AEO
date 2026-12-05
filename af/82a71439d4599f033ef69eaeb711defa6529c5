@@ -1,0 +1,68 @@
+astro-aeo/src/platforms/emdash/catalog.js
+  s_6e417685d83f35::t_535036ebc750b3 1-63
+astro-aeo/src/entries/emdash.js
+  s_6e417685d83f35::t_535036ebc750b3 6-7
+astro-aeo/src/README.md
+  s_6e417685d83f35::t_cec2b797375398 350,352,459,461
+  s_6e417685d83f35::t_00ffe72f8227a0 489-490
+astro-aeo/README.md
+  s_6e417685d83f35::t_535036ebc750b3 12,25-26,85,125-126,142,147
+astro-aeo/src/content/page/README.md
+  s_6e417685d83f35::t_535036ebc750b3 193
+  s_6e417685d83f35::t_5c98a2c601c872 291-292
+astro-aeo/src/platforms/starlight/route-data.js
+  s_6e417685d83f35::t_535036ebc750b3 1-30
+astro-aeo/package.json
+  s_6e417685d83f35::t_cec2b797375398 42,47
+astro-aeo/src/platforms/starlight/marker.test.js
+  s_6e417685d83f35::t_535036ebc750b3 1-94
+astro-aeo/src/platforms/starlight/README.md
+  s_6e417685d83f35::t_535036ebc750b3 1-161,164-166
+  s_6e417685d83f35::t_cec2b797375398 162-163
+astro-aeo/src/platforms/starlight/starlight.ssr.test.js
+  s_6e417685d83f35::t_535036ebc750b3 1-80
+astro-aeo/src/platforms/starlight/versions.js
+  s_6e417685d83f35::t_535036ebc750b3 1-27
+astro-aeo/src/platforms/starlight/starlight.e2e.test.js
+  s_6e417685d83f35::t_535036ebc750b3 1-91
+astro-aeo/src/platforms/starlight/marker.js
+  s_6e417685d83f35::t_535036ebc750b3 1-98
+astro-aeo/test/repo/architecture.config.js
+  s_6e417685d83f35::t_b76fb08989a33c 30
+astro-aeo/ops/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_83a6a19f39dc9f 84,97
+astro-aeo/src/platforms/emdash/inventory.js
+  s_6e417685d83f35::t_535036ebc750b3 1-155
+astro-aeo/src/platforms/emdash/README.md
+  s_6e417685d83f35::t_535036ebc750b3 1-115,118-183,185-187
+  s_6e417685d83f35::t_41bb0b30aba0a1 116-117
+  s_6e417685d83f35::t_cec2b797375398 184
+astro-aeo/test/fixtures/README.md
+  s_6e417685d83f35::t_cec2b797375398 33-34
+astro-aeo/src/platforms/starlight/starlight-versions.e2e.test.js
+  s_6e417685d83f35::t_535036ebc750b3 1-46
+astro-aeo/src/platforms/starlight/starlight.test.js
+  s_6e417685d83f35::t_535036ebc750b3 1-121
+astro-aeo/src/platforms/starlight/starlight-versions.ssr.test.js
+  s_6e417685d83f35::t_535036ebc750b3 1-91
+docs/README.md
+  s_6e417685d83f35::t_535036ebc750b3 12,25-26,85,125-126,142,147
+astro-aeo/src/platforms/emdash/emdash.test.js
+  s_6e417685d83f35::t_535036ebc750b3 1-168
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "af82a71439d4599f033ef69eaeb711defa6529c5",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
