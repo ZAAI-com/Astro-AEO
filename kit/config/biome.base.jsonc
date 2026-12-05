@@ -84,8 +84,9 @@
   "overrides": [
     {
       // Examples are projects that users copy and that the starter scaffolds new
-      // projects from, so they keep a conventional width.
-      "includes": ["examples/**"],
+      // projects from, so they keep a conventional width. The two test files loose in
+      // examples/ are not projects and are formatted like any other code.
+      "includes": ["examples/*/**"],
       "formatter": { "lineWidth": 100 }
     },
     {

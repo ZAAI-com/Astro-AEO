@@ -155,12 +155,12 @@ The four fixtures need Astro 7, because the pinned Starlight requires it; the tw
 themselves on Astro 6. Each fixture declares its own `astro` and `@astrojs/starlight` dependencies
 so Vite compiles Starlight into the build. The
 [`starlight` example](../../../../examples/starlight/) is built and audited by
-`test/examples/examples.test.js`, and `fixtures/consumers/types-consumer/consumer.ts`
+`examples/examples.test.js`, and `fixtures/consumers/types-consumer/consumer.ts`
 checks the declarations.
 
 ```bash
 pnpm test src/platforms/starlight            # unit and e2e
 pnpm run test:ssr src/platforms/starlight    # on-demand builds
-pnpm run test:examples test/examples/examples.test.js
+pnpm run test:examples examples/examples.test.js
 pnpm run test:types
 ```

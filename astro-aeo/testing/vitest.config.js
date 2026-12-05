@@ -26,7 +26,7 @@ export default defineConfig({
   test: {
     // The root `globalSetup` runs once per run, whichever projects are selected.
     globalSetup: ['testing/clear-processing-caches.js'],
-    exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'fixtures/**', 'examples/**'],
+    exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'fixtures/**'],
     // The build e2e spawns `astro build`, which is slower than the default timeouts.
     testTimeout: 120000,
     hookTimeout: 120000,
@@ -82,7 +82,7 @@ export default defineConfig({
       },
       {
         // Every example is a real Astro build, so this suite is opt-in like the adapter suites.
-        test: { name: 'examples', include: ['test/examples/**/*.test.js'], ...serial(300000) },
+        test: { name: 'examples', include: ['../examples/*.test.js'], ...serial(300000) },
       },
     ],
   },

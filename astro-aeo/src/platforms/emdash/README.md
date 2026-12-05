@@ -171,10 +171,10 @@ the consumer's server build, including workerd. Only `src/entries/emdash.js` imp
 | `emdash.test.js` | `unit` | Registration, the options passed to the bridge, defaults, seed-file sections and rejected setups. |
 | `inventory.test.js` | `unit` | Inventory rules, and the catalog module: it lists nothing when Node cannot load the bridge and rethrows any other failure. |
 | `url-pattern.test.js` | `unit` | Pattern interpolation, date parsing and globs. |
-| `test/examples/emdash.test.js` | `examples` | Builds each `emdash` and `emdash-<template>` example once, audits it, serves it and checks the request-time contract against its seeded database. |
+| `examples/emdash.test.js` (at the repository root) | `examples` | Builds each `emdash` and `emdash-<template>` example once, audits it, serves it and checks the request-time contract against its seeded database. |
 
 The [EmDash examples](../../../../examples/) need a seeded database and a running server, so
-`test/examples/examples.test.js` only checks that they exist and leaves them to `emdash.test.js`.
+`examples/examples.test.js` only checks that they exist and leaves them to `emdash.test.js`.
 `emdash-cloudflare` runs in workerd through `astro preview`; the harness seeds Miniflare's local D1
 file with EmDash's CLI after the first request creates it, then waits one `revalidate` window. The
 example test skips below Node 22.16, which EmDash requires.
@@ -182,6 +182,6 @@ example test skips below Node 22.16, which EmDash requires.
 
 ```bash
 pnpm test src/platforms/emdash
-pnpm run test:examples test/examples/emdash.test.js
+pnpm run test:examples examples/emdash.test.js
 pnpm run test:types
 ```

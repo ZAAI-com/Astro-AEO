@@ -95,7 +95,7 @@ as a broad local gate (see [the release check](../release/README.md#the-release-
 | `testing/checks/` | Repository checks: the architecture guard (`architecture.config.js`, `architecture.rules.js`, `architecture.test.js`), Markdown links, the path tripwire, the sort locale guard, the roots, the cache setup, the workflows and `action.yml`; and the example link and migration docs scripts |
 | `src/request/serving/` | Beside the middleware's own tests, the adapter suites: `adapter-build.adapters.test.js`, `adapter-runtime.adapters.test.js` and `static-cloudflare.adapters.test.js` |
 | `src/request/edge/` | Beside the edge handlers' own tests, `cloudflare-workerd.edge.test.js`: the Cloudflare handler in workerd in front of a real static build |
-| `test/examples/` | `examples.test.js` builds and audits each example; `emdash.test.js` builds the EmDash examples, seeds their databases and checks them on a running server |
+| `examples/` (repository root) | Not in the package: the two tests of the examples folder sit beside the projects they build. `examples.test.js` builds and audits each example; `emdash.test.js` builds the EmDash examples, seeds their databases and checks them on a running server |
 | `src/engine/integration/` | Beside the feature's own tests, the five whole-package builds: the demo site (`demo-site.e2e.test.js`), the 1.0 and 1.2 golden outputs, the 1.0 to 2.0 config compatibility, the 1.2 representations |
 | [`fixtures/`](../fixtures/README.md) | Not in this folder: it sits at the package top. Sites, frozen expected output, prebuilt build output, HTML samples, consumers, adapter projects |
 
@@ -123,7 +123,7 @@ below means a step of [`release/release-check.mjs`](../release/release-check.mjs
 | Script | What it does | Called by |
 | --- | --- | --- |
 | `check-migration-docs.mjs` | Fails unless the README's "Migrating to 2.0" section names every removed 1.0 key in `LEGACY_MOVES` and its canonical path | release:check, quick and full |
-| `check-example-links.mjs` | Fails unless every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to this working tree (`astro-aeo/`) in `pnpm-lock.yaml` and in its `node_modules`, not to a registry copy | release:check, quick and full; `test/examples/examples.test.js` |
+| `check-example-links.mjs` | Fails unless every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to this working tree (`astro-aeo/`) in `pnpm-lock.yaml` and in its `node_modules`, not to a registry copy | release:check, quick and full; `examples/examples.test.js` |
 | `check-runtime-version.mjs` | `checkRuntimeVersion`: the installed Deno or Bun must equal its exact pin in the repository's `kit/config/.tool-versions` | Imported by `src/request/serving/adapter-runtime.adapters.test.js` |
 | `test-node-server-compat.mjs` | Builds the Node adapter fixture and checks a real Node server under a base path, for one trailing-slash mode or all three (`--trailing-matrix`) | `pnpm run test:compat:node`; `pnpm run test:trailing` (release:check full); `X1-Node-Compat.yml` |
 
@@ -154,7 +154,7 @@ exist only at the root, because they cover the whole repository.
 One config, [`testing/vitest.config.js`](./vitest.config.js), defines seven
 projects. Its global setup runs once per run, whichever projects are selected (see
 [global setup](#global-setup)). The defaults are a 120-second test and hook timeout and an
-exclusion of `fixtures/**` and `examples/**`.
+exclusion of `fixtures/**`.
 
 | Project | Script | Files | Needs |
 | --- | --- | --- | --- |
@@ -164,7 +164,7 @@ exclusion of `fixtures/**` and `examples/**`.
 | `adapters-build` | `test:adapters:build` | `src/request/serving/adapter-build.adapters.test.js` | Builds the Node, Cloudflare, Deno, Vercel, Netlify and static Cloudflare fixtures; one file at a time, 180-second timeout |
 | `adapters-runtime` | `test:adapters:runtime` | `src/request/serving/adapter-runtime.adapters.test.js`, plus `src/request/serving/static-cloudflare.adapters.test.js` when `cloudflare` is selected | The request contract on Node, workerd (through `astro preview`), Deno and Bun; one file at a time, 180-second timeout |
 | `edge` | `test:edge` | `src/**/*.edge.test.js` | The Cloudflare edge handler in real workerd, through Wrangler; one file at a time, 180-second timeout |
-| `examples` | `test:examples` | `test/examples/**/*.test.js` | Builds and audits every project under `examples/`; the EmDash examples also seed a database and run a server; 300-second timeout |
+| `examples` | `test:examples` | `../examples/*.test.js` (the repository's `examples/`, beside the package) | Builds and audits every project under `examples/`; the EmDash examples also seed a database and run a server; 300-second timeout |
 
 Only `unit` runs in `pnpm test`; the others are opt-in because they build or boot real servers.
 `pnpm run release:check` runs all of them (see

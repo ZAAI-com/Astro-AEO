@@ -29,3 +29,6 @@ to add and exactly which pages end up in `llms.txt`. If your site mixes content 
 The EmDash examples render on demand, so `pnpm run test:examples` seeds each one, starts its built
 server (in workerd for Cloudflare), and checks `llms.txt`, companions, negotiation, and live
 publishing against the seeded content. They use Astro 7.4, which needs Node 22.23.4 or newer.
+
+`examples.test.js` and `emdash.test.js` in this folder are the tests of the examples, not an
+example: they are not workspace members, and `pnpm run test:examples` runs them.

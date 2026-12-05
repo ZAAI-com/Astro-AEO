@@ -2,9 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { auditDist } from '../../src/commands/audit/local.js';
-import { checkExampleLinks, readRepositoryFacts } from '../../testing/checks/check-example-links.mjs';
-import { installedBin, PACKAGE_ROOT, REPO_ROOT } from '../../testing/paths.js';
+import { auditDist } from '../astro-aeo/src/commands/audit/local.js';
+import { checkExampleLinks, readRepositoryFacts } from '../astro-aeo/testing/checks/check-example-links.mjs';
+import { installedBin, PACKAGE_ROOT, REPO_ROOT } from '../astro-aeo/testing/paths.js';
 
 const EXAMPLES = join(REPO_ROOT, 'examples');
 const names = readdirSync(EXAMPLES)

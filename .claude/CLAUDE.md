@@ -32,7 +32,7 @@ sorted by job: `release/` is the release gate and its checks (with `release/evid
 per release decision, gate or sign-off), `benchmarks/` the performance harnesses, `testing/` the
 Vitest config, the helpers tests share and the repository checks (`testing/checks/`, with the
 architecture guard), `fixtures/` the test sites and frozen expected output as plain data, and
-`ops/` the generators and shared helpers. `test/` holds the example suites.
+`ops/` the generators and shared helpers.
 `astro-aeo/docs/` (always written in full)
 holds the pages about the whole package that no feature owns: the upgrade notes for 1.2 to 1.4, the
 AI setup prompt and the standards and compatibility page. Only `src`, `schema`, `README.md` and
@@ -172,6 +172,9 @@ never versioned, tagged or published.
   `--config` and `--project`; the package scripts do it for you.
 - Tests take the roots and fixture paths from `testing/paths.js` (`fixture('sites', 'demo')`),
   never from counting `..`; the expectation tables several suites share are in `testing/contracts/`.
+- The two tests of the examples, `examples/examples.test.js` and `examples/emdash.test.js`, sit in
+  the repository's `examples/` folder, outside the package; the `examples` project collects them
+  with the include `../examples/*.test.js`.
 - A test that spawns a build owns its fixture root, because `unit` files run in parallel.
   Details: [`testing/README.md`](../astro-aeo/testing/README.md).
 - The starter has no Vitest: its colocated `*.test.js` files use `node:test` and run with

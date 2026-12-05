@@ -70,4 +70,4 @@ Run them from any directory.
 | `paths.mjs` | `PACKAGE_ROOT` and `REPO_ROOT`, found by walking up to a marker file | Imported by the scripts, the benchmarks and `testing/paths.js` |
 | `entry.mjs` | `isEntryPoint`: whether a module is the script Node started, comparing real paths so a linked checkout still runs | Imported by `compatibility-report.mjs`, `package-smoke.mjs` |
 | `import-closure.mjs` | Lists the files a set of entries reaches, read with the TypeScript parser | Imported by `package-smoke.mjs`, `testing/checks/architecture.test.js` |
-| `process-tree.mjs` | Starts a child in its own process group and stops the whole tree | Imported by `run-release-benchmark.mjs`, `testing/adapter-helpers.js`, `test/examples/emdash.test.js` |
+| `process-tree.mjs` | Starts a child in its own process group and stops the whole tree | Imported by `run-release-benchmark.mjs`, `testing/adapter-helpers.js`, `examples/emdash.test.js` |

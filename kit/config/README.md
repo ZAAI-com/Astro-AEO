@@ -33,9 +33,9 @@ or `biome.jsonc` in a subfolder is one Biome finds by itself as a second root co
 it then stops.
 
 Code is formatted at 300 columns, so a statement stays on one line and the editor's soft wrap
-does the rest. Two `biome.base.jsonc` entries keep 100 columns: an override for `examples/**`
-(example projects that users copy) and the JSON formatter (configuration lists stay one entry per
-line).
+does the rest. Two `biome.base.jsonc` entries keep 100 columns: an override for `examples/*/**`
+(the example projects that users copy, not the two test files loose in `examples/`) and the JSON
+formatter (configuration lists stay one entry per line).
 
 Lint runs the `recommended` preset. A rule that is switched off is listed in `biome.base.jsonc`
 with its reason on the line above, which is why that file is JSON with comments. A single
