@@ -16,7 +16,7 @@ if (outputIndex >= 0 && (!outputValue || outputValue.startsWith('--'))) {
 const positional = argv.filter((value, index) => !value.startsWith('--') && (outputIndex < 0 || index !== outputIndex + 1));
 // No defaults: a default output would silently overwrite a historical baseline.
 if (!positional[0] || !outputValue) {
-  console.error('Usage: node kit/scripts/release/update-benchmark-baseline.mjs <report.json> --output <baseline.json> [--sizes-only], ' + 'for example .astro/aeo-benchmarks/1.4-reference.json --output kit/benchmarks/baselines/baseline-1.6.0.json');
+  console.error('Usage: node ops/scripts/release/update-benchmark-baseline.mjs <report.json> --output <baseline.json> [--sizes-only], ' + 'for example .astro/aeo-benchmarks/1.4-reference.json --output ops/benchmarks/baselines/baseline-1.6.0.json');
   process.exit(1);
 }
 const input = resolve(PACKAGE_ROOT, positional[0]);

@@ -11,7 +11,7 @@ import { builtinModules } from 'node:module';
 import { join, posix } from 'node:path';
 import ts from 'typescript-floor';
 import { describe, expect, test } from 'vitest';
-import { sourceSpecifiers } from '../../kit/scripts/lib/import-closure.mjs';
+import { sourceSpecifiers } from '../../ops/scripts/lib/import-closure.mjs';
 import { PACKAGE_ROOT } from '../setup/paths.js';
 import * as config from './architecture.config.js';
 import * as rules from './architecture.rules.js';
@@ -56,7 +56,7 @@ function astroFrontmatter(text) {
  *
  * @param {string} fileName
  * @param {string} text
- * @returns {{ specifiers: import('../../kit/scripts/lib/import-closure.mjs').FileSpecifiers, facts: FileFacts }}
+ * @returns {{ specifiers: import('../../ops/scripts/lib/import-closure.mjs').FileSpecifiers, facts: FileFacts }}
  */
 function scanText(fileName, text) {
   const specifiers = sourceSpecifiers(fileName, text);
@@ -468,7 +468,7 @@ describe('architecture rules: layout', () => {
         'src/entries/other.js',
         'src/unknown/x.js',
         'bin/run.js',
-        'kit/x.js',
+        'ops/x.js',
       ].map((path) => [path, SYNTHETIC.zoneOf(path)]),
     );
     expect(zones).toEqual({
@@ -486,7 +486,7 @@ describe('architecture rules: layout', () => {
       'src/entries/other.js': 'edge',
       'src/unknown/x.js': 'edge',
       'bin/run.js': 'node',
-      'kit/x.js': undefined,
+      'ops/x.js': undefined,
     });
   });
 

@@ -7,7 +7,7 @@ import { defineConfig } from 'vitest/config';
 // Inline projects inherit everything below `test` here except `projects`, `name` and
 // `root`; arrays such as `exclude` are concatenated with each project's own.
 
-// Package root: two levels up from kit/config/, wherever the package folder sits.
+// Package root: two levels up from ops/config/, wherever the package folder sits.
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
 // Node always runs. Cloudflare, Deno, and Bun are selected explicitly by the test
@@ -40,7 +40,7 @@ export default defineConfig({
           // Tests are colocated next to the source they cover.
           include: [
             'src/**/*.test.{js,ts}',
-            'kit/**/*.test.{js,ts}',
+            'ops/**/*.test.{js,ts}',
             // Repository-wide checks (roots, path tripwire). The rest of test/ has its own projects.
             'test/repo/**/*.test.js',
             'test/e2e/**/*.test.js',

@@ -5,8 +5,8 @@ optional request latency, and optional adapter bundle sizes as JSON. Run the com
 in the package folder, `astro-aeo/`; `.context/` is the repository root's scratch folder.
 
 ```bash
-node --expose-gc kit/benchmarks/run.mjs
-node --expose-gc kit/benchmarks/run.mjs --enforce
+node --expose-gc ops/benchmarks/run.mjs
+node --expose-gc ops/benchmarks/run.mjs --enforce
 ```
 
 Results are written to `.astro/aeo-benchmarks/1.6.json`. That path is ignored by git. Use the same
@@ -16,7 +16,7 @@ not meaningful.
 Extraction uses 50 samples for 10 KB, 100 for 100 KB, and 20 for 1 MB after warming each size.
 These minimums keep nearest-rank p95 measurements from being decided by one incidental pause.
 
-`node kit/scripts/release/run-release-benchmark.mjs` boots the built Node adapter fixture and the Cloudflare
+`node ops/scripts/release/run-release-benchmark.mjs` boots the built Node adapter fixture and the Cloudflare
 fixture through the workerd-backed `astro preview` command. It also runs `wrangler check startup`
 against the built Worker and records the profile's active module-initialization CPU time. The full
 release check uses this path so request latency, conditional responses, local Worker startup, and a
@@ -26,7 +26,7 @@ reproducible on equivalent runners, but production Cloudflare hardware can diffe
 To include request latency against a running fixture:
 
 ```bash
-node --expose-gc kit/benchmarks/run.mjs \
+node --expose-gc ops/benchmarks/run.mjs \
   --request-origin http://127.0.0.1:4321 \
   --html-path /about \
   --markdown-path /about.md
@@ -101,11 +101,11 @@ complete passing report on the declared reference runner, then update the baseli
 
 ```bash
 ASTRO_AEO_BENCHMARK_RUNNER=astro-aeo-m2-pro-reference \
-  node kit/scripts/release/run-release-benchmark.mjs \
+  node ops/scripts/release/run-release-benchmark.mjs \
   --baseline none \
   --output .astro/aeo-benchmarks/1.4-reference.json
 pnpm run benchmark:baseline .astro/aeo-benchmarks/1.4-reference.json \
-  --output kit/benchmarks/baselines/baseline-1.6.0.json
+  --output ops/benchmarks/baselines/baseline-1.6.0.json
 ```
 
 The updater refuses reports without a runner class or with a failed safety ceiling. Raw request
@@ -121,11 +121,11 @@ record just the package and bundle byte counts:
 
 ```bash
 ASTRO_AEO_BENCHMARK_RUNNER=portable-size-only \
-  node kit/scripts/release/run-release-benchmark.mjs \
+  node ops/scripts/release/run-release-benchmark.mjs \
   --baseline none \
   --output .astro/aeo-benchmarks/1.4-reference.json
-node kit/scripts/release/update-benchmark-baseline.mjs .astro/aeo-benchmarks/1.4-reference.json \
-  --output kit/benchmarks/baselines/baseline-1.6.0.json --sizes-only
+node ops/scripts/release/update-benchmark-baseline.mjs .astro/aeo-benchmarks/1.4-reference.json \
+  --output ops/benchmarks/baselines/baseline-1.6.0.json --sizes-only
 ```
 
 The updater has no default report or destination: it writes only the file `--output <path>` names,
@@ -149,7 +149,7 @@ against `baseline-postfix-29729bb.json`, a reconstructed post-fix snapshot rathe
 1,530,000-byte unpacked ceiling by 283 bytes. Do not label a diagnostic overage run a passing release gate.
 
 ```bash
-node kit/benchmarks/projects.mjs --baseline-root ../../.context/baseline-1.6.0 \
+node ops/benchmarks/projects.mjs --baseline-root ../../.context/baseline-1.6.0 \
   --samples 3 --counts 10,1000,10000 --output ../../.context/batch12-projects.json --enforce
 ```
 
@@ -204,4 +204,4 @@ Reference-runner relative timing and the 5% target remain unverified. See [relea
 | Folder | Holds |
 | --- | --- |
 | `baselines/` | Committed reference measurements that a run compares against. `run.mjs` uses `baseline-1.6.0.json` unless `--baseline` names another file or `none`. `baseline-1.4.json` and `baseline-postfix-29729bb.json` are the historical references described above. Only `pnpm run benchmark:baseline` writes here, and only to the file `--output` names. |
-| `results/` | Reports recorded for earlier releases and kept as evidence: `1.6.0-local.json`, `1.6.0-projects.json` and `2.0.0-projects.json`. No run writes here by default. Release records written before the move to `kit/` still name these files at their old `benchmarks/` paths. |
+| `results/` | Reports recorded for earlier releases and kept as evidence: `1.6.0-local.json`, `1.6.0-projects.json` and `2.0.0-projects.json`. No run writes here by default. Release records written before the moves to `kit/` and then `ops/` still name these files at their old `benchmarks/` or `kit/benchmarks/` paths. |

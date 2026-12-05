@@ -33,11 +33,11 @@ const SHIPPED = inPackage(['package.json', 'README.md', 'LICENSE', 'src/entries/
 const COLOCATED_TESTS = inPackage(['src/config/config.test.js', 'cli/audit.test.js', 'components/index.test.ts']);
 const UNSHIPPED = [
   ...inPackage([
-    'kit/scripts/release/release-check.mjs',
+    'ops/scripts/release/release-check.mjs',
     'test/fixtures/sites/demo/package.json',
     'test/adapters/helpers.js',
-    'kit/benchmarks/run.mjs',
-    'kit/release-evidence/2.0.1-semantic-validation.md',
+    'ops/benchmarks/run.mjs',
+    'ops/release-evidence/2.0.1-semantic-validation.md',
     'docs/migrating.md',
     'CHANGELOG.md',
     'src/README.md',

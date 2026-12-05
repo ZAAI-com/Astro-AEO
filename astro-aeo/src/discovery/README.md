@@ -86,7 +86,7 @@ Astro's build or in the CLI and may use the filesystem. Enforced by
 - Build output goes through the shared artifact writer (`src/output/build/artifacts.js`) with an
   owner name and a conflict policy, never with a direct file write. The owner names are listed in
   `OWNER_ORDER` and diffed against the previous release by
-  `kit/scripts/release/compatibility-report.mjs`, so renaming one is a breaking change.
+  `ops/scripts/release/compatibility-report.mjs`, so renaming one is a breaking change.
 - `resolveWithinRoot` confines the URL map to the project root with a path-separator boundary,
   so a sibling folder that shares the root's name prefix is refused.
 

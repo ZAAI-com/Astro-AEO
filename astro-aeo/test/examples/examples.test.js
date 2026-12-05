@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { auditDist } from '../../src/audit/local.js';
-import { checkExampleLinks, readRepositoryFacts } from '../../kit/scripts/checks/check-example-links.mjs';
+import { checkExampleLinks, readRepositoryFacts } from '../../ops/scripts/checks/check-example-links.mjs';
 import { installedBin, PACKAGE_ROOT, REPO_ROOT } from '../setup/paths.js';
 
 const EXAMPLES = join(REPO_ROOT, 'examples');

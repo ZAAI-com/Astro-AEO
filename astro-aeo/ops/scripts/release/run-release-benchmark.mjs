@@ -49,7 +49,7 @@ try {
     process.execPath,
     [
       '--expose-gc',
-      'kit/benchmarks/run.mjs',
+      'ops/benchmarks/run.mjs',
       '--enforce',
       '--require-complete',
       '--request-origin',

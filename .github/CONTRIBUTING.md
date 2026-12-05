@@ -5,12 +5,12 @@ step, so changes must work directly from the source files as well as from the np
 
 The repository is a pnpm workspace: the package lives in `astro-aeo/` at the root, and the example
 projects in `examples/` are members that link it from the working tree. Paths such as `src/`,
-`test/` or `kit/scripts/` in the contributor pages are relative to `astro-aeo/`.
+`test/` or `ops/scripts/` in the contributor pages are relative to `astro-aeo/`.
 
 Start with the contributor pages: the [source map](../astro-aeo/src/README.md) (how the
 features fit together; it lists every feature folder),
 [testing](../astro-aeo/test/README.md) (running and placing tests) and
-[releasing](../astro-aeo/kit/scripts/release/README.md) (changesets and the release
+[releasing](../astro-aeo/ops/scripts/release/README.md) (changesets and the release
 gates). Read a folder's README before you change it.
 
 ## Development setup

@@ -61,7 +61,7 @@ only by `astro-aeo.js` and by files inside that same folder. Enforced by
 - `astro-aeo.js` stays executable, keeps its `#!/usr/bin/env node` line, and its help text keeps a
   `Usage:` block (rule R13). `test/setup/paths.js` reads `CLI_BIN` from `package.json` `bin`.
 - The command lines in the `Usage:` block are a published surface:
-  `kit/scripts/release/compatibility-report.mjs` reads them and fails on a removed command that its
+  `ops/scripts/release/compatibility-report.mjs` reads them and fails on a removed command that its
   `EXPECTED_REMOVALS` does not list.
 - Exit status: `0` pass, `1` findings or failed checks, `2` usage, input or unexpected errors. An
   unexpected `audit` failure exits `2`, never `1`, because it is not a finding.
@@ -95,7 +95,7 @@ the `unit` project.
 | `src/discovery/indexnow/cli/indexnow-cli.test.js` | `indexnow` through the bin: an empty `submit` and invalid invocations. |
 | `src/reports/reports.test.js` | `io.js` limits, symlink refusals, atomic `0600` exports and URL baselines; `csp.js` on report and audit HTML. |
 | `src/audit/cli/formats/audit-formats.test.js` | `formatting.js` through every audit format. |
-| `kit/scripts/release/compatibility-report.test.js` | Reading the commands from the `Usage:` block. |
+| `ops/scripts/release/compatibility-report.test.js` | Reading the commands from the `Usage:` block. |
 | `test/e2e/index.e2e.test.js` | `validate` on the demo build. |
 
 ```bash

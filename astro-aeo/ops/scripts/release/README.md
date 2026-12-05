@@ -4,9 +4,9 @@ How a change becomes an npm release today: changesets, the release check, the co
 the tarball check, the benchmarks, the release evidence record, and the tag that publishes. Only
 `astro-aeo` is published; the starter `create-astro-aeo` is a private repository tool. For the test
 suites themselves see the [test README](../../../test/README.md); for a one-line summary of each
-script in this folder see [`kit/scripts/README.md`](../README.md). Paths that start with `src/`,
-`schema/`, `test/` or `kit/` (other than the shared `kit/config/` bases) are relative to
-`astro-aeo/`.
+script in this folder see [`ops/scripts/README.md`](../README.md). Paths that start with `src/`,
+`schema/`, `test/` or `ops/` are relative to `astro-aeo/`; the shared `kit/config/` bases are at the
+repository root.
 
 ## Roles
 
@@ -31,13 +31,13 @@ A change needs a changeset when it touches a file that ships. `changedFilePatter
 
 | Counts | Does not count |
 | --- | --- |
-| `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, the three maintainer notes (`src/README.md`, `src/output/README.md`, `src/shared/README.md`), and everything outside those paths (`test/`, `kit/`, `docs/`, `CHANGELOG.md` in the package; the root `docs/`, `examples/`, `.github/` and every other file outside the package) |
+| `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, the three maintainer notes (`src/README.md`, `src/output/README.md`, `src/shared/README.md`), and everything outside those paths (`test/`, `ops/`, `docs/`, `CHANGELOG.md` in the package; the root `docs/`, `examples/`, `.github/` and every other file outside the package) |
 
 Changesets matches the patterns against paths relative to each workspace member, so `src/**`
 covers `astro-aeo/src/**`. The root manifest, the starter and the examples are private
 members: `privatePackages` keeps Changesets from versioning or tagging them, and their changes
 never need a changeset, even where a path such as `bundles/create-astro-aeo/src/cli.js` matches a
-pattern (`kit/scripts/release/check-changesets.test.js` proves it with the Changesets tooling). A
+pattern (`ops/scripts/release/check-changesets.test.js` proves it with the Changesets tooling). A
 feature README under `src/` ships in the tarball, so editing one counts. So does an edit of
 `docs/README.md` (the README GitHub shows on the repository's front page) or the root `LICENSE`:
 the package ships their synced copies, `pnpm run readme:sync` must copy the change into the
@@ -47,9 +47,9 @@ Documentation, tests and internal maintenance may use an empty changeset (`pnpm 
 only when CI explicitly requires one.
 
 The patterns mirror `files` in `astro-aeo/package.json`, and
-`kit/scripts/release/check-changesets.test.js` fails when the two lists disagree.
+`ops/scripts/release/check-changesets.test.js` fails when the two lists disagree.
 
-`kit/scripts/release/check-changesets.mjs --since <ref>` (also `pnpm run changeset:check`, against
+`ops/scripts/release/check-changesets.mjs --since <ref>` (also `pnpm run changeset:check`, against
 `origin/main`) passes when `changeset status` finds every counted change covered. When it does
 not, it still passes for an already-versioned release: no pending changeset files, a
 `package.json` version above the base's, and a `## <version>` heading in `CHANGELOG.md` that the
@@ -58,7 +58,7 @@ release check runs it against `origin/main`.
 
 ## The release check
 
-`pnpm run release:check` runs [`kit/scripts/release/release-check.mjs`](release-check.mjs).
+`pnpm run release:check` runs [`ops/scripts/release/release-check.mjs`](release-check.mjs).
 It runs its steps one after another from the package folder (`astro-aeo/`; the Biome step
 from the repository root, so it covers everything) and stops at the first failure. Options
 (pass them after `--`):
@@ -77,12 +77,12 @@ Both modes start with these steps:
 | Step | Command | What it protects |
 | --- | --- | --- |
 | Formatting and lint rules | `pnpm run check` | Biome finds no formatting difference, lint error or lint warning. Fix with `pnpm run format`; see [lint and format](../../../test/README.md#lint-and-format). |
-| Configuration schema freshness | `kit/scripts/schema/check-schema.mjs` | Every committed `schema/*.json` equals its generator's output, the configuration schema covers every resolved option, and its defaults match `resolveConfig()`. Fix with `pnpm run schema:generate`; never hand-edit the schema files. |
-| Migration documentation freshness | `kit/scripts/checks/check-migration-docs.mjs` | The "Migrating to 2.0" section of `docs/README.md` names both sides of every removed 1.0 key. |
-| Examples link the working tree | `kit/scripts/checks/check-example-links.mjs` | Every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to `astro-aeo/` in the lockfile and in its `node_modules`, so `test:examples` never tests a registry copy. |
-| Package README and LICENSE match their sources | `kit/scripts/release/sync-package-readme.mjs --check` | `astro-aeo/README.md` is `docs/README.md` with its relative links re-based for the package folder, and `LICENSE` a byte copy of the root's. Fix with `pnpm run readme:sync`. |
+| Configuration schema freshness | `ops/scripts/schema/check-schema.mjs` | Every committed `schema/*.json` equals its generator's output, the configuration schema covers every resolved option, and its defaults match `resolveConfig()`. Fix with `pnpm run schema:generate`; never hand-edit the schema files. |
+| Migration documentation freshness | `ops/scripts/checks/check-migration-docs.mjs` | The "Migrating to 2.0" section of `docs/README.md` names both sides of every removed 1.0 key. |
+| Examples link the working tree | `ops/scripts/checks/check-example-links.mjs` | Every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to `astro-aeo/` in the lockfile and in its `node_modules`, so `test:examples` never tests a registry copy. |
+| Package README and LICENSE match their sources | `ops/scripts/release/sync-package-readme.mjs --check` | `astro-aeo/README.md` is `docs/README.md` with its relative links re-based for the package folder, and `LICENSE` a byte copy of the root's. Fix with `pnpm run readme:sync`. |
 | Changeset coverage | `check-changesets.mjs --since origin/main` | See [changesets](#changesets). Skipped with `--require-tag`. |
-| Release metadata | `kit/scripts/release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version, `CHANGELOG.md` has an exact `## <version>` heading, and a given tag equals the version. |
+| Release metadata | `ops/scripts/release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version, `CHANGELOG.md` has an exact `## <version>` heading, and a given tag equals the version. |
 | Current TypeScript declarations | `pnpm run typecheck` | JSDoc types across `src/` |
 | Oldest supported TypeScript consumer | `pnpm run test:types` | The declarations on TypeScript 5.5 |
 | JavaScript/JSDoc consumer | `pnpm run test:types:js` | The declarations from checked JavaScript |
@@ -113,7 +113,7 @@ The full gate first requires `package.json` to define every script it calls, the
 | Packed tarball install and Astro build | `package-smoke.mjs` | [The tarball check](#the-tarball-check), installed from the tarball |
 | Git dependency install and Astro build | `package-smoke.mjs --git` | The same, installed from the committed `HEAD` as a git dependency with pnpm's subdirectory selector (`#<commit>&path:/astro-aeo`), the only form that installs a workspace member from git |
 | Starter scaffolds, builds and audits | `starter-smoke.mjs` | [The starter end to end](#the-starter-end-to-end): `blog` and `starlight` scaffolded by the starter from the working tree, installed outside the repository with the packed `astro-aeo`, built and audited with no errors |
-| IndexNow live transport smoke | `kit/scripts/checks/indexnow-network-smoke.mjs` | The IndexNow transport against real DNS and TLS |
+| IndexNow live transport smoke | `ops/scripts/checks/indexnow-network-smoke.mjs` | The IndexNow transport against real DNS and TLS |
 | Paired project and warm-cache evidence | `pnpm run benchmark:projects` | See [benchmarks](#benchmarks). Skipped with `--skip-performance`. |
 | Performance safety ceilings | `run-release-benchmark.mjs` | See [benchmarks](#benchmarks). Skipped with `--skip-performance`. |
 | Compatibility report against the previous release | `compatibility-report.mjs --check` | [The compatibility report](#the-compatibility-report) |
@@ -123,7 +123,7 @@ instead of `--check`.
 
 ## The compatibility report
 
-[`kit/scripts/release/compatibility-report.mjs`](compatibility-report.mjs)
+[`ops/scripts/release/compatibility-report.mjs`](compatibility-report.mjs)
 compares what a consumer sees in the working tree with a release tag (default `DEFAULT_BASE`,
 currently `2.0.1`; override with `--base <tag>`). It reads each tree through its own
 `package.json` and compares these surfaces: `exports`, `bin`, dependency names, peer dependencies,
@@ -140,7 +140,7 @@ exported names.
 | --- | --- |
 | `--check` | Compare and exit non-zero on an unexpected difference. Writes nothing. Used by both gates. |
 | `--print-changes` | Print every removal and change from the base in the shape of the two tables, to review and paste. Writes nothing. |
-| (neither) | Write `kit/release-evidence/<version>-compatibility-report.md` and `.json`, including the steps the current `release:check` run passed and the byte-parity results, then fail on an unexpected difference or a failed parity test |
+| (neither) | Write `ops/release-evidence/<version>-compatibility-report.md` and `.json`, including the steps the current `release:check` run passed and the byte-parity results, then fail on an unexpected difference or a failed parity test |
 | `--run-parity` | Run the byte-parity tests (`golden-output.e2e.test.js`, `config-compat.e2e.test.js`) itself instead of reading the gate's result |
 | `--sizes` | Pack the working tree and read the base release's size from npm |
 
@@ -149,12 +149,12 @@ exported names.
 The tables describe differences from `DEFAULT_BASE`, which is the latest release tag. Once a
 release that made the listed changes becomes the base, those entries no longer differ and the
 tables go back to empty; earlier lists stay in git history and in that release's report.
-`kit/scripts/release/compatibility-report.test.js` pins `DEFAULT_BASE` and the current tables, so
+`ops/scripts/release/compatibility-report.test.js` pins `DEFAULT_BASE` and the current tables, so
 update it in the same change.
 
 ## The tarball check
 
-[`kit/scripts/release/package-smoke.mjs`](package-smoke.mjs) packs the
+[`ops/scripts/release/package-smoke.mjs`](package-smoke.mjs) packs the
 package with `npm pack` and checks its size and contents. The required contents are derived from
 code, not from a hand-written list:
 
@@ -165,17 +165,17 @@ code, not from a hand-written list:
   matching that pattern.
 
 Forbidden in the tarball: test files, any `tsconfig.json`, the three maintainer notes
-(`src/README.md`, `src/output/README.md`, `src/shared/README.md`), anything under `kit/`, `test/`,
+(`src/README.md`, `src/output/README.md`, `src/shared/README.md`), anything under `ops/`, `test/`,
 `docs/`, `examples/`, `.github/` or `.changeset/`, and any file git does not track.
 
 `files` in `package.json` spells its two root files `./README.md` and `./LICENSE`. The leading
 `./` matters: npm turns a plain `README.md` entry into a rule that matches that file name at any
 depth, and that rule wins over an exclusion such as `!src/README.md`. Anchored at the package
-root, the entry leaves the exclusions alone. `kit/scripts/release/package-smoke.test.js` pins the
+root, the entry leaves the exclusions alone. `ops/scripts/release/package-smoke.test.js` pins the
 spelling.
 
 The size ceilings, 1,000,000 bytes packed and 3,000,000 bytes unpacked, live in
-[`kit/benchmarks/thresholds.mjs`](../../benchmarks/thresholds.mjs) (`packagePackedBytes`,
+[`ops/benchmarks/thresholds.mjs`](../../benchmarks/thresholds.mjs) (`packagePackedBytes`,
 `packageUnpackedBytes`), with the history of each raise. `--allow-size-overage` turns a size
 failure into a warning for diagnosis; the release check never passes it.
 
@@ -191,7 +191,7 @@ The starter, `bundles/create-astro-aeo/`, is never packed or published: it reads
 clone it runs in. Its `node:test` suite compares every scaffolded example with the files git tracks
 (see [the starter tool](../../../test/README.md#the-starter-tool)); this step proves that such a
 project also works outside the repository, against the package as npm would install it.
-[`kit/scripts/release/starter-smoke.mjs`](starter-smoke.mjs) packs `astro-aeo`, runs the starter
+[`ops/scripts/release/starter-smoke.mjs`](starter-smoke.mjs) packs `astro-aeo`, runs the starter
 from the working tree to scaffold `blog` and `starlight` into scratch folders outside the
 repository, checks that each pins `astro-aeo` to `^<version in astro-aeo/package.json>`, installs each
 with the `astro-aeo` tarball in place of the registry version, and requires `astro build` and
@@ -201,20 +201,20 @@ with the `astro-aeo` tarball in place of the registry version, and requires `ast
 
 The two performance steps measure the current tree against the published `1.6.0` release. Their
 ceilings and the comparison rules are documented in
-[`kit/benchmarks/README.md`](../../benchmarks/README.md); this section is the summary.
+[`ops/benchmarks/README.md`](../../benchmarks/README.md); this section is the summary.
 
-- **`pnpm run benchmark:projects`** (`kit/benchmarks/projects.mjs --prepare-baseline --enforce`)
+- **`pnpm run benchmark:projects`** (`ops/benchmarks/projects.mjs --prepare-baseline --enforce`)
   builds generated Astro projects with the current tree and with a clean, detached checkout of
   the `1.6.0` tag. It creates that checkout as an ignored worktree when it is missing and removes
   only a worktree it created. Warm builds must hit the processing cache for every page, and a
   one-page edit must miss exactly once.
 - **`run-release-benchmark.mjs`** rebuilds the Node and Cloudflare adapter fixtures, serves them on
   `127.0.0.1:4581` (Node) and `127.0.0.1:4582` (workerd through `astro preview`), profiles Worker
-  startup, then runs `kit/benchmarks/run.mjs --enforce --require-complete`. That run compares with
-  `kit/benchmarks/baselines/baseline-1.6.0.json`, a size-only reference measured from the `1.6.0`
+  startup, then runs `ops/benchmarks/run.mjs --enforce --require-complete`. That run compares with
+  `ops/benchmarks/baselines/baseline-1.6.0.json`, a size-only reference measured from the `1.6.0`
   tag.
 
-The absolute safety ceilings in `kit/benchmarks/thresholds.mjs` always fail the gate. A relative
+The absolute safety ceilings in `ops/benchmarks/thresholds.mjs` always fail the gate. A relative
 regression is a compared metric more than 10 percent above the baseline. Package and bundle byte
 counts are compared on every runner. Timing, memory, corpus, request and startup metrics are
 compared only when the Node version, platform, architecture, CI mode and declared runner class
@@ -232,16 +232,16 @@ Benchmark regression explanation: <what grew slower or larger, why, and the acce
 
 Because `changeset version` copies the changeset text into the changelog, an explanation written
 in a changeset still counts after versioning. To refresh a baseline after an intentional change of
-method, follow the steps in `kit/benchmarks/README.md`; the updater writes only the file its
+method, follow the steps in `ops/benchmarks/README.md`; the updater writes only the file its
 `--output` names.
 
 ## Release evidence
 
-Each release has records under [`kit/release-evidence/`](../../release-evidence/README.md). With
+Each release has records under [`ops/release-evidence/`](../../release-evidence/README.md). With
 `--require-tag`, the release metadata check also requires:
 
 - no pending changeset files (every changeset consumed by `changeset version`);
-- `kit/release-evidence/<version>-semantic-validation.md`, containing:
+- `ops/release-evidence/<version>-semantic-validation.md`, containing:
   - the line `# Astro-AEO <version> semantic validation evidence`;
   - the table row ``| Release | `<version>` |``;
   - the table row `| Overall status | **Passed** |`;
@@ -258,7 +258,7 @@ describes. The compatibility report files for the version are written by the rep
    the version in `astro-aeo/package.json` and writes the `## <version>` section of
    `astro-aeo/CHANGELOG.md` (the root `CHANGELOG.md` only points there). The private
    root, starter and examples are never versioned.
-2. Write `kit/release-evidence/<version>-semantic-validation.md` and complete its sign-off.
+2. Write `ops/release-evidence/<version>-semantic-validation.md` and complete its sign-off.
    Optionally write the compatibility report with `pnpm run compat:report` or
    `pnpm run release:check -- --compat-report`.
 3. Run the full gate: locally with `pnpm run release:check` on an otherwise idle machine, or on a

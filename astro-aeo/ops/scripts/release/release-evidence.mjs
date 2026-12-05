@@ -5,7 +5,7 @@ import { PACKAGE_ROOT } from '../lib/paths.mjs';
  * The release evidence records: `check-release-metadata.mjs` reads the semantic
  * validation record from here, and `compatibility-report.mjs` writes its report here.
  */
-export const EVIDENCE_DIR = join(PACKAGE_ROOT, 'kit', 'release-evidence');
+export const EVIDENCE_DIR = join(PACKAGE_ROOT, 'ops', 'release-evidence');
 
 /**
  * Validate the committed human sign-off record without attempting to automate

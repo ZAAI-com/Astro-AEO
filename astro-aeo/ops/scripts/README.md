@@ -1,10 +1,10 @@
 # Scripts
 
 Maintainer scripts, grouped by job. Run them from any directory: each takes its roots from
-[`lib/paths.mjs`](lib/paths.mjs) (see [`kit/README.md`](../README.md#finding-the-roots)). Tests sit
+[`lib/paths.mjs`](lib/paths.mjs) (see [`ops/README.md`](../README.md#finding-the-roots)). Tests sit
 beside the script they cover as `*.test.js` and run in the `unit` project.
 
-"release:check" below means a step of `kit/scripts/release/release-check.mjs`; "quick" and
+"release:check" below means a step of `ops/scripts/release/release-check.mjs`; "quick" and
 "full" name its two modes. The release guide, [`release/README.md`](release/README.md), describes
 how a change becomes an npm release: changesets, every step of both gates, the compatibility
 report, the tarball check, the benchmarks, the release evidence and the tag.
@@ -16,7 +16,7 @@ report, the tarball check, the benchmarks, the release evidence and the tag.
 | `check-changesets.mjs` | Passes when `changeset status` finds coverage since a Git ref, or when the changesets were already consumed into a new version and its changelog heading | `pnpm run changeset:check`; release:check, quick and full, unless `--require-tag`; `W1-Test.yml` pull request job |
 | `sync-package-readme.mjs` | Writes `astro-aeo/README.md` from the repository's `docs/README.md` with its relative links re-based for the package folder, and `LICENSE` as a byte copy of the root's; `--check` fails when a committed copy differs | `pnpm run readme:sync`; release:check, quick and full (`--check`) |
 | `check-release-metadata.mjs` | Checks the version is SemVer with an exact `CHANGELOG.md` heading and matches the tag; with `--require-tag`, also no pending changesets and a passed semantic validation record | release:check, quick and full |
-| `release-evidence.mjs` | `releaseEvidenceErrors`: validates a `<version>-semantic-validation.md` record (heading, release row, `Passed`, no `Pending`); `EVIDENCE_DIR`: the records folder, `kit/release-evidence/` | Imported by `check-release-metadata.mjs`, `compatibility-report.mjs` |
+| `release-evidence.mjs` | `releaseEvidenceErrors`: validates a `<version>-semantic-validation.md` record (heading, release row, `Passed`, no `Pending`); `EVIDENCE_DIR`: the records folder, `ops/release-evidence/` | Imported by `check-release-metadata.mjs`, `compatibility-report.mjs` |
 | `compatibility-report.mjs` | Diffs the published surface of the working tree against a release tag; fails on an unexpected removal or change, or writes the report | release:check, last step (`--check`, or `--sizes` with `--compat-report`); `pnpm run compat:report` |
 | `package-smoke.mjs` | Packs the package, checks size and contents against the import closure of every export, then installs the tarball (or a git dependency with `--git`) into a scratch Astro project and builds it | `pnpm run package:smoke`; release:check quick (`--inspect-only`), full (plain and `--git`) |
 | `starter-smoke.mjs` | Packs `astro-aeo`, runs the starter (`bundles/create-astro-aeo`, a private repository tool) from the working tree to scaffold `blog` and `starlight` outside the repository, installs them with the packed `astro-aeo`, builds and audits them | release:check full |
@@ -32,7 +32,7 @@ report, the tarball check, the benchmarks, the release evidence and the tag.
 | `rag-schema.mjs` | Builds `rag-record-v1.schema.json` and `rag-index-v1.schema.json` | Imported by `generate-schema.mjs`, `check-schema.mjs`, `report-schemas.mjs` |
 | `report-schemas.mjs` | Builds the report, page snapshot and processing trace schemas | Imported by `generate-schema.mjs`, `check-schema.mjs` |
 | `rule-docs.mjs` | `renderRuleDocs`: renders `docs/rules.md` from the audit rule registry | Imported by `generate-rule-docs.mjs`, `src/audit/rules.test.js` (which fails when `docs/rules.md` is stale) |
-| `generate-rule-docs.mjs` | Writes `docs/rules.md` | By hand: `node kit/scripts/schema/generate-rule-docs.mjs` in `astro-aeo/` (the header of `docs/rules.md` spells the command from the repository root) |
+| `generate-rule-docs.mjs` | Writes `docs/rules.md` | By hand: `node ops/scripts/schema/generate-rule-docs.mjs` in `astro-aeo/` (the header of `docs/rules.md` spells the command from the repository root) |
 | **`checks/`** | | |
 | `check-migration-docs.mjs` | Fails unless the README's "Migrating to 2.0" section names every removed 1.0 key in `LEGACY_MOVES` and its canonical path | release:check, quick and full |
 | `check-example-links.mjs` | Fails unless every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to this working tree (`astro-aeo/`) in `pnpm-lock.yaml` and in its `node_modules`, not to a registry copy | release:check, quick and full; `test/examples/examples.test.js` |
@@ -72,7 +72,7 @@ artifact owners) between the working tree and a release tag (`--base`, default t
 and `EXPECTED_CHANGES` for changed values such as a retargeted export. `--check` fails on anything
 unlisted and writes nothing; the release gate runs it this way. `--print-changes` prints every
 difference in the shape of those two tables, ready to review and paste. Without either flag it
-writes `kit/release-evidence/<version>-compatibility-report.md` and `.json`, with `--run-parity` to
+writes `ops/release-evidence/<version>-compatibility-report.md` and `.json`, with `--run-parity` to
 run the byte-parity e2e tests and `--sizes` to compare package sizes with the base release;
 `pnpm run compat:report` uses both. See
 [the compatibility report](release/README.md#the-compatibility-report) in the release guide.

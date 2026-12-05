@@ -291,7 +291,7 @@ MIT (c) 2026 ZAAI. Built and maintained by [ZAAI](https://zaai.com). Sibling pro
 ### Compatibility and measurement evidence
 
 See [standards and supported surfaces](docs/STANDARDS_AND_COMPATIBILITY.md),
-[benchmark methodology](kit/benchmarks/README.md), and the
-[1.6.0 decision ledger](kit/release-evidence/1.6.0-decisions.md).
+[benchmark methodology](ops/benchmarks/README.md), and the
+[1.6.0 decision ledger](ops/release-evidence/1.6.0-decisions.md).
 Release checks include tarball and commit-pinned Git installs plus TypeScript and JS/JSDoc consumers.
 Local provider contracts do not certify deployed behavior.

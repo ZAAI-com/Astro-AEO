@@ -18,7 +18,7 @@ const enforce = Boolean(args.enforce);
 const requireComplete = Boolean(args['require-complete']);
 const iterations = positiveInteger(args.iterations, 20);
 const outputPath = resolve(PACKAGE_ROOT, String(args.output ?? '.astro/aeo-benchmarks/1.6.json'));
-const baselinePath = args.baseline === 'none' ? null : resolve(PACKAGE_ROOT, String(args.baseline ?? 'kit/benchmarks/baselines/baseline-1.6.0.json'));
+const baselinePath = args.baseline === 'none' ? null : resolve(PACKAGE_ROOT, String(args.baseline ?? 'ops/benchmarks/baselines/baseline-1.6.0.json'));
 const thresholds = RELEASE_THRESHOLDS;
 const os = await import('node:os');
 

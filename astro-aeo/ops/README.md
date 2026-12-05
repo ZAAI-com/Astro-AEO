@@ -1,9 +1,9 @@
-# Kit: maintainer tooling
+# Ops: maintainer tooling
 
-`astro-aeo/kit/` is everything a maintainer runs against the package and nothing a user
+`astro-aeo/ops/` is everything a maintainer runs against the package and nothing a user
 receives: whatever imports or measures the package's source lives here. The package's `files` list
 ships only `src`, `schema`, `README.md` and `LICENSE`, and the tarball check in
-`kit/scripts/release/package-smoke.mjs` fails if repository tooling reaches the packed package.
+`ops/scripts/release/package-smoke.mjs` fails if repository tooling reaches the packed package.
 Paths below are relative to `astro-aeo/`.
 
 | Folder | Holds |
@@ -19,7 +19,7 @@ root in [`kit/config/`](../../kit/config/README.md).
 ## Finding the roots
 
 Tools never locate the repository from their own position. They import the two roots from
-[`kit/scripts/lib/paths.mjs`](scripts/lib/paths.mjs), which walks up from its own folder to a
+[`ops/scripts/lib/paths.mjs`](scripts/lib/paths.mjs), which walks up from its own folder to a
 marker file:
 
 | Export | Marker | Holds |
@@ -31,8 +31,8 @@ marker file:
 (`test/repo/roots.test.js` pins that). Tests take the same roots through
 [`test/setup/paths.js`](../test/setup/paths.js).
 
-Only `paths.mjs` may find a root from its own location. No other file under `kit/scripts/` or
-`kit/benchmarks/` may count `..` from `import.meta.url`; `test/repo/roots.test.js` fails on any
+Only `paths.mjs` may find a root from its own location. No other file under `ops/scripts/` or
+`ops/benchmarks/` may count `..` from `import.meta.url`; `test/repo/roots.test.js` fails on any
 line that does. (Imports such as `'../../../src/config/config.js'` are ordinary module imports
 and are allowed.)
 
@@ -67,7 +67,7 @@ Changesets commands exist only at the root, because they cover the whole reposit
 | `pnpm run benchmark:audit` | The offline audit of 10,000 pages, with ceilings |
 | `pnpm run benchmark:projects` | Real-project and warm-cache evidence against `1.6.0` |
 | `pnpm run package:smoke` | Packs the package, installs it into a scratch Astro project and builds it |
-| `pnpm run compat:report` | Writes the compatibility report under `kit/release-evidence/` |
+| `pnpm run compat:report` | Writes the compatibility report under `ops/release-evidence/` |
 | `pnpm run release:check -- --quick` | The quick release gate; drop `--quick` for the full gate |
 
 [`scripts/README.md`](scripts/README.md) describes what each gate runs, and

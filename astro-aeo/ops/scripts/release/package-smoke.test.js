@@ -49,7 +49,7 @@ describe('package contents derived from this repository', () => {
   });
 
   test('fails when a test file, a tsconfig.json or repository tooling is present', () => {
-    const extra = ['src/page/page-model.test.js', 'src/tsconfig.json', 'kit/scripts/lib/paths.mjs', 'docs/guide.md'];
+    const extra = ['src/page/page-model.test.js', 'src/tsconfig.json', 'ops/scripts/lib/paths.mjs', 'docs/guide.md'];
     const errors = checkPackContents({
       files: [...files, ...extra],
       tracked: [...files, ...extra],
@@ -58,7 +58,7 @@ describe('package contents derived from this repository', () => {
     expect(errors).toEqual([
       'forbidden package file is present: src/page/page-model.test.js (a test file)',
       'forbidden package file is present: src/tsconfig.json (a TypeScript project file)',
-      'forbidden package file is present: kit/scripts/lib/paths.mjs (repository tooling, not package code)',
+      'forbidden package file is present: ops/scripts/lib/paths.mjs (repository tooling, not package code)',
       'forbidden package file is present: docs/guide.md (repository tooling, not package code)',
     ]);
   });

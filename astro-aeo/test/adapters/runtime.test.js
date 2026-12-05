@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { join } from 'node:path';
-import { checkRuntimeVersion } from '../../kit/scripts/checks/check-runtime-version.mjs';
+import { checkRuntimeVersion } from '../../ops/scripts/checks/check-runtime-version.mjs';
 import { ASTRO_BIN, buildAdapter, executableAvailable, fetchWithHost, fixture, startProcess, stopProcess, waitForReady } from './helpers.js';
 
 const explicitRuntimes = process.env.ASTRO_AEO_ADAPTER_RUNTIMES;

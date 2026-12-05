@@ -108,7 +108,7 @@ try {
   async function run(project, edit = false) {
     const destination = join(project, 'measurement.json');
     await new Promise((accept, reject) => {
-      const child = spawn(process.execPath, [join(PACKAGE_ROOT, 'kit/benchmarks/project-worker.mjs'), project, destination], {
+      const child = spawn(process.execPath, [join(PACKAGE_ROOT, 'ops/benchmarks/project-worker.mjs'), project, destination], {
         cwd: PACKAGE_ROOT,
         env: { ...process.env, AEO_BENCH_EDIT: edit ? '1' : '0' },
         stdio: ['ignore', 'pipe', 'pipe'],
