@@ -5,4 +5,4 @@ export {
   decideEdgeRepresentation,
   readEdgeManifest,
   withVaryAccept,
-} from '../edge/runtime/handler.js';
+} from '../request/edge/runtime/handler.js';

@@ -3,13 +3,13 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, test, vi } from 'vitest';
 import { serializeDeploymentFacts } from '../base/cache/deployment-facts.js';
-import { serializeEdgeManifest } from '../edge/build/edge-manifest.js';
-import { cloudflareEdge } from '../edge/cloudflare.js';
-import { netlifyEdge } from '../edge/netlify.js';
-import { createEdgePlugin, edgeProviderOf } from '../edge/plugin.js';
-import { vercelEdge } from '../edge/vercel.js';
+import { serializeEdgeManifest } from '../request/edge/build/edge-manifest.js';
+import { cloudflareEdge } from '../request/edge/cloudflare.js';
+import { netlifyEdge } from '../request/edge/netlify.js';
+import { createEdgePlugin, edgeProviderOf } from '../request/edge/plugin.js';
+import { vercelEdge } from '../request/edge/vercel.js';
 import aeo from '../entries/index.js';
-import { readEdgeManifest } from '../edge/runtime/handler.js';
+import { readEdgeManifest } from '../request/edge/runtime/handler.js';
 
 /** @param {Record<string, unknown>} options @param {Record<string, unknown>} [astroConfig] */
 async function setup(options, astroConfig = {}) {

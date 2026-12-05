@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { resolveConfig } from '../../../config/config.js';
 import { planCorpusArtifacts } from '../corpus-artifacts.js';
-import { createPluginDispatcher } from '../../../plugins/build/dispatcher.js';
+import { createPluginDispatcher } from '../../../request/plugins/build/dispatcher.js';
 import { validateRagReplacement } from './rag-records.js';
 import { countApproximateTokens } from '../corpus-tokenizer.js';
 import { isPotentialCorpusArtifactPath, corpusRoutePatterns } from '../corpus-topology.js';

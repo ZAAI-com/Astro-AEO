@@ -60,11 +60,11 @@ sub-areas have their own: [sitemap](sitemap/README.md#working-on-this-code) and
 
 `discovery` (this folder and both sub-areas) may import `cache`, `output` and `shared`. It is
 imported by `serving`, `analytics`, `audit`, `config`, `integration` and the bin entry
-(`src/cli/astro-aeo.js`). The folder is mixed. Its root files are edge-safe: they are built into
-the user's server or edge function (through `src/serving/serve/standalone.js` and
-`src/analytics/observe.js`), so they may not import `node:` modules or any Node-zone file. Every
-`build/` folder (here and in the sub-areas) and `indexnow/cli/` are in the Node zone: they run in
-Astro's build or in the CLI and may use the filesystem. Enforced by
+(`src/cli/astro-aeo.js`). The folder is mixed. Its root files are edge-safe: they are built into the
+user's server or edge function (through `src/request/serving/serve/standalone.js` and
+`src/request/analytics/observe.js`), so they may not import `node:` modules or any Node-zone file.
+Every `build/` folder (here and in the sub-areas) and `indexnow/cli/` are in the Node zone: they run
+in Astro's build or in the CLI and may use the filesystem. Enforced by
 `test/repo/architecture.test.js` (rules and allow table in
 [`architecture.config.js`](../../test/repo/architecture.config.js)).
 
@@ -72,9 +72,9 @@ Astro's build or in the CLI and may use the filesystem. Enforced by
 
 - `robots.txt` and the domain profile are pure functions of configuration (plus site URL, base and
   the availability flags). The build (`build/emit-*.js`) and the middleware
-  (`src/serving/serve/standalone.js`) call the same renderer, so a static file and a live response
-  never diverge, and the middleware never declines them the way it declines build-owned corpus
-  files.
+  (`src/request/serving/serve/standalone.js`) call the same renderer, so a static file and a live
+  response never diverge, and the middleware never declines them the way it declines build-owned
+  corpus files.
 - `crawler-registry.js` is data, not a live lookup: robots generation must be reproducible and must
   never depend on network access. Only tokens their operator documents first-party belong there.
   The observable registry is a separate list so the default robots policy and its token order do
@@ -98,7 +98,7 @@ Astro's build or in the CLI and may use the filesystem. Enforced by
 | `build/emit-domain-profile.test.js` | `unit` | `buildDomainProfile`, including origin overrides and contact routing. |
 | `build/url-map.test.js` | `unit` | `resolveWithinRoot` and `emitUrlMap`. |
 | `crawler-registry.test.js` | `unit` | The registry is frozen and dated, lookups are case-insensitive, observable identities are versioned apart from robots tokens. |
-| `src/serving/serve.test.js` | `unit` | Request-time rendering of the standalone `robots.txt`. |
+| `src/request/serving/serve.test.js` | `unit` | Request-time rendering of the standalone `robots.txt`. |
 | `test/e2e/index.e2e.test.js` | `unit` | A real build of `test/fixtures/sites/demo`, including `robots.txt` and the domain profile. |
 | `test/e2e/golden-output.e2e.test.js`, `test/e2e/config-compat.e2e.test.js` | `unit` | Byte identity of the whole artifact set, `robots.txt` and the domain profile included. |
 
@@ -107,6 +107,6 @@ The golden suites compare against `test/fixtures/golden/golden-1.0/expected.json
 release). Both are frozen: never regenerate them from the current implementation.
 
 ```bash
-pnpm test src/discovery/build src/discovery/crawler-registry.test.js src/serving/serve.test.js
+pnpm test src/discovery/build src/discovery/crawler-registry.test.js src/request/serving/serve.test.js
 pnpm test test/e2e/index.e2e.test.js test/e2e/golden-output.e2e.test.js test/e2e/config-compat.e2e.test.js
 ```

@@ -151,7 +151,7 @@ Paths are relative to this folder.
 [`architecture.config.js`](../../test/repo/architecture.config.js)). Only the bin entry
 `src/cli/astro-aeo.js` imports it. The whole folder is in the Node zone; `fix` is a declared
 sub-area. It uses `extractPageFacts` from `audit`, the deployment facts path from `cache`, the edge
-manifest reader from `src/edge/runtime/handler.js`, the ownership helpers and
+manifest reader from `src/request/edge/runtime/handler.js`, the ownership helpers and
 `commitFileTransaction` from `output`, and `ACCEPT_CONTRACT` from `shared`. Enforced by
 `test/repo/architecture.test.js`.
 

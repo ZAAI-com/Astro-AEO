@@ -4,7 +4,7 @@ import { collectPages } from '../../content/page/build/collect.js';
 import { mergeCatalogPages } from '../../content/page/build/catalogs.js';
 import { createLocaleSnapshot, normalizePageAlternates, resolvePageLocale } from '../../base/shared/locale.js';
 import { routePatternFor } from '../../content/page/route-facts.js';
-import { isExtractionEnvelope, isPageDescriptor, isPageMetadata, isPageRecord } from '../../plugins/plugin-validation.js';
+import { isExtractionEnvelope, isPageDescriptor, isPageMetadata, isPageRecord } from '../../request/plugins/plugin-validation.js';
 
 /** @typedef {import('./context.js').BuildContext} BuildContext */
 /** @typedef {Awaited<ReturnType<typeof collectPages>>} BuildPages */

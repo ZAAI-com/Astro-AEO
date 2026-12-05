@@ -40,7 +40,7 @@ features read the ownership manifest through `build/ownership.js`.
 `discovery`, `edge`, `plugins`, `serving`, `audit`, `reports`, `doctor`, `config` and `integration`.
 
 `build/` is in the Node zone. `artifact-path.js` is edge-safe and sits in the import closure of
-all three static edge providers (`src/edge/cloudflare.js`, `netlify.js`, `vercel.js`). Those
+all three static edge providers (`src/request/edge/cloudflare.js`, `netlify.js`, `vercel.js`). Those
 closures must stay under 12 files and inside the `edge`, `output` and `shared` features, because
 an edge build pays for every file on each cold start. `artifact-path.js` imports only
 `src/base/shared/match.js`; do not give it more imports.

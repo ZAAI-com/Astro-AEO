@@ -197,10 +197,10 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
 
 ### Invariants
 
-- `planCorpusArtifacts` has no filesystem or Node dependency. The build
-  (`build/emit-corpus.js`) and the request-time server (`src/serving/serve/corpus.js`) run the
-  same planner. Only a static build adds gzip siblings (level 9, `mtime` 0, so the bytes are
-  deterministic); the middleware serves the exact strings and relies on transport compression.
+- `planCorpusArtifacts` has no filesystem or Node dependency. The build (`build/emit-corpus.js`) and
+  the request-time server (`src/request/serving/serve/corpus.js`) run the same planner. Only a
+  static build adds gzip siblings (level 9, `mtime` 0, so the bytes are deterministic); the
+  middleware serves the exact strings and relies on transport compression.
 - Public corpus artifacts, RAG JSONL and gzip siblings are written through the ordinary artifact
   writer, which arbitrates ownership.
 - Do not pre-filter pages by origin before planning. The planner picks the topology and the root

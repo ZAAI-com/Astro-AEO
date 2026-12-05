@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { hostname, tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { resolveConfig } from '../config/config.js';
-import { createPluginDispatcher } from '../plugins/build/dispatcher.js';
+import { createPluginDispatcher } from '../request/plugins/build/dispatcher.js';
 import { createSemanticPlugin } from '../graph/semantic/semantic-plugin.js';
 import { createGraph } from '../entries/schema.js';
 import { createLocaleSnapshot } from '../base/shared/locale.js';

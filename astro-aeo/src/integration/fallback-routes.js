@@ -5,7 +5,7 @@ import { lstatSync } from 'node:fs';
 import { exactPathnameIdentity } from '../base/output/artifact-path.js';
 import { corpusRoutePatterns } from '../content/corpus/corpus-topology.js';
 
-export const FALLBACK_ENTRYPOINT = fileURLToPath(new URL('../serving/fallback.js', import.meta.url));
+export const FALLBACK_ENTRYPOINT = fileURLToPath(new URL('../request/serving/fallback.js', import.meta.url));
 
 /**
  * The path segments Astro routes as locale prefixes. A locale is either a code or

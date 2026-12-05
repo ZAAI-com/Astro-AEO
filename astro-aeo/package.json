@@ -50,16 +50,16 @@
       "default": "./src/entries/edge.js"
     },
     "./edge/cloudflare": {
-      "types": "./src/edge/cloudflare.d.ts",
-      "default": "./src/edge/cloudflare.js"
+      "types": "./src/request/edge/cloudflare.d.ts",
+      "default": "./src/request/edge/cloudflare.js"
     },
     "./edge/netlify": {
-      "types": "./src/edge/netlify.d.ts",
-      "default": "./src/edge/netlify.js"
+      "types": "./src/request/edge/netlify.d.ts",
+      "default": "./src/request/edge/netlify.js"
     },
     "./edge/vercel": {
-      "types": "./src/edge/vercel.d.ts",
-      "default": "./src/edge/vercel.js"
+      "types": "./src/request/edge/vercel.d.ts",
+      "default": "./src/request/edge/vercel.js"
     },
     "./mdx": {
       "types": "./src/entries/adapters.d.ts",

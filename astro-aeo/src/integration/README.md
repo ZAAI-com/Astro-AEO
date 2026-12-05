@@ -6,7 +6,7 @@ On `astro build`, generated files and targeted HTML enrichments are buffered unt
 ownership checks finish, then committed atomically. No separate package build step, external
 service, or network self-fetch is required. Redirect stubs and non-HTML outputs are skipped.
 
-In `astro dev`, a middleware serves `robots.txt`, `domain-profile.json`, and `.md` companions live, and renders the aggregate corpora on request. `pages.devDynamicDiscovery` defaults to `'startup'`, so prerendered dynamic routes are enumerated in development as well; see [Dynamic routes and catalogs](../content/page/README.md#dynamic-routes-and-catalogs) for what each mode does, when a restart is needed, and how overlapping dynamic route patterns are handled. On-demand, CMS-only, and other externally inventoried paths still need a `pages.catalogs` module, and the build output remains the source of truth. If your project redirects its own `/404`, those paths are matched by development-only injected routes so the redirect cannot intercept them; see [Serving .md companions](../serving/README.md#serving-md-companions).
+In `astro dev`, a middleware serves `robots.txt`, `domain-profile.json`, and `.md` companions live, and renders the aggregate corpora on request. `pages.devDynamicDiscovery` defaults to `'startup'`, so prerendered dynamic routes are enumerated in development as well; see [Dynamic routes and catalogs](../content/page/README.md#dynamic-routes-and-catalogs) for what each mode does, when a restart is needed, and how overlapping dynamic route patterns are handled. On-demand, CMS-only, and other externally inventoried paths still need a `pages.catalogs` module, and the build output remains the source of truth. If your project redirects its own `/404`, those paths are matched by development-only injected routes so the redirect cannot intercept them; see [Serving .md companions](../request/serving/README.md#serving-md-companions).
 
 Last-modified dates come from `<meta property="article:modified_time">` when present, otherwise from the git commit history of a static route's source file. Emit `article:modified_time` for precise dates on content-collection pages.
 
@@ -42,7 +42,7 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 | `strip-markers.js` | Removes every private source marker from the built HTML. Build time. |
 | `uncommitted-builds.js` | The one `process.on('exit')` listener that aborts the writer of a build that never committed, so a build that fails after `onBuildDone` still strips its markers and releases its locks. |
 | `sitemap-finalizer.js` | The `astro-aeo/sitemap-finalizer` integration: finalizes the sitemap outputs in its own `astro:build:done` and commits the retained writer, or its own when the main hook never ran. |
-| `fallback-routes.js` | Injects the runtime fallback routes (entry `src/serving/fallback.js`) for artifact paths, skips a path the project routes itself, and recognizes those routes later. |
+| `fallback-routes.js` | Injects the runtime fallback routes (entry `src/request/serving/fallback.js`) for artifact paths, skips a path the project routes itself, and recognizes those routes later. |
 | `content-routes.js` | `declareContentRoutes` and `contentRoutesFor`: route patterns an ecosystem integration declares as content (Starlight declares `/[...slug]`), keyed by the integration object. |
 | `route-paths.js` | Path helpers: runtime pathnames of `public/` files, normalization, canonical runtime paths. |
 | `allowed-domains.js` | Finds the configured origins that the Node adapter's `security.allowedDomains` does not allow, and words the warning. |
@@ -210,11 +210,11 @@ What cannot be covered:
 | `uncommitted-builds.test.js` | `unit` | The exit drain, called directly: each armed callback runs once, a throwing one does not stop the others, release, and a single `'exit'` listener. |
 | `build-failure.e2e.test.js` | `unit` | Builds `test/fixtures/sites/marker-failure`, where an integration after `aeo()` throws: the build fails, and no marker and no lock remain. |
 
-Whole-build tests that exercise this folder live in `test/e2e/` and also run in the `unit`
-project: `index.e2e.test.js` (`test/fixtures/sites/demo`), `representations-1.2.e2e.test.js`,
+Whole-build tests that exercise this folder live in `test/e2e/` and also run in the `unit` project:
+`index.e2e.test.js` (`test/fixtures/sites/demo`), `representations-1.2.e2e.test.js`,
 `golden-output.e2e.test.js`, `golden-1.2.e2e.test.js` and `config-compat.e2e.test.js`.
-`src/serving/fallback-routes.dev.test.js` (`dev` project) runs `astro dev` against a project whose
-`/404` redirects.
+`src/request/serving/fallback-routes.dev.test.js` (`dev` project) runs `astro dev` against a project
+whose `/404` redirects.
 
 Frozen files: never regenerate these from the current implementation.
 
@@ -229,6 +229,6 @@ Frozen files: never regenerate these from the current implementation.
 ```bash
 pnpm test src/integration
 pnpm test test/e2e
-pnpm run test:dev src/serving/fallback-routes.dev.test.js
+pnpm run test:dev src/request/serving/fallback-routes.dev.test.js
 pnpm run test:types
 ```

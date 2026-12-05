@@ -232,7 +232,7 @@ in the Node zone and is the only part that may read the filesystem, run git, imp
 ### Invariants
 
 - `buildPage` in `page-model.js` performs the single normalization step for build and request
-  time (`build/collect.js` and `src/serving/serve/page.js` both call it). It returns either
+  time (`build/collect.js` and `src/request/serving/serve/page.js` both call it). It returns either
   `{ page }` or `{ skip }` with a named reason (`excluded`, `redirect`, `noindex`, `skip-token`).
   Every skip is reported, never silently dropped.
 - `build/collect.js` normalizes rendered build output after concrete routes and catalog
@@ -245,7 +245,7 @@ in the Node zone and is the only part that may read the filesystem, run git, imp
   goes through the same XSS-safe serializer as the JSON-LD components.
 - Marker removal is an unconditional build-time pass, independent of generators
   (`src/integration/strip-markers.js`). At request time, collected responses are also stripped
-  before conversion or forwarding, including errors and opted-out pages (in `src/serving/`).
+  before conversion or forwarding, including errors and opted-out pages (in `src/request/serving/`).
 - `readMarker` prefers an authored marker over an `inferred` one. Inferred facts still fill a
   missing `version`, `versionGroup` or `versionLinks`, and an inferred `localeFallback` always
   survives.

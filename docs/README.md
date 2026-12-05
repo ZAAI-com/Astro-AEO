@@ -24,7 +24,7 @@ A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its
 
 - **EmDash CMS**: `emdashAeo()` lists every published EmDash entry at its public URL and keeps `llms.txt` current as editors publish, on Node and Cloudflare. See [EmDash CMS](../astro-aeo/src/emdash/README.md).
 - **Starlight**: `starlightAeo()` adds Astro-AEO to a Starlight docs site as a plugin. See [Starlight](../astro-aeo/src/starlight/README.md).
-- **[.md companion pages](../astro-aeo/src/serving/README.md)**: a clean Markdown copy of every page, preserving authored Markdown when available and otherwise extracting from rendered HTML.
+- **[.md companion pages](../astro-aeo/src/request/serving/README.md)**: a clean Markdown copy of every page, preserving authored Markdown when available and otherwise extracting from rendered HTML.
 - **[llms.txt and llms-full.txt](../astro-aeo/src/content/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
 - **[Alternate link tags](../astro-aeo/src/content/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
 - **[JSON-LD components](../astro-aeo/src/graph/schema/README.md#json-ld-components)**: FAQ, how-to, breadcrumb, organization, speakable, article, product, software application, review, item list, dataset, profile page, service, and local business.
@@ -34,7 +34,7 @@ A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its
 - **[Sitemap](../astro-aeo/src/discovery/sitemap/README.md)**: auto-wires the official [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/), verifies its build output before adding the `robots.txt` hint, and mirrors the index to a conventional `/sitemap.xml` when that target is free.
 - **[domain-profile.json](../astro-aeo/src/discovery/README.md#profile-email)**: a `/.well-known/domain-profile.json` identity file for authoritative answers about your site.
 - **[Validator CLI](../astro-aeo/src/cli/README.md)**: `npx astro-aeo validate` checks your build for common AEO mistakes.
-- **[Dev-server preview](../astro-aeo/src/serving/README.md)**: `llms.txt`, `robots.txt`, and `.md` companions are served live in `astro dev`.
+- **[Dev-server preview](../astro-aeo/src/request/serving/README.md)**: `llms.txt`, `robots.txt`, and `.md` companions are served live in `astro dev`.
 - **[Git last-modified](../astro-aeo/src/integration/README.md)**: freshness dates from git history or `article:modified_time`, with zero config.
 
 ## Installation
@@ -110,7 +110,7 @@ Each feature has its own page.
 | Which part of a rendered page becomes Markdown | [Extraction](../astro-aeo/src/content/extract/README.md) |
 | Custom renderers and the MDX and Defuddle adapters | [Markdown renderers](../astro-aeo/src/content/renderers/README.md) |
 | Where each part of the `.md` companions is documented | [Markdown companions](../astro-aeo/src/content/markdown/README.md) |
-| `.md` companions on every host, and content negotiation | [Serving](../astro-aeo/src/serving/README.md) |
+| `.md` companions on every host, and content negotiation | [Serving](../astro-aeo/src/request/serving/README.md) |
 | `llms.txt`, `llms-full.txt`, sections, small corpora, chunks, manifests, versions, request-time corpora | [Corpus](../astro-aeo/src/content/corpus/README.md) |
 | Private and published RAG records, LangChain and LlamaIndex mappings | [RAG records](../astro-aeo/src/content/corpus/rag/README.md) |
 | `AeoHead`, canonical, social and graph metadata | [AeoHead and managed metadata](../astro-aeo/src/graph/semantic/README.md) |
@@ -118,10 +118,10 @@ Each feature has its own page.
 | `robots.txt`, domain profile, crawler registry | [Discovery](../astro-aeo/src/discovery/README.md) |
 | Sitemap wiring and the `/sitemap.xml` alias | [Sitemap](../astro-aeo/src/discovery/sitemap/README.md) |
 | IndexNow prepare and submit | [IndexNow](../astro-aeo/src/discovery/indexnow/README.md) |
-| Plugins and their hooks | [Plugin API](../astro-aeo/src/plugins/README.md) |
-| Privacy-first request analytics | [Analytics](../astro-aeo/src/analytics/README.md) |
+| Plugins and their hooks | [Plugin API](../astro-aeo/src/request/plugins/README.md) |
+| Privacy-first request analytics | [Analytics](../astro-aeo/src/request/analytics/README.md) |
 | The incremental processing cache and private build evidence | [Processing cache](../astro-aeo/src/base/cache/README.md) |
-| Negotiation on static Cloudflare, Netlify and Vercel sites | [Static edge negotiation](../astro-aeo/src/edge/README.md) |
+| Negotiation on static Cloudflare, Netlify and Vercel sites | [Static edge negotiation](../astro-aeo/src/request/edge/README.md) |
 | Starlight docs sites | [Starlight plugin](../astro-aeo/src/starlight/README.md) |
 | EmDash CMS sites | [EmDash CMS integration](../astro-aeo/src/emdash/README.md) |
 | `astro-aeo validate` | [Validator CLI](../astro-aeo/src/cli/README.md) |
@@ -150,7 +150,7 @@ its authored Markdown. Options and versioned docs are in [Starlight plugin](../a
 
 A site with no adapter can still answer `Accept: text/markdown` at a page's own URL through a small
 handler on the Cloudflare, Netlify or Vercel edge. The plugin and the handlers are described in
-[Static edge negotiation](../astro-aeo/src/edge/README.md).
+[Static edge negotiation](../astro-aeo/src/request/edge/README.md).
 
 ## Audit
 

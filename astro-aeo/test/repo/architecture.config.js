@@ -25,13 +25,10 @@ export const AREAS = {
   content: ['page', 'extract', 'renderers', 'markdown', 'corpus'],
   cli: ['cli'],
   discovery: ['discovery'],
-  edge: ['edge'],
-  plugins: ['plugins'],
+  request: ['serving', 'edge', 'analytics', 'plugins'],
   config: ['config'],
-  serving: ['serving'],
   audit: ['audit'],
   reports: ['reports'],
-  analytics: ['analytics'],
   doctor: ['doctor'],
   integration: ['integration'],
   starlight: ['starlight'],
@@ -140,8 +137,8 @@ export const BARE_ALLOW_PER_FILE = {
 };
 
 /** R4: the static edge provider entries and the handler their closures must share. */
-export const EDGE_PROVIDERS = ['src/edge/cloudflare.js', 'src/edge/netlify.js', 'src/edge/vercel.js'];
-export const EDGE_HANDLER = 'src/edge/runtime/handler.js';
+export const EDGE_PROVIDERS = ['src/request/edge/cloudflare.js', 'src/request/edge/netlify.js', 'src/request/edge/vercel.js'];
+export const EDGE_HANDLER = 'src/request/edge/runtime/handler.js';
 /** R4: a provider closure has fewer files than this (an edge bundle pays for each on every cold start). */
 export const EDGE_CLOSURE_LIMIT = 12;
 /** R4: the features a provider closure may reach. */
@@ -150,9 +147,9 @@ export const EDGE_CLOSURE_FEATURES = ['edge', 'output', 'shared'];
 export const EDGE_BANNED = /(?:^|\/)(?:dev-loopback|rewrite-diagnostics)\.js$|middleware\.js$/;
 
 /** R5: the development loopback (no static importer) and rewrite diagnostics (pinned importers). */
-export const DEV_LOOPBACK = 'src/serving/dev-loopback.js';
-export const REWRITE_DIAGNOSTICS = 'src/serving/rewrite-diagnostics.js';
-export const REWRITE_DIAGNOSTICS_IMPORTERS = ['src/serving/artifact-handlers.js', 'src/serving/html-fetcher.js', 'src/serving/page-handlers.js', 'src/serving/request-facts.js'];
+export const DEV_LOOPBACK = 'src/request/serving/dev-loopback.js';
+export const REWRITE_DIAGNOSTICS = 'src/request/serving/rewrite-diagnostics.js';
+export const REWRITE_DIAGNOSTICS_IMPORTERS = ['src/request/serving/artifact-handlers.js', 'src/request/serving/html-fetcher.js', 'src/request/serving/page-handlers.js', 'src/request/serving/request-facts.js'];
 
 /** Floors: the middleware entry's closure must reach this module. */
 export const MIDDLEWARE = 'src/entries/middleware.js';
@@ -165,13 +162,13 @@ export const MIDDLEWARE_REACHES = 'src/content/extract/extractor.js';
  * @type {{ emitter: string, targets: Readonly<Record<string, Zone>> }}
  */
 export const GENERATED = {
-  emitter: 'src/analytics/build/analytics-plugin.js',
+  emitter: 'src/request/analytics/build/analytics-plugin.js',
   targets: {
     'src/entries/middleware.js': 'edge',
-    'src/serving/runtime-config.js': 'edge',
-    'src/analytics/analytics-middleware.js': 'edge',
-    'src/analytics/delivery.js': 'edge',
-    'src/analytics/node/jsonl-sink.js': 'node',
+    'src/request/serving/runtime-config.js': 'edge',
+    'src/request/analytics/analytics-middleware.js': 'edge',
+    'src/request/analytics/delivery.js': 'edge',
+    'src/request/analytics/node/jsonl-sink.js': 'node',
   },
 };
 

@@ -8,7 +8,7 @@ import { corpusRoutePatterns } from '../../content/corpus/corpus-topology.js';
 import { allowedDomainsWarning, hostnamesMissingFromAllowedDomains } from '../allowed-domains.js';
 import { createLocaleSnapshot } from '../../base/shared/locale.js';
 import { preloadCorpusTokenizer } from '../../content/corpus/build/preload-tokenizer.js';
-import { preloadAnalytics } from '../../analytics/build/analytics-plugin.js';
+import { preloadAnalytics } from '../../request/analytics/build/analytics-plugin.js';
 import { runtimeOwnsCorpus } from '../runtime-snapshot.js';
 import { publicRuntimePathnames } from '../route-paths.js';
 

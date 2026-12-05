@@ -22,10 +22,10 @@ import { createLocaleSnapshot } from '../base/shared/locale.js';
  * @property {{ warn: (message: string) => void } | undefined} integrationLogger
  * @property {'dev'|'build'|'preview'} command
  * @property {'dev'|'build'|'preview'|'sync'} astroLifecycleCommand
- * @property {Awaited<ReturnType<typeof import('../plugins/build/dispatcher.js').createPluginDispatcher>> | undefined} pluginDispatcher
+ * @property {Awaited<ReturnType<typeof import('../request/plugins/build/dispatcher.js').createPluginDispatcher>> | undefined} pluginDispatcher
  * @property {boolean} adapterFallbacks
  * @property {string | null} adapterName
- * @property {ReturnType<typeof import('../edge/plugin.js').edgeProviderOf>} edgeProvider
+ * @property {ReturnType<typeof import('../request/edge/plugin.js').edgeProviderOf>} edgeProvider
  * @property {import('../entries/analytics.js').AnalyticsSurface} observationSurface
  * @property {Set<string>} declaredContentRoutes
  * @property {{ expected: boolean; siteUrl: string; base: string }} sitemapState

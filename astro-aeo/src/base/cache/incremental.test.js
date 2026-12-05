@@ -8,7 +8,7 @@ import { resolveConfig } from '../../config/config.js';
 import { collectPages } from '../../content/page/build/collect.js';
 import { openProcessingCache } from './processing-cache.js';
 import { cachedStage, runCachedPluginStage } from './stage-cache.js';
-import { createPluginDispatcher } from '../../plugins/build/dispatcher.js';
+import { createPluginDispatcher } from '../../request/plugins/build/dispatcher.js';
 
 const roots = [];
 afterEach(() => {

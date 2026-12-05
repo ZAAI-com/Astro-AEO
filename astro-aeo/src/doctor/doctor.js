@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { deploymentFactsPath } from '../base/cache/deployment-facts.js';
 import { fileEtag, isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest, resolveRecordedOutputPath } from '../base/output/build/ownership.js';
 import { extractPageFacts } from '../audit/facts.js';
-import { EDGE_MANIFEST_PATHNAME, readEdgeManifest } from '../edge/runtime/handler.js';
+import { EDGE_MANIFEST_PATHNAME, readEdgeManifest } from '../request/edge/runtime/handler.js';
 import { ACCEPT_CONTRACT } from '../base/shared/http/accept-contract.js';
 import { FixRefusal, detectProviders } from './fix/fix.js';
 import { fixHeadersFile } from './fix/headers.js';

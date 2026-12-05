@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { findNonSerializable } from '../serving/build/serialize.js';
+import { findNonSerializable } from '../request/serving/build/serialize.js';
 import * as sitemapFinalize from '../discovery/sitemap/build/sitemap-finalize.js';
 import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
@@ -14,8 +14,8 @@ vi.mock('../discovery/sitemap/build/sitemap-finalize.js', { spy: true });
 
 /** @type {Array<() => Record<string, unknown>>} */
 const snapshotGetters = [];
-vi.mock('../serving/build/virtual-plugin.js', async (importOriginal) => {
-  const original = /** @type {typeof import('../serving/build/virtual-plugin.js')} */ (await importOriginal());
+vi.mock('../request/serving/build/virtual-plugin.js', async (importOriginal) => {
+  const original = /** @type {typeof import('../request/serving/build/virtual-plugin.js')} */ (await importOriginal());
   return {
     ...original,
     /** @type {typeof original.aeoRuntimeConfigPlugin} */
@@ -28,7 +28,7 @@ vi.mock('../serving/build/virtual-plugin.js', async (importOriginal) => {
 
 const { default: aeo } = await import('../entries/index.js');
 
-const FALLBACK = fileURLToPath(new URL('../serving/fallback.js', import.meta.url));
+const FALLBACK = fileURLToPath(new URL('../request/serving/fallback.js', import.meta.url));
 
 function createLogger() {
   /** @type {string[]} */

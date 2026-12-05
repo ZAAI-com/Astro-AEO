@@ -155,10 +155,10 @@ aeo({
 ```
 
 All 1.3 corpus, i18n, cache, crawler, and IndexNow outputs shown above are implemented. New corpus
-families, gzip, crawler presets, Content Signals, and IndexNow remain disabled until configured.
-The 1.4 `audit` command and its SARIF, JUnit, HTML, Markdown, and GitHub report formats are implemented
-(see [Audit](../audit/README.md)), and so are [static edge negotiation](../edge/README.md) and the
-[`doctor` and `fix`](../doctor/README.md) deployment commands.
+families, gzip, crawler presets, Content Signals, and IndexNow remain disabled until configured. The
+1.4 `audit` command and its SARIF, JUnit, HTML, Markdown, and GitHub report formats are implemented
+(see [Audit](../audit/README.md)), and so are [static edge negotiation](../request/edge/README.md)
+and the [`doctor` and `fix`](../doctor/README.md) deployment commands.
 
 `validation.onBuild` decides what can fail a build, at the severity chosen by `validation.failOn`:
 
@@ -241,7 +241,7 @@ re-exported here. Enforced by `test/repo/architecture.test.js` (rules and allow 
 | Test | Covers |
 | --- | --- |
 | `config.test.js` | `resolveConfig` defaults, validation errors and `resolveSiteMeta`. |
-| `config-features.test.js` | The 1.6 option contracts, including what reaches the runtime projection (`src/serving/build/serialize.js`). |
+| `config-features.test.js` | The 1.6 option contracts, including what reaches the runtime projection (`src/request/serving/build/serialize.js`). |
 | `config-removed.test.js` | `LEGACY_MOVES`, the removed-key error message, `liftLegacy` and `printMigration`. |
 | `test/e2e/config-compat.e2e.test.js` | Builds `test/fixtures/golden/config-compat` twice (see below). |
 | `ops/scripts/schema/schema-definition.test.js` | The published configuration schema matches the validators and is fresh. |

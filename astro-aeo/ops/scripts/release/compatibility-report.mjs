@@ -53,8 +53,8 @@ export const EXPECTED_REMOVALS = {};
 
 /**
  * Values this release changes on purpose, as `name: from -> to`. This release moves
- * files (the entry files now sit in `src/entries/`), so each retargeted `exports` and
- * `bin` entry is listed here. The table goes back to empty when the default base moves
+ * files (the entry files now sit in `src/entries/`, the features in area folders such as
+ * `src/request/`), so each retargeted `exports` and `bin` entry is listed here. The table goes back to empty when the default base moves
  * to the release that ships the move.
  * @type {Record<string, string[]>}
  */
@@ -73,6 +73,12 @@ export const EXPECTED_CHANGES = {
     './defuddle [types]: ./src/adapters.d.ts -> ./src/entries/adapters.d.ts',
     './edge [default]: ./src/edge.js -> ./src/entries/edge.js',
     './edge [types]: ./src/edge.d.ts -> ./src/entries/edge.d.ts',
+    './edge/cloudflare [default]: ./src/edge/cloudflare.js -> ./src/request/edge/cloudflare.js',
+    './edge/cloudflare [types]: ./src/edge/cloudflare.d.ts -> ./src/request/edge/cloudflare.d.ts',
+    './edge/netlify [default]: ./src/edge/netlify.js -> ./src/request/edge/netlify.js',
+    './edge/netlify [types]: ./src/edge/netlify.d.ts -> ./src/request/edge/netlify.d.ts',
+    './edge/vercel [default]: ./src/edge/vercel.js -> ./src/request/edge/vercel.js',
+    './edge/vercel [types]: ./src/edge/vercel.d.ts -> ./src/request/edge/vercel.d.ts',
     './emdash [default]: ./src/emdash.js -> ./src/entries/emdash.js',
     './emdash [types]: ./src/emdash.d.ts -> ./src/entries/emdash.d.ts',
     './extract [default]: ./src/extract.js -> ./src/entries/extract.js',

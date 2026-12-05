@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { resolveConfig } from './config.js';
 import { AeoConfigError } from '../base/shared/errors.js';
 import { setPath } from '../base/shared/object-path.js';
-import { runtimeConfigProjection, toSource } from '../serving/build/serialize.js';
+import { runtimeConfigProjection, toSource } from '../request/serving/build/serialize.js';
 
 describe('1.6 configuration contracts', () => {
   test('new features are opt-in and analytics never enters the ordinary runtime projection', () => {

@@ -4,7 +4,7 @@ Every eligible page gets a `.md` companion: its authored Markdown when the page 
 otherwise Markdown extracted from the rendered HTML. The `markdown` options are listed in the
 [configuration reference](../../config/README.md). Each part is documented where it lives:
 
-- [Serving .md companions and content negotiation](../../serving/README.md)
+- [Serving .md companions and content negotiation](../../request/serving/README.md)
 - [Extraction](../extract/README.md): which part of a rendered page becomes Markdown
 - [Markdown renderers and optional adapters](../renderers/README.md)
 - [Giving a page its own source](../page/README.md#giving-a-page-its-own-source)
@@ -39,8 +39,8 @@ the user's server or edge function and may not import `node:` modules or any Nod
 
 ### Invariants
 
-- `renderMarkdownDocument` is the single definition of what a `.md` file contains. The build
-  writes its result and the request-time server (`src/serving/serve/markdown.js`) returns it, so
+- `renderMarkdownDocument` is the single definition of what a `.md` file contains. The build writes
+  its result and the request-time server (`src/request/serving/serve/markdown.js`) returns it, so
   the two cannot disagree.
 - `hasMarkdownCompanion` mirrors `emitDotMd`: Markdown disabled, the `no-dotmd` token,
   `generateMarkdown: false` and, at build time, on-demand pages all mean no companion. A

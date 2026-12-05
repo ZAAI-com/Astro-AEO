@@ -4,7 +4,7 @@ import { siteScopeUrl } from '../../base/shared/html/canonical.js';
 import { enrichHtmlHead, stripAeoHeadMarkers } from '../../graph/semantic/head.js';
 import { catalogBreadcrumbTrail } from '../../graph/semantic/catalog-breadcrumbs.js';
 import { applySemanticGraphPatch, reconcileSemanticEnvelope, removeManagedGraph, sameSemanticEntities } from '../../graph/semantic/semantic-envelope.js';
-import { isGraphEnvelope, isPageRecord } from '../../plugins/plugin-validation.js';
+import { isGraphEnvelope, isPageRecord } from '../../request/plugins/plugin-validation.js';
 import { uniqueDiagnostics } from '../../base/shared/diagnostics.js';
 
 /** @typedef {import('./context.js').BuildContext} BuildContext */

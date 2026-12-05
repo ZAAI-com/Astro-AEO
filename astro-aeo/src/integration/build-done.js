@@ -3,7 +3,7 @@ import { stagePrivateRag } from '../content/corpus/rag/build/rag-store.js';
 import { validateRagReplacement } from '../content/corpus/rag/rag-records.js';
 import { runCachedPluginStage } from '../base/cache/stage-cache.js';
 import { stageBuildEvidence } from '../base/cache/evidence.js';
-import { PLUGIN_PAGE_LOSS_CODES } from '../plugins/build/dispatcher.js';
+import { PLUGIN_PAGE_LOSS_CODES } from '../request/plugins/build/dispatcher.js';
 import { createDistHtmlSource } from '../content/page/build/dist-html.js';
 import { stripSourceMarkers } from './strip-markers.js';
 import { guardUncommittedBuild } from './uncommitted-builds.js';
@@ -16,7 +16,7 @@ import { writeDiagnosticsManifest } from '../base/cache/diagnostics.js';
 import { describeProcessingCacheReset, openProcessingCache } from '../base/cache/processing-cache.js';
 import { indexNowLockReleaseDiagnostic, readIndexNowPrivateState } from '../discovery/indexnow/build/indexnow.js';
 import { stageIndexNowBuild } from './build-stages/indexnow.js';
-import { EDGE_MANIFEST_ROUTE, serializeEdgeManifest } from '../edge/build/edge-manifest.js';
+import { EDGE_MANIFEST_ROUTE, serializeEdgeManifest } from '../request/edge/build/edge-manifest.js';
 import { emitPluginArtifacts, runBuildComplete } from './build-stages/plugin-artifacts.js';
 import { createBuildContext } from './build-stages/context.js';
 import { loadBuildCatalogPages } from './build-stages/catalogs.js';
@@ -43,7 +43,7 @@ import { stageSchemaCorpus } from './build-stages/schema-corpus.js';
  * @property {boolean} [onDemandPages]             A project page renders on demand, outside the build inventory.
  * @property {{ module: string; specifier: string; namespace: any }[]} [catalogModules]
  * @property {import('../content/renderers/markdown-renderers.js').MarkdownRendererEntry[]} [markdownRenderers]
- * @property {Awaited<ReturnType<typeof import('../plugins/build/dispatcher.js').createPluginDispatcher>>} [pluginDispatcher]
+ * @property {Awaited<ReturnType<typeof import('../request/plugins/build/dispatcher.js').createPluginDispatcher>>} [pluginDispatcher]
  * @property {'cloudflare'|'netlify'|'vercel'|null} [edgeProvider] Static edge negotiation provider, when configured.
  * @property {string | null} [adapterName]
  * @property {boolean} [serverOutput]

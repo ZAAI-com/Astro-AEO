@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { sitemapPathExists, sitemapPathMatchesRoute } from '../discovery/sitemap/build/sitemap-plan.js';
-import { runtimeConfigProjection } from '../serving/build/serialize.js';
+import { runtimeConfigProjection } from '../request/serving/build/serialize.js';
 import { canonicalRuntimePath } from './route-paths.js';
 
 /** @typedef {import('./state.js').IntegrationState} IntegrationState */
@@ -126,7 +126,7 @@ export function devLoopbackConfig(state) {
 
 /**
  * @param {IntegrationState} state
- * @returns {import('../serving/build/virtual-plugin.js').DynamicRouteModuleConfig | null}
+ * @returns {import('../request/serving/build/virtual-plugin.js').DynamicRouteModuleConfig | null}
  */
 export function dynamicRouteModuleConfig(state) {
   if (state.astroLifecycleCommand !== 'dev' || !state.config || state.config.pages.devDynamicDiscovery === false) {

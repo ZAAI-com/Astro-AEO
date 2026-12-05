@@ -76,7 +76,7 @@ scripts are inspected for graph assembly but never rewritten.
 `semantic` may import `schema` and `shared`. It is imported by `serving`, `integration` and the
 `components` barrel. The whole folder is edge-safe: it is built into the user's server or edge
 function, so it may not import `node:` modules or any Node-zone file. The same code runs at build
-time (`src/integration/build-stages/`) and at request time (`src/serving/`). Enforced by
+time (`src/integration/build-stages/`) and at request time (`src/request/serving/`). Enforced by
 `test/repo/architecture.test.js` (rules and allow table in
 [`architecture.config.js`](../../../test/repo/architecture.config.js)).
 
@@ -85,11 +85,11 @@ time (`src/integration/build-stages/`) and at request time (`src/serving/`). Enf
 - Build and request time run the same `enrichHtmlHead`, registered as the internal
   `astro-aeo:semantic` plugin on `graph:build`: the build passes it to the dispatcher as an internal
   plugin (`src/integration/hooks/config-setup.js`), request time loads it in
-  `src/serving/serve/page.js`. Prerendered and on-demand pages therefore get the same head and graph.
+  `src/request/serving/serve/page.js`. Prerendered and on-demand pages therefore get the same head and graph.
 - `AeoHead` only serializes its props into the marker. Precedence and deduplication belong to
   `enrichHtmlHead`, which also removes the marker. The build (`src/integration/strip-markers.js`)
-  and the middleware (`redactAeoHeadMarkers` in `src/serving/html-response.js`) strip any marker
-  left in a response.
+  and the middleware (`redactAeoHeadMarkers` in `src/request/serving/html-response.js`) strip any
+  marker left in a response.
 - `enrichHtmlHead` edits the head through targeted ranges and leaves other bytes alone. Authored
   JSON-LD scripts are inspected, never rewritten: the only script it writes is the one managed
   script (`data-astro-aeo-graph`).
@@ -99,8 +99,9 @@ time (`src/integration/build-stages/`) and at request time (`src/serving/`). Enf
 - The `graph:build` hook is declared pure with cache `version: '2'`, so the processing cache may
   reuse its result. Bump that version when its output changes for a reason the cache key does not
   cover.
-- `renderSchemaCorpus` is pure, so the build writer (`src/integration/build-stages/schema-corpus.js`)
-  and the request-time responder (`src/serving/serve/corpus.js`) produce byte-identical files.
+- `renderSchemaCorpus` is pure, so the build writer
+  (`src/integration/build-stages/schema-corpus.js`) and the request-time responder
+  (`src/request/serving/serve/corpus.js`) produce byte-identical files.
 - Output order (graph entries, schema map entries, entity tie-breakers) uses the pinned English
   collation (`compareEnglish` in `src/base/shared/compare.js`), never the machine's locale.
 - Cross-page findings (`renderSchemaCorpus`, `validateCollectedSchemaGraphs` and the build's
@@ -120,13 +121,13 @@ time (`src/integration/build-stages/`) and at request time (`src/serving/`). Enf
 | `semantic-envelope.test.js` | `unit` | Reconciling plugin graph replacements with the baseline. |
 | `catalog-breadcrumbs.test.js` | `unit` | Catalog breadcrumb ancestry. |
 | `schema-corpus.test.js` | `unit` | Schema corpus rendering and cross-page validation. |
-| `src/serving/middleware-head.test.js` | `unit` | Request-time head enrichment in the middleware. |
-| `src/serving/middleware-schema-corpus.test.js` | `unit` | The request-time schema corpus. |
+| `src/request/serving/middleware-head.test.js` | `unit` | Request-time head enrichment in the middleware. |
+| `src/request/serving/middleware-schema-corpus.test.js` | `unit` | The request-time schema corpus. |
 | `test/e2e/golden-1.2.e2e.test.js` | `unit` | The default managed graph of a real build, frozen in `test/fixtures/golden/golden-1.2/expected.json`. |
 
 `test/fixtures/golden/golden-1.2/expected.json` freezes published 1.2 output. Never regenerate it
 from the current implementation: a difference there is a compatibility break.
 
 ```bash
-pnpm test src/semantic src/serving/middleware-head.test.js src/serving/middleware-schema-corpus.test.js test/e2e/golden-1.2.e2e.test.js
+pnpm test src/semantic src/request/serving/middleware-head.test.js src/request/serving/middleware-schema-corpus.test.js test/e2e/golden-1.2.e2e.test.js
 ```

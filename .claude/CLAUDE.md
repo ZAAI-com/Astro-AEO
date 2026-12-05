@@ -80,15 +80,15 @@ The architecture guard, `test/repo/architecture.test.js`, enforces most of these
   Every other file sits in a feature folder (R10).
 - **Runtime configuration stays serializable.** It crosses into server builds as source text
   through `astro-aeo:runtime-config`. Function options apply during builds only; keep warnings and
-  fallbacks explicit (`src/serving/build/serialize.test.js`).
+  fallbacks explicit (`src/request/serving/build/serialize.test.js`).
 - **Development-only code never reaches a production or adapter build.** The loopback
-  (`src/serving/dev-loopback.js`) and the dynamic-route loaders are reached only through virtual
-  modules emitted in `astro dev`: R5 forbids a static importer of the loopback, R4 keeps it out of
-  edge closures, and `test/adapters/build.test.js` checks every adapter build for their
-  sentinels. `src/serving/rewrite-diagnostics.js` does ship; R5 pins its four importers.
+  (`src/request/serving/dev-loopback.js`) and the dynamic-route loaders are reached only through
+  virtual modules emitted in `astro dev`: R5 forbids a static importer of the loopback, R4 keeps it
+  out of edge closures, and `test/adapters/build.test.js` checks every adapter build for their
+  sentinels. `src/request/serving/rewrite-diagnostics.js` does ship; R5 pins its four importers.
 - **Middleware entry.** The bare specifier `astro-aeo/middleware`, registered with
   `order: 'pre'`. Vite resolves it, and registering it must not require an adapter
-  (`src/analytics/build/analytics-plugin.test.js`).
+  (`src/request/analytics/build/analytics-plugin.test.js`).
 - **One output writer.** Every artifact the build emits goes through
   `src/base/output/build/artifacts.js`, which arbitrates ownership and commits in one transaction.
   Keep its policies and messages stable (`src/base/output/build/artifacts-messages.test.js`).
@@ -139,7 +139,7 @@ never versioned, tagged or published.
   (`pnpm add "github:ZAAI-com/Astro-AEO#path:/astro-aeo"`), which the full release
   gate exercises (`package-smoke.mjs --git`).
 - Public declarations are hand-written in 15 files: twelve `src/entries/*.d.ts` and
-  `src/edge/{cloudflare,netlify,vercel}.d.ts`. A provider subpath declares only the runtime
+  `src/request/edge/{cloudflare,netlify,vercel}.d.ts`. A provider subpath declares only the runtime
   exports it provides. Update declarations and consumer type tests with their code.
 - Five runtime dependencies: `@astrojs/sitemap`, `turndown`, `linkedom` (as `linkedom/worker`),
   the type-only `schema-dts`, and `yaml`, which exists only so `astro-aeo fix` can edit

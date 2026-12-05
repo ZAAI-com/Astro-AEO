@@ -143,9 +143,9 @@ file exists.
 ## The request flow
 
 The middleware entry is `src/entries/middleware.js`, which re-exports
-`src/serving/middleware.js`. It reads its configuration from `src/serving/runtime-config.js`,
-the one importer of the virtual module `astro-aeo:runtime-config` (see
-[below](#things-that-cross-module-boundaries-without-an-import)).
+`src/request/serving/middleware.js`. It reads its configuration from
+`src/request/serving/runtime-config.js`, the one importer of the virtual module
+`astro-aeo:runtime-config` (see [below](#things-that-cross-module-boundaries-without-an-import)).
 
 ```mermaid
 flowchart TD
@@ -165,8 +165,8 @@ flowchart TD
    to `locals.cfContext.waitUntil` when the platform provides it.
 2. While `astro build` prerenders a page, the middleware sets the collection flag on `locals` so
    an `AeoPage` component emits its source marker for the build to collect.
-3. A request that Astro-AEO itself issued through an in-process rewrite is recognized by a
-   `WeakMap` keyed on `locals` (`src/serving/internal-state.js`), never by a request header. It is
+3. A request that Astro-AEO itself issued through an in-process rewrite is recognized by a `WeakMap`
+   keyed on `locals` (`src/request/serving/internal-state.js`), never by a request header. It is
    rendered with the collection flag it asked for, and the response is isolated.
 4. A method other than `GET` or `HEAD`, or a path outside the configured base, passes to `next()`
    with markers redacted. An undecodable path answers `400`. In development, a path currently
@@ -187,14 +187,14 @@ flowchart TD
 
 Astro blanks request headers and query strings for prerendered routes, so content negotiation
 works only on routes rendered on demand. Direct `.md` requests do not depend on headers and work
-on static projects. See [`src/serving/README.md`](serving/README.md).
+on static projects. See [`src/request/serving/README.md`](request/serving/README.md).
 
 ### In-process rewrites
 
-`htmlFetcher` in `src/serving/html-fetcher.js` loads one page's HTML for a companion, a corpus or
-a plugin page handle. It calls `context.rewrite()` (on Astro 6.0 to 6.2 it uses that version's
-pipeline through `next()`), and runs one load at a time per fetcher. Every use of Astro's private
-request state is confined to `src/serving/fresh-state.js`.
+`htmlFetcher` in `src/request/serving/html-fetcher.js` loads one page's HTML for a companion, a
+corpus or a plugin page handle. It calls `context.rewrite()` (on Astro 6.0 to 6.2 it uses that
+version's pipeline through `next()`), and runs one load at a time per fetcher. Every use of Astro's
+private request state is confined to `src/request/serving/fresh-state.js`.
 
 ### Live corpora
 
@@ -203,36 +203,36 @@ in-process rewrites, in a disposable request state with the caller's credentials
 are anonymous fan-out requests bounded by `corpus.runtime.maxPages`. They need the disposable
 request state Astro exposes from 6.3; on Astro 6.0 to 6.2 the corpus answers `503`, while build
 corpora and direct `.md` requests keep working. The inventory merges concrete paths, development
-dynamic-route discovery, then catalog overlays (`src/serving/serve/inventory.js`). Outside
+dynamic-route discovery, then catalog overlays (`src/request/serving/serve/inventory.js`). Outside
 development a failed page render makes the corpus answer `503` rather than publish an incomplete
 list.
 
 When the build owns the corpus and a dynamic page route exists, the runtime declines the
 inventory-derived artifacts instead of shadowing the emitted bytes with a shorter live render
-(`buildOwnsInventoryArtifact` in `src/serving/request-facts.js`). Without a dynamic page route
-both answers agree, so the runtime still answers.
+(`buildOwnsInventoryArtifact` in `src/request/serving/request-facts.js`). Without a dynamic page
+route both answers agree, so the runtime still answers.
 
 ### The development loopback
 
-Astro's `findRouteToRewrite` takes the first route whose pattern matches. A build can reject a
-wrong candidate through `route.distURL`; a development server cannot. Overlapping dynamic route
-patterns therefore break some in-process rewrites in `astro dev`, although the page renders fine
-over HTTP. For that case, development re-requests the page from the address Astro reported at
-`astro:server:start` (`src/serving/dev-loopback.js`), never from the `Host` header or any other
-caller input. The request is anonymous and carries the startup nonce.
+Astro's `findRouteToRewrite` takes the first route whose pattern matches. A build can reject a wrong
+candidate through `route.distURL`; a development server cannot. Overlapping dynamic route patterns
+therefore break some in-process rewrites in `astro dev`, although the page renders fine over HTTP.
+For that case, development re-requests the page from the address Astro reported at
+`astro:server:start` (`src/request/serving/dev-loopback.js`), never from the `Host` header or any
+other caller input. The request is anonymous and carries the startup nonce.
 
 The loopback is used only in `astro dev` and only after an in-process rewrite threw. A corpus
 render uses it after any recorded failure. A direct `.md` request uses it only when the render was
 anonymous anyway: request headers were unavailable, the error was Astro's "no matching static
 path" error, or Astro refused an on-demand route rewriting to a prerendered one.
-`src/serving/rewrite-diagnostics.js` names the failure when the loopback cannot help.
+`src/request/serving/rewrite-diagnostics.js` names the failure when the loopback cannot help.
 
 ### Static edge negotiation
 
 A site with no adapter has no middleware at request time. The optional edge plugin emits an edge
 manifest at build time, and a provider function (Cloudflare, Netlify or Vercel) in front of the
-static output calls the one decision function in `src/edge/runtime/handler.js`. See
-[`src/edge/README.md`](edge/README.md).
+static output calls the one decision function in `src/request/edge/runtime/handler.js`. See
+[`src/request/edge/README.md`](request/edge/README.md).
 
 ## Where code may run
 
@@ -260,7 +260,7 @@ that feature (`SUB_AREAS`):
 | --- | --- | --- |
 | `build/` | Node | Build-time code |
 | `cli/` | Node | A command's code. Only the bin entry and files in the same folder may import it |
-| `node/` | Node | Other Node-only code, such as `src/base/shared/node/` and `src/analytics/node/` |
+| `node/` | Node | Other Node-only code, such as `src/base/shared/node/` and `src/request/analytics/node/` |
 | `runtime/` | edge-safe | Request-time code |
 | `components/` | edge-safe | Astro components |
 
@@ -279,7 +279,7 @@ another reaching a build module would read:
 
 ```text
 R1 src/content/markdown/example.js -> node:fs (static)
-R2 src/serving/example.js -> src/serving/build/serialize.js (static, node)
+R2 src/request/serving/example.js -> src/request/serving/build/serialize.js (static, node)
 ```
 
 ## Which feature may import which
@@ -341,13 +341,13 @@ Some references are invisible to a plain import graph. Each is pinned by a test.
 
 | Mechanism | What it carries | Pinned by |
 | --- | --- | --- |
-| Virtual module `astro-aeo:runtime-config`, served by `src/serving/build/virtual-plugin.js` and read only by `src/serving/runtime-config.js` | The runtime snapshot (`runtimeSnapshot` in `src/integration/runtime-snapshot.js`: the serializable configuration projection, site facts, route facts, ownership flags), lazy loaders for catalogs, Markdown renderers, runtime plugins and the corpus tokenizer, the standalone Markdown sources (imported with `?raw`, leading frontmatter stripped), and the two development sources below, or `null` | `src/serving/build/virtual-plugin.test.js`; R3 allows `astro-aeo:` imports in edge-safe code |
+| Virtual module `astro-aeo:runtime-config`, served by `src/request/serving/build/virtual-plugin.js` and read only by `src/request/serving/runtime-config.js` | The runtime snapshot (`runtimeSnapshot` in `src/integration/runtime-snapshot.js`: the serializable configuration projection, site facts, route facts, ownership flags), lazy loaders for catalogs, Markdown renderers, runtime plugins and the corpus tokenizer, the standalone Markdown sources (imported with `?raw`, leading frontmatter stripped), and the two development sources below, or `null` | `src/request/serving/build/virtual-plugin.test.js`; R3 allows `astro-aeo:` imports in edge-safe code |
 | Virtual module `astro-aeo:dynamic-routes` | Development only: lazy imports of prerendered dynamic route modules, as a startup list or, for `devDynamicDiscovery: 'hot'`, through Astro's `virtual:astro:routes` | `test/adapters/build.test.js` asserts its sentinels are absent from every adapter build |
-| Virtual module `astro-aeo:dev-loopback` | Development only: the loopback origin and nonce, and an import of `src/serving/dev-loopback.js` by absolute path | `test/adapters/build.test.js` (sentinels absent); R5 (no static importer of the loopback) |
-| Virtual module `astro-aeo:analytics-middleware`, from `src/analytics/build/analytics-plugin.js` | Generated only when analytics is enabled (outside `astro dev`, not when a static edge plugin is configured). Its plugin also resolves `astro-aeo/middleware`, so the registered middleware becomes this module. It imports shipped files by absolute path: `src/entries/middleware.js`, `src/serving/runtime-config.js`, `src/analytics/analytics-middleware.js`, `src/analytics/delivery.js` and, for the JSONL sink, `src/analytics/node/jsonl-sink.js` | R12 pins exactly those targets and their zones; `src/analytics/build/analytics-plugin.test.js` |
+| Virtual module `astro-aeo:dev-loopback` | Development only: the loopback origin and nonce, and an import of `src/request/serving/dev-loopback.js` by absolute path | `test/adapters/build.test.js` (sentinels absent); R5 (no static importer of the loopback) |
+| Virtual module `astro-aeo:analytics-middleware`, from `src/request/analytics/build/analytics-plugin.js` | Generated only when analytics is enabled (outside `astro dev`, not when a static edge plugin is configured). Its plugin also resolves `astro-aeo/middleware`, so the registered middleware becomes this module. It imports shipped files by absolute path: `src/entries/middleware.js`, `src/request/serving/runtime-config.js`, `src/request/analytics/analytics-middleware.js`, `src/request/analytics/delivery.js` and, for the JSONL sink, `src/request/analytics/node/jsonl-sink.js` | R12 pins exactly those targets and their zones; `src/request/analytics/build/analytics-plugin.test.js` |
 | Virtual modules `virtual:astro-aeo/starlight-options` and `virtual:astro-aeo/emdash` | The Starlight plugin's options for its route middleware; the EmDash bridge, the only module that imports `emdash`, resolved from the project root | `src/starlight/starlight.test.js`, `src/emdash/emdash.test.js` |
-| `new URL('<path>', import.meta.url)` | Files read or imported by path: the fallback route entry `src/serving/fallback.js` (from `src/integration/fallback-routes.js`), `package.json`, the schemas `src/reports/contracts.js` reads by name, and the generated-module targets above | R12 (every such URL resolves; a computed one must match a tracked file); the tarball check requires every target to ship |
-| Bare self-specifiers | `astro-aeo/middleware` (registered by `astro:config:setup`), `astro-aeo/starlight/route-data` (Starlight route middleware, order `post`), `astro-aeo/emdash/catalog` (the EmDash catalog module) | `src/analytics/build/analytics-plugin.test.js`, `src/starlight/starlight.test.js`, `src/emdash/emdash.test.js`; `ops/scripts/release/package-smoke.mjs` resolves `astro-aeo/middleware` in an installed consumer |
+| `new URL('<path>', import.meta.url)` | Files read or imported by path: the fallback route entry `src/request/serving/fallback.js` (from `src/integration/fallback-routes.js`), `package.json`, the schemas `src/reports/contracts.js` reads by name, and the generated-module targets above | R12 (every such URL resolves; a computed one must match a tracked file); the tarball check requires every target to ship |
+| Bare self-specifiers | `astro-aeo/middleware` (registered by `astro:config:setup`), `astro-aeo/starlight/route-data` (Starlight route middleware, order `post`), `astro-aeo/emdash/catalog` (the EmDash catalog module) | `src/request/analytics/build/analytics-plugin.test.js`, `src/starlight/starlight.test.js`, `src/emdash/emdash.test.js`; `ops/scripts/release/package-smoke.mjs` resolves `astro-aeo/middleware` in an installed consumer |
 | Non-enumerable property on the integration object | `Symbol.for('astro-aeo.indexnow.prepare-input')`, defined in `src/entries/index.js`, which the `indexnow prepare` command reads from the loaded Astro configuration | `src/integration/index-config.test.js` |
 
 ## The guard
@@ -389,11 +389,11 @@ To change the structure on purpose, edit `architecture.config.js` as
 
 ## Invariants that span features
 
-- **Runtime configuration is serializable.** Middleware cannot close over integration state, so
-  the configuration crosses into the server build as source text (`toSource` in
-  `src/serving/build/serialize.js`). `runtimeConfigProjection` drops `plugins` and `analytics`
-  and empties the inline renderers and sitemap options. Options that are functions still apply
-  during `astro build`, and `astro:config:setup` warns that they are skipped at request time.
+- **Runtime configuration is serializable.** Middleware cannot close over integration state, so the
+  configuration crosses into the server build as source text (`toSource` in
+  `src/request/serving/build/serialize.js`). `runtimeConfigProjection` drops `plugins` and
+  `analytics` and empties the inline renderers and sitemap options. Options that are functions still
+  apply during `astro build`, and `astro:config:setup` warns that they are skipped at request time.
   Analytics configuration reaches only its generated entry.
 - **Development-only code never reaches a production or adapter build.** The loopback transport
   and the dynamic-route loaders are reachable only through virtual modules the plugin emits in
@@ -426,8 +426,8 @@ To change the structure on purpose, edit `architecture.config.js` as
 
 Rules that belong to one feature live in that feature's README, for example catalogs and their
 revalidation in [`src/content/page/README.md`](content/page/README.md), the fallback routes in
-[`src/serving/README.md`](serving/README.md), and analytics delivery in
-[`src/analytics/README.md`](analytics/README.md).
+[`src/request/serving/README.md`](request/serving/README.md), and analytics delivery in
+[`src/request/analytics/README.md`](request/analytics/README.md).
 
 ## Entry files
 
@@ -450,9 +450,9 @@ feature folder it sits in.
 | `astro-aeo/defuddle` | `src/entries/defuddle.js` | `src/entries/adapters.d.ts` | renderers | edge-safe |
 | `astro-aeo/analytics` | `src/entries/analytics.js` | `src/entries/analytics.d.ts` | analytics | edge-safe |
 | `astro-aeo/edge` | `src/entries/edge.js` | `src/entries/edge.d.ts` | edge | edge-safe |
-| `astro-aeo/edge/cloudflare` | `src/edge/cloudflare.js` | `src/edge/cloudflare.d.ts` | edge | edge-safe |
-| `astro-aeo/edge/netlify` | `src/edge/netlify.js` | `src/edge/netlify.d.ts` | edge | edge-safe |
-| `astro-aeo/edge/vercel` | `src/edge/vercel.js` | `src/edge/vercel.d.ts` | edge | edge-safe |
+| `astro-aeo/edge/cloudflare` | `src/request/edge/cloudflare.js` | `src/request/edge/cloudflare.d.ts` | edge | edge-safe |
+| `astro-aeo/edge/netlify` | `src/request/edge/netlify.js` | `src/request/edge/netlify.d.ts` | edge | edge-safe |
+| `astro-aeo/edge/vercel` | `src/request/edge/vercel.js` | `src/request/edge/vercel.d.ts` | edge | edge-safe |
 | `astro-aeo/starlight` | `src/entries/starlight.js` | `src/entries/starlight.d.ts` | starlight | Node |
 | `astro-aeo/starlight/route-data` | `src/starlight/route-data.js` | none | starlight | edge-safe |
 | `astro-aeo/emdash` | `src/entries/emdash.js` | `src/entries/emdash.d.ts` | emdash | Node |
@@ -467,7 +467,6 @@ The other exports point into `schema/` (generated JSON schemas) and `package.jso
 
 | Folder (below `src/`) | Purpose | Zone |
 | --- | --- | --- |
-| [`analytics`](analytics/README.md) | Opt-in request analytics: observation middleware, delivery, the JSONL sink | edge-safe, except `build/`, `node/` |
 | [`audit`](audit/README.md) | Audit engine, rule registry, validator, and the `audit` command with its report formats | Node |
 | [`base/cache`](base/cache/README.md) | Incremental processing cache, private build evidence, diagnostics manifest | Node |
 | [`base/output`](base/output/README.md) | The build's single artifact writer, ownership ledger and file transaction | edge-safe, except `build/` |
@@ -481,14 +480,15 @@ The other exports point into `schema/` (generated JSON schemas) and `package.jso
 | [`content/renderers`](content/renderers/README.md) | Source-aware Markdown renderers and the MDX and Defuddle adapters | edge-safe, except `build/` |
 | [`discovery`](discovery/README.md) | `robots.txt`, domain profile, crawler registry, URL map, sitemap, IndexNow | edge-safe, except `build/`, `cli/` |
 | [`doctor`](doctor/README.md) | `astro-aeo doctor` and `astro-aeo fix` | Node |
-| [`edge`](edge/README.md) | Static edge negotiation: the build plugin and the Cloudflare, Netlify and Vercel handlers | edge-safe, except `build/` |
 | [`emdash`](emdash/README.md) | EmDash CMS integration and its catalog | edge-safe (entry `src/entries/emdash.js` is Node) |
 | [`graph/schema`](graph/schema/README.md) | Schema.org graph API, JSON-LD components, Google profile checks | edge-safe |
 | [`graph/semantic`](graph/semantic/README.md) | `AeoHead` and the managed head metadata and graph | edge-safe |
 | [`integration`](integration/README.md) | The Astro integration: hooks, build stages, fallback routes | Node |
-| [`plugins`](plugins/README.md) | Plugin API: validation, stages, build and request-time dispatch | edge-safe, except `build/` |
 | [`reports`](reports/README.md) | Read-only `astro-aeo report` data reports | Node |
-| [`serving`](serving/README.md) | Request-time middleware: `.md` companions, negotiation, owned artifacts | edge-safe, except `build/` |
+| [`request/analytics`](request/analytics/README.md) | Opt-in request analytics: observation middleware, delivery, the JSONL sink | edge-safe, except `build/`, `node/` |
+| [`request/edge`](request/edge/README.md) | Static edge negotiation: the build plugin and the Cloudflare, Netlify and Vercel handlers | edge-safe, except `build/` |
+| [`request/plugins`](request/plugins/README.md) | Plugin API: validation, stages, build and request-time dispatch | edge-safe, except `build/` |
+| [`request/serving`](request/serving/README.md) | Request-time middleware: `.md` companions, negotiation, owned artifacts | edge-safe, except `build/` |
 | [`starlight`](starlight/README.md) | Starlight plugin | edge-safe (entry `src/entries/starlight.js` is Node) |
 
 Most feature READMEs are user documentation first, and they ship in the npm package. `output`

@@ -51,7 +51,7 @@ To run one file, pass its path (or part of it) as a filter. To run one test, add
 ```bash
 pnpm test src/content/page/content.test.js
 pnpm test src/content/page/content.test.js -t "some test name"
-pnpm run test:dev src/serving/middleware.dev.test.js
+pnpm run test:dev src/request/serving/middleware.dev.test.js
 ```
 
 Before handing off a change, run checks proportional to it, then `pnpm run release:check -- --quick`
