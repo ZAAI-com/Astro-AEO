@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../node_modules/wrangler/config-schema.json",
+  "$schema": "../../../node_modules/wrangler/config-schema.json",
   "name": "astro-aeo-adapter-static-cloudflare",
   "compatibility_date": "2026-08-05",
   "compatibility_flags": ["nodejs_compat"]

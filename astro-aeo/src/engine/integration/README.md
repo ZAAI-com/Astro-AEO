@@ -208,23 +208,23 @@ What cannot be covered:
 | `allowed-domains.test.js` | `unit` | Origin matching against `security.allowedDomains`. |
 | `strip-markers.test.js` | `unit` | Source marker removal from built HTML. |
 | `uncommitted-builds.test.js` | `unit` | The exit drain, called directly: each armed callback runs once, a throwing one does not stop the others, release, and a single `'exit'` listener. |
-| `build-failure.e2e.test.js` | `unit` | Builds `test/fixtures/sites/marker-failure`, where an integration after `aeo()` throws: the build fails, and no marker and no lock remain. |
+| `build-failure.e2e.test.js` | `unit` | Builds `fixtures/sites/marker-failure`, where an integration after `aeo()` throws: the build fails, and no marker and no lock remain. |
 
 Whole-build tests that exercise this folder live in `test/e2e/` and also run in the `unit` project:
-`index.e2e.test.js` (`test/fixtures/sites/demo`), `representations-1.2.e2e.test.js`,
+`index.e2e.test.js` (`fixtures/sites/demo`), `representations-1.2.e2e.test.js`,
 `golden-output.e2e.test.js`, `golden-1.2.e2e.test.js` and `config-compat.e2e.test.js`.
 `src/request/serving/fallback-routes.dev.test.js` (`dev` project) runs `astro dev` against a project
 whose `/404` redirects.
 
 Frozen files: never regenerate these from the current implementation.
 
-- `test/fixtures/golden/config-compat/expected-1.6.json` is what the published 1.6.1 release built.
+- `fixtures/golden/config-compat/expected-1.6.json` is what the published 1.6.1 release built.
   The fixture proves that its 1.0-spelled configuration fails and names every key, and that its
   canonical build is byte-identical to this file. Keep both configurations aligned.
-- `test/fixtures/golden/golden-1.0/expected.json` is output of the actual 1.0 release, built now
+- `fixtures/golden/golden-1.0/expected.json` is output of the actual 1.0 release, built now
   from a configuration translated into canonical keys. Its test protects the artifact set across
   Astro majors and byte identity on the Astro major that produced it.
-- `test/fixtures/golden/golden-1.2/expected.json` is frozen bytes too (see `.gitattributes`).
+- `fixtures/golden/golden-1.2/expected.json` is frozen bytes too (see `.gitattributes`).
 
 ```bash
 pnpm test src/integration

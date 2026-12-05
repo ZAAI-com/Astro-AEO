@@ -6,7 +6,7 @@
 // ledgers beside it intact.
 //
 // Projects are found by a bounded walk rather than a list, so a nested project
-// (test/fixtures/sites/schema-tools/node) is cleared and regrouping fixtures
+// (fixtures/sites/schema-tools/node) is cleared and regrouping fixtures
 // needs no edit here. The roots come from the dependency-free ops helper, not
 // test/setup/paths.js, which reads installed packages on import.
 import { existsSync, readdirSync, rmSync } from 'node:fs';
@@ -50,6 +50,6 @@ export function clearProcessingCachesBelow(start, maxDepth) {
 
 export default function clearProcessingCaches() {
   // Fixtures nest as kind / name / variant; examples are one level deep.
-  clearProcessingCachesBelow(join(PACKAGE_ROOT, 'test', 'fixtures'), 3);
+  clearProcessingCachesBelow(join(PACKAGE_ROOT, 'fixtures'), 3);
   clearProcessingCachesBelow(join(REPO_ROOT, 'examples'), 1);
 }

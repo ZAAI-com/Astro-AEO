@@ -5,7 +5,7 @@ step, so changes must work directly from the source files as well as from the np
 
 The repository is a pnpm workspace: the package lives in `astro-aeo/` at the root, and the example
 projects in `examples/` are members that link it from the working tree. Paths such as `src/`,
-`test/`, `release/` or `ops/` in the contributor pages are relative to `astro-aeo/`.
+`test/`, `fixtures/`, `release/` or `ops/` in the contributor pages are relative to `astro-aeo/`.
 
 Start with the contributor pages: the [source map](../astro-aeo/src/README.md) (how the
 features fit together; it lists every feature folder),
@@ -46,7 +46,7 @@ because Vitest runs files concurrently and two Astro builds cannot safely share 
 - Keep configuration changes additive within a major. A rename keeps the old key working with
   a warning until the next major, which removes it with a named error.
 - Cover generated-output changes with a test and a changeset. Never regenerate the frozen golden
-  files (`test/fixtures/golden/**/expected*.json`) from the current implementation.
+  files (`fixtures/golden/**/expected*.json`) from the current implementation.
 - Do not add a runtime dependency without explaining why the existing browser APIs and five
   dependencies cannot provide the capability.
 

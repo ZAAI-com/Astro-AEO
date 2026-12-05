@@ -8,7 +8,7 @@ import { PACKAGE_ROOT, REPO_ROOT } from '../../ops/lib/paths.mjs';
 export { PACKAGE_ROOT, REPO_ROOT };
 
 /** Absolute path of the fixtures folder. */
-export const FIXTURES = join(PACKAGE_ROOT, 'test', 'fixtures');
+export const FIXTURES = join(PACKAGE_ROOT, 'fixtures');
 
 /**
  * Absolute path of a fixture, for example `fixture('sites', 'demo')`.

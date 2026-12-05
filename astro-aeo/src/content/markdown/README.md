@@ -71,7 +71,7 @@ the user's server or edge function and may not import `node:` modules or any Nod
 | `build/dotmd.test.js` | `emitDotMd` and the alternate-link detectors. |
 
 `test/e2e/golden-output.e2e.test.js` also compares built companions with
-`test/fixtures/golden/golden-1.0/expected.json`, frozen output of the 1.0 release: never refresh it
+`fixtures/golden/golden-1.0/expected.json`, frozen output of the 1.0 release: never refresh it
 from the current implementation. All run in the `unit` project:
 
 ```bash

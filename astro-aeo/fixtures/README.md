@@ -1,7 +1,7 @@
 # Fixtures
 
-Inputs and frozen expectations for the tests, grouped by kind as `test/fixtures/<kind>/<name>`.
-Tests reach them through `fixture(kind, name)` from [`test/setup/paths.js`](../setup/paths.js).
+Inputs and frozen expectations for the tests, grouped by kind as `fixtures/<kind>/<name>`.
+Tests reach them through `fixture(kind, name)` from [`test/setup/paths.js`](../test/setup/paths.js).
 Biome and Vitest's file search both leave this folder alone, so neither tool rewrites its bytes.
 
 ## Kinds
@@ -46,7 +46,7 @@ package scripts and the release gate run them.
 
 ## Frozen files
 
-These files are fixed bytes. The package's [`.gitattributes`](../../.gitattributes) marks them
+These files are fixed bytes. The package's [`.gitattributes`](../.gitattributes) marks them
 `-text`, so Git never converts their line endings, and no test, script or tool may regenerate them.
 
 | Files | Provenance |

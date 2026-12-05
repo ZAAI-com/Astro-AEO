@@ -180,7 +180,7 @@ describe('audit CLI', () => {
 
   test('records the target relative to the working directory, never absolute', () => {
     const report = JSON.parse(audit([VALID, '--format', 'json'], PACKAGE_ROOT).stdout);
-    expect(report.target).toEqual({ kind: 'dist', value: 'test/fixtures/prebuilt/dist-valid' });
+    expect(report.target).toEqual({ kind: 'dist', value: 'fixtures/prebuilt/dist-valid' });
     expect(JSON.stringify(report)).not.toContain(PACKAGE_ROOT);
   });
 

@@ -308,10 +308,10 @@ The development rewrite fallback:
 | `serve.test.js` | `unit` | The `serve/` modules: standalone artifacts, renderers, breadcrumbs, plugin page lifecycle, corpus limits, completeness, manifest, locales, schema corpus, `serveMarkdown` and the page inventory. |
 | `dynamic-routes.test.js`, `owned-artifacts.test.js`, `rewrite-diagnostics.test.js`, `fallback.test.js` | `unit` | The module of the same name. |
 | `build/serialize.test.js`, `build/virtual-plugin.test.js` | `unit` | `toSource`, `findNonSerializable` and the generated virtual modules. |
-| `middleware.ssr.test.js` | `ssr` | On-demand `.md` companions and the source marker on `test/fixtures/sites/ssr-node`, with `test/contracts/tab-panels.js`. |
-| `middleware-mixed.ssr.test.js` | `ssr` | Mixed prerendered and on-demand output on `test/fixtures/sites/ssr-mixed`. |
-| `static-adapter-corpus.ssr.test.js` | `ssr` | Static output with an adapter on `test/fixtures/sites/static-adapter`. |
-| `middleware.dev.test.js` | `dev` | `astro dev` endpoints and parity with the build on `test/fixtures/sites/demo`, with `test/contracts/tab-panels.js`. |
+| `middleware.ssr.test.js` | `ssr` | On-demand `.md` companions and the source marker on `fixtures/sites/ssr-node`, with `test/contracts/tab-panels.js`. |
+| `middleware-mixed.ssr.test.js` | `ssr` | Mixed prerendered and on-demand output on `fixtures/sites/ssr-mixed`. |
+| `static-adapter-corpus.ssr.test.js` | `ssr` | Static output with an adapter on `fixtures/sites/static-adapter`. |
+| `middleware.dev.test.js` | `dev` | `astro dev` endpoints and parity with the build on `fixtures/sites/demo`, with `test/contracts/tab-panels.js`. |
 | `dynamic-routes.dev.test.js`, `fallback-routes.dev.test.js`, `rewrite-fallback.dev.test.js` | `dev` | Development dynamic-route discovery, artifacts behind a redirect-owned `/404`, and the rewrite fallback for overlapping dynamic routes. Each writes its own temporary project under `.astro/` in the package root. |
 | `test/adapters/build.test.js`, `test/adapters/runtime.test.js` | `adapters-build`, `adapters-runtime` | Adapter builds without development sentinels, and the request contract on Node, workerd, Deno and Bun. |
 

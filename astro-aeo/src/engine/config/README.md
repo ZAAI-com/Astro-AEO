@@ -231,7 +231,7 @@ re-exported here. Enforced by `test/repo/architecture.test.js` (rules and allow 
 - When adding or changing an option, keep these aligned in the same change: `config.js` and
   `CONFIG_SHAPE`, `ops/generators/schema-definition.mjs`, the declarations in
   `src/entries/index.d.ts`, the configuration reference above, the CHANGELOG (through
-  `pnpm changeset`), the tests, and `test/fixtures/consumers/types-consumer/consumer.ts`. Then run
+  `pnpm changeset`), the tests, and `fixtures/consumers/types-consumer/consumer.ts`. Then run
   `pnpm run schema:generate`. Never hand-edit `schema/astro-aeo.schema.json`.
 - Keep `ResolvedAstroAeoConfig` and the reads of it in `consumer.ts` current. Both typecheck
   projects use `skipLibCheck`, so an assertion placed only inside a declaration file is not a
@@ -244,7 +244,7 @@ re-exported here. Enforced by `test/repo/architecture.test.js` (rules and allow 
 | `config.test.js` | `resolveConfig` defaults, validation errors and `resolveSiteMeta`. |
 | `config-features.test.js` | The 1.6 option contracts, including what reaches the runtime projection (`src/request/serving/build/serialize.js`). |
 | `config-removed.test.js` | `LEGACY_MOVES`, the removed-key error message, `liftLegacy` and `printMigration`. |
-| `test/e2e/config-compat.e2e.test.js` | Builds `test/fixtures/golden/config-compat` twice (see below). |
+| `test/e2e/config-compat.e2e.test.js` | Builds `fixtures/golden/config-compat` twice (see below). |
 | `ops/generators/schema-definition.test.js` | The published configuration schema matches the validators and is fresh. |
 
 All of them run in the `unit` project:

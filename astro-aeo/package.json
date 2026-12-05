@@ -208,7 +208,7 @@
     "test:trailing": "node testing/test-node-server-compat.mjs --trailing-matrix",
     "test:watch": "vitest --config testing/vitest.config.js --project unit",
     "typecheck": "tsc --noEmit -p src",
-    "test:types": "node node_modules/typescript-floor/bin/tsc --noEmit -p test/fixtures/consumers/types-consumer/tsconfig.json",
+    "test:types": "node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/consumers/types-consumer/tsconfig.json",
     "schema:generate": "node ops/generators/generate-schema.mjs",
     "schema:check": "node ops/generators/check-schema.mjs",
     "changeset:check": "node release/check-changesets.mjs --since origin/main",
@@ -221,10 +221,10 @@
     "release:check": "node release/release-check.mjs",
     "readme:sync": "node release/sync-package-readme.mjs",
     "compat:report": "node release/compatibility-report.mjs --run-parity --sizes",
-    "demo:dev": "cd test/fixtures/sites/demo && astro dev",
-    "demo:build": "astro build --root test/fixtures/sites/demo",
-    "demo:validate": "node src/commands/cli/astro-aeo.js validate test/fixtures/sites/demo/dist",
-    "test:types:js": "node node_modules/typescript-floor/bin/tsc --noEmit -p test/fixtures/consumers/js-consumer/tsconfig.json",
+    "demo:dev": "cd fixtures/sites/demo && astro dev",
+    "demo:build": "astro build --root fixtures/sites/demo",
+    "demo:validate": "node src/commands/cli/astro-aeo.js validate fixtures/sites/demo/dist",
+    "test:types:js": "node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/consumers/js-consumer/tsconfig.json",
     "benchmark:projects": "node benchmarks/projects.mjs --prepare-baseline --enforce"
   }
 }

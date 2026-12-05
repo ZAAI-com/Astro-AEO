@@ -21,7 +21,7 @@ published package, `astro-aeo/` (the only package folder at the root), the priva
 example projects in `examples/`, which link `astro-aeo` from the working tree.
 
 **Paths in this file and in the feature, ops and test READMEs that start with `src/`, `schema/`,
-`test/`, `release/`, `benchmarks/`, `testing/` or `ops/` are relative to `astro-aeo/`.** Everything else (`docs/`,
+`test/`, `fixtures/`, `release/`, `benchmarks/`, `testing/` or `ops/` are relative to `astro-aeo/`.** Everything else (`docs/`,
 `examples/`, `.github/`, `.changeset/`, `action.yml`, the shared `kit/config/` bases) is at the
 repository root, and paths in the starter are written in full (`bundles/create-astro-aeo/...`).
 
@@ -29,8 +29,8 @@ In the package: `src/` is the shipped code, one folder per area (each holding th
 features), and `schema/` holds generated JSON schemas (also shipped). `release/` is the release gate and
 its checks (with `release/evidence/`, one record per release decision, gate or sign-off),
 `benchmarks/` the performance harnesses, `testing/` the Vitest config and test tooling, `ops/` the
-generators and shared helpers, and `test/` the whole-package suites, repository checks and
-fixtures. `astro-aeo/docs/` (always written in full)
+generators and shared helpers, `fixtures/` the test sites and frozen expected output as plain
+data, and `test/` the whole-package suites and repository checks. `astro-aeo/docs/` (always written in full)
 holds the pages about the whole package that no feature owns: the upgrade notes for 1.2 to 1.4, the
 AI setup prompt and the standards and compatibility page. Only `src`, `schema`, `README.md` and
 `LICENSE` ship; the package's `README.md` and `LICENSE` are generated copies of `docs/README.md` and
@@ -114,7 +114,7 @@ Change none of these without an explicit owner decision; a removal also needs a 
   difference its `EXPECTED_REMOVALS` or `EXPECTED_CHANGES` does not list.
 - `validate` and `ValidateResult`, output included. New checks go to `audit`.
 - Generated output bytes: change them only on purpose, with a changeset. The golden files
-  `test/fixtures/golden/**/expected*.json` are never regenerated from the current implementation.
+  `fixtures/golden/**/expected*.json` are never regenerated from the current implementation.
 - `docs/rules.md` path and anchors. Every audit finding's `helpUrl` is
   `https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md#<rule-id>`, with dots removed from
   the ID (`HELP_BASE_URL` in `src/commands/audit/rules.js`), so its path and its heading anchors are
@@ -195,7 +195,7 @@ pnpm run release:check -- --quick        # the broad gate before handoff
 - A configuration change keeps these aligned: `src/engine/config/config.js` and `CONFIG_SHAPE`,
   `ops/generators/schema-definition.mjs`, the declarations (`ResolvedAstroAeoConfig`
   included), the reference in `src/engine/config/README.md`, a changeset, tests, and
-  `test/fixtures/consumers/types-consumer/consumer.ts`. Then run `pnpm run schema:generate`;
+  `fixtures/consumers/types-consumer/consumer.ts`. Then run `pnpm run schema:generate`;
   never hand-edit `schema/astro-aeo.schema.json` or anything else in `schema/`.
 - Published behavior, configuration, types, generated output or runtime compatibility changes
   need `pnpm changeset`. Docs, tests and maintenance use an empty one only when CI requires it. A

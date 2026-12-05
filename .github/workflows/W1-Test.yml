@@ -211,7 +211,7 @@ jobs:
         uses: ./
         with:
           working-directory: astro-aeo
-          target: test/fixtures/prebuilt/dist-valid
+          target: fixtures/prebuilt/dist-valid
           upload-sarif: 'false'
       - name: The report is SARIF 2.1.0
         run: node -e "const s=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); if (s.version!=='2.1.0'||!Array.isArray(s.runs[0].results)) process.exit(1)" "${{ steps.clean.outputs.sarif-file }}"
@@ -221,7 +221,7 @@ jobs:
         uses: ./
         with:
           working-directory: astro-aeo
-          target: test/fixtures/prebuilt/dist-broken
+          target: fixtures/prebuilt/dist-broken
           upload-sarif: 'false'
           sarif-file: broken.sarif
       - name: The failure was reported, and only after the report existed
@@ -253,7 +253,7 @@ jobs:
         uses: ./
         with:
           working-directory: astro-aeo
-          target: test/fixtures/prebuilt/dist-valid
+          target: fixtures/prebuilt/dist-valid
           sarif-file: astro-aeo-upload.sarif
       - name: Record what was uploaded
         working-directory: astro-aeo
@@ -326,10 +326,10 @@ jobs:
         run: node node_modules/typescript/bin/tsc --noEmit -p src
       - name: TypeScript 5.5 consumer under Node ${{ matrix.node }}
         run: |
-          node node_modules/typescript-floor/bin/tsc --noEmit -p test/fixtures/consumers/types-consumer/tsconfig.json
-          node node_modules/typescript-floor/bin/tsc --noEmit -p test/fixtures/consumers/js-consumer/tsconfig.json
+          node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/consumers/types-consumer/tsconfig.json
+          node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/consumers/js-consumer/tsconfig.json
       - name: CLI runs under Node
-        run: node src/commands/cli/astro-aeo.js validate test/fixtures/prebuilt/dist-valid
+        run: node src/commands/cli/astro-aeo.js validate fixtures/prebuilt/dist-valid
       # The starter declares the same Node floor; its suite needs only Node and git.
       - name: Starter tests under Node ${{ matrix.node }}
         working-directory: bundles/create-astro-aeo

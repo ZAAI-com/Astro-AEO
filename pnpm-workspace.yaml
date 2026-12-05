@@ -1,7 +1,7 @@
 # The published package lives in astro-aeo/, the only package at the root; the
 # private starter tool lives in bundles/. Each example is a member too, so it
 # installs its own dependencies and links astro-aeo from the working tree.
-# Test fixtures under astro-aeo/test/fixtures/ are never members: they
+# Test fixtures under astro-aeo/fixtures/ are never members: they
 # resolve astro-aeo and its dependencies by walking up to
 # astro-aeo/node_modules.
 packages:

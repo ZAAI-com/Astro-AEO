@@ -137,7 +137,7 @@ line on purpose, so its targets are pinned (see below). Enforced by `test/repo/a
 | `analytics-middleware.test.js` | `unit` | The wrapper: facts captured before a rewrite, provider lifetimes, development console, artifact identities. |
 | `build/analytics-plugin.test.js` | `unit` | Identical projection when absent or disabled, surface mapping, rejection of unobservable builds. |
 | `node/jsonl-sink.test.js` | `unit` | Private serialized appends, refusal of symlinks, recovery after failure. |
-| `analytics.ssr.test.js` | `ssr` | Builds `test/fixtures/sites/analytics-node`: absent and disabled builds are byte-identical and analytics-free, and the real middleware records bounded observations once. |
+| `analytics.ssr.test.js` | `ssr` | Builds `fixtures/sites/analytics-node`: absent and disabled builds are byte-identical and analytics-free, and the real middleware records bounded observations once. |
 | `analytics.dev.test.js` | `dev` | `astro dev` on the same fixture: console output alongside a configured module, collection and loopback re-entries excluded. |
 | `src/request/edge/runtime/observation.test.js` | `unit` | Observers injected into the static edge handlers. |
 

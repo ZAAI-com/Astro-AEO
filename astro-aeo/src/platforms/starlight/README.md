@@ -146,7 +146,7 @@ Enforced by `test/repo/architecture.test.js`.
 | `markdown.test.js` | `unit` | Conversion rules, code fences and fallbacks. |
 | `marker.test.js` | `unit` | Marker facts, source links, and marker precedence through `readMarker`. |
 | `starlight.test.js` | `unit` | Registration, the options module, version prefixes, defaults and rejected setups. |
-| `starlight.e2e.test.js` | `unit` | `astro build` of `test/fixtures/sites/starlight-static`. |
+| `starlight.e2e.test.js` | `unit` | `astro build` of `fixtures/sites/starlight-static`. |
 | `starlight-versions.e2e.test.js` | `unit` | Multilingual versioned build of `sites/starlight-versions-static`. |
 | `starlight.ssr.test.js` | `ssr` | Builds and serves `sites/starlight-node`. |
 | `starlight-versions.ssr.test.js` | `ssr` | Builds and serves `sites/starlight-versions-node`. |
@@ -155,7 +155,7 @@ The four fixtures need Astro 7, because the pinned Starlight requires it; the tw
 themselves on Astro 6. Each fixture declares its own `astro` and `@astrojs/starlight` dependencies
 so Vite compiles Starlight into the build. The
 [`starlight` example](../../../../examples/starlight/) is built and audited by
-`test/examples/examples.test.js`, and `test/fixtures/consumers/types-consumer/consumer.ts`
+`test/examples/examples.test.js`, and `fixtures/consumers/types-consumer/consumer.ts`
 checks the declarations.
 
 ```bash

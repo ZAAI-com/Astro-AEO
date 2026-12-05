@@ -241,7 +241,7 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
 | Test | Covers |
 | --- | --- |
 | `corpus-artifacts.test.js` | The planner: locale families, chunks, small corpora, the manifest, unresolved locales and tokenizer fallback disclosure. |
-| `corpus-plan-matrix.test.js` | Pins artifact order, diagnostics, token counts and cache-hook calls of the unversioned plan against file snapshots in `test/fixtures/corpus/plan-matrix`. |
+| `corpus-plan-matrix.test.js` | Pins artifact order, diagnostics, token counts and cache-hook calls of the unversioned plan against file snapshots in `fixtures/corpus/plan-matrix`. |
 | `corpus-plan.test.js` | Small-corpus allocation and section chunks. |
 | `corpus-blocks.test.js`, `markdown-units.test.js` | Block scanning, slugs, chunk paths and indivisible units. |
 | `corpus-tokenizer.test.js` | The built-in counter, custom module validation and the rerun on failure. |
@@ -254,7 +254,7 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
 | `build/preload-tokenizer.test.js`, `runtime/load-tokenizer.test.js` | Tokenizer specifier resolution and the memoized runtime fallback. |
 
 `test/e2e/golden-output.e2e.test.js` also compares the built `llms.txt` and `llms-full.txt` with
-`test/fixtures/golden/golden-1.0/expected.json`, frozen output of the 1.0 release: never refresh it
+`fixtures/golden/golden-1.0/expected.json`, frozen output of the 1.0 release: never refresh it
 from the current implementation. All of these run in the `unit` project:
 
 ```bash

@@ -178,7 +178,7 @@ The [EmDash examples](../../../../examples/) need a seeded database and a runnin
 `emdash-cloudflare` runs in workerd through `astro preview`; the harness seeds Miniflare's local D1
 file with EmDash's CLI after the first request creates it, then waits one `revalidate` window. The
 example test skips below Node 22.16, which EmDash requires.
-`test/fixtures/consumers/types-consumer/consumer.ts` checks the declarations.
+`fixtures/consumers/types-consumer/consumer.ts` checks the declarations.
 
 ```bash
 pnpm test src/platforms/emdash

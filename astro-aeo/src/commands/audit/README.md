@@ -313,15 +313,15 @@ All audit tests run in the `unit` project.
 | `editorial.test.js` | Editorial heuristics. |
 | `regions.test.js` | Source locations. |
 | `score.test.js`, `report.test.js` | Scoring, report order, byte-stable serialization and the wire schema keys. |
-| `local.test.js` | Offline audit over temporary builds and `test/fixtures/prebuilt/dist-broken`. |
+| `local.test.js` | Offline audit over temporary builds and `fixtures/prebuilt/dist-broken`. |
 | `live.test.js`, `live-discovery.test.js` | Crawl against a local HTTP server or an injected `fetch`, and bounded discovery. |
 | `build.test.js` | Diagnostics for `validation.onBuild: 'recommended'`. |
-| `validate.test.js`, `validate-corpus.test.js` | The validator, over `test/fixtures/prebuilt/` and temporary corpora. |
+| `validate.test.js`, `validate-corpus.test.js` | The validator, over `fixtures/prebuilt/` and temporary corpora. |
 | `cli/audit-cli.test.js` | `audit` and `validate` through the bin (`CLI_BIN`), over `prebuilt/dist-valid` and `prebuilt/dist-broken`. |
 | `cli/formats/audit-formats.test.js` | Every output format. |
 | `cli/validate-report.test.js` | The frozen validator text. |
 
-`test/fixtures/prebuilt/dist-valid`, `dist-broken` and `dist-nollms` are frozen inputs:
+`fixtures/prebuilt/dist-valid`, `dist-broken` and `dist-nollms` are frozen inputs:
 `.gitattributes` disables line-ending conversion for them, and nothing regenerates them. Elsewhere,
 `src/commands/reports/reports.test.js` pins the validator formatter and the audit HTML policy,
 `test/examples/examples.test.js` requires every non-EmDash example to audit with no errors, and

@@ -258,11 +258,11 @@ Node-zone file. Enforced by `test/repo/architecture.test.js` (rules and allow ta
 | `schema.test.js` | `unit` | The graph API through `src/entries/schema.js`: builders, IDs and references, merging and ownership, validation and serialization. |
 | `entity-id.test.js` | `unit` | `resolveEntityId`. |
 | `schema-google.test.js` | `unit` | Google profiles and warnings, and the `google-*` findings the audit produces through `auditPages` only for a Google schema target. |
-| `components/schema-components.e2e.test.js` | `unit` | Runs `astro build` on `test/fixtures/sites/schema-tools/static` and checks every component's output against `test/contracts/schema-components.js`. |
-| `components/schema-components.ssr.test.js` | `ssr` | The same contract on pages rendered on demand by `test/fixtures/sites/schema-tools/node`. |
-| `test/e2e/golden-1.2.e2e.test.js` | `unit` | The serialized output of the six components that existed in 1.2, frozen in `test/fixtures/golden/golden-1.2/expected.json`. |
+| `components/schema-components.e2e.test.js` | `unit` | Runs `astro build` on `fixtures/sites/schema-tools/static` and checks every component's output against `test/contracts/schema-components.js`. |
+| `components/schema-components.ssr.test.js` | `ssr` | The same contract on pages rendered on demand by `fixtures/sites/schema-tools/node`. |
+| `test/e2e/golden-1.2.e2e.test.js` | `unit` | The serialized output of the six components that existed in 1.2, frozen in `fixtures/golden/golden-1.2/expected.json`. |
 
-`test/fixtures/golden/golden-1.2/expected.json` freezes published 1.2 output. Never regenerate it
+`fixtures/golden/golden-1.2/expected.json` freezes published 1.2 output. Never regenerate it
 from the current implementation: a difference there is a compatibility break.
 
 ```bash

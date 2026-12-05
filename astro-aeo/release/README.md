@@ -6,7 +6,7 @@ the tarball check, the benchmarks, the release evidence record, and the tag that
 holds the scripts of that flow and their tests (a one-line summary of each is in
 [Scripts](#scripts)), and [`evidence/`](evidence/README.md) holds one record per release. For the
 test suites themselves see the [test README](../test/README.md). Paths that start with `src/`,
-`schema/`, `test/`, `release/`, `benchmarks/`, `testing/` or `ops/` are relative to `astro-aeo/`;
+`schema/`, `test/`, `fixtures/`, `release/`, `benchmarks/`, `testing/` or `ops/` are relative to `astro-aeo/`;
 the shared `kit/config/` bases are at the repository root.
 
 ## Roles

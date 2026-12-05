@@ -123,9 +123,9 @@ by `test/repo/architecture.test.js` (rules and allow table in
 | `schema-corpus.test.js` | `unit` | Schema corpus rendering and cross-page validation. |
 | `src/request/serving/middleware-head.test.js` | `unit` | Request-time head enrichment in the middleware. |
 | `src/request/serving/middleware-schema-corpus.test.js` | `unit` | The request-time schema corpus. |
-| `test/e2e/golden-1.2.e2e.test.js` | `unit` | The default managed graph of a real build, frozen in `test/fixtures/golden/golden-1.2/expected.json`. |
+| `test/e2e/golden-1.2.e2e.test.js` | `unit` | The default managed graph of a real build, frozen in `fixtures/golden/golden-1.2/expected.json`. |
 
-`test/fixtures/golden/golden-1.2/expected.json` freezes published 1.2 output. Never regenerate it
+`fixtures/golden/golden-1.2/expected.json` freezes published 1.2 output. Never regenerate it
 from the current implementation: a difference there is a compatibility break.
 
 ```bash

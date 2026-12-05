@@ -124,7 +124,7 @@ type only, so a provider's build output never contains analytics code. Enforced 
 | --- | --- | --- |
 | `runtime/handler.test.js` | `unit` | The shared negotiator and all three provider handlers against `test/contracts/accept.js`. |
 | `runtime/observation.test.js` | `unit` | Injected observers: provider lifetimes, failing observers never changing HTTP, Vercel subrequests excluded. |
-| `edge.e2e.test.js` | `unit` | Runs `astro build` on `test/fixtures/sites/edge-static` and checks the emitted manifest. |
+| `edge.e2e.test.js` | `unit` | Runs `astro build` on `fixtures/sites/edge-static` and checks the emitted manifest. |
 | `test/edge/cloudflare-workerd.test.js` | `edge` | The Cloudflare handler in real workerd (through Wrangler) in front of the same fixture's build, against the Accept table. |
 | `test/repo/architecture.test.js` | `unit` | The provider closures (rule R4). |
 

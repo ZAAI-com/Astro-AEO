@@ -10,7 +10,7 @@ therefore run against the working tree as it would ship. For the module layout s
 [release guide](../release/README.md).
 
 The package lives in `astro-aeo/` at the root of a pnpm workspace. Paths on this page that start
-with `src/`, `schema/`, `test/`, `release/`, `benchmarks/`, `testing/` or `ops/` are relative to it; the shared `kit/config/` bases sit at
+with `src/`, `schema/`, `test/`, `fixtures/`, `release/`, `benchmarks/`, `testing/` or `ops/` are relative to it; the shared `kit/config/` bases sit at
 the repository root like `examples/`. Run the commands below from the
 repository root: each delegates to the package with `pnpm --filter astro-aeo run <script>`. They
 also work inside `astro-aeo/`, except the Biome and Changesets commands, which exist
@@ -35,7 +35,7 @@ pnpm run test:dev      # dev-server e2e (spawns astro dev)
 pnpm run typecheck     # tsc --noEmit against JSDoc types
 pnpm run test:types    # public declarations on the TypeScript 5.5 floor
 pnpm run test:types:js # the same declarations from a checked JavaScript consumer
-pnpm run demo:dev      # run the demo site in test/fixtures/sites/demo
+pnpm run demo:dev      # run the demo site in fixtures/sites/demo
 pnpm run demo:build    # build the demo site
 pnpm run demo:validate # run the validator CLI on the demo build
 pnpm run test:ssr      # adapter e2e (builds and boots @astrojs/node)
@@ -76,7 +76,7 @@ as a broad local gate (see [the release check](../release/README.md#the-release-
   the repository itself (layout, links, paths, workflows) goes in `test/repo/`.
 - Any test that spawns a build must own its fixture root. Vitest runs `unit` files in parallel,
   and two Astro builds cannot safely share an output folder. See
-  [fixtures/README.md](fixtures/README.md).
+  [fixtures/README.md](../fixtures/README.md).
 - Add or update tests with every behavior change.
 
 ## Folders
@@ -90,7 +90,7 @@ as a broad local gate (see [the release check](../release/README.md#the-release-
 | `setup/` | `paths.js` and the global setup `clear-processing-caches.js` |
 | `repo/` | Repository checks: the architecture guard (`architecture.config.js`, `architecture.rules.js`, `architecture.test.js`), Markdown links, the path tripwire, the sort locale guard, the roots, the cache setup, the workflows and `action.yml` |
 | `e2e/` | Whole-package builds: the demo site, the 1.0 and 1.2 golden outputs, the 1.0 to 2.0 config compatibility, the 1.2 representations |
-| [`fixtures/`](fixtures/README.md) | Sites, frozen expected output, prebuilt build output, HTML samples, consumers, adapter projects |
+| [`../fixtures/`](../fixtures/README.md) | Not in this folder: it sits beside `test/` at the package top. Sites, frozen expected output, prebuilt build output, HTML samples, consumers, adapter projects |
 
 ## Paths
 
@@ -99,7 +99,7 @@ as a broad local gate (see [the release check](../release/README.md#the-release-
 | Export | Value |
 | --- | --- |
 | `PACKAGE_ROOT`, `REPO_ROOT` | The two roots, from [`ops/lib/paths.mjs`](../ops/lib/paths.mjs) |
-| `FIXTURES` | `test/fixtures` |
+| `FIXTURES` | `fixtures` |
 | `fixture(...segments)` | A path inside it, for example `fixture('sites', 'demo')` |
 | `ASTRO_BIN` | The Astro CLI entry, to spawn with `process.execPath` |
 | `installedBin(root, name, command?)` | A package's CLI entry as installed for the project at `root`, for example an example's own Astro |
@@ -113,7 +113,7 @@ constant, no counting `..` from `import.meta.url`), so a file move changes one l
 One config, [`testing/vitest.config.js`](../testing/vitest.config.js), defines seven
 projects. Its global setup runs once per run, whichever projects are selected (see
 [global setup](#global-setup)). The defaults are a 120-second test and hook timeout and an
-exclusion of `test/fixtures/**` and `examples/**`.
+exclusion of `fixtures/**` and `examples/**`.
 
 | Project | Script | Files | Needs |
 | --- | --- | --- | --- |
@@ -166,23 +166,23 @@ Every run starts with [`setup/clear-processing-caches.js`](setup/clear-processin
 whichever projects are selected. Fixture and example builds import the working tree's `src/`,
 but the processing cache keys on the package version, which does not change between source
 edits, so a warm cache could serve Markdown extracted by older code. The setup walks
-`test/fixtures` three levels deep and `examples/` one level deep and deletes only
+`fixtures` three levels deep and `examples/` one level deep and deletes only
 `.astro/aeo-cache/processing-v1`, keeping the ownership and IndexNow ledgers beside it. It does
 not descend into `node_modules`, `dist`, `src`, `public`, `seed`, dot-folders or symbolic
 links. `test/repo/clear-caches.test.js` covers it.
 
 ## Fixtures and frozen files
 
-Fixtures live in `test/fixtures/`, grouped by kind: `sites/`, `adapters/`, `golden/`,
+Fixtures live in `fixtures/`, grouped by kind: `sites/`, `adapters/`, `golden/`,
 `consumers/`, `prebuilt/`, `corpus/`, `html/` and `shared/`.
-[`test/fixtures/README.md`](fixtures/README.md) describes each one.
+[`fixtures/README.md`](../fixtures/README.md) describes each one.
 
 Some files record what a published release produced and must never be regenerated from the
 current implementation:
 
-- `test/fixtures/golden/golden-1.0/expected.json`: output of the actual 1.0 release.
-- `test/fixtures/golden/config-compat/expected-1.6.json`: output of the published 1.6.1 release.
-- `test/fixtures/golden/golden-1.2/expected.json`: the 1.2 managed graph and component payloads.
+- `fixtures/golden/golden-1.0/expected.json`: output of the actual 1.0 release.
+- `fixtures/golden/config-compat/expected-1.6.json`: output of the published 1.6.1 release.
+- `fixtures/golden/golden-1.2/expected.json`: the 1.2 managed graph and component payloads.
 
 The package's [`.gitattributes`](../.gitattributes) marks these files and the prebuilt and
 real-page HTML fixtures `-text`, so Git never converts their line endings. Git attributes sit
@@ -242,8 +242,8 @@ the working tree to scaffold `blog` and `starlight` outside the repository, inst
 | Script | Compiler | What it checks |
 | --- | --- | --- |
 | `typecheck` | Current TypeScript (`tsc --noEmit -p src`) | JSDoc types in every `src/**/*.js` and the `.d.ts` files, tests excluded. Options come from the shared base at the repository root, `kit/config/tsconfig.base.json` (`checkJs`, `strict`). |
-| `test:types` | TypeScript 5.5.4 (the `typescript-floor` dependency) | The published declarations as a TypeScript project sees them, through `test/fixtures/consumers/types-consumer/consumer.ts` |
-| `test:types:js` | TypeScript 5.5.4 | The same declarations from a checked JavaScript consumer, `test/fixtures/consumers/js-consumer/consumer.js` |
+| `test:types` | TypeScript 5.5.4 (the `typescript-floor` dependency) | The published declarations as a TypeScript project sees them, through `fixtures/consumers/types-consumer/consumer.ts` |
+| `test:types:js` | TypeScript 5.5.4 | The same declarations from a checked JavaScript consumer, `fixtures/consumers/js-consumer/consumer.js` |
 
 When a `.js` file has a hand-written `.d.ts` beside it with the same name, `tsc` takes the
 declaration and leaves the `.js` file out of the program. `typecheck` therefore never checks the

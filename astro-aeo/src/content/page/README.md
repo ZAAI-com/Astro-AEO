@@ -284,8 +284,8 @@ in the Node zone and is the only part that may read the filesystem, run git, imp
 | `build/collect.test.js` | `collectPages`: authored source resolution, processing cache use, dates and output-path confinement. |
 | `build/catalogs.test.js` | Catalog preflight, specifier resolution, pathname validation and overlay merging. |
 | `build/git-mtime.test.js` | The filesystem fallback of `getGitLastModified`. |
-| `catalog-failure.e2e.test.js` | Builds `test/fixtures/sites/catalog-failures`: failed catalogs neither fail the build nor suppress healthy ones. |
-| `marker-paths.e2e.test.js` | Builds `test/fixtures/sites/marker-paths`: markers are removed from file-format and status pages. |
+| `catalog-failure.e2e.test.js` | Builds `fixtures/sites/catalog-failures`: failed catalogs neither fail the build nor suppress healthy ones. |
+| `marker-paths.e2e.test.js` | Builds `fixtures/sites/marker-paths`: markers are removed from file-format and status pages. |
 
 The build-time marker pass and inferred markers are also covered by
 `src/engine/integration/strip-markers.test.js` and `src/platforms/starlight/marker.test.js`. All of

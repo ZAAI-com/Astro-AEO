@@ -97,8 +97,8 @@ exist only at the root, because they cover the whole repository.
 | `pnpm run test:examples` | Builds and audits every project in `examples/` |
 | `pnpm run test:trailing` | Trailing-slash matrix under a base path on the Node adapter |
 | `pnpm run typecheck` | `tsc` over the source JSDoc (`src/tsconfig.json`) |
-| `pnpm run test:types` | Public declarations on TypeScript 5.5 (`test/fixtures/consumers/types-consumer`) |
-| `pnpm run test:types:js` | The same for a JavaScript consumer (`test/fixtures/consumers/js-consumer`) |
+| `pnpm run test:types` | Public declarations on TypeScript 5.5 (`fixtures/consumers/types-consumer`) |
+| `pnpm run test:types:js` | The same for a JavaScript consumer (`fixtures/consumers/js-consumer`) |
 | `pnpm run test:starter` / `typecheck:starter` | The starter tool's `node:test` suite and its types (root only: they delegate to `create-astro-aeo`) |
 | `pnpm run create` | Runs the starter tool, `bundles/create-astro-aeo/`, to scaffold a project from an example: `pnpm run create -- ../my-site --template blog` (root only) |
 | `pnpm run format` / `lint` / `check` | Biome over the whole repository (root only): format in place, report lint violations, and the check CI enforces (formatting, lint errors and warnings) |

@@ -63,14 +63,12 @@ function climbsToAFolder(line) {
 
 /**
  * @param {string} directory
- * @param {string} [skip] A folder to leave out.
  * @returns {string[]}
  */
-function scripts(directory, skip) {
+function scripts(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
-    if (path === skip) return [];
-    if (entry.isDirectory()) return scripts(path, skip);
+    if (entry.isDirectory()) return scripts(path);
     return /\.(?:m?js)$/.test(entry.name) ? [path] : [];
   });
 }
@@ -107,8 +105,7 @@ describe('tool roots', () => {
   // Tests take the roots from test/setup/paths.js, so a moved test keeps finding the package.
   test('tests take their roots from test/setup/paths.js', () => {
     const self = join(PACKAGE_ROOT, 'test/repo/roots.test.js');
-    const fixtures = join(PACKAGE_ROOT, 'test/fixtures');
-    const files = [...scripts(join(PACKAGE_ROOT, 'src')).filter((file) => file.endsWith('.test.js')), ...scripts(join(PACKAGE_ROOT, 'test'), fixtures)].filter((file) => file !== self);
+    const files = [...scripts(join(PACKAGE_ROOT, 'src')).filter((file) => file.endsWith('.test.js')), ...scripts(join(PACKAGE_ROOT, 'test'))].filter((file) => file !== self);
     expect(files.length).toBeGreaterThan(150);
     const offenders = files.flatMap((file) =>
       readFileSync(file, 'utf8')

@@ -9,7 +9,7 @@
   "files": {
     "includes": [
       "**",
-      "!!astro-aeo/test/fixtures",
+      "!!astro-aeo/fixtures",
       "!astro-aeo/schema",
       "!astro-aeo/release/evidence",
       "!docs/rules.md",

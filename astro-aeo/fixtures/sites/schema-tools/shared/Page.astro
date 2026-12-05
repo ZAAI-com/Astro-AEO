@@ -2,7 +2,7 @@
 import { ArticleJsonLd, ProductJsonLd, SoftwareApplicationJsonLd, ReviewJsonLd,
   ItemListJsonLd, DatasetJsonLd, ProfilePageJsonLd, ServiceJsonLd, LocalBusinessJsonLd,
   FaqJsonLd, HowToJsonLd, BreadcrumbJsonLd, OrganizationJsonLd, SpeakableJsonLd } from 'astro-aeo/components';
-import { serializeJsonLd } from '../../../../../src/graph/schema/serialize-jsonld.js';
+import { serializeJsonLd } from '../../../../src/graph/schema/serialize-jsonld.js';
 const unsafe = 'Tool </script><script>alert("unsafe")</script>\u2028\u2029';
 const entity = Object.freeze({ name: unsafe, offers: Object.freeze({ '@type': 'Offer', price: 0 }) });
 const before = JSON.stringify(entity);

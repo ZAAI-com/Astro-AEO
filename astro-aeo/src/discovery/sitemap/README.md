@@ -100,7 +100,7 @@ Enforced by `test/repo/architecture.test.js` (rules and allow table in
 | `build/sitemap-finalize.test.js` | `unit` | `finalizeSitemapOutputs`: alias, advertisement and `robots.txt`. |
 | `build/sitemap-alias.test.js` | `unit` | `emitSitemapAlias`. |
 | `build/sitemap-validate.test.js` | `unit` | `validateLocalSitemap`, with the shared table `test/contracts/hreflang-url.js`. |
-| `sitemap.e2e.test.js` | `unit` | Real builds of `test/fixtures/sites/sitemap-filtered` (no sitemap advertised when filtering removes every page) and `test/fixtures/sites/sitemap-owned` (an endpoint-owned alias survives). |
+| `sitemap.e2e.test.js` | `unit` | Real builds of `fixtures/sites/sitemap-filtered` (no sitemap advertised when filtering removes every page) and `fixtures/sites/sitemap-owned` (an endpoint-owned alias survives). |
 | `test/e2e/index.e2e.test.js` | `unit` | The demo build auto-generates a sitemap and `robots.txt` references it. |
 
 ```bash
