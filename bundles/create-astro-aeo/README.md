@@ -15,7 +15,7 @@ pnpm run create -- ../my-site --template blog
 or, without pnpm's script runner:
 
 ```bash
-node packages/create-astro-aeo/src/create-astro-aeo.js ../my-site --template blog
+node bundles/create-astro-aeo/src/create-astro-aeo.js ../my-site --template blog
 ```
 
 A relative folder is taken from the repository root, so `../my-site` puts the project next to the

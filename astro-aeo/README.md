@@ -196,7 +196,7 @@ the same mix on Cloudflare (`emdash-cloudflare`). Each builds on its own and pas
 
 To start a project from a recipe, copy its folder: it installs `astro-aeo` from npm like any other
 project. In a clone of this repository, `pnpm run create -- ../my-site --template blog` makes that
-copy for you ([create-astro-aeo](../packages/create-astro-aeo/README.md)).
+copy for you ([create-astro-aeo](../bundles/create-astro-aeo/README.md)).
 
 ## Upgrading
 

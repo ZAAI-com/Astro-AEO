@@ -17,14 +17,14 @@ artifacts, and owns the corpus paths when a project page renders on demand.
 The repository is a pnpm workspace. Its root is a private manifest that holds the shared tooling
 (Biome, Changesets) and delegates every other script to a package. The members are the one
 published package, `astro-aeo/` (the only package folder at the root), the private starter tool
-`packages/create-astro-aeo/` (every other package lives in `packages/`), and the 14 private
+`bundles/create-astro-aeo/` (every other package lives in `bundles/`), and the 14 private
 example projects in `recipes/`, which link `astro-aeo` from the working tree.
 
 **Paths in this file and in the feature, kit and test READMEs that start with `src/`, `schema/`,
 `test/` or `kit/scripts/` (and `kit/benchmarks/`, `kit/release-evidence/`,
 `kit/config/vitest.config.js`) are relative to `astro-aeo/`.** Everything else (`docs/`,
 `recipes/`, `.github/`, `.changeset/`, `action.yml`, the shared `kit/config/` bases) is at the
-repository root, and paths in the starter are written in full (`packages/create-astro-aeo/...`).
+repository root, and paths in the starter are written in full (`bundles/create-astro-aeo/...`).
 
 In the package: `src/` is the shipped code, one folder per feature, and `schema/` holds generated
 JSON schemas (also shipped). `kit/` is maintainer tooling (with `kit/release-evidence/`, one record
@@ -38,12 +38,12 @@ front page) and `rules.md`, the generated audit rule reference (both frozen, see
 complete example projects, `kit/config/` the TypeScript and Biome bases shared by packages, and
 `action.yml` the GitHub Action.
 
-The starter, `packages/create-astro-aeo/`, is a private repository tool, never published: from a
+The starter, `bundles/create-astro-aeo/`, is a private repository tool, never published: from a
 clone, `pnpm run create -- ../my-site --template blog` scaffolds a new project from one of the
 recipes. `src/` holds the CLI and its colocated tests. It reads `recipes/` of the clone it runs in
 (the files git tracks, `astro-aeo` pinned to the current version, Markdown links that leave the
 recipe turned into GitHub URLs), fails outside a clone and refuses a target folder inside it.
-[Its README](../packages/create-astro-aeo/README.md) is the user documentation.
+[Its README](../bundles/create-astro-aeo/README.md) is the user documentation.
 
 | To learn | Read |
 | --- | --- |

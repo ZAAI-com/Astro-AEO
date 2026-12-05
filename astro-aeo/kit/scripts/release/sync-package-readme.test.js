@@ -20,7 +20,7 @@ describe('rebaseTarget', () => {
     expect(rebaseTarget('./docs/rules.md#rule-ids', FOLDER)).toBe('../docs/rules.md#rule-ids');
     expect(rebaseTarget('recipes/', FOLDER)).toBe('../recipes/');
     expect(rebaseTarget('.github/CONTRIBUTING.md', FOLDER)).toBe('../.github/CONTRIBUTING.md');
-    expect(rebaseTarget('packages/other/README.md', FOLDER)).toBe('../packages/other/README.md');
+    expect(rebaseTarget('bundles/other/README.md', FOLDER)).toBe('../bundles/other/README.md');
   });
 
   test('keeps absolute URLs, root-absolute paths and pure anchors', () => {
@@ -38,7 +38,7 @@ describe('rebaseTarget', () => {
     expect(rebaseTarget('release-evidence/', FOLDER, 'docs')).toBe('../docs/release-evidence/');
     expect(rebaseTarget('../recipes/', FOLDER, 'docs')).toBe('../recipes/');
     expect(rebaseTarget('../.github/CONTRIBUTING.md', FOLDER, 'docs')).toBe('../.github/CONTRIBUTING.md');
-    expect(rebaseTarget('../packages/other/README.md', FOLDER, 'docs')).toBe('../packages/other/README.md');
+    expect(rebaseTarget('../bundles/other/README.md', FOLDER, 'docs')).toBe('../bundles/other/README.md');
   });
 
   test('gives a link the same target from the root and from a subfolder', () => {

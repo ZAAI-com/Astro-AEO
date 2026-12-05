@@ -9,7 +9,7 @@ export const DEFAULT_FOLDER = 'astro-aeo-site';
 
 export const USAGE = `Usage:
   pnpm run create -- [folder] [options]
-  node packages/create-astro-aeo/src/create-astro-aeo.js [folder] [options]
+  node bundles/create-astro-aeo/src/create-astro-aeo.js [folder] [options]
 
 Creates a new Astro project with Astro-AEO from one of the recipes in recipes/.
 Run it from the root of a clone of the Astro-AEO repository: a relative folder is

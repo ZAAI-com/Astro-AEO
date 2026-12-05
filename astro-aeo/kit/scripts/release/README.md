@@ -36,7 +36,7 @@ A change needs a changeset when it touches a file that ships. `changedFilePatter
 Changesets matches the patterns against paths relative to each workspace member, so `src/**`
 covers `astro-aeo/src/**`. The root manifest, the starter and the recipes are private
 members: `privatePackages` keeps Changesets from versioning or tagging them, and their changes
-never need a changeset, even where a path such as `packages/create-astro-aeo/src/cli.js` matches a
+never need a changeset, even where a path such as `bundles/create-astro-aeo/src/cli.js` matches a
 pattern (`kit/scripts/release/check-changesets.test.js` proves it with the Changesets tooling). A
 feature README under `src/` ships in the tarball, so editing one counts. So does an edit of
 `docs/README.md` (the README GitHub shows on the repository's front page) or the root `LICENSE`:
@@ -87,7 +87,7 @@ Both modes start with these steps:
 | Oldest supported TypeScript consumer | `pnpm run test:types` | The declarations on TypeScript 5.5 |
 | JavaScript/JSDoc consumer | `pnpm run test:types:js` | The declarations from checked JavaScript |
 | Unit, CLI, and static build tests | `pnpm test` | The default suite, golden builds included |
-| Starter types | `pnpm run typecheck:starter` (repository root) | JSDoc types across `packages/create-astro-aeo/src/` |
+| Starter types | `pnpm run typecheck:starter` (repository root) | JSDoc types across `bundles/create-astro-aeo/src/` |
 | Starter CLI and scaffolding tests | `pnpm run test:starter` (repository root) | The starter's `node:test` suite, which scaffolds every recipe (see [the starter tool](../../../test/README.md#the-starter-tool)) |
 
 The quick gate then runs:
@@ -187,7 +187,7 @@ the published subpaths, and type-checks a TypeScript and a JSDoc consumer on Typ
 
 ## The starter end to end
 
-The starter, `packages/create-astro-aeo/`, is never packed or published: it reads `recipes/` in the
+The starter, `bundles/create-astro-aeo/`, is never packed or published: it reads `recipes/` in the
 clone it runs in. Its `node:test` suite compares every scaffolded recipe with the files git tracks
 (see [the starter tool](../../../test/README.md#the-starter-tool)); this step proves that such a
 project also works outside the repository, against the package as npm would install it.

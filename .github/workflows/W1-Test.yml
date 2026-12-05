@@ -332,5 +332,5 @@ jobs:
         run: node src/cli/astro-aeo.js validate test/fixtures/prebuilt/dist-valid
       # The starter declares the same Node floor; its suite needs only Node and git.
       - name: Starter tests under Node ${{ matrix.node }}
-        working-directory: packages/create-astro-aeo
+        working-directory: bundles/create-astro-aeo
         run: node --test "src/**/*.test.js"

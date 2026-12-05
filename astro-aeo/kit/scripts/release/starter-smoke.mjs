@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// Proves that a project the starter (packages/create-astro-aeo, a private repository tool)
+// Proves that a project the starter (bundles/create-astro-aeo, a private repository tool)
 // scaffolds works outside the repository. It packs astro-aeo, runs the starter from source to
 // scaffold the `blog` and `starlight` templates into scratch folders outside the repository,
 // installs each with the astro-aeo tarball in place of the registry version, and requires
@@ -13,7 +13,7 @@ import { isEntryPoint } from '../lib/entry.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../lib/paths.mjs';
 
 /** The starter's command, run from the working tree. */
-export const STARTER_COMMAND = join(REPO_ROOT, 'packages', 'create-astro-aeo', 'src', 'create-astro-aeo.js');
+export const STARTER_COMMAND = join(REPO_ROOT, 'bundles', 'create-astro-aeo', 'src', 'create-astro-aeo.js');
 
 /** Templates this check scaffolds, builds and audits. */
 export const SMOKE_TEMPLATES = ['blog', 'starlight'];

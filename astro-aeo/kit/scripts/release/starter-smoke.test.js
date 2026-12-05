@@ -19,8 +19,8 @@ describe('withTarball', () => {
 });
 
 describe('the starter it runs', () => {
-  test('is the bin of packages/create-astro-aeo, run from the working tree', () => {
-    const root = join(REPO_ROOT, 'packages', 'create-astro-aeo');
+  test('is the bin of bundles/create-astro-aeo, run from the working tree', () => {
+    const root = join(REPO_ROOT, 'bundles', 'create-astro-aeo');
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     expect(pkg.private).toBe(true);
     expect(resolve(root, pkg.bin['create-astro-aeo'])).toBe(STARTER_COMMAND);

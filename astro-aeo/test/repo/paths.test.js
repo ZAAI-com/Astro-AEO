@@ -256,11 +256,11 @@ function listFiles(directory, /** @type {RegExp} */ pattern) {
     .map((name) => `${directory}/${name}`);
 }
 
-/** The package workspace members: the published package (`astro-aeo/`, the one package at the root) and every folder under `packages/` with a manifest (the private starter tool). */
+/** The package workspace members: the published package (`astro-aeo/`, the one package at the root) and every folder under `bundles/` with a manifest (the private starter tool). */
 const MEMBER_ROOTS = [
   PACKAGE_ROOT,
-  ...readdirSync(join(REPO_ROOT, 'packages'))
-    .map((name) => join(REPO_ROOT, 'packages', name))
+  ...readdirSync(join(REPO_ROOT, 'bundles'))
+    .map((name) => join(REPO_ROOT, 'bundles', name))
     .filter((root) => existsSync(join(root, 'package.json'))),
 ].sort();
 

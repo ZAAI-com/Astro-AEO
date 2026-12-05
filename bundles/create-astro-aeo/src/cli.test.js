@@ -104,7 +104,7 @@ describe('information', () => {
         for (const [argv, cwd, shown] of [
           [[ROOT], scratch, ROOT],
           [['.'], ROOT, '.'],
-          [['packages'], ROOT, 'packages'],
+          [['bundles'], ROOT, 'bundles'],
         ]) {
           const { code, err } = await cli([...argv, '--template', 'blog', '--yes', '--force', '--dry-run'], { cwd });
           assert.equal(code, 1, shown);

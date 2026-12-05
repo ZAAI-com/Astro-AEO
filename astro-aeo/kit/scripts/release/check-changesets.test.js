@@ -60,7 +60,7 @@ const UNSHIPPED = [
 
 // The starter is a private repository tool, like the recipes: Changesets never versions it,
 // so no change to it, code, manifest or README alike, needs a changeset.
-const STARTER_DIR = 'packages/create-astro-aeo';
+const STARTER_DIR = 'bundles/create-astro-aeo';
 const STARTER = [`${STARTER_DIR}/package.json`, `${STARTER_DIR}/README.md`, `${STARTER_DIR}/src/cli.js`, `${STARTER_DIR}/src/templates.js`, `${STARTER_DIR}/src/cli.test.js`];
 
 /**

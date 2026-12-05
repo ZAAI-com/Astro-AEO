@@ -1,7 +1,7 @@
 {
   "name": "astro-aeo-workspace",
   "private": true,
-  "description": "Workspace root of the astro-aeo repository. The published package is astro-aeo/, the only package at the root; packages/create-astro-aeo is a private repository tool.",
+  "description": "Workspace root of the astro-aeo repository. The published package is astro-aeo/, the only package at the root; bundles/create-astro-aeo is a private repository tool.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -17,7 +17,7 @@
     "format": "biome format --write --config-path kit/config/biome.base.jsonc",
     "check": "biome ci --error-on-warnings --config-path kit/config/biome.base.jsonc",
     "changeset": "changeset",
-    "create": "node packages/create-astro-aeo/src/create-astro-aeo.js",
+    "create": "node bundles/create-astro-aeo/src/create-astro-aeo.js",
     "test": "pnpm --filter astro-aeo run test",
     "test:adapters": "pnpm --filter astro-aeo run test:adapters",
     "test:adapters:build": "pnpm --filter astro-aeo run test:adapters:build",

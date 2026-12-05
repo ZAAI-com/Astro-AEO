@@ -186,7 +186,7 @@ current implementation:
 
 The package's [`.gitattributes`](../.gitattributes) marks these files and the prebuilt and
 real-page HTML fixtures `-text`, so Git never converts their line endings. Git attributes sit
-beside the files they rule: `astro-aeo/`, `packages/create-astro-aeo/`, `docs/` and
+beside the files they rule: `astro-aeo/`, `bundles/create-astro-aeo/`, `docs/` and
 `recipes/` each have a `.gitattributes` (LF line endings, plus which files GitHub treats as
 generated, vendored or documentation). Files at the root and in `kit/`, `.github/` and
 `.changeset/` have no attributes.
@@ -213,13 +213,13 @@ changeset. Keep `config-compat`'s two configurations (`astro.legacy.config.mjs` 
 
 ## The starter tool
 
-`packages/create-astro-aeo/` (the private repository tool behind `pnpm run create`) has no Vitest.
+`bundles/create-astro-aeo/` (the private repository tool behind `pnpm run create`) has no Vitest.
 Its tests sit beside its code in `src/` as `*.test.js` and use `node:test`, so the tool needs no
 dependency to test itself:
 
 ```bash
-pnpm run test:starter      # node --test "src/**/*.test.js" in packages/create-astro-aeo
-pnpm run typecheck:starter # tsc --noEmit -p src in packages/create-astro-aeo
+pnpm run test:starter      # node --test "src/**/*.test.js" in bundles/create-astro-aeo
+pnpm run typecheck:starter # tsc --noEmit -p src in bundles/create-astro-aeo
 ```
 
 The suite covers argument parsing, the non-interactive paths (a missing folder fails instead of
@@ -299,7 +299,7 @@ every push to `main`:
 | `edge-runtime` | `test:edge` |
 | `action-smoke` | The repository's audit action (`uses: ./`) on a valid and a broken prebuilt build, without SARIF upload, with `working-directory: astro-aeo` so it runs the package's own CLI |
 | `astro-node-runtime` | [`X1-Node-Compat.yml`](../../.github/workflows/X1-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
-| `node-compat` (Node 22.22.1, 24, 26) | Runs in `astro-aeo/`. Installs with the `kit/config/.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks, the CLI, and the starter's `node:test` suite (in `packages/create-astro-aeo/`). The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
+| `node-compat` (Node 22.22.1, 24, 26) | Runs in `astro-aeo/`. Installs with the `kit/config/.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks, the CLI, and the starter's `node:test` suite (in `bundles/create-astro-aeo/`). The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
 
 A manual dispatch of W1-Test runs all of the above plus two jobs that pull requests never run:
 `release-readiness` (the full `release:check -- --require-clean`) and `action-upload` (a real
