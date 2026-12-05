@@ -1,0 +1,38 @@
+astro-aeo/testing/checks/workflows.test.js
+  s_6e417685d83f35::t_d8df0dee24cefb 13-28,30-35,37-39,59-60,69-81,91-94,96-133
+  s_6e417685d83f35::t_e093d22f6f1df2 29
+  s_6e417685d83f35::t_3bb63b019862b2 95
+astro-aeo/testing/README.md
+  s_6e417685d83f35::t_e093d22f6f1df2 349-356
+.github/actions/setup-ci/action.yml
+  s_6e417685d83f35::t_9adc9d336f8571 1-31
+.github/workflows/W2-Release.yml
+  s_6e417685d83f35::t_6dbabb7b9db95b 25,27
+astro-aeo/testing/checks/paths.test.js
+  s_6e417685d83f35::t_167a237089d8a9 289-296,306
+  s_6e417685d83f35::t_a17cb922fdef4d 312,323-326
+  s_6e417685d83f35::t_b8930b9b7cf6de 327-328
+kit/config/README.md
+  s_6e417685d83f35::t_e093d22f6f1df2 12
+.github/workflows/X1-Node-Compat.yml
+  s_6e417685d83f35::t_9adc9d336f8571 39
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_9adc9d336f8571 22,24,41,57,75,129,131,144,155,194
+  s_6e417685d83f35::t_6dbabb7b9db95b 218-222,232
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b6b01b924e1f23234560ed1a1a4b105aaac9f930",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
