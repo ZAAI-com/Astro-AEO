@@ -14,7 +14,7 @@ Biome and Vitest's file search both leave this folder alone, so neither tool rew
 | `html/` | `extract-real`: markup copied from live pages, with the Markdown each one converts to | `src/content/extract/real-pages.test.js` |
 | `corpus/` | `plan-matrix`: one text snapshot per cell of the corpus planner matrix, plus the hook order | `src/content/corpus/corpus-plan-matrix.test.js` |
 | `consumers/` | `types-consumer` (TypeScript 5.5) and `js-consumer` (JavaScript with JSDoc) | `pnpm run test:types`, `pnpm run test:types:js` |
-| `adapters/` | One project per adapter (`node`, `cloudflare`, `deno`, `netlify`, `vercel`, `static-cloudflare`), the two benchmark baseline apps, and `shared/` (pages and modules the adapter projects import) | `test/adapters/`, `testing/test-node-server-compat.mjs`, the benchmark scripts |
+| `adapters/` | One project per adapter (`node`, `cloudflare`, `deno`, `netlify`, `vercel`, `static-cloudflare`), the two benchmark baseline apps, and `shared/` (pages and modules the adapter projects import) | `src/request/serving/adapter-build.adapters.test.js`, `adapter-runtime.adapters.test.js`, `static-cloudflare.adapters.test.js`, `testing/test-node-server-compat.mjs`, the benchmark scripts |
 | `shared/` | `TabPanels.astro`, imported by the `demo` and `ssr-node` sites | The tab panel contract in `testing/contracts/tab-panels.js` |
 
 | Site | Used by |
@@ -22,7 +22,7 @@ Biome and Vitest's file search both leave this folder alone, so neither tool rew
 | `analytics-node` | `src/request/analytics/analytics.dev.test.js`, `analytics.ssr.test.js` |
 | `catalog-failures` | `src/content/page/catalog-failure.e2e.test.js` |
 | `demo` | `src/engine/integration/demo-site.e2e.test.js`, `src/request/serving/middleware.dev.test.js`, `pnpm run demo:dev`, `demo:build`, `demo:validate` |
-| `edge-static` | `src/request/edge/edge.e2e.test.js`, `test/edge/cloudflare-workerd.test.js` |
+| `edge-static` | `src/request/edge/edge.e2e.test.js`, `src/request/edge/cloudflare-workerd.edge.test.js` |
 | `marker-failure` | `src/engine/integration/build-failure.e2e.test.js` |
 | `marker-paths` | `src/content/page/marker-paths.e2e.test.js` |
 | `representations-1.2` | `src/engine/integration/representations-1.2.e2e.test.js` |

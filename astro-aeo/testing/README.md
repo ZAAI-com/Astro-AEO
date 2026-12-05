@@ -67,13 +67,17 @@ as a broad local gate (see [the release check](../release/README.md#the-release-
 | `*.e2e.test.js` | A `unit` test that runs `astro build`, so the slow build suites stay recognizable |
 | `*.dev.test.js` | Starts `astro dev`; collected only under `src/`, by the `dev` project |
 | `*.ssr.test.js` | Builds and boots an adapter server; collected only under `src/`, by the `ssr` project |
+| `*.adapters.test.js` | Builds the adapter fixtures or runs their request contract; collected only under `src/`, by the `adapters-build` and `adapters-runtime` projects, which list their files |
+| `*.edge.test.js` | Runs the edge handler in workerd through Wrangler; collected only under `src/`, by the `edge` project |
 
 - Tests are colocated next to the source they cover as `*.test.js`, under `src/`, `release/`, `benchmarks/`, `testing/` or `ops/`.
   The `src/` root and `src/entries/` hold no tests (the architecture guard's R9).
 - A default-configuration test that shells out to `astro build` is named `*.e2e.test.js`. It runs
   in `unit`, so CI's Node compatibility legs run it too.
-- `*.dev.test.js` and `*.ssr.test.js` must sit under `src/`: those projects include only `src/**`,
-  and `unit` excludes both suffixes everywhere.
+- `*.dev.test.js`, `*.ssr.test.js`, `*.adapters.test.js` and `*.edge.test.js` must sit under `src/`:
+  those projects include only `src/**`, and `unit` excludes all four suffixes everywhere. The two
+  adapter projects name their files in `vitest.config.js`, so a new `*.adapters.test.js` is added
+  there too.
 - A test that builds a whole site to check the package as a whole sits in `src/engine/integration/`,
   the feature that runs the build. A check of the repository itself (layout, links, paths,
   workflows) goes in `testing/checks/`.
@@ -89,8 +93,8 @@ as a broad local gate (see [the release check](../release/README.md#the-release-
 | `testing/` (this folder) | `vitest.config.js`, `paths.js`, the global setup `clear-processing-caches.js`, `adapter-helpers.js` (build an adapter fixture, start and stop its server, fetch with a host header), the two runners `check-runtime-version.mjs` and `test-node-server-compat.mjs`, and this guide |
 | `testing/contracts/` | Expectation tables several suites share, so they cannot disagree: `hreflang-url.js`, `schema-components.js`, `tab-panels.js`. They are not tests. The Accept table is not here: it ships as `src/base/shared/http/accept-contract.js`, which the middleware, the edge handlers and the workerd suite all import and test against directly |
 | `testing/checks/` | Repository checks: the architecture guard (`architecture.config.js`, `architecture.rules.js`, `architecture.test.js`), Markdown links, the path tripwire, the sort locale guard, the roots, the cache setup, the workflows and `action.yml`; and the example link and migration docs scripts |
-| `test/adapters/` | The adapter build and runtime suites |
-| `test/edge/` | `cloudflare-workerd.test.js`: the Cloudflare handler in workerd in front of a real static build |
+| `src/request/serving/` | Beside the middleware's own tests, the adapter suites: `adapter-build.adapters.test.js`, `adapter-runtime.adapters.test.js` and `static-cloudflare.adapters.test.js` |
+| `src/request/edge/` | Beside the edge handlers' own tests, `cloudflare-workerd.edge.test.js`: the Cloudflare handler in workerd in front of a real static build |
 | `test/examples/` | `examples.test.js` builds and audits each example; `emdash.test.js` builds the EmDash examples, seeds their databases and checks them on a running server |
 | `src/engine/integration/` | Beside the feature's own tests, the five whole-package builds: the demo site (`demo-site.e2e.test.js`), the 1.0 and 1.2 golden outputs, the 1.0 to 2.0 config compatibility, the 1.2 representations |
 | [`fixtures/`](../fixtures/README.md) | Not in this folder: it sits at the package top. Sites, frozen expected output, prebuilt build output, HTML samples, consumers, adapter projects |
@@ -120,7 +124,7 @@ below means a step of [`release/release-check.mjs`](../release/release-check.mjs
 | --- | --- | --- |
 | `check-migration-docs.mjs` | Fails unless the README's "Migrating to 2.0" section names every removed 1.0 key in `LEGACY_MOVES` and its canonical path | release:check, quick and full |
 | `check-example-links.mjs` | Fails unless every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to this working tree (`astro-aeo/`) in `pnpm-lock.yaml` and in its `node_modules`, not to a registry copy | release:check, quick and full; `test/examples/examples.test.js` |
-| `check-runtime-version.mjs` | `checkRuntimeVersion`: the installed Deno or Bun must equal its exact pin in the repository's `kit/config/.tool-versions` | Imported by `test/adapters/runtime.test.js` |
+| `check-runtime-version.mjs` | `checkRuntimeVersion`: the installed Deno or Bun must equal its exact pin in the repository's `kit/config/.tool-versions` | Imported by `src/request/serving/adapter-runtime.adapters.test.js` |
 | `test-node-server-compat.mjs` | Builds the Node adapter fixture and checks a real Node server under a base path, for one trailing-slash mode or all three (`--trailing-matrix`) | `pnpm run test:compat:node`; `pnpm run test:trailing` (release:check full); `X1-Node-Compat.yml` |
 
 Run the commands from the repository root, where each script delegates to the package with
@@ -154,12 +158,12 @@ exclusion of `fixtures/**` and `examples/**`.
 
 | Project | Script | Files | Needs |
 | --- | --- | --- | --- |
-| `unit` | `pnpm test` (or `pnpm test <file>` for one file), `test:watch` | `src/**/*.test.{js,ts}`, `ops/**`, `release/**`, `benchmarks/**` and `testing/**` (the same `*.test.{js,ts}`, which takes in `testing/checks/`), minus `*.dev.test.js` and `*.ssr.test.js` | Node only: unit, CLI and build e2e tests and the repository checks. The `*.e2e.test.js` files spawn `astro build`. Files run in parallel. |
+| `unit` | `pnpm test` (or `pnpm test <file>` for one file), `test:watch` | `src/**/*.test.{js,ts}`, `ops/**`, `release/**`, `benchmarks/**` and `testing/**` (the same `*.test.{js,ts}`, which takes in `testing/checks/`), minus `*.dev.test.js`, `*.ssr.test.js`, `*.adapters.test.js` and `*.edge.test.js` | Node only: unit, CLI and build e2e tests and the repository checks. The `*.e2e.test.js` files spawn `astro build`. Files run in parallel. |
 | `ssr` | `test:ssr` | `src/**/*.ssr.test.js` | Builds and boots an `@astrojs/node` server |
 | `dev` | `test:dev` | `src/**/*.dev.test.js` | Spawns `astro dev`; one file at a time |
-| `adapters-build` | `test:adapters:build` | `test/adapters/build.test.js` | Builds the Node, Cloudflare, Deno, Vercel, Netlify and static Cloudflare fixtures; one file at a time, 180-second timeout |
-| `adapters-runtime` | `test:adapters:runtime` | `test/adapters/runtime.test.js`, plus `test/adapters/static-cloudflare.test.js` when `cloudflare` is selected | The request contract on Node, workerd (through `astro preview`), Deno and Bun; one file at a time, 180-second timeout |
-| `edge` | `test:edge` | `test/edge/**/*.test.js` | The Cloudflare edge handler in real workerd, through Wrangler; one file at a time, 180-second timeout |
+| `adapters-build` | `test:adapters:build` | `src/request/serving/adapter-build.adapters.test.js` | Builds the Node, Cloudflare, Deno, Vercel, Netlify and static Cloudflare fixtures; one file at a time, 180-second timeout |
+| `adapters-runtime` | `test:adapters:runtime` | `src/request/serving/adapter-runtime.adapters.test.js`, plus `src/request/serving/static-cloudflare.adapters.test.js` when `cloudflare` is selected | The request contract on Node, workerd (through `astro preview`), Deno and Bun; one file at a time, 180-second timeout |
+| `edge` | `test:edge` | `src/**/*.edge.test.js` | The Cloudflare edge handler in real workerd, through Wrangler; one file at a time, 180-second timeout |
 | `examples` | `test:examples` | `test/examples/**/*.test.js` | Builds and audits every project under `examples/`; the EmDash examples also seed a database and run a server; 300-second timeout |
 
 Only `unit` runs in `pnpm test`; the others are opt-in because they build or boot real servers.

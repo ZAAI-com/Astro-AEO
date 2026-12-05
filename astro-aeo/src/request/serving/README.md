@@ -291,7 +291,7 @@ The development rewrite fallback:
 - The loopback destination is never taken from the Host header or any other caller input.
 - `dev-loopback.js` has no static importer (rule R5). It is reached only through the
   `astro-aeo:dev-loopback` module, which `build/virtual-plugin.js` references only in development
-  (`DEV_LOOPBACK_SOURCE` is `null` everywhere else). `test/adapters/build.test.js` asserts that its
+  (`DEV_LOOPBACK_SOURCE` is `null` everywhere else). `adapter-build.adapters.test.js` asserts that its
   sentinels and the dynamic-route loader's are absent from every adapter build.
 - `rewrite-diagnostics.js` is imported only by `artifact-handlers.js`, `html-fetcher.js`,
   `page-handlers.js` and `request-facts.js` (rule R5). It does ship in production builds: its
@@ -313,7 +313,9 @@ The development rewrite fallback:
 | `static-adapter-corpus.ssr.test.js` | `ssr` | Static output with an adapter on `fixtures/sites/static-adapter`. |
 | `middleware.dev.test.js` | `dev` | `astro dev` endpoints and parity with the build on `fixtures/sites/demo`, with `testing/contracts/tab-panels.js`. |
 | `dynamic-routes.dev.test.js`, `fallback-routes.dev.test.js`, `rewrite-fallback.dev.test.js` | `dev` | Development dynamic-route discovery, artifacts behind a redirect-owned `/404`, and the rewrite fallback for overlapping dynamic routes. Each writes its own temporary project under `.astro/` in the package root. |
-| `test/adapters/build.test.js`, `test/adapters/runtime.test.js` | `adapters-build`, `adapters-runtime` | Adapter builds without development sentinels, and the request contract on Node, workerd, Deno and Bun. |
+| `adapter-build.adapters.test.js` | `adapters-build` | Builds the Node, Cloudflare, Deno, Vercel, Netlify and static Cloudflare fixtures: no development sentinels, and the provider artifacts. |
+| `adapter-runtime.adapters.test.js` | `adapters-runtime` | The request contract on Node, workerd, Deno and Bun. |
+| `static-cloudflare.adapters.test.js` | `adapters-runtime` | A static build with the Cloudflare adapter in workerd, when `cloudflare` is among the selected runtimes. |
 
 The Accept table is `ACCEPT_CONTRACT` in `src/base/shared/http/accept-contract.js`. The middleware's
 negotiation (`src/base/shared/http/negotiate.test.js`) and the static edge handlers are tested

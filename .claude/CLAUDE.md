@@ -32,7 +32,7 @@ sorted by job: `release/` is the release gate and its checks (with `release/evid
 per release decision, gate or sign-off), `benchmarks/` the performance harnesses, `testing/` the
 Vitest config, the helpers tests share and the repository checks (`testing/checks/`, with the
 architecture guard), `fixtures/` the test sites and frozen expected output as plain data, and
-`ops/` the generators and shared helpers. `test/` holds the adapter, edge and example suites.
+`ops/` the generators and shared helpers. `test/` holds the example suites.
 `astro-aeo/docs/` (always written in full)
 holds the pages about the whole package that no feature owns: the upgrade notes for 1.2 to 1.4, the
 AI setup prompt and the standards and compatibility page. Only `src`, `schema`, `README.md` and
@@ -91,8 +91,8 @@ The architecture guard, `testing/checks/architecture.test.js`, enforces most of 
 - **Development-only code never reaches a production or adapter build.** The loopback
   (`src/request/serving/dev-loopback.js`) and the dynamic-route loaders are reached only through
   virtual modules emitted in `astro dev`: R5 forbids a static importer of the loopback, R4 keeps it
-  out of edge closures, and `test/adapters/build.test.js` checks every adapter build for their
-  sentinels. `src/request/serving/rewrite-diagnostics.js` does ship; R5 pins its four importers.
+  out of edge closures, and `src/request/serving/adapter-build.adapters.test.js` checks every
+  adapter build for their sentinels. `src/request/serving/rewrite-diagnostics.js` does ship; R5 pins its four importers.
 - **Middleware entry.** The bare specifier `astro-aeo/middleware`, registered with
   `order: 'pre'`. Vite resolves it, and registering it must not require an adapter
   (`src/request/analytics/build/analytics-plugin.test.js`).
@@ -164,8 +164,10 @@ never versioned, tagged or published.
 ## Tests
 
 - Put a test beside its code as `<name>.test.js`; add or update tests with every behavior change.
-  Name it `*.e2e.test.js` if it runs `astro build`, `*.dev.test.js` if it starts `astro dev`, and
-  `*.ssr.test.js` if it builds and boots an adapter server (those two only under `src/`).
+  Name it `*.e2e.test.js` if it runs `astro build`, `*.dev.test.js` if it starts `astro dev`,
+  `*.ssr.test.js` if it builds and boots an adapter server, `*.adapters.test.js` if it builds or
+  runs the adapter fixtures, and `*.edge.test.js` if it runs the edge handler in workerd (the last
+  four only under `src/`).
 - One Vitest config, `testing/vitest.config.js`, defines seven projects. Every caller passes
   `--config` and `--project`; the package scripts do it for you.
 - Tests take the roots and fixture paths from `testing/paths.js` (`fixture('sites', 'demo')`),

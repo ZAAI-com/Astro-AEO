@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { join } from 'node:path';
-import { checkRuntimeVersion } from '../../testing/check-runtime-version.mjs';
-import { ASTRO_BIN, buildAdapter, executableAvailable, fetchWithHost, fixture, startProcess, stopProcess, waitForReady } from '../../testing/adapter-helpers.js';
+import { checkRuntimeVersion } from '../../../testing/check-runtime-version.mjs';
+import { ASTRO_BIN, buildAdapter, executableAvailable, fetchWithHost, fixture, startProcess, stopProcess, waitForReady } from '../../../testing/adapter-helpers.js';
 
 const explicitRuntimes = process.env.ASTRO_AEO_ADAPTER_RUNTIMES;
 const selected = new Set((explicitRuntimes ?? 'node,cloudflare,deno,bun').split(',').map((name) => name.trim()));
@@ -104,7 +104,7 @@ const runtimes = [
     name: 'bun',
     fixture: 'node',
     pinned: true,
-    // Not 4574: static-cloudflare.test.js serves there, and when the Bun server was
+    // Not 4574: static-cloudflare.adapters.test.js serves there, and when the Bun server was
     // still answering on a shared port, that suite's requests reached this build.
     origin: 'http://127.0.0.1:4573',
     base: 'http://127.0.0.1:4573/docs',

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { ASTRO_BIN, buildAdapter, fetchWithHost, fixture, startProcess, stopProcess, waitForReady } from '../../testing/adapter-helpers.js';
+import { ASTRO_BIN, buildAdapter, fetchWithHost, fixture, startProcess, stopProcess, waitForReady } from '../../../testing/adapter-helpers.js';
 
 // Issue #8 was reported against @astrojs/cloudflare, and its author could not confirm
 // whether /llms-full.txt ever reached the worker. `astro preview` on this adapter runs
@@ -7,8 +7,8 @@ import { ASTRO_BIN, buildAdapter, fetchWithHost, fixture, startProcess, stopProc
 // not_found_handling nor run_worker_first set, so asset-before-worker precedence is
 // exactly what a deployment does. This file proves the reported request now succeeds.
 //
-// It lives outside runtime.test.js on purpose: that file's shared describe body runs the
-// full request contract against fixtures/adapters/shared, which this minimal fixture
+// It lives outside adapter-runtime.adapters.test.js on purpose: that file's shared describe body
+// runs the full request contract against fixtures/adapters/shared, which this minimal fixture
 // deliberately does not have.
 const ORIGIN = 'http://127.0.0.1:4574';
 const SITE_HOST = 'static-adapter.example.com';

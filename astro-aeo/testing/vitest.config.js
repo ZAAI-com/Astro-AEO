@@ -9,7 +9,7 @@ import { PACKAGE_ROOT } from '../ops/lib/paths.mjs';
 
 // Node always runs. Cloudflare, Deno, and Bun are selected explicitly by the test
 // environment because their production runtimes are not present everywhere.
-// runtime.test.js does its own per-runtime skipping. The static Cloudflare file has a
+// adapter-runtime.adapters.test.js does its own per-runtime skipping. The static Cloudflare file has a
 // single runtime, so it is selected here rather than booting workerd for an environment
 // that never asked for it.
 const selected = new Set((process.env.ASTRO_AEO_ADAPTER_RUNTIMES ?? 'node,cloudflare,deno,bun').split(',').map((name) => name.trim()));
@@ -43,10 +43,12 @@ export default defineConfig({
             // `testing/checks/` holds the repository-wide checks (roots, path tripwire, architecture guard).
             'testing/**/*.test.{js,ts}',
           ],
-          // The two e2e suites that boot a server are opt-in: *.dev.test.js spawns
+          // The suites that boot a server or a runtime are opt-in: *.dev.test.js spawns
           // `astro dev` (`test:dev`), *.ssr.test.js builds and boots an adapter server
-          // (`test:ssr`). Both would also race the build e2e for a fixture root.
-          exclude: ['**/*.dev.test.js', '**/*.ssr.test.js'],
+          // (`test:ssr`), *.adapters.test.js builds and runs the adapter fixtures
+          // (`test:adapters`), *.edge.test.js runs the edge handler in workerd (`test:edge`).
+          // The dev and ssr ones would also race the build e2e for a fixture root.
+          exclude: ['**/*.dev.test.js', '**/*.ssr.test.js', '**/*.adapters.test.js', '**/*.edge.test.js'],
         },
       },
       {
@@ -63,12 +65,12 @@ export default defineConfig({
       {
         // Every adapter owns its fixture root and output directories. The five builds
         // can therefore be release-gated without racing another Astro invocation.
-        test: { name: 'adapters-build', include: ['test/adapters/build.test.js'], ...serial(180000) },
+        test: { name: 'adapters-build', include: ['src/request/serving/adapter-build.adapters.test.js'], ...serial(180000) },
       },
       {
         test: {
           name: 'adapters-runtime',
-          include: ['test/adapters/runtime.test.js', ...(selected.has('cloudflare') ? ['test/adapters/static-cloudflare.test.js'] : [])],
+          include: ['src/request/serving/adapter-runtime.adapters.test.js', ...(selected.has('cloudflare') ? ['src/request/serving/static-cloudflare.adapters.test.js'] : [])],
           ...serial(180000),
         },
       },
@@ -76,7 +78,7 @@ export default defineConfig({
         // The static edge handlers inside a real edge runtime. The pure contract suite runs
         // in `unit`; this one boots workerd through Wrangler, so it is opt-in like the
         // adapter runtime suite.
-        test: { name: 'edge', include: ['test/edge/**/*.test.js'], ...serial(180000) },
+        test: { name: 'edge', include: ['src/**/*.edge.test.js'], ...serial(180000) },
       },
       {
         // Every example is a real Astro build, so this suite is opt-in like the adapter suites.
