@@ -13,8 +13,8 @@ import { withBase } from '../../shared/base-path.js';
  * transaction. Static builds alone add deterministic gzip siblings.
  *
  * @param {any[]} inputPages
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
- * @param {{ siteUrl: string; base: string; siteMeta: { name: string; description: string }; writer: any; runtime?: boolean; ragHook?: import('../rag/rag-plan.js').RagHook; tokenizer?: unknown; i18n?: import('../../shared/locale.js').LocaleSnapshot; diagnostics: import('../../index.js').Diagnostic[]; cache?: import('../../cache/stage-cache.js').StageCache }} env
+ * @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config
+ * @param {{ siteUrl: string; base: string; siteMeta: { name: string; description: string }; writer: any; runtime?: boolean; ragHook?: import('../rag/rag-plan.js').RagHook; tokenizer?: unknown; i18n?: import('../../shared/locale.js').LocaleSnapshot; diagnostics: import('../../entries/index.js').Diagnostic[]; cache?: import('../../cache/stage-cache.js').StageCache }} env
  */
 export async function stageCorpusArtifacts(inputPages, config, env) {
   const origin = normalizeOrigin(env.siteUrl) ?? '';
@@ -46,7 +46,7 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
   env.diagnostics.push(
     ...plan.diagnostics.map(
       (diagnostic) =>
-        /** @type {import('../../index.js').Diagnostic} */ ({
+        /** @type {import('../../entries/index.js').Diagnostic} */ ({
           version: /** @type {const} */ (1),
           ...diagnostic,
         }),
@@ -137,7 +137,7 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
     const canonicalPaths = new Set(manifest.locales.map((/** @type {any} */ locale) => locale.canonicalArtifact));
     if (manifest.artifacts.length === 0 || manifest.artifacts.every((/** @type {any} */ artifact) => !isAccepted(artifact.pathname)) || [...canonicalPaths].some((pathname) => !isAccepted(pathname))) {
       env.diagnostics.push(
-        /** @type {import('../../index.js').Diagnostic} */ ({
+        /** @type {import('../../entries/index.js').Diagnostic} */ ({
           version: 1,
           code: 'corpus-manifest-skipped',
           severity: 'warning',

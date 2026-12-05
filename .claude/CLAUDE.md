@@ -67,15 +67,17 @@ The architecture guard, `test/repo/architecture.test.js`, enforces most of these
 
 - **Zones.** The Node zone is `NODE_FEATURES` (`audit`, `cache`, `cli`, `config`, `doctor`,
   `integration`, `reports`), any `build/`, `cli/` or `node/` folder of a feature, and
-  `NODE_ENTRIES` (`src/index.js`, `src/starlight.js`, `src/emdash.js`). Every other `src/` file is
-  edge-safe: it enters consumer SSR and edge bundles, so it never imports `node:` or a Node
-  builtin, never reaches a Node-zone file, takes bare imports only from `BARE_ALLOW`, and never
-  uses `eval`, `Function` or a computed `import()` (R1, R2, R3, R14). Logic the build and the
-  request-time server share lives there, so both produce the same bytes. Keep its imports light.
+  `NODE_ENTRIES` (`src/entries/index.js`, `src/entries/starlight.js`,
+  `src/entries/emdash.js`). Every other `src/` file is edge-safe: it enters consumer SSR and
+  edge bundles, so it never imports `node:` or a Node builtin, never reaches a Node-zone file,
+  takes bare imports only from `BARE_ALLOW`, and never uses `eval`, `Function` or a computed
+  `import()` (R1, R2, R3, R14). Logic the build and the request-time server share lives there,
+  so both produce the same bytes. Keep its imports light.
 - **Feature imports.** `ALLOW` lists what each feature may import at run time (types are exempt).
   It is in dependency order, acyclic and exact: an allowance no import uses also fails (R6).
-- **`src/` root** holds only `package.json` export targets, plus `README.md` and `tsconfig.json`
-  (R9). Every other file sits in a feature folder (R10).
+- **`src/` root** holds only `README.md` and `tsconfig.json`. The entry files (the `exports`
+  targets that belong in no feature folder) sit in `src/entries/`, which holds nothing else (R9).
+  Every other file sits in a feature folder (R10).
 - **Runtime configuration stays serializable.** It crosses into server bundles as source text
   through `astro-aeo:runtime-config`. Function options apply during builds only; keep warnings and
   fallbacks explicit (`src/serving/build/serialize.test.js`).
@@ -94,7 +96,7 @@ The architecture guard, `test/repo/architecture.test.js`, enforces most of these
   under the collection flag; the build always strips it, and request-time responses are redacted,
   errors and opted-out pages included (`src/integration/strip-markers.test.js`,
   `src/page/marker-paths.e2e.test.js`).
-- **Five hooks.** `src/index.js` wires exactly `astro:config:setup`, `astro:server:start`,
+- **Five hooks.** `src/entries/index.js` wires exactly `astro:config:setup`, `astro:server:start`,
   `astro:config:done`, `astro:routes:resolved` and `astro:build:done`; `astro:server:start` only
   records the development server's address for the loopback
   (`src/integration/integration-lifecycle.test.js`).
@@ -136,7 +138,7 @@ never versioned, tagged or published.
   folder, a git install works only with pnpm's subdirectory selector
   (`pnpm add "github:ZAAI-com/Astro-AEO#path:/astro-aeo"`), which the full release
   gate exercises (`package-smoke.mjs --git`).
-- Public declarations are hand-written in 15 files: twelve `src/*.d.ts` and
+- Public declarations are hand-written in 15 files: twelve `src/entries/*.d.ts` and
   `src/edge/{cloudflare,netlify,vercel}.d.ts`. A provider subpath declares only the runtime
   exports it provides. Update declarations and consumer type tests with their code.
 - Five runtime dependencies: `@astrojs/sitemap`, `turndown`, `linkedom` (as `linkedom/worker`),

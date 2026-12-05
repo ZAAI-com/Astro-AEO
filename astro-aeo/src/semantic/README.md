@@ -61,7 +61,7 @@ scripts are inspected for graph assembly but never rewritten.
 
 | File | Role |
 | --- | --- |
-| `AeoHead.astro` | The `<AeoHead>` component. Writes one inert, escaped marker script (`application/vnd.astro-aeo-head+json`, `data-astro-aeo-head`) holding its props, and nothing else. Exported through `src/components.js`. |
+| `AeoHead.astro` | The `<AeoHead>` component. Writes one inert, escaped marker script (`application/vnd.astro-aeo-head+json`, `data-astro-aeo-head`) holding its props, and nothing else. Exported through `src/entries/components.js`. |
 | `head.js` | `enrichHtmlHead`: applies the AeoHead marker, or default metadata and graph inference, to rendered HTML through targeted ranges. Also `stripAeoHeadMarkers`, and re-exports the marker constants. |
 | `head-html.js` | The marker constants and the small tag, attribute, escaping and diagnostic helpers. |
 | `head-metadata.js` | Explicit AeoHead tags, `metadata.fillMissing` defaults, Open Graph and Twitter tags, and diagnostics for duplicate or conflicting singleton metadata. |

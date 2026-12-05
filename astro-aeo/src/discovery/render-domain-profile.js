@@ -8,7 +8,7 @@ import { normalizeOrigin } from '../shared/locale.js';
 
 /**
  * Build the domain-profile object from config.
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {string} siteUrl  Site origin (fallback for website).
  * @returns {Record<string, unknown>}
  */

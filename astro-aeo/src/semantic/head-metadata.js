@@ -10,7 +10,7 @@ import { attr, diagnostic, escapeAttribute, escapeText, hasMeta, hasMetaOrPendin
  * @param {Record<string, any>} head
  * @param {string | undefined} canonical
  * @param {{ siteUrl: string }} site
- * @param {import('../index.js').Diagnostic[]} diagnostics
+ * @param {import('../entries/index.js').Diagnostic[]} diagnostics
  * @param {string} pathname
  */
 export function applyExplicitMetadata(html, head, canonical, site, diagnostics, pathname) {
@@ -119,9 +119,9 @@ export function applyExplicitMetadata(html, head, canonical, site, diagnostics, 
 /**
  * @param {string} html
  * @param {Record<string, any> | undefined} head
- * @param {import('../index.js').AeoPageRecord} page
+ * @param {import('../entries/index.js').AeoPageRecord} page
  * @param {string | undefined} canonical
- * @param {import('../index.js').MetadataDefaults} defaults
+ * @param {import('../entries/index.js').MetadataDefaults} defaults
  * @param {{ siteUrl: string }} site
  */
 export function fillMissingMetadata(html, head, page, canonical, defaults, site) {
@@ -289,7 +289,7 @@ function twitterTags(head, canonical, site) {
  * deliberately excluded.
  * @param {string} html
  * @param {string} pathname
- * @returns {import('../index.js').Diagnostic[]}
+ * @returns {import('../entries/index.js').Diagnostic[]}
  */
 export function metadataDiagnostics(html, pathname) {
   /** @type {Map<string, string[]>} */

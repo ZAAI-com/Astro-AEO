@@ -19,7 +19,7 @@ import { extractEditorialFacts } from './editorial.js';
  * @property {string} [documentUrl]       Absolute base for same-page structured-data references.
  * @property {string} [version]
  * @property {string} [locale]
- * @property {import('../index.js').VersionPageAlternate[]} [versionAlternates]
+ * @property {import('../entries/index.js').VersionPageAlternate[]} [versionAlternates]
  * @property {string} [language]
  * @property {boolean} noindex
  * @property {{ language: string; href: string }[]} alternates
@@ -135,9 +135,9 @@ export function factsFromPageRecord(page) {
     ...(page.language ? { language: page.language } : {}),
     ...(page.version ? { version: page.version } : {}),
     ...(page.locale ? { locale: page.locale } : {}),
-    ...(page.alternates?.some((alternate) => alternate.kind === 'version') ? { versionAlternates: /** @type {import('../index.js').VersionPageAlternate[]} */ (page.alternates.filter((alternate) => alternate.kind === 'version')) } : {}),
+    ...(page.alternates?.some((alternate) => alternate.kind === 'version') ? { versionAlternates: /** @type {import('../entries/index.js').VersionPageAlternate[]} */ (page.alternates.filter((alternate) => alternate.kind === 'version')) } : {}),
     noindex: page.directives?.index === false,
-    alternates: (page.alternates ?? []).filter((alternate) => alternate.kind !== 'version').map((alternate) => ({ language: /** @type {import('../index.js').LanguagePageAlternate} */ (alternate).language, href: alternate.url })),
+    alternates: (page.alternates ?? []).filter((alternate) => alternate.kind !== 'version').map((alternate) => ({ language: /** @type {import('../entries/index.js').LanguagePageAlternate} */ (alternate).language, href: alternate.url })),
     markdownAlternates: [],
     links: [],
     anchors: new Set(),

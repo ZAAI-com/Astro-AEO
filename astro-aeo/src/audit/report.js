@@ -4,8 +4,8 @@ import { AUDIT_CATEGORIES } from './rules.js';
 import { scoreFindings } from './score.js';
 
 /**
- * @typedef {import('../index.js').Finding} Finding
- * @typedef {import('../index.js').AuditReportV1} AuditReportV1
+ * @typedef {import('../entries/index.js').Finding} Finding
+ * @typedef {import('../entries/index.js').AuditReportV1} AuditReportV1
  */
 
 const SEVERITY_RANK = Object.freeze({ error: 0, warning: 1, info: 2 });
@@ -45,7 +45,7 @@ export function compareFindings(left, right) {
  *   findings: readonly Finding[];
  *   pagesChecked?: number;
  *   languageCount?: number;
- *   applicability?: readonly import('../index.js').AuditApplicability[];
+ *   applicability?: readonly import('../entries/index.js').AuditApplicability[];
  *   scope?: AuditReportV1['scope'];
  *   score?: boolean;
  * }} input

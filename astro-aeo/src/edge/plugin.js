@@ -9,7 +9,7 @@ export const EDGE_PROVIDERS = /** @type {const} */ (['cloudflare', 'netlify', 'v
  * core artifact under normal ownership arbitration.
  *
  * @param {typeof EDGE_PROVIDERS[number]} provider
- * @returns {import('../index.js').AstroAeoPlugin & { astroAeoEdge: { provider: typeof EDGE_PROVIDERS[number] } }}
+ * @returns {import('../entries/index.js').AstroAeoPlugin & { astroAeoEdge: { provider: typeof EDGE_PROVIDERS[number] } }}
  */
 export function createEdgePlugin(provider) {
   return {

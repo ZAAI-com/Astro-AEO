@@ -310,7 +310,7 @@ export async function planRagFamily(scope, run, diagnostics) {
   if (rag) {
     diagnostics.push(...rag.diagnostics);
     if (input.config.corpus.rag.publish) {
-      const addRag = async (/** @type {string} */ pathname, /** @type {string|null} */ locale, /** @type {import('../index.js').RagRecordV1[]} */ records) => addText(pathname, 'rag', locale, null, null, serializeRagRecords(records));
+      const addRag = async (/** @type {string} */ pathname, /** @type {string|null} */ locale, /** @type {import('../entries/index.js').RagRecordV1[]} */ records) => addText(pathname, 'rag', locale, null, null, serializeRagRecords(records));
       if (mode === 'global' || mode === 'both' || (mode === 'auto' && topologyLocaleCount <= 1)) await addRag('/llms/rag.jsonl', topologyLocaleCount <= 1 ? (locales[0]?.locale ?? null) : null, rag.records);
       if (mode === 'locale' || mode === 'both' || (mode === 'auto' && topologyLocaleCount > 1))
         for (const locale of locales)

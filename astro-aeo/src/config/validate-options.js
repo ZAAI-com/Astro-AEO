@@ -35,15 +35,15 @@ export function validateCatalogs(catalogs) {
   }
 }
 
-/** @param {import('../index.js').ExtractionOptions | undefined} extraction */
+/** @param {import('../entries/index.js').ExtractionOptions | undefined} extraction */
 export function validateExtractionSelectors(extraction) {
   if (!extraction) return;
   assertValidExtractionOptions(parseDocument('<html></html>'), 'markdown.extraction', extraction);
 }
 
 /**
- * @param {import('../index.js').MarkdownRendererConfig[] | undefined} renderers
- * @returns {import('../index.js').MarkdownRendererConfig[]}
+ * @param {import('../entries/index.js').MarkdownRendererConfig[] | undefined} renderers
+ * @returns {import('../entries/index.js').MarkdownRendererConfig[]}
  */
 export function validateRenderers(renderers) {
   if (renderers === undefined) return [];
@@ -93,7 +93,7 @@ export function validateReplacementPaths(paths) {
   return normalized;
 }
 
-/** @param {unknown} defaults @returns {import('../index.js').MetadataDefaults} */
+/** @param {unknown} defaults @returns {import('../entries/index.js').MetadataDefaults} */
 export function validateMetadataDefaults(defaults) {
   if (defaults === undefined) return {};
   if (!isPlainObject(defaults)) {
@@ -104,12 +104,12 @@ export function validateMetadataDefaults(defaults) {
   if (unknown) {
     throw new AeoConfigError(`astro-aeo: metadata.defaults.${unknown} is not a supported 1.2 default.`);
   }
-  return /** @type {import('../index.js').MetadataDefaults} */ (cloneConfigJson(defaults, 'metadata.defaults'));
+  return /** @type {import('../entries/index.js').MetadataDefaults} */ (cloneConfigJson(defaults, 'metadata.defaults'));
 }
 
 /**
- * @param {import('../index.js').SchemaOptions | undefined} input
- * @returns {Required<import('../index.js').SchemaOptions> & { corpus: Required<import('../index.js').SchemaCorpusOptions> }}
+ * @param {import('../entries/index.js').SchemaOptions | undefined} input
+ * @returns {Required<import('../entries/index.js').SchemaOptions> & { corpus: Required<import('../entries/index.js').SchemaCorpusOptions> }}
  */
 export function validateSchemaOptions(input = {}) {
   const infer = input.infer ?? ['website', 'webpage', 'breadcrumbs'];
@@ -139,8 +139,8 @@ export function validateSchemaOptions(input = {}) {
 }
 
 /**
- * @param {import('../index.js').ValidationOptions | undefined} input
- * @returns {Required<import('../index.js').ValidationOptions>}
+ * @param {import('../entries/index.js').ValidationOptions | undefined} input
+ * @returns {Required<import('../entries/index.js').ValidationOptions>}
  */
 export function validateValidationOptions(input = {}) {
   const onBuild = input.onBuild ?? 'artifacts';
@@ -151,12 +151,12 @@ export function validateValidationOptions(input = {}) {
   if (!['error', 'warning'].includes(failOn)) {
     throw new AeoConfigError('astro-aeo: validation.failOn must be "error" or "warning".');
   }
-  return /** @type {Required<import('../index.js').ValidationOptions>} */ ({ onBuild, failOn });
+  return /** @type {Required<import('../entries/index.js').ValidationOptions>} */ ({ onBuild, failOn });
 }
 
 /**
- * @param {import('../index.js').AstroAeoPlugin[] | undefined} plugins
- * @returns {import('../index.js').AstroAeoPlugin[]}
+ * @param {import('../entries/index.js').AstroAeoPlugin[] | undefined} plugins
+ * @returns {import('../entries/index.js').AstroAeoPlugin[]}
  */
 export function validatePlugins(plugins) {
   if (plugins === undefined) return [];

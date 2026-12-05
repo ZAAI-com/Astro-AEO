@@ -3,7 +3,8 @@
 ---
 
 Reorganize the package's internal source layout by feature. Public import paths, the `astro-aeo`
-command, the GitHub Action and all generated output are unchanged.
+command, the GitHub Action and all generated output are unchanged. The entry files that belong to
+no feature now sit in `src/entries/`, and the `exports` map points there under the same subpaths.
 
 The documentation moved with the code. The repository README, now `docs/README.md`, is a short
 landing page, and each feature has its own reference in `src/<feature>/README.md`, which ships in

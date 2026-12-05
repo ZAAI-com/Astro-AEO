@@ -18,12 +18,12 @@ features; this folder decides the order and owns the state between hooks.
 
 ### File map
 
-Paths are relative to this folder. Root entry files are named from the package root.
+Paths are relative to this folder. Entry files in `src/entries/` are named from the package root.
 
 | File | Role |
 |---|---|
-| `src/index.js` | Entry for `astro-aeo`. `aeo()` creates one state object, wires the five Astro hooks, and attaches the IndexNow prepare provider as a non-enumerable property. |
-| `src/index.d.ts` | Hand-written public types for `astro-aeo`, including the configuration, diagnostic, finding and report types other features reference. |
+| `src/entries/index.js` | Entry for `astro-aeo`. `aeo()` creates one state object, wires the five Astro hooks, and attaches the IndexNow prepare provider as a non-enumerable property. |
+| `src/entries/index.d.ts` | Hand-written public types for `astro-aeo`, including the configuration, diagnostic, finding and report types other features reference. |
 | `state.js` | `createIntegrationState`: the one flat object an `aeo()` instance keeps between hooks, documented field by field with the hook that writes it. |
 | `hooks/config-setup.js` | `astro:config:setup`: resolves the configuration, creates the plugin dispatcher, plans the sitemap, checks the edge and analytics setup, injects the fallback routes, registers the sitemap finalizer and the Vite plugins, and adds the `pre` middleware. |
 | `hooks/config-done.js` | `astro:config:done`: records the site facts, preflights catalog modules, Markdown renderers, the analytics module and the corpus tokenizer, injects the `App.Locals` type, and runs the `allowedDomains` check. |
@@ -53,16 +53,17 @@ Paths are relative to this folder. Root entry files are named from the package r
 `integration` may import `analytics`, `audit`, `cache`, `config`, `corpus`, `discovery`, `edge`,
 `markdown`, `output`, `page`, `plugins`, `renderers`, `semantic`, `serving` and `shared` (`ALLOW` in
 [`architecture.config.js`](../../test/repo/architecture.config.js)). `starlight` and `emdash` import
-it, through their Node-zone entries `src/starlight.js` and `src/emdash.js`. The whole folder and
-`src/index.js` are in the Node zone, so no edge-safe file may import them; code that must run at
-request time reaches the runtime through the Vite plugin and the middleware, not through an import.
-`hooks` and `build-stages` are declared sub-areas. Enforced by `test/repo/architecture.test.js`.
+it, through their Node-zone entries `src/entries/starlight.js` and `src/entries/emdash.js`. The
+whole folder and `src/entries/index.js` are in the Node zone, so no edge-safe file may import them;
+code that must run at request time reaches the runtime through the Vite plugin and the middleware,
+not through an import. `hooks` and `build-stages` are declared sub-areas. Enforced by
+`test/repo/architecture.test.js`.
 
 ### Invariants
 
 Hooks and state:
 
-- `src/index.js` wires exactly five hooks: `astro:config:setup`, `astro:server:start`,
+- `src/entries/index.js` wires exactly five hooks: `astro:config:setup`, `astro:server:start`,
   `astro:config:done`, `astro:routes:resolved` and `astro:build:done`. `astro:server:start`
   (`onServerStart` in `runtime-snapshot.js`) exists only to record the development server's bound
   address for the development loopback; outside `astro dev` it clears it. The loopback origin is

@@ -17,9 +17,9 @@ function isArtifactEnvelope(value, expected) {
 
 /**
  * @param {Awaited<ReturnType<typeof import('../../plugins/build/dispatcher.js').createPluginDispatcher>>} dispatcher
- * @param {import('../../index.js').AeoPageRecord[]} pages
+ * @param {import('../../entries/index.js').AeoPageRecord[]} pages
  * @param {ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>} writer
- * @param {import('../../index.js').Diagnostic[]} diagnostics
+ * @param {import('../../entries/index.js').Diagnostic[]} diagnostics
  * @param {boolean} runtimeOutput
  */
 export async function emitPluginArtifacts(dispatcher, pages, writer, diagnostics, runtimeOutput) {
@@ -86,8 +86,8 @@ export async function emitPluginArtifacts(dispatcher, pages, writer, diagnostics
  * and HTML transform has been staged, but before the ownership writer applies
  * the validation threshold and commits any enrichment.
  * @param {Awaited<ReturnType<typeof import('../../plugins/build/dispatcher.js').createPluginDispatcher>>} dispatcher
- * @param {import('../../index.js').AeoPageRecord[]} pages
- * @param {import('../../index.js').Diagnostic[]} diagnostics
+ * @param {import('../../entries/index.js').AeoPageRecord[]} pages
+ * @param {import('../../entries/index.js').Diagnostic[]} diagnostics
  */
 export async function runBuildComplete(dispatcher, pages, diagnostics) {
   const summary = await dispatcher.run(

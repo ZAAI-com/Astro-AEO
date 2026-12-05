@@ -1,5 +1,5 @@
 // @ts-check
-import { createGraph, serializeGraph, validateGraph } from '../schema.js';
+import { createGraph, serializeGraph, validateGraph } from '../entries/schema.js';
 import { MANAGED_GRAPH_ATTRIBUTE } from './head.js';
 import { htmlElementRanges, htmlTagAttribute, insertIntoHead, removeHtmlElements } from '../shared/html/html-head-ranges.js';
 import { isRecord } from '../shared/object.js';
@@ -10,12 +10,12 @@ import { isRecord } from '../shared/object.js';
  * boundary, so plugins cannot accidentally rewrite authored scripts.
  *
  * @param {object} input
- * @param {{ html: string; graph: import('../schema.js').AeoGraph | null; normalizedGraph: import('../schema.js').AeoGraph | null; authoredGraph: import('../schema.js').AeoGraph | null; canonicalUrl?: string }} input.baseline
- * @param {{ html: string; page: import('../index.js').AeoPageRecord; graph: import('../schema.js').AeoGraph | null; normalizedGraph?: import('../schema.js').AeoGraph | null; [key: string]: any }} input.value
+ * @param {{ html: string; graph: import('../entries/schema.js').AeoGraph | null; normalizedGraph: import('../entries/schema.js').AeoGraph | null; authoredGraph: import('../entries/schema.js').AeoGraph | null; canonicalUrl?: string }} input.baseline
+ * @param {{ html: string; page: import('../entries/index.js').AeoPageRecord; graph: import('../entries/schema.js').AeoGraph | null; normalizedGraph?: import('../entries/schema.js').AeoGraph | null; [key: string]: any }} input.value
  * @param {string | undefined} input.siteUrl
  * @param {boolean} input.strictReferences
  * @param {string} input.pathname
- * @returns {{ valid: true; value: { html: string; page: import('../index.js').AeoPageRecord; graph: import('../schema.js').AeoGraph | null; normalizedGraph: import('../schema.js').AeoGraph | null; [key: string]: any }; diagnostics: import('../index.js').Diagnostic[]; changes: { graph: boolean; normalizedGraph: boolean; managedPatch: SemanticGraphPatch } } | { valid: false; diagnostics: import('../index.js').Diagnostic[] }}
+ * @returns {{ valid: true; value: { html: string; page: import('../entries/index.js').AeoPageRecord; graph: import('../entries/schema.js').AeoGraph | null; normalizedGraph: import('../entries/schema.js').AeoGraph | null; [key: string]: any }; diagnostics: import('../entries/index.js').Diagnostic[]; changes: { graph: boolean; normalizedGraph: boolean; managedPatch: SemanticGraphPatch } } | { valid: false; diagnostics: import('../entries/index.js').Diagnostic[] }}
  */
 export function reconcileSemanticEnvelope({ baseline, value, siteUrl, strictReferences, pathname }) {
   if (!sameAuthoredJsonLd(baseline.html, value.html)) {
@@ -130,8 +130,8 @@ export function reconcileSemanticEnvelope({ baseline, value, siteUrl, strictRefe
 /**
  * @typedef {{
  *   operations: Array<
- *     | { kind: 'add'; after: import('../schema.js').GraphEntry }
- *     | { kind: 'remove'; before: import('../schema.js').GraphEntry }
+ *     | { kind: 'add'; after: import('../entries/schema.js').GraphEntry }
+ *     | { kind: 'remove'; before: import('../entries/schema.js').GraphEntry }
  *     | { kind: 'update'; id: string; entity: ValuePatch | null; roles: ValuePatch | null; provenance: ValuePatch | null }
  *   >,
  * }} SemanticGraphPatch
@@ -150,9 +150,9 @@ export function reconcileSemanticEnvelope({ baseline, value, siteUrl, strictRefe
  * A false result means a later integration changed the same semantic fact and
  * the deferred transform must fail closed.
  *
- * @param {import('../schema.js').AeoGraph | null} baseline
+ * @param {import('../entries/schema.js').AeoGraph | null} baseline
  * @param {SemanticGraphPatch} patch
- * @returns {{ valid: true; graph: import('../schema.js').AeoGraph | null } | { valid: false }}
+ * @returns {{ valid: true; graph: import('../entries/schema.js').AeoGraph | null } | { valid: false }}
  */
 export function applySemanticGraphPatch(baseline, patch) {
   const entries = (baseline?.entries ?? []).map(cloneEntry);
@@ -196,8 +196,8 @@ export function applySemanticGraphPatch(baseline, patch) {
 }
 
 /**
- * @param {import('../schema.js').AeoGraph | null} before
- * @param {import('../schema.js').AeoGraph | null} after
+ * @param {import('../entries/schema.js').AeoGraph | null} before
+ * @param {import('../entries/schema.js').AeoGraph | null} after
  * @returns {SemanticGraphPatch}
  */
 function createSemanticGraphPatch(before, after) {
@@ -381,8 +381,8 @@ function addArrayValue(output, addition) {
 }
 
 /**
- * @param {import('../schema.js').GraphEntry} current
- * @param {import('../schema.js').GraphEntry} addition
+ * @param {import('../entries/schema.js').GraphEntry} current
+ * @param {import('../entries/schema.js').GraphEntry} addition
  */
 function mergeAddedEntry(current, addition) {
   return {
@@ -392,12 +392,12 @@ function mergeAddedEntry(current, addition) {
   };
 }
 
-/** @param {import('../schema.js').GraphEntry[]} entries @param {string} id */
+/** @param {import('../entries/schema.js').GraphEntry[]} entries @param {string} id */
 function findEntry(entries, id) {
   return entries.findIndex((entry) => entryId(entry) === id);
 }
 
-/** @param {import('../schema.js').GraphEntry} entry */
+/** @param {import('../entries/schema.js').GraphEntry} entry */
 function entryId(entry) {
   return valueId(entry.entity);
 }
@@ -407,7 +407,7 @@ function valueId(value) {
   return isRecord(value) && typeof value['@id'] === 'string' ? value['@id'] : undefined;
 }
 
-/** @param {import('../schema.js').GraphEntry} entry */
+/** @param {import('../entries/schema.js').GraphEntry} entry */
 function cloneEntry(entry) {
   return {
     entity: cloneValue(entry.entity),
@@ -423,7 +423,7 @@ function cloneValue(value) {
   return value;
 }
 
-/** @param {import('../schema.js').GraphEntry} left @param {import('../schema.js').GraphEntry} right */
+/** @param {import('../entries/schema.js').GraphEntry} left @param {import('../entries/schema.js').GraphEntry} right */
 function sameEntry(left, right) {
   return sameEntity(left.entity, right.entity) && sameEntryMetadata(left, right);
 }
@@ -431,8 +431,8 @@ function sameEntry(left, right) {
 class SemanticPatchConflictError extends Error {}
 
 /**
- * @param {import('../schema.js').AeoGraph} authoredGraph
- * @param {import('../schema.js').AeoGraph | null} managedGraph
+ * @param {import('../entries/schema.js').AeoGraph} authoredGraph
+ * @param {import('../entries/schema.js').AeoGraph | null} managedGraph
  * @param {{ canonicalUrl: string; siteUrl?: string; strictReferences: boolean }} options
  */
 function combineGraphs(authoredGraph, managedGraph, options) {
@@ -444,7 +444,7 @@ function combineGraphs(authoredGraph, managedGraph, options) {
 }
 
 /**
- * @param {import('../schema.js').AeoGraph | null} graph
+ * @param {import('../entries/schema.js').AeoGraph | null} graph
  * @param {{ canonicalUrl: string; siteUrl?: string; strictReferences: boolean }} options
  */
 function normalizePluginGraph(graph, options) {
@@ -462,9 +462,9 @@ function normalizePluginGraph(graph, options) {
 }
 
 /**
- * @param {import('../schema.js').AeoGraph | null} combinedGraph
- * @param {import('../schema.js').AeoGraph} authoredGraph
- * @returns {import('../schema.js').AeoGraph | null}
+ * @param {import('../entries/schema.js').AeoGraph | null} combinedGraph
+ * @param {import('../entries/schema.js').AeoGraph} authoredGraph
+ * @returns {import('../entries/schema.js').AeoGraph | null}
  */
 function managedDelta(combinedGraph, authoredGraph) {
   if (!combinedGraph) return null;
@@ -597,7 +597,7 @@ function identityEntity(entity) {
 
 /**
  * @param {string} html
- * @param {import('../schema.js').AeoGraph | null} graph
+ * @param {import('../entries/schema.js').AeoGraph | null} graph
  * @param {{ documentCanonical: string; siteUrl?: string }} options
  */
 function renderManagedGraph(html, graph, options) {
@@ -616,15 +616,15 @@ export function removeManagedGraph(html) {
   return removeHtmlElements(html, 'script', ({ source }) => htmlTagAttribute(source, MANAGED_GRAPH_ATTRIBUTE) !== undefined);
 }
 
-/** @param {import('../schema.js').AeoGraph | null | undefined} graph */
+/** @param {import('../entries/schema.js').AeoGraph | null | undefined} graph */
 function graphOrNull(graph) {
   return graph?.entries?.length ? graph : null;
 }
 
-/** @param {import('../schema.js').AeoGraph | null} left @param {import('../schema.js').AeoGraph | null} right */
+/** @param {import('../entries/schema.js').AeoGraph | null} left @param {import('../entries/schema.js').AeoGraph | null} right */
 export function sameSemanticGraph(left, right) {
   if (left === null || right === null) return left === right;
-  /** @param {import('../schema.js').AeoGraph} graph */
+  /** @param {import('../entries/schema.js').AeoGraph} graph */
   const signature = (graph) =>
     stableJson({
       entries: graph.entries
@@ -640,10 +640,10 @@ export function sameSemanticGraph(left, right) {
   return signature(left) === signature(right);
 }
 
-/** @param {import('../schema.js').AeoGraph | null} left @param {import('../schema.js').AeoGraph | null} right */
+/** @param {import('../entries/schema.js').AeoGraph | null} left @param {import('../entries/schema.js').AeoGraph | null} right */
 export function sameSemanticEntities(left, right) {
   if (left === null || right === null) return left === right;
-  const signature = (/** @type {import('../schema.js').AeoGraph} */ graph) => stableJson(graph.entries.map((entry) => stableJson(entry.entity)).sort());
+  const signature = (/** @type {import('../entries/schema.js').AeoGraph} */ graph) => stableJson(graph.entries.map((entry) => stableJson(entry.entity)).sort());
   return signature(left) === signature(right);
 }
 
@@ -652,7 +652,7 @@ function sameEntity(left, right) {
   return stableJson(left) === stableJson(right);
 }
 
-/** @param {import('../schema.js').GraphEntry} left @param {import('../schema.js').GraphEntry} right */
+/** @param {import('../entries/schema.js').GraphEntry} left @param {import('../entries/schema.js').GraphEntry} right */
 function sameEntryMetadata(left, right) {
   return stableJson([...left.roles].sort()) === stableJson([...right.roles].sort()) && stableJson(left.provenance.map((item) => stableJson(item)).sort()) === stableJson(right.provenance.map((item) => stableJson(item)).sort());
 }
@@ -687,7 +687,7 @@ function invalidGraphResult(pathname) {
   return invalidResult(pathname, 'A graph plugin produced invalid semantic output.');
 }
 
-/** @param {readonly import('../schema.js').GraphFinding[]} findings @param {string} pathname */
+/** @param {readonly import('../entries/schema.js').GraphFinding[]} findings @param {string} pathname */
 function validationDiagnostics(findings, pathname) {
   return findings.flatMap((finding) =>
     finding.severity === 'error'
@@ -704,7 +704,7 @@ function validationDiagnostics(findings, pathname) {
   );
 }
 
-/** @param {import('../index.js').Diagnostic[]} diagnostics */
+/** @param {import('../entries/index.js').Diagnostic[]} diagnostics */
 function uniqueDiagnostics(diagnostics) {
   const seen = new Set();
   return diagnostics.filter((diagnostic) => {

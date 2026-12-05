@@ -208,20 +208,20 @@ modules. Build time: runs in Node inside the integration, never at request time.
 | `source-kind.js` | The source kinds (`markdown`, `mdx`, `astro`, `cms`, `rendered`, `custom`) and `sourceKindFor`, which infers one from a source path. Edge-safe. |
 | `route-facts.js` | `routePatternFor`: the route pattern a pathname matches, from route mechanics only. Edge-safe. |
 | `site-meta.js` | `resolveSiteMeta`: the site name and description for corpus headers (explicit `site`, then `site.profile`, then the home page title, then the hostname). Edge-safe, re-exported by `src/config/config.js`. |
-| `AeoPage.astro` | The `<AeoPage>` component. Emits the marker script only while the collection flag is set. Exported through `src/components.js`. |
+| `AeoPage.astro` | The `<AeoPage>` component. Emits the marker script only while the collection flag is set. Exported through `src/entries/components.js`. |
 | `build/collect.js` | `collectPages`: reads each built page, resolves authored source (marker, Markdown route or catalog), reads git dates and calls `buildPage`, with the processing cache. Build time. |
 | `build/catalogs.js` | Catalog preflight (`preloadCatalogModules`), specifier resolution, listing (`loadCatalogPages`) and the overlay merge with concrete routes (`mergeCatalogPages`). Build time. |
 | `build/dist-html.js` | Where a page's HTML lands in the build output, and a reader for it. The filesystem half kept out of the edge-safe modules. Build time. |
 | `build/git-mtime.js` | Last-modified date of a source file from git history, falling back to the file's mtime. Build time. |
-| `src/page.js` | Root entry for `astro-aeo/page`: `defineAeoPage`. Declarations in `src/page.d.ts`. |
-| `src/content.js` | Root entry for `astro-aeo/content`: `contentPage`, `contentDescriptor`, `defineContentCatalog` and `defineCmsAdapter`. Declarations in `src/content.d.ts`. |
+| `src/entries/page.js` | Entry for `astro-aeo/page`: `defineAeoPage`. Declarations in `src/entries/page.d.ts`. |
+| `src/entries/content.js` | Entry for `astro-aeo/content`: `contentPage`, `contentDescriptor`, `defineContentCatalog` and `defineCmsAdapter`. Declarations in `src/entries/content.d.ts`. |
 
 ### Allowed imports
 
 `page` may import `cache`, `extract`, `renderers`, `schema` and `shared`. It is imported by almost
 every later feature: `components`, `markdown`, `corpus`, `plugins`, `serving`, `analytics`,
 `audit`, `reports`, `config`, `integration`, `starlight` and `emdash`. The folder is mixed. Its
-root files, `AeoPage.astro` and both root entries are edge-safe: they are bundled into the user's
+root files, `AeoPage.astro` and both entries are edge-safe: they are bundled into the user's
 server or edge function, so they may not import `node:` modules or any Node-zone file. `build/` is
 in the Node zone and is the only part that may read the filesystem, run git, import `cache`
 (which is wholly Node) or use the `Function` constructor for native imports. Enforced by
@@ -264,8 +264,8 @@ in the Node zone and is the only part that may read the filesystem, run git, imp
   the same way for preflight, build collection and runtime bundling, and trims surrounding
   whitespace like the other module resolvers.
 - `build/catalogs.js` is deliberately not part of `astro-aeo/page`: that subpath stays
-  `defineAeoPage` plus types. `src/content.js` imports nothing from `astro:content`, so a catalog
-  built with it loads in Node before Vite exists.
+  `defineAeoPage` plus types. `src/entries/content.js` imports nothing from `astro:content`, so a
+  catalog built with it loads in Node before Vite exists.
 - `routePatternFor` carries route mechanics only, never props or module content.
 - `build/git-mtime.js` runs git through `execFileSync` with no shell, so a path is never shell
   input.

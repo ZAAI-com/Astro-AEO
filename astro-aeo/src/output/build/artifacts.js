@@ -50,10 +50,10 @@ export { normalizeArtifactPathname } from './writer-paths.js';
  * @param {string} [deps.projectRoot]        Enables the private ownership manifest.
  * @param {string} [deps.base]               Astro base, used to form served pathnames.
  * @param {Iterable<string>} [deps.replacePaths] Exact core replacement authorizations.
- * @param {import('../../index.js').Diagnostic[]} [deps.diagnostics]
+ * @param {import('../../entries/index.js').Diagnostic[]} [deps.diagnostics]
  * @param {'off'|'warning'|'error'} [deps.failOn]
  * @param {'artifacts'|'recommended'|'off'} [deps.validationOnBuild]
- * @param {() => import('../../index.js').Diagnostic[]} [deps.diagnosticsProvider]
+ * @param {() => import('../../entries/index.js').Diagnostic[]} [deps.diagnosticsProvider]
  *   Supplies page-local diagnostics at commit time, after every staged lifecycle has run.
  * @param {() => void} [deps.onDiagnostics] Persist the sanitized diagnostics attempt.
  * @param {(operation: any, index: number) => void} [deps.beforeApply] Test seam for rollback.

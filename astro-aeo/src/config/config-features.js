@@ -56,7 +56,7 @@ export function resolveCacheControl(value) {
   return /** @type {string} */ (value);
 }
 
-/** @param {unknown} input @returns {import('../index.js').ResolvedCorpusVersions | undefined} */
+/** @param {unknown} input @returns {import('../entries/index.js').ResolvedCorpusVersions | undefined} */
 export function resolveCorpusVersions(input) {
   if (input === undefined) return undefined;
   const value = object(input, 'corpus.versions', ['current', 'order']);
@@ -68,7 +68,7 @@ export function resolveCorpusVersions(input) {
   return { current: value.current, order: [...order] };
 }
 
-/** @param {unknown} input @returns {Required<import('../index.js').CorpusRagOptions>} */
+/** @param {unknown} input @returns {Required<import('../entries/index.js').CorpusRagOptions>} */
 export function resolveCorpusRag(input) {
   const value = object(input === undefined ? {} : input, 'corpus.rag', ['enabled', 'maxTokens', 'publish']);
   const maxTokens = value.maxTokens === undefined ? 512 : value.maxTokens;
@@ -80,7 +80,7 @@ export function resolveCorpusRag(input) {
   };
 }
 
-/** @param {unknown} input @returns {import('../index.js').ResolvedAnalyticsOptions} */
+/** @param {unknown} input @returns {import('../entries/index.js').ResolvedAnalyticsOptions} */
 export function resolveAnalytics(input) {
   const value = object(input === undefined ? {} : input, 'analytics', ['enabled', 'scope', 'sampleRate', 'strict', 'adapter', 'privacy']);
   const scope = value.scope === undefined ? 'agents' : value.scope;
@@ -104,7 +104,7 @@ export function resolveAnalytics(input) {
   };
 }
 
-/** @param {unknown} input @returns {import('../index.js').AnalyticsAdapter} */
+/** @param {unknown} input @returns {import('../entries/index.js').AnalyticsAdapter} */
 function resolveAdapter(input) {
   const path = 'analytics.adapter';
   const value = object(input === undefined ? { type: 'console' } : input, path);
@@ -147,7 +147,7 @@ function resolveAdapter(input) {
     }
   }
   const headers = value.headers === undefined ? undefined : object(value.headers, `${path}.headers`);
-  /** @type {Record<string, import('../index.js').AnalyticsRuntimeSecret>} */
+  /** @type {Record<string, import('../entries/index.js').AnalyticsRuntimeSecret>} */
   const references = {};
   for (const [name, raw] of Object.entries(headers ?? {})) {
     if (!/^[!#$%&'*+.^_`|~\da-z-]+$/i.test(name)) fail(`${path}.headers`, 'contains an invalid header name');
@@ -156,7 +156,7 @@ function resolveAdapter(input) {
     if (secret.prefix !== undefined && (typeof secret.prefix !== 'string' || /[^\x20-\x7e]/.test(secret.prefix))) fail(`${path}.headers.${name}.prefix`, 'must be an ASCII header prefix');
     references[name] = { env: secret.env, ...(secret.prefix === undefined ? {} : { prefix: secret.prefix }) };
   }
-  return /** @type {import('../index.js').AnalyticsAdapter} */ ({ type: value.type, ...(endpoint === undefined ? {} : { [field]: endpoint }), ...(headers === undefined ? {} : { headers: references }) });
+  return /** @type {import('../entries/index.js').AnalyticsAdapter} */ ({ type: value.type, ...(endpoint === undefined ? {} : { [field]: endpoint }), ...(headers === undefined ? {} : { headers: references }) });
 }
 
 /** @param {unknown} input @param {string} path @param {string[]} [keys] @returns {Record<string, any>} */

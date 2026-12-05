@@ -31,7 +31,7 @@ describe('emitSitemapAlias', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  /** @param {Partial<import('../../../index.js').SitemapAliasCanonicalOptions>} [alias] */
+  /** @param {Partial<import('../../../entries/index.js').SitemapAliasCanonicalOptions>} [alias] */
   const cfg = (alias) => resolveConfig({ discovery: { sitemap: { alias } } });
 
   test('disabled: returns false, writes nothing, no warning', () => {

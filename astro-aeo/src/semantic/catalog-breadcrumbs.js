@@ -9,7 +9,7 @@ import { inspectRootPathname, normalizeCatalogPathname, normalizePath } from '..
  * segments are never promoted into labels.
  *
  * @param {string} pathname
- * @param {readonly import('../page.js').PageDescriptor[]} descriptors
+ * @param {readonly import('../entries/page.js').PageDescriptor[]} descriptors
  * @param {{ siteUrl: string; base: string; trailingSlash: 'always'|'never'|'ignore' }} site
  * @returns {ReadonlyArray<{ name: string; item: string }> | null}
  */

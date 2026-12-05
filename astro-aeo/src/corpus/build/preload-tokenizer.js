@@ -7,14 +7,14 @@ import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } fr
 const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (new Function('specifier', 'return import(specifier)'));
 
 /**
- * @typedef {{ module: string; specifier: string; options?: import('../../index.js').JsonValue; implementation: ReturnType<typeof validateCorpusTokenizerModule> }} LoadedCorpusTokenizer
+ * @typedef {{ module: string; specifier: string; options?: import('../../entries/index.js').JsonValue; implementation: ReturnType<typeof validateCorpusTokenizerModule> }} LoadedCorpusTokenizer
  */
 
 /**
- * @param {{ module: string | URL; options?: import('../../index.js').JsonValue } | undefined} configured
+ * @param {{ module: string | URL; options?: import('../../entries/index.js').JsonValue } | undefined} configured
  * @param {string} projectRoot
  * @param {{ warn: (message: string) => void }} logger
- * @param {import('../../index.js').Diagnostic[]} [diagnostics]
+ * @param {import('../../entries/index.js').Diagnostic[]} [diagnostics]
  * @param {(specifier: string) => Promise<any>} [load]
  * @returns {Promise<LoadedCorpusTokenizer | undefined>}
  */

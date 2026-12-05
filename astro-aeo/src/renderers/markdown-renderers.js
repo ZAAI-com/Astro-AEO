@@ -6,8 +6,8 @@ import { isPlainObject } from '../shared/object.js';
  * @typedef {object} MarkdownRendererEntry
  * @property {string} name
  * @property {string} [module]
- * @property {import('../index.js').JsonValue} [options]
- * @property {import('../index.js').CacheDeclaration} [cache]
+ * @property {import('../entries/index.js').JsonValue} [options]
+ * @property {import('../entries/index.js').CacheDeclaration} [cache]
  * @property {boolean} [inline]
  * @property {(input: Readonly<MarkdownRendererInput>) => unknown | Promise<unknown>} render
  */
@@ -20,8 +20,8 @@ import { isPlainObject } from '../shared/object.js';
  * @property {string} [routePattern]
  * @property {'prerendered'|'on-demand'} rendering
  * @property {{ kind: string; path?: string; body?: string; hash?: string }} [source]
- * @property {import('../index.js').ExtractionOptions} extraction
- * @property {import('../index.js').JsonValue} [options]
+ * @property {import('../entries/index.js').ExtractionOptions} extraction
+ * @property {import('../entries/index.js').JsonValue} [options]
  */
 
 /**
@@ -29,8 +29,8 @@ import { isPlainObject } from '../shared/object.js';
  * @property {'rendered'|'fallback'} status
  * @property {string} [markdown]
  * @property {string} [renderer]
- * @property {import('../index.js').ExtractionDiagnostics} [extraction]
- * @property {import('../index.js').Diagnostic[]} diagnostics
+ * @property {import('../entries/index.js').ExtractionDiagnostics} [extraction]
+ * @property {import('../entries/index.js').Diagnostic[]} diagnostics
  */
 
 const RESULT_STATUSES = new Set(['rendered', 'decline', 'continue', 'fallback-to-html']);
@@ -45,7 +45,7 @@ const RESULT_STATUSES = new Set(['rendered', 'decline', 'continue', 'fallback-to
  * @returns {Promise<RendererResolution>}
  */
 export async function resolveMarkdownWithRenderers(renderers, input) {
-  /** @type {import('../index.js').Diagnostic[]} */
+  /** @type {import('../entries/index.js').Diagnostic[]} */
   const diagnostics = [];
 
   for (const renderer of renderers) {
@@ -53,7 +53,7 @@ export async function resolveMarkdownWithRenderers(renderers, input) {
       ...input,
       ...(renderer.options === undefined ? {} : { options: renderer.options }),
       ...(input.source ? { source: freezeSource(input.source) } : {}),
-      extraction: /** @type {import('../index.js').ExtractionOptions} */ (immutableJsonValue(input.extraction, `${renderer.name} extraction options`)),
+      extraction: /** @type {import('../entries/index.js').ExtractionOptions} */ (immutableJsonValue(input.extraction, `${renderer.name} extraction options`)),
     });
 
     let result;
@@ -127,7 +127,7 @@ export class MarkdownRendererShapeError extends TypeError {
  * Validate the public default export without retaining the module namespace.
  * @param {unknown} value
  * @param {string} source
- * @returns {{ name: string; render: MarkdownRendererEntry['render']; cache?: import('../index.js').CacheDeclaration }}
+ * @returns {{ name: string; render: MarkdownRendererEntry['render']; cache?: import('../entries/index.js').CacheDeclaration }}
  */
 export function validateMarkdownRendererModule(value, source) {
   if (!isPlainObject(value)) {
@@ -156,7 +156,7 @@ export function validateMarkdownRendererModule(value, source) {
  * Clone and freeze renderer options independently of the configuration tree.
  * @param {unknown} value
  * @param {string} label
- * @returns {import('../index.js').JsonValue | undefined}
+ * @returns {import('../entries/index.js').JsonValue | undefined}
  */
 export function rendererOptions(value, label) {
   return value === undefined ? undefined : immutableJsonValue(value, label);
@@ -170,7 +170,7 @@ export function rendererOptions(value, label) {
 function normalizeDiagnostics(diagnostics, renderer, pathname) {
   if (diagnostics === undefined) return { diagnostics: [], invalid: false };
   if (!Array.isArray(diagnostics)) return { diagnostics: [], invalid: true };
-  /** @type {import('../index.js').Diagnostic[]} */
+  /** @type {import('../entries/index.js').Diagnostic[]} */
   const normalized = [];
   let invalid = false;
   for (const value of diagnostics) {
@@ -214,7 +214,7 @@ function rendererExtraction(name, input, markdown) {
  * @param {string} pathname
  * @param {string} code
  * @param {string} message
- * @returns {import('../index.js').Diagnostic}
+ * @returns {import('../entries/index.js').Diagnostic}
  */
 function rendererFailure(renderer, pathname, code, message) {
   return {

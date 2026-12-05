@@ -4,8 +4,8 @@ How to run, write and place tests in this repository, and what continuous integr
 Most tests sit beside the code they cover, as `*.test.js` under `src/` and `kit/`. This folder holds
 the suites that cover the whole package or the repository, the pieces tests share, and the fixtures.
 The package is authored as plain ESM JavaScript with JSDoc types and hand-written declaration files
-(`src/index.d.ts` and the other public `.d.ts` files), so it needs no build step. Tests therefore
-run against the working tree as it would ship. For the module layout see the
+(`src/entries/index.d.ts` and the other public `.d.ts` files), so it needs no build step. Tests
+therefore run against the working tree as it would ship. For the module layout see the
 [source map](../src/README.md); for the release gate see the
 [release guide](../kit/scripts/release/README.md).
 
@@ -67,7 +67,7 @@ as a broad local gate (see [the release check](../kit/scripts/release/README.md#
 | `*.ssr.test.js` | Builds and boots an adapter server; collected only under `src/`, by the `ssr` project |
 
 - Tests are colocated next to the source they cover as `*.test.js`, under `src/` or `kit/`. The
-  `src/` root holds no tests (the architecture guard's R9).
+  `src/` root and `src/entries/` hold no tests (the architecture guard's R9).
 - A default-configuration test that shells out to `astro build` is named `*.e2e.test.js`. It runs
   in `unit`, so CI's Node compatibility legs run it too.
 - `*.dev.test.js` and `*.ssr.test.js` must sit under `src/`: those projects include only `src/**`,
@@ -247,8 +247,8 @@ the working tree to scaffold `blog` and `starlight` outside the repository, inst
 
 When a `.js` file has a hand-written `.d.ts` beside it with the same name, `tsc` takes the
 declaration and leaves the `.js` file out of the program. `typecheck` therefore never checks the
-JSDoc of entry files such as `src/index.js` or `src/page.js`; their declarations are checked only
-through the two consumers, and their behavior through tests.
+JSDoc of entry files such as `src/entries/index.js` or `src/entries/page.js`; their declarations are
+checked only through the two consumers, and their behavior through tests.
 
 Both consumer projects use `skipLibCheck`, as a downstream Astro project does, so an assertion
 placed only inside a declaration file is not a drift guard. Exercise a public type in

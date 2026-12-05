@@ -1,5 +1,5 @@
 // @ts-check
-import { createTechArticle } from '../schema.js';
+import { createTechArticle } from '../entries/schema.js';
 import { starlightMarkdown } from './markdown.js';
 import { starlightVersion } from './versions.js';
 

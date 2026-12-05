@@ -7,7 +7,7 @@ import { normalizePublishedText } from '../corpus-tokenizer.js';
 import { pageMarkdown } from '../../markdown/page-markdown.js';
 import { isPlainObject } from '../../shared/object.js';
 
-/** @typedef {import('../../index.js').RagRecordV1} RagRecord */
+/** @typedef {import('../../entries/index.js').RagRecordV1} RagRecord */
 
 /** Content records use published Markdown, never held source or rendered HTML.
  * Identity includes canonical URL, public route, locale and version, but not content.

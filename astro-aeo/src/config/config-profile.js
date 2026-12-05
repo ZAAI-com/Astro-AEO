@@ -4,14 +4,14 @@ import { isPlainObject } from '../shared/object-path.js';
 
 /** Per-origin profile values inherit the shared profile, never its enablement.
  * @param {unknown} input
- * @returns {Record<string, import('../index.js').DomainProfileOverride>}
+ * @returns {Record<string, import('../entries/index.js').DomainProfileOverride>}
  */
 export function resolveProfileOrigins(input) {
   if (input === undefined) return {};
   if (!isPlainObject(input)) throw new AeoConfigError('astro-aeo: site.profile.origins must be an origin-keyed object.');
   const allowed = new Set(['name', 'description', 'website', 'email', 'logo', 'sameAs', 'entityType']);
   const entityTypes = new Set(['Organization', 'Person', 'Blog', 'NGO', 'Community', 'Project', 'CreativeWork', 'SoftwareApplication', 'Thing']);
-  /** @type {Record<string, import('../index.js').DomainProfileOverride>} */
+  /** @type {Record<string, import('../entries/index.js').DomainProfileOverride>} */
   const origins = {};
   for (const [rawOrigin, values] of Object.entries(/** @type {Record<string, unknown>} */ (input))) {
     const path = `site.profile.origins[${JSON.stringify(rawOrigin)}]`;
@@ -34,7 +34,7 @@ export function resolveProfileOrigins(input) {
         throw new AeoConfigError(`astro-aeo: ${path}.entityType must be a supported profile entity type.`);
       }
     }
-    origins[origin] = { .../** @type {import('../index.js').DomainProfileOverride} */ (values), ...(Array.isArray(/** @type {any} */ (values).sameAs) ? { sameAs: [.../** @type {any} */ (values).sameAs] } : {}) };
+    origins[origin] = { .../** @type {import('../entries/index.js').DomainProfileOverride} */ (values), ...(Array.isArray(/** @type {any} */ (values).sameAs) ? { sameAs: [.../** @type {any} */ (values).sameAs] } : {}) };
   }
   return origins;
 }

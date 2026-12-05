@@ -6,9 +6,9 @@ import { categoryFor, getRule, helpUrlFor } from './rules.js';
  * pass through verbatim as `ruleId`, and the emitter's severity wins over the
  * registry default.
  *
- * @typedef {import('../index.js').Finding} Finding
- * @typedef {import('../index.js').Diagnostic} Diagnostic
- * @typedef {import('../schema.js').GraphFinding} GraphFinding
+ * @typedef {import('../entries/index.js').Finding} Finding
+ * @typedef {import('../entries/index.js').Diagnostic} Diagnostic
+ * @typedef {import('../entries/schema.js').GraphFinding} GraphFinding
  * @typedef {import('../discovery/sitemap/build/sitemap-validate.js').SitemapFinding} SitemapFinding
  * @typedef {import('./validate.js').LegacyFinding} LegacyFinding
  * @typedef {import('./validate.js').ValidateResult} ValidateResult

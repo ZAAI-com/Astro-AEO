@@ -1,6 +1,6 @@
 // @ts-check
 import { markdownRegion } from './regions.js';
-import { validateGraph } from '../schema.js';
+import { validateGraph } from '../entries/schema.js';
 import { createFinding, fromGraphFinding } from './finding.js';
 import { auditEditorial } from './editorial.js';
 import { checkGoogleSchema } from '../schema/schema-google.js';
@@ -11,7 +11,7 @@ import { documentUrlFor } from './facts.js';
  * keyed by a normalized value, so the work stays linear in pages plus links.
  *
  * @typedef {import('./facts.js').PageFacts} PageFacts
- * @typedef {import('../index.js').Finding} Finding
+ * @typedef {import('../entries/index.js').Finding} Finding
  *
  * @typedef {object} LinkResolver
  * @property {(from: PageFacts, href: string) => { key: string; fragment: string } | null} resolve

@@ -2,9 +2,9 @@
 import { resolveEntityId } from '../entity-id.js';
 import { serializeJsonLd } from '../serialize-jsonld.js';
 import { warnGoogleSchema } from '../schema-google.js';
-import { createFAQPage } from '../../schema.js';
+import { createFAQPage } from '../../entries/schema.js';
 
-type Props = import('../../components.js').FaqJsonLdProps;
+type Props = import('../../entries/components.js').FaqJsonLdProps;
 
 /**
  * FAQPage JSON-LD. Pass a list of question/answer pairs.

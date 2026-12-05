@@ -47,7 +47,7 @@ rules.
 
 The sub-area has the import rules of `discovery`: it may import `cache` (for
 `src/cache/private-lock.js`), `output` and `shared`. `build/` is imported by `integration`
-(`build-done.js`, `build-stages/indexnow.js`, `indexnow-provider.js`) and by `src/index.js`.
+(`build-done.js`, `build-stages/indexnow.js`, `indexnow-provider.js`) and by `src/entries/index.js`.
 `cli/` is imported only by the bin entry `src/cli/astro-aeo.js` and by files inside `cli/` (rule
 R11). Both folders are in the Node zone, so nothing here is bundled into the user's server.
 Enforced by `test/repo/architecture.test.js` (rules and allow table in

@@ -5,8 +5,8 @@ import { AUDIT_CATEGORIES } from './rules.js';
  * Advisory readiness scoring. Scores describe a report and never gate it: exit
  * status is decided from severities alone.
  *
- * @typedef {import('../index.js').Finding} Finding
- * @typedef {import('../index.js').AuditScores} AuditScores
+ * @typedef {import('../entries/index.js').Finding} Finding
+ * @typedef {import('../entries/index.js').AuditScores} AuditScores
  */
 
 export const SCORE_RUBRIC = 'astro-aeo-readiness-v2';
@@ -22,7 +22,7 @@ const SEVERITY_RANK = Object.freeze({ error: 0, warning: 1, info: 2 });
  * the same, so input order cannot change a score.
  *
  * @param {readonly Finding[]} findings
- * @param {{ languageCount?: number; applicability?: readonly import('../index.js').AuditApplicability[] }} [options]
+ * @param {{ languageCount?: number; applicability?: readonly import('../entries/index.js').AuditApplicability[] }} [options]
  * @returns {{ findings: Finding[]; scores: AuditScores }}
  */
 export function scoreFindings(findings, options = {}) {

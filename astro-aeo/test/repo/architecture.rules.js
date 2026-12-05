@@ -47,9 +47,11 @@
  * @property {readonly string[]} features
  * @property {readonly string[]} nodeFeatures Features wholly in the Node zone.
  * @property {readonly string[]} nodeSegments Folder names below a feature that are Node.
- * @property {readonly string[]} nodeEntries `src/` root files in the Node zone.
+ * @property {readonly string[]} nodeEntries Entry files outside the Node features that are in
+ *   the Node zone (`src/entries/index.js`, ...).
  * @property {Readonly<Record<string, string>>} entryOwners Entry file to the dependency unit
- *   it belongs to: a feature for a `src/` root entry, or a unit of its own (the bin entry).
+ *   it belongs to: a feature for an entry in `src/entries/`, or a unit of its own (the bin
+ *   entry, the components barrel).
  * @property {Readonly<Record<string, Zone>>} [legacyZones] See `LEGACY.zones`.
  */
 
@@ -93,8 +95,9 @@ export function createLayout(config) {
     const key = legacyKey(path);
     if (key !== undefined) return legacy[key];
     if (!path.startsWith('src/')) return undefined;
+    if (config.nodeEntries.includes(path)) return 'node';
     const segments = path.slice('src/'.length).split('/');
-    if (segments.length === 1) return config.nodeEntries.includes(path) ? 'node' : 'edge';
+    if (segments.length === 1) return 'edge';
     if (config.nodeFeatures.includes(segments[0])) return 'node';
     return segments.slice(1, -1).some((segment) => config.nodeSegments.includes(segment)) ? 'node' : 'edge';
   }
@@ -394,7 +397,7 @@ export function r6FeatureDag(graph, layout, options) {
 }
 
 /**
- * R7: the runtime edges leaving the `schema` feature (its folder and the root entries it
+ * R7: the runtime edges leaving the `schema` feature (its folder and the entries it
  * owns) for another feature are exactly the pinned file pairs. Pairs are current paths; a
  * pinned pair must exist as an edge.
  *
@@ -440,44 +443,55 @@ export function unresolvedRuntimeRefs(graph) {
 }
 
 /**
- * R9 (final mode): the `src/` root holds exactly the export targets that live there, plus
- * an optional `README.md` and `tsconfig.json`; no tests.
+ * R9 (final mode): the `src/` root holds only its optional files (`README.md`,
+ * `tsconfig.json`), and the entries folder (`src/entries/`) holds exactly the export targets
+ * that sit in no feature, with no subfolder and no test.
  *
  * @param {Graph} graph
- * @param {{ exportTargets: readonly string[], optional: readonly string[] }} options
- *   `exportTargets` are every `default` and `types` target directly in `src/`.
+ * @param {{ exportTargets: readonly string[], optional: readonly string[], entries: string }} options
+ *   `exportTargets` are every `default` and `types` target under `src/` outside the feature
+ *   folders. `entries` is the entries folder with a trailing slash (`src/entries/`).
  * @returns {Offender[]}
  */
 export function r9SrcRoot(graph, options) {
   /** @type {Offender[]} */
   const offenders = [];
+  const isTest = (/** @type {string} */ file) => /\.test\.[cm]?[jt]s$/.test(file);
   const root = graph.files.filter((file) => file.startsWith('src/') && !file.slice(4).includes('/'));
   for (const file of root) {
-    if (/\.test\.[cm]?[jt]s$/.test(file)) offenders.push({ rule: 'R9', file, detail: 'test at the src/ root' });
-    else if (!options.exportTargets.includes(file) && !options.optional.includes(file)) offenders.push({ rule: 'R9', file, detail: 'not an export target' });
+    if (isTest(file)) offenders.push({ rule: 'R9', file, detail: 'test at the src/ root' });
+    else if (!options.optional.includes(file)) offenders.push({ rule: 'R9', file, detail: `not allowed at the src/ root; entry files go in ${options.entries}` });
+  }
+  const entries = graph.files.filter((file) => file.startsWith(options.entries));
+  for (const file of entries) {
+    if (file.slice(options.entries.length).includes('/')) offenders.push({ rule: 'R9', file, detail: `subfolder in ${options.entries}` });
+    else if (isTest(file)) offenders.push({ rule: 'R9', file, detail: `test in ${options.entries}` });
+    else if (!options.exportTargets.includes(file)) offenders.push({ rule: 'R9', file, detail: 'not an export target' });
   }
   for (const file of options.exportTargets) {
-    if (!root.includes(file)) offenders.push({ rule: 'R9', file, detail: 'export target missing from the src/ root' });
+    if (!file.startsWith(options.entries)) offenders.push({ rule: 'R9', file, detail: `export target outside ${options.entries} and every feature` });
+    else if (!entries.includes(file)) offenders.push({ rule: 'R9', file, detail: `export target missing from ${options.entries}` });
   }
   return offenders;
 }
 
 /**
  * R10 (final mode): every file below `src/<folder>/` sits in a feature, has an allowed
- * kind, and every subfolder is a zone name or a declared sub-area. Old folder names may
- * not come back as top-level folders of `src/`; below a feature, the sub-area rule
- * decides.
+ * kind, and every subfolder is a zone name or a declared sub-area. The entries folder is
+ * the one top-level folder that is not a feature (R9 rules it). Old folder names may not
+ * come back as top-level folders of `src/`; below a feature, the sub-area rule decides.
  *
  * @param {Graph} graph
- * @param {{ features: readonly string[], zoneFolders: readonly string[], subAreas: Readonly<Record<string, readonly string[]>>, legacyFolders: readonly string[], nestedEntries: readonly string[] }} options
+ * @param {{ features: readonly string[], zoneFolders: readonly string[], subAreas: Readonly<Record<string, readonly string[]>>, legacyFolders: readonly string[], nestedEntries: readonly string[], entries: string }} options
  *   `nestedEntries`: export targets below a feature (a `.d.ts` may sit beside them).
+ *   `entries`: the entries folder with a trailing slash (`src/entries/`).
  * @returns {Offender[]}
  */
 export function r10NoLooseFiles(graph, options) {
   /** @type {Offender[]} */
   const offenders = [];
   for (const file of graph.files) {
-    if (!file.startsWith('src/')) continue;
+    if (!file.startsWith('src/') || file.startsWith(options.entries)) continue; // R9 rules the entries folder
     const segments = file.slice(4).split('/');
     if (segments.length === 1) continue; // R9
     const [feature, ...rest] = segments;

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import aeo from '../index.js';
+import aeo from '../entries/index.js';
 import { declareContentRoutes } from './content-routes.js';
 
 /**

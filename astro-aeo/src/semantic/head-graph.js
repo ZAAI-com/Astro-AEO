@@ -3,7 +3,7 @@
 // authored JSON-LD, and the helpers that match managed entities against authored ones.
 import { parseDocument } from '../shared/html/html-document.js';
 import { stableCanonical } from '../shared/html/canonical.js';
-import { createGraph, createId, validateGraph } from '../schema.js';
+import { createGraph, createId, validateGraph } from '../entries/schema.js';
 import { htmlElementRanges } from '../shared/html/html-head-ranges.js';
 import { attr, diagnostic } from './head-html.js';
 
@@ -77,9 +77,9 @@ export function graphInputs(input, provenance) {
 
 /**
  * @param {object} input
- * @param {import('../index.js').AeoPageRecord} input.page
+ * @param {import('../entries/index.js').AeoPageRecord} input.page
  * @param {string} input.html
- * @param {import('../index.js').ResolvedAstroAeoConfig} input.config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} input.config
  * @param {{ siteUrl: string }} input.site
  * @param {string} input.canonicalUrl
  * @param {readonly string[]} input.infer
@@ -305,9 +305,9 @@ function sameDocument(left, right) {
 /**
  * Preserve actionable graph codes and structural pointers without exposing
  * entity IDs, values, plugin payloads, or thrown objects.
- * @param {readonly import('../schema.js').GraphFinding[]} findings
+ * @param {readonly import('../entries/schema.js').GraphFinding[]} findings
  * @param {string} pathname
- * @returns {import('../index.js').Diagnostic[]}
+ * @returns {import('../entries/index.js').Diagnostic[]}
  */
 export function graphFindings(findings, pathname) {
   return findings.map((finding) => ({

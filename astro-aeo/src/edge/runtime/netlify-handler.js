@@ -8,7 +8,7 @@ import { createEdgeNegotiator } from './handler.js';
  * function.
  *
  * @typedef {{ next: (request?: Request) => Promise<Response>; waitUntil?: (work: Promise<void>) => void }} NetlifyContext
- * @param {{ base?: string; analytics?: import('../../analytics.js').AnalyticsObserver }} [options]
+ * @param {{ base?: string; analytics?: import('../../entries/analytics.js').AnalyticsObserver }} [options]
  * @returns {(request: Request, context: NetlifyContext) => Promise<Response>}
  */
 export function createNetlifyHandler(options = {}) {

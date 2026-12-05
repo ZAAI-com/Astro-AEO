@@ -11,11 +11,11 @@ import { runCachedPluginStage } from '../../cache/stage-cache.js';
  * passed none. Stages append to it and never replace it. `trace` is append-only.
  *
  * @param {{
- *   config: import('../../index.js').ResolvedAstroAeoConfig;
+ *   config: import('../../entries/index.js').ResolvedAstroAeoConfig;
  *   env: BuildEnv;
  *   dir: URL;
  *   logger: { info: (m: string) => void; warn: (m: string) => void };
- *   diagnostics: import('../../index.js').Diagnostic[];
+ *   diagnostics: import('../../entries/index.js').Diagnostic[];
  *   processingCache: ReturnType<typeof import('../../cache/processing-cache.js').openProcessingCache>;
  * }} options
  */
@@ -44,7 +44,7 @@ export function createBuildContext(options) {
  * action in the processing trace.
  *
  * @param {{
- *   config: import('../../index.js').ResolvedAstroAeoConfig;
+ *   config: import('../../entries/index.js').ResolvedAstroAeoConfig;
  *   env: BuildEnv;
  *   processingCache: ReturnType<typeof import('../../cache/processing-cache.js').openProcessingCache>;
  *   observe: (pathname: string, stage: string, outcome: string) => unknown;
@@ -52,7 +52,7 @@ export function createBuildContext(options) {
  */
 export function createStageRunner(options) {
   const { config, env, processingCache, observe } = options;
-  /** @template T @param {import('../../index.js').AstroAeoPluginStage} stage @param {T} initial
+  /** @template T @param {import('../../entries/index.js').AstroAeoPluginStage} stage @param {T} initial
    * @param {{ pathname?: string; mode?: 'build'|'runtime'; validate?: (value: unknown) => boolean }} context */
   const runStage = async (stage, initial, context) => {
     const result = await runCachedPluginStage(/** @type {NonNullable<BuildEnv['pluginDispatcher']>} */ (env.pluginDispatcher), processingCache, stage, initial, context, stage === 'graph:build' ? { schema: config.schema, site: config.site, metadata: config.metadata } : undefined, (outcome) =>

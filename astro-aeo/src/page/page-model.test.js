@@ -1,9 +1,9 @@
 import { test, expect, describe, vi } from 'vitest';
 import { absoluteUrl, basePrefix, buildPage, mdHrefFor, mdPathnameFor, pagePathForMdPath, urlPath } from './page-model.js';
 import { resolveConfig } from '../config/config.js';
-import { defineAeoPage } from '../page.js';
+import { defineAeoPage } from '../entries/page.js';
 import { serializeJsonLd } from '../schema/serialize-jsonld.js';
-import mdxRenderer from '../mdx.js';
+import mdxRenderer from '../entries/mdx.js';
 import { sha256Digest } from '../shared/hash.js';
 
 const site = { siteUrl: 'https://x.com', base: '', trailingSlash: 'always' };

@@ -8,8 +8,8 @@ import { isPublicIp } from '../shared/node/public-ip.js';
 import { assertOnlyKeys, assertOptionObject, resolveBoolean, validateStringArray } from './primitives.js';
 
 /**
- * @param {import('../index.js').I18nOptions | undefined} input
- * @returns {Required<import('../index.js').I18nOptions>}
+ * @param {import('../entries/index.js').I18nOptions | undefined} input
+ * @returns {Required<import('../entries/index.js').I18nOptions>}
  */
 export function validateI18nOptions(input = {}) {
   assertOptionObject(input, 'i18n');
@@ -21,12 +21,12 @@ export function validateI18nOptions(input = {}) {
   if (!['default', 'error', 'exclude'].includes(unresolvedLanguage)) {
     throw new AeoConfigError('astro-aeo: i18n.unresolvedLanguage must be "default", "error", or "exclude".');
   }
-  return /** @type {Required<import('../index.js').I18nOptions>} */ ({ indexes, unresolvedLanguage });
+  return /** @type {Required<import('../entries/index.js').I18nOptions>} */ ({ indexes, unresolvedLanguage });
 }
 
 /**
- * @param {import('../index.js').CacheOptions | undefined} input
- * @returns {Required<import('../index.js').CacheOptions>}
+ * @param {import('../entries/index.js').CacheOptions | undefined} input
+ * @returns {Required<import('../entries/index.js').CacheOptions>}
  */
 export function validateCacheOptions(input = {}) {
   assertOptionObject(input, 'cache');
@@ -34,8 +34,8 @@ export function validateCacheOptions(input = {}) {
 }
 
 /**
- * @param {import('../index.js').DiscoveryRobotsOptions | undefined} input
- * @returns {Required<Omit<import('../index.js').DiscoveryRobotsOptions, 'includeSitemap' | 'sitemapPath' | 'contentSignals'>> & { includeSitemap?: boolean; sitemapPath?: string; contentSignals?: import('../index.js').ContentSignalsOptions }}
+ * @param {import('../entries/index.js').DiscoveryRobotsOptions | undefined} input
+ * @returns {Required<Omit<import('../entries/index.js').DiscoveryRobotsOptions, 'includeSitemap' | 'sitemapPath' | 'contentSignals'>> & { includeSitemap?: boolean; sitemapPath?: string; contentSignals?: import('../entries/index.js').ContentSignalsOptions }}
  */
 export function validateRobotsOptions(input = {}) {
   assertOptionObject(input, 'discovery.robots');
@@ -70,7 +70,7 @@ export function validateRobotsOptions(input = {}) {
         throw new AeoConfigError(`astro-aeo: discovery.robots.contentSignals.${key} must be explicitly set to a boolean.`);
       }
     }
-    contentSignals = /** @type {import('../index.js').ContentSignalsOptions} */ ({
+    contentSignals = /** @type {import('../entries/index.js').ContentSignalsOptions} */ ({
       search: input.contentSignals.search,
       aiInput: input.contentSignals.aiInput,
       aiTrain: input.contentSignals.aiTrain,
@@ -97,9 +97,9 @@ export function validateRobotsOptions(input = {}) {
 }
 
 /**
- * @param {import('../index.js').DiscoveryIndexNowOptions | undefined} input
+ * @param {import('../entries/index.js').DiscoveryIndexNowOptions | undefined} input
  * @param {{ warn: (message: string) => void } | undefined} logger
- * @returns {import('../index.js').ResolvedIndexNowOptions}
+ * @returns {import('../entries/index.js').ResolvedIndexNowOptions}
  */
 export function validateIndexNowOptions(input = {}, logger) {
   assertOptionObject(input, 'discovery.indexNow');
@@ -118,7 +118,7 @@ export function validateIndexNowOptions(input = {}, logger) {
   }
   const key = validateIndexNowKey(input.key, 'discovery.indexNow.key', true);
   const keyLocation = validateKeyLocation(input.keyLocation, 'discovery.indexNow.keyLocation');
-  /** @type {import('../index.js').IndexNowOriginOptions[]} */
+  /** @type {import('../entries/index.js').IndexNowOriginOptions[]} */
   let origins = [];
   if (input.origins !== undefined) {
     if (!Array.isArray(input.origins)) {
@@ -145,7 +145,7 @@ export function validateIndexNowOptions(input = {}, logger) {
       };
     });
   }
-  return /** @type {import('../index.js').ResolvedIndexNowOptions} */ ({
+  return /** @type {import('../entries/index.js').ResolvedIndexNowOptions} */ ({
     enabled: resolveBoolean(input.enabled, 'discovery.indexNow.enabled', false),
     submit,
     state,
@@ -157,10 +157,10 @@ export function validateIndexNowOptions(input = {}, logger) {
 }
 
 /**
- * @param {import('../index.js').IndexNowKeySource | undefined} input
+ * @param {import('../entries/index.js').IndexNowKeySource | undefined} input
  * @param {string} label
  * @param {boolean} useDefault
- * @returns {import('../index.js').IndexNowKeySource | undefined}
+ * @returns {import('../entries/index.js').IndexNowKeySource | undefined}
  */
 function validateIndexNowKey(input, label, useDefault) {
   if (input === undefined) {

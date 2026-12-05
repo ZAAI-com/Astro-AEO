@@ -7,7 +7,7 @@ import { createArtifactWriter } from '../output/build/artifacts.js';
  * @param {{ expected: boolean; siteUrl: string; base: string }} state
  * @param {() => { routePaths: Set<string>; routeMatchers: { pattern: RegExp; prerendered: boolean }[]; publicDir: URL | undefined; runtimeUrls?: Iterable<string> }} collisionInputs
  * @param {() => ReturnType<typeof createArtifactWriter> | undefined} retainedWriter
- * @param {(diagnostic: import('../index.js').Diagnostic) => void} [onDiagnostic]
+ * @param {(diagnostic: import('../entries/index.js').Diagnostic) => void} [onDiagnostic]
  * @returns {import('astro').AstroIntegration}
  */
 export function sitemapFinalizerIntegration(config, state, collisionInputs, retainedWriter, onDiagnostic) {

@@ -8,7 +8,7 @@ import { pageMarkdown } from './page-markdown.js';
  * @property {string} description
  * @property {string} markdown
  * @property {boolean} [versionLinks]
- * @property {import('../index.js').PageAlternate[]} [alternates]
+ * @property {import('../entries/index.js').PageAlternate[]} [alternates]
  * @property {string | undefined} [lastModified] ISO timestamp.
  */
 
@@ -21,7 +21,7 @@ import { pageMarkdown } from './page-markdown.js';
  * omitted `lastModified` entirely, in the frontmatter and in the footer.
  *
  * @param {MarkdownDocPage} page
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @returns {string}
  */
 export function renderMarkdownDocument(page, config) {

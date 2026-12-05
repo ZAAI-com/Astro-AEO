@@ -2,7 +2,7 @@ import { test, expect, vi } from 'vitest';
 import { createCloudflareHandler } from './cloudflare-handler.js';
 import { createNetlifyHandler } from './netlify-handler.js';
 import { createVercelHandler } from './vercel-handler.js';
-import { createAnalytics } from '../../analytics.js';
+import { createAnalytics } from '../../entries/analytics.js';
 const request = () => new Request('https://example.test/page', { headers: { 'user-agent': 'GPTBot' } });
 const manifest = () => new Response(JSON.stringify({ version: 1, mode: 'response', routes: [] }));
 

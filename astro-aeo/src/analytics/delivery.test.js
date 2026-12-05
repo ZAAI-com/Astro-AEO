@@ -1,5 +1,5 @@
 import { test, expect, vi } from 'vitest';
-import { createConsoleSink, createWebhookSink, createOpenTelemetrySink, createAnalytics, ANALYTICS_CONSOLE_MARKER } from '../analytics.js';
+import { createConsoleSink, createWebhookSink, createOpenTelemetrySink, createAnalytics, ANALYTICS_CONSOLE_MARKER } from '../entries/analytics.js';
 const event = { version: 1, type: 'request', path: '/secret-path', timestamp: '2026-10-03T12:00:00.000Z', crawler: { identity: 'GPTBot', classification: 'claimed' }, representation: 'html', surface: 'node', status: 200, method: 'GET', scope: 'agents', sampleRate: 0.5 };
 
 test('console uses a versioned machine-readable marker', () => {

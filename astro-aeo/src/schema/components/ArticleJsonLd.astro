@@ -1,9 +1,9 @@
 ---
 import { serializeJsonLd } from '../serialize-jsonld.js';
-import { createArticle, createBlogPosting, createTechArticle } from '../../schema.js';
+import { createArticle, createBlogPosting, createTechArticle } from '../../entries/schema.js';
 import { warnGoogleSchema } from '../schema-google.js';
 
-type Props = import('../../components.js').ArticleJsonLdProps;
+type Props = import('../../entries/components.js').ArticleJsonLdProps;
 
 /**
  * Article JSON-LD for blog posts and dated content.

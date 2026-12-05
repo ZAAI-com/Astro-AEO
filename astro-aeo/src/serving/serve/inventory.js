@@ -17,7 +17,7 @@ import { canonicalRuntimePath, catalogRuntimePath, generatedRuntimePath } from '
  *
  * @param {Runtime} runtime
  * @param {{ catalogLoaders?: RuntimeCatalogLoader[]; dynamicRouteSource?: RuntimeDynamicRouteSource | null; origin?: string; excludedPaths?: Iterable<string> }} [opts]
- * @returns {Promise<{ targets: RuntimePageTarget[]; descriptors: import('../../page.js').PageDescriptor[] }>}
+ * @returns {Promise<{ targets: RuntimePageTarget[]; descriptors: import('../../entries/page.js').PageDescriptor[] }>}
  */
 export async function buildRuntimePageInventory(runtime, opts = {}) {
   const automaticPaths = await discoverRuntimeDynamicPaths(runtime, opts.dynamicRouteSource);

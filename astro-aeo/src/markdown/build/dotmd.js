@@ -14,9 +14,9 @@ export { hasMarkdownAlternateLink, matchMarkdownAlternateLinks };
  * into each page's <head>.
  *
  * @param {import('../../page/build/collect.js').PageInfo[]} pages
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>} writer
- * @param {{ siteUrl?: string; diagnostics?: import('../../index.js').Diagnostic[]; cache?: import('../../cache/stage-cache.js').StageCache }} [options]
+ * @param {{ siteUrl?: string; diagnostics?: import('../../entries/index.js').Diagnostic[]; cache?: import('../../cache/stage-cache.js').StageCache }} [options]
  * @returns {number} count of .md files written
  */
 export function emitDotMd(pages, config, writer, options = {}) {

@@ -11,7 +11,7 @@ export { buildRobotsTxt, rootLlmsAvailable } from '../render-robots-txt.js';
  * build output, e.g. copied from public/.
  *
  * @param {URL} distDir
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {string} siteUrl
  * @param {{ warn: (m: string) => void }} [logger]
  * @param {string} [base]  Astro base path, prefixed onto the emitted URLs.

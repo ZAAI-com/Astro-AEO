@@ -211,6 +211,10 @@ describe('comparison', () => {
         expect(existsSync(join(PACKAGE_ROOT, to)), entry).toBe(true);
       }
     }
+    // Every target in src/entries/ moved there after the base, so each is listed.
+    const entryConditions = Object.keys(targets.exports).filter((name) => targets.exports[name].startsWith('./src/entries/'));
+    expect(entryConditions.length).toBeGreaterThan(20);
+    expect(EXPECTED_CHANGES.exports.map((entry) => entry.split(': ')[0]).sort()).toEqual(entryConditions.sort());
     const result = compareSurfaces(collectSurfaces(BASE.read, BASE.files), collectSurfaces(current.read, current.files));
     expect(result.declarations.unexpected).toEqual(['removed .#Dropped', 'removed ./page#CatalogPage']);
     expect(result.schema.unexpected).toEqual(['removed dotmd', 'removed dotmd.enabled']);

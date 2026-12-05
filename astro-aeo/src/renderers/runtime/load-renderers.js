@@ -5,8 +5,8 @@ import { rendererOptions, validateMarkdownRendererModule } from '../markdown-ren
  * @typedef {object} RuntimeMarkdownRendererLoader
  * @property {string} name
  * @property {string} module
- * @property {import('../../index.js').JsonValue} [options]
- * @property {import('../../index.js').CacheDeclaration} [cache]
+ * @property {import('../../entries/index.js').JsonValue} [options]
+ * @property {import('../../entries/index.js').CacheDeclaration} [cache]
  * @property {() => Promise<unknown>} load
  */
 

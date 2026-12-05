@@ -32,7 +32,7 @@ export function regionLocator(text) {
  * @param {string} html */
 export function htmlRegions(html) {
   const locate = regionLocator(html);
-  /** @type {Array<{tag:string;attrs:Record<string,string>;location:import('../index.js').SourceLocation}>} */
+  /** @type {Array<{tag:string;attrs:Record<string,string>;location:import('../entries/index.js').SourceLocation}>} */
   const tags = [];
   const token = /<!--[\s\S]*?(?:-->|$)|<![^>]*>|<\/?([a-z][\w:-]*)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
   for (let match; (match = token.exec(html)); ) {

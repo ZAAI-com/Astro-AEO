@@ -4,7 +4,7 @@ import { constants } from 'node:fs';
 import { lstat, mkdir, open } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 
-/** @param {string} filename @param {string} [root] @returns {import('../../analytics.js').AnalyticsSink} */
+/** @param {string} filename @param {string} [root] @returns {import('../../entries/analytics.js').AnalyticsSink} */
 export function createJsonlSink(filename = '.astro/aeo-analytics/events-v1.jsonl', root = process.cwd()) {
   const target = resolve(root, filename);
   const path = relative(root, target);

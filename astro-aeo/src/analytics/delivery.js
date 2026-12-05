@@ -1,19 +1,19 @@
 // @ts-check
 export const ANALYTICS_CONSOLE_MARKER = 'astro-aeo:analytics-v1 ';
-/** @param {Pick<Console, 'log'>} [logger] @returns {import('../analytics.js').AnalyticsSink} */
+/** @param {Pick<Console, 'log'>} [logger] @returns {import('../entries/analytics.js').AnalyticsSink} */
 export function createConsoleSink(logger = console) {
   return (event) => {
     logger.log(`${ANALYTICS_CONSOLE_MARKER}${JSON.stringify(event)}`);
   };
 }
-/** @param {{ url: string; headers?: Record<string, import('../index.js').AnalyticsRuntimeSecret>; secret?: (name: string) => string | undefined; fetch?: typeof fetch }} options @returns {import('../analytics.js').AnalyticsSink} */
+/** @param {{ url: string; headers?: Record<string, import('../entries/index.js').AnalyticsRuntimeSecret>; secret?: (name: string) => string | undefined; fetch?: typeof fetch }} options @returns {import('../entries/analytics.js').AnalyticsSink} */
 export function createWebhookSink(options) {
   httpsUrl(options.url);
   return async (event) => {
     await post(options.url, { version: 1, events: [event] }, options);
   };
 }
-/** @param {{ meter?: { createCounter(name: string): { add(value: number, attributes: Record<string, string | number>): void } }; endpoint?: string; headers?: Record<string, import('../index.js').AnalyticsRuntimeSecret>; secret?: (name: string) => string | undefined; fetch?: typeof fetch; clock?: () => number }} options @returns {import('../analytics.js').AnalyticsSink} */
+/** @param {{ meter?: { createCounter(name: string): { add(value: number, attributes: Record<string, string | number>): void } }; endpoint?: string; headers?: Record<string, import('../entries/index.js').AnalyticsRuntimeSecret>; secret?: (name: string) => string | undefined; fetch?: typeof fetch; clock?: () => number }} options @returns {import('../entries/analytics.js').AnalyticsSink} */
 export function createOpenTelemetrySink(options) {
   if (options.meter) {
     const counter = options.meter.createCounter('astro_aeo.requests');
@@ -55,7 +55,7 @@ export function createOpenTelemetrySink(options) {
     );
   };
 }
-/** @param {import('../analytics.js').AnalyticsEventV1} event */
+/** @param {import('../entries/analytics.js').AnalyticsEventV1} event */
 function attributes(event) {
   return { crawler: event.crawler.identity, classification: event.crawler.classification, representation: event.representation, surface: event.surface, status: event.status, method: event.method, scope: event.scope, sample_rate: event.sampleRate };
 }
@@ -64,7 +64,7 @@ function httpsUrl(value) {
   const url = new URL(value);
   if (url.protocol !== 'https:' || url.username || url.password || url.hash) throw new TypeError('astro-aeo: analytics delivery requires an HTTPS URL without credentials or fragment');
 }
-/** @param {string} url @param {unknown} body @param {{ headers?: Record<string, import('../index.js').AnalyticsRuntimeSecret>; secret?: (name: string) => string | undefined; fetch?: typeof fetch }} options */
+/** @param {string} url @param {unknown} body @param {{ headers?: Record<string, import('../entries/index.js').AnalyticsRuntimeSecret>; secret?: (name: string) => string | undefined; fetch?: typeof fetch }} options */
 async function post(url, body, options) {
   const headers = new Headers({ 'content-type': 'application/json' });
   for (const [name, reference] of Object.entries(options.headers ?? {})) {

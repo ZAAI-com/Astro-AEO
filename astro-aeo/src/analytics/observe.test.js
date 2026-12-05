@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from 'vitest';
-import { createAnalytics, classifyCrawler } from '../analytics.js';
+import { createAnalytics, classifyCrawler } from '../entries/analytics.js';
 
 const drain = () => new Promise((resolve) => setTimeout(resolve, 0));
 function setup(options = {}) {

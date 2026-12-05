@@ -5,7 +5,7 @@ import { scoreFindings } from './score.js';
 
 /** @param {string} ruleId @param {'error'|'warning'|'info'} severity */
 const make = (ruleId, severity) => createFinding({ ruleId, severity, message: ruleId });
-/** @param {import('../index.js').AuditScores} scores @param {string} category */
+/** @param {import('../entries/index.js').AuditScores} scores @param {string} category */
 const scoreOf = (scores, category) => scores.categories.find((entry) => entry.category === category)?.score;
 
 describe('astro-aeo-readiness-v2', () => {
@@ -46,8 +46,8 @@ describe('astro-aeo-readiness-v2', () => {
   it('rounds the overall mean to two decimals', () => {
     // Seven applicable categories, one at 85: (6 * 100 + 85) / 7 = 97.857...
     expect(
-      scoreFindings([make('no-llms', 'error')], { applicability: ['discovery', 'metadata', 'markdown', 'corpus', 'structured-data', 'links', 'build'].map((category) => ({ category: /** @type {import('../index.js').AuditCategory} */ (category), status: 'applicable', reason: 'Observed' })) }).scores
-        .overall,
+      scoreFindings([make('no-llms', 'error')], { applicability: ['discovery', 'metadata', 'markdown', 'corpus', 'structured-data', 'links', 'build'].map((category) => ({ category: /** @type {import('../entries/index.js').AuditCategory} */ (category), status: 'applicable', reason: 'Observed' })) })
+        .scores.overall,
     ).toBe(97.86);
   });
 

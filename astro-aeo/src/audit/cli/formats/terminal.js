@@ -3,7 +3,7 @@ import { place, printable } from '../../../cli/formatting.js';
 
 const MARKS = Object.freeze({ error: 'x', warning: '!', info: 'i' });
 
-/** @param {import('../../../index.js').AuditReportV1} report */
+/** @param {import('../../../entries/index.js').AuditReportV1} report */
 export function renderTerminal(report) {
   /** @type {string[]} */
   const lines = [];

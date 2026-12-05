@@ -1,10 +1,10 @@
 // @ts-check
 import { readFileSync } from 'node:fs';
 import aeo from './index.js';
-import { DEFAULT_SECTIONS } from './config/config.js';
-import { assertNoRemovedKeys } from './config/config-removed.js';
-import { DEFAULT_MAX_ENTRIES } from './emdash/inventory.js';
-import { urlPatternGlob } from './emdash/url-pattern.js';
+import { DEFAULT_SECTIONS } from '../config/config.js';
+import { assertNoRemovedKeys } from '../config/config-removed.js';
+import { DEFAULT_MAX_ENTRIES } from '../emdash/inventory.js';
+import { urlPatternGlob } from '../emdash/url-pattern.js';
 
 const BRIDGE_MODULE = 'virtual:astro-aeo/emdash';
 const RESOLVED_BRIDGE_MODULE = `\0${BRIDGE_MODULE}`;

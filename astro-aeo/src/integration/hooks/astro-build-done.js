@@ -26,7 +26,7 @@ export async function onAstroBuildDone(state, options) {
   // prerendered routes under i18n.domains, so this only reaches a domains
   // project whose pages all come from catalogs.
   const corpusOwnedByRuntime = runtimeOwnsCorpus(state.hasOnDemandProjectPage, state.localeSnapshot);
-  /** @type {import('../../index.js').Diagnostic[]} */
+  /** @type {import('../../entries/index.js').Diagnostic[]} */
   const routeDiagnostics = [];
   if (corpusOwnedByRuntime && state.hasDynamicProjectPage && state.config.pages.catalogs.length === 0) {
     routeDiagnostics.push({

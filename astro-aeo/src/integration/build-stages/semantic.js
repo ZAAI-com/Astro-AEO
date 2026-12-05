@@ -21,7 +21,7 @@ import { uniqueDiagnostics } from '../../shared/diagnostics.js';
  */
 export async function stageSemanticGraphs(ctx, pages, catalogPages, writer) {
   const { config, env, processingCache } = ctx;
-  /** @type {{ page: import('../../index.js').AeoPageRecord; graph: import('../../schema.js').AeoGraph }[]} */
+  /** @type {{ page: import('../../entries/index.js').AeoPageRecord; graph: import('../../entries/schema.js').AeoGraph }[]} */
   const semanticPages = [];
   if (env.pluginDispatcher) {
     for (let index = 0; index < pages.length; index++) {
@@ -147,7 +147,7 @@ export async function stageSemanticGraphs(ctx, pages, catalogPages, writer) {
  * @param {BuildContext} ctx
  * @param {{
  *   page: import('./pages.js').BuildPages[number];
- *   publicPage: import('../../index.js').AeoPageRecord;
+ *   publicPage: import('../../entries/index.js').AeoPageRecord;
  *   semanticSite: { siteUrl: string; base: string; trailingSlash: 'always'|'never'|'ignore'; i18n?: import('../../shared/locale.js').LocaleSnapshot };
  *   allowGlobal: boolean;
  *   breadcrumbTrail: ReadonlyArray<{ name: string; item: string }> | null;
@@ -155,14 +155,14 @@ export async function stageSemanticGraphs(ctx, pages, catalogPages, writer) {
  *   enrichedHtml: string;
  *   reconciled: ReconciledEnvelope;
  *   value: ReconciledEnvelope['value'];
- *   corpusGraph: import('../../schema.js').AeoGraph | null;
+ *   corpusGraph: import('../../entries/schema.js').AeoGraph | null;
  * }} captured
  * @returns {(html: string) => string}
  */
 function createSemanticHeadTransform(ctx, captured) {
   const { config, env } = ctx;
   const { page, publicPage, semanticSite, allowGlobal, breadcrumbTrail, baseline, enrichedHtml, reconciled, value, corpusGraph } = captured;
-  /** @param {import('../../schema.js').AeoGraph | null | undefined} refreshedGraph */
+  /** @param {import('../../entries/schema.js').AeoGraph | null | undefined} refreshedGraph */
   const assertStaticCorpusStable = (refreshedGraph) => {
     if (!config.schema.corpus.enabled || env.runtimeCorpora || sameSemanticEntities(refreshedGraph?.entries ? refreshedGraph : null, corpusGraph?.entries ? corpusGraph : null)) return;
     if (!ctx.diagnostics.some((diagnostic) => diagnostic.code === 'schema-corpus-late-semantic-change' && diagnostic.pathname === page.pathname)) {

@@ -11,7 +11,7 @@ import { rootLlmsAvailable } from '../../render-robots-txt.js';
  * has had a chance to write its files.
  *
  * @param {URL} distDir
- * @param {import('../../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {object} options
  * @param {string} options.siteUrl
  * @param {string} options.base
@@ -21,7 +21,7 @@ import { rootLlmsAvailable } from '../../render-robots-txt.js';
  *   Dynamic project routes, for collision checks.
  * @param {URL} [options.publicDir]           Astro's publicDir, for collision checks.
  * @param {Iterable<string>} [options.runtimeUrls] Canonical runtime URLs accepted by the sitemap.
- * @param {(diagnostic: import('../../../index.js').Diagnostic) => void} [options.onDiagnostic]
+ * @param {(diagnostic: import('../../../entries/index.js').Diagnostic) => void} [options.onDiagnostic]
  * @param {ReturnType<typeof createArtifactWriter>} [options.writer]
  *   The writer retained from the main build phase.
  * @param {{ info: (m: string) => void; warn: (m: string) => void }} options.logger

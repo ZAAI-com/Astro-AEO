@@ -1,8 +1,8 @@
 // @ts-check
 import { assertSnapshot } from './contracts.js';
-/** @param {import('../index.js').AeoPageSnapshotV1} baseline
- * @param {import('../index.js').AeoPageSnapshotV1} current
- * @returns {import('../index.js').ChangesReportV1} */
+/** @param {import('../entries/index.js').AeoPageSnapshotV1} baseline
+ * @param {import('../entries/index.js').AeoPageSnapshotV1} current
+ * @returns {import('../entries/index.js').ChangesReportV1} */
 export function changesReport(baseline, current) {
   const baselineTrusted = assertSnapshot(baseline),
     currentTrusted = assertSnapshot(current);
@@ -13,7 +13,7 @@ export function changesReport(baseline, current) {
     const key = (/** @type {any} */ value) => (pages ? JSON.stringify([value.pathname, value.locale, value.version]) : value.pathname);
     const old = new Map(oldItems.map((item) => [key(item), item]));
     const now = new Map(newItems.map((item) => [key(item), item]));
-    /** @type {import('../index.js').AeoChangeV1[]} */
+    /** @type {import('../entries/index.js').AeoChangeV1[]} */
     const changes = [];
     for (const id of [...new Set([...old.keys(), ...now.keys()])].sort()) {
       const before = old.get(id),
@@ -27,7 +27,7 @@ export function changesReport(baseline, current) {
         locale: pages ? item.locale : null,
         contentVersion: pages ? item.version : null,
         status: !before ? (baselineComplete ? 'added' : 'unconfirmed-addition') : !after ? (currentComplete ? 'removed' : 'unconfirmed-removal') : 'changed',
-        components: /** @type {import('../index.js').AeoChangeV1['components']} */ (components),
+        components: /** @type {import('../entries/index.js').AeoChangeV1['components']} */ (components),
       });
     }
     return changes;
@@ -51,7 +51,7 @@ export function changesReport(baseline, current) {
   };
 }
 
-/** Only confirmed changes trip an explicit gate. @param {import('../index.js').ChangesReportV1} report @param {string} failOn */
+/** Only confirmed changes trip an explicit gate. @param {import('../entries/index.js').ChangesReportV1} report @param {string} failOn */
 export function changesFail(report, failOn) {
   return [...report.pages, ...report.artifacts].some((change) => ['added', 'changed', 'removed'].includes(change.status) && (failOn === 'any' || change.status === failOn)) || (report.ragChanged && ['any', 'changed'].includes(failOn));
 }

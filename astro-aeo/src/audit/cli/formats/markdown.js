@@ -6,7 +6,7 @@ function cell(value) {
   return printable(value).replace(/[\\`*_{}[\]<>|#]/g, (character) => `\\${character}`);
 }
 
-/** @param {import('../../../index.js').AuditReportV1} report */
+/** @param {import('../../../entries/index.js').AuditReportV1} report */
 export function renderMarkdown(report) {
   const { errors, warnings, infos, pagesChecked } = report.summary;
   const lines = ['# Astro-AEO audit', '', `Target: ${cell(report.target.value)}. ${errors} error(s), ${warnings} warning(s), ${infos} note(s) across ${pagesChecked} page(s).`, ''];

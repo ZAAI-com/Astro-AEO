@@ -11,7 +11,7 @@ import { catalogRuntimePath, effectiveSiteUrl } from './site.js';
 /** @typedef {import('../serve.js').RuntimeCatalogLoader} RuntimeCatalogLoader */
 /** @typedef {import('../serve.js').RuntimeCatalogListing} RuntimeCatalogListing */
 
-/** @type {WeakMap<Runtime, { loaders: RuntimeCatalogLoader[]; siteUrl: string; listings: Promise<RuntimeCatalogListing>[]; pages: Promise<import('../../page.js').PageDescriptor[]> }>} */
+/** @type {WeakMap<Runtime, { loaders: RuntimeCatalogLoader[]; siteUrl: string; listings: Promise<RuntimeCatalogListing>[]; pages: Promise<import('../../entries/page.js').PageDescriptor[]> }>} */
 const runtimeCatalogPages = new WeakMap();
 
 /** @type {WeakMap<Runtime, Promise<void>>} */
@@ -109,7 +109,7 @@ function isRevalidating(loader) {
  * Settled listings carry their expiry; one still in flight is shared.
  * @param {Promise<RuntimeCatalogListing>} listing
  * @param {RuntimeCatalogLoader & { revalidate: number }} loader
- * @param {import('../../page.js').CatalogContext} context
+ * @param {import('../../entries/page.js').CatalogContext} context
  * @param {() => number} now
  */
 function revalidatedListing(listing, loader, context, now) {
@@ -123,7 +123,7 @@ const settledListings = new WeakMap();
 
 /**
  * @param {RuntimeCatalogLoader} loader
- * @param {import('../../page.js').CatalogContext} context
+ * @param {import('../../entries/page.js').CatalogContext} context
  * @param {() => number} now
  * @param {RuntimeCatalogListing} [previous] the expired listing a refresh replaces
  * @returns {Promise<RuntimeCatalogListing>}
@@ -151,7 +151,7 @@ function listRuntimeCatalog(loader, context, now, previous) {
   return listing;
 }
 
-/** @param {Runtime} runtime @param {string} siteUrl @returns {import('../../page.js').CatalogContext} */
+/** @param {Runtime} runtime @param {string} siteUrl @returns {import('../../entries/page.js').CatalogContext} */
 function catalogContext(runtime, siteUrl) {
   return {
     command: runtime.command,
@@ -165,7 +165,7 @@ function catalogContext(runtime, siteUrl) {
  * @param {RuntimeCatalogLoader[]} loaders
  * @param {Runtime} runtime
  * @param {string} siteUrl
- * @returns {Promise<import('../../page.js').PageDescriptor[]>}
+ * @returns {Promise<import('../../entries/page.js').PageDescriptor[]>}
  */
 async function loadRuntimeCatalogPages(loaders, runtime, siteUrl) {
   const context = catalogContext(runtime, siteUrl);
@@ -184,10 +184,10 @@ async function loadRuntimeCatalogPages(loaders, runtime, siteUrl) {
  * @param {Promise<RuntimeCatalogListing>[]} listings
  * @param {Runtime} runtime
  * @param {string} siteUrl
- * @returns {Promise<import('../../page.js').PageDescriptor[]>}
+ * @returns {Promise<import('../../entries/page.js').PageDescriptor[]>}
  */
 async function mergeRuntimeCatalogListings(listings, runtime, siteUrl) {
-  /** @type {import('../../page.js').PageDescriptor[]} */
+  /** @type {import('../../entries/page.js').PageDescriptor[]} */
   const descriptors = [];
   const seen = new Set();
   for (const pending of listings) {

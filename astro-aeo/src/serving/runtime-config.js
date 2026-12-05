@@ -25,7 +25,7 @@ import {
 /** @type {import('./serve.js').Runtime} */
 export const RUNTIME = VIRTUAL;
 
-/** @type {{ module: string; load: () => Promise<import('../page.js').PageCatalog> }[]} */
+/** @type {{ module: string; load: () => Promise<import('../entries/page.js').PageCatalog> }[]} */
 export const RUNTIME_CATALOG_LOADERS = VIRTUAL_CATALOG_LOADERS;
 
 /** @type {import('../renderers/runtime/load-renderers.js').RuntimeMarkdownRendererLoader[]} */

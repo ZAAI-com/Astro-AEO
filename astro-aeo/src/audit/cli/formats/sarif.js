@@ -7,10 +7,10 @@ const LEVELS = Object.freeze({ error: 'error', warning: 'warning', info: 'note' 
  * SARIF 2.1.0. Only a finding with a file gets a physical location: code
  * scanning resolves `uri` against the repository, and a page URL is not a file.
  *
- * @param {import('../../../index.js').AuditReportV1} report
+ * @param {import('../../../entries/index.js').AuditReportV1} report
  */
 export function renderSarif(report) {
-  /** @type {Map<string, import('../../../index.js').Finding>} */
+  /** @type {Map<string, import('../../../entries/index.js').Finding>} */
   const rules = new Map();
   for (const finding of report.findings) if (!rules.has(finding.ruleId)) rules.set(finding.ruleId, finding);
   const ruleIds = [...rules.keys()];

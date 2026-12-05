@@ -17,7 +17,7 @@ import { normalizeBase } from '../shared/base-path.js';
 
 /**
  * @typedef {import('./facts.js').PageFacts} PageFacts
- * @typedef {import('../index.js').Finding} Finding
+ * @typedef {import('../entries/index.js').Finding} Finding
  */
 
 /** The requested build root is reached through a symbolic link. */
@@ -30,7 +30,7 @@ export class UnsafeAuditRootError extends Error {}
  *
  * @param {string} distDir
  * @param {{ base?: string; projectRoot?: string; siteUrl?: string; heuristics?: boolean; schemaTarget?: 'schema' | 'google'; now?: Date }} [options]
- * @returns {{ findings: Finding[]; pagesChecked: number; languageCount: number; applicability: import('../index.js').AuditApplicability[] }}
+ * @returns {{ findings: Finding[]; pagesChecked: number; languageCount: number; applicability: import('../entries/index.js').AuditApplicability[] }}
  */
 export function auditDist(distDir, options = {}) {
   const root = resolve(distDir);

@@ -3,10 +3,11 @@
 // `architecture.rules.js`; this file only says what the layout is.
 //
 // Paths are package-relative with forward slashes. `src/` holds one folder per feature
-// (`FEATURES`) and, at its root, only the files `package.json` exports plus
-// `SRC_ROOT_OPTIONAL`. Every rule applies to the whole tree, including the unused-allowance
-// check of R6, R9, R10 and the pins on `ENTRY_OWNERS`. The guard skips those four while
-// this file has a `LEGACY` export, and fails if one comes back.
+// (`FEATURES`), the entries folder (`ENTRIES`) with the files `package.json` exports that
+// sit in no feature folder, and at its root only `SRC_ROOT_OPTIONAL`. Every rule applies
+// to the whole tree, including the unused-allowance check of R6, R9, R10 and the pins on
+// `ENTRY_OWNERS`. The guard skips those four while this file has a `LEGACY` export, and
+// fails if one comes back.
 
 /** @typedef {import('./architecture.rules.js').Zone} Zone */
 
@@ -19,33 +20,37 @@ export const FEATURES = ['shared', 'cli', 'schema', 'extract', 'output', 'cache'
 // SSR and edge output and must never reach `node:`.
 export const NODE_FEATURES = ['audit', 'cache', 'cli', 'config', 'doctor', 'integration', 'reports'];
 export const NODE_SEGMENTS = ['build', 'cli', 'node'];
-export const NODE_ENTRIES = ['src/index.js', 'src/emdash.js', 'src/starlight.js'];
+export const NODE_ENTRIES = ['src/entries/index.js', 'src/entries/emdash.js', 'src/entries/starlight.js'];
+
+/** R9, R10: the one folder of `src/` that is not a feature. It holds the export targets that sit in no feature folder. */
+export const ENTRIES = 'src/entries/';
 
 /**
- * Entry files and the dependency unit each belongs to. A `src/` root entry belongs to the
- * feature that owns its subpath. The bin entry is a unit of its own (`bin`), apart from
- * the shared CLI helpers in its folder: the helpers import nothing, the entry dispatches
- * to every command, and `audit` uses the helpers, so one `cli` unit would be a cycle.
- * `src/components.js` re-exports `AeoPage` (page), `AeoHead` (semantic) and the JSON-LD
- * components (schema). It is a unit of its own too (`components`): owned by any one of
- * the three it would either close a cycle or let that whole feature import the others.
+ * Entry files and the dependency unit each belongs to. An entry in `src/entries/` belongs
+ * to the feature that owns its subpath. The bin entry is a unit of its own (`bin`), apart
+ * from the shared CLI helpers in its folder: the helpers import nothing, the entry
+ * dispatches to every command, and `audit` uses the helpers, so one `cli` unit would be a
+ * cycle. `src/entries/components.js` re-exports `AeoPage` (page), `AeoHead` (semantic)
+ * and the JSON-LD components (schema). It is a unit of its own too (`components`): owned
+ * by any one of the three it would either close a cycle or let that whole feature import
+ * the others.
  *
  * @type {Readonly<Record<string, string>>}
  */
 export const ENTRY_OWNERS = {
-  'src/index.js': 'integration',
-  'src/page.js': 'page',
-  'src/content.js': 'page',
-  'src/extract.js': 'extract',
-  'src/schema.js': 'schema',
-  'src/components.js': 'components',
-  'src/middleware.js': 'serving',
-  'src/mdx.js': 'renderers',
-  'src/defuddle.js': 'renderers',
-  'src/analytics.js': 'analytics',
-  'src/edge.js': 'edge',
-  'src/starlight.js': 'starlight',
-  'src/emdash.js': 'emdash',
+  'src/entries/index.js': 'integration',
+  'src/entries/page.js': 'page',
+  'src/entries/content.js': 'page',
+  'src/entries/extract.js': 'extract',
+  'src/entries/schema.js': 'schema',
+  'src/entries/components.js': 'components',
+  'src/entries/middleware.js': 'serving',
+  'src/entries/mdx.js': 'renderers',
+  'src/entries/defuddle.js': 'renderers',
+  'src/entries/analytics.js': 'analytics',
+  'src/entries/edge.js': 'edge',
+  'src/entries/starlight.js': 'starlight',
+  'src/entries/emdash.js': 'emdash',
   'src/cli/astro-aeo.js': 'bin',
 };
 
@@ -103,8 +108,8 @@ export const BARE_ALLOW = [/^turndown$/, /^linkedom\/worker$/, /^astro:/, /^astr
  * @type {Readonly<Record<string, readonly string[]>>}
  */
 export const BARE_ALLOW_PER_FILE = {
-  'src/mdx.js': ['@mdx-js/mdx'],
-  'src/defuddle.js': ['defuddle'],
+  'src/entries/mdx.js': ['@mdx-js/mdx'],
+  'src/entries/defuddle.js': ['defuddle'],
 };
 
 /** R4: the static edge provider entries and the handler their closures must share. */
@@ -123,7 +128,7 @@ export const REWRITE_DIAGNOSTICS = 'src/serving/rewrite-diagnostics.js';
 export const REWRITE_DIAGNOSTICS_IMPORTERS = ['src/serving/artifact-handlers.js', 'src/serving/html-fetcher.js', 'src/serving/page-handlers.js', 'src/serving/request-facts.js'];
 
 /** Floors: the middleware entry's closure must reach this module. */
-export const MIDDLEWARE = 'src/middleware.js';
+export const MIDDLEWARE = 'src/entries/middleware.js';
 export const MIDDLEWARE_REACHES = 'src/extract/extractor.js';
 
 /**
@@ -135,7 +140,7 @@ export const MIDDLEWARE_REACHES = 'src/extract/extractor.js';
 export const GENERATED = {
   emitter: 'src/analytics/build/analytics-plugin.js',
   targets: {
-    'src/middleware.js': 'edge',
+    'src/entries/middleware.js': 'edge',
     'src/serving/runtime-config.js': 'edge',
     'src/analytics/analytics-middleware.js': 'edge',
     'src/analytics/delivery.js': 'edge',
@@ -172,5 +177,5 @@ export const SUB_AREAS = {
 /** R10: top-level folders of the old layout, which must not come back as `src/<name>/`. */
 export const LEGACY_FOLDERS = ['core', 'lib', 'hooks', 'generators', 'sources', 'virtual', 'server', 'adapters'];
 
-/** R9: files the `src/` root may hold besides export targets. */
+/** R9: the only files the `src/` root may hold. */
 export const SRC_ROOT_OPTIONAL = ['src/README.md', 'src/tsconfig.json'];

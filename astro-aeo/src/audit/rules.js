@@ -9,8 +9,8 @@
  * `severity` is the severity the rule normally carries. A finding keeps the
  * severity its emitter chose, which can differ (a few rules are configurable).
  *
- * @typedef {import('../index.js').AuditCategory} AuditCategory
- * @typedef {import('../index.js').Finding['severity']} Severity
+ * @typedef {import('../entries/index.js').AuditCategory} AuditCategory
+ * @typedef {import('../entries/index.js').Finding['severity']} Severity
  * @typedef {'build' | 'offline' | 'live'} RuleApplicability
  * @typedef {object} AuditRule
  * @property {string} ruleId

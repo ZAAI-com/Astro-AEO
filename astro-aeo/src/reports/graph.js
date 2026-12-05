@@ -4,12 +4,12 @@ import { ReportInvocationError } from '../cli/io.js';
 
 /** Extract references without fetching contexts, linked documents or remote assets.
  * @param {unknown} input @param {{type?:string;node?:string;depth?:number}} [options]
- * @returns {import('../index.js').GraphReportV1} */
+ * @returns {import('../entries/index.js').GraphReportV1} */
 export function graphReport(input, options = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input) || !Array.isArray(/** @type {any} */ (input)['@graph'])) throw new ReportInvocationError('Graph input must contain a JSON-LD @graph array.');
-  /** @type {Map<string, import('../index.js').GraphReportV1['nodes'][number]>} */
+  /** @type {Map<string, import('../entries/index.js').GraphReportV1['nodes'][number]>} */
   const nodes = new Map();
-  /** @type {import('../index.js').GraphReportV1['edges']} */
+  /** @type {import('../entries/index.js').GraphReportV1['edges']} */
   const edges = [];
   let visits = 0;
   /** @param {any} value @param {string} id @param {string} property @param {number} depth */

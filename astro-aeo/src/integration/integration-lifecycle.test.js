@@ -1,4 +1,4 @@
-// Characterization tests for `aeo()` in `src/index.js`. They pin what the integration
+// Characterization tests for `aeo()` in `src/entries/index.js`. They pin what the integration
 // does today across its hook lifecycle so that moving the hooks into their own files can
 // be shown to change nothing. They describe current behavior, not desired behavior.
 import { describe, expect, test, vi } from 'vitest';
@@ -26,7 +26,7 @@ vi.mock('../serving/build/virtual-plugin.js', async (importOriginal) => {
   };
 });
 
-const { default: aeo } = await import('../index.js');
+const { default: aeo } = await import('../entries/index.js');
 
 const FALLBACK = fileURLToPath(new URL('../serving/fallback.js', import.meta.url));
 

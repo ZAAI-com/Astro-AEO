@@ -41,7 +41,7 @@ describe('finalizeSitemapOutputs', () => {
   });
 
   /**
-   * @param {import('../../../index.js').AstroAeoConfig} [userConfig]
+   * @param {import('../../../entries/index.js').AstroAeoConfig} [userConfig]
    * @param {{
    *   sitemapPolicy?: 'auto'|'always'|'never';
    *   sitemapExpected?: boolean;

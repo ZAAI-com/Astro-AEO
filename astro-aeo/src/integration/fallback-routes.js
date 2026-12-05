@@ -73,7 +73,7 @@ export function redirectOwnsNotFound(astroConfig) {
  * demand, which is what makes adapter routing reach pre-middleware at all.
  * @param {ReturnType<typeof import('../config/config.js').resolveConfig>} config
  * @param {(route: { pattern: string; entrypoint: string; prerender: boolean }) => void} injectRoute
- * @param {readonly import('../index.js').PluginArtifactClaim[]} [pluginClaims]
+ * @param {readonly import('../entries/index.js').PluginArtifactClaim[]} [pluginClaims]
  * @param {boolean} [prerenderExactPaths] development only, see above
  * @param {string} [pagesDir] absolute pages directory, for the collision check
  */

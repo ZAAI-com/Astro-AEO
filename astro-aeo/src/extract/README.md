@@ -109,17 +109,17 @@ modules.
 | `code-blocks.js` | Pass: reshapes highlighter output (Shiki, Expressive Code, Prism, code-window captions) into the `pre > code.language-*` form Turndown fences. |
 | `figures.js` | Passes: figures (alternate theme images, captions) and definition lists rewritten into ordinary blocks. |
 | `raw-html.js` | Simple-table detection, raw-HTML marking and minimization (presentation attributes dropped), and the Turndown rules for kept HTML, tab labels, image gaps and pipe tables. |
-| `src/extract.js` | Root entry for `astro-aeo/extract`: `extractHtml` and `DEFAULT_EXTRACTION`. Declarations in `src/extract.d.ts`. |
+| `src/entries/extract.js` | Entry for `astro-aeo/extract`: `extractHtml` and `DEFAULT_EXTRACTION`. Declarations in `src/entries/extract.d.ts`. |
 
 Every file is edge-safe and runs at build time, at request time and in `extractHtml`.
 
 ### Allowed imports
 
-`extract` may import only `shared`. It is imported by `renderers` (through `src/defuddle.js`),
-`page`, `serving` and `config` (which validates extraction selectors with it). The folder is
-edge-safe: it is bundled into the user's server or edge function, so it may not import `node:`
-modules or any Node-zone file, and its only bare imports are `turndown` and `linkedom/worker`.
-Enforced by `test/repo/architecture.test.js` (rules and allow table in
+`extract` may import only `shared`. It is imported by `renderers` (through
+`src/entries/defuddle.js`), `page`, `serving` and `config` (which validates extraction selectors
+with it). The folder is edge-safe: it is bundled into the user's server or edge function, so it may
+not import `node:` modules or any Node-zone file, and its only bare imports are `turndown` and
+`linkedom/worker`. Enforced by `test/repo/architecture.test.js` (rules and allow table in
 [`architecture.config.js`](../../test/repo/architecture.config.js)).
 
 ### Invariants

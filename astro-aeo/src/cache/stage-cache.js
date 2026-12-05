@@ -48,7 +48,7 @@ export async function cachedStage(cache, stage, inputs, produce, validate, obser
  * @template T
  * @param {ReturnType<typeof import('../plugins/build/dispatcher.js').createPluginDispatcher> extends Promise<infer D> ? D : never} dispatcher
  * @param {StageCache} cache
- * @param {import('../index.js').AstroAeoPluginStage} stage
+ * @param {import('../entries/index.js').AstroAeoPluginStage} stage
  * @param {T} initial
  * @param {{ pathname?: string; mode?: 'build'|'runtime'; validate?: (value: unknown) => boolean }} context
  * @param {unknown} [dependencies]

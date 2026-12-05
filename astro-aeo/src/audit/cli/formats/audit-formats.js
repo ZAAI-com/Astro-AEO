@@ -7,7 +7,7 @@ import { renderMarkdown } from './markdown.js';
 import { renderSarif } from './sarif.js';
 import { renderTerminal } from './terminal.js';
 
-/** @typedef {import('../../../index.js').AuditReportV1} AuditReportV1 */
+/** @typedef {import('../../../entries/index.js').AuditReportV1} AuditReportV1 */
 
 /** Every format renders the same report; none of them recomputes anything. */
 export const AUDIT_FORMATS = Object.freeze({

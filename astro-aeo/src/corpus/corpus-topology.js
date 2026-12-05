@@ -25,7 +25,7 @@ export function corpusPathname(pathname, { locale, version, current }) {
 
 /** All version labels in deterministic current/configured/lexical order.
  * @param {readonly { version?: string }[]} pages
- * @param {import('../index.js').ResolvedCorpusVersions} versions
+ * @param {import('../entries/index.js').ResolvedCorpusVersions} versions
  */
 export function corpusVersions(pages, versions) {
   const labels = new Set(pages.map((page) => page.version ?? versions.current));
@@ -35,7 +35,7 @@ export function corpusVersions(pages, versions) {
 }
 
 /** Cheap candidate ownership, never authority over an actual project route.
- * @param {string} pathname @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {string} pathname @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @returns {boolean}
  */
 export function isPotentialCorpusArtifactPath(pathname, config) {
@@ -60,7 +60,7 @@ export function isPotentialCorpusArtifactPath(pathname, config) {
   return false;
 }
 
-/** @param {string} pathname @param {import('../index.js').ResolvedAstroAeoConfig} config */
+/** @param {string} pathname @param {import('../entries/index.js').ResolvedAstroAeoConfig} config */
 function unversionedPath(pathname, config) {
   const mode = config.i18n.indexes;
   const topology = chunkTopology(mode);
@@ -78,7 +78,7 @@ function unversionedPath(pathname, config) {
 }
 
 /** One route-pattern plan consumed by integration injection.
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  */
 export function corpusRoutePatterns(config) {
   const mode = config.i18n.indexes;
@@ -118,7 +118,7 @@ export function corpusRoutePatterns(config) {
   }
   return [...patterns];
 }
-/** @param {string} family @param {import('../index.js').ResolvedAstroAeoConfig} config */
+/** @param {string} family @param {import('../entries/index.js').ResolvedAstroAeoConfig} config */
 function enabledFamily(family, config) {
   return family === 'llms' ? config.corpus.index.enabled : family === 'llms-full' ? config.corpus.full.enabled : config.corpus.small.enabled;
 }

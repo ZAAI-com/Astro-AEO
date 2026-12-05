@@ -25,8 +25,8 @@ async function fulfilledValue(promise) {
  * @param {(context: import('astro').APIContext, next: import('astro').MiddlewareNext) => Promise<Response>} middleware
  * @param {(context: import('astro').APIContext) => boolean} internal
  * @param {import('../serving/serve.js').Runtime} runtime
- * @param {import('../analytics.js').AnalyticsObserverOptions} options
- * @param {import('../analytics.js').AnalyticsSink} sink
+ * @param {import('../entries/analytics.js').AnalyticsObserverOptions} options
+ * @param {import('../entries/analytics.js').AnalyticsSink} sink
  * @returns {import('astro').MiddlewareHandler}
  */
 export function createAnalyticsMiddleware(middleware, internal, runtime, options, sink) {
@@ -77,11 +77,11 @@ export function createAnalyticsMiddleware(middleware, internal, runtime, options
           }
         : sink,
   });
-  /** @type {Promise<import('../page.js').PageDescriptor[]> | undefined} */
+  /** @type {Promise<import('../entries/page.js').PageDescriptor[]> | undefined} */
   let catalog;
-  /** @type {Promise<import('../page.js').PageDescriptor[]> | undefined} */
+  /** @type {Promise<import('../entries/page.js').PageDescriptor[]> | undefined} */
   let pending;
-  /** @param {Promise<import('../page.js').PageDescriptor[]>} known @param {import('../page.js').PageDescriptor[]} descriptors */
+  /** @param {Promise<import('../entries/page.js').PageDescriptor[]>} known @param {import('../entries/page.js').PageDescriptor[]} descriptors */
   const apply = (known, descriptors) => {
     try {
       paths = [...new Set([...runtime.staticPaths, ...descriptors.map((page) => page.pathname)])].map((path) => `${base}${path}`);

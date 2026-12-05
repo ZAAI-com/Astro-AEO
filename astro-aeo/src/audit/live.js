@@ -9,8 +9,8 @@ import { auditPages } from './site-rules.js';
 
 /**
  * @typedef {import('./facts.js').PageFacts} PageFacts
- * @typedef {import('../index.js').Finding} Finding
- * @typedef {import('../index.js').AuditCrawlScope} AuditCrawlScope
+ * @typedef {import('../entries/index.js').Finding} Finding
+ * @typedef {import('../entries/index.js').AuditCrawlScope} AuditCrawlScope
  */
 
 export const LIVE_DEFAULTS = Object.freeze({ maxPages: 500, timeout: 10_000, concurrency: 8 });
@@ -42,7 +42,7 @@ export class AuditTargetError extends Error {}
  *   discovery?: boolean;
  *   discoveryBase?: string;
  * }} [options]
- * @returns {Promise<{ findings: Finding[]; pagesChecked: number; languageCount: number; scope: AuditCrawlScope; applicability: import('../index.js').AuditApplicability[] }>}
+ * @returns {Promise<{ findings: Finding[]; pagesChecked: number; languageCount: number; scope: AuditCrawlScope; applicability: import('../entries/index.js').AuditApplicability[] }>}
  */
 export async function auditLive(startUrl, options = {}) {
   const start = parseTarget(startUrl);

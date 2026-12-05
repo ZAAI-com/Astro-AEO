@@ -5,7 +5,7 @@
  * @param {string} plugin
  * @param {string} stage
  * @param {string} [pathname]
- * @returns {import('../index.js').Diagnostic}
+ * @returns {import('../entries/index.js').Diagnostic}
  */
 export function recoveredHookDiagnostic(plugin, stage, pathname) {
   const safeName = plugin.replace(/[^A-Za-z0-9._:@/-]/g, '-').slice(0, 100);

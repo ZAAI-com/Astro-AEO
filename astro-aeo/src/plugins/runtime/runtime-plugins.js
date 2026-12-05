@@ -16,9 +16,9 @@ const GENERIC_FAILURE = 'Internal Server Error\n';
  * @typedef {object} RuntimePluginLoader
  * @property {string} name
  * @property {string} module
- * @property {import('../../index.js').JsonValue} [options]
+ * @property {import('../../entries/index.js').JsonValue} [options]
  * @property {string[]} stages
- * @property {{ stage: string; ordinal: number; cache?: import('../../index.js').CacheDeclaration; recoverable?: boolean }[]} [hookManifest]
+ * @property {{ stage: string; ordinal: number; cache?: import('../../entries/index.js').CacheDeclaration; recoverable?: boolean }[]} [hookManifest]
  * @property {{ id: string; pathname: string; replace?: boolean }[]} claims
  * @property {() => Promise<unknown>} load
  */
@@ -27,13 +27,13 @@ const GENERIC_FAILURE = 'Internal Server Error\n';
  * @typedef {object} RuntimePluginPageHandle
  * @property {string} id
  * @property {string} pathname
- * @property {() => Promise<import('../../index.js').JsonValue | null>} read
+ * @property {() => Promise<import('../../entries/index.js').JsonValue | null>} read
  */
 
 /**
  * @typedef {object} LoadedRuntimePlugins
  * @property {Set<string>} failed
- * @property {(stage: string, initial: unknown, context: { pathname: string; pages?: readonly RuntimePluginPageHandle[]; validate?: (value: unknown) => boolean }) => Promise<{ value: import('../../index.js').JsonValue; diagnostics: import('../../index.js').Diagnostic[]; isolated: boolean; dropped?: boolean }>} run
+ * @property {(stage: string, initial: unknown, context: { pathname: string; pages?: readonly RuntimePluginPageHandle[]; validate?: (value: unknown) => boolean }) => Promise<{ value: import('../../entries/index.js').JsonValue; diagnostics: import('../../entries/index.js').Diagnostic[]; isolated: boolean; dropped?: boolean }>} run
  */
 
 /** @type {WeakMap<RuntimePluginLoader[], Map<'dev'|'build'|'preview', Promise<LoadedRuntimePlugins>>>} */
@@ -76,7 +76,7 @@ export function runtimePluginArtifactFor(pathname, loaders, options = {}) {
  * already enumerated and cannot supply a pathname, request, headers, cookies,
  * credentials, or rewrite target of its own.
  *
- * @template {{ id?: string; pathname: string; origin?: string; locale?: string; version?: string; versionGroup?: string; alternates?: readonly import('../../index.js').PageAlternate[] }} T
+ * @template {{ id?: string; pathname: string; origin?: string; locale?: string; version?: string; versionGroup?: string; alternates?: readonly import('../../entries/index.js').PageAlternate[] }} T
  * @param {readonly T[]} pages
  * @param {(page: T) => Promise<unknown>} readPage
  * @returns {readonly RuntimePluginPageHandle[]}
@@ -209,7 +209,7 @@ async function loadAll(loaders, command) {
       const api = Object.freeze({
         command,
         options: loader.options === undefined ? undefined : immutableJsonValue(loader.options, `${loader.name} runtime options`),
-        /** @param {string} stage @param {Function} hook @param {{ cache?: import('../../index.js').CacheDeclaration; recoverable?: boolean }} [options] */
+        /** @param {string} stage @param {Function} hook @param {{ cache?: import('../../entries/index.js').CacheDeclaration; recoverable?: boolean }} [options] */
         on(stage, hook, options = {}) {
           if (!active || !STAGE_SET.has(stage) || typeof hook !== 'function') {
             throw new TypeError('invalid runtime hook registration');
@@ -276,7 +276,7 @@ async function loadAll(loaders, command) {
      */
     async run(stage, initial, context) {
       let value = immutablePipelineInput(initial, `${stage} runtime input`);
-      /** @type {import('../../index.js').Diagnostic[]} */
+      /** @type {import('../../entries/index.js').Diagnostic[]} */
       const diagnostics = [];
       const unavailable = failedByStage.get(stage)?.[0];
       if (unavailable) {

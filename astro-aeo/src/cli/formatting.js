@@ -1,6 +1,6 @@
 // @ts-check
 
-/** @typedef {import('../index.js').Finding} Finding */
+/** @typedef {import('../entries/index.js').Finding} Finding */
 /** @typedef {'error' | 'warning' | 'none'} FailOn */
 
 /**

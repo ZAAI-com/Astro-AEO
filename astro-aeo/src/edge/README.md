@@ -67,8 +67,8 @@ of them has been verified on a deployed provider yet, so treat a first deploymen
 
 | File | Role |
 | --- | --- |
-| `src/edge.js` | Root entry for `astro-aeo/edge`: re-exports the provider-neutral pieces of `runtime/handler.js` (`EDGE_MANIFEST_PATHNAME`, `readEdgeManifest`, `decideEdgeRepresentation`, `createEdgeNegotiator`, `withVaryAccept`). Declarations in `src/edge.d.ts`. |
-| `src/edge.d.ts` | Declarations for `astro-aeo/edge`, including `StaticEdgeManifestV1` and `EdgeHandlerOptions`. |
+| `src/entries/edge.js` | Entry for `astro-aeo/edge`: re-exports the provider-neutral pieces of `runtime/handler.js` (`EDGE_MANIFEST_PATHNAME`, `readEdgeManifest`, `decideEdgeRepresentation`, `createEdgeNegotiator`, `withVaryAccept`). Declarations in `src/entries/edge.d.ts`. |
+| `src/entries/edge.d.ts` | Declarations for `astro-aeo/edge`, including `StaticEdgeManifestV1` and `EdgeHandlerOptions`. |
 | `cloudflare.js`, `netlify.js`, `vercel.js` | The three provider entries (`astro-aeo/edge/<provider>`): each exports its plugin factory (`cloudflareEdge`, `netlifyEdge`, `vercelEdge`) and re-exports its handler. Edge-safe. |
 | `cloudflare.d.ts`, `netlify.d.ts`, `vercel.d.ts` | Hand-written declarations for the three provider entries. |
 | `plugin.js` | `createEdgePlugin` (a plugin with no hooks, marked by its `astroAeoEdge` field) and `edgeProviderOf`, which finds at most one such plugin in the configured list. Edge-safe. |

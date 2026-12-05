@@ -68,7 +68,7 @@ export async function runAudit(args, context) {
   }
   const target = positionals[0] ?? 'dist';
   const live = /^https?:\/\//i.test(target);
-  /** @type {ReturnType<typeof auditDist> & { scope?: import('../../index.js').AuditCrawlScope }} */
+  /** @type {ReturnType<typeof auditDist> & { scope?: import('../../entries/index.js').AuditCrawlScope }} */
   let result;
   if (live) {
     if (values.base) throw new AuditInvocationError('--base applies to a build directory, not a URL');

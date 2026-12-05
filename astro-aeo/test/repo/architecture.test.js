@@ -24,8 +24,8 @@ import * as rules from './architecture.rules.js';
 const LEGACY = /** @type {{ LEGACY?: typeof LEGACY }} */ (config).LEGACY ?? { zones: {}, renamed: {} };
 /**
  * Final mode: the configuration has no `LEGACY` export, so the layout-wide rules apply.
- * Empty tables are not enough, because files can still wait at the `src/` root after
- * every old folder is gone.
+ * Empty tables are not enough, because files can still wait at the `src/` root or in a
+ * stray folder after every old folder is gone.
  *
  * @param {object} module
  */
@@ -399,17 +399,18 @@ describe('architecture guard: generated code and package', () => {
     .filter(({ condition }) => condition === 'default' || condition === 'types')
     .map(({ target }) => target);
 
-  test.skipIf(!FINAL)('R9 (final): the src/ root holds only export targets', () => {
-    const exportTargets = [...new Set(exportFiles.filter((target) => /^src\/[^/]+$/.test(target)))];
-    expect(rules.format(rules.r9SrcRoot({ files: [...tracked], refs: [] }, { exportTargets, optional: config.SRC_ROOT_OPTIONAL }))).toEqual([]);
+  test.skipIf(!FINAL)('R9 (final): the src/ root holds only README.md and tsconfig.json, src/entries/ only the export targets outside the features', () => {
+    const exportTargets = [...new Set(exportFiles.filter((target) => target.startsWith('src/') && !config.FEATURES.includes(target.split('/')[1])))];
+    expect(exportTargets.length).toBeGreaterThan(20);
+    expect(rules.format(rules.r9SrcRoot({ files: [...tracked], refs: [] }, { exportTargets, optional: config.SRC_ROOT_OPTIONAL, entries: config.ENTRIES }))).toEqual([]);
   });
 
   test.skipIf(!FINAL)('R10 (final): every other file sits in a feature folder', () => {
     const nestedEntries = rules
       .exportTargets(pkg.exports)
       .map(({ target }) => target)
-      .filter((target) => /^src\/.+\/.+\.js$/.test(target));
-    const options = { features: config.FEATURES, zoneFolders: config.ZONE_FOLDERS, subAreas: config.SUB_AREAS, legacyFolders: config.LEGACY_FOLDERS, nestedEntries };
+      .filter((target) => /^src\/.+\/.+\.js$/.test(target) && !target.startsWith(config.ENTRIES));
+    const options = { features: config.FEATURES, zoneFolders: config.ZONE_FOLDERS, subAreas: config.SUB_AREAS, legacyFolders: config.LEGACY_FOLDERS, nestedEntries, entries: config.ENTRIES };
     expect(rules.format(rules.r10NoLooseFiles({ files: [...tracked], refs: [] }, options))).toEqual([]);
   });
 });
@@ -421,8 +422,8 @@ const SYNTHETIC = rules.createLayout({
   features: ['shared', 'page', 'serving', 'audit', 'edge', 'schema', 'cli', 'output'],
   nodeFeatures: ['audit', 'cli'],
   nodeSegments: ['build', 'cli', 'node'],
-  nodeEntries: ['src/index.js'],
-  entryOwners: { 'src/index.js': 'audit', 'src/page.js': 'page', 'src/cli/bin.js': 'bin' },
+  nodeEntries: ['src/entries/index.js'],
+  entryOwners: { 'src/entries/index.js': 'audit', 'src/entries/page.js': 'page', 'src/cli/bin.js': 'bin' },
   legacyZones: { 'src/core/': 'edge', 'src/lib/': 'node', 'src/lib/errors.js': 'edge', 'src/page/old.js': 'node', 'bin/': 'node' },
 });
 
@@ -452,9 +453,23 @@ function graphOf(refs, extra = []) {
 describe('architecture rules: layout', () => {
   test('zones follow the legacy table first (exact file over folder), then the feature rule', () => {
     const zones = Object.fromEntries(
-      ['src/core/a.js', 'src/lib/fs.js', 'src/lib/errors.js', 'src/page/old.js', 'src/page/new.js', 'src/page/build/collect.js', 'src/shared/node/version.js', 'src/edge/runtime/handler.js', 'src/audit/rules.js', 'src/index.js', 'src/page.js', 'src/unknown/x.js', 'bin/run.js', 'kit/x.js'].map(
-        (path) => [path, SYNTHETIC.zoneOf(path)],
-      ),
+      [
+        'src/core/a.js',
+        'src/lib/fs.js',
+        'src/lib/errors.js',
+        'src/page/old.js',
+        'src/page/new.js',
+        'src/page/build/collect.js',
+        'src/shared/node/version.js',
+        'src/edge/runtime/handler.js',
+        'src/audit/rules.js',
+        'src/entries/index.js',
+        'src/entries/page.js',
+        'src/entries/other.js',
+        'src/unknown/x.js',
+        'bin/run.js',
+        'kit/x.js',
+      ].map((path) => [path, SYNTHETIC.zoneOf(path)]),
     );
     expect(zones).toEqual({
       'src/core/a.js': 'edge',
@@ -466,8 +481,9 @@ describe('architecture rules: layout', () => {
       'src/shared/node/version.js': 'node',
       'src/edge/runtime/handler.js': 'edge',
       'src/audit/rules.js': 'node',
-      'src/index.js': 'node',
-      'src/page.js': 'edge',
+      'src/entries/index.js': 'node',
+      'src/entries/page.js': 'edge',
+      'src/entries/other.js': 'edge',
       'src/unknown/x.js': 'edge',
       'bin/run.js': 'node',
       'kit/x.js': undefined,
@@ -475,7 +491,7 @@ describe('architecture rules: layout', () => {
   });
 
   test('features come from the folder or the entry owner, never from a legacy path', () => {
-    expect(['src/page/new.js', 'src/page/old.js', 'src/page.js', 'src/cli/bin.js', 'src/cli/io.js', 'src/core/a.js', 'src/extra.js', 'src/unknown/x.js'].map((path) => SYNTHETIC.featureOf(path))).toEqual(['page', undefined, 'page', 'bin', 'cli', undefined, undefined, undefined]);
+    expect(['src/page/new.js', 'src/page/old.js', 'src/entries/page.js', 'src/cli/bin.js', 'src/cli/io.js', 'src/core/a.js', 'src/entries/extra.js', 'src/unknown/x.js'].map((path) => SYNTHETIC.featureOf(path))).toEqual(['page', undefined, 'page', 'bin', 'cli', undefined, undefined, undefined]);
   });
 
   test('currentPath finds the old path of a pinned module until it moves', () => {
@@ -565,17 +581,17 @@ describe('architecture rules: bundles', () => {
     ]);
   });
 
-  const r5 = { devLoopback: 'src/serving/loop.js', rewriteDiagnostics: 'src/serving/diag.js', rewriteImporters: ['src/middleware.js'] };
+  const r5 = { devLoopback: 'src/serving/loop.js', rewriteDiagnostics: 'src/serving/diag.js', rewriteImporters: ['src/entries/middleware.js'] };
 
   test('R5 passes for a URL-only loopback and the pinned diagnostics importer', () => {
-    const g = graphOf([edge('src/serving/build/plugin.js', 'src/serving/loop.js', 'url'), edge('src/middleware.js', 'src/serving/diag.js'), edge('src/serving/serve.js', 'src/serving/diag.js', 'typeOnly')]);
+    const g = graphOf([edge('src/serving/build/plugin.js', 'src/serving/loop.js', 'url'), edge('src/entries/middleware.js', 'src/serving/diag.js'), edge('src/serving/serve.js', 'src/serving/diag.js', 'typeOnly')]);
     expect(rules.r5DevOnlyModules(g, r5)).toEqual([]);
   });
 
   test('R5 names a static loopback import, a new diagnostics importer and a lost pinned one', () => {
     const g = graphOf([edge('src/serving/serve.js', 'src/serving/loop.js'), edge('src/serving/serve.js', 'src/serving/diag.js', 'dynamic')]);
     expect(rules.format(rules.r5DevOnlyModules(g, r5))).toEqual([
-      'R5 src/middleware.js -> src/serving/diag.js (pinned importer no longer imports it)',
+      'R5 src/entries/middleware.js -> src/serving/diag.js (pinned importer no longer imports it)',
       'R5 src/serving/serve.js -> src/serving/diag.js (unexpected importer)',
       'R5 src/serving/serve.js -> src/serving/loop.js (static import of the development loopback)',
     ]);
@@ -592,17 +608,17 @@ describe('architecture rules: features', () => {
   });
 
   test('R6 passes for allowed edges and skips legacy files and type references', () => {
-    const g = graphOf([edge('src/serving/s.js', 'src/page/p.js'), edge('src/page.js', 'src/schema/x.js'), edge('src/cli/bin.js', 'src/audit/a.js'), edge('src/page/old.js', 'src/audit/a.js'), edge('src/shared/h.js', 'src/audit/a.js', 'typeOnly'), edge('src/core/c.js', 'src/serving/s.js')]);
+    const g = graphOf([edge('src/serving/s.js', 'src/page/p.js'), edge('src/entries/page.js', 'src/schema/x.js'), edge('src/cli/bin.js', 'src/audit/a.js'), edge('src/page/old.js', 'src/audit/a.js'), edge('src/shared/h.js', 'src/audit/a.js', 'typeOnly'), edge('src/core/c.js', 'src/serving/s.js')]);
     expect(rules.r6FeatureDag(g, SYNTHETIC, { allow, units, requireUsed: false })).toEqual([]);
   });
 
   test('R6 names a forbidden edge, an ownerless file, a bad table entry and a cycle', () => {
-    const g = graphOf([edge('src/page/p.js', 'src/serving/s.js', 'dynamic'), edge('src/extra.js', 'src/page/p.js')]);
+    const g = graphOf([edge('src/page/p.js', 'src/serving/s.js', 'dynamic'), edge('src/entries/extra.js', 'src/page/p.js')]);
     const table = { ...allow, schema: ['shared', 'nope'], shared: ['schema'] };
     expect(rules.format(rules.r6FeatureDag(g, SYNTHETIC, { allow: table, units, requireUsed: false }))).toEqual([
       'R6 ALLOW (cycle schema -> shared -> schema)',
       'R6 ALLOW.schema -> nope (not a feature)',
-      'R6 src/extra.js (belongs to no feature)',
+      'R6 src/entries/extra.js (belongs to no feature)',
       'R6 src/page/p.js -> src/serving/s.js (page may not import serving)',
     ]);
   });
@@ -625,7 +641,7 @@ describe('architecture rules: features', () => {
   });
 
   test('R8 passes for resolved and bare type references, and names an unresolved one', () => {
-    const ok = graphOf([edge('src/page/a.js', 'src/index.js', 'typeOnly'), bare('src/page/a.js', 'astro', 'typeOnly')]);
+    const ok = graphOf([edge('src/page/a.js', 'src/entries/index.js', 'typeOnly'), bare('src/page/a.js', 'astro', 'typeOnly')]);
     expect(rules.r8TypeRefsResolve(ok)).toEqual([]);
     const broken = graphOf([{ from: 'src/page/a.js', specifier: '../gone.js', kind: 'typeOnly', to: null }]);
     expect(rules.format(rules.r8TypeRefsResolve(broken))).toEqual(['R8 src/page/a.js -> ../gone.js (names no tracked file)']);
@@ -650,73 +666,82 @@ describe('architecture rules: features', () => {
 describe('architecture rules: generated code and package', () => {
   const r12 = {
     emitter: 'src/serving/build/plugin.js',
-    targets: /** @type {Record<string, rules.Zone>} */ ({ 'src/middleware.js': 'edge', 'src/serving/node/sink.js': 'node' }),
+    targets: /** @type {Record<string, rules.Zone>} */ ({ 'src/entries/middleware.js': 'edge', 'src/serving/node/sink.js': 'node' }),
     patternMatches: (/** @type {string} */ _from, /** @type {string} */ pattern) => (pattern.includes('schema') ? 2 : 0),
   };
 
   test('R12 passes for resolved URLs, a matching pattern and the pinned targets', () => {
-    const g = { ...graphOf([edge('src/serving/build/plugin.js', 'src/middleware.js', 'url'), edge('src/serving/build/plugin.js', 'src/serving/node/sink.js', 'url')]), facts: { 'src/audit/c.js': { urlPatterns: ['../schema/*.json'] } } };
+    const g = { ...graphOf([edge('src/serving/build/plugin.js', 'src/entries/middleware.js', 'url'), edge('src/serving/build/plugin.js', 'src/serving/node/sink.js', 'url')]), facts: { 'src/audit/c.js': { urlPatterns: ['../schema/*.json'] } } };
     expect(rules.r12UrlTargets(g, SYNTHETIC, r12)).toEqual([]);
   });
 
   test('R12 names unresolved and computed URLs, an empty pattern, and drifted generated targets', () => {
     const g = {
-      ...graphOf([edge('src/serving/build/plugin.js', 'src/middleware.js', 'url'), edge('src/serving/build/plugin.js', 'src/serving/extra.js', 'url'), { from: 'src/index.js', specifier: './gone.js', kind: 'url', to: null }]),
+      ...graphOf([edge('src/serving/build/plugin.js', 'src/entries/middleware.js', 'url'), edge('src/serving/build/plugin.js', 'src/serving/extra.js', 'url'), { from: 'src/entries/index.js', specifier: './gone.js', kind: 'url', to: null }]),
       facts: { 'src/audit/c.js': { urlPatterns: ['../data/*.json'], urlComputed: ['name'] } },
     };
-    const targets = { ...r12.targets, 'src/middleware.js': /** @type {rules.Zone} */ ('node') };
+    const targets = { ...r12.targets, 'src/entries/middleware.js': /** @type {rules.Zone} */ ('node') };
     expect(rules.format(rules.r12UrlTargets(g, SYNTHETIC, { ...r12, targets }))).toEqual([
       'R12 src/audit/c.js -> ../data/*.json (URL pattern matches no tracked file)',
       'R12 src/audit/c.js -> name (URL cannot be resolved statically)',
-      'R12 src/index.js -> ./gone.js (URL names no tracked file)',
-      'R12 src/serving/build/plugin.js -> src/middleware.js (zone edge, expected node)',
+      'R12 src/entries/index.js -> ./gone.js (URL names no tracked file)',
+      'R12 src/serving/build/plugin.js -> src/entries/middleware.js (zone edge, expected node)',
       'R12 src/serving/build/plugin.js -> src/serving/extra.js (unpinned generated-code target)',
       'R12 src/serving/build/plugin.js -> src/serving/node/sink.js (pinned generated-code target not emitted)',
     ]);
   });
 
-  const files = new Set(['src/index.js', 'src/index.d.ts', 'src/cli/run.js', 'schema/a.json', 'README.md']);
+  const files = new Set(['src/entries/index.js', 'src/entries/index.d.ts', 'src/cli/run.js', 'schema/a.json', 'README.md']);
   const tree = { tracked: files, executable: (/** @type {string} */ path) => path === 'src/cli/run.js', read: () => 'Usage: astro-aeo <command>' };
 
   test('R13 passes for existing targets and an executable bin with usage', () => {
-    const pkgOk = { exports: { '.': { types: './src/index.d.ts', default: './src/index.js' }, './schema.json': './schema/a.json' }, bin: { 'astro-aeo': './src/cli/run.js' }, files: ['src', 'schema', 'README.md', '!**/*.test.js'] };
+    const pkgOk = { exports: { '.': { types: './src/entries/index.d.ts', default: './src/entries/index.js' }, './schema.json': './schema/a.json' }, bin: { 'astro-aeo': './src/cli/run.js' }, files: ['src', 'schema', 'README.md', '!**/*.test.js'] };
     expect(rules.r13PackageTargets(pkgOk, tree)).toEqual([]);
   });
 
   test('R13 names a missing export, a broken bin and a files entry that names nothing', () => {
-    const pkgBad = { exports: { '.': { types: './src/index.d.ts', default: './src/gone.js' } }, bin: { 'astro-aeo': './src/index.js' }, files: ['src', 'cli', '!cli/x.js'] };
+    const pkgBad = { exports: { '.': { types: './src/entries/index.d.ts', default: './src/entries/gone.js' } }, bin: { 'astro-aeo': './src/entries/index.js' }, files: ['src', 'cli', '!cli/x.js'] };
     expect(rules.format(rules.r13PackageTargets(pkgBad, { ...tree, read: () => '' }))).toEqual([
       'R13 package.json -> cli (files entry names nothing tracked)',
-      'R13 package.json -> src/gone.js (exports["."].default is not a tracked file)',
-      'R13 package.json -> src/index.js (bin astro-aeo has no Usage: block)',
-      'R13 package.json -> src/index.js (bin astro-aeo is not executable)',
+      'R13 package.json -> src/entries/gone.js (exports["."].default is not a tracked file)',
+      'R13 package.json -> src/entries/index.js (bin astro-aeo has no Usage: block)',
+      'R13 package.json -> src/entries/index.js (bin astro-aeo is not executable)',
     ]);
   });
 
-  test('R9 passes for export targets plus optional files, and names strays, root tests and missing targets', () => {
-    const exportTargets = ['src/index.js', 'src/index.d.ts', 'src/page.js'];
-    const optional = ['src/README.md', 'src/tsconfig.json'];
-    expect(rules.r9SrcRoot(graphOf([], ['src/index.js', 'src/index.d.ts', 'src/page.js', 'src/README.md', 'src/page/x.js']), { exportTargets, optional })).toEqual([]);
-    expect(rules.format(rules.r9SrcRoot(graphOf([], ['src/index.js', 'src/index.d.ts', 'src/stray.js', 'src/x.test.js']), { exportTargets, optional }))).toEqual([
-      'R9 src/page.js (export target missing from the src/ root)',
-      'R9 src/stray.js (not an export target)',
+  const r9 = { exportTargets: ['src/entries/index.js', 'src/entries/index.d.ts', 'src/entries/page.js'], optional: ['src/README.md', 'src/tsconfig.json'], entries: 'src/entries/' };
+
+  test('R9 passes for optional files at the src/ root and the export targets in src/entries/', () => {
+    expect(rules.r9SrcRoot(graphOf([], ['src/entries/index.js', 'src/entries/index.d.ts', 'src/entries/page.js', 'src/README.md', 'src/tsconfig.json', 'src/page/x.js', 'src/page/x.test.js']), r9)).toEqual([]);
+  });
+
+  test('R9 names files at the src/ root, strays, tests and subfolders in src/entries/, and misplaced or missing targets', () => {
+    const g = graphOf([], ['src/entries/index.js', 'src/entries/index.d.ts', 'src/index.js', 'src/x.test.js', 'src/entries/stray.js', 'src/entries/index.test.js', 'src/entries/sub/x.js', 'src/README.md']);
+    expect(rules.format(rules.r9SrcRoot(g, { ...r9, exportTargets: [...r9.exportTargets, 'src/loose.js'] }))).toEqual([
+      'R9 src/entries/index.test.js (test in src/entries/)',
+      'R9 src/entries/page.js (export target missing from src/entries/)',
+      'R9 src/entries/stray.js (not an export target)',
+      'R9 src/entries/sub/x.js (subfolder in src/entries/)',
+      'R9 src/index.js (not allowed at the src/ root; entry files go in src/entries/)',
+      'R9 src/loose.js (export target outside src/entries/ and every feature)',
       'R9 src/x.test.js (test at the src/ root)',
     ]);
   });
 
-  const r10 = { features: ['page', 'discovery', 'edge'], zoneFolders: ['build', 'runtime', 'cli', 'node', 'components'], subAreas: { discovery: ['sitemap'] }, legacyFolders: ['core', 'lib'], nestedEntries: ['src/edge/p.js'] };
+  const r10 = { features: ['page', 'discovery', 'edge'], zoneFolders: ['build', 'runtime', 'cli', 'node', 'components'], subAreas: { discovery: ['sitemap'] }, legacyFolders: ['core', 'lib'], nestedEntries: ['src/edge/p.js'], entries: 'src/entries/' };
 
-  test('R10 passes for feature files, zone folders, sub-areas and a declaration beside a nested entry', () => {
-    const g = graphOf([], ['src/index.js', 'src/page/x.js', 'src/page/x.test.js', 'src/page/build/y.js', 'src/page/A.astro', 'src/page/README.md', 'src/discovery/sitemap/build/z.js', 'src/edge/p.js', 'src/edge/p.d.ts']);
+  test('R10 passes for feature files, zone folders, sub-areas, a declaration beside a nested entry, and leaves src/entries/ to R9', () => {
+    const g = graphOf([], ['src/README.md', 'src/entries/index.js', 'src/entries/index.d.ts', 'src/page/x.js', 'src/page/x.test.js', 'src/page/build/y.js', 'src/page/A.astro', 'src/page/README.md', 'src/discovery/sitemap/build/z.js', 'src/edge/p.js', 'src/edge/p.d.ts']);
     expect(rules.r10NoLooseFiles(g, r10)).toEqual([]);
   });
 
   test('R10 names old folders, loose folders, undeclared subfolders, odd kinds and stray declarations', () => {
-    const g = graphOf([], ['src/core/x.js', 'src/page/lib/y.js', 'src/misc/z.js', 'src/page/misc/w.js', 'src/page/notes.txt', 'src/page/q.d.ts']);
+    const g = graphOf([], ['src/core/x.js', 'src/page/lib/y.js', 'src/misc/z.js', 'src/page/misc/w.js', 'src/page/notes.txt', 'src/page/q.d.ts', 'src/page/entries/e.js']);
     expect(rules.format(rules.r10NoLooseFiles(g, r10))).toEqual([
       'R10 src/core/x.js (core is not a feature)',
       'R10 src/core/x.js (old folder name core)',
       'R10 src/misc/z.js (misc is not a feature)',
+      'R10 src/page/entries/e.js (subfolder entries is neither a zone nor a declared sub-area of page)',
       'R10 src/page/lib/y.js (subfolder lib is neither a zone nor a declared sub-area of page)',
       'R10 src/page/misc/w.js (subfolder misc is neither a zone nor a declared sub-area of page)',
       'R10 src/page/notes.txt (file kind not allowed in a feature)',

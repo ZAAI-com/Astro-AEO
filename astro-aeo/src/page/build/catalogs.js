@@ -62,7 +62,7 @@ export function resolveCatalogSpecifier(specifier, projectRoot) {
  * @param {{ module: string; revalidate?: number | false }[]} catalogs
  * @param {string} projectRoot
  * @param {{ warn: (m: string) => void }} logger
- * @param {import('../../index.js').Diagnostic[]} [diagnostics]
+ * @param {import('../../entries/index.js').Diagnostic[]} [diagnostics]
  * @param {(specifier: string) => Promise<any>} [load]
  * @returns {Promise<LoadedCatalogModule[]>}
  */
@@ -129,12 +129,12 @@ function localCatalogExtension(module, specifier) {
  * @param {{ module: string }[]} catalogs
  * @param {(specifier: string) => Promise<any>} load
  * @param {{ warn: (m: string) => void }} logger
- * @param {import('../../page.js').CatalogContext} context
- * @param {import('../../index.js').Diagnostic[]} [diagnostics]
- * @returns {Promise<{ pages: import('../../page.js').PageDescriptor[]; inventoryComplete: boolean }>}
+ * @param {import('../../entries/page.js').CatalogContext} context
+ * @param {import('../../entries/index.js').Diagnostic[]} [diagnostics]
+ * @returns {Promise<{ pages: import('../../entries/page.js').PageDescriptor[]; inventoryComplete: boolean }>}
  */
 export async function loadCatalogPages(catalogs, load, logger, context, diagnostics = []) {
-  /** @type {import('../../page.js').PageDescriptor[]} */
+  /** @type {import('../../entries/page.js').PageDescriptor[]} */
   const pages = [];
   const seen = new Set();
   let inventoryComplete = true;
@@ -268,7 +268,7 @@ export async function loadCatalogPages(catalogs, load, logger, context, diagnost
 }
 
 /**
- * @param {import('../../index.js').Diagnostic[]} diagnostics
+ * @param {import('../../entries/index.js').Diagnostic[]} diagnostics
  * @param {{ warn: (m: string) => void }} logger
  * @param {{ code: string; message: string; pathname?: string; sourcePath?: string }} finding
  */
@@ -281,8 +281,8 @@ function reportCatalogDiagnostic(diagnostics, logger, finding) {
  * Enrich concrete routes with descriptors, then append catalog-only routes.
  * Concrete discovery owns the route; a descriptor supplies facts Astro does not.
  * @param {{ pathname: string }[]} concrete
- * @param {import('../../page.js').PageDescriptor[]} catalog
- * @returns {import('../../page.js').PageDescriptor[]}
+ * @param {import('../../entries/page.js').PageDescriptor[]} catalog
+ * @returns {import('../../entries/page.js').PageDescriptor[]}
  */
 export function mergeCatalogPages(concrete, catalog) {
   const merged = new Map();

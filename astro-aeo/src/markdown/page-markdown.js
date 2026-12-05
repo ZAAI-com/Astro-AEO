@@ -2,7 +2,7 @@
 import { isPageVersion } from '../page/page-version.js';
 
 /** Render opt-in links from known records only, without mutating authored text.
- * @param {{ markdown: string; versionLinks?: boolean; alternates?: readonly import('../index.js').PageAlternate[] }} page
+ * @param {{ markdown: string; versionLinks?: boolean; alternates?: readonly import('../entries/index.js').PageAlternate[] }} page
  */
 export function pageMarkdown(page) {
   if (page.versionLinks !== true || !Array.isArray(page.alternates)) return page.markdown;

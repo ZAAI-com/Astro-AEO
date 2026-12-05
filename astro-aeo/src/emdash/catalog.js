@@ -1,5 +1,5 @@
 // @ts-check
-import { defineCmsAdapter } from '../content.js';
+import { defineCmsAdapter } from '../entries/content.js';
 import { listEmDashPages } from './inventory.js';
 
 let warnedLocales = false;
@@ -25,7 +25,7 @@ export default defineCmsAdapter({
 
 /**
  * @param {() => Promise<any>} importBridge
- * @returns {Promise<import('../page.js').PageDescriptor[]>}
+ * @returns {Promise<import('../entries/page.js').PageDescriptor[]>}
  */
 export async function listEmDashCatalogPages(importBridge) {
   /** @type {any} */

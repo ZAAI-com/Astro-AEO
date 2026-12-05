@@ -1,8 +1,8 @@
 // @ts-check
 import { describe, expect, it } from 'vitest';
 import { loadCatalogPages } from './build/catalogs.js';
-import { contentDescriptor, contentPage, defineCmsAdapter, defineContentCatalog } from '../content.js';
-import { defineAeoPage } from '../page.js';
+import { contentDescriptor, contentPage, defineCmsAdapter, defineContentCatalog } from '../entries/content.js';
+import { defineAeoPage } from '../entries/page.js';
 
 const context = /** @type {const} */ ({ command: 'build', siteUrl: 'https://example.com', base: '', trailingSlash: 'ignore' });
 const entry = {
@@ -93,7 +93,7 @@ describe('content helpers', () => {
       },
       toPage: () => null,
     });
-    /** @type {import('../index.js').Diagnostic[]} */
+    /** @type {import('../entries/index.js').Diagnostic[]} */
     const diagnostics = [];
     const loaded = await loadCatalogPages([{ module: './docs.js' }], async () => catalog, logger, context, diagnostics);
     expect(loaded).toMatchObject({ pages: [], inventoryComplete: false });
@@ -108,7 +108,7 @@ describe('content helpers', () => {
         { pathname: '/blog/two', version: '../bad' },
       ],
     });
-    /** @type {import('../index.js').Diagnostic[]} */
+    /** @type {import('../entries/index.js').Diagnostic[]} */
     const diagnostics = [];
     const loaded = await loadCatalogPages([{ module: './cms.js' }], async () => catalog, logger, context, diagnostics);
     expect(loaded.pages).toEqual([

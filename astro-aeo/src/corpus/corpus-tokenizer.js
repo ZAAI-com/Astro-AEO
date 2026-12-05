@@ -9,7 +9,7 @@ export const BUILTIN_TOKENIZER_IDENTITY = Object.freeze({
   approximate: true,
 });
 
-/** @typedef {(identity: { name: string; version: string; approximate: boolean }, text: string, options: import('../index.js').JsonValue | undefined, count: () => Promise<number>) => Promise<number>} CachedTokenCount */
+/** @typedef {(identity: { name: string; version: string; approximate: boolean }, text: string, options: import('../entries/index.js').JsonValue | undefined, count: () => Promise<number>) => Promise<number>} CachedTokenCount */
 
 /**
  * Frozen probes exercise empty input, decomposed Latin marks, non-Latin text,
@@ -79,7 +79,7 @@ export const BUILTIN_CORPUS_TOKENIZER = Object.freeze({
  * Validate a tokenizer module without retaining its module namespace.
  * @param {unknown} value
  * @param {string} source
- * @returns {{ apiVersion: 1; name: string; version: string; approximate: boolean; count: (text: string, options?: import('../index.js').JsonValue) => number | Promise<number> }}
+ * @returns {{ apiVersion: 1; name: string; version: string; approximate: boolean; count: (text: string, options?: import('../entries/index.js').JsonValue) => number | Promise<number> }}
  */
 export function validateCorpusTokenizerModule(value, source) {
   if (!isPlainObject(value)) {
@@ -106,7 +106,7 @@ export function validateCorpusTokenizerModule(value, source) {
     name: module.name.trim(),
     version: module.version.trim(),
     approximate: module.approximate,
-    count: /** @type {(text: string, options?: import('../index.js').JsonValue) => number | Promise<number>} */ (module.count),
+    count: /** @type {(text: string, options?: import('../entries/index.js').JsonValue) => number | Promise<number>} */ (module.count),
   });
 }
 
@@ -121,9 +121,9 @@ export function corpusTokenizerOptions(options) {
 
 /**
  * Count normalized text and enforce the public result contract.
- * @param {{ name: string; count: (text: string, options?: import('../index.js').JsonValue) => number | Promise<number> }} tokenizer
+ * @param {{ name: string; count: (text: string, options?: import('../entries/index.js').JsonValue) => number | Promise<number> }} tokenizer
  * @param {string} text
- * @param {import('../index.js').JsonValue | undefined} [options]
+ * @param {import('../entries/index.js').JsonValue | undefined} [options]
  */
 export async function countCorpusTokens(tokenizer, text, options) {
   let count;
@@ -140,8 +140,8 @@ export async function countCorpusTokens(tokenizer, text, options) {
 
 /**
  * Run the frozen probe set twice and require exact repeatability.
- * @param {{ name: string; count: (text: string, options?: import('../index.js').JsonValue) => number | Promise<number> }} tokenizer
- * @param {import('../index.js').JsonValue | undefined} [options]
+ * @param {{ name: string; count: (text: string, options?: import('../entries/index.js').JsonValue) => number | Promise<number> }} tokenizer
+ * @param {import('../entries/index.js').JsonValue | undefined} [options]
  */
 export async function probeCorpusTokenizer(tokenizer, options) {
   const first = [];
@@ -213,8 +213,8 @@ export async function runCorpusPlanWithTokenizer(customModule, rawOptions, plan,
 
 /**
  * @template T
- * @param {{ name: string; version: string; approximate: boolean; count: (text: string, options?: import('../index.js').JsonValue) => number | Promise<number> }} tokenizer
- * @param {import('../index.js').JsonValue | undefined} options
+ * @param {{ name: string; version: string; approximate: boolean; count: (text: string, options?: import('../entries/index.js').JsonValue) => number | Promise<number> }} tokenizer
+ * @param {import('../entries/index.js').JsonValue | undefined} options
  * @param {(context: { tokenizer: { name: string; version: string; approximate: boolean }; count: (text: string) => Promise<number> }) => Promise<T>} plan
  * @param {CachedTokenCount} [cachedCount]
  */

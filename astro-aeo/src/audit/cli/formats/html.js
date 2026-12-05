@@ -13,7 +13,7 @@ const STYLE =
 /**
  * A self-contained page: no script and no remote asset.
  *
- * @param {import('../../../index.js').AuditReportV1} report
+ * @param {import('../../../entries/index.js').AuditReportV1} report
  */
 export function renderHtml(report) {
   const { errors, warnings, infos, pagesChecked } = report.summary;

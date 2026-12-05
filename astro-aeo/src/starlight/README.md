@@ -90,12 +90,12 @@ Configured version prefixes can mirror the upstream plugin's
 
 ### File map
 
-Paths are relative to this folder. Root entry files are named from the package root.
+Paths are relative to this folder. Entry files in `src/entries/` are named from the package root.
 
 | File | Role |
 |---|---|
-| `src/starlight.js` | Entry for `astro-aeo/starlight`. The Starlight plugin: validates its options, registers `aeo()` with the Starlight defaults (`starlightDefaults`), declares the `/[...slug]` content route, serves the options module and adds the route middleware. Config time, Node zone. |
-| `src/starlight.d.ts` | Hand-written public types for `astro-aeo/starlight`. |
+| `src/entries/starlight.js` | Entry for `astro-aeo/starlight`. The Starlight plugin: validates its options, registers `aeo()` with the Starlight defaults (`starlightDefaults`), declares the `/[...slug]` content route, serves the options module and adds the route middleware. Config time, Node zone. |
+| `src/entries/starlight.d.ts` | Hand-written public types for `astro-aeo/starlight`. |
 | `route-data.js` | Published as `astro-aeo/starlight/route-data`. Starlight route middleware that adds the inferred source marker to the page head while Astro-AEO collects the page. Request time, edge-safe. |
 | `marker.js` | Builds the inferred marker for one route from `Astro.locals.starlightRoute`: title, description, language, version, locale fallback, Markdown or a fallback reason, link footer and an optional `TechArticle`. Edge-safe. |
 | `markdown.js` | Converts Starlight Markdown or MDX source to portable Markdown, line by line (asides, tabs, cards), or returns a fallback reason. Edge-safe, imports nothing. |
@@ -105,11 +105,11 @@ Paths are relative to this folder. Root entry files are named from the package r
 
 `starlight` may import `config`, `integration`, `page`, `schema` and `shared` (`ALLOW` in
 [`architecture.config.js`](../../test/repo/architecture.config.js)); no feature imports it. The
-feature is mixed: `src/starlight.js` is in the Node zone (it is one of `NODE_ENTRIES`), while every
-file in this folder is edge-safe, because `route-data.js` is bundled into the consumer's SSR output.
-An edge-safe file may reach only edge-safe files, so only `src/starlight.js` imports `config` and
-`integration`; the files in this folder use `page`, `schema` and `shared`. Enforced by
-`test/repo/architecture.test.js`.
+feature is mixed: `src/entries/starlight.js` is in the Node zone (it is one of `NODE_ENTRIES`),
+while every file in this folder is edge-safe, because `route-data.js` is bundled into the consumer's
+SSR output. An edge-safe file may reach only edge-safe files, so only `src/entries/starlight.js`
+imports `config` and `integration`; the files in this folder use `page`, `schema` and `shared`.
+Enforced by `test/repo/architecture.test.js`.
 
 ### Invariants
 
@@ -121,14 +121,14 @@ An edge-safe file may reach only edge-safe files, so only `src/starlight.js` imp
   source. The marker is tagged `data-astro-aeo-marker="inferred"`, and the same pass that removes
   authored markers removes it.
 - `route-data.js` gets its options only from `virtual:astro-aeo/starlight-options`, which
-  `src/starlight.js` serves as a JSON literal. Runtime options must stay JSON-serializable.
+  `src/entries/starlight.js` serves as a JSON literal. Runtime options must stay JSON-serializable.
 - An authored marker wins. `readMarker` (`src/page/page-marker.js`) prefers it over an inferred
   one, copies only a missing `version`, `versionGroup` or `versionLinks` from the inferred marker,
   and always keeps the inferred `localeFallback`.
 - `markdown.js` never evaluates anything. For a construct it cannot represent it returns
   `{ fallback }`, never partial Markdown; `marker.js` stores that as `sourceFallback` and the page
   falls back to rendered extraction.
-- `src/starlight.js` declares the `/[...slug]` route shape through `declareContentRoutes`
+- `src/entries/starlight.js` declares the `/[...slug]` route shape through `declareContentRoutes`
   (`src/integration/content-routes.js`). Starlight's external page routes then count as content
   routes for corpus ownership, and no other integration's routes are opted in.
 - Versions come only from explicit configuration. `versions.js` matches configured prefixes

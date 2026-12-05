@@ -46,14 +46,14 @@ modules. Build time: runs in Node inside the integration, never at request time.
 | `markdown-renderers.js` | The renderer contract: `resolveMarkdownWithRenderers` runs renderers in order and turns every failure into a diagnostic, and `validateMarkdownRendererModule` checks a module's default export. Edge-safe, used at build and request time. |
 | `build/preload-renderers.js` | Build-time preflight (`preloadMarkdownRenderers`), ordering (`orderMarkdownRenderers`), specifier resolution, the inline-renderer check and the data the virtual module needs for runtime imports (`runtimeMarkdownRendererModules`). |
 | `runtime/load-renderers.js` | `loadRuntimeMarkdownRenderers`: loads the literal renderer imports once per server graph at request time and checks them against the preflight. Edge-safe. |
-| `src/mdx.js` | Root entry for `astro-aeo/mdx`: the MDX adapter. Parses an MDX body with the optional peer `@mdx-js/mdx` and never evaluates it. Edge-safe. |
-| `src/defuddle.js` | Root entry for `astro-aeo/defuddle`: the Defuddle adapter. Cleans rendered HTML with the optional peer `defuddle`, then converts it with `src/extract/html-to-md.js`. Edge-safe. |
+| `src/entries/mdx.js` | Entry for `astro-aeo/mdx`: the MDX adapter. Parses an MDX body with the optional peer `@mdx-js/mdx` and never evaluates it. Edge-safe. |
+| `src/entries/defuddle.js` | Entry for `astro-aeo/defuddle`: the Defuddle adapter. Cleans rendered HTML with the optional peer `defuddle`, then converts it with `src/extract/html-to-md.js`. Edge-safe. |
 
-Both adapters are declared in `src/adapters.d.ts`.
+Both adapters are declared in `src/entries/adapters.d.ts`.
 
 ### Allowed imports
 
-`renderers` may import `extract` and `shared` (`extract` only from `src/defuddle.js`). It is
+`renderers` may import `extract` and `shared` (`extract` only from `src/entries/defuddle.js`). It is
 imported by `page` (`buildPage` calls the dispatcher), `serving` (runtime loading) and
 `integration` (preflight). The folder is mixed: the root file, `runtime/` and both adapters are
 edge-safe, meaning they are bundled into the user's server or edge function and may not import

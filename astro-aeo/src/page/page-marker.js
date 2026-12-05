@@ -17,7 +17,7 @@ export const COLLECT_FLAG = 'astroAeoCollect';
  * @property {string} [language]
  * @property {string} [version]
  * @property {string} [versionGroup]
- * @property {import('../index.js').PageAlternate[]} [alternates]
+ * @property {import('../entries/index.js').PageAlternate[]} [alternates]
  * @property {boolean} [versionLinks] Opt-in footer for known version alternatives.
  * @property {{ requested: string; source?: string }} [localeFallback] Untranslated Starlight route facts.
  * @property {string} [sourcePath]

@@ -28,7 +28,7 @@ const runtimeTurndown = new WeakMap();
  * @param {string} pathname
  * @param {string} html
  * @param {Runtime} runtime
- * @param {{ descriptor?: import('../../page.js').PageDescriptor; allowAuthored?: boolean; origin?: string; publicPathname?: string; rendererLoaders?: RuntimeMarkdownRendererLoader[]; pluginLoaders?: RuntimePluginLoader[]; failOnPluginIsolation?: boolean; deferPageHooks?: boolean }} [opts]
+ * @param {{ descriptor?: import('../../entries/page.js').PageDescriptor; allowAuthored?: boolean; origin?: string; publicPathname?: string; rendererLoaders?: RuntimeMarkdownRendererLoader[]; pluginLoaders?: RuntimePluginLoader[]; failOnPluginIsolation?: boolean; deferPageHooks?: boolean }} [opts]
  * @returns {Promise<import('../../page/page-model.js').AeoPage | null>}
  */
 export async function pageFromHtml(pathname, html, runtime, opts = {}) {
@@ -36,13 +36,13 @@ export async function pageFromHtml(pathname, html, runtime, opts = {}) {
   const allowAuthored = opts.allowAuthored ?? true;
   const pluginLoaders = opts.pluginLoaders ?? [];
   const plugins = pluginLoaders.length > 0 ? await loadRuntimePlugins(pluginLoaders, runtime.command) : null;
-  /** @type {import('../../page.js').PageDescriptor | undefined} */
+  /** @type {import('../../entries/page.js').PageDescriptor | undefined} */
   let descriptor = allowAuthored ? configuredDescriptor : undefined;
   // Catalog descriptors retain their authored URL spelling through every
   // lifecycle hook, as they do during a build. The decoded request pathname is
   // still used for routing and source lookup, while publicPathname owns links.
   const lifecyclePathname = descriptor?.pathname ?? pathname;
-  /** @type {import('../../index.js').Diagnostic[]} */
+  /** @type {import('../../entries/index.js').Diagnostic[]} */
   const lifecycleDiagnostics = [];
   if (plugins) {
     const initialDescriptor = descriptor ?? { pathname: lifecyclePathname };
@@ -52,7 +52,7 @@ export async function pageFromHtml(pathname, html, runtime, opts = {}) {
     });
     lifecycleDiagnostics.push(...discovered.diagnostics);
     if (discovered.isolated) return isolatedRuntimePage(opts, 'page:discovered');
-    const candidate = /** @type {import('../../page.js').PageDescriptor} */ (/** @type {unknown} */ (discovered.value));
+    const candidate = /** @type {import('../../entries/page.js').PageDescriptor} */ (/** @type {unknown} */ (discovered.value));
     descriptor = configuredDescriptor !== undefined || !isMinimalPageDescriptor(candidate, lifecyclePathname) ? candidate : undefined;
   }
   const standalone = allowAuthored ? runtime.standaloneSources?.[pathname] : undefined;
@@ -123,7 +123,7 @@ export async function pageFromHtml(pathname, html, runtime, opts = {}) {
 /** The corpus can defer these hooks until all private markers are collected.
  * @param {import('../../page/page-model.js').AeoPage} page
  * @param {NonNullable<Awaited<ReturnType<typeof loadRuntimePlugins>>>} plugins
- * @param {import('../../index.js').Diagnostic[]} lifecycleDiagnostics
+ * @param {import('../../entries/index.js').Diagnostic[]} lifecycleDiagnostics
  * @param {string} lifecyclePathname
  * @param {{ failOnPluginIsolation?: boolean }} opts
  */
@@ -191,7 +191,7 @@ export async function runRuntimePageHooks(page, plugins, lifecycleDiagnostics, l
  * @param {string} html
  * @param {import('../../page/page-model.js').AeoPage} page
  * @param {Runtime} runtime
- * @param {{ pluginLoaders?: RuntimePluginLoader[]; catalogLoaders?: RuntimeCatalogLoader[]; catalogDescriptors?: readonly import('../../page.js').PageDescriptor[]; origin?: string; allowGlobal?: boolean }} [opts]
+ * @param {{ pluginLoaders?: RuntimePluginLoader[]; catalogLoaders?: RuntimeCatalogLoader[]; catalogDescriptors?: readonly import('../../entries/page.js').PageDescriptor[]; origin?: string; allowGlobal?: boolean }} [opts]
  */
 export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
   const { _generatedVersionAlternates: _generated, ...publicPage } = page;
@@ -290,7 +290,7 @@ export async function enrichRuntimePageGraph(html, page, runtime, opts = {}) {
 /** @type {WeakMap<object, RuntimePluginLoader[]>} */
 const internalSemanticModules = new WeakMap();
 
-/** @param {import('../../index.js').ResolvedAstroAeoConfig} config */
+/** @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config */
 function internalSemanticLoaders(config) {
   let loaders = internalSemanticModules.get(config);
   if (!loaders) {
@@ -314,7 +314,7 @@ function isolatedRuntimePage(opts, stage) {
   return null;
 }
 
-/** @param {import('../../page.js').PageDescriptor} value @param {string} pathname */
+/** @param {import('../../entries/page.js').PageDescriptor} value @param {string} pathname */
 function isMinimalPageDescriptor(value, pathname) {
   return value.pathname === pathname && Object.keys(value).every((key) => key === 'pathname');
 }

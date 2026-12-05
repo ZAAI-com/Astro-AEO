@@ -2,7 +2,7 @@
 // Head enrichment entry: `enrichHtmlHead`, marker reading and stripping, and the effective
 // head page. Helpers live in `head-html.js`, `head-metadata.js` and `head-graph.js`.
 import { authoredCanonical, configuredCanonical, siteScopeUrl, stableCanonical } from '../shared/html/canonical.js';
-import { serializeGraph, validateGraph } from '../schema.js';
+import { serializeGraph, validateGraph } from '../entries/schema.js';
 import { hasHtmlHead, htmlElementRanges, removeHtmlElements } from '../shared/html/html-head-ranges.js';
 import { diagnostic, HEAD_MARKER_ATTRIBUTE, hasBooleanAttribute, insertBeforeHeadEnd, MANAGED_GRAPH_ATTRIBUTE } from './head-html.js';
 import { applyExplicitMetadata, fillMissingMetadata, metadataDiagnostics } from './head-metadata.js';
@@ -16,13 +16,13 @@ export { HEAD_MARKER_MIME, HEAD_MARKER_ATTRIBUTE, MANAGED_GRAPH_ATTRIBUTE } from
  *
  * @param {object} input
  * @param {string} input.html
- * @param {import('../index.js').AeoPageRecord} input.page
- * @param {import('../index.js').ResolvedAstroAeoConfig} input.config
+ * @param {import('../entries/index.js').AeoPageRecord} input.page
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} input.config
  * @param {{ siteUrl: string; base: string; trailingSlash: 'always'|'never'|'ignore' }} input.site
  * @param {boolean} [input.allowGlobal]
  * @param {boolean} [input.inspectAuthored]
  * @param {ReadonlyArray<{ name: string; item: string }> | null} [input.breadcrumbTrail]
- * @returns {{ html: string; page: import('../index.js').AeoPageRecord; graph: import('../schema.js').AeoGraph | null; authoredGraph: import('../schema.js').AeoGraph | null; normalizedGraph: import('../schema.js').AeoGraph | null; canonicalUrl?: string; diagnostics: import('../index.js').Diagnostic[]; explicit: boolean }}
+ * @returns {{ html: string; page: import('../entries/index.js').AeoPageRecord; graph: import('../entries/schema.js').AeoGraph | null; authoredGraph: import('../entries/schema.js').AeoGraph | null; normalizedGraph: import('../entries/schema.js').AeoGraph | null; canonicalUrl?: string; diagnostics: import('../entries/index.js').Diagnostic[]; explicit: boolean }}
  */
 export function enrichHtmlHead({ html, page, config, site, allowGlobal = true, inspectAuthored = false, breadcrumbTrail = null }) {
   const diagnostics = [];
@@ -144,10 +144,10 @@ export function enrichHtmlHead({ html, page, config, site, allowGlobal = true, i
     .filter(Boolean);
 
   let graph = null;
-  /** @type {import('../schema.js').AeoGraph | null} */
+  /** @type {import('../entries/schema.js').AeoGraph | null} */
   let normalizedGraph = authoredGraph.graph;
   try {
-    const managedResult = validateGraph(/** @type {import('../schema.js').GraphInput} */ (/** @type {unknown} */ (managed)), {
+    const managedResult = validateGraph(/** @type {import('../entries/schema.js').GraphInput} */ (/** @type {unknown} */ (managed)), {
       documentCanonical: canonicalUrl,
       siteUrl: validationSiteUrl,
       strictReferences: false,
@@ -206,7 +206,7 @@ export function stripAeoHeadMarkers(html) {
 /**
  * Keep the shared page record aligned with the explicit metadata that owns the
  * rendered head. Flat 1.x mirrors remain synchronized with their nested facts.
- * @param {import('../index.js').AeoPageRecord} page
+ * @param {import('../entries/index.js').AeoPageRecord} page
  * @param {Record<string, any> | undefined} head
  * @param {string | undefined} canonicalUrl
  * @param {{ authored: boolean; inferred: boolean }} source

@@ -58,7 +58,7 @@ as options captured only in the plugin factory's closure or an upgraded dependen
 ## Working on this code
 
 The public plugin types (`AstroAeoPlugin`, the stage union, `CacheDeclaration` and the artifact
-types) are declared in `src/index.d.ts`, not in this folder.
+types) are declared in `src/entries/index.d.ts`, not in this folder.
 
 ### File map
 
@@ -85,7 +85,7 @@ development server. Enforced by `test/repo/architecture.test.js` (rules and allo
 
 - `PLUGIN_STAGES` is the single ordered stage list; both dispatchers read it. `CACHEABLE_STAGES`
   in `build/dispatcher.js` must be edited together with the `on()` overload's stage union in
-  `src/index.d.ts`.
+  `src/entries/index.d.ts`.
 - The built-in semantic pipeline uses this same dispatcher: `src/semantic/semantic-plugin.js` is
   passed as an internal plugin, and internal plugins run before user plugins on every stage.
 - A hook never sees a mutable or non-serializable value: inputs pass through

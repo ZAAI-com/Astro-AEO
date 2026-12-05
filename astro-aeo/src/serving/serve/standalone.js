@@ -10,7 +10,7 @@ import { effectiveSiteUrl } from './site.js';
 
 /**
  * @param {string} pathname
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config
  * @returns {'robots'|'domain-profile'|'llms'|'llms-full'|'corpus'|'schema-graph'|'schema-map'|null}
  */
 export function artifactFor(pathname, config) {

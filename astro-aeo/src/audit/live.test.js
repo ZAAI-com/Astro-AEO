@@ -54,7 +54,7 @@ function site(routes) {
   return { origin, seen };
 }
 
-/** @param {import('../index.js').Finding[]} findings */
+/** @param {import('../entries/index.js').Finding[]} findings */
 const ids = (findings) => findings.map((finding) => finding.ruleId).sort();
 
 describe('live audit', () => {

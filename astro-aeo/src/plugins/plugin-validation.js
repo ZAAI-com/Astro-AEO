@@ -1,6 +1,6 @@
 // @ts-check
 import { isPageVersion, isVersionGroup } from '../page/page-version.js';
-import { createId, validateGraph } from '../schema.js';
+import { createId, validateGraph } from '../entries/schema.js';
 import { stableCanonical } from '../shared/html/canonical.js';
 import { inspectRootPathname, normalizeCatalogPathname } from '../shared/match.js';
 import { isPlainObject } from '../shared/object.js';
@@ -11,7 +11,7 @@ const SOURCE_STRATEGIES = new Set(['marker', 'markdown-route', 'rendered', 'cata
 const SEVERITIES = new Set(['info', 'warning', 'error']);
 const DIRECTIVE_KEYS = ['index', 'includeInLlms', 'includeInLlmsFull', 'generateMarkdown'];
 
-/** @param {unknown} value @returns {value is import('../page.js').PageDescriptor} */
+/** @param {unknown} value @returns {value is import('../entries/page.js').PageDescriptor} */
 export function isPageDescriptor(value) {
   if (!isPlainObject(value)) return false;
   const descriptor = /** @type {Record<string, any>} */ (value);
@@ -36,7 +36,7 @@ export function isPageDescriptor(value) {
   return descriptor.extraction === undefined || isExtractionDiagnostics(descriptor.extraction);
 }
 
-/** @param {unknown} value @returns {value is import('../index.js').AeoPageRecord} */
+/** @param {unknown} value @returns {value is import('../entries/index.js').AeoPageRecord} */
 export function isPageRecord(value) {
   if (!isPlainObject(value)) return false;
   const page = /** @type {Record<string, any>} */ (value);
@@ -65,7 +65,7 @@ export function isPageRecord(value) {
   return page.title === page.metadata.title && page.description === (page.metadata.description ?? '') && page.markdown === (page.representations.markdown ?? '');
 }
 
-/** @param {unknown} value @returns {value is import('../index.js').AeoPageRecord['metadata']} */
+/** @param {unknown} value @returns {value is import('../entries/index.js').AeoPageRecord['metadata']} */
 export function isPageMetadata(value) {
   if (!isPlainObject(value)) return false;
   const metadata = /** @type {Record<string, any>} */ (value);

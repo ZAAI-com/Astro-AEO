@@ -8,7 +8,7 @@ import { siteScopeUrl, stableCanonical } from '../../shared/html/canonical.js';
  * Validate the collected page graphs across pages and, when the schema corpus
  * is on, write its graph and map (or reserve them for request time).
  * @param {BuildContext} ctx
- * @param {{ page: import('../../index.js').AeoPageRecord; graph: import('../../schema.js').AeoGraph }[]} semanticPages
+ * @param {{ page: import('../../entries/index.js').AeoPageRecord; graph: import('../../entries/schema.js').AeoGraph }[]} semanticPages
  * @param {ReturnType<typeof import('./writer.js').createBuildWriter>} writer
  */
 export function stageSchemaCorpus(ctx, semanticPages, writer) {

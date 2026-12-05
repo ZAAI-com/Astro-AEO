@@ -15,14 +15,14 @@ export function utcFilter(value) {
 
 /** Accept only JSONL or exactly marked observation lines; console chatter is not data.
  * @param {string} text @param {{from?:string;to?:string;weighted?:boolean;bucket?:'minute'|'day'}} [options]
- * @returns {import('../index.js').AnalyticsReportV1} */
+ * @returns {import('../entries/index.js').AnalyticsReportV1} */
 export function trafficReport(text, options = {}) {
   if (Buffer.byteLength(text) > MAX_BYTES) throw new ReportInvocationError('Report input exceeds the byte limit.');
   const from = utcFilter(options.from),
     to = utcFilter(options.to);
   if (from && to && from >= to) throw new ReportInvocationError('--from must precede --to.');
   const weighted = options.weighted === true;
-  /** @type {import('../analytics.js').AnalyticsEventV1[]} */
+  /** @type {import('../entries/analytics.js').AnalyticsEventV1[]} */
   const events = [];
   let rows = 0;
   const lines = text.split(/\r?\n/);

@@ -9,7 +9,7 @@
  * Resolve the site name/description used in llms.txt headers, following the
  * fallback chain: explicit site.* -> site.profile.* -> homepage <title> -> hostname.
  *
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {string} siteUrl
  * @param {string} homeTitle  <title> of the built home page (may be empty).
  * @returns {{ name: string; description: string }}

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { resolveConfig } from '../../config/config.js';
 import { runtimeConfigProjection } from '../../serving/build/serialize.js';
 import { analyticsMiddlewarePlugin, preloadAnalytics, validateAnalyticsSurface, analyticsSurface, ANALYTICS_MIDDLEWARE_ID } from './analytics-plugin.js';
-import aeo from '../../index.js';
+import aeo from '../../entries/index.js';
 import { cloudflareEdge } from '../../edge/cloudflare.js';
 const config = (analytics = {}) => resolveConfig({ analytics }).analytics;
 

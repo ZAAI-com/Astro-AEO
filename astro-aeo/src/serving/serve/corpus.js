@@ -235,7 +235,7 @@ export async function serveCorpusArtifact(pathname, runtime, fetchHtml, opts = {
             pathname: record.metadata.pathname,
             validate: (value) => validateRagReplacement(value, record),
           });
-          return { ...result, value: /** @type {import('../../index.js').RagRecordV1} */ (/** @type {unknown} */ (result.value)) };
+          return { ...result, value: /** @type {import('../../entries/index.js').RagRecordV1} */ (/** @type {unknown} */ (result.value)) };
         }
       : undefined,
     config: runtime.config,
@@ -356,7 +356,7 @@ export async function serveSchemaCorpus(kind, runtime, fetchHtml, opts = {}) {
  * legacy page model exposes only the resolved string, which would otherwise
  * let site.defaultLocale incorrectly outrank Astro route and i18n defaults.
  * @param {string} html
- * @param {import('../../page.js').PageDescriptor | undefined} descriptor
+ * @param {import('../../entries/page.js').PageDescriptor | undefined} descriptor
  * @returns {{ present: boolean; value?: any }}
  */
 function runtimeLanguageDeclaration(html, descriptor) {

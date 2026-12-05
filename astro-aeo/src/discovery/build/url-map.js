@@ -24,7 +24,7 @@ export function resolveWithinRoot(projectRoot, filepath) {
  * (default docs/Url-Map.md), for committing as a content audit.
  *
  * @param {import('../../page/build/collect.js').PageInfo[]} pages
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {string} projectRoot
  * @param {Date} generatedAt
  * @param {ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>} writer

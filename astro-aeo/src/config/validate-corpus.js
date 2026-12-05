@@ -6,8 +6,8 @@ import { AeoConfigError } from '../shared/errors.js';
 import { assertOptionObject, cloneConfigJson, isModuleReference, isRemoteModuleString, resolveBoolean, resolvePositiveSafeInteger } from './primitives.js';
 
 /**
- * @param {import('../index.js').CorpusSmallOptions | undefined} input
- * @returns {Required<import('../index.js').CorpusSmallOptions>}
+ * @param {import('../entries/index.js').CorpusSmallOptions | undefined} input
+ * @returns {Required<import('../entries/index.js').CorpusSmallOptions>}
  */
 export function validateCorpusSmallOptions(input = {}) {
   assertOptionObject(input, 'corpus.small');
@@ -18,8 +18,8 @@ export function validateCorpusSmallOptions(input = {}) {
 }
 
 /**
- * @param {import('../index.js').CorpusChunksOptions | undefined} input
- * @returns {Required<import('../index.js').CorpusChunksOptions>}
+ * @param {import('../entries/index.js').CorpusChunksOptions | undefined} input
+ * @returns {Required<import('../entries/index.js').CorpusChunksOptions>}
  */
 export function validateCorpusChunkOptions(input = {}) {
   assertOptionObject(input, 'corpus.chunks');
@@ -34,8 +34,8 @@ export function validateCorpusChunkOptions(input = {}) {
 }
 
 /**
- * @param {import('../index.js').CorpusManifestOptions | undefined} input
- * @returns {Required<import('../index.js').CorpusManifestOptions>}
+ * @param {import('../entries/index.js').CorpusManifestOptions | undefined} input
+ * @returns {Required<import('../entries/index.js').CorpusManifestOptions>}
  */
 export function validateCorpusManifestOptions(input = {}) {
   assertOptionObject(input, 'corpus.manifest');
@@ -43,8 +43,8 @@ export function validateCorpusManifestOptions(input = {}) {
 }
 
 /**
- * @param {import('../index.js').CorpusTokenizerOptions | undefined} input
- * @returns {import('../index.js').CorpusTokenizerOptions | undefined}
+ * @param {import('../entries/index.js').CorpusTokenizerOptions | undefined} input
+ * @returns {import('../entries/index.js').CorpusTokenizerOptions | undefined}
  */
 export function validateCorpusTokenizer(input) {
   if (input === undefined) return undefined;
@@ -65,8 +65,8 @@ export function validateCorpusTokenizer(input) {
 }
 
 /**
- * @param {import('../index.js').CorpusCompressionOptions | undefined} input
- * @returns {Required<import('../index.js').CorpusCompressionOptions>}
+ * @param {import('../entries/index.js').CorpusCompressionOptions | undefined} input
+ * @returns {Required<import('../entries/index.js').CorpusCompressionOptions>}
  */
 export function validateCorpusCompressionOptions(input = {}) {
   assertOptionObject(input, 'corpus.compression');

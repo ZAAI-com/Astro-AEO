@@ -41,11 +41,11 @@ describe('package contents derived from this repository', () => {
 
   test('fails when an export target itself is missing', () => {
     const errors = checkPackContents({
-      files: files.filter((path) => path !== 'src/edge.d.ts'),
+      files: files.filter((path) => path !== 'src/entries/edge.d.ts'),
       tracked: files,
       requirements,
     });
-    expect(errors).toEqual(['required package file is absent: src/edge.d.ts (export "./edge" (types))']);
+    expect(errors).toEqual(['required package file is absent: src/entries/edge.d.ts (export "./edge" (types))']);
   });
 
   test('fails when a test file, a tsconfig.json or repository tooling is present', () => {

@@ -1,9 +1,9 @@
 // @ts-check
-import { parseDocument } from './shared/html/html-document.js';
-import { assertValidExtractionOptions, extractMarkdown } from './extract/extractor.js';
-import { createTurndown, DEFAULT_EXTRACTION } from './extract/html-to-md.js';
+import { parseDocument } from '../shared/html/html-document.js';
+import { assertValidExtractionOptions, extractMarkdown } from '../extract/extractor.js';
+import { createTurndown, DEFAULT_EXTRACTION } from '../extract/html-to-md.js';
 
-export { DEFAULT_EXTRACTION } from './extract/html-to-md.js';
+export { DEFAULT_EXTRACTION } from '../extract/html-to-md.js';
 
 /**
  * Extract a rendered HTML document through the same deterministic pipeline used

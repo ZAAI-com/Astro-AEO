@@ -2,10 +2,10 @@
 import { BUILTIN_CORPUS_TOKENIZER, corpusTokenizerOptions, probeCorpusTokenizer, validateCorpusTokenizerModule } from '../corpus-tokenizer.js';
 
 /**
- * @typedef {{ module: string; name: string; version: string; approximate: boolean; options?: import('../../index.js').JsonValue; load: () => Promise<unknown> }} RuntimeCorpusTokenizerLoader
+ * @typedef {{ module: string; name: string; version: string; approximate: boolean; options?: import('../../entries/index.js').JsonValue; load: () => Promise<unknown> }} RuntimeCorpusTokenizerLoader
  */
 
-/** @type {WeakMap<object, Promise<{ implementation: any; options?: import('../../index.js').JsonValue; fallback?: 'preflight' }>>} */
+/** @type {WeakMap<object, Promise<{ implementation: any; options?: import('../../entries/index.js').JsonValue; fallback?: 'preflight' }>>} */
 const cache = new WeakMap();
 
 /** @param {RuntimeCorpusTokenizerLoader | undefined} loader */

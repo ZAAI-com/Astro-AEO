@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { DEFAULT_EXTRACTION, extractHtml } from '../extract.js';
+import { DEFAULT_EXTRACTION, extractHtml } from '../entries/extract.js';
 import { AeoConfigError } from '../shared/errors.js';
 
 describe('astro-aeo/extract', () => {

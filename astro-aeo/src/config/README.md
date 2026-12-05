@@ -229,8 +229,8 @@ re-exported here. Enforced by `test/repo/architecture.test.js` (rules and allow 
   in the message.
 - When adding or changing an option, keep these aligned in the same change: `config.js` and
   `CONFIG_SHAPE`, `kit/scripts/schema/schema-definition.mjs`, the declarations in
-  `src/index.d.ts`, the configuration reference above, the CHANGELOG (through `pnpm changeset`),
-  the tests, and `test/fixtures/consumers/types-consumer/consumer.ts`. Then run
+  `src/entries/index.d.ts`, the configuration reference above, the CHANGELOG (through
+  `pnpm changeset`), the tests, and `test/fixtures/consumers/types-consumer/consumer.ts`. Then run
   `pnpm run schema:generate`. Never hand-edit `schema/astro-aeo.schema.json`.
 - Keep `ResolvedAstroAeoConfig` and the reads of it in `consumer.ts` current. Both typecheck
   projects use `skipLibCheck`, so an assertion placed only inside a declaration file is not a

@@ -6,7 +6,7 @@ import { serializeJsonLd } from '../schema/serialize-jsonld.js';
 // Keeping the component as one inert, escaped marker lets that pass make the
 // same decision for prerendered and on-demand pages without rewriting unrelated
 // authored head bytes.
-/** @type {import('../components.js').AeoHeadProps} */
+/** @type {import('../entries/components.js').AeoHeadProps} */
 const props = Astro.props ?? {};
 ---
 <script

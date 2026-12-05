@@ -39,7 +39,7 @@ export async function planVersionCorpus(input) {
       const manifests = [];
       /** @type {Awaited<ReturnType<typeof planCorpusArtifacts>>['diagnostics']} */
       const diagnostics = [];
-      /** @type {import('../../index.js').RagRecordV1[]} */
+      /** @type {import('../../entries/index.js').RagRecordV1[]} */
       const ragRecords = [];
       for (const version of labels) {
         const pages = byVersion.get(version) ?? [];

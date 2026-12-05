@@ -14,27 +14,27 @@ import { PLUGIN_STAGES } from '../stages.js';
 export const PLUGIN_PAGE_LOSS_CODES = Object.freeze(['plugin-hook-failed', 'plugin-invalid-result', 'plugin-invalid-replacement', 'plugin-invalid-diagnostics']);
 
 const STAGE_SET = new Set(PLUGIN_STAGES);
-// Edit together with the `on()` overload's stage union in src/index.d.ts.
+// Edit together with the `on()` overload's stage union in src/entries/index.d.ts.
 const CACHEABLE_STAGES = new Set(['rag:record', 'page:discovered', 'page:extract', 'page:transform', 'page:metadata', 'graph:build']);
 
 /**
  * Set up the internal and public plugins once, preserving registration order.
  *
  * @param {object} input
- * @param {import('../../index.js').AstroAeoPlugin[]} [input.plugins]
- * @param {import('../../index.js').AstroAeoPlugin[]} [input.internalPlugins]
+ * @param {import('../../entries/index.js').AstroAeoPlugin[]} [input.plugins]
+ * @param {import('../../entries/index.js').AstroAeoPlugin[]} [input.internalPlugins]
  * @param {'dev'|'build'|'preview'} input.command
  */
 export async function createPluginDispatcher({ plugins = [], internalPlugins = [], command }) {
-  /** @type {Map<import('../../index.js').AstroAeoPluginStage, { plugin: string; hook: import('../../index.js').AstroAeoPluginHook<any>; cache?: import('../../index.js').CacheDeclaration; ordinal: number; recoverable?: boolean }[]>} */
+  /** @type {Map<import('../../entries/index.js').AstroAeoPluginStage, { plugin: string; hook: import('../../entries/index.js').AstroAeoPluginHook<any>; cache?: import('../../entries/index.js').CacheDeclaration; ordinal: number; recoverable?: boolean }[]>} */
   const hooks = new Map(PLUGIN_STAGES.map((stage) => [stage, []]));
-  /** @type {(import('../../index.js').PluginArtifactClaim & { plugin: string })[]} */
+  /** @type {(import('../../entries/index.js').PluginArtifactClaim & { plugin: string })[]} */
   const claims = [];
   const runtime = [];
   /** Declared runtime options per plugin, part of every hook cache identity.
    * The entrypoint is left out: it is usually an absolute path, which would
    * tie cache keys to the checkout location.
-   * @type {Map<string, import('../../index.js').JsonValue>} */
+   * @type {Map<string, import('../../entries/index.js').JsonValue>} */
   const runtimeOptions = new Map();
   const names = new Set();
   const userHookStages = new Set();
@@ -47,7 +47,7 @@ export async function createPluginDispatcher({ plugins = [], internalPlugins = [
     let active = true;
     const api = Object.freeze({
       command,
-      /** @param {import('../../index.js').AstroAeoPluginStage} stage @param {import('../../index.js').AstroAeoPluginHook<any>} hook @param {{ cache?: import('../../index.js').CacheDeclaration; recoverable?: boolean }} [options] */
+      /** @param {import('../../entries/index.js').AstroAeoPluginStage} stage @param {import('../../entries/index.js').AstroAeoPluginHook<any>} hook @param {{ cache?: import('../../entries/index.js').CacheDeclaration; recoverable?: boolean }} [options] */
       on(stage, hook, options = {}) {
         if (!active) throw new AeoConfigError(`astro-aeo: plugin "${plugin.name}" registered a hook after setup completed.`);
         if (!STAGE_SET.has(stage) || typeof hook !== 'function') {
@@ -68,7 +68,7 @@ export async function createPluginDispatcher({ plugins = [], internalPlugins = [
         hooks.set(stage, registrations);
         if (!internal) userHookStages.add(stage);
       },
-      /** @param {import('../../index.js').PluginArtifactClaim} claim */
+      /** @param {import('../../entries/index.js').PluginArtifactClaim} claim */
       claimArtifact(claim) {
         if (!active) throw new AeoConfigError(`astro-aeo: plugin "${plugin.name}" claimed an artifact after setup completed.`);
         const normalized = validateClaim(plugin.name, claim);
@@ -118,11 +118,11 @@ export async function createPluginDispatcher({ plugins = [], internalPlugins = [
   return {
     claims: deepFreeze(claims.map((claim) => ({ ...claim }))),
     runtimeManifest: deepFreeze({ version: 1, plugins: runtime }),
-    /** @param {import('../../index.js').AstroAeoPluginStage} stage */
+    /** @param {import('../../entries/index.js').AstroAeoPluginStage} stage */
     hasUserHooks(stage) {
       return userHookStages.has(stage);
     },
-    /** @param {import('../../index.js').AstroAeoPluginStage} stage */
+    /** @param {import('../../entries/index.js').AstroAeoPluginStage} stage */
     cacheIdentity(stage) {
       const registrations = hooks.get(stage) ?? [];
       if (registrations.some((entry) => !entry.cache)) return null;
@@ -138,14 +138,14 @@ export async function createPluginDispatcher({ plugins = [], internalPlugins = [
     },
     /**
      * @template T
-     * @param {import('../../index.js').AstroAeoPluginStage} stage
+     * @param {import('../../entries/index.js').AstroAeoPluginStage} stage
      * @param {T} initial
      * @param {{ pathname?: string; mode?: 'build'|'runtime'; validate?: (value: unknown) => boolean }} [context]
-     * @returns {Promise<{ value: T; diagnostics: import('../../index.js').Diagnostic[]; isolated: boolean; dropped?: boolean }>}
+     * @returns {Promise<{ value: T; diagnostics: import('../../entries/index.js').Diagnostic[]; isolated: boolean; dropped?: boolean }>}
      */
     async run(stage, initial, context = {}) {
       let value = /** @type {T} */ (immutablePipelineInput(initial, `${stage} input`));
-      /** @type {import('../../index.js').Diagnostic[]} */
+      /** @type {import('../../entries/index.js').Diagnostic[]} */
       const diagnostics = [];
       for (const registration of hooks.get(stage) ?? []) {
         let result;
@@ -214,7 +214,7 @@ function validateCacheDeclaration(plugin, stage, value) {
   });
 }
 
-/** @param {import('../../index.js').AstroAeoPlugin} plugin @param {boolean} internal @param {Set<string>} names */
+/** @param {import('../../entries/index.js').AstroAeoPlugin} plugin @param {boolean} internal @param {Set<string>} names */
 function validateDefinition(plugin, internal, names) {
   if (!plugin || typeof plugin !== 'object' || typeof plugin.name !== 'string' || !plugin.name.trim()) {
     throw new AeoConfigError('astro-aeo: every plugin must have a non-empty name.');
@@ -228,7 +228,7 @@ function validateDefinition(plugin, internal, names) {
   }
 }
 
-/** @param {string} plugin @param {import('../../index.js').PluginArtifactClaim} claim */
+/** @param {string} plugin @param {import('../../entries/index.js').PluginArtifactClaim} claim */
 function validateClaim(plugin, claim) {
   if (!claim || typeof claim !== 'object' || typeof claim.id !== 'string' || !claim.id.trim()) {
     throw new AeoConfigError(`astro-aeo: plugin "${plugin}" artifact claims require a non-empty id.`);

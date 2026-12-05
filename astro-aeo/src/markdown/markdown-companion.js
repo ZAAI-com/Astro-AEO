@@ -12,7 +12,7 @@
  *   directives?: { generateMarkdown?: boolean };
  *   rendering?: string;
  * }} page
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {{ requestTime?: boolean }} [options]
  * @returns {boolean}
  */

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import renderer from '../defuddle.js';
+import renderer from '../entries/defuddle.js';
 
 afterEach(() => vi.restoreAllMocks());
 

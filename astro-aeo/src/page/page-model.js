@@ -33,17 +33,17 @@ import { basePrefix } from '../shared/base-path.js';
  * @property {string} [language]
  * @property {string} [version]      Documentation version label.
  * @property {string} [versionGroup]
- * @property {import('../index.js').PageAlternate[]} [alternates]
+ * @property {import('../entries/index.js').PageAlternate[]} [alternates]
  * @property {boolean} [versionLinks]
  * @property {{ requested: string; source?: string }} [localeFallback]
- * @property {import('../index.js').VersionPageAlternate[]} [_generatedVersionAlternates] Internal derived-link tracking.
+ * @property {import('../entries/index.js').VersionPageAlternate[]} [_generatedVersionAlternates] Internal derived-link tracking.
  * @property {boolean} [corpusExcluded] Internal corpus-planning exclusion marker.
  * @property {{ initial?: string; declared?: string; rendered?: string; siteDefault?: string }} [languageSources] Internal precedence inputs.
  * @property {{ title: string; description?: string; image?: string; canonicalSource?: 'authored'|'inferred' }} metadata
  * @property {{ html?: string; markdown?: string; plainText?: string }} representations
  * @property {{ published?: string; modified?: string }} [dates]
- * @property {import('../schema.js').EntityReference[]} authors
- * @property {import('../schema.js').SchemaEntity[]} entities
+ * @property {import('../entries/schema.js').EntityReference[]} authors
+ * @property {import('../entries/schema.js').SchemaEntity[]} entities
  * @property {{ index: boolean; includeInLlms: boolean; includeInLlmsFull: boolean; generateMarkdown: boolean }} directives
  * @property {string} mdHref         Root-relative, base-prefixed href to the .md companion.
  * @property {string} title
@@ -54,7 +54,7 @@ import { basePrefix } from '../shared/base-path.js';
  * @property {string[]} aeoTokens
  * @property {import('../extract/extractor.js').ExtractionDiagnostics} [extraction]
  * @property {{ kind: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; strategy?: 'marker'|'markdown-route'|'rendered'|'catalog'; path?: string; body?: string; hash?: string }} source
- * @property {import('../index.js').Diagnostic[]} diagnostics
+ * @property {import('../entries/index.js').Diagnostic[]} diagnostics
  */
 
 /** @typedef {AeoPageRecord} AeoPage  Compatibility alias for existing internal imports. */
@@ -122,11 +122,11 @@ export { basePrefix };
  * @param {object} input
  * @param {string} input.pathname
  * @param {string} input.html
- * @param {import('../index.js').ResolvedAstroAeoConfig} input.config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} input.config
  * @param {SiteFacts} input.site
  * @param {import('turndown')} [input.td]
  * @param {() => Promise<import('turndown')>} [input.getTurndown]
- * @param {{ markdown?: string; body?: string; title?: string; description?: string; image?: string; language?: string; version?: string; versionGroup?: string; alternates?: import('../index.js').PageAlternate[]; published?: string; lastModified?: string; authors?: unknown[]; entities?: unknown[]; directives?: Partial<Record<'index'|'includeInLlms'|'includeInLlmsFull'|'generateMarkdown', boolean>>; kind?: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; path?: string; hash?: string; strategy?: 'markdown-route'|'catalog'; extraction?: import('../extract/extractor.js').ExtractionDiagnostics }} [input.authored]
+ * @param {{ markdown?: string; body?: string; title?: string; description?: string; image?: string; language?: string; version?: string; versionGroup?: string; alternates?: import('../entries/index.js').PageAlternate[]; published?: string; lastModified?: string; authors?: unknown[]; entities?: unknown[]; directives?: Partial<Record<'index'|'includeInLlms'|'includeInLlmsFull'|'generateMarkdown', boolean>>; kind?: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; path?: string; hash?: string; strategy?: 'markdown-route'|'catalog'; extraction?: import('../extract/extractor.js').ExtractionDiagnostics }} [input.authored]
  * @param {import('../renderers/markdown-renderers.js').MarkdownRendererEntry[]} [input.renderers]
  * @param {boolean} [input.allowMarker]
  * @param {'prerendered'|'on-demand'} [input.rendering]
@@ -175,7 +175,7 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
   let markdown = '';
   /** @type {import('../extract/extractor.js').ExtractionDiagnostics | undefined} */
   let extraction = authoredWins ? authored?.extraction : undefined;
-  /** @type {import('../index.js').Diagnostic[]} */
+  /** @type {import('../entries/index.js').Diagnostic[]} */
   const rendererDiagnostics = [];
   let rendererWins = false;
   /** @type {string | undefined} */
@@ -300,8 +300,8 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
         plainText: extractedPlainText ?? documentPlainText(document),
       },
       ...(published || modified ? { dates: { ...(published ? { published } : {}), ...(modified ? { modified } : {}) } } : {}),
-      authors: /** @type {import('../schema.js').EntityReference[]} */ (authors),
-      entities: /** @type {import('../schema.js').SchemaEntity[]} */ (entities),
+      authors: /** @type {import('../entries/schema.js').EntityReference[]} */ (authors),
+      entities: /** @type {import('../entries/schema.js').SchemaEntity[]} */ (entities),
       directives: {
         index: directive('index', !meta.noindex),
         includeInLlms: directive('includeInLlms', !meta.aeoTokens.has('no-llms')),

@@ -48,7 +48,7 @@ function localeRelativePathname(page) {
  * Assign a page to the first matching section rule, or the default section.
  * Path rules are evaluated against the locale-relative pathname.
  * @param {LlmsPage} page
- * @param {import('../index.js').SectionRule[]} sections
+ * @param {import('../entries/index.js').SectionRule[]} sections
  * @param {string | false} defaultSection
  * @returns {string | null} section title, or null to drop the page
  */
@@ -68,7 +68,7 @@ export function sectionFor(page, sections, defaultSection) {
  * Group pages into ordered sections (rule order first, then any default-section
  * pages). Sections with no pages are dropped.
  * @param {LlmsPage[]} pages
- * @param {import('../index.js').SectionRule[]} sections
+ * @param {import('../entries/index.js').SectionRule[]} sections
  * @param {string | false} defaultSection
  * @returns {{ title: string; pages: LlmsPage[] }[]}
  */
@@ -106,7 +106,7 @@ export function groupSections(pages, sections, defaultSection) {
  * `corpus.index.includeHtmlOnly` is on. On-demand rendering does not opt a page
  * out: request-time middleware still serves `.md`, so the index may link it.
  * @param {{ aeoTokens: string[]; directives?: { includeInLlms: boolean; generateMarkdown: boolean }; rendering?: string }} p
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @returns {boolean}
  */
 export function isLlmsEligible(p, config) {
@@ -120,7 +120,7 @@ export function isLlmsEligible(p, config) {
  * The llms.txt link target for a page: its `.md` companion, or (for a page
  * without a companion listed via `includeHtmlOnly`) its HTML URL.
  * @param {{ aeoTokens: string[]; mdHref: string; url: string; directives?: { generateMarkdown: boolean }; rendering?: string }} p
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @returns {string}
  */
 export function llmsEntryHref(p, config) {
@@ -133,7 +133,7 @@ export function llmsEntryHref(p, config) {
  * apply different modes: the dev server used to ignore the setting entirely and
  * always emit every eligible page.
  * @param {LlmsPage[]} pages
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @returns {LlmsPage[]}
  */
 export function selectFullTxtPages(pages, config) {
@@ -149,7 +149,7 @@ export function selectFullTxtPages(pages, config) {
 
 /**
  * @param {LlmsPage} p
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @returns {string}
  */
 export function renderLlmsEntryLine(p, config) {
@@ -164,7 +164,7 @@ export function renderLlmsEntryLine(p, config) {
 /**
  * Render /llms.txt.
  * @param {LlmsPage[]} pages
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {{ name: string; description: string }} siteMeta
  * @param {{ note?: string }} [opts]  `note` is the dev-preview banner; the build passes none.
  * @returns {string}
@@ -189,7 +189,7 @@ export function renderLlmsTxt(pages, config, siteMeta, opts = {}) {
 /**
  * Render /llms-full.txt (concatenated page content).
  * @param {LlmsPage[]} pages
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {{ name: string; description: string }} siteMeta
  * @param {{ note?: string }} [opts]
  * @returns {string}

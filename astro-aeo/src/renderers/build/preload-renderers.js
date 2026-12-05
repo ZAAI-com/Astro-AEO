@@ -14,8 +14,8 @@ const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (new Fun
  * @property {string} [module]
  * @property {string} [specifier]
  * @property {boolean} inline
- * @property {import('../../index.js').JsonValue} [options]
- * @property {import('../../index.js').CacheDeclaration} [cache]
+ * @property {import('../../entries/index.js').JsonValue} [options]
+ * @property {import('../../entries/index.js').CacheDeclaration} [cache]
  * @property {(input: any) => unknown | Promise<unknown>} render
  */
 
@@ -27,7 +27,7 @@ const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (new Fun
  * @param {unknown[]} configured
  * @param {string} projectRoot
  * @param {{ warn: (message: string) => void }} logger
- * @param {import('../../index.js').Diagnostic[]} [diagnostics]
+ * @param {import('../../entries/index.js').Diagnostic[]} [diagnostics]
  * @param {(specifier: string) => Promise<any>} [load]
  * @returns {Promise<LoadedMarkdownRenderer[]>}
  */
@@ -208,7 +208,7 @@ function displayModule(module) {
 }
 
 /**
- * @param {import('../../index.js').Diagnostic[]} diagnostics
+ * @param {import('../../entries/index.js').Diagnostic[]} diagnostics
  * @param {{ warn: (message: string) => void }} logger
  * @param {{ code: string; message: string; sourcePath?: string }} finding
  */

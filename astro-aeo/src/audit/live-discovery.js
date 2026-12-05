@@ -14,14 +14,14 @@ export const DISCOVERY_DEADLINE_MS = 60_000;
 /** Anonymous discovery checks share the crawler's redirect/origin/body limits.
  * They never import a site's tokenizer or treat unvisited page targets as missing.
  * @param {string} origin @param {string} base
- * @param {(url:string,accept:string)=>Promise<{status:number;url:string;body:string;contentType:string;bodyHash?:string}|{failure:import('../index.js').Finding}>} request
+ * @param {(url:string,accept:string)=>Promise<{status:number;url:string;body:string;contentType:string;bodyHash?:string}|{failure:import('../entries/index.js').Finding}>} request
  * @param {readonly import('./facts.js').PageFacts[]} pages
  * @param {{ deadlineMs?: number; now?: () => number }} [budget] */
 export async function auditLiveDiscovery(origin, base, request, pages, { deadlineMs = DISCOVERY_DEADLINE_MS, now = Date.now } = {}) {
   const deadline = now() + deadlineMs;
   const prefix = new URL(base, origin).pathname.replace(/\/$/, '');
   const root = origin + prefix;
-  /** @type {import('../index.js').Finding[]} */
+  /** @type {import('../entries/index.js').Finding[]} */
   const findings = [];
   /** @type {Map<string,{body:string;contentType:string;bodyHash?:string}|null>} */
   const responses = new Map();

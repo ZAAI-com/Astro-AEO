@@ -168,8 +168,8 @@ edge layer: see [Static edge negotiation](../edge/README.md).
 
 | File | Role |
 | --- | --- |
-| `src/middleware.js` | Root entry for `astro-aeo/middleware`: re-exports `middleware.js` below. Declarations in `src/middleware.d.ts`. |
-| `src/middleware.d.ts` | Declares `onRequest`. |
+| `src/entries/middleware.js` | Entry for `astro-aeo/middleware`: re-exports `middleware.js` below. Declarations in `src/entries/middleware.d.ts`. |
+| `src/entries/middleware.d.ts` | Declares `onRequest`. |
 | `middleware.js` | `onRequest`, the pre-middleware. Handles build-time collection and internal re-entries, then sends a public `GET` or `HEAD` to plugin artifacts, owned artifacts, `.md` companions and finally negotiation. Also `isInternalAeoRequest`. |
 | `request-facts.js` | `createRequestFacts`: who owns the path, which artifact it names, and its memoized Markdown companion. Also `buildOwnsInventoryArtifact`. |
 | `artifact-handlers.js` | `servePluginTarget` (runtime plugin artifacts), `serveOwnedArtifact` (robots, domain profile, `llms.txt`, `llms-full.txt`, corpus files, schema graph and map) and `runtimePluginPageHandles`. |
@@ -204,12 +204,11 @@ prerender pass, where it only turns on collection and buffers the page.
 
 `serving` may import `corpus`, `discovery`, `extract`, `markdown`, `output`, `page`, `plugins`,
 `renderers`, `semantic` and `shared`. It is imported by `analytics` and `integration`. The folder
-is mixed. Its root files, `serve/` and `src/middleware.js` are edge-safe: they are bundled into the
-user's server or edge function, so they may not import `node:` modules or any Node-zone file, and
-their bare imports must come from `BARE_ALLOW` (rule R3). `build/` is in
-the Node zone and runs inside Vite during `astro dev` and `astro build`. Enforced by
-`test/repo/architecture.test.js` (rules and allow table in
-[`architecture.config.js`](../../test/repo/architecture.config.js)).
+is mixed. Its root files, `serve/` and `src/entries/middleware.js` are edge-safe: they are bundled
+into the user's server or edge function, so they may not import `node:` modules or any Node-zone
+file, and their bare imports must come from `BARE_ALLOW` (rule R3). `build/` is in the Node zone and
+runs inside Vite during `astro dev` and `astro build`. Enforced by `test/repo/architecture.test.js`
+(rules and allow table in [`architecture.config.js`](../../test/repo/architecture.config.js)).
 
 ### Invariants
 

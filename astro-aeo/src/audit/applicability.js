@@ -3,7 +3,7 @@ import { AUDIT_CATEGORIES } from './rules.js';
 /** Evidence-based applicability, not points for features that were never checked.
  * @param {readonly import('./facts.js').PageFacts[]} pages
  * @param {{mode:'offline'|'live'|'build';inventoryComplete?:boolean;discoveryObserved?:boolean;corpusObserved?:boolean;buildEvidenceObserved?:boolean}} options
- * @returns {import('../index.js').AuditApplicability[]} */
+ * @returns {import('../entries/index.js').AuditApplicability[]} */
 export function auditApplicability(pages, options) {
   const any = pages.length > 0,
     complete = options.inventoryComplete === true;
@@ -27,5 +27,5 @@ export function auditApplicability(pages, options) {
     ],
     build: [options.buildEvidenceObserved ? 'applicable' : 'unknown', options.buildEvidenceObserved ? 'Private build evidence was inspected.' : 'Private build evidence is unavailable.'],
   };
-  return AUDIT_CATEGORIES.map((category) => ({ category, status: /** @type {import('../index.js').AuditApplicability['status']} */ (evidence[category][0]), reason: evidence[category][1] }));
+  return AUDIT_CATEGORIES.map((category) => ({ category, status: /** @type {import('../entries/index.js').AuditApplicability['status']} */ (evidence[category][0]), reason: evidence[category][1] }));
 }

@@ -21,7 +21,7 @@ vi.mock('./runtime-config.js', async () => {
   };
 });
 
-const { onRequest } = await import('../middleware.js');
+const { onRequest } = await import('../entries/middleware.js');
 
 function context(headers = {}, pathname = '/llms.txt') {
   const url = new URL(`https://example.test${pathname}`);

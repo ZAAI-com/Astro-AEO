@@ -65,7 +65,7 @@ vi.mock('./serve.js', async (importOriginal) => {
   };
 });
 
-const { onRequest, isInternalAeoRequest } = await import('../middleware.js');
+const { onRequest, isInternalAeoRequest } = await import('../entries/middleware.js');
 const { RUNTIME } = await import('./runtime-config.js');
 const { resolveConfig } = await import('../config/config.js');
 const serve = await import('./serve.js');

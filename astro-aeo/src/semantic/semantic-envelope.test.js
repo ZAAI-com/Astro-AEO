@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { createGraph } from '../schema.js';
+import { createGraph } from '../entries/schema.js';
 import { applySemanticGraphPatch, reconcileSemanticEnvelope } from './semantic-envelope.js';
 
 const canonicalUrl = 'https://example.com/page';

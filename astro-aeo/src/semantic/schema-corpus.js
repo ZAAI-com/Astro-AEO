@@ -1,5 +1,5 @@
 // @ts-check
-import { createGraph, SchemaGraphError, serializeGraph, validateGraph } from '../schema.js';
+import { createGraph, SchemaGraphError, serializeGraph, validateGraph } from '../entries/schema.js';
 import { compareEnglish } from '../shared/compare.js';
 
 export const SCHEMA_MAP_NAMESPACE = 'https://zaai.com/astro-aeo/schema-map/1';
@@ -47,7 +47,7 @@ function conflictPathname(finding, conflict) {
 }
 
 /**
- * @param {import('../schema.js').GraphValidationResult} result
+ * @param {import('../entries/schema.js').GraphValidationResult} result
  */
 function siteGraphDiagnostics(result) {
   const locations = siteFindingLocations(result.findings, result.conflicts);
@@ -65,7 +65,7 @@ function siteGraphDiagnostics(result) {
  * graphs. The function is pure so static writers and runtime responders share
  * byte-identical representations.
  *
- * @param {{ page: import('../index.js').AeoPageRecord; graph: import('../schema.js').AeoGraph }[]} records
+ * @param {{ page: import('../entries/index.js').AeoPageRecord; graph: import('../entries/schema.js').AeoGraph }[]} records
  * @param {{ graphUrl: string; siteUrl: string; strictReferences?: boolean }} options
  */
 export function renderSchemaCorpus(records, options) {
@@ -121,9 +121,9 @@ export function renderSchemaCorpus(records, options) {
  * schema corpus outputs are disabled. This keeps cross-page integrity in the
  * shared semantic pipeline without turning corpus files on implicitly.
  *
- * @param {{ page: import('../index.js').AeoPageRecord; graph: import('../schema.js').AeoGraph }[]} records
+ * @param {{ page: import('../entries/index.js').AeoPageRecord; graph: import('../entries/schema.js').AeoGraph }[]} records
  * @param {{ siteUrl: string; strictReferences?: boolean }} options
- * @returns {import('../index.js').Diagnostic[]}
+ * @returns {import('../entries/index.js').Diagnostic[]}
  */
 export function validateCollectedSchemaGraphs(records, options) {
   const { graph, knownEntityIds } = collectSiteGraph(records);
@@ -141,7 +141,7 @@ export function validateCollectedSchemaGraphs(records, options) {
  * join at site scope. Preserve provenance, discard those local roles, and let
  * createGraph merge only genuinely identical IDs.
  *
- * @param {{ page: import('../index.js').AeoPageRecord; graph: import('../schema.js').AeoGraph }[]} records
+ * @param {{ page: import('../entries/index.js').AeoPageRecord; graph: import('../entries/schema.js').AeoGraph }[]} records
  */
 function collectSiteGraph(records) {
   const orderedPages = records.flatMap((record) => (typeof record.page.canonicalUrl === 'string' ? [{ ...record, canonicalUrl: record.page.canonicalUrl }] : [])).sort((left, right) => compareEnglish(left.canonicalUrl, right.canonicalUrl));
@@ -153,13 +153,13 @@ function collectSiteGraph(records) {
       })),
     )
     .sort((left, right) => compareEntity(left.entity, right.entity));
-  const graph = createGraph(/** @type {import('../schema.js').GraphInput} */ (/** @type {unknown} */ (corpusInputs)));
+  const graph = createGraph(/** @type {import('../entries/schema.js').GraphInput} */ (/** @type {unknown} */ (corpusInputs)));
   const entities = graph.entries.map((entry) => entry.entity);
   const knownEntityIds = entities.flatMap((entity) => (typeof entity['@id'] === 'string' ? [entity['@id']] : []));
   return { orderedPages, graph, entities, knownEntityIds };
 }
 
-/** @param {import('../index.js').AeoPageRecord} page */
+/** @param {import('../entries/index.js').AeoPageRecord} page */
 function canonicalUrlFor(page) {
   if (!page.canonicalUrl) throw new TypeError('Schema corpus pages require a canonical URL.');
   return page.canonicalUrl;

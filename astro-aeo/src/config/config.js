@@ -13,13 +13,13 @@ import { resolveRuntimeMaxPages, validateCorpusChunkOptions, validateCorpusCompr
 import { validateCacheOptions, validateI18nOptions, validateIndexNowOptions, validateRobotsOptions } from './validate-discovery.js';
 import { resolveDevDynamicDiscovery, validateCatalogs, validateExtractionSelectors, validateMetadataDefaults, validatePlugins, validateRenderers, validateReplacementPaths, validateSchemaOptions, validateValidationOptions } from './validate-options.js';
 
-/** @type {import('../index.js').SectionRule[]} */
+/** @type {import('../entries/index.js').SectionRule[]} */
 export const DEFAULT_SECTIONS = [{ title: 'Home', match: '/' }];
 
 /**
- * @param {import('../index.js').AstroAeoConfig} [rawConfig]
+ * @param {import('../entries/index.js').AstroAeoConfig} [rawConfig]
  * @param {{ warn: (m: string) => void }} [logger]
- * @returns {import('../index.js').ResolvedAstroAeoConfig}
+ * @returns {import('../entries/index.js').ResolvedAstroAeoConfig}
  */
 export function resolveConfig(rawConfig = {}, logger) {
   assertNoRemovedKeys(/** @type {Record<string, any>} */ (rawConfig));
@@ -27,7 +27,7 @@ export function resolveConfig(rawConfig = {}, logger) {
 
   // A copy with `undefined` keys dropped at every depth, so an explicit
   // `undefined` falls through to the default exactly as an absent key does.
-  const userConfig = /** @type {import('../index.js').AstroAeoConfig} */ (deepMerge({}, /** @type {Record<string, any>} */ (rawConfig)));
+  const userConfig = /** @type {import('../entries/index.js').AstroAeoConfig} */ (deepMerge({}, /** @type {Record<string, any>} */ (rawConfig)));
   validateScalarOptions(userConfig);
   validateExtractionSelectors(userConfig.markdown?.extraction);
   validateCatalogs(userConfig.pages?.catalogs);
@@ -42,7 +42,7 @@ export function resolveConfig(rawConfig = {}, logger) {
   if (userConfig.site?.organization !== undefined && !isPlainObject(userConfig.site.organization)) {
     throw new AeoConfigError('astro-aeo: site.organization must be a Schema.org entity or ID reference object.');
   }
-  const organization = userConfig.site?.organization === undefined ? undefined : /** @type {import('../schema.js').SchemaEntity | import('../schema.js').EntityReference} */ (cloneConfigJson(userConfig.site.organization, 'site.organization'));
+  const organization = userConfig.site?.organization === undefined ? undefined : /** @type {import('../entries/schema.js').SchemaEntity | import('../entries/schema.js').EntityReference} */ (cloneConfigJson(userConfig.site.organization, 'site.organization'));
 
   const markdown = userConfig.markdown ?? {};
   const extraction = markdown.extraction ?? {};

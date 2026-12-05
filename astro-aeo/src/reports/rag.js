@@ -11,7 +11,7 @@ import { pagePathForMdPath } from '../page/page-model.js';
 import { BUILTIN_TOKENIZER_IDENTITY, countApproximateTokens } from '../corpus/corpus-tokenizer.js';
 
 /** @param {string} root @param {{dist:string;manifest?:string;origin?:string;base?:string;maxTokens?:number;pages?:string[]}} options
- * @returns {Promise<import('../index.js').RagReportV1>} */
+ * @returns {Promise<import('../entries/index.js').RagReportV1>} */
 export async function ragReport(root, options) {
   const cache = join(root, '.astro', 'aeo-cache');
   const snapshot = await optionalJson(join(cache, 'pages-v1.json'), root);
@@ -20,7 +20,7 @@ export async function ragReport(root, options) {
   if (snapshot && !digestOk) warnings.push('Snapshot digest mismatch.');
   const index = await optionalJson(join(cache, 'rag-v1', 'index-v1.json'), root);
   const budget = { remaining: MAX_BYTES };
-  /** @type {import('../index.js').RagRecordV1[]} */
+  /** @type {import('../entries/index.js').RagRecordV1[]} */
   const records = [];
   if (index) {
     assertContract(index, 'rag-index-v1');
@@ -176,7 +176,7 @@ export async function ragReport(root, options) {
     records: select(plan.records, options.pages),
   };
 }
-/** @param {import('../index.js').RagRecordV1[]} records @param {string[]|undefined} patterns */
+/** @param {import('../entries/index.js').RagRecordV1[]} records @param {string[]|undefined} patterns */
 function select(records, patterns) {
   return records.filter((record) => !patterns?.length || patterns.some((pattern) => matchPath(record.metadata.pathname, pattern)));
 }

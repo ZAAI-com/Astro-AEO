@@ -29,15 +29,15 @@ import { hasFunction } from '../../cache/stage-cache.js';
  * @property {string} projectRoot          Absolute project root (for git mtime).
  * @property {Map<string, string>} routeEntrypoints  Normalized pathname -> source entrypoint.
  * @property {{ warn: (m: string) => void }} logger
- * @property {import('../../index.js').Diagnostic[]} [diagnostics]  Build diagnostics, for reporting skipped pages.
+ * @property {import('../../entries/index.js').Diagnostic[]} [diagnostics]  Build diagnostics, for reporting skipped pages.
  * @property {import('../../renderers/markdown-renderers.js').MarkdownRendererEntry[]} [renderers]
  * @property {import('../../cache/stage-cache.js').StageCache} [cache]
  * @property {(pathname: string, stage: string, outcome: string) => void} [observe]
  */
 
 /**
- * @param {import('../../page.js').PageDescriptor[]} rawPages
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../entries/page.js').PageDescriptor[]} rawPages
+ * @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {CollectContext} ctx
  * @returns {Promise<BuildPage[]>}
  */
@@ -202,10 +202,10 @@ function validCachedPageResult(value) {
 }
 
 /**
- * @param {import('../../page.js').PageDescriptor} descriptor
+ * @param {import('../../entries/page.js').PageDescriptor} descriptor
  * @param {string} pathname
  * @param {CollectContext} ctx
- * @returns {{ markdown?: string; body?: string; title?: string; description?: string; image?: string; language?: string; version?: string; versionGroup?: string; alternates?: import('../../index.js').PageAlternate[]; published?: string; lastModified?: string; authors?: unknown[]; entities?: unknown[]; directives?: Partial<Record<'index'|'includeInLlms'|'includeInLlmsFull'|'generateMarkdown', boolean>>; kind?: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; path?: string; hash?: string; strategy?: 'markdown-route'|'catalog'; extraction?: import('../../extract/extractor.js').ExtractionDiagnostics } | undefined}
+ * @returns {{ markdown?: string; body?: string; title?: string; description?: string; image?: string; language?: string; version?: string; versionGroup?: string; alternates?: import('../../entries/index.js').PageAlternate[]; published?: string; lastModified?: string; authors?: unknown[]; entities?: unknown[]; directives?: Partial<Record<'index'|'includeInLlms'|'includeInLlmsFull'|'generateMarkdown', boolean>>; kind?: 'markdown'|'mdx'|'astro'|'cms'|'rendered'|'custom'; path?: string; hash?: string; strategy?: 'markdown-route'|'catalog'; extraction?: import('../../extract/extractor.js').ExtractionDiagnostics } | undefined}
  */
 function authoredSource(descriptor, pathname, ctx) {
   const catalogMarkdown = typeof descriptor.markdown === 'string' ? descriptor.markdown : descriptor.source?.kind === 'markdown' && typeof descriptor.source.body === 'string' ? descriptor.source.body : undefined;
@@ -279,7 +279,7 @@ export function stripLeadingFrontmatter(markdown) {
   return markdown.replace(/^---[\t ]*\r?\n[\s\S]*?\r?\n---[\t ]*(?:\r?\n|$)/, '');
 }
 
-/** @param {import('../../page.js').PageDescriptor} descriptor @returns {string} */
+/** @param {import('../../entries/page.js').PageDescriptor} descriptor @returns {string} */
 function descriptorDocument(descriptor) {
   const title = escapeHtml(descriptor.title ?? descriptor.pathname);
   const description = descriptor.description ? `<meta name="description" content="${escapeHtml(descriptor.description)}">` : '';
@@ -293,7 +293,7 @@ function escapeHtml(value) {
 
 /**
  * @param {string} pathname
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {CollectContext} ctx
  * @returns {string | undefined}
  */

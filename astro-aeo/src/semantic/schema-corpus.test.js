@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { describe, expect, test } from 'vitest';
 import { resolveConfig } from '../config/config.js';
-import { createGraph } from '../schema.js';
+import { createGraph } from '../entries/schema.js';
 import { enrichHtmlHead } from './head.js';
 import { renderSchemaCorpus, SCHEMA_MAP_NAMESPACE, siteFindingLocations, validateCollectedSchemaGraphs } from './schema-corpus.js';
 
@@ -43,7 +43,7 @@ describe('schema corpus', () => {
   test('orders pages the same whatever the machine locale', () => {
     // An Estonian machine sorts `/zebra` before `/t` with an unpinned localeCompare.
     const script = `
-      import { createGraph } from ${JSON.stringify(new URL('../schema.js', import.meta.url).href)};
+      import { createGraph } from ${JSON.stringify(new URL('../entries/schema.js', import.meta.url).href)};
       import { renderSchemaCorpus } from ${JSON.stringify(new URL('./schema-corpus.js', import.meta.url).href)};
       const records = ['/zebra', '/t'].map((pathname) => ({
         page: { pathname, canonicalUrl: 'https://example.com' + pathname },
@@ -251,7 +251,7 @@ describe('schema corpus', () => {
     });
     expect(enriched.html).toContain(authored);
     expect(enriched.normalizedGraph).not.toBeNull();
-    const output = renderSchemaCorpus([{ page: a, graph: /** @type {import('../schema.js').AeoGraph} */ (enriched.normalizedGraph) }], { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' });
+    const output = renderSchemaCorpus([{ page: a, graph: /** @type {import('../entries/schema.js').AeoGraph} */ (enriched.normalizedGraph) }], { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' });
     expect(output.graph.body).toContain('Authored anonymous');
     expect(output.map.body).not.toContain('Authored anonymous');
     expect(output.diagnostics).toContainEqual(expect.objectContaining({ code: 'schema-map-anonymous-entity' }));
@@ -268,7 +268,7 @@ describe('schema corpus', () => {
     });
     expect(enriched.graph?.entries[0].entity['@id']).toBe('https://example.com/a#article');
     expect(enriched.graph?.entries[0].entity.image).toBe('https://example.com/cover.jpg');
-    const output = renderSchemaCorpus([{ page: a, graph: /** @type {import('../schema.js').AeoGraph} */ (enriched.normalizedGraph) }], { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' });
+    const output = renderSchemaCorpus([{ page: a, graph: /** @type {import('../entries/schema.js').AeoGraph} */ (enriched.normalizedGraph) }], { graphUrl: 'https://example.com/schema/graph.jsonld', siteUrl: 'https://example.com/' });
     expect(output.graph.body).toContain('https://example.com/a#article');
     expect(output.graph.body).toContain('https://example.com/cover.jpg');
   });

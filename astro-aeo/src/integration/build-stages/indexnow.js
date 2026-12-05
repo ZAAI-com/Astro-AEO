@@ -8,15 +8,15 @@ import { prepareIndexNowQueue, serializeIndexNowAcknowledgment, serializeIndexNo
  * Stage IndexNow public and private state without resolving a secret or sending
  * a request. Every byte joins the same deferred transaction as build artifacts.
  * @param {{
- *   config: import('../../index.js').ResolvedAstroAeoConfig;
+ *   config: import('../../entries/index.js').ResolvedAstroAeoConfig;
  *   env: BuildEnv;
  *   pages: import('../../page/page-model.js').AeoPageRecord[];
- *   semanticPages: { page: import('../../index.js').AeoPageRecord; graph: import('../../schema.js').AeoGraph }[];
+ *   semanticPages: { page: import('../../entries/index.js').AeoPageRecord; graph: import('../../entries/schema.js').AeoGraph }[];
  *   writer: ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>;
  *   privateState: ReturnType<typeof import('../../discovery/indexnow/build/indexnow.js').readIndexNowPrivateState>;
  *   processingReadOnly: boolean;
  *   inventoryComplete: boolean;
- *   diagnostics: import('../../index.js').Diagnostic[];
+ *   diagnostics: import('../../entries/index.js').Diagnostic[];
  * }} options
  */
 export function stageIndexNowBuild(options) {

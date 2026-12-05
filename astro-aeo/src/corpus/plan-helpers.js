@@ -11,7 +11,7 @@ import { withBase } from '../shared/base-path.js';
 
 /** @typedef {import('./corpus-artifacts.js').CorpusTextArtifact} CorpusTextArtifact */
 
-/** @param {any[]} pages @param {import('../shared/locale.js').LocaleSnapshot | undefined} i18n @param {import('../index.js').ResolvedAstroAeoConfig} config */
+/** @param {any[]} pages @param {import('../shared/locale.js').LocaleSnapshot | undefined} i18n @param {import('../entries/index.js').ResolvedAstroAeoConfig} config */
 export function localeGroups(pages, i18n, config) {
   /** @type {Map<string, { locale: string|null; language: string|null; origin?: string; pages: any[] }>} */
   const groups = new Map();
@@ -42,14 +42,14 @@ export function localeGroups(pages, i18n, config) {
   }));
 }
 
-/** @param {any} page @param {import('../index.js').ResolvedAstroAeoConfig} config */
+/** @param {any} page @param {import('../entries/index.js').ResolvedAstroAeoConfig} config */
 function participatesInCorpus(page, config) {
   if (config.corpus.rag.enabled && isRagEligible(page)) return true;
   if (config.corpus.index.enabled && isLlmsEligible(page, config)) return true;
   return (config.corpus.full.enabled || config.corpus.small.enabled || config.corpus.chunks.enabled) && selectFullTxtPages([page], config).length > 0;
 }
 
-/** @param {any[]} pages @param {import('../index.js').ResolvedAstroAeoConfig} config */
+/** @param {any[]} pages @param {import('../entries/index.js').ResolvedAstroAeoConfig} config */
 export function manifestSections(pages, config) {
   return /** @type {{ title: string; pages: any[] }[]} */ (
     groupSections(
@@ -60,7 +60,7 @@ export function manifestSections(pages, config) {
   );
 }
 
-/** @param {any[]} pages @param {import('../index.js').ResolvedAstroAeoConfig} config */
+/** @param {any[]} pages @param {import('../entries/index.js').ResolvedAstroAeoConfig} config */
 export function fullSections(pages, config) {
   return /** @type {{ title: string; pages: any[] }[]} */ (groupSections(selectFullTxtPages(pages, config), config.corpus.index.sections, config.corpus.index.defaultSection));
 }

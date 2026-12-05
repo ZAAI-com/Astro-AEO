@@ -1,9 +1,9 @@
 // @ts-check
 import aeo from './index.js';
-import { isPageVersion } from './page/page-version.js';
-import { AeoConfigError } from './shared/errors.js';
-import { assertNoRemovedKeys } from './config/config-removed.js';
-import { declareContentRoutes } from './integration/content-routes.js';
+import { isPageVersion } from '../page/page-version.js';
+import { AeoConfigError } from '../shared/errors.js';
+import { assertNoRemovedKeys } from '../config/config-removed.js';
+import { declareContentRoutes } from '../integration/content-routes.js';
 
 const OPTIONS_MODULE = 'virtual:astro-aeo/starlight-options';
 const RESOLVED_OPTIONS_MODULE = `\0${OPTIONS_MODULE}`;

@@ -4,7 +4,7 @@ import { serializeRagRecords } from './rag-records.js';
 import { normalizeCorpusManifest, serializeCorpusManifest } from '../corpus-manifest.js';
 import { sha256Digest } from '../../shared/hash.js';
 
-/** @typedef {(record: import('../../index.js').RagRecordV1) => Promise<{value: import('../../index.js').RagRecordV1; diagnostics: import('../../index.js').Diagnostic[]; isolated: boolean; dropped?: boolean}>} RagHook */
+/** @typedef {(record: import('../../entries/index.js').RagRecordV1) => Promise<{value: import('../../entries/index.js').RagRecordV1; diagnostics: import('../../entries/index.js').Diagnostic[]; isolated: boolean; dropped?: boolean}>} RagHook */
 
 /** Hooks run after the complete raw tokenizer transaction succeeds, including
  * all versions. Partial raw plans never invoke record extensions.

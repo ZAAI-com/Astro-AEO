@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
  * Write /.well-known/domain-profile.json (schema.org identity for the site).
  *
  * @param {URL} distDir
- * @param {import('../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {string} siteUrl  Site origin without trailing slash (fallback for website).
  * @param {ReturnType<typeof import('../../output/build/artifacts.js').createArtifactWriter>} writer
  */

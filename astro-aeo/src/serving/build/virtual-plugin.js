@@ -38,9 +38,9 @@ const RESOLVED_DEV_LOOPBACK_ID = `\0${DEV_LOOPBACK_ID}`;
  * @param {() => Record<string, unknown>} getSnapshot
  * @param {() => { module: string; specifier: string; revalidate?: number | false }[]} [getCatalogModules]
  * @param {() => { pathname: string; path: string; specifier: string; kind?: 'markdown'|'mdx' }[]} [getMarkdownSources]
- * @param {() => { name: string; module: string; specifier: string; options?: import('../../index.js').JsonValue; cache?: import('../../index.js').CacheDeclaration; recoverable?: boolean }[]} [getMarkdownRenderers]
- * @param {() => { name: string; module: string; specifier: string; options?: import('../../index.js').JsonValue; stages: string[]; hookManifest?: { stage: string; ordinal: number; cache?: import('../../index.js').CacheDeclaration; recoverable?: boolean }[]; claims: { id: string; pathname: string; replace?: boolean }[] }[]} [getRuntimePlugins]
- * @param {() => { name: string; version: string; approximate: boolean; module: string; specifier: string; options?: import('../../index.js').JsonValue } | undefined} [getCorpusTokenizer]
+ * @param {() => { name: string; module: string; specifier: string; options?: import('../../entries/index.js').JsonValue; cache?: import('../../entries/index.js').CacheDeclaration; recoverable?: boolean }[]} [getMarkdownRenderers]
+ * @param {() => { name: string; module: string; specifier: string; options?: import('../../entries/index.js').JsonValue; stages: string[]; hookManifest?: { stage: string; ordinal: number; cache?: import('../../entries/index.js').CacheDeclaration; recoverable?: boolean }[]; claims: { id: string; pathname: string; replace?: boolean }[] }[]} [getRuntimePlugins]
+ * @param {() => { name: string; version: string; approximate: boolean; module: string; specifier: string; options?: import('../../entries/index.js').JsonValue } | undefined} [getCorpusTokenizer]
  * @param {() => DynamicRouteModuleConfig | null} [getDynamicRoutes]
  * @param {() => { origin: string; nonce: string } | null} [getDevLoopback]
  * @returns {{ name: string; enforce: 'pre'; resolveId(id: string): string | undefined; load(id: string): string | undefined }}

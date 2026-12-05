@@ -6,8 +6,8 @@ import { enrichHtmlHead } from './head.js';
  * user plugins. Its graph-stage value is a serializable envelope so later
  * plugins can inspect or replace the managed graph without access to requests.
  *
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
- * @returns {import('../index.js').AstroAeoPlugin}
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
+ * @returns {import('../entries/index.js').AstroAeoPlugin}
  */
 export function createSemanticPlugin(config) {
   return {
@@ -17,7 +17,7 @@ export function createSemanticPlugin(config) {
       api.on(
         'graph:build',
         ({ value }) => {
-          const input = /** @type {{ html: string; page: import('../index.js').AeoPageRecord; site: {siteUrl: string; base: string; trailingSlash: 'always'|'never'|'ignore'}; allowGlobal?: boolean; breadcrumbTrail?: ReadonlyArray<{name: string; item: string}> | null }} */ (value);
+          const input = /** @type {{ html: string; page: import('../entries/index.js').AeoPageRecord; site: {siteUrl: string; base: string; trailingSlash: 'always'|'never'|'ignore'}; allowGlobal?: boolean; breadcrumbTrail?: ReadonlyArray<{name: string; item: string}> | null }} */ (value);
           const result = enrichHtmlHead({
             html: input.html,
             page: input.page,

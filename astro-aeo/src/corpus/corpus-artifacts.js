@@ -42,7 +42,7 @@ import { buildCorpusManifest } from './plan-manifest.js';
  *   tokenContext?: { tokenizer: { name: string; version: string; approximate: boolean }; count: (text: string) => Promise<number> };
  *   deferEmptyManifest?: boolean;
  *   pages: any[];
- *   config: import('../index.js').ResolvedAstroAeoConfig;
+ *   config: import('../entries/index.js').ResolvedAstroAeoConfig;
  *   siteMeta: { name: string; description: string };
  *   origin: string;
  *   base: string;
@@ -58,7 +58,7 @@ import { buildCorpusManifest } from './plan-manifest.js';
  *   requestTime?: boolean;
  *   note?: string;
  * }} input
- * @returns {Promise<{ artifacts: CorpusTextArtifact[]; ragRecords?: import('../index.js').RagRecordV1[]; manifest?: any; manifestText?: string; manifests?: Array<{ pathname: string; manifest: any; contents: string }>; diagnostics: Array<{ code: string; severity: 'info'|'warning'|'error'; message: string; pathname?: string; details?: unknown }>; tokenizer?: { name: string; version: string; approximate: boolean } }>}
+ * @returns {Promise<{ artifacts: CorpusTextArtifact[]; ragRecords?: import('../entries/index.js').RagRecordV1[]; manifest?: any; manifestText?: string; manifests?: Array<{ pathname: string; manifest: any; contents: string }>; diagnostics: Array<{ code: string; severity: 'info'|'warning'|'error'; message: string; pathname?: string; details?: unknown }>; tokenizer?: { name: string; version: string; approximate: boolean } }>}
  */
 export async function planCorpusArtifacts(input) {
   if (input.config.corpus.rag.enabled && !normalizeOrigin(input.origin)) {

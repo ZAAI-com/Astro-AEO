@@ -349,14 +349,14 @@ export function extractEditorialFacts(html, parsed, documentUrl) {
 /**
  * @param {import('./facts.js').PageFacts} page
  * @param {Date} now
- * @returns {import('../index.js').Finding[]}
+ * @returns {import('../entries/index.js').Finding[]}
  */
 export function auditEditorial(page, now) {
   if (page.noindex) return [];
   const facts = page.editorial;
   const blocks = page.markdown !== undefined ? markdownBlocks(page.markdown) : facts?.blocks;
   if (!blocks?.some((block) => block.text || block.kind === 'table')) return [];
-  /** @type {import('../index.js').Finding[]} */
+  /** @type {import('../entries/index.js').Finding[]} */
   const findings = [];
   const emit = (/** @type {string} */ ruleId, /** @type {string} */ message) => {
     if (findings.some((finding) => finding.ruleId === ruleId)) return;

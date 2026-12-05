@@ -1,12 +1,12 @@
 // @ts-check
-import { INDEXNOW_PREPARE_PROVIDER } from './discovery/indexnow/build/indexnow.js';
-import { createIntegrationState } from './integration/state.js';
-import { onServerStart } from './integration/runtime-snapshot.js';
-import { onConfigSetup } from './integration/hooks/config-setup.js';
-import { onConfigDone } from './integration/hooks/config-done.js';
-import { onRoutesResolved } from './integration/hooks/routes-resolved.js';
-import { onAstroBuildDone } from './integration/hooks/astro-build-done.js';
-import { indexNowPrepareInput } from './integration/indexnow-provider.js';
+import { INDEXNOW_PREPARE_PROVIDER } from '../discovery/indexnow/build/indexnow.js';
+import { createIntegrationState } from '../integration/state.js';
+import { onServerStart } from '../integration/runtime-snapshot.js';
+import { onConfigSetup } from '../integration/hooks/config-setup.js';
+import { onConfigDone } from '../integration/hooks/config-done.js';
+import { onRoutesResolved } from '../integration/hooks/routes-resolved.js';
+import { onAstroBuildDone } from '../integration/hooks/astro-build-done.js';
+import { indexNowPrepareInput } from '../integration/indexnow-provider.js';
 
 /**
  * @param {import('./index.js').AstroAeoConfig} [userConfig]

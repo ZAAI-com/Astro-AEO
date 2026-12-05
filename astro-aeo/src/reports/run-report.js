@@ -64,7 +64,7 @@ export async function runReport(args, environment = {}) {
   if (!['terminal', 'json', 'markdown', 'html', ...(kind === 'rag' ? ['jsonl'] : [])].includes(format)) throw new ReportInvocationError('Unsupported report format.');
   const path = (/** @type {string} */ value) => resolve(cwd, value);
   const input = parsed.positionals[0];
-  /** @type {import('../index.js').AeoDataReportV1} */
+  /** @type {import('../entries/index.js').AeoDataReportV1} */
   let report;
   let exitCode = 0;
   if (kind === 'traffic') {

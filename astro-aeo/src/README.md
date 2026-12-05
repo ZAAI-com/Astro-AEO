@@ -1,7 +1,8 @@
 # Source map
 
-`src/` is the shipped code. It holds one folder per feature and, at its root, only the files
-`package.json` exports (plus this README and `tsconfig.json`). This page is the cross-feature
+`src/` is the shipped code. It holds one folder per feature and `entries/`, the files
+`package.json` exports that belong in no feature folder; its root holds only this README and
+`tsconfig.json`. This page is the cross-feature
 picture of `astro-aeo` for someone who knows JavaScript and Astro but not this codebase. Each of
 the 23 feature folders has its own README for the detail of that feature;
 [Features](#features) lists them. Testing and releasing have their own pages: the
@@ -41,8 +42,9 @@ Two words recur below:
 
 ## The build flow
 
-`src/index.js` creates one state object per `aeo()` call (`src/integration/state.js`) and wires
-five Astro hooks to modules in `src/integration/hooks/` and `src/integration/runtime-snapshot.js`.
+`src/entries/index.js` creates one state object per `aeo()` call (`src/integration/state.js`)
+and wires five Astro hooks to modules in `src/integration/hooks/` and
+`src/integration/runtime-snapshot.js`.
 Astro decides the call order. In a build, `astro:config:setup` comes first and
 `astro:build:done` last; `astro:routes:resolved` and `astro:config:done` may arrive in either
 order, and the code is written not to depend on which comes first. In `astro dev`,
@@ -139,9 +141,10 @@ file exists.
 
 ## The request flow
 
-The middleware entry is `src/middleware.js`, which re-exports `src/serving/middleware.js`. It reads
-its configuration from `src/serving/runtime-config.js`, the one importer of the virtual module
-`astro-aeo:runtime-config` (see [below](#things-that-cross-module-boundaries-without-an-import)).
+The middleware entry is `src/entries/middleware.js`, which re-exports
+`src/serving/middleware.js`. It reads its configuration from `src/serving/runtime-config.js`,
+the one importer of the virtual module `astro-aeo:runtime-config` (see
+[below](#things-that-cross-module-boundaries-without-an-import)).
 
 ```mermaid
 flowchart TD
@@ -239,14 +242,15 @@ edge. So every file under `src/` is in one of two zones, set by its path in
 
 - **Node zone.** A file in a Node feature (`audit`, `cache`, `cli`, `config`, `doctor`,
   `integration`, `reports`), a file below a `build/`, `cli/` or `node/` folder of any feature,
-  and the root entries `src/index.js`, `src/starlight.js` and `src/emdash.js`. This code runs
-  only in Node: in Astro's build and config hooks, in the dev server, or in the CLI. It may use
-  anything, including `node:` modules.
+  and the entries `src/entries/index.js`, `src/entries/starlight.js` and
+  `src/entries/emdash.js`. This code runs only in Node: in Astro's build and config hooks, in
+  the dev server, or in the CLI. It may use anything, including `node:` modules.
 - **Edge-safe.** Everything else. It is bundled into consumers' SSR and edge output, so it must
   not import `node:` or a Node builtin, may reach only other edge-safe files, may import only
   the allowed bare packages (`turndown`, `linkedom/worker`, `astro:*`, `astro-aeo:*`,
-  `virtual:astro-aeo/*`, plus one optional peer each for `src/mdx.js` and `src/defuddle.js`),
-  and may not use `eval`, the `Function` constructor or a computed `import()`.
+  `virtual:astro-aeo/*`, plus one optional peer each for `src/entries/mdx.js` and
+  `src/entries/defuddle.js`), and may not use `eval`, the `Function` constructor or a computed
+  `import()`.
 
 A folder inside a feature has one of these names, or a sub-area name the config declares for
 that feature (`SUB_AREAS`):
@@ -322,13 +326,13 @@ code could become a package of its own with one helper copied. `integration` sit
 because it wires every feature into Astro; only `starlight` and `emdash`, which register `aeo()`
 themselves, sit above it.
 
-Two units are single files. `src/components.js` (unit `components`) re-exports `AeoPage` from
-`page`, `AeoHead` from `semantic` and the JSON-LD components from `schema`; owned by any one of
-those it would either close a cycle or let that feature import the other two. The bin entry
-`src/cli/astro-aeo.js` (unit `bin`) dispatches to every command, while the `cli` feature holds
-helpers that import nothing and that `audit` uses; one `cli` unit would be a cycle. The comment on
-`ENTRY_OWNERS` explains both. Each other root entry belongs to the feature that owns its subpath
-(`ENTRY_OWNERS`).
+Two units are single files. `src/entries/components.js` (unit `components`) re-exports
+`AeoPage` from `page`, `AeoHead` from `semantic` and the JSON-LD components from `schema`; owned
+by any one of those it would either close a cycle or let that feature import the other two. The
+bin entry `src/cli/astro-aeo.js` (unit `bin`) dispatches to every command, while the `cli`
+feature holds helpers that import nothing and that `audit` uses; one `cli` unit would be a cycle.
+The comment on `ENTRY_OWNERS` explains both. Each other file in `src/entries/` belongs to the
+feature that owns its subpath (`ENTRY_OWNERS`).
 
 ## Things that cross module boundaries without an import
 
@@ -339,11 +343,11 @@ Some references are invisible to a plain import graph. Each is pinned by a test.
 | Virtual module `astro-aeo:runtime-config`, served by `src/serving/build/virtual-plugin.js` and read only by `src/serving/runtime-config.js` | The runtime snapshot (`runtimeSnapshot` in `src/integration/runtime-snapshot.js`: the serializable configuration projection, site facts, route facts, ownership flags), lazy loaders for catalogs, Markdown renderers, runtime plugins and the corpus tokenizer, the standalone Markdown sources (imported with `?raw`, leading frontmatter stripped), and the two development sources below, or `null` | `src/serving/build/virtual-plugin.test.js`; R3 allows `astro-aeo:` imports in edge-safe code |
 | Virtual module `astro-aeo:dynamic-routes` | Development only: lazy imports of prerendered dynamic route modules, as a startup list or, for `devDynamicDiscovery: 'hot'`, through Astro's `virtual:astro:routes` | `test/adapters/build.test.js` asserts its sentinels are absent from every adapter bundle |
 | Virtual module `astro-aeo:dev-loopback` | Development only: the loopback origin and nonce, and an import of `src/serving/dev-loopback.js` by absolute path | `test/adapters/build.test.js` (sentinels absent); R5 (no static importer of the loopback) |
-| Virtual module `astro-aeo:analytics-middleware`, from `src/analytics/build/analytics-plugin.js` | Generated only when analytics is enabled (outside `astro dev`, not when a static edge plugin is configured). Its plugin also resolves `astro-aeo/middleware`, so the registered middleware becomes this module. It imports shipped files by absolute path: `src/middleware.js`, `src/serving/runtime-config.js`, `src/analytics/analytics-middleware.js`, `src/analytics/delivery.js` and, for the JSONL sink, `src/analytics/node/jsonl-sink.js` | R12 pins exactly those targets and their zones; `src/analytics/build/analytics-plugin.test.js` |
+| Virtual module `astro-aeo:analytics-middleware`, from `src/analytics/build/analytics-plugin.js` | Generated only when analytics is enabled (outside `astro dev`, not when a static edge plugin is configured). Its plugin also resolves `astro-aeo/middleware`, so the registered middleware becomes this module. It imports shipped files by absolute path: `src/entries/middleware.js`, `src/serving/runtime-config.js`, `src/analytics/analytics-middleware.js`, `src/analytics/delivery.js` and, for the JSONL sink, `src/analytics/node/jsonl-sink.js` | R12 pins exactly those targets and their zones; `src/analytics/build/analytics-plugin.test.js` |
 | Virtual modules `virtual:astro-aeo/starlight-options` and `virtual:astro-aeo/emdash` | The Starlight plugin's options for its route middleware; the EmDash bridge, the only module that imports `emdash`, resolved from the project root | `src/starlight/starlight.test.js`, `src/emdash/emdash.test.js` |
 | `new URL('<path>', import.meta.url)` | Files read or imported by path: the fallback route entry `src/serving/fallback.js` (from `src/integration/fallback-routes.js`), `package.json`, the schemas `src/reports/contracts.js` reads by name, and the generated-module targets above | R12 (every such URL resolves; a computed one must match a tracked file); the tarball check requires every target to ship |
 | Bare self-specifiers | `astro-aeo/middleware` (registered by `astro:config:setup`), `astro-aeo/starlight/route-data` (Starlight route middleware, order `post`), `astro-aeo/emdash/catalog` (the EmDash catalog module) | `src/analytics/build/analytics-plugin.test.js`, `src/starlight/starlight.test.js`, `src/emdash/emdash.test.js`; `kit/scripts/release/package-smoke.mjs` resolves `astro-aeo/middleware` in an installed consumer |
-| Non-enumerable property on the integration object | `Symbol.for('astro-aeo.indexnow.prepare-input')`, defined in `src/index.js`, which the `indexnow prepare` command reads from the loaded Astro configuration | `src/integration/index-config.test.js` |
+| Non-enumerable property on the integration object | `Symbol.for('astro-aeo.indexnow.prepare-input')`, defined in `src/entries/index.js`, which the `indexnow prepare` command reads from the loaded Astro configuration | `src/integration/index-config.test.js` |
 
 ## The guard
 
@@ -365,10 +369,12 @@ a rule that silently stopped matching fails there. In plain terms:
   belongs to a feature, `schema` leaves its feature only through its pinned edge, every relative
   type reference names a tracked file, and a feature's `cli/` folder is imported only by the bin
   entry and files in that folder.
-- **Layout and package** (R9, R10, R12, R13). The `src/` root holds only `package.json` export
-  targets plus `README.md` and `tsconfig.json`. Every other file sits in a feature folder, in a
-  subfolder that is a zone name or a declared sub-area, and is `.js`, `.astro`, `README.md`, or a
-  `.d.ts` beside a nested entry. Old top-level folder names may not return. Module-relative URLs
+- **Layout and package** (R9, R10, R12, R13). The `src/` root holds only `README.md` and
+  `tsconfig.json`, and `src/entries/` holds exactly the `default` and `types` export targets
+  that sit in no feature folder, with no subfolder and no test. Every other file sits in a
+  feature folder, in a subfolder that is a zone name or a declared sub-area, and is `.js`,
+  `.astro`, `README.md`, or a `.d.ts` beside a nested entry. Old top-level folder names may not
+  return. Module-relative URLs
   resolve, and the generated-code targets match their pins. Every `exports`, `bin` and `files`
   target exists, and the bin is executable and contains a `Usage:` block.
 - **Collector sanity.** Floors on the number of files, edges and edge-safe files, and on the size
@@ -422,34 +428,37 @@ revalidation in [`src/page/README.md`](page/README.md), the fallback routes in
 
 ## Entry files
 
-Every `package.json` export that points into `src/`. The owner of a root entry comes from
-`ENTRY_OWNERS`; a nested entry belongs to the feature folder it sits in.
+Every `package.json` export that points into `src/`. An export that belongs in no feature
+folder sits in `src/entries/` with its hand-written declaration beside it (the MDX and Defuddle
+adapters share `adapters.d.ts`); TypeScript reads a `.d.ts` instead of the `.js` it sits beside.
+The owner of an entry in `src/entries/` comes from `ENTRY_OWNERS`; a nested entry belongs to the
+feature folder it sits in.
 
 | Subpath | File | Types | Owner | Zone |
 | --- | --- | --- | --- | --- |
-| `astro-aeo` | `src/index.js` | `src/index.d.ts` | integration | Node |
-| `astro-aeo/components` | `src/components.js` | `src/components.d.ts` | components (a unit of its own) | edge-safe |
-| `astro-aeo/page` | `src/page.js` | `src/page.d.ts` | page | edge-safe |
-| `astro-aeo/content` | `src/content.js` | `src/content.d.ts` | page | edge-safe |
-| `astro-aeo/extract` | `src/extract.js` | `src/extract.d.ts` | extract | edge-safe |
-| `astro-aeo/schema` | `src/schema.js` | `src/schema.d.ts` | schema | edge-safe |
-| `astro-aeo/middleware` | `src/middleware.js` | `src/middleware.d.ts` | serving | edge-safe |
-| `astro-aeo/mdx` | `src/mdx.js` | `src/adapters.d.ts` | renderers | edge-safe |
-| `astro-aeo/defuddle` | `src/defuddle.js` | `src/adapters.d.ts` | renderers | edge-safe |
-| `astro-aeo/analytics` | `src/analytics.js` | `src/analytics.d.ts` | analytics | edge-safe |
-| `astro-aeo/edge` | `src/edge.js` | `src/edge.d.ts` | edge | edge-safe |
+| `astro-aeo` | `src/entries/index.js` | `src/entries/index.d.ts` | integration | Node |
+| `astro-aeo/components` | `src/entries/components.js` | `src/entries/components.d.ts` | components (a unit of its own) | edge-safe |
+| `astro-aeo/page` | `src/entries/page.js` | `src/entries/page.d.ts` | page | edge-safe |
+| `astro-aeo/content` | `src/entries/content.js` | `src/entries/content.d.ts` | page | edge-safe |
+| `astro-aeo/extract` | `src/entries/extract.js` | `src/entries/extract.d.ts` | extract | edge-safe |
+| `astro-aeo/schema` | `src/entries/schema.js` | `src/entries/schema.d.ts` | schema | edge-safe |
+| `astro-aeo/middleware` | `src/entries/middleware.js` | `src/entries/middleware.d.ts` | serving | edge-safe |
+| `astro-aeo/mdx` | `src/entries/mdx.js` | `src/entries/adapters.d.ts` | renderers | edge-safe |
+| `astro-aeo/defuddle` | `src/entries/defuddle.js` | `src/entries/adapters.d.ts` | renderers | edge-safe |
+| `astro-aeo/analytics` | `src/entries/analytics.js` | `src/entries/analytics.d.ts` | analytics | edge-safe |
+| `astro-aeo/edge` | `src/entries/edge.js` | `src/entries/edge.d.ts` | edge | edge-safe |
 | `astro-aeo/edge/cloudflare` | `src/edge/cloudflare.js` | `src/edge/cloudflare.d.ts` | edge | edge-safe |
 | `astro-aeo/edge/netlify` | `src/edge/netlify.js` | `src/edge/netlify.d.ts` | edge | edge-safe |
 | `astro-aeo/edge/vercel` | `src/edge/vercel.js` | `src/edge/vercel.d.ts` | edge | edge-safe |
-| `astro-aeo/starlight` | `src/starlight.js` | `src/starlight.d.ts` | starlight | Node |
+| `astro-aeo/starlight` | `src/entries/starlight.js` | `src/entries/starlight.d.ts` | starlight | Node |
 | `astro-aeo/starlight/route-data` | `src/starlight/route-data.js` | none | starlight | edge-safe |
-| `astro-aeo/emdash` | `src/emdash.js` | `src/emdash.d.ts` | emdash | Node |
+| `astro-aeo/emdash` | `src/entries/emdash.js` | `src/entries/emdash.d.ts` | emdash | Node |
 | `astro-aeo/emdash/catalog` | `src/emdash/catalog.js` | none | emdash | edge-safe |
 
 The bin `astro-aeo` is `src/cli/astro-aeo.js`. It is a dependency unit of its own (`bin`), apart
-from the helpers beside it in `src/cli/`, and `src/components.js` is a unit of its own too
-(`components`); [Which feature may import which](#which-feature-may-import-which) says why. The
-other exports point into `schema/` (generated JSON schemas) and `package.json`.
+from the helpers beside it in `src/cli/`, and `src/entries/components.js` is a unit of its own
+too (`components`); [Which feature may import which](#which-feature-may-import-which) says why.
+The other exports point into `schema/` (generated JSON schemas) and `package.json`.
 
 ## Features
 
@@ -464,7 +473,7 @@ other exports point into `schema/` (generated JSON schemas) and `package.json`.
 | [`discovery`](discovery/README.md) | `robots.txt`, domain profile, crawler registry, URL map, sitemap, IndexNow | edge-safe, except `build/`, `cli/` |
 | [`doctor`](doctor/README.md) | `astro-aeo doctor` and `astro-aeo fix` | Node |
 | [`edge`](edge/README.md) | Static edge negotiation: the build plugin and the Cloudflare, Netlify and Vercel handlers | edge-safe, except `build/` |
-| [`emdash`](emdash/README.md) | EmDash CMS integration and its catalog | edge-safe (entry `src/emdash.js` is Node) |
+| [`emdash`](emdash/README.md) | EmDash CMS integration and its catalog | edge-safe (entry `src/entries/emdash.js` is Node) |
 | [`extract`](extract/README.md) | Turns rendered HTML into Markdown: selectors, DOM passes, Turndown | edge-safe |
 | [`integration`](integration/README.md) | The Astro integration: hooks, build stages, fallback routes | Node |
 | [`markdown`](markdown/README.md) | `.md` companions and the alternate link tag | edge-safe, except `build/` |
@@ -477,7 +486,7 @@ other exports point into `schema/` (generated JSON schemas) and `package.json`.
 | [`semantic`](semantic/README.md) | `AeoHead` and the managed head metadata and graph | edge-safe |
 | [`serving`](serving/README.md) | Request-time middleware: `.md` companions, negotiation, owned artifacts | edge-safe, except `build/` |
 | [`shared`](shared/README.md) | Small helpers any feature may use; imports no feature | edge-safe, except `node/` |
-| [`starlight`](starlight/README.md) | Starlight plugin | edge-safe (entry `src/starlight.js` is Node) |
+| [`starlight`](starlight/README.md) | Starlight plugin | edge-safe (entry `src/entries/starlight.js` is Node) |
 
 Most feature READMEs are user documentation first, and they ship in the npm package. `output`
 and `shared` have no user-facing behavior, so their READMEs are for maintainers only. Those two
@@ -503,7 +512,7 @@ Edit `architecture.config.js` only when the structure really changes:
 | New import between two features | Add the pair to `ALLOW`, if the direction is right |
 | New subfolder name inside a feature | `SUB_AREAS` for that feature |
 | New feature | `FEATURES`, an `ALLOW` row in dependency order, `NODE_FEATURES` if it is Node-only, and a README |
-| New file at the `src/` root | It must be an export target: `package.json` `exports`, an `ENTRY_OWNERS` row, its declaration, and `NODE_ENTRIES` if it is Node-only |
+| New entry file (a subpath no feature folder holds) | It goes in `src/entries/` and must be an export target: `package.json` `exports`, an `ENTRY_OWNERS` row, its declaration beside it, and `NODE_ENTRIES` if it is Node-only. Nothing else may sit at the `src/` root |
 | Many files added | Optionally raise `FLOORS`, the minimum counts that stop a broken collector from passing |
 
 Raise a floor when the tree grows; lower one only when code was removed on purpose. Never loosen a

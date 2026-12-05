@@ -78,7 +78,7 @@ export function indexNowLockReleaseDiagnostic(error) {
  */
 export function readIndexNowPrivateState(projectRoot, options = {}) {
   const paths = indexNowPaths(projectRoot);
-  /** @type {import('../../../index.js').Diagnostic[]} */
+  /** @type {import('../../../entries/index.js').Diagnostic[]} */
   const diagnostics = [];
   let close = () => {};
   try {
@@ -120,7 +120,7 @@ export function collectIndexNowFingerprints(pages, options = {}) {
   /** @type {Map<string, import('./indexnow-state.js').UrlFingerprint>} */
   const current = new Map();
   const conflicted = new Set();
-  /** @type {import('../../../index.js').Diagnostic[]} */
+  /** @type {import('../../../entries/index.js').Diagnostic[]} */
   const diagnostics = [];
 
   for (const page of pages) {
@@ -212,7 +212,7 @@ function safeEntryExists(path) {
   }
 }
 
-/** @param {ReturnType<typeof indexNowPaths>} paths @param {import('../../../index.js').Diagnostic[]} diagnostics @param {boolean} readOnly */
+/** @param {ReturnType<typeof indexNowPaths>} paths @param {import('../../../entries/index.js').Diagnostic[]} diagnostics @param {boolean} readOnly */
 function emptyPrivateState(paths, diagnostics, readOnly) {
   return {
     paths,

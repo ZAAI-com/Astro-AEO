@@ -36,14 +36,14 @@ export function versionPageIdentity(page, site = {}) {
  * Authored language alternatives are retained byte-for-byte. Ambiguous groups
  * fail closed, rather than guessing a canonical or generating asymmetric links.
  * @template T
- * @param {T[]} input @param {import('../../index.js').ResolvedCorpusVersions | undefined} versions
+ * @param {T[]} input @param {import('../../entries/index.js').ResolvedCorpusVersions | undefined} versions
  * @param {{ base?: string; i18n?: import('../../shared/locale.js').LocaleSnapshot }} [site]
- * @returns {{ pages: T[]; diagnostics: import('../../index.js').Diagnostic[] }}
+ * @returns {{ pages: T[]; diagnostics: import('../../entries/index.js').Diagnostic[] }}
  */
 export function normalizeVersionPages(input, versions, site = {}) {
   if (!versions) return { pages: input, diagnostics: [] };
   if (!isPageVersion(versions.current)) return { pages: input, diagnostics: [{ version: 1, code: 'corpus-version-current-required', severity: 'error', message: 'Versioned corpora require a valid current version.' }] };
-  /** @type {import('../../index.js').Diagnostic[]} */
+  /** @type {import('../../entries/index.js').Diagnostic[]} */
   const diagnostics = [];
   /** @type {Map<string, Map<string, any[]>>} */
   const groups = new Map();

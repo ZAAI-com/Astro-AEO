@@ -5,13 +5,13 @@ import { createConsoleSink } from './delivery.js';
 
 const IDENTITIES = ANALYTICS_CRAWLER_REGISTRY.map(({ token }) => ({ token, expression: new RegExp(`(?:^|[^a-z0-9-])${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^a-z0-9-])`, 'i') }));
 const SURFACES = new Set(['development', 'preview', 'node', 'deno', 'astro', 'cloudflare', 'netlify', 'vercel']);
-/** @param {string | null} userAgent @returns {import('../analytics.js').AnalyticsEventV1['crawler']} */
+/** @param {string | null} userAgent @returns {import('../entries/analytics.js').AnalyticsEventV1['crawler']} */
 export function classifyCrawler(userAgent) {
   // Bound work as well as output. Never retain or deliver the original value.
   const matched = typeof userAgent === 'string' && userAgent.length <= 4096 ? IDENTITIES.find(({ expression }) => expression.test(userAgent)) : undefined;
   return Object.freeze({ identity: matched ? matched.token : 'unknown', classification: matched ? 'claimed' : 'unclassified' });
 }
-/** @param {import('../analytics.js').AnalyticsObserverOptions} [options] @returns {import('../analytics.js').AnalyticsObserver} */
+/** @param {import('../entries/analytics.js').AnalyticsObserverOptions} [options] @returns {import('../entries/analytics.js').AnalyticsObserver} */
 export function createAnalytics(options = {}) {
   if (options.enabled !== true) return { observe: (_request, response) => response };
   if (options.sink !== undefined && typeof options.sink !== 'function') throw new TypeError('astro-aeo: analytics sink must be a function');
@@ -45,7 +45,7 @@ export function createAnalytics(options = {}) {
         const pathname = details.pathname ?? new URL(request.url).pathname;
         if (!safePath(pathname) || (base && pathname !== base && !pathname.startsWith(`${base}/`))) return response;
         let path = '(unlisted)';
-        /** @type {import('../analytics.js').AnalyticsEventV1['pathKind']} */
+        /** @type {import('../entries/analytics.js').AnalyticsEventV1['pathKind']} */
         let pathKind = 'unlisted';
         const artifact = artifacts().get(key(pathname));
         const known = inventory().get(key(pathname));
@@ -78,7 +78,7 @@ export function createAnalytics(options = {}) {
         if (!SURFACES.has(surface)) throw new TypeError('Invalid analytics surface');
         const representation = details.representation ?? (response.status >= 300 && response.status < 400 && response.status !== 304 ? 'redirect' : contentType === 'text/markdown' ? 'markdown' : pathKind === 'artifact' ? 'artifact' : contentType === 'text/html' ? 'html' : 'other');
         if (!['html', 'markdown', 'artifact', 'redirect', 'other'].includes(representation)) throw new TypeError('Invalid analytics representation');
-        /** @type {import('../analytics.js').AnalyticsEventV1} */
+        /** @type {import('../entries/analytics.js').AnalyticsEventV1} */
         const event = Object.freeze({
           version: 1,
           type: 'request',

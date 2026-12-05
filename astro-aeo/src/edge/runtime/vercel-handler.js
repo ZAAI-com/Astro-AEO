@@ -14,7 +14,7 @@ const INTERNAL_AGENT = 'astro-aeo-internal/1';
  * @param {{
  *   next: (init?: { headers?: Record<string, string> }) => Response;
  *   rewrite: (destination: string | URL, init?: { headers?: Record<string, string> }) => Response;
- *   analytics?: import('../../analytics.js').AnalyticsObserver;
+ *   analytics?: import('../../entries/analytics.js').AnalyticsObserver;
  *   waitUntil?: (work: Promise<void>) => void;
  *   base?: string;
  *   fetch?: typeof globalThis.fetch;

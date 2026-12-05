@@ -123,7 +123,7 @@ describe('relativeImportClosure', () => {
 
 describe('relativeImportClosure on this repository', () => {
   test('the package entry reaches its configuration and every relative import resolves', () => {
-    const closure = relativeImportClosure([join(PACKAGE_ROOT, 'src/index.js')]);
+    const closure = relativeImportClosure([join(PACKAGE_ROOT, 'src/entries/index.js')]);
     const files = local(closure.files.keys());
 
     expect(files.length).toBeGreaterThan(80);

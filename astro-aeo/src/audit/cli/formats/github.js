@@ -14,13 +14,13 @@ function property(value) {
   return data(value).replace(/:/g, '%3A').replace(/,/g, '%2C');
 }
 
-/** GitHub Actions annotations. @param {import('../../../index.js').AuditReportV1} report */
+/** GitHub Actions annotations. @param {import('../../../entries/index.js').AuditReportV1} report */
 export function renderGithub(report) {
   const lines = report.findings.map((finding) => {
     const properties = [`title=${property(finding.ruleId)}`];
     if (finding.file) properties.unshift(`file=${property(finding.file.replace(/^\//, ''))}`);
     if (finding.file && validLocation(finding.location)) {
-      const location = /** @type {import('../../../index.js').SourceLocation} */ (finding.location);
+      const location = /** @type {import('../../../entries/index.js').SourceLocation} */ (finding.location);
       properties.push(`line=${location.line}`);
       if (location.column) properties.push(`col=${location.column}`);
       if (location.endLine) properties.push(`endLine=${location.endLine}`);

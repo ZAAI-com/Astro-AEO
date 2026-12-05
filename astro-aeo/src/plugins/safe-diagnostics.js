@@ -30,7 +30,7 @@ export function immutablePipelineInput(value, label) {
  * @param {string} plugin
  * @param {string} stage
  * @param {string | undefined} pathname
- * @returns {import('../index.js').Diagnostic[] | null}
+ * @returns {import('../entries/index.js').Diagnostic[] | null}
  */
 export function sanitizeDiagnostics(input, plugin, stage, pathname) {
   if (input === undefined) return [];

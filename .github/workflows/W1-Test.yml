@@ -307,7 +307,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Smoke import under Node
-        run: node -e "import('./src/index.js').then(m => { if (typeof m.default !== 'function') process.exit(1) })"
+        run: node -e "import('./src/entries/index.js').then(m => { if (typeof m.default !== 'function') process.exit(1) })"
       # Through the real exports map, which the check above bypasses by importing
       # the file directly. A typo in the map would otherwise ship.
       #

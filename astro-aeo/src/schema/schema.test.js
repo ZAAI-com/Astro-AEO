@@ -28,7 +28,7 @@ import {
   ref,
   serializeGraph,
   validateGraph,
-} from '../schema.js';
+} from '../entries/schema.js';
 
 const pageId = 'https://example.com/docs/page#webpage';
 

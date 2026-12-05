@@ -374,7 +374,7 @@ describe('path extractor', () => {
         ok: 'node kit/scripts/schema/check-schema.mjs',
       },
       bin: { 'astro-aeo': './bin/missing.js' },
-      exports: { './gone': { types: './src/gone.d.ts', default: './src/index.js' } },
+      exports: { './gone': { types: './src/gone.d.ts', default: './src/entries/index.js' } },
     };
     expect(missingPaths(packageCandidates(pkg, PACKAGE_ROOT))).toEqual([
       'astro-aeo/kit/scripts/schema/check-schema-gone.mjs (named by astro-aeo/package.json, script schema:check)',

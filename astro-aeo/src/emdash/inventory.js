@@ -35,7 +35,7 @@ import { interpolateUrlPattern } from './url-pattern.js';
  *   taxonomies?: Record<string, string>;
  *   maxEntries?: number;
  * }} EmDashInventoryOptions
- * @typedef {import('../content.js').CmsPage} CmsPage
+ * @typedef {import('../entries/content.js').CmsPage} CmsPage
  */
 
 const PAGE_SIZE = 100;

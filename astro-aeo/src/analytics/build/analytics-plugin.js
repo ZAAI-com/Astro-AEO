@@ -9,7 +9,7 @@ import { toSource } from '../../serving/build/serialize.js';
 export const ANALYTICS_MIDDLEWARE_ID = 'astro-aeo:analytics-middleware';
 export const ANALYTICS_BUNDLE_SENTINEL = 'astro-aeo:enabled-request-observation-v1';
 const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (new Function('specifier', 'return import(specifier)'));
-/** @param {string | null} adapter @param {string} command @returns {import('../../analytics.js').AnalyticsSurface} */
+/** @param {string | null} adapter @param {string} command @returns {import('../../entries/analytics.js').AnalyticsSurface} */
 export function analyticsSurface(adapter, command) {
   if (command === 'dev') return 'development';
   if (command === 'preview') return 'preview';
@@ -20,13 +20,13 @@ export function analyticsSurface(adapter, command) {
   if (adapter?.includes('deno')) return 'deno';
   return 'astro';
 }
-/** @param {import('../../index.js').ResolvedAnalyticsOptions} config @param {import('../../analytics.js').AnalyticsSurface} surface @param {string | null} [adapter] */
+/** @param {import('../../entries/index.js').ResolvedAnalyticsOptions} config @param {import('../../entries/analytics.js').AnalyticsSurface} surface @param {string | null} [adapter] */
 export function validateAnalyticsSurface(config, surface, adapter) {
   if (config.enabled && config.adapter.type === 'jsonl' && (!['development', 'preview', 'node'].includes(surface) || adapter?.includes('cloudflare') || (surface === 'preview' && adapter !== undefined && adapter !== '@astrojs/node'))) {
     throw new AeoConfigError('astro-aeo: analytics.adapter jsonl requires a supported Node, development, or preview surface.');
   }
 }
-/** Preflight modules without resolving any runtime secrets. @param {import('../../index.js').ResolvedAnalyticsOptions} config @param {string} root @param {{warn(message: string): void}} logger @param {(specifier: string) => Promise<any>} [load] */
+/** Preflight modules without resolving any runtime secrets. @param {import('../../entries/index.js').ResolvedAnalyticsOptions} config @param {string} root @param {{warn(message: string): void}} logger @param {(specifier: string) => Promise<any>} [load] */
 export async function preloadAnalytics(config, root, logger, load = nativeImport) {
   if (!config.enabled) return {};
   try {
@@ -52,7 +52,7 @@ export async function preloadAnalytics(config, root, logger, load = nativeImport
   }
 }
 /** Generate only when explicitly enabled; ordinary runtime projection never refers to this module.
- * @param {() => { config: import('../../index.js').ResolvedAnalyticsOptions; surface: import('../../analytics.js').AnalyticsSurface; adapterName?: string | null; specifier?: string; failed?: boolean }} snapshot
+ * @param {() => { config: import('../../entries/index.js').ResolvedAnalyticsOptions; surface: import('../../entries/analytics.js').AnalyticsSurface; adapterName?: string | null; specifier?: string; failed?: boolean }} snapshot
  */
 export function analyticsMiddlewarePlugin(snapshot) {
   return {
@@ -68,7 +68,7 @@ export function analyticsMiddlewarePlugin(snapshot) {
       const { config, surface, specifier, failed, adapterName } = snapshot();
       const local = /** @param {string} path */ (path) => JSON.stringify(fileURLToPath(new URL(path, import.meta.url)));
       const imports = [
-        `import { onRequest as middleware, isInternalAeoRequest } from ${local('../../middleware.js')};`,
+        `import { onRequest as middleware, isInternalAeoRequest } from ${local('../../entries/middleware.js')};`,
         `import { RUNTIME } from ${local('../../serving/runtime-config.js')};`,
         `import { createAnalyticsMiddleware } from ${local('../analytics-middleware.js')};`,
         `import { createConsoleSink, createWebhookSink, createOpenTelemetrySink } from ${local('../delivery.js')};`,

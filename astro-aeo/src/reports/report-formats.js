@@ -41,7 +41,7 @@ export const GRAPH_SCRIPT = `(() => {
   filter();
 })();`;
 
-/** @param {import('../index.js').AeoDataReportV1} report @param {string} format */
+/** @param {import('../entries/index.js').AeoDataReportV1} report @param {string} format */
 export function renderDataReport(report, format) {
   if (format === 'json') return JSON.stringify(report, null, 2) + '\n';
   if (format === 'jsonl' && report.type === 'rag') return serializeRagRecords(report.records);
@@ -59,7 +59,7 @@ export function renderDataReport(report, format) {
   }
   return heading + '\n' + report.warnings.map((warning) => 'warning: ' + printable(warning)).join('\n') + '\n' + rows.map(([a, b]) => printable(a) + ': ' + printable(b)).join('\n') + '\n';
 }
-/** @param {import('../index.js').AeoDataReportV1} report @returns {string[][]} */
+/** @param {import('../entries/index.js').AeoDataReportV1} report @returns {string[][]} */
 function reportRows(report) {
   if (report.type === 'traffic')
     return [
@@ -125,7 +125,7 @@ function documentHtml(heading, body, scripts = []) {
     '</body></html>\n'
   );
 }
-/** @param {import('../index.js').GraphReportV1} report */
+/** @param {import('../entries/index.js').GraphReportV1} report */
 function graphHtml(report) {
   const data = JSON.stringify({ nodes: report.nodes, edges: report.edges }).replace(/[<>&\u2028\u2029]/g, (char) => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
   const nodes = report.nodes.map((n) => '<tr><td>' + escapeXml(n.id) + '</td><td>' + escapeXml(n.label) + '</td><td>' + escapeXml(n.types.join(', ')) + '</td></tr>').join('\n');

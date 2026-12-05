@@ -16,10 +16,10 @@ import { fileURLToPath } from 'node:url';
  * can log an honest "emitted" line.
  *
  * Must run after @astrojs/sitemap has written its file; see the appended
- * integration in src/index.js for the ordering.
+ * integration in src/entries/index.js for the ordering.
  *
  * @param {URL} distDir
- * @param {import('../../../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../../../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {{ warn: (m: string) => void }} [logger]
  * @param {ReturnType<typeof createArtifactWriter>} [writer]  Shared writer, when one exists.
  * @returns {boolean}

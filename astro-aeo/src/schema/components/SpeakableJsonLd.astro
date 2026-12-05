@@ -1,9 +1,9 @@
 ---
 import { serializeJsonLd } from '../serialize-jsonld.js';
 import { warnGoogleSchema } from '../schema-google.js';
-import { createWebPage } from '../../schema.js';
+import { createWebPage } from '../../entries/schema.js';
 
-type Props = import('../../components.js').SpeakableJsonLdProps;
+type Props = import('../../entries/components.js').SpeakableJsonLdProps;
 
 /**
  * Speakable JSON-LD for voice assistants. Drop-in with no props; defaults to

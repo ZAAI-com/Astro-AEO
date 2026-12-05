@@ -7,7 +7,7 @@ import { createEdgeNegotiator } from './handler.js';
  * `fetch` is a Worker with a static assets binding. Assets are read through the
  * binding, never over the network.
  *
- * @param {{ base?: string; assetsBinding?: string; analytics?: import('../../analytics.js').AnalyticsObserver }} [options]
+ * @param {{ base?: string; assetsBinding?: string; analytics?: import('../../entries/analytics.js').AnalyticsObserver }} [options]
  */
 export function createCloudflareHandler(options = {}) {
   const binding = options.assetsBinding ?? 'ASSETS';

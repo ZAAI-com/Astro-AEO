@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { resolveConfig } from '../config/config.js';
 import { createPluginDispatcher } from '../plugins/build/dispatcher.js';
 import { createSemanticPlugin } from '../semantic/semantic-plugin.js';
-import { createGraph } from '../schema.js';
+import { createGraph } from '../entries/schema.js';
 import { createLocaleSnapshot } from '../shared/locale.js';
 import { onBuildDone } from './build-done.js';
 import { runDoctor } from '../doctor/doctor.js';
@@ -495,7 +495,7 @@ describe('staged build plugin pipeline', () => {
   test('a small corpus that truncates pages passes a build gated on warnings', async () => {
     const paragraphs = Array.from({ length: 40 }, () => '<p>One more detail about the product, in plain words.</p>').join('');
     const files = fixture(`<!doctype html><html lang="en"><head><title>Home page title</title><meta name="description" content="A home page long enough to describe the site in one line."></head><body><main><h1>Home</h1>${paragraphs}</main></body></html>`);
-    /** @type {import('../index.js').Diagnostic[]} */
+    /** @type {import('../entries/index.js').Diagnostic[]} */
     const diagnostics = [];
     const writer = await onBuildDone(
       config({

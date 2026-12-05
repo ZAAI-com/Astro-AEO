@@ -13,7 +13,7 @@ import { createLocaleSnapshot } from '../shared/locale.js';
  * @typedef {object} IntegrationState
  *
  * Set by `aeo()` and never reset.
- * @property {import('../index.js').AstroAeoConfig} userConfig
+ * @property {import('../entries/index.js').AstroAeoConfig} userConfig
  * @property {import('astro').AstroIntegration} integration The object `aeo()` returns:
  *   a WeakMap key for declared content routes and the carrier of the IndexNow provider.
  *
@@ -26,7 +26,7 @@ import { createLocaleSnapshot } from '../shared/locale.js';
  * @property {boolean} adapterFallbacks
  * @property {string | null} adapterName
  * @property {ReturnType<typeof import('../edge/plugin.js').edgeProviderOf>} edgeProvider
- * @property {import('../analytics.js').AnalyticsSurface} observationSurface
+ * @property {import('../entries/analytics.js').AnalyticsSurface} observationSurface
  * @property {Set<string>} declaredContentRoutes
  * @property {{ expected: boolean; siteUrl: string; base: string }} sitemapState
  *   Shared by reference with the sitemap finalizer; `siteUrl` and `base` are filled
@@ -50,8 +50,8 @@ import { createLocaleSnapshot } from '../shared/locale.js';
  * @property {import('../renderers/build/preload-renderers.js').LoadedMarkdownRenderer[]} markdownRenderers
  * @property {import('../corpus/build/preload-tokenizer.js').LoadedCorpusTokenizer | undefined} corpusTokenizer
  * @property {{ specifier?: string; failed?: boolean }} analyticsModule
- * @property {import('../index.js').Diagnostic[]} catalogDiagnostics
- * @property {import('../index.js').Diagnostic[]} rendererDiagnostics
+ * @property {import('../entries/index.js').Diagnostic[]} catalogDiagnostics
+ * @property {import('../entries/index.js').Diagnostic[]} rendererDiagnostics
  * @property {{ enabled: boolean, security: any, logger: { warn(message: string): void } } | undefined} allowedDomainsCheck
  *
  * Rebuilt by every `astro:routes:resolved` call.
@@ -72,7 +72,7 @@ import { createLocaleSnapshot } from '../shared/locale.js';
  * @property {boolean} initialDynamicRoutesCaptured
  *
  * Set by `astro:build:done`, reset by `astro:routes:resolved`.
- * @property {import('../index.js').Diagnostic[]} activeDiagnostics
+ * @property {import('../entries/index.js').Diagnostic[]} activeDiagnostics
  *   Live diagnostics bag passed to the artifact writer and sitemap finalizer.
  * @property {Set<string>} runtimeCanonicalUrls
  *   Absolute canonical URLs accepted by sitemap validation for runtime pages.
@@ -89,7 +89,7 @@ import { createLocaleSnapshot } from '../shared/locale.js';
  */
 
 /**
- * @param {import('../index.js').AstroAeoConfig} userConfig
+ * @param {import('../entries/index.js').AstroAeoConfig} userConfig
  * @returns {IntegrationState}
  */
 export function createIntegrationState(userConfig) {

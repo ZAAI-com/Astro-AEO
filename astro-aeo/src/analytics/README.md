@@ -79,8 +79,8 @@ surface is rejected.
 
 | File | Role |
 | --- | --- |
-| `src/analytics.js` | Root entry for `astro-aeo/analytics`: re-exports `createAnalytics` and `classifyCrawler` from `observe.js` and the sinks from `delivery.js`. Declarations in `src/analytics.d.ts`. |
-| `src/analytics.d.ts` | Hand-written declarations, including `AnalyticsEventV1`, `AnalyticsSink`, `AnalyticsAdapterModule` and `AnalyticsSurface`. |
+| `src/entries/analytics.js` | Entry for `astro-aeo/analytics`: re-exports `createAnalytics` and `classifyCrawler` from `observe.js` and the sinks from `delivery.js`. Declarations in `src/entries/analytics.d.ts`. |
+| `src/entries/analytics.d.ts` | Hand-written declarations, including `AnalyticsEventV1`, `AnalyticsSink`, `AnalyticsAdapterModule` and `AnalyticsSurface`. |
 | `observe.js` | `createAnalytics`: turns one request and its response into at most one bounded `AnalyticsEventV1` and hands it to a sink, returning the response unchanged. Also `classifyCrawler`. Edge-safe. |
 | `delivery.js` | The sinks: `createConsoleSink` (marked JSON lines), `createWebhookSink` and `createOpenTelemetrySink` (an injected meter or an OTLP/HTTP endpoint). Edge-safe. |
 | `analytics-middleware.js` | `createAnalyticsMiddleware`: wraps the Astro-AEO middleware, builds the known paths and artifact patterns from the runtime snapshot, and observes each response. Edge-safe, request time. |
@@ -90,15 +90,15 @@ surface is rejected.
 ### Allowed imports
 
 `analytics` may import `corpus`, `discovery`, `page`, `serving` and `shared`. It is imported only by
-`integration`. The folder is mixed. Its root files and `src/analytics.js` are edge-safe: they are
-bundled into the user's server or edge function, so they may not import `node:` modules or any
-Node-zone file. `build/` and `node/` are in the Node zone. The generated module crosses that line
-on purpose, so its targets are pinned (see below). Enforced by `test/repo/architecture.test.js`
+`integration`. The folder is mixed. Its root files and `src/entries/analytics.js` are edge-safe:
+they are bundled into the user's server or edge function, so they may not import `node:` modules or
+any Node-zone file. `build/` and `node/` are in the Node zone. The generated module crosses that
+line on purpose, so its targets are pinned (see below). Enforced by `test/repo/architecture.test.js`
 (rules and allow table in [`architecture.config.js`](../../test/repo/architecture.config.js)).
 
 ### Invariants
 
-- `src/analytics.js` is the node-free public observation and delivery API.
+- `src/entries/analytics.js` is the node-free public observation and delivery API.
 - Enabled analytics generates a separate middleware module, `astro-aeo:analytics-middleware`:
   `analyticsMiddlewarePlugin` resolves `astro-aeo/middleware` to it, and
   `src/integration/hooks/config-setup.js` adds the plugin only when analytics is enabled (and,
@@ -106,7 +106,7 @@ on purpose, so its targets are pinned (see below). Enforced by `test/repo/archit
   (`runtimeConfigProjection` in `src/serving/build/serialize.js`) drops the `analytics`
   configuration, so omitted and disabled analytics produce the same analytics-free server bundle.
 - The generated module imports shipped files by absolute path. Its targets and their zones are
-  pinned in `GENERATED` (rule R12): `src/middleware.js`, `src/serving/runtime-config.js`,
+  pinned in `GENERATED` (rule R12): `src/entries/middleware.js`, `src/serving/runtime-config.js`,
   `analytics-middleware.js` and `delivery.js` are edge-safe, `node/jsonl-sink.js` is Node. A new
   target fails the guard until it is pinned.
 - `node/jsonl-sink.js` enters only generated Node, development and preview modules, never an

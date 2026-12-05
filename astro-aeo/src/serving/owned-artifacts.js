@@ -4,7 +4,7 @@ import { isPotentialCorpusArtifactPath } from '../corpus/corpus-artifacts.js';
 
 /**
  * @param {string} pathname
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @returns {boolean}
  */
 export function isOwnedArtifactPath(pathname, config) {

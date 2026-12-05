@@ -16,38 +16,38 @@
   },
   "exports": {
     ".": {
-      "types": "./src/index.d.ts",
-      "default": "./src/index.js"
+      "types": "./src/entries/index.d.ts",
+      "default": "./src/entries/index.js"
     },
     "./components": {
-      "types": "./src/components.d.ts",
-      "default": "./src/components.js"
+      "types": "./src/entries/components.d.ts",
+      "default": "./src/entries/components.js"
     },
     "./page": {
-      "types": "./src/page.d.ts",
-      "default": "./src/page.js"
+      "types": "./src/entries/page.d.ts",
+      "default": "./src/entries/page.js"
     },
     "./extract": {
-      "types": "./src/extract.d.ts",
-      "default": "./src/extract.js"
+      "types": "./src/entries/extract.d.ts",
+      "default": "./src/entries/extract.js"
     },
     "./content": {
-      "types": "./src/content.d.ts",
-      "default": "./src/content.js"
+      "types": "./src/entries/content.d.ts",
+      "default": "./src/entries/content.js"
     },
     "./starlight": {
-      "types": "./src/starlight.d.ts",
-      "default": "./src/starlight.js"
+      "types": "./src/entries/starlight.d.ts",
+      "default": "./src/entries/starlight.js"
     },
     "./starlight/route-data": "./src/starlight/route-data.js",
     "./emdash": {
-      "types": "./src/emdash.d.ts",
-      "default": "./src/emdash.js"
+      "types": "./src/entries/emdash.d.ts",
+      "default": "./src/entries/emdash.js"
     },
     "./emdash/catalog": "./src/emdash/catalog.js",
     "./edge": {
-      "types": "./src/edge.d.ts",
-      "default": "./src/edge.js"
+      "types": "./src/entries/edge.d.ts",
+      "default": "./src/entries/edge.js"
     },
     "./edge/cloudflare": {
       "types": "./src/edge/cloudflare.d.ts",
@@ -62,27 +62,27 @@
       "default": "./src/edge/vercel.js"
     },
     "./mdx": {
-      "types": "./src/adapters.d.ts",
-      "default": "./src/mdx.js"
+      "types": "./src/entries/adapters.d.ts",
+      "default": "./src/entries/mdx.js"
     },
     "./defuddle": {
-      "types": "./src/adapters.d.ts",
-      "default": "./src/defuddle.js"
+      "types": "./src/entries/adapters.d.ts",
+      "default": "./src/entries/defuddle.js"
     },
     "./middleware": {
-      "types": "./src/middleware.d.ts",
-      "default": "./src/middleware.js"
+      "types": "./src/entries/middleware.d.ts",
+      "default": "./src/entries/middleware.js"
     },
     "./schema": {
-      "types": "./src/schema.d.ts",
-      "default": "./src/schema.js"
+      "types": "./src/entries/schema.d.ts",
+      "default": "./src/entries/schema.js"
     },
     "./schema.json": "./schema/astro-aeo.schema.json",
     "./audit-report.schema.json": "./schema/audit-report-v1.schema.json",
     "./package.json": "./package.json",
     "./analytics": {
-      "types": "./src/analytics.d.ts",
-      "default": "./src/analytics.js"
+      "types": "./src/entries/analytics.d.ts",
+      "default": "./src/entries/analytics.js"
     },
     "./analytics-event.schema.json": "./schema/analytics-event-v1.schema.json",
     "./rag-record.schema.json": "./schema/rag-record-v1.schema.json",

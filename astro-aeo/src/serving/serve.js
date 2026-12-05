@@ -5,7 +5,7 @@
 /**
  * @typedef {object} Runtime
  * @property {'dev'|'build'|'preview'} command
- * @property {import('../index.js').ResolvedAstroAeoConfig} config
+ * @property {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @property {{ siteUrl: string; stableSiteUrl?: string; base: string; trailingSlash: 'always'|'never'|'ignore'; i18n?: import('../shared/locale.js').LocaleSnapshot }} site
  * @property {boolean} [sitemapAvailable]
  * @property {boolean} [buildOwnsCorpora]  The build emitted real corpus bytes for these paths.
@@ -21,13 +21,13 @@
 /** @typedef {{ html: string | null; response: Response }} HtmlLoad */
 /** @typedef {(pathname: string) => Promise<HtmlLoad | null>} HtmlFetcher */
 /** @typedef {{ body: string | null; source: Response | null }} MarkdownResult */
-/** @typedef {{ module: string; revalidate?: number | false; load: () => Promise<import('../page.js').PageCatalog> }} RuntimeCatalogLoader */
+/** @typedef {{ module: string; revalidate?: number | false; load: () => Promise<import('../entries/page.js').PageCatalog> }} RuntimeCatalogLoader */
 /** @typedef {{ listed: any[] | null; expiresAt: number }} RuntimeCatalogListing */
 /** @typedef {import('../renderers/runtime/load-renderers.js').RuntimeMarkdownRendererLoader} RuntimeMarkdownRendererLoader */
 /** @typedef {import('../plugins/runtime/runtime-plugins.js').RuntimePluginLoader} RuntimePluginLoader */
 /** @typedef {import('../corpus/runtime/load-tokenizer.js').RuntimeCorpusTokenizerLoader} RuntimeCorpusTokenizerLoader */
 /** @typedef {import('./dynamic-routes.js').RuntimeDynamicRouteSource} RuntimeDynamicRouteSource */
-/** @typedef {{ pathname: string; publicPathname: string; descriptor?: import('../page.js').PageDescriptor }} RuntimePageTarget */
+/** @typedef {{ pathname: string; publicPathname: string; descriptor?: import('../entries/page.js').PageDescriptor }} RuntimePageTarget */
 
 export {
   RuntimeCorpusLimitError,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { createGraph } from '../schema.js';
+import { createGraph } from '../entries/schema.js';
 import { isExtractionEnvelope, isGraphEnvelope, isPageDescriptor, isPageMetadata, isPageRecord } from './plugin-validation.js';
 
 function pageRecord() {

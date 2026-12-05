@@ -7,18 +7,18 @@ import { escapeXml, failsGate, place } from '../../../cli/formatting.js';
  * the exit status agree. Every other finding passes with its message in
  * `<system-out>`, prefixed by its severity unless it is info.
  *
- * @param {import('../../../index.js').AuditReportV1} report
+ * @param {import('../../../entries/index.js').AuditReportV1} report
  * @param {{ failOn?: import('../../../cli/formatting.js').FailOn }} [options]
  */
 export function renderJunit(report, { failOn = 'error' } = {}) {
-  /** @type {Map<string, import('../../../index.js').Finding[]>} */
+  /** @type {Map<string, import('../../../entries/index.js').Finding[]>} */
   const suites = new Map();
   for (const finding of report.findings) {
     const suite = suites.get(finding.category);
     if (suite) suite.push(finding);
     else suites.set(finding.category, [finding]);
   }
-  /** @param {import('../../../index.js').Finding} finding */
+  /** @param {import('../../../entries/index.js').Finding} finding */
   const fails = (finding) => failsGate(finding.severity, failOn);
   const failing = report.findings.filter(fails).length;
   const lines = ['<?xml version="1.0" encoding="UTF-8"?>', `<testsuites name="astro-aeo audit" tests="${report.findings.length}" failures="${failing}">`];

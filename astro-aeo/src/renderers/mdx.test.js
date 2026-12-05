@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import renderer from '../mdx.js';
+import renderer from '../entries/mdx.js';
 
 const render = (body, options) =>
   renderer.render({

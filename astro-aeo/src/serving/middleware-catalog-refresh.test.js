@@ -45,7 +45,7 @@ const load = async () => {
   vi.resetModules();
   catalog.revision = 0;
   catalog.gate = null;
-  const { onRequest } = await import('../middleware.js');
+  const { onRequest } = await import('../entries/middleware.js');
   const { RUNTIME } = await import('./runtime-config.js');
   const { pendingRuntimeCatalogRefresh } = await import('./serve.js');
   return { onRequest, RUNTIME, pendingRuntimeCatalogRefresh };

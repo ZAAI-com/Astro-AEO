@@ -53,19 +53,40 @@ export const EXPECTED_REMOVALS = {};
 
 /**
  * Values this release changes on purpose, as `name: from -> to`. This release moves
- * files, so each retargeted `exports` and `bin` entry is listed here. The table goes
- * back to empty when the default base moves to the release that ships the move.
+ * files (the entry files now sit in `src/entries/`), so each retargeted `exports` and
+ * `bin` entry is listed here. The table goes back to empty when the default base moves
+ * to the release that ships the move.
  * @type {Record<string, string[]>}
  */
 export const EXPECTED_CHANGES = {
   bin: ['astro-aeo: ./bin/astro-aeo.js -> ./src/cli/astro-aeo.js'],
   exports: [
-    './components [default]: ./components/index.js -> ./src/components.js',
-    './components [types]: ./components/index.d.ts -> ./src/components.d.ts',
-    './defuddle [default]: ./src/adapters/defuddle.js -> ./src/defuddle.js',
-    './mdx [default]: ./src/adapters/mdx.js -> ./src/mdx.js',
-    './middleware [default]: ./src/runtime/middleware.js -> ./src/middleware.js',
-    './middleware [types]: ./src/runtime/middleware.d.ts -> ./src/middleware.d.ts',
+    '. [default]: ./src/index.js -> ./src/entries/index.js',
+    '. [types]: ./src/index.d.ts -> ./src/entries/index.d.ts',
+    './analytics [default]: ./src/analytics.js -> ./src/entries/analytics.js',
+    './analytics [types]: ./src/analytics.d.ts -> ./src/entries/analytics.d.ts',
+    './components [default]: ./components/index.js -> ./src/entries/components.js',
+    './components [types]: ./components/index.d.ts -> ./src/entries/components.d.ts',
+    './content [default]: ./src/content.js -> ./src/entries/content.js',
+    './content [types]: ./src/content.d.ts -> ./src/entries/content.d.ts',
+    './defuddle [default]: ./src/adapters/defuddle.js -> ./src/entries/defuddle.js',
+    './defuddle [types]: ./src/adapters.d.ts -> ./src/entries/adapters.d.ts',
+    './edge [default]: ./src/edge.js -> ./src/entries/edge.js',
+    './edge [types]: ./src/edge.d.ts -> ./src/entries/edge.d.ts',
+    './emdash [default]: ./src/emdash.js -> ./src/entries/emdash.js',
+    './emdash [types]: ./src/emdash.d.ts -> ./src/entries/emdash.d.ts',
+    './extract [default]: ./src/extract.js -> ./src/entries/extract.js',
+    './extract [types]: ./src/extract.d.ts -> ./src/entries/extract.d.ts',
+    './mdx [default]: ./src/adapters/mdx.js -> ./src/entries/mdx.js',
+    './mdx [types]: ./src/adapters.d.ts -> ./src/entries/adapters.d.ts',
+    './middleware [default]: ./src/runtime/middleware.js -> ./src/entries/middleware.js',
+    './middleware [types]: ./src/runtime/middleware.d.ts -> ./src/entries/middleware.d.ts',
+    './page [default]: ./src/page.js -> ./src/entries/page.js',
+    './page [types]: ./src/page.d.ts -> ./src/entries/page.d.ts',
+    './schema [default]: ./src/schema.js -> ./src/entries/schema.js',
+    './schema [types]: ./src/schema.d.ts -> ./src/entries/schema.d.ts',
+    './starlight [default]: ./src/starlight.js -> ./src/entries/starlight.js',
+    './starlight [types]: ./src/starlight.d.ts -> ./src/entries/starlight.d.ts',
   ],
 };
 

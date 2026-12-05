@@ -38,7 +38,7 @@ import { stageSchemaCorpus } from './build-stages/schema-corpus.js';
  * @property {{ pattern: RegExp; prerendered: boolean }[]} [resolvedRouteMatchers]
  *   Dynamic project routes, for collision checks.
  * @property {URL} [publicDir]                   Astro's publicDir, for collision checks.
- * @property {import('../index.js').Diagnostic[]} [diagnostics]
+ * @property {import('../entries/index.js').Diagnostic[]} [diagnostics]
  * @property {boolean} [runtimeCorpora]            A page renders on demand, so middleware owns the corpus paths.
  * @property {boolean} [onDemandPages]             A project page renders on demand, outside the build inventory.
  * @property {{ module: string; specifier: string; namespace: any }[]} [catalogModules]
@@ -48,7 +48,7 @@ import { stageSchemaCorpus } from './build-stages/schema-corpus.js';
  * @property {string | null} [adapterName]
  * @property {boolean} [serverOutput]
  * @property {import('../shared/locale.js').LocaleSnapshot} [i18n]
- * @property {import('../index.js').CorpusTokenizerModule} [corpusTokenizer]
+ * @property {import('../entries/index.js').CorpusTokenizerModule} [corpusTokenizer]
  * @property {boolean} [guardExit]
  *   Abort the writer when the process exits before it commits. Only the build hook sets it,
  *   so a direct caller (a test) never adds a process listener.
@@ -57,7 +57,7 @@ import { stageSchemaCorpus } from './build-stages/schema-corpus.js';
 /**
  * Orchestrate all build-time outputs.
  *
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {{ dir: URL; pages: { pathname: string }[]; logger: { info: (m: string) => void; warn: (m: string) => void } }} options
  * @param {BuildEnv} env
  */
@@ -168,7 +168,7 @@ export async function onBuildDone(config, options, env) {
  * every other one, and never throws.
  * @param {{ pathname: string }[]} pages
  * @param {Parameters<typeof createDistHtmlSource>[0]} output
- * @param {import('../index.js').Diagnostic[]} diagnostics
+ * @param {import('../entries/index.js').Diagnostic[]} diagnostics
  * @param {{ warn: (m: string) => void }} logger
  */
 function stripMarkersAfterFailure(pages, output, diagnostics, logger) {
@@ -197,14 +197,14 @@ function stripMarkersAfterFailure(pages, output, diagnostics, logger) {
 }
 
 /**
- * @param {import('../index.js').ResolvedAstroAeoConfig} config
+ * @param {import('../entries/index.js').ResolvedAstroAeoConfig} config
  * @param {{ dir: URL; pages: { pathname: string }[]; logger: { info: (m: string) => void; warn: (m: string) => void } }} options
  * @param {BuildEnv} env
  * @param {{
  *   rawPages: { pathname: string }[];
  *   logger: { info: (m: string) => void; warn: (m: string) => void };
  *   dir: URL;
- *   buildDiagnostics: import('../index.js').Diagnostic[];
+ *   buildDiagnostics: import('../entries/index.js').Diagnostic[];
  *   buildStarted: number;
  *   processingCache: ReturnType<typeof openProcessingCache>;
  *   indexNowPrivate: ReturnType<typeof readIndexNowPrivateState> | undefined;

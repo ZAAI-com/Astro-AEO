@@ -7,7 +7,7 @@ import { evidenceHash } from '../cache/evidence.js';
 import { inspectRootPathname, matchPath } from '../shared/match.js';
 
 /** @param {string} root @param {{manifest?:string;pages?:string[];dist?:string}} [options]
- * @returns {Promise<import('../index.js').InspectReportV1>} */
+ * @returns {Promise<import('../entries/index.js').InspectReportV1>} */
 export async function inspectReport(root, options = {}) {
   const snapshot = await readJson(join(root, '.astro', 'aeo-cache', 'pages-v1.json'), root);
   const digestOk = assertSnapshot(snapshot);
@@ -58,7 +58,7 @@ export async function inspectReport(root, options = {}) {
 }
 
 /** Public manifests have no buildDigest. Match owned manifest bytes against the snapshot etag.
- * @param {string} manifestFile @param {string} root @param {import('../index.js').InspectReportV1} report */
+ * @param {string} manifestFile @param {string} root @param {import('../entries/index.js').InspectReportV1} report */
 export async function checkManifestEvidence(manifestFile, root, report) {
   const body = await readText(manifestFile);
   const etag = '"' + evidenceHash(body).slice(7) + '"';
@@ -66,7 +66,7 @@ export async function checkManifestEvidence(manifestFile, root, report) {
 }
 
 /** Only explicit fields enter reports. Reject unsafe public URLs without echoing them.
- * @param {string} file @returns {Promise<import('../index.js').CorpusManifestV1>} */
+ * @param {string} file @returns {Promise<import('../entries/index.js').CorpusManifestV1>} */
 export async function readManifest(file) {
   const value = await readJson(file);
   if (!value || value.version !== 1 || !Array.isArray(value.pages) || !Array.isArray(value.artifacts) || typeof value.base !== 'string' || value.pages.length > 100000 || value.artifacts.length > 100000) throw new ReportInvocationError('Invalid corpus manifest.');

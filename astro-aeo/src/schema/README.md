@@ -200,8 +200,8 @@ The experimental schema corpus described above is rendered by `src/semantic/sche
 
 | File | Role |
 | --- | --- |
-| `src/schema.js` | Root entry for `astro-aeo/schema`. Re-exports the graph API from `entity.js`, `merge.js` and `validate.js`. Declarations in `src/schema.d.ts`. |
-| `src/schema.d.ts` | Hand-written declarations for `astro-aeo/schema`. |
+| `src/entries/schema.js` | Entry for `astro-aeo/schema`. Re-exports the graph API from `entity.js`, `merge.js` and `validate.js`. Declarations in `src/entries/schema.d.ts`. |
+| `src/entries/schema.d.ts` | Hand-written declarations for `astro-aeo/schema`. |
 | `constants.js` | Constants of the graph API: the Schema.org context, graph version, graph roles, provenance sources, forbidden keys, dangerous URL schemes and the URL-valued property tables. |
 | `json.js` | JSON helpers: guarded cloning, sorting, deep equality, JSON pointers, and the safe-URL, reserved-keyword and `@id` assertions. Holds the feature's only import from another feature. |
 | `entity.js` | `SchemaGraphError`, `createId`, `createEntity`, `ref`, `connect` and the typed builders (`createArticle`, `createProduct`, and so on). |
@@ -212,11 +212,11 @@ The experimental schema corpus described above is rendered by `src/semantic/sche
 | `entity-id.js` | `resolveEntityId`: turns a component's `id` prop into an `@id` resolved against the page URL, or drops it. Used by `FaqJsonLd`. |
 | `components/EntityJsonLd.astro` | Internal body of the typed entity components: builds the entity with `createEntity`, warns through `warnGoogleSchema`, renders nothing when `entity` is omitted. Not exported. |
 | `components/{Dataset,ItemList,LocalBusiness,Product,ProfilePage,Review,Service,SoftwareApplication}JsonLd.astro` | Eight thin wrappers that render `EntityJsonLd` with a fixed `type`. |
-| `components/{Article,Breadcrumb,Faq,HowTo,Organization,Speakable}JsonLd.astro` | Six components that build their entity with a `create*` builder from `src/schema.js`, warn through `warnGoogleSchema` and serialize with `serializeJsonLd`. |
+| `components/{Article,Breadcrumb,Faq,HowTo,Organization,Speakable}JsonLd.astro` | Six components that build their entity with a `create*` builder from `src/entries/schema.js`, warn through `warnGoogleSchema` and serialize with `serializeJsonLd`. |
 
-The 14 public components are exported by `src/components.js`, together with `AeoPage` and `AeoHead`;
-their prop types are in `src/components.d.ts`. That barrel is a unit of its own in the architecture
-guard (`components`), not part of `schema`.
+The 14 public components are exported by `src/entries/components.js`, together with `AeoPage` and
+`AeoHead`; their prop types are in `src/entries/components.d.ts`. That barrel is a unit of its own
+in the architecture guard (`components`), not part of `schema`.
 
 ### Allowed imports
 
@@ -234,9 +234,10 @@ Node-zone file. Enforced by `test/repo/architecture.test.js` (rules and allow ta
   pinned on purpose.
 - The graph API is layered `constants`, `json`, `entity`, `merge`, `validate`: each file imports
   only files earlier in that list.
-- Code outside this folder reaches the graph API through `src/schema.js`, never through
+- Code outside this folder reaches the graph API through `src/entries/schema.js`, never through
   `entity.js`, `merge.js`, `validate.js`, `json.js` or `constants.js`, so it sees the types declared
-  in `src/schema.d.ts`. Only `serialize-jsonld.js` and `schema-google.js` are imported by path.
+  in `src/entries/schema.d.ts`. Only `serialize-jsonld.js` and `schema-google.js` are imported by
+  path.
 - `serializeJsonLd` is the one escaper for JSON-LD that a component writes inline: the 14
   components, `AeoHead`, `AeoPage` and the Starlight route data all use it.
 - `warnGoogleSchema` only writes to the console, and only when `eligibility` is `'google'`. It never
@@ -254,7 +255,7 @@ Node-zone file. Enforced by `test/repo/architecture.test.js` (rules and allow ta
 
 | Test | Project | Covers |
 | --- | --- | --- |
-| `schema.test.js` | `unit` | The graph API through `src/schema.js`: builders, IDs and references, merging and ownership, validation and serialization. |
+| `schema.test.js` | `unit` | The graph API through `src/entries/schema.js`: builders, IDs and references, merging and ownership, validation and serialization. |
 | `entity-id.test.js` | `unit` | `resolveEntityId`. |
 | `schema-google.test.js` | `unit` | Google profiles and warnings, and the `google-*` findings the audit produces through `auditPages` only for a Google schema target. |
 | `components/schema-components.e2e.test.js` | `unit` | Runs `astro build` on `test/fixtures/sites/schema-tools/static` and checks every component's output against `test/contracts/schema-components.js`. |

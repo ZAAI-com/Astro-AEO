@@ -6,12 +6,12 @@ import { evidenceHash } from '../../../cache/evidence.js';
 
 /** Private content exports are separate from sanitized evidence. The index
  * carries the same content-derived build digest, not a clock or timing value.
- * @param {{ projectRoot: string; writer: any; records: import('../../../index.js').RagRecordV1[];
+ * @param {{ projectRoot: string; writer: any; records: import('../../../entries/index.js').RagRecordV1[];
  * buildDigest: () => string; inventoryComplete: boolean; buildTimeIncomplete: boolean }} input
  */
 export function stagePrivateRag(input) {
   const directory = join(input.projectRoot, '.astro', 'aeo-cache', 'rag-v1');
-  /** @type {Map<string, {locale: string|null; contentVersion: string|null; records: import('../../../index.js').RagRecordV1[]}>} */
+  /** @type {Map<string, {locale: string|null; contentVersion: string|null; records: import('../../../entries/index.js').RagRecordV1[]}>} */
   const groups = new Map();
   for (const record of input.records) {
     const locale = record.metadata.locale;

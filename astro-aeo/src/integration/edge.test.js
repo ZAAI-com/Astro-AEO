@@ -8,7 +8,7 @@ import { cloudflareEdge } from '../edge/cloudflare.js';
 import { netlifyEdge } from '../edge/netlify.js';
 import { createEdgePlugin, edgeProviderOf } from '../edge/plugin.js';
 import { vercelEdge } from '../edge/vercel.js';
-import aeo from '../index.js';
+import aeo from '../entries/index.js';
 import { readEdgeManifest } from '../edge/runtime/handler.js';
 
 /** @param {Record<string, unknown>} options @param {Record<string, unknown>} [astroConfig] */

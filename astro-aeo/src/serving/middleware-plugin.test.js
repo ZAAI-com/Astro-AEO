@@ -108,7 +108,7 @@ vi.mock('./runtime-config.js', async () => {
   };
 });
 
-const { onRequest } = await import('../middleware.js');
+const { onRequest } = await import('../entries/middleware.js');
 const { RUNTIME } = await import('./runtime-config.js');
 const { resolveConfig } = await import('../config/config.js');
 const FETCH_STATE = Symbol.for('astro.fetchState');
