@@ -71,6 +71,12 @@
  *   legacy table.
  * @property {(path: string) => string | undefined} featureOf `undefined` for a legacy path.
  * @property {(path: string) => Place | undefined} placeOf See `placeOf`.
+ * @property {(path: string) => string | undefined} areaOf The area a file belongs to: the
+ *   area of its entry owner when that is a feature, else the area of the feature folder it
+ *   sits in. `undefined` for a legacy path and for a file in no feature folder (the
+ *   `components` entry, which is a unit of its own and has no area of its own).
+ * @property {(path: string) => boolean} isOwnUnit Whether `path` is an entry file whose owner is
+ *   a unit of its own (`components`, `bin`) and not a feature.
  * @property {(path: string) => string | undefined} legacyKey The `LEGACY.zones` key that
  *   classifies `path`, if any.
  */
@@ -191,7 +197,26 @@ export function createLayout(config) {
     return placeOf(config.areas, path)?.feature;
   }
 
-  return { zoneOf, featureOf, legacyKey, placeOf: (path) => placeOf(config.areas, path) };
+  /** @type {Map<string, string>} */
+  const areaByFeature = new Map();
+  for (const [area, features] of Object.entries(config.areas)) {
+    for (const feature of features) areaByFeature.set(feature, area);
+  }
+
+  /** @param {string} path */
+  function areaOf(path) {
+    if (legacyKey(path) !== undefined || !path.startsWith('src/')) return undefined;
+    const owner = Object.hasOwn(config.entryOwners, path) ? config.entryOwners[path] : undefined;
+    const ownerArea = owner === undefined ? undefined : areaByFeature.get(owner);
+    if (ownerArea !== undefined) return ownerArea;
+    const place = placeOf(config.areas, path);
+    return place === undefined ? undefined : areaByFeature.get(place.feature);
+  }
+
+  /** @param {string} path */
+  const isOwnUnit = (path) => Object.hasOwn(config.entryOwners, path) && !areaByFeature.has(config.entryOwners[path]);
+
+  return { zoneOf, featureOf, legacyKey, placeOf: (path) => placeOf(config.areas, path), areaOf, isOwnUnit };
 }
 
 /**
@@ -470,6 +495,72 @@ export function r6FeatureDag(graph, layout, options) {
     for (const [from, targets] of Object.entries(options.allow)) {
       for (const to of targets) {
         if (!used.has(`${from}>${to}`)) offenders.push({ rule: 'R6', file: `ALLOW.${from}`, target: to, detail: 'unused allowance' });
+      }
+    }
+  }
+  return offenders;
+}
+
+/**
+ * Area-level runtime edges between two files that sit in different areas. A file whose
+ * entry owner is a unit of its own (the bin entry, the components barrel) is not a source
+ * here: its imports are already limited by R6. As a target it counts by its location, so
+ * the bin entry is in `commands`.
+ *
+ * @param {Graph} graph
+ * @param {Layout} layout
+ * @returns {Array<{ ref: Ref, from: string, to: string }>}
+ */
+export function areaEdges(graph, layout) {
+  /** @type {Array<{ ref: Ref, from: string, to: string }>} */
+  const edges = [];
+  for (const ref of graph.refs) {
+    if (!isRuntime(ref) || typeof ref.to !== 'string' || layout.isOwnUnit(ref.from)) continue;
+    const from = layout.areaOf(ref.from);
+    const to = layout.areaOf(ref.to);
+    if (from === undefined || to === undefined || from === to) continue;
+    edges.push({ ref, from, to });
+  }
+  return edges;
+}
+
+/**
+ * R15: every runtime edge between two areas is allowed, the area table names only areas and
+ * is acyclic, and (with `requireUsed`) every allowed pair is used. The area-level twin of
+ * R6: type references are exempt in the same way.
+ *
+ * @param {Graph} graph
+ * @param {Layout} layout
+ * @param {{ allow: Readonly<Record<string, readonly string[]>>, areas: readonly string[], requireUsed: boolean }} options
+ *   `areas`: the area names.
+ * @returns {Offender[]}
+ */
+export function r15AreaDag(graph, layout, options) {
+  /** @type {Offender[]} */
+  const offenders = [];
+  for (const area of options.areas) {
+    if (!Object.hasOwn(options.allow, area)) offenders.push({ rule: 'R15', file: 'AREA_ALLOW', target: area, detail: 'area has no entry' });
+  }
+  for (const [area, targets] of Object.entries(options.allow)) {
+    for (const name of [area, ...targets]) {
+      if (!options.areas.includes(name)) offenders.push({ rule: 'R15', file: `AREA_ALLOW.${area}`, target: name, detail: 'not an area' });
+    }
+    if (targets.includes(area)) offenders.push({ rule: 'R15', file: `AREA_ALLOW.${area}`, target: area, detail: 'an area never needs itself' });
+  }
+  const sorted = topologicalOrder(options.allow);
+  if (sorted.cycle) offenders.push({ rule: 'R15', file: 'AREA_ALLOW', detail: `cycle ${sorted.cycle.join(' -> ')}` });
+  /** @type {Set<string>} */
+  const used = new Set();
+  for (const { ref, from, to } of areaEdges(graph, layout)) {
+    used.add(`${from}>${to}`);
+    if (!(options.allow[from] ?? []).includes(to)) {
+      offenders.push({ rule: 'R15', file: /** @type {string} */ (ref.from), target: /** @type {string} */ (ref.to), detail: `${from} may not import ${to}` });
+    }
+  }
+  if (options.requireUsed) {
+    for (const [from, targets] of Object.entries(options.allow)) {
+      for (const to of targets) {
+        if (!used.has(`${from}>${to}`)) offenders.push({ rule: 'R15', file: `AREA_ALLOW.${from}`, target: to, detail: 'unused allowance' });
       }
     }
   }

@@ -26,17 +26,17 @@ example projects in `examples/`, which link `astro-aeo` from the working tree.
 `examples/`, `.github/`, `.changeset/`, `action.yml`, the shared `kit/config/` bases) is at the
 repository root, and paths in the starter are written in full (`bundles/create-astro-aeo/...`).
 
-In the package: `src/` is the shipped code, one folder per feature, and `schema/` holds generated
-JSON schemas (also shipped). `ops/` is maintainer tooling (with `ops/release-evidence/`, one record
-per release decision, gate or sign-off) and `test/` the whole-package suites, repository checks and
-fixtures. `astro-aeo/docs/` (always written in full) holds the pages about the whole
-package that no feature owns: the upgrade notes for 1.2 to 1.4, the AI setup prompt and the
-standards and compatibility page. Only `src`, `schema`, `README.md` and `LICENSE` ship; the
-package's `README.md` and `LICENSE` are generated copies of `docs/README.md` and the root `LICENSE`
-(`pnpm run readme:sync`). At the root: `docs/` holds the README (GitHub shows it on the repository's
-front page) and `rules.md`, the generated audit rule reference (both frozen, see below), `examples/`
-complete example projects, `kit/config/` the TypeScript and Biome bases shared by packages, and
-`action.yml` the GitHub Action.
+In the package: `src/` is the shipped code, one folder per area (each holding the folders of its
+features), and `schema/` holds generated JSON schemas (also shipped). `ops/` is maintainer tooling
+(with `ops/release-evidence/`, one record per release decision, gate or sign-off) and `test/` the
+whole-package suites, repository checks and fixtures. `astro-aeo/docs/` (always written in full)
+holds the pages about the whole package that no feature owns: the upgrade notes for 1.2 to 1.4, the
+AI setup prompt and the standards and compatibility page. Only `src`, `schema`, `README.md` and
+`LICENSE` ship; the package's `README.md` and `LICENSE` are generated copies of `docs/README.md` and
+the root `LICENSE` (`pnpm run readme:sync`). At the root: `docs/` holds the README (GitHub shows it
+on the repository's front page) and `rules.md`, the generated audit rule reference (both frozen, see
+below), `examples/` complete example projects, `kit/config/` the TypeScript and Biome bases shared
+by packages, and `action.yml` the GitHub Action.
 
 The starter, `bundles/create-astro-aeo/`, is a private repository tool, never published: from a
 clone, `pnpm run create -- ../my-site --template blog` scaffolds a new project from one of the
@@ -63,7 +63,7 @@ example turned into GitHub URLs), fails outside a clone and refuses a target fol
 ## Invariants that span features
 
 The architecture guard, `test/repo/architecture.test.js`, enforces most of these from the data in
-`test/repo/architecture.config.js`; each failure names its rule (`R1` to `R14`).
+`test/repo/architecture.config.js`; each failure names its rule (`R1` to `R15`).
 
 - **Zones.** The Node zone is `NODE_FEATURES` (`audit`, `cache`, `cli`, `config`, `doctor`,
   `integration`, `reports`), any `build/`, `cli/` or `node/` folder of a feature, and
@@ -75,6 +75,9 @@ The architecture guard, `test/repo/architecture.test.js`, enforces most of these
   so both produce the same bytes. Keep its imports light.
 - **Feature imports.** `ALLOW` lists what each feature may import at run time (types are exempt).
   It is in dependency order, acyclic and exact: an allowance no import uses also fails (R6).
+- **Area order.** `AREA_ALLOW` lists what each area may import at run time (types are exempt), so
+  `base` imports nothing and `platforms` sits on top. It is in dependency order, acyclic and exact
+  like `ALLOW`, and an entry file counts as the area of its owner feature (R15).
 - **`src/` root** holds only `README.md` and `tsconfig.json`. The entry files (the `exports`
   targets that belong in no feature folder) sit in `src/entries/`, which holds nothing else (R9).
   Every other file sits in a feature folder (R10).

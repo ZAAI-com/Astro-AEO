@@ -110,6 +110,26 @@ export const ALLOW = {
 };
 
 /**
+ * R15: the areas each area may import at run time (type references are exempt). Listed in
+ * a topological order: an area names only areas above it. Exactly sufficient for the real
+ * graph: the table is the feature table `ALLOW` projected through `AREAS`. Entry files count
+ * as the area of their owner feature; the units of their own (`components`, `bin`) are not
+ * sources here, and an import of one counts by its file's location (`bin` is in `commands`).
+ *
+ * @type {Readonly<Record<string, readonly string[]>>}
+ */
+export const AREA_ALLOW = {
+  base: [],
+  graph: ['base'],
+  content: ['base', 'graph'],
+  discovery: ['base'],
+  request: ['base', 'content', 'discovery', 'graph'],
+  commands: ['base', 'content', 'discovery', 'graph', 'request'],
+  engine: ['base', 'commands', 'content', 'discovery', 'graph', 'request'],
+  platforms: ['base', 'content', 'engine', 'graph'],
+};
+
+/**
  * R7: the only run-time edges from `schema` to another feature, so the schema code can
  * become a package of its own with one helper copied.
  *

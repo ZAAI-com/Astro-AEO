@@ -309,6 +309,13 @@ describe('architecture guard: configuration', () => {
     expect(late).toEqual([]);
   });
 
+  test('AREA_ALLOW is listed in a topological order', () => {
+    const keys = Object.keys(config.AREA_ALLOW);
+    const late = keys.flatMap((area) => config.AREA_ALLOW[area].filter((dependency) => keys.indexOf(dependency) > keys.indexOf(area)).map((dependency) => `${area} -> ${dependency}`));
+    expect(late).toEqual([]);
+    expect([...keys].sort()).toEqual(Object.keys(config.AREAS).sort());
+  });
+
   test('final mode is on: a LEGACY export, even with empty tables, would skip the final rules', () => {
     expect(isFinalMode({ LEGACY: { zones: {}, renamed: {} }, FEATURES: [] })).toBe(false);
     expect(isFinalMode({ FEATURES: [] })).toBe(true);
@@ -372,6 +379,11 @@ describe('architecture guard: features', () => {
   test(`R6: feature edges follow ALLOW, which is acyclic${FINAL ? ' and fully used' : ' (feature-layout files only)'}`, () => {
     expect(rules.format(rules.r6FeatureDag(graph, layout, { allow: config.ALLOW, units: UNITS, requireUsed: FINAL }))).toEqual([]);
     expect(rules.topologicalOrder(config.ALLOW).cycle).toBeUndefined();
+  });
+
+  test('R15: area edges follow AREA_ALLOW, which is acyclic' + (FINAL ? ' and fully used' : ''), () => {
+    expect(rules.format(rules.r15AreaDag(graph, layout, { allow: config.AREA_ALLOW, areas: Object.keys(config.AREAS), requireUsed: FINAL }))).toEqual([]);
+    expect(rules.topologicalOrder(config.AREA_ALLOW).cycle).toBeUndefined();
   });
 
   test('R7: schema leaves its feature only through the pinned edges', () => {
@@ -456,7 +468,7 @@ const nestedLayout = (nodeFeatures) =>
     nodeFeatures,
     nodeSegments: ['build', 'cli', 'node'],
     nodeEntries: ['src/entries/index.js'],
-    entryOwners: { 'src/entries/index.js': 'audit', 'src/commands/cli/bin.js': 'bin' },
+    entryOwners: { 'src/entries/index.js': 'audit', 'src/entries/page.js': 'page', 'src/entries/components.js': 'components', 'src/commands/cli/bin.js': 'bin' },
   });
 const NESTED = nestedLayout(['audit']);
 const NESTED_NODE_CLI = nestedLayout(['audit', 'cli']);
@@ -566,6 +578,13 @@ describe('architecture rules: layout', () => {
   test('features at depth two come from the feature folder or the entry owner, never from an area', () => {
     const paths = ['src/content/page/a.js', 'src/commands/cli/bin.js', 'src/commands/cli/io.js', 'src/commands/audit/cli/audit.js', 'src/discovery/robots.js', 'src/content/x.js', 'src/content/stray/x.js', 'src/page/x.js'];
     expect(paths.map((path) => NESTED.featureOf(path))).toEqual(['page', 'bin', 'cli', 'audit', 'discovery', undefined, undefined, undefined]);
+  });
+
+  test('areas: a file belongs to the area of its folder or, for an entry, of its owner feature; a unit of its own is in none', () => {
+    const paths = ['src/content/page/p.js', 'src/base/shared/node/v.js', 'src/discovery/robots.js', 'src/entries/index.js', 'src/entries/page.js', 'src/commands/cli/bin.js', 'src/entries/components.js', 'src/entries/other.js', 'src/content/x.js', 'src/page/x.js', 'bin/run.js'];
+    expect(paths.map((path) => NESTED.areaOf(path))).toEqual(['content', 'base', 'discovery', 'commands', 'content', 'commands', undefined, undefined, undefined, undefined, undefined]);
+    expect(paths.filter((path) => NESTED.isOwnUnit(path))).toEqual(['src/commands/cli/bin.js', 'src/entries/components.js']);
+    expect(['src/core/a.js', 'src/page/old.js', 'src/entries/page.js'].map((path) => SYNTHETIC.areaOf(path))).toEqual([undefined, undefined, 'page']);
   });
 
   test('the areas table passes when well formed and names reserved, empty and ambiguous entries', () => {
@@ -761,6 +780,56 @@ describe('architecture rules: features', () => {
   test('R11 names any other importer of a feature cli/ folder', () => {
     const g = graphOf([edge('src/audit/report.js', 'src/audit/cli/audit.js'), edge('src/page/cli/x.js', 'src/audit/cli/formats/a.js', 'dynamic')]);
     expect(rules.format(rules.r11CliFolders(g, SYNTHETIC, { bin: 'src/cli/bin.js' }))).toEqual(['R11 src/audit/report.js -> src/audit/cli/audit.js (only the bin entry imports src/audit/cli/)', 'R11 src/page/cli/x.js -> src/audit/cli/formats/a.js (only the bin entry imports src/audit/cli/)']);
+  });
+});
+
+describe('architecture rules: areas', () => {
+  const areas = ['base', 'content', 'discovery', 'request', 'commands'];
+  const allow = { base: [], content: ['base'], discovery: ['base'], request: ['base', 'content'], commands: ['base', 'content', 'discovery', 'request'] };
+
+  test('R15 passes for allowed area edges, edges inside one area, and type references', () => {
+    const g = graphOf([
+      edge('src/request/serving/s.js', 'src/content/page/p.js'),
+      edge('src/commands/audit/a.js', 'src/request/serving/s.js', 'dynamic'),
+      edge('src/entries/index.js', 'src/request/edge/e.js'),
+      edge('src/entries/page.js', 'src/base/shared/h.js'),
+      edge('src/request/serving/s.js', 'src/request/edge/e.js'),
+      edge('src/base/shared/h.js', 'src/commands/audit/a.js', 'typeOnly'),
+      edge('src/discovery/robots.js', 'src/content/page/p.js', 'typeOnly'),
+      edge('src/core/c.js', 'src/commands/audit/a.js'),
+      edge('src/commands/audit/a.js', 'src/core/c.js'),
+    ]);
+    expect(rules.r15AreaDag(g, NESTED, { allow, areas, requireUsed: false })).toEqual([]);
+  });
+
+  test('R15 does not count a unit of its own as a source, and counts one that is imported by its location', () => {
+    const g = graphOf([edge('src/commands/cli/bin.js', 'src/discovery/robots.js'), edge('src/entries/components.js', 'src/request/serving/s.js'), edge('src/commands/audit/a.js', 'src/commands/cli/bin.js'), edge('src/entries/components.js', 'src/commands/cli/bin.js')]);
+    expect(rules.r15AreaDag(g, NESTED, { allow: { ...allow, commands: ['base'], content: [], request: [] }, areas, requireUsed: false })).toEqual([]);
+    const imported = graphOf([edge('src/content/page/p.js', 'src/commands/cli/bin.js')]);
+    expect(rules.format(rules.r15AreaDag(imported, NESTED, { allow, areas, requireUsed: false }))).toEqual(['R15 src/content/page/p.js -> src/commands/cli/bin.js (content may not import commands)']);
+  });
+
+  test('R15 names a forbidden area edge of every run-time kind, an entry counted as its owner, and an entry as the target', () => {
+    const g = graphOf([edge('src/content/page/p.js', 'src/request/serving/s.js', 'dynamic'), edge('src/base/shared/h.js', 'src/discovery/robots.js', 'url'), edge('src/entries/page.js', 'src/commands/audit/a.js'), edge('src/discovery/robots.js', 'src/entries/page.js')]);
+    expect(rules.format(rules.r15AreaDag(g, NESTED, { allow, areas, requireUsed: false }))).toEqual([
+      'R15 src/base/shared/h.js -> src/discovery/robots.js (base may not import discovery)',
+      'R15 src/content/page/p.js -> src/request/serving/s.js (content may not import request)',
+      'R15 src/discovery/robots.js -> src/entries/page.js (discovery may not import content)',
+      'R15 src/entries/page.js -> src/commands/audit/a.js (content may not import commands)',
+    ]);
+  });
+
+  test('R15 names a cycle, a name that is no area, and an area that needs itself', () => {
+    const table = { ...allow, base: ['discovery'], discovery: ['base', 'nope', 'discovery'] };
+    expect(rules.format(rules.r15AreaDag(graphOf([]), NESTED, { allow: table, areas, requireUsed: false }))).toEqual(['R15 AREA_ALLOW (cycle base -> discovery -> base)', 'R15 AREA_ALLOW.discovery -> discovery (an area never needs itself)', 'R15 AREA_ALLOW.discovery -> nope (not an area)']);
+  });
+
+  test('R15 in final mode names every unused allowance and every area without an entry', () => {
+    const g = graphOf([edge('src/request/serving/s.js', 'src/content/page/p.js')]);
+    expect(rules.format(rules.r15AreaDag(g, NESTED, { allow: { base: [], content: [], request: ['content', 'base'] }, areas: ['base', 'content', 'request', 'commands'], requireUsed: true }))).toEqual([
+      'R15 AREA_ALLOW -> commands (area has no entry)',
+      'R15 AREA_ALLOW.request -> base (unused allowance)',
+    ]);
   });
 });
 

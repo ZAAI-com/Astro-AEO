@@ -337,6 +337,32 @@ feature holds helpers that import nothing and that `audit` uses; one `cli` unit 
 The comment on `ENTRY_OWNERS` explains both. Each other file in `src/entries/` belongs to the
 feature that owns its subpath (`ENTRY_OWNERS`).
 
+## Which area may import which
+
+`AREA_ALLOW` in `architecture.config.js` is the same idea one level up: for each area, the areas
+it may import at run time (type references are exempt), in an order where each area names only
+areas above it. An area is listed by name; `discovery` is an area of its own.
+
+| Area | May import |
+| --- | --- |
+| `base` | nothing |
+| `graph` | base |
+| `content` | base, graph |
+| `discovery` | base |
+| `request` | base, content, discovery, graph |
+| `commands` | base, content, discovery, graph, request |
+| `engine` | base, commands, content, discovery, graph, request |
+| `platforms` | base, content, engine, graph |
+
+The areas are separable for the same reason the features are: `base` and `graph` can be read, tested
+and moved without the rest, and a cycle between areas would tie them together. The table is exact
+too, so an allowed pair that no import uses fails and must be removed. An entry file in
+`src/entries/` counts as the area of the feature that owns it. The two single-file units are left
+out as sources, since R6 already limits their imports: `components` has no area of its own, and
+`bin` (`src/commands/cli/astro-aeo.js`) dispatches to every command and reaches `discovery` and
+`base`. When another file imports the bin entry, the edge counts by the file's location, which is
+`commands`.
+
 ## Things that cross module boundaries without an import
 
 Some references are invisible to a plain import graph. Each is pinned by a test.
@@ -372,6 +398,9 @@ a rule that silently stopped matching fails there. In plain terms:
   belongs to a feature, `schema` leaves its feature only through its pinned edge, every relative
   type reference names a tracked file, and a feature's `cli/` folder is imported only by the bin
   entry and files in that folder.
+- **Areas** (R15). Run-time imports between areas follow `AREA_ALLOW`, which is acyclic and
+  exact: an allowance no import uses fails. Type references are exempt, an entry file counts as
+  the area of its owner feature, and the `components` and `bin` units are not sources.
 - **Layout and package** (R9, R10, R12, R13). The `src/` root holds only `README.md` and
   `tsconfig.json`, and `src/entries/` holds exactly the `default` and `types` export targets
   that sit in no feature folder, with no subfolder and no test. Every other folder directly
@@ -507,16 +536,17 @@ and this page are excluded from the package (`files` in `package.json`).
    adapter server. Whole-package suites go in `test/e2e/`, repository checks in `test/repo/`.
    [`test/README.md`](../test/README.md) lists the projects that collect each kind.
 3. Update nothing else if the folder already exists and the imports fit the table above. Run
-   `pnpm test test/repo/architecture.test.js`; each failure names its rule (`R1` to `R14`), the
+   `pnpm test test/repo/architecture.test.js`; each failure names its rule (`R1` to `R15`), the
    file and the import.
 
 Edit `architecture.config.js` only when the structure really changes:
 
 | Change | Update |
 | --- | --- |
-| New import between two features | Add the pair to `ALLOW`, if the direction is right |
+| New import between two features | Add the pair to `ALLOW`, if the direction is right; if the features sit in different areas, the area pair to `AREA_ALLOW` too |
 | New subfolder name inside a feature | `SUB_AREAS` for that feature |
 | New feature | Its area's row in `AREAS` (or a row of its own), an `ALLOW` row in dependency order, `NODE_FEATURES` if it is Node-only, and a README |
+| New area | A row in `AREAS` and one in `AREA_ALLOW` in dependency order, and the feature table above |
 | New entry file (a subpath no feature folder holds) | It goes in `src/entries/` and must be an export target: `package.json` `exports`, an `ENTRY_OWNERS` row, its declaration beside it, and `NODE_ENTRIES` if it is Node-only. Nothing else may sit at the `src/` root |
 | Many files added | Optionally raise `FLOORS`, the minimum counts that stop a broken collector from passing |
 
