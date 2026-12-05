@@ -35,7 +35,7 @@ export const PACKAGE_ROOT = findUp('package.json');
 
 /**
  * Root of the git repository: the nearest directory with a `pnpm-workspace.yaml`.
- * Repository files live here: `.changeset`, `.github`, `action.yml`, `docs`, `recipes`,
+ * Repository files live here: `.changeset`, `.github`, `action.yml`, `docs`, `examples`,
  * `kit/config` (the shared tool configuration and `.tool-versions`), `.context`.
  */
 export const REPO_ROOT = findUp('pnpm-workspace.yaml');

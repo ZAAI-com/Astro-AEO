@@ -153,13 +153,13 @@ Enforced by `test/repo/architecture.test.js`.
 
 The four fixtures need Astro 7, because the pinned Starlight requires it; the two e2e files skip
 themselves on Astro 6. Each fixture declares its own `astro` and `@astrojs/starlight` dependencies
-so Vite bundles Starlight. The [`starlight` recipe](../../../recipes/starlight/) is built and audited by
-`test/recipes/recipes.test.js`, and `test/fixtures/consumers/types-consumer/consumer.ts` checks the
+so Vite bundles Starlight. The [`starlight` example](../../../examples/starlight/) is built and audited by
+`test/examples/examples.test.js`, and `test/fixtures/consumers/types-consumer/consumer.ts` checks the
 declarations.
 
 ```bash
 pnpm test src/starlight            # unit and e2e
 pnpm run test:ssr src/starlight    # on-demand builds
-pnpm run test:recipes test/recipes/recipes.test.js
+pnpm run test:examples test/examples/examples.test.js
 pnpm run test:types
 ```

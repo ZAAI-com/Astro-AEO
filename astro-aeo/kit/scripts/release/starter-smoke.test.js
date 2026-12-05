@@ -27,9 +27,9 @@ describe('the starter it runs', () => {
     expect(existsSync(STARTER_COMMAND)).toBe(true);
   });
 
-  test('scaffolds templates that are recipes of this repository', () => {
+  test('scaffolds templates that are examples of this repository', () => {
     for (const template of SMOKE_TEMPLATES) {
-      expect(existsSync(join(REPO_ROOT, 'recipes', template, 'package.json'))).toBe(true);
+      expect(existsSync(join(REPO_ROOT, 'examples', template, 'package.json'))).toBe(true);
     }
   });
 });

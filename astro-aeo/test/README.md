@@ -11,7 +11,7 @@ therefore run against the working tree as it would ship. For the module layout s
 
 The package lives in `astro-aeo/` at the root of a pnpm workspace. Paths on this page that start
 with `src/`, `schema/`, `test/` or `kit/` are relative to it, except the shared `kit/config/`
-bases, which sit at the repository root like `recipes/`. Run the commands below from the
+bases, which sit at the repository root like `examples/`. Run the commands below from the
 repository root: each delegates to the package with `pnpm --filter astro-aeo run <script>`. They
 also work inside `astro-aeo/`, except the Biome and Changesets commands, which exist
 only at the root.
@@ -85,7 +85,7 @@ as a broad local gate (see [the release check](../kit/scripts/release/README.md#
 | --- | --- |
 | `adapters/` | The adapter build and runtime suites, and `helpers.js` (build an adapter fixture, start and stop its server, fetch with a host header) |
 | `edge/` | `cloudflare-workerd.test.js`: the Cloudflare handler in workerd in front of a real static build |
-| `recipes/` | `recipes.test.js` builds and audits each recipe; `emdash.test.js` builds the EmDash recipes, seeds their databases and checks them on a running server |
+| `examples/` | `examples.test.js` builds and audits each example; `emdash.test.js` builds the EmDash examples, seeds their databases and checks them on a running server |
 | `contracts/` | Expectation tables several suites share, so they cannot disagree: `accept.js` (re-exports the shipped Accept table, which the middleware, the edge handlers and the workerd suite all test against), `hreflang-url.js`, `schema-components.js`, `tab-panels.js`. They are not tests |
 | `setup/` | `paths.js` and the global setup `clear-processing-caches.js` |
 | `repo/` | Repository checks: the architecture guard (`architecture.config.js`, `architecture.rules.js`, `architecture.test.js`), Markdown links, the path tripwire, the sort locale guard, the roots, the cache setup, the workflows and `action.yml` |
@@ -102,7 +102,7 @@ as a broad local gate (see [the release check](../kit/scripts/release/README.md#
 | `FIXTURES` | `test/fixtures` |
 | `fixture(...segments)` | A path inside it, for example `fixture('sites', 'demo')` |
 | `ASTRO_BIN` | The Astro CLI entry, to spawn with `process.execPath` |
-| `installedBin(root, name, command?)` | A package's CLI entry as installed for the project at `root`, for example a recipe's own Astro |
+| `installedBin(root, name, command?)` | A package's CLI entry as installed for the project at `root`, for example an example's own Astro |
 | `CLI_BIN` | The `astro-aeo` CLI entry, read from `package.json` `bin` |
 
 Tests do not compute the repository root or a fixture path themselves (no per-file `REPO`
@@ -113,7 +113,7 @@ constant, no counting `..` from `import.meta.url`), so a file move changes one l
 One config, [`kit/config/vitest.config.js`](../kit/config/vitest.config.js), defines seven
 projects. Its global setup runs once per run, whichever projects are selected (see
 [global setup](#global-setup)). The defaults are a 120-second test and hook timeout and an
-exclusion of `test/fixtures/**` and `recipes/**`.
+exclusion of `test/fixtures/**` and `examples/**`.
 
 | Project | Script | Files | Needs |
 | --- | --- | --- | --- |
@@ -123,13 +123,13 @@ exclusion of `test/fixtures/**` and `recipes/**`.
 | `adapters-build` | `test:adapters:build` | `test/adapters/build.test.js` | Builds the Node, Cloudflare, Deno, Vercel, Netlify and static Cloudflare fixtures; one file at a time, 180-second timeout |
 | `adapters-runtime` | `test:adapters:runtime` | `test/adapters/runtime.test.js`, plus `test/adapters/static-cloudflare.test.js` when `cloudflare` is selected | The request contract on Node, workerd (through `astro preview`), Deno and Bun; one file at a time, 180-second timeout |
 | `edge` | `test:edge` | `test/edge/**/*.test.js` | The Cloudflare edge handler in real workerd, through Wrangler; one file at a time, 180-second timeout |
-| `recipes` | `test:recipes` | `test/recipes/**/*.test.js` | Builds and audits every project under `recipes/`; the EmDash recipes also seed a database and run a server; 300-second timeout |
+| `examples` | `test:examples` | `test/examples/**/*.test.js` | Builds and audits every project under `examples/`; the EmDash examples also seed a database and run a server; 300-second timeout |
 
 Only `unit` runs in `pnpm test`; the others are opt-in because they build or boot real servers.
 `pnpm run release:check` runs all of them (see
-[kit/scripts/README.md](../kit/scripts/README.md#the-release-gate)). The recipes are workspace
-members: each is built with the Astro it installs, after `recipes.test.js` checks that its
-`astro-aeo` links this working tree (`kit/scripts/checks/check-recipe-links.mjs`).
+[kit/scripts/README.md](../kit/scripts/README.md#the-release-gate)). The examples are workspace
+members: each is built with the Astro it installs, after `examples.test.js` checks that its
+`astro-aeo` links this working tree (`kit/scripts/checks/check-example-links.mjs`).
 
 Always run the projects through the package scripts, which pass `--config` and `--project` (from
 the repository root or from `astro-aeo/`). With `projects` set, a bare `vitest run`
@@ -163,10 +163,10 @@ and Node adapter pair. Both run `kit/scripts/checks/test-node-server-compat.mjs`
 ## Global setup
 
 Every run starts with [`setup/clear-processing-caches.js`](setup/clear-processing-caches.js),
-whichever projects are selected. Fixture and recipe builds import the working tree's `src/`,
+whichever projects are selected. Fixture and example builds import the working tree's `src/`,
 but the processing cache keys on the package version, which does not change between source
 edits, so a warm cache could serve Markdown extracted by older code. The setup walks
-`test/fixtures` three levels deep and `recipes/` one level deep and deletes only
+`test/fixtures` three levels deep and `examples/` one level deep and deletes only
 `.astro/aeo-cache/processing-v1`, keeping the ownership and IndexNow ledgers beside it. It does
 not descend into `node_modules`, `dist`, `src`, `public`, `seed`, dot-folders or symbolic
 links. `test/repo/clear-caches.test.js` covers it.
@@ -187,7 +187,7 @@ current implementation:
 The package's [`.gitattributes`](../.gitattributes) marks these files and the prebuilt and
 real-page HTML fixtures `-text`, so Git never converts their line endings. Git attributes sit
 beside the files they rule: `astro-aeo/`, `bundles/create-astro-aeo/`, `docs/` and
-`recipes/` each have a `.gitattributes` (LF line endings, plus which files GitHub treats as
+`examples/` each have a `.gitattributes` (LF line endings, plus which files GitHub treats as
 generated, vendored or documentation). Files at the root and in `kit/`, `.github/` and
 `.changeset/` have no attributes.
 
@@ -226,10 +226,10 @@ The suite covers argument parsing, the non-interactive paths (a missing folder f
 waiting for input), refusing a target inside the clone (also through a symbolic link), a folder
 that is not empty and an unknown template, `--dry-run`, `--list`, `--version`, package-name
 sanitizing, writes that would leave the folder, and the install step with a stand-in package
-manager on `PATH`. It also scaffolds every recipe into a temporary folder and compares the result
-with the files git tracks in that recipe: byte for byte, except `package.json`, whose `name` and
-`astro-aeo` range are the only differences, and Markdown whose links leave the recipe. The starter
-reads `recipes/` directly through `git ls-files`, so the tests need git and a clone of the
+manager on `PATH`. It also scaffolds every example into a temporary folder and compares the result
+with the files git tracks in that example: byte for byte, except `package.json`, whose `name` and
+`astro-aeo` range are the only differences, and Markdown whose links leave the example. The starter
+reads `examples/` directly through `git ls-files`, so the tests need git and a clone of the
 repository.
 
 `kit/scripts/release/starter-smoke.mjs`, a step of the full release gate, runs the starter from
@@ -261,11 +261,11 @@ Biome 2.6.9 formats and lints the whole repository from its root with the config
 `kit/config/biome.base.jsonc` (2-space indent, 300-column lines, single quotes, the
 `recommended` lint preset), which the root scripts pass as `--config-path`. The root holds no
 Biome configuration, so an editor's Biome extension has to be pointed at that file (in VS Code,
-the `biome.configurationPath` setting). The package's fixtures and `schema/`, recipe seed data,
+the `biome.configurationPath` setting). The package's fixtures and `schema/`, example seed data,
 Markdown, `.astro` and YAML files are not touched.
 
 The width is deliberately wide: a statement stays on one line and the editor's soft wrap does the
-rest. Two things keep 100 columns: the recipes, which users copy and the starter scaffolds
+rest. Two things keep 100 columns: the examples, which users copy and the starter scaffolds
 projects from, and JSON configuration files, whose lists read better one entry per line. Markdown
 is not formatted by Biome; wrap prose at 100 by hand.
 
@@ -309,8 +309,8 @@ Pull requests and tagged publication therefore both run real pinned Node servers
 6.3 and 7. The following run only in the full release gate, which a W1-Test dispatch, the tag
 workflow, or a local `pnpm run release:check` runs: the complete schema freshness check
 (`pnpm test` covers only `schema/astro-aeo.schema.json`), the migration-docs check, the release
-metadata check, the recipe link check, the package README sync check, the compatibility report,
-`test:trailing`, `test:recipes`, `benchmark:audit`, the adapter bundle baselines, the
+metadata check, the example link check, the package README sync check, the compatibility report,
+`test:trailing`, `test:examples`, `benchmark:audit`, the adapter bundle baselines, the
 packed-tarball and git-dependency installs, the starter's scaffold, build and audit outside the
 repository, the IndexNow network smoke test and both performance benchmarks. See
 [the release check](../kit/scripts/release/README.md#the-release-check).

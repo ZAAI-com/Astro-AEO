@@ -1,5 +1,5 @@
 # The published package lives in astro-aeo/, the only package at the root; the
-# private starter tool lives in bundles/. Each recipe is a member too, so it
+# private starter tool lives in bundles/. Each example is a member too, so it
 # installs its own dependencies and links astro-aeo from the working tree.
 # Test fixtures under astro-aeo/test/fixtures/ are never members: they
 # resolve astro-aeo and its dependencies by walking up to
@@ -7,12 +7,12 @@
 packages:
   - 'astro-aeo'
   - 'bundles/*'
-  - 'recipes/*'
+  - 'examples/*'
 
 # A member that names another member's package by a plain semver range links the
-# working tree instead of downloading a registry copy. Recipes rely on this: they
-# keep "astro-aeo": "^2.0.0" so a copied recipe folder installs from npm, and
-# check-recipe-links.mjs proves each one resolves to astro-aeo/ here.
+# working tree instead of downloading a registry copy. Examples rely on this: they
+# keep "astro-aeo": "^2.0.0" so a copied example folder installs from npm, and
+# check-example-links.mjs proves each one resolves to astro-aeo/ here.
 linkWorkspacePackages: true
 # `pnpm add` writes plain ranges, never `workspace:` specifiers, so a member's
 # package.json stays installable outside this repository.

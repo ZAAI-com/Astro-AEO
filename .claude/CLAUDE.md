@@ -18,12 +18,12 @@ The repository is a pnpm workspace. Its root is a private manifest that holds th
 (Biome, Changesets) and delegates every other script to a package. The members are the one
 published package, `astro-aeo/` (the only package folder at the root), the private starter tool
 `bundles/create-astro-aeo/` (every other package lives in `bundles/`), and the 14 private
-example projects in `recipes/`, which link `astro-aeo` from the working tree.
+example projects in `examples/`, which link `astro-aeo` from the working tree.
 
 **Paths in this file and in the feature, kit and test READMEs that start with `src/`, `schema/`,
 `test/` or `kit/scripts/` (and `kit/benchmarks/`, `kit/release-evidence/`,
 `kit/config/vitest.config.js`) are relative to `astro-aeo/`.** Everything else (`docs/`,
-`recipes/`, `.github/`, `.changeset/`, `action.yml`, the shared `kit/config/` bases) is at the
+`examples/`, `.github/`, `.changeset/`, `action.yml`, the shared `kit/config/` bases) is at the
 repository root, and paths in the starter are written in full (`bundles/create-astro-aeo/...`).
 
 In the package: `src/` is the shipped code, one folder per feature, and `schema/` holds generated
@@ -34,15 +34,15 @@ package that no feature owns: the upgrade notes for 1.2 to 1.4, the AI setup pro
 standards and compatibility page. Only `src`, `schema`, `README.md` and `LICENSE` ship; the
 package's `README.md` and `LICENSE` are generated copies of `docs/README.md` and the root `LICENSE`
 (`pnpm run readme:sync`). At the root: `docs/` holds the README (GitHub shows it on the repository's
-front page) and `rules.md`, the generated audit rule reference (both frozen, see below), `recipes/`
+front page) and `rules.md`, the generated audit rule reference (both frozen, see below), `examples/`
 complete example projects, `kit/config/` the TypeScript and Biome bases shared by packages, and
 `action.yml` the GitHub Action.
 
 The starter, `bundles/create-astro-aeo/`, is a private repository tool, never published: from a
 clone, `pnpm run create -- ../my-site --template blog` scaffolds a new project from one of the
-recipes. `src/` holds the CLI and its colocated tests. It reads `recipes/` of the clone it runs in
+examples. `src/` holds the CLI and its colocated tests. It reads `examples/` of the clone it runs in
 (the files git tracks, `astro-aeo` pinned to the current version, Markdown links that leave the
-recipe turned into GitHub URLs), fails outside a clone and refuses a target folder inside it.
+example turned into GitHub URLs), fails outside a clone and refuses a target folder inside it.
 [Its README](../bundles/create-astro-aeo/README.md) is the user documentation.
 
 | To learn | Read |
@@ -130,7 +130,7 @@ Change none of these without an explicit owner decision; a removal also needs a 
 ## Package conventions
 
 One package is published: `astro-aeo`, from a numeric tag (`kit/scripts/release/README.md`).
-The starter `create-astro-aeo` and the recipes are private workspace members (version `0.0.0`),
+The starter `create-astro-aeo` and the examples are private workspace members (version `0.0.0`),
 never versioned, tagged or published.
 
 - Plain ESM JavaScript with `// @ts-check` and JSDoc. Every shipped file runs as published, with
@@ -146,7 +146,7 @@ never versioned, tagged or published.
   `render.yaml` keeping comments and key order; only `src/doctor/fix/render-yaml.js` loads it, by
   dynamic `import()` (R3). Do not add another without a comparably strong reason.
 - `create-astro-aeo` has zero runtime dependencies: only Node built-ins (`parseArgs`,
-  `readline/promises`, `fs/promises`, `child_process`), plus git to list a recipe's files. It
+  `readline/promises`, `fs/promises`, `child_process`), plus git to list an example's files. It
   never needs the network except to install a scaffolded project's dependencies when asked, and
   starts the package manager with an argument array. Keep it that way.
 - `astro-aeo` and the starter run on Node 22.22.1+ (the floor of `sitemap` 10, which
@@ -164,7 +164,7 @@ never versioned, tagged or published.
 - A test that spawns a build owns its fixture root, because `unit` files run in parallel.
   Details: [`test/README.md`](../astro-aeo/test/README.md).
 - The starter has no Vitest: its colocated `*.test.js` files use `node:test` and run with
-  `pnpm run test:starter`. They scaffold every recipe, so they run only inside the repository.
+  `pnpm run test:starter`. They scaffold every example, so they run only inside the repository.
 
 ## Commands
 
@@ -179,7 +179,7 @@ pnpm test src/page/content.test.js       # one file; add -t "name" for one test
 pnpm run typecheck                       # JSDoc types across src/
 pnpm run test:types                      # declarations on TypeScript 5.5 (also test:types:js)
 pnpm run test:starter                    # the starter's node:test suite (types: typecheck:starter)
-pnpm run create -- ../my-site            # scaffold a project from a recipe with the starter
+pnpm run create -- ../my-site            # scaffold a project from an example with the starter
 pnpm run format                          # Biome over the whole repository; `pnpm run check` is what CI runs
 pnpm run readme:sync                     # after editing docs/README.md or LICENSE
 pnpm run schema:generate                 # after a configuration or report contract change
@@ -198,7 +198,7 @@ pnpm run release:check -- --quick        # the broad gate before handoff
   feature README under `src/` ships, so editing it counts, and so does `docs/README.md`, whose
   synced copy ships. `src/README.md`, `src/output/README.md` and `src/shared/README.md`
   are maintainer notes that `files` excludes. Changesets lives at the root; the root manifest,
-  the starter and the recipes are private members that are never versioned or tagged, so a
+  the starter and the examples are private members that are never versioned or tagged, so a
   change to them alone needs no changeset.
 - Before handoff, run checks proportional to the change, then `pnpm run release:check -- --quick`.
   Never run two full release gates on one machine at once: they bind fixed loopback ports and

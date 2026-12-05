@@ -2,7 +2,7 @@
   "name": "create-astro-aeo",
   "private": true,
   "version": "0.0.0",
-  "description": "Repository tool that scaffolds an Astro project with Astro-AEO from one of the recipes in recipes/. Never published.",
+  "description": "Repository tool that scaffolds an Astro project with Astro-AEO from one of the examples in examples/. Never published.",
   "type": "module",
   "license": "MIT",
   "bin": {

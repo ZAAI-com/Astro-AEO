@@ -324,11 +324,11 @@ All audit tests run in the `unit` project.
 `test/fixtures/prebuilt/dist-valid`, `dist-broken` and `dist-nollms` are frozen inputs:
 `.gitattributes` disables line-ending conversion for them, and nothing regenerates them. Elsewhere,
 `src/reports/reports.test.js` pins the validator formatter and the audit HTML policy,
-`test/recipes/recipes.test.js` requires every non-EmDash recipe to audit with no errors, and
+`test/examples/examples.test.js` requires every non-EmDash example to audit with no errors, and
 `pnpm run benchmark:audit` holds audit performance on a generated site.
 
 ```bash
 pnpm test src/audit
-pnpm run test:recipes test/recipes/recipes.test.js
+pnpm run test:examples test/examples/examples.test.js
 pnpm run benchmark:audit
 ```

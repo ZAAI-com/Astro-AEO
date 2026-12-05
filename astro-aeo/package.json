@@ -202,7 +202,7 @@
     "test:adapters:runtime": "vitest run --config kit/config/vitest.config.js --project adapters-runtime",
     "test:compat:node": "node kit/scripts/checks/test-node-server-compat.mjs",
     "test:edge": "vitest run --config kit/config/vitest.config.js --project edge",
-    "test:recipes": "vitest run --config kit/config/vitest.config.js --project recipes",
+    "test:examples": "vitest run --config kit/config/vitest.config.js --project examples",
     "test:dev": "vitest run --config kit/config/vitest.config.js --project dev",
     "test:ssr": "vitest run --config kit/config/vitest.config.js --project ssr",
     "test:trailing": "node kit/scripts/checks/test-node-server-compat.mjs --trailing-matrix",

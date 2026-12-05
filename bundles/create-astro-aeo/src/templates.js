@@ -1,14 +1,14 @@
 // @ts-check
-// Templates are the example projects in the `recipes/` folder of the repository clone this tool
-// runs in; there is no other source. `recipeTemplate` turns a recipe folder into a template: the
+// Templates are the example projects in the `examples/` folder of the repository clone this tool
+// runs in; there is no other source. `exampleTemplate` turns an example folder into a template: the
 // files git tracks there (so never `node_modules`, `dist`, `.astro` or other build output), with
 // the `astro-aeo` dependency pinned to `^<version in astro-aeo/package.json>`. In the template's
-// Markdown files, a relative link that leaves the recipe folder (to a sibling recipe, say)
+// Markdown files, a relative link that leaves the example folder (to a sibling example, say)
 // becomes an absolute URL on GitHub, because a scaffolded copy has no siblings.
 //
-// A template's one-line description is its row in the table of `recipes/README.md`
+// A template's one-line description is its row in the table of `examples/README.md`
 // (`| [name](name/) | description |`), the index a reader of the repository already sees.
-// A recipe folder without a row there is an error, not a template without a description.
+// An example folder without a row there is an error, not a template without a description.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
@@ -26,7 +26,7 @@ import { dirname, join, posix } from 'node:path';
  * One template as `--list` shows it.
  *
  * @typedef {object} TemplateEntry
- * @property {string} name The recipe folder name, for example `blog`.
+ * @property {string} name The example folder name, for example `blog`.
  * @property {string} description One line, plain text.
  * @property {boolean} database Whether the project keeps its content in an EmDash database
  *   that has to be created before the site shows anything.
@@ -37,7 +37,7 @@ import { dirname, join, posix } from 'node:path';
  *
  * @typedef {object} Repository
  * @property {string} root Absolute path of the clone.
- * @property {string} recipesDir Absolute path of `recipes/`.
+ * @property {string} examplesDir Absolute path of `examples/`.
  * @property {string} astroAeoVersion The version in `astro-aeo/package.json`, which every template
  *   pins as `^<version>`.
  * @property {string} webUrl The repository's web address, from `repository.url` in
@@ -55,13 +55,13 @@ import { dirname, join, posix } from 'node:path';
 
 /**
  * Path segments that only build output, installs or local state produce. Git never tracks
- * them in a recipe; a template that would contain one is refused instead of scaffolded.
+ * them in an example; a template that would contain one is refused instead of scaffolded.
  */
 const GENERATED = new Set(['node_modules', 'dist', '.astro', '.wrangler', '.vercel', '.netlify', '.emdash']);
 
 /**
- * A recipe's `package.json` with its `astro-aeo` dependency set to `^<version>`. Everything
- * else keeps its order and formatting (recipes are written as `JSON.stringify(_, null, 2)`).
+ * An example's `package.json` with its `astro-aeo` dependency set to `^<version>`. Everything
+ * else keeps its order and formatting (examples are written as `JSON.stringify(_, null, 2)`).
  *
  * @param {Buffer | string} source
  * @param {string} version
@@ -70,7 +70,7 @@ const GENERATED = new Set(['node_modules', 'dist', '.astro', '.wrangler', '.verc
 export function pinAstroAeo(source, version) {
   const manifest = JSON.parse(String(source));
   const field = ['dependencies', 'devDependencies'].find((key) => typeof manifest[key]?.['astro-aeo'] === 'string');
-  if (!field) throw new Error('the recipe package.json does not depend on astro-aeo');
+  if (!field) throw new Error('the example package.json does not depend on astro-aeo');
   manifest[field]['astro-aeo'] = `^${version}`;
   return Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`);
 }
@@ -141,7 +141,7 @@ function rewrap(raw, change) {
 }
 
 /**
- * A link target as a scaffolded copy needs it: unchanged when it stays inside the recipe (or
+ * A link target as a scaffolded copy needs it: unchanged when it stays inside the example (or
  * is an absolute URL, a root-absolute path or a pure `#anchor`), otherwise the repository path
  * it names as a GitHub URL, `tree/main` for a folder and `blob/main` for a file, keeping the
  * query string and fragment.
@@ -149,14 +149,14 @@ function rewrap(raw, change) {
  * @param {string} target The destination as written.
  * @param {{
  *   from: string,
- *   recipe: string,
+ *   example: string,
  *   repository: string,
  *   isDirectory: (path: string) => boolean,
- * }} context `from` is the repository-relative folder of the Markdown file, `recipe` the
- *   repository-relative recipe folder (`recipes/emdash-blog`), `repository` the web address.
+ * }} context `from` is the repository-relative folder of the Markdown file, `example` the
+ *   repository-relative example folder (`examples/emdash-blog`), `repository` the web address.
  * @returns {string}
  */
-export function outsideLinkTarget(target, { from, recipe, repository, isDirectory }) {
+export function outsideLinkTarget(target, { from, example, repository, isDirectory }) {
   if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/') || target.startsWith('#')) {
     return target;
   }
@@ -165,7 +165,7 @@ export function outsideLinkTarget(target, { from, recipe, repository, isDirector
   const rest = split < 0 ? '' : target.slice(split);
   if (path === '') return target;
   const resolved = posix.normalize(posix.join(from, path)).replace(/\/$/, '');
-  if (resolved === recipe || resolved.startsWith(`${recipe}/`)) return target;
+  if (resolved === example || resolved.startsWith(`${example}/`)) return target;
   if (resolved === '..' || resolved.startsWith('../')) {
     throw new Error(`the link ${target} in ${from} leaves the repository`);
   }
@@ -174,49 +174,49 @@ export function outsideLinkTarget(target, { from, recipe, repository, isDirector
 }
 
 /**
- * The files git tracks below a recipe folder, recipe-relative and sorted.
+ * The files git tracks below an example folder, example-relative and sorted.
  *
- * @param {string} recipeDir
+ * @param {string} exampleDir
  * @returns {string[]}
  */
-export function trackedRecipeFiles(recipeDir) {
+export function trackedExampleFiles(exampleDir) {
   const result = spawnSync('git', ['ls-files', '-z', '--', '.'], {
-    cwd: recipeDir,
+    cwd: exampleDir,
     encoding: 'utf8',
   });
   if (result.error || result.status !== 0) {
-    throw new Error(`could not list the files git tracks in ${recipeDir}: ${result.error?.message ?? result.stderr.trim()}`);
+    throw new Error(`could not list the files git tracks in ${exampleDir}: ${result.error?.message ?? result.stderr.trim()}`);
   }
   const files = result.stdout.split('\0').filter(Boolean).sort();
   for (const file of files) {
     const generated = file.split('/').find((segment) => GENERATED.has(segment));
-    if (generated) throw new Error(`${recipeDir} tracks ${file}, which is ${generated} output`);
+    if (generated) throw new Error(`${exampleDir} tracks ${file}, which is ${generated} output`);
   }
   return files;
 }
 
 /**
- * Turns a recipe folder into a template, its files in path order.
+ * Turns an example folder into a template, its files in path order.
  *
- * @param {string} recipeDir Absolute path of `recipes/<name>`.
+ * @param {string} exampleDir Absolute path of `examples/<name>`.
  * @param {Repository} repository
  * @returns {Promise<TemplateFile[]>}
  */
-export async function recipeTemplate(recipeDir, repository) {
-  const files = trackedRecipeFiles(recipeDir);
-  if (!files.includes('package.json')) throw new Error(`${recipeDir} has no package.json`);
-  const recipe = git(recipeDir, ['rev-parse', '--show-prefix']).trim().replace(/\/$/, '');
+export async function exampleTemplate(exampleDir, repository) {
+  const files = trackedExampleFiles(exampleDir);
+  if (!files.includes('package.json')) throw new Error(`${exampleDir} has no package.json`);
+  const example = git(exampleDir, ['rev-parse', '--show-prefix']).trim().replace(/\/$/, '');
   /** @param {string} path Repository-relative. */
-  const isDirectory = (path) => git(recipeDir, ['ls-files', '-z', '--', `:/${path}/`]) !== '';
+  const isDirectory = (path) => git(exampleDir, ['ls-files', '-z', '--', `:/${path}/`]) !== '';
   return Promise.all(
     files.map(async (path) => {
       /** @type {Buffer} */
-      let data = await readFile(join(recipeDir, path));
+      let data = await readFile(join(exampleDir, path));
       if (path === 'package.json') data = pinAstroAeo(data, repository.astroAeoVersion);
       else if (/\.mdx?$/.test(path)) {
         const context = {
-          from: posix.join(recipe, posix.dirname(path)),
-          recipe,
+          from: posix.join(example, posix.dirname(path)),
+          example,
           repository: repository.webUrl,
           isDirectory,
         };
@@ -245,12 +245,12 @@ function git(cwd, args) {
 }
 
 /**
- * The description column of `recipes/README.md`, by recipe name, in table order.
+ * The description column of `examples/README.md`, by example name, in table order.
  *
  * @param {string} readme
  * @returns {Map<string, string>}
  */
-export function recipeDescriptions(readme) {
+export function exampleDescriptions(readme) {
   /** @type {Map<string, string>} */
   const descriptions = new Map();
   for (const line of readme.split('\n')) {
@@ -267,29 +267,29 @@ export function recipeDescriptions(readme) {
 }
 
 /**
- * Every recipe as a template entry, in the order of the `recipes/README.md` table.
+ * Every example as a template entry, in the order of the `examples/README.md` table.
  *
- * @param {string} recipesDir Absolute path of `recipes/`.
+ * @param {string} examplesDir Absolute path of `examples/`.
  * @returns {Promise<TemplateEntry[]>}
  */
-export async function readRecipeIndex(recipesDir) {
-  const folders = (await readdir(recipesDir, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
-  const descriptions = recipeDescriptions(await readFile(join(recipesDir, 'README.md'), 'utf8'));
+export async function readExampleIndex(examplesDir) {
+  const folders = (await readdir(examplesDir, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  const descriptions = exampleDescriptions(await readFile(join(examplesDir, 'README.md'), 'utf8'));
   const problems = [];
   for (const name of folders) {
     if (!descriptions.get(name)) {
-      problems.push(`recipe ${name} has no description: add "| [${name}](${name}/) | ... |"`);
+      problems.push(`example ${name} has no description: add "| [${name}](${name}/) | ... |"`);
     }
   }
   for (const name of descriptions.keys()) {
     if (!folders.includes(name)) problems.push(`the table names ${name}, which is not a folder`);
   }
   if (problems.length > 0) {
-    throw new Error(`recipes/README.md does not describe the recipes:\n${problems.join('\n')}`);
+    throw new Error(`examples/README.md does not describe the examples:\n${problems.join('\n')}`);
   }
   return Promise.all(
     [...descriptions].map(async ([name, description]) => {
-      const manifest = JSON.parse(await readFile(join(recipesDir, name, 'package.json'), 'utf8'));
+      const manifest = JSON.parse(await readFile(join(examplesDir, name, 'package.json'), 'utf8'));
       return { name, description, database: typeof manifest.dependencies?.emdash === 'string' };
     }),
   );
@@ -297,7 +297,7 @@ export async function readRecipeIndex(recipesDir) {
 
 /**
  * The repository this copy of the tool sits in: the nearest ancestor of `packageRoot` with a
- * `pnpm-workspace.yaml`, `recipes/README.md` and `astro-aeo/package.json`.
+ * `pnpm-workspace.yaml`, `examples/README.md` and `astro-aeo/package.json`.
  *
  * @param {string} packageRoot
  * @returns {Promise<Repository>}
@@ -306,35 +306,35 @@ export async function findRepository(packageRoot) {
   let directory = packageRoot;
   for (;;) {
     const astroAeo = join(directory, 'astro-aeo', 'package.json');
-    if (existsSync(join(directory, 'pnpm-workspace.yaml')) && existsSync(join(directory, 'recipes', 'README.md')) && existsSync(astroAeo)) {
+    if (existsSync(join(directory, 'pnpm-workspace.yaml')) && existsSync(join(directory, 'examples', 'README.md')) && existsSync(astroAeo)) {
       const pkg = JSON.parse(await readFile(astroAeo, 'utf8'));
       const webUrl = repositoryWebUrl(String(pkg.repository?.url ?? pkg.repository ?? ''));
       if (!/^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(webUrl)) {
         throw new Error(`the repository.url of astro-aeo/package.json is not a GitHub repository: ${webUrl}`);
       }
-      return { root: directory, recipesDir: join(directory, 'recipes'), astroAeoVersion: pkg.version, webUrl };
+      return { root: directory, examplesDir: join(directory, 'examples'), astroAeoVersion: pkg.version, webUrl };
     }
     const parent = dirname(directory);
     if (parent === directory) {
-      throw new Error(`this tool runs only inside a clone of the Astro-AEO repository, where it reads the templates from recipes/, and ${packageRoot} is not in one`);
+      throw new Error(`this tool runs only inside a clone of the Astro-AEO repository, where it reads the templates from examples/, and ${packageRoot} is not in one`);
     }
     directory = parent;
   }
 }
 
 /**
- * The templates this tool scaffolds from: the recipes of the repository clone it sits in.
+ * The templates this tool scaffolds from: the examples of the repository clone it sits in.
  *
  * @param {string} packageRoot The folder holding this tool's `package.json`.
  * @returns {Promise<TemplateSource>}
  */
 export async function openTemplates(packageRoot) {
   const repository = await findRepository(packageRoot);
-  const entries = await readRecipeIndex(repository.recipesDir);
+  const entries = await readExampleIndex(repository.examplesDir);
   return {
     repository,
     entries,
-    files: async (name) => recipeTemplate(join(repository.recipesDir, known(entries, name)), repository),
+    files: async (name) => exampleTemplate(join(repository.examplesDir, known(entries, name)), repository),
   };
 }
 

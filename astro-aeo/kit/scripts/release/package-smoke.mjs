@@ -67,7 +67,7 @@ export const FORBIDDEN = [
   // Feature READMEs are user documentation and ship. These three describe the source
   // tree, the output writer and the shared helpers to maintainers only.
   [/^src\/(?:(?:output|shared)\/)?README\.md$/, 'a maintainer note'],
-  [/^(?:kit|test|docs|recipes|\.github|\.changeset)\//, 'repository tooling, not package code'],
+  [/^(?:kit|test|docs|examples|\.github|\.changeset)\//, 'repository tooling, not package code'],
 ];
 
 /**

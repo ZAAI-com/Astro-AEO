@@ -14,9 +14,9 @@ and [`test/repo/architecture.test.js`](../test/repo/architecture.test.js) enforc
 import and layout rules (see [the guard](#the-guard)).
 
 The repository is a pnpm workspace. The published package lives in `astro-aeo/` at the root, and
-the example projects in `recipes/` are workspace members that link it from the working tree.
+the example projects in `examples/` are workspace members that link it from the working tree.
 **Paths on this page that start with `src/`, `schema/`, `test/` or `kit/scripts/` (and
-`kit/benchmarks/`) are relative to `astro-aeo/`.** `docs/`, `recipes/`, `.github/`,
+`kit/benchmarks/`) are relative to `astro-aeo/`.** `docs/`, `examples/`, `.github/`,
 `.changeset/`, `action.yml` and the shared `kit/config/` bases are at the repository root.
 
 ## What the package does

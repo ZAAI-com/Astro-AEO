@@ -25,7 +25,7 @@ marker file:
 | Export | Marker | Holds |
 | --- | --- | --- |
 | `PACKAGE_ROOT` | nearest `package.json` | The published package: `src`, `schema`, `package.json`, `CHANGELOG.md` |
-| `REPO_ROOT` | nearest `pnpm-workspace.yaml` | The repository: `.changeset`, `.github`, `action.yml`, `docs`, `recipes`, `kit/config` (with `.tool-versions`) |
+| `REPO_ROOT` | nearest `pnpm-workspace.yaml` | The repository: `.changeset`, `.github`, `action.yml`, `docs`, `examples`, `kit/config` (with `.tool-versions`) |
 
 `PACKAGE_ROOT` is `astro-aeo/` and `REPO_ROOT` the workspace root one level above it
 (`test/repo/roots.test.js` pins that). Tests take the same roots through
@@ -51,13 +51,13 @@ Changesets commands exist only at the root, because they cover the whole reposit
 | `pnpm run test:ssr` | Adapter e2e tests (`*.ssr.test.js`, builds and boots `@astrojs/node`) |
 | `pnpm run test:adapters` | Builds the five adapter fixtures, then runs the request contract on Node, workerd, Deno and Bun |
 | `pnpm run test:edge` | The Cloudflare edge handler in workerd |
-| `pnpm run test:recipes` | Builds and audits every project in `recipes/` |
+| `pnpm run test:examples` | Builds and audits every project in `examples/` |
 | `pnpm run test:trailing` | Trailing-slash matrix under a base path on the Node adapter |
 | `pnpm run typecheck` | `tsc` over the source JSDoc (`src/tsconfig.json`) |
 | `pnpm run test:types` | Public declarations on TypeScript 5.5 (`test/fixtures/consumers/types-consumer`) |
 | `pnpm run test:types:js` | The same for a JavaScript consumer (`test/fixtures/consumers/js-consumer`) |
 | `pnpm run test:starter` / `typecheck:starter` | The starter tool's `node:test` suite and its types (root only: they delegate to `create-astro-aeo`) |
-| `pnpm run create` | Runs the starter tool, `bundles/create-astro-aeo/`, to scaffold a project from a recipe: `pnpm run create -- ../my-site --template blog` (root only) |
+| `pnpm run create` | Runs the starter tool, `bundles/create-astro-aeo/`, to scaffold a project from an example: `pnpm run create -- ../my-site --template blog` (root only) |
 | `pnpm run format` / `lint` / `check` | Biome over the whole repository (root only): format in place, report lint violations, and the check CI enforces (formatting, lint errors and warnings) |
 | `pnpm run readme:sync` | Writes the package's `README.md` and `LICENSE` from the repository's `docs/README.md` and root `LICENSE`; the release gate checks them |
 | `pnpm run schema:generate` | Regenerates the JSON schemas in `schema/` |

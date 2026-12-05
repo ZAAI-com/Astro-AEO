@@ -22,7 +22,7 @@ const { shouldSkipPackage } = await import(pathToFileURL(cliRequire.resolve('@ch
 const resolvedConfig = (await readConfig(REPO_ROOT)).config;
 
 // The throwaway repository mirrors this one: a private workspace root whose
-// pnpm-workspace.yaml lists the package folder, the private starter tool and the private recipe projects. Changesets matches `changedFilePatterns`
+// pnpm-workspace.yaml lists the package folder, the private starter tool and the private example projects. Changesets matches `changedFilePatterns`
 // against paths relative to each member, so the package's folder name never appears in them.
 const PACKAGE_DIR = relative(REPO_ROOT, PACKAGE_ROOT).split(sep).join('/');
 /** @param {string[]} paths Package-relative. */
@@ -53,12 +53,12 @@ const UNSHIPPED = [
   'docs/rules.md',
   '.github/workflows/W1-Test.yml',
   'kit/config/tsconfig.base.json',
-  // A recipe is a private workspace member: Changesets never versions it.
-  'recipes/blog/package.json',
-  'recipes/blog/src/pages/index.astro',
+  // An example is a private workspace member: Changesets never versions it.
+  'examples/blog/package.json',
+  'examples/blog/src/pages/index.astro',
 ];
 
-// The starter is a private repository tool, like the recipes: Changesets never versions it,
+// The starter is a private repository tool, like the examples: Changesets never versions it,
 // so no change to it, code, manifest or README alike, needs a changeset.
 const STARTER_DIR = 'bundles/create-astro-aeo';
 const STARTER = [`${STARTER_DIR}/package.json`, `${STARTER_DIR}/README.md`, `${STARTER_DIR}/src/cli.js`, `${STARTER_DIR}/src/templates.js`, `${STARTER_DIR}/src/cli.test.js`];
@@ -76,8 +76,8 @@ function contents(path, edited) {
   if (path === `${STARTER_DIR}/package.json`) {
     return `{"name":"create-astro-aeo","version":"0.0.0","private":true,"description":"${edited ? 'edited' : 'base'}"}\n`;
   }
-  if (path === 'recipes/blog/package.json') {
-    return `{"name":"recipe","version":"0.0.0","private":true,"description":"${edited ? 'edited' : 'base'}"}\n`;
+  if (path === 'examples/blog/package.json') {
+    return `{"name":"example","version":"0.0.0","private":true,"description":"${edited ? 'edited' : 'base'}"}\n`;
   }
   if (path === 'package.json') {
     return `{"name":"workspace","private":true,"description":"${edited ? 'edited' : 'base'}"}\n`;
@@ -93,7 +93,7 @@ beforeAll(async () => {
     await mkdir(dirname(join(repo, path)), { recursive: true });
     await writeFile(join(repo, path), contents(path, false));
   }
-  await writeFile(join(repo, 'pnpm-workspace.yaml'), `packages:\n  - '${PACKAGE_DIR}'\n  - '${STARTER_DIR}'\n  - 'recipes/*'\n`);
+  await writeFile(join(repo, 'pnpm-workspace.yaml'), `packages:\n  - '${PACKAGE_DIR}'\n  - '${STARTER_DIR}'\n  - 'examples/*'\n`);
   git('init', '--quiet');
   git('add', '--all');
   git('-c', 'user.name=test', '-c', 'user.email=test@example.invalid', 'commit', '--quiet', '--no-verify', '-m', 'base');
@@ -143,11 +143,11 @@ describe('changeset changedFilePatterns', () => {
     expect(await changedEach(UNSHIPPED)).toEqual(Object.fromEntries(UNSHIPPED.map((path) => [path, false])));
   });
 
-  // A recipe's src/ matches the same patterns as the package's; only its `private` flag
+  // An example's src/ matches the same patterns as the package's; only its `private` flag
   // and `privatePackages.version: false` keep it from requiring a changeset.
-  test('skip private workspace members such as recipes', async () => {
+  test('skip private workspace members such as examples', async () => {
     expect(resolvedConfig.privatePackages).toEqual({ version: false, tag: false });
-    expect(await changedWith(['recipes/blog/src/pages/index.astro'])).toBe(false);
+    expect(await changedWith(['examples/blog/src/pages/index.astro'])).toBe(false);
   });
 
   // The starter's src/ and README.md match the same patterns as the package's; only its

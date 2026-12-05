@@ -39,7 +39,7 @@ const steps = [
   ['Formatting and lint rules', 'pnpm', ['run', 'check'], REPO_ROOT],
   ['Configuration schema freshness', 'node', ['kit/scripts/schema/check-schema.mjs']],
   ['Migration documentation freshness', 'node', ['kit/scripts/checks/check-migration-docs.mjs']],
-  ['Recipes link the working tree', 'node', ['kit/scripts/checks/check-recipe-links.mjs']],
+  ['Examples link the working tree', 'node', ['kit/scripts/checks/check-example-links.mjs']],
   ['Package README and LICENSE match their sources', 'node', ['kit/scripts/release/sync-package-readme.mjs', '--check']],
   ...(!requireTag ? [['Changeset coverage', 'node', ['kit/scripts/release/check-changesets.mjs', '--since', 'origin/main']]] : []),
   ['Release metadata', 'node', metadataArgs],
@@ -48,14 +48,14 @@ const steps = [
   ['JavaScript/JSDoc consumer', 'pnpm', ['run', 'test:types:js']],
   ['Unit, CLI, and static build tests', 'pnpm', ['test']],
   // The starter, create-astro-aeo (a private repository tool), has its own types and
-  // node:test suite, which scaffolds every recipe; both run from the workspace root through
+  // node:test suite, which scaffolds every example; both run from the workspace root through
   // its delegating scripts.
   ['Starter types', 'pnpm', ['run', 'typecheck:starter'], REPO_ROOT],
   ['Starter CLI and scaffolding tests', 'pnpm', ['run', 'test:starter'], REPO_ROOT],
 ];
 
 if (!quick) {
-  for (const script of ['test:dev', 'test:ssr', 'test:trailing', 'test:adapters:build', 'test:adapters:runtime', 'test:edge', 'test:recipes', 'benchmark:audit']) {
+  for (const script of ['test:dev', 'test:ssr', 'test:trailing', 'test:adapters:build', 'test:adapters:runtime', 'test:edge', 'test:examples', 'benchmark:audit']) {
     if (!pkg.scripts?.[script]) {
       throw new Error(`package.json must define ${JSON.stringify(script)} before release:check can pass`);
     }
@@ -67,7 +67,7 @@ if (!quick) {
     ['Adapter build matrix', 'pnpm', ['run', 'test:adapters:build']],
     ['Adapter local-runtime matrix', 'pnpm', ['run', 'test:adapters:runtime']],
     ['Static edge handler in workerd', 'pnpm', ['run', 'test:edge']],
-    ['Recipes build and audit clean', 'pnpm', ['run', 'test:recipes']],
+    ['Examples build and audit clean', 'pnpm', ['run', 'test:examples']],
     ['Offline audit of 10,000 pages', 'pnpm', ['run', 'benchmark:audit']],
     ['Adapter bundle baselines', 'node', ['kit/scripts/release/build-benchmark-baselines.mjs']],
     ['Packed tarball install and Astro build', 'node', ['kit/scripts/release/package-smoke.mjs']],

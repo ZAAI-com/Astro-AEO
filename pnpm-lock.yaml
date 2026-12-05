@@ -112,7 +112,7 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  recipes/blog:
+  examples/blog:
     dependencies:
       astro:
         specifier: ^7.4.13
@@ -121,7 +121,7 @@ importers:
         specifier: ^2.0.0
         version: link:../../astro-aeo
 
-  recipes/commerce:
+  examples/commerce:
     dependencies:
       astro:
         specifier: ^7.4.13
@@ -130,31 +130,7 @@ importers:
         specifier: ^2.0.0
         version: link:../../astro-aeo
 
-  recipes/emdash:
-    dependencies:
-      '@astrojs/node':
-        specifier: ^11.1.14
-        version: 11.1.14(astro@7.4.13(@netlify/blobs@11.1.9(supports-color@10.2.2))(@types/node@26.6.11)(@vercel/functions@3.11.2(ws@8.23.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)
-      '@astrojs/react':
-        specifier: ^7.1.9
-        version: 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      astro:
-        specifier: ^7.4.13
-        version: 7.4.13(@netlify/blobs@11.1.9)(@types/node@26.6.11)(@vercel/functions@3.11.2(ws@8.23.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-      astro-aeo:
-        specifier: ^2.0.0
-        version: link:../../astro-aeo
-      emdash:
-        specifier: 1.6.0
-        version: 1.6.0(@astrojs/react@7.1.9(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@7.0.2))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(astro@7.4.13(@netlify/blobs@11.1.9(supports-color@10.2.2))(@types/node@26.6.11)(@vercel/functions@3.11.2(ws@8.23.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)
-      react:
-        specifier: 19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: 19.3.1
-        version: 19.3.1(react@19.3.1)
-
-  recipes/emdash-blog:
+  examples/emdash:
     dependencies:
       '@astrojs/node':
         specifier: ^11.1.14
@@ -178,7 +154,31 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
 
-  recipes/emdash-cloudflare:
+  examples/emdash-blog:
+    dependencies:
+      '@astrojs/node':
+        specifier: ^11.1.14
+        version: 11.1.14(astro@7.4.13(@netlify/blobs@11.1.9(supports-color@10.2.2))(@types/node@26.6.11)(@vercel/functions@3.11.2(ws@8.23.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)
+      '@astrojs/react':
+        specifier: ^7.1.9
+        version: 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      astro:
+        specifier: ^7.4.13
+        version: 7.4.13(@netlify/blobs@11.1.9)(@types/node@26.6.11)(@vercel/functions@3.11.2(ws@8.23.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      astro-aeo:
+        specifier: ^2.0.0
+        version: link:../../astro-aeo
+      emdash:
+        specifier: 1.6.0
+        version: 1.6.0(@astrojs/react@7.1.9(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@7.0.2))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(astro@7.4.13(@netlify/blobs@11.1.9(supports-color@10.2.2))(@types/node@26.6.11)(@vercel/functions@3.11.2(ws@8.23.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+
+  examples/emdash-cloudflare:
     dependencies:
       '@astrojs/cloudflare':
         specifier: ^14.4.9
@@ -209,7 +209,7 @@ importers:
         specifier: ^4.170.0
         version: 4.170.0(@cloudflare/workers-types@5.20261129.1)(@types/node@26.6.11)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))
 
-  recipes/emdash-marketing:
+  examples/emdash-marketing:
     dependencies:
       '@astrojs/node':
         specifier: ^11.1.14
@@ -233,7 +233,7 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
 
-  recipes/emdash-portfolio:
+  examples/emdash-portfolio:
     dependencies:
       '@astrojs/node':
         specifier: ^11.1.14
@@ -257,7 +257,7 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
 
-  recipes/emdash-starter:
+  examples/emdash-starter:
     dependencies:
       '@astrojs/node':
         specifier: ^11.1.14
@@ -281,7 +281,7 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
 
-  recipes/i18n:
+  examples/i18n:
     dependencies:
       astro:
         specifier: ^7.4.13
@@ -290,7 +290,7 @@ importers:
         specifier: ^2.0.0
         version: link:../../astro-aeo
 
-  recipes/local-business:
+  examples/local-business:
     dependencies:
       astro:
         specifier: ^7.4.13
@@ -299,7 +299,7 @@ importers:
         specifier: ^2.0.0
         version: link:../../astro-aeo
 
-  recipes/marketing:
+  examples/marketing:
     dependencies:
       astro:
         specifier: ^7.4.13
@@ -308,7 +308,7 @@ importers:
         specifier: ^2.0.0
         version: link:../../astro-aeo
 
-  recipes/saas:
+  examples/saas:
     dependencies:
       astro:
         specifier: ^7.4.13
@@ -317,7 +317,7 @@ importers:
         specifier: ^2.0.0
         version: link:../../astro-aeo
 
-  recipes/ssr:
+  examples/ssr:
     dependencies:
       '@astrojs/node':
         specifier: ^11.1.14
@@ -329,7 +329,7 @@ importers:
         specifier: ^2.0.0
         version: link:../../astro-aeo
 
-  recipes/starlight:
+  examples/starlight:
     dependencies:
       '@astrojs/starlight':
         specifier: ^0.43.2

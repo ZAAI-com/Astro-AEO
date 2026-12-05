@@ -11,14 +11,14 @@ export const USAGE = `Usage:
   pnpm run create -- [folder] [options]
   node bundles/create-astro-aeo/src/create-astro-aeo.js [folder] [options]
 
-Creates a new Astro project with Astro-AEO from one of the recipes in recipes/.
+Creates a new Astro project with Astro-AEO from one of the examples in examples/.
 Run it from the root of a clone of the Astro-AEO repository: a relative folder is
 taken from there, so ../my-site puts the project next to the clone. A folder
 inside the clone is refused. Scaffolding works offline; only installing
 dependencies uses the network.
 
 Options:
-  --template <name>  The recipe to start from (see --list). Default: ${DEFAULT_TEMPLATE}
+  --template <name>  The example to start from (see --list). Default: ${DEFAULT_TEMPLATE}
   --install          Install dependencies after scaffolding
   --no-install       Do not install dependencies
   -y, --yes          Never prompt: use ${DEFAULT_TEMPLATE} unless --template is given, and

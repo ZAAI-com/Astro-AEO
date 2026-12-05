@@ -112,6 +112,6 @@ pnpm test src/cache/
 ```
 
 The Vitest config's root `globalSetup`, `test/setup/clear-processing-caches.js`, runs before
-every test run. Fixture and recipe builds import the working tree, but the processing cache keys on
+every test run. Fixture and example builds import the working tree, but the processing cache keys on
 the package version, so a warm cache would hide extractor edits. It deletes only `processing-v1`
 folders, never the rest of `.astro/aeo-cache`.

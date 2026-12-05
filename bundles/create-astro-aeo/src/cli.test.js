@@ -9,7 +9,7 @@ import { PassThrough, Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { after, describe, test } from 'node:test';
 import { run } from './cli.js';
-import { findRepository, readRecipeIndex } from './templates.js';
+import { findRepository, readExampleIndex } from './templates.js';
 
 const PACKAGE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BIN = fileURLToPath(new URL('./create-astro-aeo.js', import.meta.url));
@@ -73,18 +73,18 @@ describe('information', () => {
     assert.equal(code, 0);
     const lines = out.trimEnd().split('\n');
     describe('targets inside the clone', () => {
-      const ROOT = join(repository.recipesDir, '..');
+      const ROOT = join(repository.examplesDir, '..');
       const probe = `inside-probe-${process.pid}`;
       // Only a broken refusal writes these; remove them so the clone stays clean either way.
       after(async () => {
-        for (const path of [join(ROOT, probe), join(ROOT, 'recipes', probe)]) await rm(path, { recursive: true, force: true });
+        for (const path of [join(ROOT, probe), join(ROOT, 'examples', probe)]) await rm(path, { recursive: true, force: true });
       });
       /** @param {string} shown */
       const refusal = (shown) => `create-astro-aeo: ${shown} is inside the Astro-AEO repository; choose a folder outside it, for example ../my-site\n`;
 
       test('a relative name from a folder inside the clone is refused, with --force and --dry-run too', async () => {
         for (const extra of [[], ['--force'], ['--dry-run'], ['--install']]) {
-          for (const cwd of [ROOT, join(ROOT, 'recipes')]) {
+          for (const cwd of [ROOT, join(ROOT, 'examples')]) {
             const { code, out, err } = await cli([probe, '--template', 'blog', '--yes', ...extra], { cwd });
             assert.equal(code, 1, `${cwd} ${extra}`);
             assert.equal(err, refusal(probe));
@@ -95,7 +95,7 @@ describe('information', () => {
       });
 
       test('an absolute path below the clone, or the clone itself, is refused', async () => {
-        const below = join(ROOT, 'recipes', probe);
+        const below = join(ROOT, 'examples', probe);
         const refused = await cli([below, '--template', 'blog', '--yes']);
         assert.equal(refused.code, 1);
         assert.equal(refused.err, refusal(below));
@@ -114,13 +114,13 @@ describe('information', () => {
 
       test('a symbolic link that leads into the clone is refused', async () => {
         const link = join(scratch, 'into-clone');
-        await symlink(join(ROOT, 'recipes'), link, 'dir');
+        await symlink(join(ROOT, 'examples'), link, 'dir');
         for (const folder of [`into-clone/${probe}`, 'into-clone']) {
           const { code, err } = await cli([folder, '--template', 'blog', '--yes', '--force']);
           assert.equal(code, 1, folder);
           assert.equal(err, refusal(folder));
         }
-        assert.equal(existsSync(join(ROOT, 'recipes', probe)), false);
+        assert.equal(existsSync(join(ROOT, 'examples', probe)), false);
         await rm(link);
       });
 
@@ -136,7 +136,7 @@ describe('information', () => {
       });
     });
 
-    const entries = await readRecipeIndex(repository.recipesDir);
+    const entries = await readExampleIndex(repository.examplesDir);
     assert.equal(lines.length, entries.length);
     for (const [index, entry] of entries.entries()) {
       assert.match(lines[index], new RegExp(`^${entry.name} +${entry.description}$`));
@@ -148,7 +148,7 @@ describe('information', () => {
     assert.equal(help.code, 0);
     assert.match(help.out, /^Usage:\n/);
     const version = await cli(['--version']);
-    const pkg = JSON.parse(await readFile(join(repository.recipesDir, '..', 'astro-aeo', 'package.json'), 'utf8'));
+    const pkg = JSON.parse(await readFile(join(repository.examplesDir, '..', 'astro-aeo', 'package.json'), 'utf8'));
     assert.equal(version.code, 0);
     assert.equal(version.out, `${pkg.version}\n`);
     assert.notEqual(pkg.version, '0.0.0');
@@ -157,7 +157,7 @@ describe('information', () => {
 
 describe('refusals', () => {
   test('an unknown template or a path as a template', async () => {
-    for (const template of ['nope', '../recipes/blog', '/tmp/blog']) {
+    for (const template of ['nope', '../examples/blog', '/tmp/blog']) {
       const { code, err } = await cli(['site', '--template', template, '--yes']);
       assert.equal(code, 1);
       assert.match(err, /unknown template/);
@@ -227,8 +227,8 @@ describe('--dry-run', () => {
   });
 });
 
-const entries = await readRecipeIndex(repository.recipesDir);
-const { version } = JSON.parse(await readFile(join(repository.recipesDir, '..', 'astro-aeo', 'package.json'), 'utf8'));
+const entries = await readExampleIndex(repository.examplesDir);
+const { version } = JSON.parse(await readFile(join(repository.examplesDir, '..', 'astro-aeo', 'package.json'), 'utf8'));
 
 describe('scaffolding', () => {
   for (const entry of entries) {
@@ -237,17 +237,17 @@ describe('scaffolding', () => {
       const { code, out, err } = await cli([folder, '--template', entry.name, '--yes']);
       assert.equal(code, 0, err);
       const target = join(scratch, folder);
-      const recipe = join(repository.recipesDir, entry.name);
-      const tracked = gitTracked(recipe);
+      const example = join(repository.examplesDir, entry.name);
+      const tracked = gitTracked(example);
       assert.deepEqual(await filesBelow(target), tracked);
-      // Byte for byte, except package.json (below) and Markdown whose links leave the recipe:
+      // Byte for byte, except package.json (below) and Markdown whose links leave the example:
       // those links become GitHub URLs (templates.test.js), so only the path is compared there.
       for (const file of tracked.filter((path) => path !== 'package.json')) {
-        const original = await readFile(join(recipe, file));
+        const original = await readFile(join(example, file));
         if (/\.mdx?$/.test(file) && /\]\(\.\.\//.test(String(original))) continue;
         assert.ok((await readFile(join(target, file))).equals(original), file);
       }
-      const original = JSON.parse(await readFile(join(recipe, 'package.json'), 'utf8'));
+      const original = JSON.parse(await readFile(join(example, 'package.json'), 'utf8'));
       const scaffolded = JSON.parse(await readFile(join(target, 'package.json'), 'utf8'));
       assert.equal(scaffolded.name, `new-${entry.name}`);
       assert.equal(scaffolded.dependencies['astro-aeo'], `^${version}`);

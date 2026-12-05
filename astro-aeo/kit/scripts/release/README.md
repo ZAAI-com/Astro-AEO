@@ -31,10 +31,10 @@ A change needs a changeset when it touches a file that ships. `changedFilePatter
 
 | Counts | Does not count |
 | --- | --- |
-| `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, the three maintainer notes (`src/README.md`, `src/output/README.md`, `src/shared/README.md`), and everything outside those paths (`test/`, `kit/`, `docs/`, `CHANGELOG.md` in the package; the root `docs/`, `recipes/`, `.github/` and every other file outside the package) |
+| `src/**`, `schema/**`, `package.json`, `README.md`, `LICENSE` | `**/*.test.js`, `**/*.test.ts`, `src/tsconfig.json`, the three maintainer notes (`src/README.md`, `src/output/README.md`, `src/shared/README.md`), and everything outside those paths (`test/`, `kit/`, `docs/`, `CHANGELOG.md` in the package; the root `docs/`, `examples/`, `.github/` and every other file outside the package) |
 
 Changesets matches the patterns against paths relative to each workspace member, so `src/**`
-covers `astro-aeo/src/**`. The root manifest, the starter and the recipes are private
+covers `astro-aeo/src/**`. The root manifest, the starter and the examples are private
 members: `privatePackages` keeps Changesets from versioning or tagging them, and their changes
 never need a changeset, even where a path such as `bundles/create-astro-aeo/src/cli.js` matches a
 pattern (`kit/scripts/release/check-changesets.test.js` proves it with the Changesets tooling). A
@@ -79,7 +79,7 @@ Both modes start with these steps:
 | Formatting and lint rules | `pnpm run check` | Biome finds no formatting difference, lint error or lint warning. Fix with `pnpm run format`; see [lint and format](../../../test/README.md#lint-and-format). |
 | Configuration schema freshness | `kit/scripts/schema/check-schema.mjs` | Every committed `schema/*.json` equals its generator's output, the configuration schema covers every resolved option, and its defaults match `resolveConfig()`. Fix with `pnpm run schema:generate`; never hand-edit the schema files. |
 | Migration documentation freshness | `kit/scripts/checks/check-migration-docs.mjs` | The "Migrating to 2.0" section of `docs/README.md` names both sides of every removed 1.0 key. |
-| Recipes link the working tree | `kit/scripts/checks/check-recipe-links.mjs` | Every folder under `recipes/` is a workspace member whose plain `astro-aeo` range resolves to `astro-aeo/` in the lockfile and in its `node_modules`, so `test:recipes` never tests a registry copy. |
+| Examples link the working tree | `kit/scripts/checks/check-example-links.mjs` | Every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to `astro-aeo/` in the lockfile and in its `node_modules`, so `test:examples` never tests a registry copy. |
 | Package README and LICENSE match their sources | `kit/scripts/release/sync-package-readme.mjs --check` | `astro-aeo/README.md` is `docs/README.md` with its relative links re-based for the package folder, and `LICENSE` a byte copy of the root's. Fix with `pnpm run readme:sync`. |
 | Changeset coverage | `check-changesets.mjs --since origin/main` | See [changesets](#changesets). Skipped with `--require-tag`. |
 | Release metadata | `kit/scripts/release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version, `CHANGELOG.md` has an exact `## <version>` heading, and a given tag equals the version. |
@@ -88,7 +88,7 @@ Both modes start with these steps:
 | JavaScript/JSDoc consumer | `pnpm run test:types:js` | The declarations from checked JavaScript |
 | Unit, CLI, and static build tests | `pnpm test` | The default suite, golden builds included |
 | Starter types | `pnpm run typecheck:starter` (repository root) | JSDoc types across `bundles/create-astro-aeo/src/` |
-| Starter CLI and scaffolding tests | `pnpm run test:starter` (repository root) | The starter's `node:test` suite, which scaffolds every recipe (see [the starter tool](../../../test/README.md#the-starter-tool)) |
+| Starter CLI and scaffolding tests | `pnpm run test:starter` (repository root) | The starter's `node:test` suite, which scaffolds every example (see [the starter tool](../../../test/README.md#the-starter-tool)) |
 
 The quick gate then runs:
 
@@ -107,7 +107,7 @@ The full gate first requires `package.json` to define every script it calls, the
 | Adapter build matrix | `pnpm run test:adapters:build` | Five provider builds and their artifacts |
 | Adapter local-runtime matrix | `pnpm run test:adapters:runtime` | The request contract on Node, workerd, Deno and Bun |
 | Static edge handler in workerd | `pnpm run test:edge` | The Cloudflare edge handler in a real runtime |
-| Recipes build and audit clean | `pnpm run test:recipes` | Every recipe builds and audits with no errors |
+| Examples build and audit clean | `pnpm run test:examples` | Every example builds and audits with no errors |
 | Offline audit of 10,000 pages | `pnpm run benchmark:audit` | Audit time and heap ceilings, and identical bytes across two runs |
 | Adapter bundle baselines | `build-benchmark-baselines.mjs` | Builds the Node and Cloudflare fixtures without Astro-AEO, for bundle deltas |
 | Packed tarball install and Astro build | `package-smoke.mjs` | [The tarball check](#the-tarball-check), installed from the tarball |
@@ -166,7 +166,7 @@ code, not from a hand-written list:
 
 Forbidden in the tarball: test files, any `tsconfig.json`, the three maintainer notes
 (`src/README.md`, `src/output/README.md`, `src/shared/README.md`), anything under `kit/`, `test/`,
-`docs/`, `recipes/`, `.github/` or `.changeset/`, and any file git does not track.
+`docs/`, `examples/`, `.github/` or `.changeset/`, and any file git does not track.
 
 `files` in `package.json` spells its two root files `./README.md` and `./LICENSE`. The leading
 `./` matters: npm turns a plain `README.md` entry into a rule that matches that file name at any
@@ -187,8 +187,8 @@ the published subpaths, and type-checks a TypeScript and a JSDoc consumer on Typ
 
 ## The starter end to end
 
-The starter, `bundles/create-astro-aeo/`, is never packed or published: it reads `recipes/` in the
-clone it runs in. Its `node:test` suite compares every scaffolded recipe with the files git tracks
+The starter, `bundles/create-astro-aeo/`, is never packed or published: it reads `examples/` in the
+clone it runs in. Its `node:test` suite compares every scaffolded example with the files git tracks
 (see [the starter tool](../../../test/README.md#the-starter-tool)); this step proves that such a
 project also works outside the repository, against the package as npm would install it.
 [`kit/scripts/release/starter-smoke.mjs`](starter-smoke.mjs) packs `astro-aeo`, runs the starter
@@ -257,7 +257,7 @@ describes. The compatibility report files for the version are written by the rep
 1. Run `pnpm changeset version` at the repository root. It consumes the pending changesets, bumps
    the version in `astro-aeo/package.json` and writes the `## <version>` section of
    `astro-aeo/CHANGELOG.md` (the root `CHANGELOG.md` only points there). The private
-   root, starter and recipes are never versioned.
+   root, starter and examples are never versioned.
 2. Write `kit/release-evidence/<version>-semantic-validation.md` and complete its sign-off.
    Optionally write the compatibility report with `pnpm run compat:report` or
    `pnpm run release:check -- --compat-report`.
@@ -279,7 +279,7 @@ matching `[0-9]*.[0-9]*.[0-9]*`):
    `pnpm run release:check -- --tag "$GITHUB_REF_NAME" --require-tag --require-clean` with all four
    adapter runtimes selected.
 3. It then runs `npm publish --provenance --access public` in `astro-aeo/`, so only the
-   package is published, never a private member (the workspace root, the starter or a recipe).
+   package is published, never a private member (the workspace root, the starter or an example).
 
 The workflow holds no npm token. It has `id-token: write` and publishes through npm Trusted
 Publishing over OIDC, with provenance. The trusted publisher configured on npm is bound to this

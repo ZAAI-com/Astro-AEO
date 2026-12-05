@@ -1,5 +1,5 @@
 // @ts-check
-// Vitest global setup. Fixture and recipe builds import the working tree's
+// Vitest global setup. Fixture and example builds import the working tree's
 // src/, but the processing cache keys on the package version, which does not
 // change between source edits, so a warm cache could serve Markdown extracted
 // by older code. Removing only processing-v1 keeps the ownership and IndexNow
@@ -49,7 +49,7 @@ export function clearProcessingCachesBelow(start, maxDepth) {
 }
 
 export default function clearProcessingCaches() {
-  // Fixtures nest as kind / name / variant; recipes are one level deep.
+  // Fixtures nest as kind / name / variant; examples are one level deep.
   clearProcessingCachesBelow(join(PACKAGE_ROOT, 'test', 'fixtures'), 3);
-  clearProcessingCachesBelow(join(REPO_ROOT, 'recipes'), 1);
+  clearProcessingCachesBelow(join(REPO_ROOT, 'examples'), 1);
 }

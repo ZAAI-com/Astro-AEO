@@ -746,7 +746,7 @@ describe('package folder in a release tree', () => {
     'package.json': JSON.stringify({ name: 'astro-aeo-workspace', private: true }),
     'astro-aeo/package.json': manifest,
     'astro-aeo/src/index.js': 'workspace layout',
-    'recipes/blog/package.json': JSON.stringify({ name: 'astro-aeo-recipe-blog' }),
+    'examples/blog/package.json': JSON.stringify({ name: 'astro-aeo-example-blog' }),
     'docs/rules.md': '',
   };
 

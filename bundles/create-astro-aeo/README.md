@@ -1,9 +1,9 @@
 # create-astro-aeo
 
 A repository tool that starts a new Astro project with [Astro-AEO](../../docs/README.md) already set
-up, from one of the example projects in [`recipes/`](../../recipes/README.md). It is private and
-never published: it runs from a clone of the repository, where it reads the recipes. Without a
-clone, copy a recipe folder instead (the repository [README](../../docs/README.md#recipes)
+up, from one of the example projects in [`examples/`](../../examples/README.md). It is private and
+never published: it runs from a clone of the repository, where it reads the examples. Without a
+clone, copy an example folder instead (the repository [README](../../docs/README.md#examples)
 explains how).
 
 From the root of a clone, after `pnpm install`:
@@ -32,7 +32,7 @@ ask for it.
 
 ## Templates
 
-Every template is one of the projects in [`recipes/`](../../recipes/README.md): a small, complete
+Every template is one of the projects in [`examples/`](../../examples/README.md): a small, complete
 Astro site that builds on its own and passes `astro-aeo audit` with no errors. Print them with
 `--list`:
 
@@ -77,11 +77,11 @@ nothing is installed unless `--install` is given.
    there, and installing in it would resolve the clone's workspace instead of the project. It
    also refuses a folder that is not empty, unless `--force` is given. A folder holding only
    `.git` counts as empty.
-2. Copies the files git tracks in the recipe into the folder (never `node_modules`, `dist` or other
+2. Copies the files git tracks in the example into the folder (never `node_modules`, `dist` or other
    build output), and never writes outside it.
 3. Sets the `name` in `package.json` and pins its `astro-aeo` dependency to
-   `^<version in astro-aeo/package.json>`. Relative Markdown links that leave the recipe (to a sibling
-   recipe, say) become GitHub URLs, because the copy has no siblings. The rest of the recipe stays
+   `^<version in astro-aeo/package.json>`. Relative Markdown links that leave the example (to a sibling
+   example, say) become GitHub URLs, because the copy has no siblings. The rest of the example stays
    as it is.
 4. With `--install` (or a yes to the question), runs `npm install`, `pnpm install`, `yarn install`
    or `bun install`, whichever package manager started it: `pnpm run create` installs with pnpm,

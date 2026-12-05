@@ -22,7 +22,7 @@ package stays with it: the Vitest config, with its seven projects, is
 [`test/README.md`](../../astro-aeo/test/README.md#vitest-projects).
 
 Biome checks the whole repository from its root. It skips the package's fixtures, generated
-schemas and benchmark data, the rule docs, release evidence, recipe seed data, `.astro` files,
+schemas and benchmark data, the rule docs, release evidence, example seed data, `.astro` files,
 Markdown and YAML (`files.includes` in `biome.base.jsonc`), and what `.gitignore` lists.
 `src/tsconfig.json` is excluded from the tarball and from the Changeset patterns.
 
@@ -33,7 +33,7 @@ or `biome.jsonc` in a subfolder is one Biome finds by itself as a second root co
 it then stops.
 
 Code is formatted at 300 columns, so a statement stays on one line and the editor's soft wrap
-does the rest. Two `biome.base.jsonc` entries keep 100 columns: an override for `recipes/**`
+does the rest. Two `biome.base.jsonc` entries keep 100 columns: an override for `examples/**`
 (example projects that users copy) and the JSON formatter (configuration lists stay one entry per
 line).
 

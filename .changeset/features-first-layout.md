@@ -15,7 +15,7 @@ sections of the audit, doctor, schema, RAG and reports READMEs; their old GitHub
 from the READMEs of earlier releases, no longer resolve.
 
 The package now lives in the `astro-aeo/` folder at the root of the repository, beside the example
-recipes. Installing from npm is unchanged. A git dependency on the repository root
+projects. Installing from npm is unchanged. A git dependency on the repository root
 (`"astro-aeo": "github:ZAAI-com/Astro-AEO"`) no longer works with npm, yarn or Bun; install from
 the npm registry, or with pnpm use `pnpm add "github:ZAAI-com/Astro-AEO#path:/astro-aeo"`.
 

@@ -60,7 +60,7 @@ jobs:
         run: pnpm run check
 
   # The starter, a private repository tool: zero runtime dependencies, its own node:test
-  # suite (which scaffolds every recipe from the files git tracks) and its own type check.
+  # suite (which scaffolds every example from the files git tracks) and its own type check.
   starter:
     name: create-astro-aeo
     runs-on: ubuntu-latest
@@ -106,7 +106,7 @@ jobs:
         run: node astro-aeo/kit/scripts/release/check-changesets.mjs --since "origin/${{ github.base_ref }}"
       # Astro 6 requires Vite 7 and says so at startup, but the lockfile resolves
       # Vite 8 for Astro 7. Pin the pair so this leg tests a combination users have.
-      # Only the package is pinned; the recipes are not part of this leg.
+      # Only the package is pinned; the examples are not part of this leg.
       - name: Pin Astro version for this leg
         if: matrix.astro != '7'
         run: pnpm --filter astro-aeo add -D astro@${{ matrix.astro }} vite@7

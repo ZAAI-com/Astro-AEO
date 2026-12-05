@@ -1,0 +1,14 @@
+{
+  "name": "astro-aeo-example-local-business",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "audit": "astro-aeo audit dist"
+  },
+  "dependencies": {
+    "astro": "^7.4.13",
+    "astro-aeo": "^2.0.0"
+  }
+}

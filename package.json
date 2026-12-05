@@ -24,7 +24,7 @@
     "test:adapters:runtime": "pnpm --filter astro-aeo run test:adapters:runtime",
     "test:compat:node": "pnpm --filter astro-aeo run test:compat:node",
     "test:edge": "pnpm --filter astro-aeo run test:edge",
-    "test:recipes": "pnpm --filter astro-aeo run test:recipes",
+    "test:examples": "pnpm --filter astro-aeo run test:examples",
     "test:dev": "pnpm --filter astro-aeo run test:dev",
     "test:ssr": "pnpm --filter astro-aeo run test:ssr",
     "test:trailing": "pnpm --filter astro-aeo run test:trailing",

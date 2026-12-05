@@ -15,7 +15,7 @@
       "!docs/rules.md",
       "!astro-aeo/kit/benchmarks/baselines",
       "!astro-aeo/kit/benchmarks/results",
-      "!recipes/*/seed",
+      "!examples/*/seed",
       "!**/*.astro",
       "!**/*.md",
       "!**/*.yml",
@@ -83,9 +83,9 @@
   },
   "overrides": [
     {
-      // Recipes are example projects that users copy and that the starter scaffolds new
+      // Examples are projects that users copy and that the starter scaffolds new
       // projects from, so they keep a conventional width.
-      "includes": ["recipes/**"],
+      "includes": ["examples/**"],
       "formatter": { "lineWidth": 100 }
     },
     {

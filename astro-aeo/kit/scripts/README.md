@@ -35,7 +35,7 @@ report, the tarball check, the benchmarks, the release evidence and the tag.
 | `generate-rule-docs.mjs` | Writes `docs/rules.md` | By hand: `node kit/scripts/schema/generate-rule-docs.mjs` in `astro-aeo/` (the header of `docs/rules.md` spells the command from the repository root) |
 | **`checks/`** | | |
 | `check-migration-docs.mjs` | Fails unless the README's "Migrating to 2.0" section names every removed 1.0 key in `LEGACY_MOVES` and its canonical path | release:check, quick and full |
-| `check-recipe-links.mjs` | Fails unless every folder under `recipes/` is a workspace member whose plain `astro-aeo` range resolves to this working tree (`astro-aeo/`) in `pnpm-lock.yaml` and in its `node_modules`, not to a registry copy | release:check, quick and full; `test/recipes/recipes.test.js` |
+| `check-example-links.mjs` | Fails unless every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to this working tree (`astro-aeo/`) in `pnpm-lock.yaml` and in its `node_modules`, not to a registry copy | release:check, quick and full; `test/examples/examples.test.js` |
 | `check-runtime-version.mjs` | `checkRuntimeVersion`: the installed Deno or Bun must equal its exact pin in the repository's `kit/config/.tool-versions` | Imported by `test/adapters/runtime.test.js` |
 | `test-node-server-compat.mjs` | Builds the Node adapter fixture and checks a real Node server under a base path, for one trailing-slash mode or all three (`--trailing-matrix`) | `pnpm run test:compat:node`; `pnpm run test:trailing` (release:check full); `X1-Node-Compat.yml` |
 | `indexnow-network-smoke.mjs` | Drives the unmodified IndexNow transport against a real origin, the only check with real DNS and TLS | `pnpm run indexnow:smoke`; release:check full |
@@ -43,18 +43,18 @@ report, the tarball check, the benchmarks, the release evidence and the tag.
 | `paths.mjs` | `PACKAGE_ROOT` and `REPO_ROOT`, found by walking up to a marker file | Imported by the scripts, the benchmarks and `test/setup/paths.js` |
 | `entry.mjs` | `isEntryPoint`: whether a module is the script Node started, comparing real paths so a linked checkout still runs | Imported by `compatibility-report.mjs`, `package-smoke.mjs` |
 | `import-closure.mjs` | Lists the files a set of entries reaches, read with the TypeScript parser | Imported by `package-smoke.mjs`, `test/repo/architecture.test.js` |
-| `process-tree.mjs` | Starts a child in its own process group and stops the whole tree | Imported by `run-release-benchmark.mjs`, `test/adapters/helpers.js`, `test/recipes/emdash.test.js` |
+| `process-tree.mjs` | Starts a child in its own process group and stops the whole tree | Imported by `run-release-benchmark.mjs`, `test/adapters/helpers.js`, `test/examples/emdash.test.js` |
 
 ## The release gate
 
 `pnpm run release:check -- --quick` runs, in order: Biome formatting and lint over the whole
 repository (`pnpm run check` at the repository root), schema freshness, migration docs freshness,
-the recipe link check, the package README and LICENSE sync check, Changeset coverage, release
+the example link check, the package README and LICENSE sync check, Changeset coverage, release
 metadata, `typecheck`, `test:types`, `test:types:js`, `pnpm test`, the starter's
 `typecheck:starter` and `test:starter` (from the repository root), the packed tarball contents
 check (`package-smoke.mjs --inspect-only`), and the compatibility check. The full gate (no
 `--quick`) replaces the contents check with `test:dev`, `test:ssr`, `test:trailing`, both adapter
-projects, `test:edge`, `test:recipes`, `benchmark:audit`, the adapter bundle baselines, the
+projects, `test:edge`, `test:examples`, `benchmark:audit`, the adapter bundle baselines, the
 tarball and git-dependency installs, the starter's scaffold, build and audit outside the
 repository, and the IndexNow smoke, then
 `benchmark:projects` and `run-release-benchmark.mjs` (both skipped with `--skip-performance`),

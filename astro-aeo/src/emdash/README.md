@@ -98,7 +98,7 @@ only when `taxonomies` names their route, and only for terms that have published
 | Starter | `/posts/*`, root pages such as `/about` | `taxonomies` |
 | Your own mix | every collection with a URL pattern | `collections` for `llms.txt` sections or to leave one out |
 
-Each row has a complete, tested project under [`recipes/`](../../../recipes/): `emdash-blog`,
+Each row has a complete, tested project under [`examples/`](../../../examples/): `emdash-blog`,
 `emdash-marketing`, `emdash-portfolio`, `emdash-starter`, the mixed `emdash` site, and
 `emdash-cloudflare`.
 
@@ -113,7 +113,7 @@ Each row has a complete, tested project under [`recipes/`](../../../recipes/): `
   configured `site` origin, not for arbitrary `Host` headers.
 - Request-time corpora need Astro 6.3 or newer, and EmDash needs Node 22.16 or newer.
 - On Cloudflare the catalog reads D1 through EmDash's own per-request session, so the options are
-  the same as on Node. [`emdash-cloudflare`](../../../recipes/emdash-cloudflare/) runs the mixed site in
+  the same as on Node. [`emdash-cloudflare`](../../../examples/emdash-cloudflare/) runs the mixed site in
   workerd on a local D1 database.
 
 ## Working on this code
@@ -171,17 +171,17 @@ the consumer's server bundle, including workerd. Only `src/entries/emdash.js` im
 | `emdash.test.js` | `unit` | Registration, the options passed to the bridge, defaults, seed-file sections and rejected setups. |
 | `inventory.test.js` | `unit` | Inventory rules, and the catalog module: it lists nothing when Node cannot load the bridge and rethrows any other failure. |
 | `url-pattern.test.js` | `unit` | Pattern interpolation, date parsing and globs. |
-| `test/recipes/emdash.test.js` | `recipes` | Builds each `emdash` and `emdash-<template>` recipe once, audits it, serves it and checks the request-time contract against its seeded database. |
+| `test/examples/emdash.test.js` | `examples` | Builds each `emdash` and `emdash-<template>` example once, audits it, serves it and checks the request-time contract against its seeded database. |
 
-The [EmDash recipes](../../../recipes/) need a seeded database and a running server, so
-`test/recipes/recipes.test.js` only checks that they exist and leaves them to `emdash.test.js`.
+The [EmDash examples](../../../examples/) need a seeded database and a running server, so
+`test/examples/examples.test.js` only checks that they exist and leaves them to `emdash.test.js`.
 `emdash-cloudflare` runs in workerd through `astro preview`; the harness seeds Miniflare's local D1
 file with EmDash's CLI after the first request creates it, then waits one `revalidate` window. The
-recipe test skips below Node 22.16, which EmDash requires.
+example test skips below Node 22.16, which EmDash requires.
 `test/fixtures/consumers/types-consumer/consumer.ts` checks the declarations.
 
 ```bash
 pnpm test src/emdash
-pnpm run test:recipes test/recipes/emdash.test.js
+pnpm run test:examples test/examples/emdash.test.js
 pnpm run test:types
 ```

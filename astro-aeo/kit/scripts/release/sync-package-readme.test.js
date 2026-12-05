@@ -18,7 +18,7 @@ describe('rebaseTarget', () => {
   test('climbs to the repository root for any other relative link', () => {
     expect(rebaseTarget('docs/migrating.md', FOLDER)).toBe('../docs/migrating.md');
     expect(rebaseTarget('./docs/rules.md#rule-ids', FOLDER)).toBe('../docs/rules.md#rule-ids');
-    expect(rebaseTarget('recipes/', FOLDER)).toBe('../recipes/');
+    expect(rebaseTarget('examples/', FOLDER)).toBe('../examples/');
     expect(rebaseTarget('.github/CONTRIBUTING.md', FOLDER)).toBe('../.github/CONTRIBUTING.md');
     expect(rebaseTarget('bundles/other/README.md', FOLDER)).toBe('../bundles/other/README.md');
   });
@@ -36,7 +36,7 @@ describe('rebaseTarget', () => {
     expect(rebaseTarget('rules.md#rule-ids', FOLDER, 'docs')).toBe('../docs/rules.md#rule-ids');
     expect(rebaseTarget('./docs/migrating.md', FOLDER, 'docs')).toBe('../docs/docs/migrating.md');
     expect(rebaseTarget('release-evidence/', FOLDER, 'docs')).toBe('../docs/release-evidence/');
-    expect(rebaseTarget('../recipes/', FOLDER, 'docs')).toBe('../recipes/');
+    expect(rebaseTarget('../examples/', FOLDER, 'docs')).toBe('../examples/');
     expect(rebaseTarget('../.github/CONTRIBUTING.md', FOLDER, 'docs')).toBe('../.github/CONTRIBUTING.md');
     expect(rebaseTarget('../bundles/other/README.md', FOLDER, 'docs')).toBe('../bundles/other/README.md');
   });

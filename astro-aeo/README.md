@@ -186,15 +186,15 @@ are uploaded even when they fail the job. Set `upload-sarif: 'false'` where the 
 `security-events: write`, such as a pull request from a fork. Other inputs: `working-directory`,
 `sarif-file`, and `args` for extra `audit` flags.
 
-## Recipes
+## Examples
 
-[`recipes/`](../recipes/) holds small, complete projects: marketing, blog, Starlight, SaaS, commerce,
+[`examples/`](../examples/) holds small, complete projects: marketing, blog, Starlight, SaaS, commerce,
 local business, i18n, and SSR, plus six for EmDash: one per EmDash template (`emdash-blog`,
 `emdash-marketing`, `emdash-portfolio`, `emdash-starter`), a site that mixes them (`emdash`), and
 the same mix on Cloudflare (`emdash-cloudflare`). Each builds on its own and passes
-`astro-aeo audit` with no errors; the EmDash recipes are also served and checked request by request.
+`astro-aeo audit` with no errors; the EmDash examples are also served and checked request by request.
 
-To start a project from a recipe, copy its folder: it installs `astro-aeo` from npm like any other
+To start a project from an example, copy its folder: it installs `astro-aeo` from npm like any other
 project. In a clone of this repository, `pnpm run create -- ../my-site --template blog` makes that
 copy for you ([create-astro-aeo](../bundles/create-astro-aeo/README.md)).
 

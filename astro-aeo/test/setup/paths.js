@@ -23,7 +23,7 @@ export function fixture(...segments) {
 /**
  * Absolute path of a command's entry file in the package `name` as installed for the
  * project at `root`, for spawning it with `process.execPath`. A workspace member such as
- * a recipe has its own `node_modules`, so it runs the copies it declares.
+ * an example has its own `node_modules`, so it runs the copies it declares.
  *
  * @param {string} root Project directory whose `node_modules` holds the package.
  * @param {string} name Package name.

@@ -4,7 +4,7 @@ Thank you for helping improve Astro-AEO. The package is published as plain ESM w
 step, so changes must work directly from the source files as well as from the npm tarball.
 
 The repository is a pnpm workspace: the package lives in `astro-aeo/` at the root, and the example
-projects in `recipes/` are members that link it from the working tree. Paths such as `src/`,
+projects in `examples/` are members that link it from the working tree. Paths such as `src/`,
 `test/` or `kit/scripts/` in the contributor pages are relative to `astro-aeo/`.
 
 Start with the contributor pages: the [source map](../astro-aeo/src/README.md) (how the
@@ -68,7 +68,7 @@ It includes formatting and lint (fix with `pnpm run format`), schema freshness, 
 coverage, the three type checks, the default test suite, the packed-tarball contents and
 compatibility with the previous release. The full gate
 (`pnpm run release:check` without `--quick`) is the maintainer's release step: it adds the
-development-server, adapter, recipe, package-install and performance checks, where a performance
+development-server, adapter, example, package-install and performance checks, where a performance
 regression over 10 percent needs an explanatory changeset even below the absolute ceiling.
 
 Please keep pull requests focused and document deliberate output changes. Security issues should

@@ -57,9 +57,9 @@ describe('inspectTarget', () => {
 describe('insideFolder', () => {
   test('compares real locations, through the nearest existing parent of a missing path', async () => {
     const folder = join(scratch, 'clone');
-    await mkdir(join(folder, 'recipes'), { recursive: true });
-    await symlink(join(folder, 'recipes'), join(scratch, 'link-into-clone'), 'dir');
-    for (const path of [folder, join(folder, 'recipes'), join(folder, 'new', 'deeper'), join(scratch, 'link-into-clone'), join(scratch, 'link-into-clone', 'new')]) {
+    await mkdir(join(folder, 'examples'), { recursive: true });
+    await symlink(join(folder, 'examples'), join(scratch, 'link-into-clone'), 'dir');
+    for (const path of [folder, join(folder, 'examples'), join(folder, 'new', 'deeper'), join(scratch, 'link-into-clone'), join(scratch, 'link-into-clone', 'new')]) {
       assert.equal(await insideFolder(folder, path), true, path);
     }
     for (const path of [scratch, join(scratch, 'clone-sibling'), join(scratch, 'clone-sibling', 'new'), join(folder, '..', 'other')]) {
@@ -74,10 +74,10 @@ describe('insideFolder', () => {
 describe('projectFiles', () => {
   const template = [
     { path: '.gitignore', data: Buffer.from('dist/\n') },
-    { path: 'README.md', data: Buffer.from('# Recipe\n') },
+    { path: 'README.md', data: Buffer.from('# Example\n') },
     {
       path: 'package.json',
-      data: Buffer.from(`${JSON.stringify({ name: 'astro-aeo-recipe-blog', private: true, dependencies: { 'astro-aeo': '^2.0.1' } }, null, 2)}\n`),
+      data: Buffer.from(`${JSON.stringify({ name: 'astro-aeo-example-blog', private: true, dependencies: { 'astro-aeo': '^2.0.1' } }, null, 2)}\n`),
     },
   ];
 
