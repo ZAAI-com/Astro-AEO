@@ -1,0 +1,20 @@
+bundles/create-astro-aeo/src/cli.test.js
+  s_6e417685d83f35::t_fc5fdcd6e1ca7b 94-155
+  s_6e417685d83f35::t_31c90c765c49b8 156-157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bf3c2dd45f9531b71f59679970b0700b3a130d8a",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
