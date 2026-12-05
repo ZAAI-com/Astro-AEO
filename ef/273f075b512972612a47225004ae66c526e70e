@@ -1,0 +1,32 @@
+astro-aeo/test/repo/architecture.config.js
+  s_6e417685d83f35::t_e8e0e262948d94 113-131
+  s_6e417685d83f35::t_2f51874f32d7ed 112
+astro-aeo/test/repo/architecture.test.js
+  s_6e417685d83f35::t_6ae41c83fd117b 316
+  s_6e417685d83f35::t_aff283433e9290 312-315,317-318,384-388,471,583-589,786-839
+  s_6e417685d83f35::t_88bc6578bad5cb 840-841
+astro-aeo/test/repo/architecture.rules.js
+  s_6e417685d83f35::t_e8e0e262948d94 74-79,200-219,504-563,565-566,568
+  s_6e417685d83f35::t_3e4eebb9f1f56b 564,567,569
+.claude/CLAUDE.md
+  s_6e417685d83f35::t_612b19b28b79b4 29,66,78-80
+  s_6e417685d83f35::t_926e076b55dc87 30-39
+astro-aeo/src/README.md
+  s_6e417685d83f35::t_9a1032691d98f1 340-365,401-403,539,546,549
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ef273f075b512972612a47225004ae66c526e70e",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
