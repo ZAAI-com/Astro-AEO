@@ -1,0 +1,496 @@
+astro-aeo/src/semantic/semantic-envelope.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 2
+astro-aeo/src/entries/analytics.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-3
+astro-aeo/src/edge/netlify.d.ts
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-2
+astro-aeo/src/entries/schema.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-33
+astro-aeo/src/audit/report.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 7-8,48
+astro-aeo/src/output/build/artifacts.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 53,56
+astro-aeo/src/renderers/defuddle.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 2
+astro-aeo/src/audit/regions.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 35
+astro-aeo/src/corpus/corpus-artifacts.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 45,61
+astro-aeo/src/reports/run-report.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 67
+astro-aeo/src/markdown/build/dotmd.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 17,19
+astro-aeo/src/schema/components/ReviewJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 4
+astro-aeo/src/serving/serve.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 8,24,30
+astro-aeo/src/starlight/starlight.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 3
+astro-aeo/src/page/page-marker.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 4
+astro-aeo/src/entries/page.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-91
+astro-aeo/src/renderers/markdown-renderers.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 9-10,23-24,32-33,48,56,130,159,173,217
+astro-aeo/src/serving/middleware-corpus-completeness.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 42
+astro-aeo/src/shared/json-value.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 12,22,53,75
+astro-aeo/src/entries/emdash.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-205
+astro-aeo/src/page/page-model.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 36,39,45-46,57,125,129,178,303-304
+astro-aeo/src/semantic/catalog-breadcrumbs.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 12
+astro-aeo/src/schema/components/ServiceJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 4
+astro-aeo/src/semantic/README.md
+  s_6e417685d83f35::t_490689f36b2592 64
+astro-aeo/src/edge/plugin.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 12
+astro-aeo/src/schema/README.md
+  s_6e417685d83f35::t_717acce263d6a3 203
+  s_6e417685d83f35::t_490689f36b2592 204,215,237,258
+  s_6e417685d83f35::t_342991073b77af 217-219,239-240
+astro-aeo/src/reports/traffic.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 18,25
+astro-aeo/src/audit/rules.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 12-13
+astro-aeo/src/audit/live-discovery.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 17,24
+astro-aeo/src/discovery/sitemap/build/sitemap-finalize.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 14,24
+astro-aeo/src/integration/build-stages/schema-corpus.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 11
+astro-aeo/src/corpus/rag/rag-plan.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 7
+astro-aeo/src/reports/report-formats.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 44,62,128
+astro-aeo/src/analytics/build/analytics-plugin.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 8
+astro-aeo/src/discovery/build/url-map.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 27
+astro-aeo/src/audit/facts.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 22,138,140
+astro-aeo/src/corpus/render-llms-txt.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 51,71,109,123,136,152,167,192
+astro-aeo/src/audit/cli/audit.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 71
+astro-aeo/src/integration/integration-lifecycle.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 29
+  s_6e417685d83f35::t_490689f36b2592 1
+astro-aeo/src/schema/components/ArticleJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 3,6
+astro-aeo/src/audit/cli/formats/terminal.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 6
+astro-aeo/src/audit/local.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 20,33
+astro-aeo/src/entries/defuddle.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-111
+astro-aeo/src/serving/serve/standalone.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 13
+astro-aeo/src/discovery/indexnow/README.md
+  s_6e417685d83f35::t_490689f36b2592 50
+astro-aeo/src/serving/middleware-catalog-refresh.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 48
+astro-aeo/src/page/build/catalogs.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 65,132-134,137,271,284-285
+astro-aeo/src/edge/README.md
+  s_6e417685d83f35::t_490689f36b2592 71
+  s_6e417685d83f35::t_717acce263d6a3 70
+astro-aeo/kit/scripts/release/compatibility-report.mjs
+  s_6e417685d83f35::t_93afaadd46bd8c 56-58
+  s_6e417685d83f35::t_ff6542958113bc 64-89
+.changeset/features-first-layout.md
+  s_6e417685d83f35::t_340aeabc3711d5 6-7
+astro-aeo/src/renderers/mdx.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 2
+astro-aeo/src/config/config.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 16,20,22,30,45
+astro-aeo/src/integration/hooks/astro-build-done.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 29
+astro-aeo/src/analytics/observe.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 2
+astro-aeo/src/edge/runtime/observation.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 5
+astro-aeo/src/audit/cli/formats/sarif.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 10,13
+astro-aeo/src/entries/extract.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-28
+astro-aeo/src/schema/schema.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 31
+astro-aeo/src/entries/index.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-33
+astro-aeo/src/serving/middleware-corpus-failure.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 25
+astro-aeo/src/serving/README.md
+  s_6e417685d83f35::t_490689f36b2592 172
+  s_6e417685d83f35::t_717acce263d6a3 171
+  s_6e417685d83f35::t_342991073b77af 207-211
+astro-aeo/src/audit/cli/formats/github.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 17,23
+astro-aeo/src/schema/components/HowToJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 4,6
+astro-aeo/test/README.md
+  s_6e417685d83f35::t_5310ded27d456b 8
+  s_6e417685d83f35::t_d6d4baae557eba 70
+  s_6e417685d83f35::t_342991073b77af 7,250-251
+astro-aeo/src/config/validate-discovery.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 11-12,24,28-29,37-38,73,100,102,121,148,160,163
+astro-aeo/test/repo/architecture.rules.js
+  s_6e417685d83f35::t_050c42f0140cf7 50-51,53-54,98,100,446-448,451-453,459,462,464-469,472-473,480-482,485
+  s_6e417685d83f35::t_0b700aab2ba2ea 400,487,494
+  s_6e417685d83f35::t_f41b688913e9ba 463
+.claude/CLAUDE.md
+  s_6e417685d83f35::t_397fa757d5a5cb 70-71,78-80,141
+  s_6e417685d83f35::t_342991073b77af 74-75
+  s_6e417685d83f35::t_5ff0183e9535c6 72-73
+  s_6e417685d83f35::t_490689f36b2592 99
+astro-aeo/src/renderers/README.md
+  s_6e417685d83f35::t_717acce263d6a3 49-50
+  s_6e417685d83f35::t_490689f36b2592 52,56
+astro-aeo/src/reports/graph.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 7,10,12
+astro-aeo/src/audit/applicability.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 6,30
+astro-aeo/src/schema/components/ProfilePageJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 4
+astro-aeo/src/plugins/runtime/runtime-plugins.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 19,21,30,36,79,212,279
+astro-aeo/src/schema/components/SoftwareApplicationJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 4
+astro-aeo/src/plugins/plugin-recovery.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 8
+astro-aeo/src/integration/state.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 16,29,53-54,75,92
+astro-aeo/src/schema/components/DatasetJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 4
+astro-aeo/src/entries/components.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-16
+astro-aeo/src/analytics/observe.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 8,14,48,81
+astro-aeo/src/integration/integration-hooks.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 6
+astro-aeo/src/semantic/AeoHead.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 9
+astro-aeo/src/serving/serve.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 21-22
+astro-aeo/src/analytics/README.md
+  s_6e417685d83f35::t_717acce263d6a3 82
+  s_6e417685d83f35::t_342991073b77af 93-96
+  s_6e417685d83f35::t_490689f36b2592 83,101,109
+astro-aeo/src/integration/index-config.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 8
+astro-aeo/src/semantic/head-metadata.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 13,122,124,292
+astro-aeo/src/audit/site-rules.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 3,14
+astro-aeo/src/schema/components/EntityJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 2
+astro-aeo/src/analytics/node/jsonl-sink.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 7
+astro-aeo/src/serving/middleware-project-routes.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 23
+astro-aeo/src/audit/live.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 57
+astro-aeo/src/cache/diagnostics.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 9-10,19,43,64
+astro-aeo/src/corpus/versions/version-corpus.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 42
+astro-aeo/src/corpus/rag/rag-records.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 10
+astro-aeo/src/semantic/semantic-envelope.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 2,13-14,18,133-134,153,155,199-200,384-385,395,400,410,426,434-435,447,465-467,600,619,624,627,643,646,655,690,707
+astro-aeo/src/serving/middleware-corpus-auth.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 21
+astro-aeo/src/analytics/delivery.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 2
+astro-aeo/src/discovery/render-robots-txt.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 13,21,43,77
+astro-aeo/src/schema/components/ItemListJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 4
+astro-aeo/src/reports/rag.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 14,23,179
+astro-aeo/src/config/validate-corpus.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 9-10,21-22,37-38,46-47,68-69
+astro-aeo/src/shared/locale.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 116,199
+astro-aeo/src/corpus/corpus-tokenizer.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 12,82,109,124,126,143-144,216-217
+astro-aeo/src/analytics/delivery.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 3,9,16,58,67
+astro-aeo/src/corpus/build/emit-corpus.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 16-17,49,140
+astro-aeo/src/audit/live.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 12-13,45
+astro-aeo/src/entries/edge.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-8
+astro-aeo/src/renderers/build/preload-renderers.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 17-18,30,211
+astro-aeo/src/corpus/runtime/load-tokenizer.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 5,8
+astro-aeo/src/emdash/README.md
+  s_6e417685d83f35::t_490689f36b2592 127-128
+  s_6e417685d83f35::t_717acce263d6a3 123,140
+  s_6e417685d83f35::t_342991073b77af 137-139
+astro-aeo/src/schema/components/BreadcrumbJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 4,6
+astro-aeo/kit/scripts/release/compatibility-report.test.js
+  s_6e417685d83f35::t_93afaadd46bd8c 214-217
+astro-aeo/src/starlight/marker.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 2
+astro-aeo/src/renderers/runtime/load-renderers.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 8-9
+astro-aeo/src/integration/build-done.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 10,498
+astro-aeo/src/entries/starlight.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-151
+astro-aeo/src/markdown/page-markdown.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 5
+astro-aeo/src/audit/build.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 11
+astro-aeo/src/analytics/analytics-middleware.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 28-29,80,82,84
+astro-aeo/src/config/validate-options.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 38,45-46,96,107,111-112,142-143,154,158-159
+astro-aeo/src/serving/serve/catalogs.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 14,112,126,154,168,187,190
+astro-aeo/src/cli/formatting.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 3
+astro-aeo/src/audit/cli/formats/junit.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 10,14,21
+astro-aeo/src/plugins/build/dispatcher.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 24-25,29,31,37,50,71,121,125,141,144,148,217,231
+  s_6e417685d83f35::t_490689f36b2592 17
+astro-aeo/test/repo/architecture.test.js
+  s_6e417685d83f35::t_2e4013afeb6a06 744
+  s_6e417685d83f35::t_6dfaf22a2a39f0 27-28,402-405,412-413,425-426,484-486,494,584,587,594,611,616,621,644,669,674,680,683,687-688,694,698,703,706-708,712-724,726,731,733-734,739
+  s_6e417685d83f35::t_93afaadd46bd8c 456-472
+  s_6e417685d83f35::t_f41b688913e9ba 725
+astro-aeo/src/README.md
+  s_6e417685d83f35::t_81e1cb2ee3eba4 329-334,372-377,431,459-461,515
+  s_6e417685d83f35::t_df0d41fa1348ea 335,432-435
+  s_6e417685d83f35::t_886aa3a4276b09 3-5,45-47,144
+  s_6e417685d83f35::t_00d5f23028fb0b 145-147,245-247,251-253
+  s_6e417685d83f35::t_490689f36b2592 346,350,439-449,453,455,476,489
+astro-aeo/src/edge/runtime/netlify-handler.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 11
+astro-aeo/src/extract/README.md
+  s_6e417685d83f35::t_342991073b77af 118-122
+  s_6e417685d83f35::t_717acce263d6a3 112
+astro-aeo/src/discovery/sitemap/build/sitemap-alias.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 34
+astro-aeo/src/semantic/head-graph.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 6,80,82,308,310
+astro-aeo/src/schema/components/LocalBusinessJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 4
+astro-aeo/src/cache/processing-cache.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 34
+astro-aeo/src/config/config-features.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 59,71,83,107,150,159
+astro-aeo/src/schema/components/OrganizationJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 4,6
+astro-aeo/src/config/README.md
+  s_6e417685d83f35::t_342991073b77af 232-233
+astro-aeo/src/entries/middleware.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-3
+astro-aeo/src/plugins/build/runtime-modules.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 13
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_dbb5fba98c2ef3 310
+astro-aeo/src/serving/middleware-branches.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 68
+astro-aeo/src/corpus/plan-families.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 313
+astro-aeo/src/schema/components/ProductJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 4
+astro-aeo/src/audit/score.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 8
+  s_6e417685d83f35::t_93afaadd46bd8c 49-50
+astro-aeo/src/audit/finding.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 9-11
+astro-aeo/src/cache/evidence.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 18-19,78
+astro-aeo/src/corpus/rag/build/rag-store.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 9,14
+astro-aeo/src/analytics/build/analytics-plugin.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 12,23,29,55,71
+astro-aeo/src/edge/vercel.d.ts
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-2
+astro-aeo/src/corpus/versions/version-pages.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 39,41,46
+astro-aeo/src/audit/cli/formats/audit-formats.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 10
+astro-aeo/src/reports/inspect.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 10,61,69
+astro-aeo/src/serving/owned-artifacts.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 7
+astro-aeo/package.json
+  s_6e417685d83f35::t_fc5a349039a09c 19-20,23-24,27-28,31-32,35-36,39-40,44-45,49-50,65-66,69-70,73-74,77-78,84-85
+astro-aeo/src/serving/build/virtual-plugin.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 41-43
+astro-aeo/src/serving/serve/page.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 31,39,45,55,126,194,293,317
+astro-aeo/src/config/config-profile.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 7,14,37
+astro-aeo/src/page/README.md
+  s_6e417685d83f35::t_490689f36b2592 211
+  s_6e417685d83f35::t_717acce263d6a3 216-217,224
+  s_6e417685d83f35::t_342991073b77af 267-268
+astro-aeo/src/edge/runtime/observation.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 3,5
+astro-aeo/src/edge/runtime/vercel-handler.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 17
+astro-aeo/src/cache/stage-cache.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 51
+astro-aeo/src/integration/fallback-routes.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 76
+astro-aeo/src/emdash/emdash.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 7,31
+astro-aeo/src/discovery/build/emit-domain-profile.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 12
+astro-aeo/src/page/site-meta.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 12
+astro-aeo/src/integration/README.md
+  s_6e417685d83f35::t_717acce263d6a3 21
+  s_6e417685d83f35::t_342991073b77af 56-60
+  s_6e417685d83f35::t_490689f36b2592 25-26,66
+astro-aeo/src/schema/components/SpeakableJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 4,6
+astro-aeo/src/emdash/inventory.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 38
+astro-aeo/src/semantic/schema-corpus.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 4,46,254,271
+astro-aeo/src/corpus/build/preload-tokenizer.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 10,14,17
+astro-aeo/src/serving/middleware-limit.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 24
+astro-aeo/src/integration/build-stages/semantic.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 24,150,158,165
+astro-aeo/src/page/build/collect.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 32,39-40,205,208,282,296
+astro-aeo/src/audit/editorial.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 352,359
+astro-aeo/src/discovery/sitemap/build/sitemap-finalize.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 44
+astro-aeo/src/edge/runtime/cloudflare-handler.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 10
+astro-aeo/src/semantic/head.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 5,19-20,25,147,150,209
+astro-aeo/src/discovery/build/emit-robots-txt.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 14
+astro-aeo/src/page/page-marker.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 20
+astro-aeo/src/serving/middleware-schema-corpus.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 32
+astro-aeo/src/serving/middleware-dynamic-routes.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 61
+astro-aeo/src/integration/sitemap-finalizer.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 10
+astro-aeo/src/corpus/plan-helpers.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 14,45,52,63
+astro-aeo/src/extract/extract.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 2
+astro-aeo/src/integration/build-stages/plugin-artifacts.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 20,22,89-90
+astro-aeo/src/markdown/markdown-doc.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 11,24
+astro-aeo/src/integration/build-stages/context.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 14,18,47,55
+astro-aeo/src/edge/cloudflare.d.ts
+  s_6e417685d83f35::t_fcf9d7ad106e04 1-2
+astro-aeo/src/starlight/README.md
+  s_6e417685d83f35::t_490689f36b2592 97-98,124,131
+  s_6e417685d83f35::t_342991073b77af 108-112
+  s_6e417685d83f35::t_717acce263d6a3 93
+astro-aeo/src/reports/changes.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 3-5,16,30,54
+astro-aeo/kit/scripts/release/package-smoke.test.js
+  s_6e417685d83f35::t_dbb5fba98c2ef3 44,48
+astro-aeo/src/audit/score.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 8-9,25
+astro-aeo/src/serving/middleware-redirect.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 25
+astro-aeo/src/markdown/markdown-companion.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 15
+astro-aeo/src/shared/diagnostics.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 9
+astro-aeo/src/serving/middleware-head.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 28
+astro-aeo/src/serving/runtime-config.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 28
+astro-aeo/src/emdash/catalog.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 2,28
+astro-aeo/src/integration/build-stages/indexnow.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 11,14,19
+astro-aeo/src/page/content.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 4-5,96,111
+astro-aeo/src/audit/cli/formats/html.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 16
+astro-aeo/src/page/page-model.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 4,6
+astro-aeo/test/repo/architecture.config.js
+  s_6e417685d83f35::t_52d05e33edcc18 6-10,33-36
+  s_6e417685d83f35::t_356495ca3fb20b 23-26,29-32,41-53,111-112,131,143,180
+astro-aeo/src/discovery/indexnow/build/indexnow.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 81,123,215
+astro-aeo/src/plugins/plugin-validation.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 3,14,39,68
+astro-aeo/src/plugins/plugin-validation.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 2
+astro-aeo/src/discovery/sitemap/build/sitemap-alias.js
+  s_6e417685d83f35::t_490689f36b2592 19
+  s_6e417685d83f35::t_fcf9d7ad106e04 22
+astro-aeo/src/plugins/safe-diagnostics.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 33
+astro-aeo/src/page/build/collect.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 9
+astro-aeo/src/semantic/schema-corpus.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 2,50,68,124,126,144,156,162
+astro-aeo/kit/scripts/release/check-changesets.test.js
+  s_6e417685d83f35::t_dbb5fba98c2ef3 32,165
+astro-aeo/src/integration/build-done.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 41,51,60,171,200,207
+astro-aeo/src/audit/cli/formats/markdown.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 9
+astro-aeo/src/schema/components/FaqJsonLd.astro
+  s_6e417685d83f35::t_fcf9d7ad106e04 5,7
+astro-aeo/src/serving/middleware-build-owned-corpus.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 30
+astro-aeo/src/corpus/corpus-topology.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 28,38,63,81,121
+astro-aeo/src/integration/edge.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 11
+astro-aeo/src/semantic/semantic-plugin.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 9-10,20
+astro-aeo/src/serving/middleware-plugin.test.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 111
+astro-aeo/src/plugins/README.md
+  s_6e417685d83f35::t_490689f36b2592 61,88
+astro-aeo/kit/scripts/lib/import-closure.test.js
+  s_6e417685d83f35::t_dbb5fba98c2ef3 126
+astro-aeo/src/serving/serve/corpus.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 238,359
+astro-aeo/src/discovery/render-domain-profile.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 11
+astro-aeo/src/serving/serve/inventory.js
+  s_6e417685d83f35::t_fcf9d7ad106e04 20
+astro-aeo/test/repo/paths.test.js
+  s_6e417685d83f35::t_4b29de68cde5bf 377
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "86c82224468a06a75f4d27e114ef54bf520ad959",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
