@@ -5,7 +5,7 @@ import { RUNTIME } from './runtime-config.js';
 import { basePrefix, mdPathnameFor, pagePathForMdPath } from '../page/page-model.js';
 import { inspectRootPathname, isIncluded, normalizePath } from '../base/shared/match.js';
 import { extractPageMeta } from '../page/page-meta.js';
-import { stripAeoHeadMarkers } from '../semantic/head.js';
+import { stripAeoHeadMarkers } from '../graph/semantic/head.js';
 import { cancelResponseBody, etagFor, inheritedRepresentationHeaders, isIdentityEncoded, isNotModified, isUtf8HtmlResponse, responseBodyForbidden, stripRepresentationMetadata, transformedHtmlContentType } from '../base/shared/http/respond.js';
 import { stripBase } from './serve.js';
 import { decodePathname, encodePathname, mergeCommaHeader, stripInternalHeaders, withTrailingSlash } from './internal-state.js';

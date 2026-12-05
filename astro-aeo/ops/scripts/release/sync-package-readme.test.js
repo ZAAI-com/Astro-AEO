@@ -10,7 +10,7 @@ const FOLDER = 'astro-aeo';
 describe('rebaseTarget', () => {
   test('drops the package folder from a link into it', () => {
     expect(rebaseTarget('astro-aeo/src/config/README.md', FOLDER)).toBe('src/config/README.md');
-    expect(rebaseTarget('astro-aeo/src/schema/README.md#json-ld-components', FOLDER)).toBe('src/schema/README.md#json-ld-components');
+    expect(rebaseTarget('astro-aeo/src/graph/schema/README.md#json-ld-components', FOLDER)).toBe('src/graph/schema/README.md#json-ld-components');
     expect(rebaseTarget('./astro-aeo/CHANGELOG.md', FOLDER)).toBe('CHANGELOG.md');
     expect(rebaseTarget('astro-aeo/', FOLDER)).toBe('./');
   });

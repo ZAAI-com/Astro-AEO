@@ -26,7 +26,7 @@ Biome and Vitest's file search both leave this folder alone, so neither tool rew
 | `marker-failure` | `src/integration/build-failure.e2e.test.js` |
 | `marker-paths` | `src/page/marker-paths.e2e.test.js` |
 | `representations-1.2` | `test/e2e/representations-1.2.e2e.test.js` |
-| `schema-tools` | `src/schema/components/schema-components.e2e.test.js` (`static/`), `schema-components.ssr.test.js` (`node/`) |
+| `schema-tools` | `src/graph/schema/components/schema-components.e2e.test.js` (`static/`), `schema-components.ssr.test.js` (`node/`) |
 | `sitemap-filtered`, `sitemap-owned` | `src/discovery/sitemap/sitemap.e2e.test.js` |
 | `ssr-mixed` | `src/serving/middleware-mixed.ssr.test.js` |
 | `ssr-node` | `src/serving/middleware.ssr.test.js` |
@@ -76,7 +76,7 @@ Fixtures import Astro-AEO the way a user's project does, through bare public spe
 `astro-aeo/edge/cloudflare` and the other exports. They resolve through the self-link
 `"astro-aeo": "link:."` in the root `package.json` `devDependencies`, so they exercise the real
 `exports` map and work at any folder depth. The one relative import into `src/` is
-`sites/schema-tools/shared/Page.astro`, which needs `src/schema/serialize-jsonld.js`, a module
+`sites/schema-tools/shared/Page.astro`, which needs `src/graph/schema/serialize-jsonld.js`, a module
 the package does not export.
 
 ## Benchmark baseline apps

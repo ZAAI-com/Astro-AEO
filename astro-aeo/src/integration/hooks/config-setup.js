@@ -8,7 +8,7 @@ import { findNonSerializable, nonSerializableWarning, runtimeConfigProjection } 
 import { runtimeMarkdownRendererModules } from '../../renderers/build/preload-renderers.js';
 import { createPluginDispatcher } from '../../plugins/build/dispatcher.js';
 import { runtimePluginModules } from '../../plugins/build/runtime-modules.js';
-import { createSemanticPlugin } from '../../semantic/semantic-plugin.js';
+import { createSemanticPlugin } from '../../graph/semantic/semantic-plugin.js';
 import { contentRoutesFor } from '../content-routes.js';
 import { runtimeCorpusTokenizerModule } from '../../corpus/build/preload-tokenizer.js';
 import { analyticsMiddlewarePlugin, analyticsSurface, validateAnalyticsSurface } from '../../analytics/build/analytics-plugin.js';

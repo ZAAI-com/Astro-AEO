@@ -1,9 +1,9 @@
 // @ts-check
 import { cachedStage } from '../../base/cache/stage-cache.js';
 import { siteScopeUrl } from '../../base/shared/html/canonical.js';
-import { enrichHtmlHead, stripAeoHeadMarkers } from '../../semantic/head.js';
-import { catalogBreadcrumbTrail } from '../../semantic/catalog-breadcrumbs.js';
-import { applySemanticGraphPatch, reconcileSemanticEnvelope, removeManagedGraph, sameSemanticEntities } from '../../semantic/semantic-envelope.js';
+import { enrichHtmlHead, stripAeoHeadMarkers } from '../../graph/semantic/head.js';
+import { catalogBreadcrumbTrail } from '../../graph/semantic/catalog-breadcrumbs.js';
+import { applySemanticGraphPatch, reconcileSemanticEnvelope, removeManagedGraph, sameSemanticEntities } from '../../graph/semantic/semantic-envelope.js';
 import { isGraphEnvelope, isPageRecord } from '../../plugins/plugin-validation.js';
 import { uniqueDiagnostics } from '../../base/shared/diagnostics.js';
 

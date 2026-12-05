@@ -322,9 +322,9 @@ The table is exact: an allowed pair that no import uses also fails, so remove a 
 last import goes.
 
 `shared` and `schema` are leaves. `shared` imports nothing, and `schema` leaves its feature only
-through one pinned edge (`src/schema/json.js` to `src/base/shared/html/canonical.js`), so the schema
-code could become a package of its own with one helper copied. `integration` sits near the top
-because it wires every feature into Astro; only `starlight` and `emdash`, which register `aeo()`
+through one pinned edge (`src/graph/schema/json.js` to `src/base/shared/html/canonical.js`), so the
+schema code could become a package of its own with one helper copied. `integration` sits near the
+top because it wires every feature into Astro; only `starlight` and `emdash`, which register `aeo()`
 themselves, sit above it.
 
 Two units are single files. `src/entries/components.js` (unit `components`) re-exports
@@ -480,14 +480,14 @@ The other exports point into `schema/` (generated JSON schemas) and `package.jso
 | [`edge`](edge/README.md) | Static edge negotiation: the build plugin and the Cloudflare, Netlify and Vercel handlers | edge-safe, except `build/` |
 | [`emdash`](emdash/README.md) | EmDash CMS integration and its catalog | edge-safe (entry `src/entries/emdash.js` is Node) |
 | [`extract`](extract/README.md) | Turns rendered HTML into Markdown: selectors, DOM passes, Turndown | edge-safe |
+| [`graph/schema`](graph/schema/README.md) | Schema.org graph API, JSON-LD components, Google profile checks | edge-safe |
+| [`graph/semantic`](graph/semantic/README.md) | `AeoHead` and the managed head metadata and graph | edge-safe |
 | [`integration`](integration/README.md) | The Astro integration: hooks, build stages, fallback routes | Node |
 | [`markdown`](markdown/README.md) | `.md` companions and the alternate link tag | edge-safe, except `build/` |
 | [`page`](page/README.md) | Page model: per-page options, `AeoPage`, sources, catalogs, build collection | edge-safe, except `build/` |
 | [`plugins`](plugins/README.md) | Plugin API: validation, stages, build and request-time dispatch | edge-safe, except `build/` |
 | [`renderers`](renderers/README.md) | Source-aware Markdown renderers and the MDX and Defuddle adapters | edge-safe, except `build/` |
 | [`reports`](reports/README.md) | Read-only `astro-aeo report` data reports | Node |
-| [`schema`](schema/README.md) | Schema.org graph API, JSON-LD components, Google profile checks | edge-safe |
-| [`semantic`](semantic/README.md) | `AeoHead` and the managed head metadata and graph | edge-safe |
 | [`serving`](serving/README.md) | Request-time middleware: `.md` companions, negotiation, owned artifacts | edge-safe, except `build/` |
 | [`starlight`](starlight/README.md) | Starlight plugin | edge-safe (entry `src/entries/starlight.js` is Node) |
 

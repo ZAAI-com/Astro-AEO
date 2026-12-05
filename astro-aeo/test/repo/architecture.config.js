@@ -21,12 +21,11 @@
  */
 export const AREAS = {
   base: ['shared', 'output', 'cache'],
+  graph: ['schema', 'semantic'],
   cli: ['cli'],
-  schema: ['schema'],
   extract: ['extract'],
   renderers: ['renderers'],
   page: ['page'],
-  semantic: ['semantic'],
   discovery: ['discovery'],
   edge: ['edge'],
   markdown: ['markdown'],
@@ -128,7 +127,7 @@ export const ALLOW = {
  *
  * @type {ReadonlyArray<readonly [string, string]>}
  */
-export const SCHEMA_EDGES = [['src/schema/json.js', 'src/base/shared/html/canonical.js']];
+export const SCHEMA_EDGES = [['src/graph/schema/json.js', 'src/base/shared/html/canonical.js']];
 
 /** R3: bare imports allowed anywhere in the edge-safe zone. */
 export const BARE_ALLOW = [/^turndown$/, /^linkedom\/worker$/, /^astro:/, /^astro-aeo:/, /^virtual:astro-aeo\//];

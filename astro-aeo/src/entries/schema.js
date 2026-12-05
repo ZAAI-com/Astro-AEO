@@ -8,9 +8,9 @@ export {
   createEntity,
   ref,
   connect,
-} from '../schema/entity.js';
-export { createGraph, mergeGraph, deduplicateGraph } from '../schema/merge.js';
-export { validateGraph, serializeGraph } from '../schema/validate.js';
+} from '../graph/schema/entity.js';
+export { createGraph, mergeGraph, deduplicateGraph } from '../graph/schema/merge.js';
+export { validateGraph, serializeGraph } from '../graph/schema/validate.js';
 export {
   createWebSite,
   createWebPage,
@@ -30,4 +30,4 @@ export {
   createHowTo,
   createEvent,
   createLocalBusiness,
-} from '../schema/entity.js';
+} from '../graph/schema/entity.js';

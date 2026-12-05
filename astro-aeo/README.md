@@ -27,9 +27,9 @@ A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its
 - **[.md companion pages](src/serving/README.md)**: a clean Markdown copy of every page, preserving authored Markdown when available and otherwise extracting from rendered HTML.
 - **[llms.txt and llms-full.txt](src/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
 - **[Alternate link tags](src/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
-- **[JSON-LD components](src/schema/README.md#json-ld-components)**: FAQ, how-to, breadcrumb, organization, speakable, article, product, software application, review, item list, dataset, profile page, service, and local business.
-- **[Semantic graph](src/schema/README.md)**: one deterministic, XSS-safe managed Schema.org graph on every eligible page, with typed builders and integrity validation.
-- **[Complete head metadata](src/semantic/README.md)**: `AeoHead` owns canonical, robots, Open Graph, Twitter/X, locale, alternate, feed, pagination, author, and graph output without replacing unrelated authored tags.
+- **[JSON-LD components](src/graph/schema/README.md#json-ld-components)**: FAQ, how-to, breadcrumb, organization, speakable, article, product, software application, review, item list, dataset, profile page, service, and local business.
+- **[Semantic graph](src/graph/schema/README.md)**: one deterministic, XSS-safe managed Schema.org graph on every eligible page, with typed builders and integrity validation.
+- **[Complete head metadata](src/graph/semantic/README.md)**: `AeoHead` owns canonical, robots, Open Graph, Twitter/X, locale, alternate, feed, pagination, author, and graph output without replacing unrelated authored tags.
 - **[robots.txt](src/discovery/README.md)**: allow search and retrieval bots, block training crawlers, with automatic `Sitemap:` and `llms.txt` hints.
 - **[Sitemap](src/discovery/sitemap/README.md)**: auto-wires the official [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/), verifies its build output before adding the `robots.txt` hint, and mirrors the index to a conventional `/sitemap.xml` when that target is free.
 - **[domain-profile.json](src/discovery/README.md#profile-email)**: a `/.well-known/domain-profile.json` identity file for authoritative answers about your site.
@@ -113,8 +113,8 @@ Each feature has its own page.
 | `.md` companions on every host, and content negotiation | [Serving](src/serving/README.md) |
 | `llms.txt`, `llms-full.txt`, sections, small corpora, chunks, manifests, versions, request-time corpora | [Corpus](src/corpus/README.md) |
 | Private and published RAG records, LangChain and LlamaIndex mappings | [RAG records](src/corpus/rag/README.md) |
-| `AeoHead`, canonical, social and graph metadata | [AeoHead and managed metadata](src/semantic/README.md) |
-| Schema graph API, schema corpus, JSON-LD components, Google profiles | [Schema](src/schema/README.md) |
+| `AeoHead`, canonical, social and graph metadata | [AeoHead and managed metadata](src/graph/semantic/README.md) |
+| Schema graph API, schema corpus, JSON-LD components, Google profiles | [Schema](src/graph/schema/README.md) |
 | `robots.txt`, domain profile, crawler registry | [Discovery](src/discovery/README.md) |
 | Sitemap wiring and the `/sitemap.xml` alias | [Sitemap](src/discovery/sitemap/README.md) |
 | IndexNow prepare and submit | [IndexNow](src/discovery/indexnow/README.md) |

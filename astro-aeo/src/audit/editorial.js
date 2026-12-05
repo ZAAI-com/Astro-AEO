@@ -1,6 +1,6 @@
 // @ts-check
 import { parseDocument } from '../base/shared/html/html-document.js';
-import { jsonLdEntities, schemaTypes, validSchemaDate, schemaTimestamp } from '../schema/schema-google.js';
+import { jsonLdEntities, schemaTypes, validSchemaDate, schemaTimestamp } from '../graph/schema/schema-google.js';
 import { createFinding } from './finding.js';
 
 /** @typedef {{ kind: 'heading' | 'paragraph' | 'list' | 'table'; text: string; level?: number; ordered?: boolean; source?: boolean }} ContentBlock */

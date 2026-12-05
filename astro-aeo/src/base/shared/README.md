@@ -53,7 +53,7 @@ edge-safe files must not import from `node/`.
   static edge providers, which must stay under 12 files. Adding an import to one of them grows
   every edge build and can break that limit.
 - `html/canonical.js` is the only file the `schema` feature imports from outside itself (from
-  `src/schema/json.js`), so the schema code could become a package of its own with one helper
+  `src/graph/schema/json.js`), so the schema code could become a package of its own with one helper
   copied. Keep `canonical.js` free of new dependencies; today it imports only
   `html/html-head-ranges.js`.
 - `http/accept-contract.js` is the single Accept table. The middleware, the three static edge

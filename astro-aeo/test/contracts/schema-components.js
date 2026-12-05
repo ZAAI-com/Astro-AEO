@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import { checkGoogleSchema } from '../../src/schema/schema-google.js';
+import { checkGoogleSchema } from '../../src/graph/schema/schema-google.js';
 
 export function verifySchemaComponents(html) {
   const bodies = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);

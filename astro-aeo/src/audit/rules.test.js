@@ -51,7 +51,7 @@ describe('audit rule registry', () => {
   it.each([
     ['validator CLI', ['src/audit/validate.js', 'src/audit/validate-corpus.js'], 70],
     ['sitemap validator', ['src/discovery/sitemap/build/sitemap-validate.js', 'src/discovery/sitemap/sitemap-xml.js'], 25],
-    ['schema graph validator', ['src/schema/validate.js'], 12],
+    ['schema graph validator', ['src/graph/schema/validate.js'], 12],
     ['audit rules', ['src/audit/site-rules.js'], 10],
     ['build diagnostics', ['.js'], 170],
   ])('registers every code the %s emits', (_label, suffixes, floor) => {

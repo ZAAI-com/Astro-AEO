@@ -8,7 +8,7 @@ import { resolveSiteMeta } from '../../page/site-meta.js';
 import { isIncluded } from '../../base/shared/match.js';
 import { matchesExactPathname } from '../../base/output/artifact-path.js';
 import { cancelResponseBody, isHtmlResponse, isIdentityEncoded, isNullBodyStatus, isUtf8HtmlResponse } from '../../base/shared/http/respond.js';
-import { isSchemaGraphError, renderSchemaCorpus } from '../../semantic/schema-corpus.js';
+import { isSchemaGraphError, renderSchemaCorpus } from '../../graph/semantic/schema-corpus.js';
 import { siteScopeUrl, stableCanonical } from '../../base/shared/html/canonical.js';
 import { loadRuntimePlugins } from '../../plugins/runtime/runtime-plugins.js';
 import { loadRuntimeCorpusTokenizer } from '../../corpus/runtime/load-tokenizer.js';

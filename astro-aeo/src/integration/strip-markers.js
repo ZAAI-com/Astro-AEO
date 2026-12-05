@@ -1,7 +1,7 @@
 // @ts-check
 import { writeFileSync } from 'node:fs';
 import { stripMarkersFromHtml } from '../page/page-marker.js';
-import { stripAeoHeadMarkers } from '../semantic/head.js';
+import { stripAeoHeadMarkers } from '../graph/semantic/head.js';
 
 /**
  * Remove every source marker from the build output.

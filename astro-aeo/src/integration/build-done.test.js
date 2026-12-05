@@ -6,21 +6,21 @@ import { hostname, tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { resolveConfig } from '../config/config.js';
 import { createPluginDispatcher } from '../plugins/build/dispatcher.js';
-import { createSemanticPlugin } from '../semantic/semantic-plugin.js';
+import { createSemanticPlugin } from '../graph/semantic/semantic-plugin.js';
 import { createGraph } from '../entries/schema.js';
 import { createLocaleSnapshot } from '../base/shared/locale.js';
 import { onBuildDone } from './build-done.js';
 import { runDoctor } from '../doctor/doctor.js';
 import * as privateLock from '../base/cache/private-lock.js';
 import * as diagnosticsManifest from '../base/cache/diagnostics.js';
-import * as schemaCorpus from '../semantic/schema-corpus.js';
+import * as schemaCorpus from '../graph/semantic/schema-corpus.js';
 import * as evidence from '../base/cache/evidence.js';
 import * as distHtml from '../page/build/dist-html.js';
 import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
 vi.mock('../base/cache/private-lock.js', { spy: true });
 vi.mock('../base/cache/diagnostics.js', { spy: true });
-vi.mock('../semantic/schema-corpus.js', { spy: true });
+vi.mock('../graph/semantic/schema-corpus.js', { spy: true });
 vi.mock('../base/cache/evidence.js', { spy: true });
 vi.mock('../page/build/dist-html.js', { spy: true });
 

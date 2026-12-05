@@ -2,15 +2,15 @@
 // One request-time page: build it from HTML, run its hooks and enrich its graph.
 import { buildPage, basePrefix } from '../../page/page-model.js';
 import { createTurndown } from '../../extract/html-to-md.js';
-import { enrichHtmlHead, stripAeoHeadMarkers } from '../../semantic/head.js';
+import { enrichHtmlHead, stripAeoHeadMarkers } from '../../graph/semantic/head.js';
 import { siteScopeUrl } from '../../base/shared/html/canonical.js';
-import { catalogBreadcrumbTrail } from '../../semantic/catalog-breadcrumbs.js';
-import { reconcileSemanticEnvelope } from '../../semantic/semantic-envelope.js';
+import { catalogBreadcrumbTrail } from '../../graph/semantic/catalog-breadcrumbs.js';
+import { reconcileSemanticEnvelope } from '../../graph/semantic/semantic-envelope.js';
 import { isExtractionEnvelope, isGraphEnvelope, isPageDescriptor, isPageMetadata, isPageRecord } from '../../plugins/plugin-validation.js';
 import { loadRuntimeMarkdownRenderers } from '../../renderers/runtime/load-renderers.js';
 import { loadRuntimePlugins } from '../../plugins/runtime/runtime-plugins.js';
 import { routePatternFor } from '../../page/route-facts.js';
-import { createSemanticPlugin } from '../../semantic/semantic-plugin.js';
+import { createSemanticPlugin } from '../../graph/semantic/semantic-plugin.js';
 import { uniqueDiagnostics } from '../../base/shared/diagnostics.js';
 import { RuntimePageLifecycleError } from './errors.js';
 import { siteForRequest } from './site.js';

@@ -104,7 +104,7 @@ available, but neither receives a current Google profile here. Explicit `eligibi
 requests explain this at `info` severity; site-wide Google checks skip unsupported types.
 `Article` and `BlogPosting` receive documented recommendations, not universal required fields.
 See [content optimization](#content-optimization) for examples and false positives, and
-[Google profile scope](../schema/README.md#google-structured-data-profile-scope) for documentation references and limitations.
+[Google profile scope](../graph/schema/README.md#google-structured-data-profile-scope) for documentation references and limitations.
 
 ## Content optimization
 
@@ -216,7 +216,7 @@ them, but cannot verify that claims match visible content.
 `astro-aeo audit dist --schema-target google` adds separate, opt-in provider field checks. Google
 requirements produce warnings with existing score deductions; recommendations are informational.
 Schema.org validity is not Google eligibility, and neither establishes indexing, search visibility,
-rich results, or AI citations. See [Google profile scope](../schema/README.md#google-structured-data-profile-scope).
+rich results, or AI citations. See [Google profile scope](../graph/schema/README.md#google-structured-data-profile-scope).
 
 ## Working on this code
 
