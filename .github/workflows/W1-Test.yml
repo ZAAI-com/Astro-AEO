@@ -103,7 +103,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Require a Changeset or an already-versioned release
         if: matrix.astro == '7' && github.event_name == 'pull_request'
-        run: node packages/astro-aeo/kit/scripts/release/check-changesets.mjs --since "origin/${{ github.base_ref }}"
+        run: node astro-aeo/kit/scripts/release/check-changesets.mjs --since "origin/${{ github.base_ref }}"
       # Astro 6 requires Vite 7 and says so at startup, but the lockfile resolves
       # Vite 8 for Astro 7. Pin the pair so this leg tests a combination users have.
       # Only the package is pinned; the recipes are not part of this leg.
@@ -113,7 +113,7 @@ jobs:
       # Print the pairing this leg actually resolved rather than reasoning about it
       # from the lockfile.
       - name: Report the Astro and Vite pairing under test
-        working-directory: packages/astro-aeo
+        working-directory: astro-aeo
         run: |
           node -e "
           const { createRequire } = require('node:module');
@@ -205,12 +205,12 @@ jobs:
         run: pnpm install --frozen-lockfile
       # No upload here: that needs `security-events: write`, which a pull request from a fork lacks.
       # The action stays at the repository root; the CLI it runs is the package's own,
-      # installed in packages/astro-aeo through its self link.
+      # installed in astro-aeo through its self link.
       - name: A clean build passes
         id: clean
         uses: ./
         with:
-          working-directory: packages/astro-aeo
+          working-directory: astro-aeo
           target: test/fixtures/prebuilt/dist-valid
           upload-sarif: 'false'
       - name: The report is SARIF 2.1.0
@@ -220,12 +220,12 @@ jobs:
         continue-on-error: true
         uses: ./
         with:
-          working-directory: packages/astro-aeo
+          working-directory: astro-aeo
           target: test/fixtures/prebuilt/dist-broken
           upload-sarif: 'false'
           sarif-file: broken.sarif
       - name: The failure was reported, and only after the report existed
-        working-directory: packages/astro-aeo
+        working-directory: astro-aeo
         run: test "${{ steps.broken.outcome }}" = "failure" && test -s broken.sarif
 
   action-upload:
@@ -252,11 +252,11 @@ jobs:
         id: upload
         uses: ./
         with:
-          working-directory: packages/astro-aeo
+          working-directory: astro-aeo
           target: test/fixtures/prebuilt/dist-valid
           sarif-file: astro-aeo-upload.sarif
       - name: Record what was uploaded
-        working-directory: packages/astro-aeo
+        working-directory: astro-aeo
         run: |
           echo "uploaded ${{ steps.upload.outputs.sarif-file }} (exit ${{ steps.upload.outputs.exit-code }})"
           node -e "const s=JSON.parse(require('fs').readFileSync('astro-aeo-upload.sarif','utf8'));console.log(s.runs[0].results.length,'results')"
@@ -275,7 +275,7 @@ jobs:
     # `pnpm install` there still installs the whole workspace.
     defaults:
       run:
-        working-directory: packages/astro-aeo
+        working-directory: astro-aeo
     steps:
       - uses: actions/checkout@v7
         with:

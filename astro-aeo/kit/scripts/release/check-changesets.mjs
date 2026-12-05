@@ -52,7 +52,7 @@ function gitShow(specifier) {
 /**
  * The package's folder at the base reference, as a Git path prefix: where the working tree
  * has it, or the repository root (`''`) for a base from before the package moved into
- * packages/astro-aeo/.
+ * astro-aeo/.
  */
 function basePackageDirectory() {
   const current = relative(REPO_ROOT, PACKAGE_ROOT).split(sep).join('/');

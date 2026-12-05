@@ -2,7 +2,7 @@
 // Templates are the example projects in the `recipes/` folder of the repository clone this tool
 // runs in; there is no other source. `recipeTemplate` turns a recipe folder into a template: the
 // files git tracks there (so never `node_modules`, `dist`, `.astro` or other build output), with
-// the `astro-aeo` dependency pinned to `^<version of packages/astro-aeo>`. In the template's
+// the `astro-aeo` dependency pinned to `^<version in astro-aeo/package.json>`. In the template's
 // Markdown files, a relative link that leaves the recipe folder (to a sibling recipe, say)
 // becomes an absolute URL on GitHub, because a scaffolded copy has no siblings.
 //
@@ -38,10 +38,10 @@ import { dirname, join, posix } from 'node:path';
  * @typedef {object} Repository
  * @property {string} root Absolute path of the clone.
  * @property {string} recipesDir Absolute path of `recipes/`.
- * @property {string} astroAeoVersion The version of `packages/astro-aeo`, which every template
+ * @property {string} astroAeoVersion The version in `astro-aeo/package.json`, which every template
  *   pins as `^<version>`.
  * @property {string} webUrl The repository's web address, from `repository.url` in
- *   `packages/astro-aeo/package.json`, for example `https://github.com/ZAAI-com/Astro-AEO`.
+ *   `astro-aeo/package.json`, for example `https://github.com/ZAAI-com/Astro-AEO`.
  */
 
 /**
@@ -297,7 +297,7 @@ export async function readRecipeIndex(recipesDir) {
 
 /**
  * The repository this copy of the tool sits in: the nearest ancestor of `packageRoot` with a
- * `pnpm-workspace.yaml`, `recipes/README.md` and `packages/astro-aeo/package.json`.
+ * `pnpm-workspace.yaml`, `recipes/README.md` and `astro-aeo/package.json`.
  *
  * @param {string} packageRoot
  * @returns {Promise<Repository>}
@@ -305,12 +305,12 @@ export async function readRecipeIndex(recipesDir) {
 export async function findRepository(packageRoot) {
   let directory = packageRoot;
   for (;;) {
-    const astroAeo = join(directory, 'packages', 'astro-aeo', 'package.json');
+    const astroAeo = join(directory, 'astro-aeo', 'package.json');
     if (existsSync(join(directory, 'pnpm-workspace.yaml')) && existsSync(join(directory, 'recipes', 'README.md')) && existsSync(astroAeo)) {
       const pkg = JSON.parse(await readFile(astroAeo, 'utf8'));
       const webUrl = repositoryWebUrl(String(pkg.repository?.url ?? pkg.repository ?? ''));
       if (!/^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(webUrl)) {
-        throw new Error(`the repository.url of packages/astro-aeo/package.json is not a GitHub repository: ${webUrl}`);
+        throw new Error(`the repository.url of astro-aeo/package.json is not a GitHub repository: ${webUrl}`);
       }
       return { root: directory, recipesDir: join(directory, 'recipes'), astroAeoVersion: pkg.version, webUrl };
     }

@@ -2,7 +2,7 @@
 
 The benchmark harness records extraction time, retained heap, package size, runtime corpus fan-out,
 optional request latency, and optional adapter bundle sizes as JSON. Run the commands on this page
-in the package folder, `packages/astro-aeo/`; `.context/` is the repository root's scratch folder.
+in the package folder, `astro-aeo/`; `.context/` is the repository root's scratch folder.
 
 ```bash
 node --expose-gc kit/benchmarks/run.mjs

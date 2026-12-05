@@ -12,7 +12,7 @@ describe('withTarball', () => {
     expect(withTarball(scaffolded, { version: '2.1.0', tarball: '/tmp/pack/astro-aeo-2.1.0.tgz' })).toBe(scaffolded.replace('"^2.1.0"', '"file:/tmp/pack/astro-aeo-2.1.0.tgz"'));
   });
 
-  test('fails unless the starter pinned ^<version of packages/astro-aeo>', () => {
+  test('fails unless the starter pinned ^<version in astro-aeo/package.json>', () => {
     expect(() => withTarball(scaffolded, { version: '2.2.0', tarball: '/tmp/x.tgz' })).toThrow('the scaffolded project declares astro-aeo ^2.1.0, not ^2.2.0');
     expect(() => withTarball('{"dependencies":{}}', { version: '2.1.0', tarball: '/tmp/x.tgz' })).toThrow('declares astro-aeo undefined');
   });

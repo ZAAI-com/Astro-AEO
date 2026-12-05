@@ -4,7 +4,7 @@
 //
 // Recipes declare a plain semver range for astro-aeo (for example "^2.0.0") so a user can
 // copy a recipe folder out of the repository and install it from npm. Inside the workspace,
-// pnpm links that range to packages/astro-aeo only while the range includes the package's
+// pnpm links that range to astro-aeo only while the range includes the package's
 // version (linkWorkspacePackages). Once a release moves the version outside the range, pnpm
 // would quietly download the published package instead, and `test:recipes` would test the
 // last release rather than the code under review. This check fails first. For each folder
@@ -118,5 +118,5 @@ if (isEntryPoint(import.meta.url)) {
     for (const error of errors) console.error(error);
     process.exit(1);
   }
-  console.log(`${facts.recipes.length} recipes are workspace members and link ${facts.packageName} from ${facts.packagePath}.`);
+  console.log(`${facts.recipes.length} recipes are workspace members and link ${facts.packageName} from ${facts.packagePath}/.`);
 }

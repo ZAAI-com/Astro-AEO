@@ -5,7 +5,7 @@
 //
 // docs/README.md is canonical: GitHub shows it on the repository's front page, and a
 // published error message links to its "Migrating to 2.0" anchor. npm shows the README
-// inside the published folder, packages/astro-aeo/, and resolves its relative links from
+// inside the published folder, astro-aeo/, and resolves its relative links from
 // that folder (through `repository.directory`). The copy is therefore the source README
 // with its relative links re-based: each target is resolved against the source file's
 // folder, then written relative to the package folder, while absolute URLs, root-absolute
@@ -26,7 +26,7 @@ export const SYNCED = /** @type {Array<keyof typeof SOURCES>} */ (Object.keys(SO
  * One relative link target re-based from the source file's folder to the package folder.
  *
  * @param {string} target The link destination as written.
- * @param {string} folder The package folder, repository-relative, for example `packages/astro-aeo`.
+ * @param {string} folder The package folder, repository-relative, for example `astro-aeo`.
  * @param {string} [sourceFolder] The source file's folder, repository-relative, for example `docs`; empty for the repository root.
  * @returns {string}
  */

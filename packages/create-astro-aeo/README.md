@@ -64,7 +64,7 @@ the rest. Every project's `README.md` says what it shows and which files to look
 | `--dry-run` | Print the files it would write and the command it would run, and write nothing. |
 | `--force` | Scaffold into a folder that is not empty, overwriting files of the same name. |
 | `-h`, `--help` | Print the usage and exit. |
-| `-v`, `--version` | Print the `astro-aeo` version that new projects pin (as `^<version>`), the one in `packages/astro-aeo/package.json`, and exit. The tool has no version of its own. |
+| `-v`, `--version` | Print the `astro-aeo` version that new projects pin (as `^<version>`), the one in `astro-aeo/package.json`, and exit. The tool has no version of its own. |
 
 Questions appear only for what no option settles, and only in an interactive terminal. Without a
 terminal (in CI, for example) the folder is required, the template defaults to `marketing`, and
@@ -80,7 +80,7 @@ nothing is installed unless `--install` is given.
 2. Copies the files git tracks in the recipe into the folder (never `node_modules`, `dist` or other
    build output), and never writes outside it.
 3. Sets the `name` in `package.json` and pins its `astro-aeo` dependency to
-   `^<version of packages/astro-aeo>`. Relative Markdown links that leave the recipe (to a sibling
+   `^<version in astro-aeo/package.json>`. Relative Markdown links that leave the recipe (to a sibling
    recipe, say) become GitHub URLs, because the copy has no siblings. The rest of the recipe stays
    as it is.
 4. With `--install` (or a yes to the question), runs `npm install`, `pnpm install`, `yarn install`
@@ -98,7 +98,7 @@ pnpm run test:starter      # node --test "src/**/*.test.js"
 pnpm run typecheck:starter # tsc --noEmit -p src
 ```
 
-[The starter tool](../astro-aeo/test/README.md#the-starter-tool) says what the suite covers, and the
+[The starter tool](../../astro-aeo/test/README.md#the-starter-tool) says what the suite covers, and the
 full release gate scaffolds `blog` and `starlight` with it, installs them with the packed
 `astro-aeo`, builds and audits them.
 

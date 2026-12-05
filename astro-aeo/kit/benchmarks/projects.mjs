@@ -198,7 +198,7 @@ try {
 }
 
 /**
- * The package's folder in a checkout: where this working tree keeps it (packages/astro-aeo/),
+ * The package's folder in a checkout: where this working tree keeps it (astro-aeo/),
  * or the checkout's root for a release from before the package moved, such as 1.6.0.
  *
  * @param {string} checkout  Root of a repository checkout.

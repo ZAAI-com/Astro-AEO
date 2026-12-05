@@ -6,16 +6,16 @@ picture of `astro-aeo` for someone who knows JavaScript and Astro but not this c
 the 23 feature folders has its own README for the detail of that feature;
 [Features](#features) lists them. Testing and releasing have their own pages: the
 [test README](../test/README.md) and the [release guide](../kit/scripts/release/README.md). User
-documentation starts at the repository [README](../../../docs/README.md).
+documentation starts at the repository [README](../../docs/README.md).
 
 The layout is data in [`test/repo/architecture.config.js`](../test/repo/architecture.config.js),
 and [`test/repo/architecture.test.js`](../test/repo/architecture.test.js) enforces its zone,
 import and layout rules (see [the guard](#the-guard)).
 
-The repository is a pnpm workspace. The published package lives in `packages/astro-aeo/`, and
+The repository is a pnpm workspace. The published package lives in `astro-aeo/` at the root, and
 the example projects in `recipes/` are workspace members that link it from the working tree.
 **Paths on this page that start with `src/`, `schema/`, `test/` or `kit/scripts/` (and
-`kit/benchmarks/`) are relative to `packages/astro-aeo/`.** `docs/`, `recipes/`, `.github/`,
+`kit/benchmarks/`) are relative to `astro-aeo/`.** `docs/`, `recipes/`, `.github/`,
 `.changeset/`, `action.yml` and the shared `kit/config/` bases are at the repository root.
 
 ## What the package does

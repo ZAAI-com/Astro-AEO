@@ -10,5 +10,5 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 
 exec pnpm --filter astro-aeo exec astro dev \
-  --root "$repo_root/packages/astro-aeo/test/fixtures/sites/demo" \
+  --root "$repo_root/astro-aeo/test/fixtures/sites/demo" \
   --port "${CONDUCTOR_PORT:?CONDUCTOR_PORT is not set}"

@@ -3,14 +3,14 @@
 Thank you for helping improve Astro-AEO. The package is published as plain ESM without a build
 step, so changes must work directly from the source files as well as from the npm tarball.
 
-The repository is a pnpm workspace: the package lives in `packages/astro-aeo/`, and the example
+The repository is a pnpm workspace: the package lives in `astro-aeo/` at the root, and the example
 projects in `recipes/` are members that link it from the working tree. Paths such as `src/`,
-`test/` or `kit/scripts/` in the contributor pages are relative to `packages/astro-aeo/`.
+`test/` or `kit/scripts/` in the contributor pages are relative to `astro-aeo/`.
 
-Start with the contributor pages: the [source map](../packages/astro-aeo/src/README.md) (how the
+Start with the contributor pages: the [source map](../astro-aeo/src/README.md) (how the
 features fit together; it lists every feature folder),
-[testing](../packages/astro-aeo/test/README.md) (running and placing tests) and
-[releasing](../packages/astro-aeo/kit/scripts/release/README.md) (changesets and the release
+[testing](../astro-aeo/test/README.md) (running and placing tests) and
+[releasing](../astro-aeo/kit/scripts/release/README.md) (changesets and the release
 gates). Read a folder's README before you change it.
 
 ## Development setup
@@ -40,7 +40,7 @@ because Vitest runs files concurrently and two Astro builds cannot safely share 
 
 - Use plain ESM JavaScript with `// @ts-check` and JSDoc.
 - Keep edge-safe code free of `node:` imports. Edge-safe code is every file under `src/` outside
-  the Node zone; the [source map](../packages/astro-aeo/src/README.md#where-code-may-run) says which files those are,
+  the Node zone; the [source map](../astro-aeo/src/README.md#where-code-may-run) says which files those are,
   and `test/repo/architecture.test.js` enforces it.
 - Update public declarations in the same change as their implementation.
 - Keep configuration changes additive within a major. A rename keeps the old key working with

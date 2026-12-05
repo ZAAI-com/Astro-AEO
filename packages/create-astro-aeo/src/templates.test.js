@@ -64,8 +64,8 @@ describe('recipe descriptions', () => {
 });
 
 describe('the repository source', () => {
-  test('is the clone this tool sits in, with the version of packages/astro-aeo', async () => {
-    const pkg = JSON.parse(await readFile(join(repository.recipesDir, '..', 'packages', 'astro-aeo', 'package.json'), 'utf8'));
+  test('is the clone this tool sits in, with the version of astro-aeo/', async () => {
+    const pkg = JSON.parse(await readFile(join(repository.recipesDir, '..', 'astro-aeo', 'package.json'), 'utf8'));
     assert.equal(repository.astroAeoVersion, pkg.version);
     assert.equal(repository.recipesDir, join(PACKAGE_ROOT, '..', '..', 'recipes'));
   });
@@ -101,7 +101,7 @@ describe('links that leave the recipe', () => {
   /** @param {string} markdown */
   const rewrite = (markdown) => rewriteMarkdownLinks(markdown, (target) => outsideLinkTarget(target, context));
 
-  test('the repository address comes from repository.url of packages/astro-aeo', async () => {
+  test('the repository address comes from repository.url of astro-aeo/package.json', async () => {
     assert.equal(repositoryWebUrl('git+https://github.com/ZAAI-com/Astro-AEO.git'), repository);
     assert.equal((await findRepository(PACKAGE_ROOT)).webUrl, repository);
   });

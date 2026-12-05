@@ -55,5 +55,5 @@ jobs:
           ASTRO_AEO_ADAPTER_RUNTIMES: node,cloudflare,deno,bun
       # The published package is the workspace member, not the private root.
       - name: Publish to npm with OIDC and provenance
-        working-directory: packages/astro-aeo
+        working-directory: astro-aeo
         run: npm publish --provenance --access public

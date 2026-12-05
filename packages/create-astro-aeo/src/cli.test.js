@@ -148,7 +148,7 @@ describe('information', () => {
     assert.equal(help.code, 0);
     assert.match(help.out, /^Usage:\n/);
     const version = await cli(['--version']);
-    const pkg = JSON.parse(await readFile(join(repository.recipesDir, '..', 'packages', 'astro-aeo', 'package.json'), 'utf8'));
+    const pkg = JSON.parse(await readFile(join(repository.recipesDir, '..', 'astro-aeo', 'package.json'), 'utf8'));
     assert.equal(version.code, 0);
     assert.equal(version.out, `${pkg.version}\n`);
     assert.notEqual(pkg.version, '0.0.0');
@@ -228,7 +228,7 @@ describe('--dry-run', () => {
 });
 
 const entries = await readRecipeIndex(repository.recipesDir);
-const { version } = JSON.parse(await readFile(join(repository.recipesDir, '..', 'packages', 'astro-aeo', 'package.json'), 'utf8'));
+const { version } = JSON.parse(await readFile(join(repository.recipesDir, '..', 'astro-aeo', 'package.json'), 'utf8'));
 
 describe('scaffolding', () => {
   for (const entry of entries) {

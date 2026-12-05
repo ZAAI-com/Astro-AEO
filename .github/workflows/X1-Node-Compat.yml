@@ -49,7 +49,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Run the real Node-server compatibility contract
-        run: node packages/astro-aeo/kit/scripts/checks/test-node-server-compat.mjs
+        run: node astro-aeo/kit/scripts/checks/test-node-server-compat.mjs
         env:
           ASTRO_AEO_EXPECT_ASTRO: ${{ matrix.astro }}
           ASTRO_AEO_EXPECT_NODE_ADAPTER: ${{ matrix.adapter }}

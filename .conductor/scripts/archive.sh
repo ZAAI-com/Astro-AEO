@@ -2,4 +2,4 @@
 # Light cleanup of gitignored build/test artifacts before the workspace is archived.
 set -euo pipefail
 
-rm -rf packages/astro-aeo/test/fixtures/sites/demo/dist packages/astro-aeo/test/fixtures/sites/demo/.astro packages/astro-aeo/coverage
+rm -rf astro-aeo/test/fixtures/sites/demo/dist astro-aeo/test/fixtures/sites/demo/.astro astro-aeo/coverage

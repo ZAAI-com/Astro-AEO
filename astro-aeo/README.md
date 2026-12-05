@@ -48,10 +48,10 @@ bun add astro-aeo
 # npm install astro-aeo
 ```
 
-Astro-AEO requires Astro 6 or newer and Node 22.22.1+ (Astro 5 and Node 20 projects can stay on 1.6.x). Install it from the npm registry as shown above. It ships as plain ESM with no build step, so pnpm can also install it straight from git. The package lives in the repository's `packages/astro-aeo` folder, which pnpm selects with `path:` (add a branch, tag or commit before it, as in `#main&path:/packages/astro-aeo`):
+Astro-AEO requires Astro 6 or newer and Node 22.22.1+ (Astro 5 and Node 20 projects can stay on 1.6.x). Install it from the npm registry as shown above. It ships as plain ESM with no build step, so pnpm can also install it straight from git. The package lives in the repository's `astro-aeo/` folder, which pnpm selects with `path:` (add a branch, tag or commit before it, as in `#main&path:/astro-aeo`):
 
 ```bash
-pnpm add "github:ZAAI-com/Astro-AEO#path:/packages/astro-aeo"
+pnpm add "github:ZAAI-com/Astro-AEO#path:/astro-aeo"
 ```
 
 npm, yarn and Bun cannot install a package from a folder inside a git repository, so use the registry with them.
@@ -126,7 +126,7 @@ Each feature has its own page.
 | EmDash CMS sites | [EmDash CMS integration](src/emdash/README.md) |
 | `astro-aeo validate` | [Validator CLI](src/cli/README.md) |
 | `astro-aeo audit`, publishing advice, content optimization | [Audit](src/audit/README.md) |
-| Every audit rule ID | [Audit rules](../../docs/rules.md) |
+| Every audit rule ID | [Audit rules](../docs/rules.md) |
 | `astro-aeo doctor` and `astro-aeo fix` | [Doctor and fix](src/doctor/README.md) |
 | `astro-aeo report` | [Read-only data reports](src/reports/README.md) |
 | How build and request-time processing fit together | [How It Works](src/integration/README.md) |
@@ -157,7 +157,7 @@ handler on the Cloudflare, Netlify or Vercel edge. The plugin and the handlers a
 `npx astro-aeo audit` checks a build directory or a deployed URL for broken links and anchors,
 duplicate metadata, companion quality, JSON-LD validity and hreflang, in seven report formats. Options,
 scores and content advice are in [Audit](src/audit/README.md); every rule is listed in
-[docs/rules.md](../../docs/rules.md).
+[docs/rules.md](../docs/rules.md).
 
 ## Doctor and fix
 
@@ -188,7 +188,7 @@ are uploaded even when they fail the job. Set `upload-sarif: 'false'` where the 
 
 ## Recipes
 
-[`recipes/`](../../recipes/) holds small, complete projects: marketing, blog, Starlight, SaaS, commerce,
+[`recipes/`](../recipes/) holds small, complete projects: marketing, blog, Starlight, SaaS, commerce,
 local business, i18n, and SSR, plus six for EmDash: one per EmDash template (`emdash-blog`,
 `emdash-marketing`, `emdash-portfolio`, `emdash-starter`), a site that mixes them (`emdash`), and
 the same mix on Cloudflare (`emdash-cloudflare`). Each builds on its own and passes
@@ -196,11 +196,11 @@ the same mix on Cloudflare (`emdash-cloudflare`). Each builds on its own and pas
 
 To start a project from a recipe, copy its folder: it installs `astro-aeo` from npm like any other
 project. In a clone of this repository, `pnpm run create -- ../my-site --template blog` makes that
-copy for you ([create-astro-aeo](../create-astro-aeo/README.md)).
+copy for you ([create-astro-aeo](../packages/create-astro-aeo/README.md)).
 
 ## Upgrading
 
-Upgrade notes for 1.2, 1.3 and 1.4 are in [packages/astro-aeo/docs/migrating.md](docs/migrating.md).
+Upgrade notes for 1.2, 1.3 and 1.4 are in [astro-aeo/docs/migrating.md](docs/migrating.md).
 
 <a id="migrating-from-10"></a>
 
@@ -280,8 +280,8 @@ Kept: the flat `AeoPageRecord` fields (`url`, `mdHref`, `title`, `description`, 
 
 ## Contributing
 
-See [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md) for the workflow and
-[packages/astro-aeo/test/README.md](test/README.md) for the development commands
+See [.github/CONTRIBUTING.md](../.github/CONTRIBUTING.md) for the workflow and
+[astro-aeo/test/README.md](test/README.md) for the development commands
 and test suites.
 
 ## License

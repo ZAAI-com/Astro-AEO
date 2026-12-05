@@ -1,10 +1,10 @@
 # Kit: maintainer tooling
 
-`packages/astro-aeo/kit/` is everything a maintainer runs against the package and nothing a user
+`astro-aeo/kit/` is everything a maintainer runs against the package and nothing a user
 receives: whatever imports or measures the package's source lives here. The package's `files` list
 ships only `src`, `schema`, `README.md` and `LICENSE`, and the tarball check in
 `kit/scripts/release/package-smoke.mjs` fails if repository tooling reaches the packed package.
-Paths below are relative to `packages/astro-aeo/`.
+Paths below are relative to `astro-aeo/`.
 
 | Folder | Holds |
 | --- | --- |
@@ -14,7 +14,7 @@ Paths below are relative to `packages/astro-aeo/`.
 | [`release-evidence/`](release-evidence/README.md) | One record per release decision, gate or sign-off, never rewritten |
 
 The configs shared by every package, the TypeScript and Biome bases, stay at the repository
-root in [`kit/config/`](../../../kit/config/README.md).
+root in [`kit/config/`](../../kit/config/README.md).
 
 ## Finding the roots
 
@@ -27,7 +27,7 @@ marker file:
 | `PACKAGE_ROOT` | nearest `package.json` | The published package: `src`, `schema`, `package.json`, `CHANGELOG.md` |
 | `REPO_ROOT` | nearest `pnpm-workspace.yaml` | The repository: `.changeset`, `.github`, `action.yml`, `docs`, `recipes`, `kit/config` (with `.tool-versions`) |
 
-`PACKAGE_ROOT` is `packages/astro-aeo/` and `REPO_ROOT` the workspace root two levels above it
+`PACKAGE_ROOT` is `astro-aeo/` and `REPO_ROOT` the workspace root one level above it
 (`test/repo/roots.test.js` pins that). Tests take the same roots through
 [`test/setup/paths.js`](../test/setup/paths.js).
 
@@ -39,7 +39,7 @@ and are allowed.)
 ## Common commands
 
 Run them from the repository root, where each script delegates to the package with
-`pnpm --filter astro-aeo run <script>`, or inside `packages/astro-aeo/`. The Biome and
+`pnpm --filter astro-aeo run <script>`, or inside `astro-aeo/`. The Biome and
 Changesets commands exist only at the root, because they cover the whole repository.
 
 | Command | Does |

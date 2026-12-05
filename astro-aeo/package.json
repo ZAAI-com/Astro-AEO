@@ -8,7 +8,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ZAAI-com/Astro-AEO.git",
-    "directory": "packages/astro-aeo"
+    "directory": "astro-aeo"
   },
   "homepage": "https://zaai.com/astro-aeo/",
   "bugs": {

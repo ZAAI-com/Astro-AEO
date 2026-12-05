@@ -1,7 +1,7 @@
 {
   "name": "astro-aeo-workspace",
   "private": true,
-  "description": "Workspace root of the astro-aeo repository. The published package is packages/astro-aeo; packages/create-astro-aeo is a private repository tool.",
+  "description": "Workspace root of the astro-aeo repository. The published package is astro-aeo/, the only package at the root; packages/create-astro-aeo is a private repository tool.",
   "type": "module",
   "license": "MIT",
   "engines": {

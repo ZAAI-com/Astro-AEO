@@ -29,7 +29,7 @@ function findUp(marker) {
 /**
  * Root of the published package: the nearest directory with a `package.json`.
  * Package files live here: `src`, `schema`, `package.json`, `CHANGELOG.md`.
- * Today it is the repository root; after the monorepo move it is `packages/astro-aeo`.
+ * In this repository it is `astro-aeo/`, the package folder at the workspace root.
  */
 export const PACKAGE_ROOT = findUp('package.json');
 

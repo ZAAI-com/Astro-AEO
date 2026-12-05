@@ -441,7 +441,7 @@ function matches(pattern, entry) {
 /**
  * The package's folder inside a tree, as a path prefix: the working tree's folder when the
  * tree has the package there, otherwise the tree's root. Releases up to 2.0.1 kept the
- * package at the repository root; later ones keep it in packages/astro-aeo/, where the root
+ * package at the repository root; later ones keep it in astro-aeo/, where the root
  * `package.json` is the private workspace manifest. A candidate counts only when its
  * `package.json` names the package.
  *

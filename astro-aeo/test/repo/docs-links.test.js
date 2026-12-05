@@ -13,10 +13,10 @@ import { REPO_ROOT } from '../setup/paths.js';
  * Files whose own links are not checked: history, generated output, and the content pages
  * of recipe sites, whose links are URLs of the built site rather than repository paths.
  */
-const SKIP_SOURCES = [/^packages\/astro-aeo\/CHANGELOG\.md$/, /^packages\/astro-aeo\/kit\/release-evidence\//, /^docs\/rules\.md$/, /^packages\/astro-aeo\/test\/fixtures\//, /^recipes\/[^/]+\/src\//, /(^|\/)node_modules\//];
+const SKIP_SOURCES = [/^astro-aeo\/CHANGELOG\.md$/, /^astro-aeo\/kit\/release-evidence\//, /^docs\/rules\.md$/, /^astro-aeo\/test\/fixtures\//, /^recipes\/[^/]+\/src\//, /(^|\/)node_modules\//];
 
 /** Targets whose anchors are not checked (existence still is): frozen history. */
-const HISTORY_TARGETS = [/^packages\/astro-aeo\/CHANGELOG\.md$/, /^packages\/astro-aeo\/kit\/release-evidence\//];
+const HISTORY_TARGETS = [/^astro-aeo\/CHANGELOG\.md$/, /^astro-aeo\/kit\/release-evidence\//];
 
 /**
  * Known broken links, as `source -> target`. Keep this list short and explain each entry.
@@ -193,7 +193,7 @@ describe('Markdown links', () => {
     // Floors: an empty or broken scan must not pass silently.
     expect(sources.length).toBeGreaterThanOrEqual(40);
     expect(sources).toContain('docs/README.md');
-    expect(sources).toContain('packages/astro-aeo/src/config/README.md');
+    expect(sources).toContain('astro-aeo/src/config/README.md');
     expect(result.links).toBeGreaterThanOrEqual(100);
     expect(result.anchors).toBeGreaterThanOrEqual(10);
   });

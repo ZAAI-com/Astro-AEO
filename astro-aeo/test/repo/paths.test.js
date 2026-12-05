@@ -7,7 +7,7 @@
 // first segment is a tracked top-level entry of the directory it resolves from, or of
 // the package root, so ordinary words never need guessing. The second rule matters at
 // the repository root: `src/` or `test/` there can only be a package path that lost
-// its `packages/astro-aeo/` prefix.
+// its `astro-aeo/` prefix.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -256,11 +256,13 @@ function listFiles(directory, /** @type {RegExp} */ pattern) {
     .map((name) => `${directory}/${name}`);
 }
 
-/** The workspace members under `packages/` (the published package and the private starter tool): every folder there with a manifest. */
-const MEMBER_ROOTS = readdirSync(join(REPO_ROOT, 'packages'))
-  .map((name) => join(REPO_ROOT, 'packages', name))
-  .filter((root) => existsSync(join(root, 'package.json')))
-  .sort();
+/** The package workspace members: the published package (`astro-aeo/`, the one package at the root) and every folder under `packages/` with a manifest (the private starter tool). */
+const MEMBER_ROOTS = [
+  PACKAGE_ROOT,
+  ...readdirSync(join(REPO_ROOT, 'packages'))
+    .map((name) => join(REPO_ROOT, 'packages', name))
+    .filter((root) => existsSync(join(root, 'package.json'))),
+].sort();
 
 const sources = {
   workflows: [...listFiles('.github/workflows', /\.ya?ml$/), 'action.yml'].flatMap((file) => workflowCandidates(file, parse(readFileSync(join(REPO_ROOT, file), 'utf8')))),
@@ -341,14 +343,14 @@ describe('path extractor', () => {
             {
               name: 'Audit',
               uses: './',
-              with: { target: 'packages/astro-aeo/test/fixtures/prebuilt/dist-valid/' },
+              with: { target: 'astro-aeo/test/fixtures/prebuilt/dist-valid/' },
             },
             // The action's other inputs resolve from its `working-directory` input.
             {
               name: 'Audit in the package',
               uses: './',
               with: {
-                'working-directory': 'packages/astro-aeo',
+                'working-directory': 'astro-aeo',
                 target: 'test/fixtures/prebuilt/dist-valid',
                 'sarif-file': 'test/fixtures/prebuilt/dist-gone/out.sarif',
               },
@@ -360,7 +362,7 @@ describe('path extractor', () => {
     };
     expect(missingPaths(workflowCandidates('.github/workflows/fake.yml', workflow))).toEqual([
       'test/fixtures/prebuilt/dist-renamed (named by .github/workflows/fake.yml, job smoke, step "CLI runs")',
-      'packages/astro-aeo/test/fixtures/prebuilt/dist-gone/out.sarif (named by .github/workflows/fake.yml, job smoke, step "Audit in the package")',
+      'astro-aeo/test/fixtures/prebuilt/dist-gone/out.sarif (named by .github/workflows/fake.yml, job smoke, step "Audit in the package")',
       '.github/workflows/W-Missing.yml (named by .github/workflows/fake.yml, job compat)',
     ]);
   });
@@ -375,9 +377,9 @@ describe('path extractor', () => {
       exports: { './gone': { types: './src/gone.d.ts', default: './src/index.js' } },
     };
     expect(missingPaths(packageCandidates(pkg, PACKAGE_ROOT))).toEqual([
-      'packages/astro-aeo/kit/scripts/schema/check-schema-gone.mjs (named by packages/astro-aeo/package.json, script schema:check)',
-      'packages/astro-aeo/bin/missing.js (named by packages/astro-aeo/package.json, bin astro-aeo)',
-      'packages/astro-aeo/src/gone.d.ts (named by packages/astro-aeo/package.json, exports ./gone types)',
+      'astro-aeo/kit/scripts/schema/check-schema-gone.mjs (named by astro-aeo/package.json, script schema:check)',
+      'astro-aeo/bin/missing.js (named by astro-aeo/package.json, bin astro-aeo)',
+      'astro-aeo/src/gone.d.ts (named by astro-aeo/package.json, exports ./gone types)',
     ]);
   });
 

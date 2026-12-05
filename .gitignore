@@ -23,6 +23,6 @@ coverage/
 .mantic/
 
 # Conductor workspace scratch: release-evidence screenshots, submitted fixtures and
-# gate logs are kept local. packages/astro-aeo/kit/release-evidence/ records their hashes
+# gate logs are kept local. astro-aeo/kit/release-evidence/ records their hashes
 # instead.
 .context/

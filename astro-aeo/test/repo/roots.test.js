@@ -21,9 +21,9 @@ describe('repository roots', () => {
     }
   });
 
-  // The package is a member of the pnpm workspace, two levels below the repository root.
-  test('the package sits in packages/astro-aeo of the workspace', () => {
-    expect(relative(REPO_ROOT, PACKAGE_ROOT).split(sep).join('/')).toBe('packages/astro-aeo');
+  // The package is a member of the pnpm workspace, in the astro-aeo/ folder at the repository root.
+  test('the package sits in astro-aeo/ at the root of the workspace', () => {
+    expect(relative(REPO_ROOT, PACKAGE_ROOT).split(sep).join('/')).toBe('astro-aeo');
   });
 
   test('fixture() resolves an existing fixture directory', () => {

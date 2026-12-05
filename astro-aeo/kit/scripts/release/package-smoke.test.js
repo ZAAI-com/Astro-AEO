@@ -142,7 +142,7 @@ describe('derivePackRequirements', () => {
 
 describe('git dependency specifier', () => {
   test("selects the package folder of a workspace with pnpm's path selector", () => {
-    expect(gitDependency('abc123', '/repo', '/repo/packages/astro-aeo')).toBe('git+file:///repo#abc123&path:/packages/astro-aeo');
+    expect(gitDependency('abc123', '/repo', '/repo/astro-aeo')).toBe('git+file:///repo#abc123&path:/astro-aeo');
   });
 
   test('names no folder when the package is the repository', () => {

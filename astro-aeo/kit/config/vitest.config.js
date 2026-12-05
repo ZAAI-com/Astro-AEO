@@ -7,7 +7,7 @@ import { defineConfig } from 'vitest/config';
 // Inline projects inherit everything below `test` here except `projects`, `name` and
 // `root`; arrays such as `exclude` are concatenated with each project's own.
 
-// Package root: two levels up, today and after the package moves into packages/astro-aeo/.
+// Package root: two levels up from kit/config/, wherever the package folder sits.
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
 // Node always runs. Cloudflare, Deno, and Bun are selected explicitly by the test

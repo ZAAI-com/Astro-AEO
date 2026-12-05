@@ -9,16 +9,16 @@ run against the working tree as it would ship. For the module layout see the
 [source map](../src/README.md); for the release gate see the
 [release guide](../kit/scripts/release/README.md).
 
-The package lives in `packages/astro-aeo/` of a pnpm workspace. Paths on this page that start
+The package lives in `astro-aeo/` at the root of a pnpm workspace. Paths on this page that start
 with `src/`, `schema/`, `test/` or `kit/` are relative to it, except the shared `kit/config/`
 bases, which sit at the repository root like `recipes/`. Run the commands below from the
 repository root: each delegates to the package with `pnpm --filter astro-aeo run <script>`. They
-also work inside `packages/astro-aeo/`, except the Biome and Changesets commands, which exist
+also work inside `astro-aeo/`, except the Biome and Changesets commands, which exist
 only at the root.
 
-Working on this repo with an AI agent? See [`.claude/CLAUDE.md`](../../../.claude/CLAUDE.md) for
+Working on this repo with an AI agent? See [`.claude/CLAUDE.md`](../../.claude/CLAUDE.md) for
 the rules that span features. Notable changes are tracked in
-[`packages/astro-aeo/CHANGELOG.md`](../CHANGELOG.md).
+[`astro-aeo/CHANGELOG.md`](../CHANGELOG.md).
 
 ## Quick start
 
@@ -132,13 +132,13 @@ members: each is built with the Astro it installs, after `recipes.test.js` check
 `astro-aeo` links this working tree (`kit/scripts/checks/check-recipe-links.mjs`).
 
 Always run the projects through the package scripts, which pass `--config` and `--project` (from
-the repository root or from `packages/astro-aeo/`). With `projects` set, a bare `vitest run`
+the repository root or from `astro-aeo/`). With `projects` set, a bare `vitest run`
 would run every project, the slow ones included, and Vitest does not discover a config outside its
 working directory, so a caller that bypasses the scripts must pass both. Run it in the package
 folder:
 
 ```bash
-cd packages/astro-aeo
+cd astro-aeo
 pnpm exec vitest run --config kit/config/vitest.config.js --project unit src/page
 ```
 
@@ -186,7 +186,7 @@ current implementation:
 
 The package's [`.gitattributes`](../.gitattributes) marks these files and the prebuilt and
 real-page HTML fixtures `-text`, so Git never converts their line endings. Git attributes sit
-beside the files they rule: `packages/astro-aeo/`, `packages/create-astro-aeo/`, `docs/` and
+beside the files they rule: `astro-aeo/`, `packages/create-astro-aeo/`, `docs/` and
 `recipes/` each have a `.gitattributes` (LF line endings, plus which files GitHub treats as
 generated, vendored or documentation). Files at the root and in `kit/`, `.github/` and
 `.changeset/` have no attributes.
@@ -282,12 +282,12 @@ gate included. The usual fix is `pnpm run format`.
 When a rule flags code that is right as written, add
 `// biome-ignore lint/<group>/<rule>: <reason>` on the line above; the reason is required. A rule
 that does not fit the codebase at all is switched off in `biome.base.jsonc` with its reason.
-[`kit/config/README.md`](../../../kit/config/README.md) lists the conventions, including how to
+[`kit/config/README.md`](../../kit/config/README.md) lists the conventions, including how to
 write a JSDoc type so that Biome does not report its import as unused.
 
 ## What CI runs
 
-[`W1-Test.yml`](../../../.github/workflows/W1-Test.yml) runs on every pull request to `main` and
+[`W1-Test.yml`](../../.github/workflows/W1-Test.yml) runs on every pull request to `main` and
 every push to `main`:
 
 | Job | What it runs |
@@ -297,9 +297,9 @@ every push to `main`:
 | `test` (Astro 6 and Astro 7 legs) | On pull requests, Astro 7 leg only: `kit/scripts/release/check-changesets.mjs`. Both legs: `typecheck`, `test:types`, `test:types:js`, `pnpm test`, `test:dev`. Astro 7 leg only: `test:ssr`, `test:adapters:build`. The Astro 6 leg pins `astro@6` with `vite@7` in the package (`pnpm --filter astro-aeo add -D`). |
 | `adapter-runtime` | `test:adapters:runtime` with all four runtimes selected |
 | `edge-runtime` | `test:edge` |
-| `action-smoke` | The repository's audit action (`uses: ./`) on a valid and a broken prebuilt build, without SARIF upload, with `working-directory: packages/astro-aeo` so it runs the package's own CLI |
-| `astro-node-runtime` | [`X1-Node-Compat.yml`](../../../.github/workflows/X1-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
-| `node-compat` (Node 22.22.1, 24, 26) | Runs in `packages/astro-aeo/`. Installs with the `kit/config/.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks, the CLI, and the starter's `node:test` suite (in `packages/create-astro-aeo/`). The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
+| `action-smoke` | The repository's audit action (`uses: ./`) on a valid and a broken prebuilt build, without SARIF upload, with `working-directory: astro-aeo` so it runs the package's own CLI |
+| `astro-node-runtime` | [`X1-Node-Compat.yml`](../../.github/workflows/X1-Node-Compat.yml): the real Node-server contract on pinned pairs, Astro 6.2.2, 6.3.0, 7.2.0, 7.3.1 and 7.4.13 with their Node adapters |
+| `node-compat` (Node 22.22.1, 24, 26) | Runs in `astro-aeo/`. Installs with the `kit/config/.tool-versions` Node, then switches Node and runs import smoke tests, the `unit` project, the current-TypeScript check of `src`, both TypeScript 5.5 consumer checks, the CLI, and the starter's `node:test` suite (in `packages/create-astro-aeo/`). The 22.22.1 leg pins Astro 6 and Vite 7, because Astro 7.4 requires Node 22.23.4. |
 
 A manual dispatch of W1-Test runs all of the above plus two jobs that pull requests never run:
 `release-readiness` (the full `release:check -- --require-clean`) and `action-upload` (a real
@@ -315,6 +315,6 @@ packed-tarball and git-dependency installs, the starter's scaffold, build and au
 repository, the IndexNow network smoke test and both performance benchmarks. See
 [the release check](../kit/scripts/release/README.md#the-release-check).
 
-Tag publication ([`W2-Release.yml`](../../../.github/workflows/W2-Release.yml)) adds
+Tag publication ([`W2-Release.yml`](../../.github/workflows/W2-Release.yml)) adds
 `--require-clean`, checks that the numeric tag equals the package and changelog version, and
 refuses a dirty checkout before the packed-tarball and provider gates run.

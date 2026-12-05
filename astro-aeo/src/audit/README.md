@@ -10,7 +10,7 @@ npx astro-aeo audit https://example.com/ --max-pages 200
 anchors, duplicate titles, descriptions and canonicals, Markdown companion quality, JSON-LD validity
 through the schema graph validator, and hreflang targets and return links. When the project's
 `.astro/aeo-cache` manifests sit beside the build directory, the build's own diagnostics and ownership
-conflicts are reported too. Every rule ID is listed in [docs/rules.md](../../../../docs/rules.md); an ID is the same
+conflicts are reported too. Every rule ID is listed in [docs/rules.md](../../../docs/rules.md); an ID is the same
 string the build and `validate` already use as `code`.
 
 Offline audits resolve absolute and protocol-relative internal links, including hreflang, when the
@@ -270,7 +270,7 @@ by `test/repo/architecture.test.js`.
   verbatim. `rules.test.js` fails when any emitter under `src/` gains a code the registry lacks, or
   when the registry lists a code no source mentions.
 - `docs/rules.md` is generated from the registry (`node kit/scripts/schema/generate-rule-docs.mjs`,
-  run in `packages/astro-aeo/`) and `rules.test.js` compares it byte for byte. Never edit it by hand.
+  run in `astro-aeo/`) and `rules.test.js` compares it byte for byte. Never edit it by hand.
 - The order of `AUDIT_CATEGORIES` is part of the report contract.
 - `site-rules.js` runs over `PageFacts`, which `local.js` (a build directory), `live.js` (an
   anonymous, origin-allowlisted crawl) and `build.js` (`validation.onBuild: 'recommended'`) each

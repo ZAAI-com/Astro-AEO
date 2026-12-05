@@ -737,11 +737,11 @@ describe('package folder in a release tree', () => {
     'src/index.js': 'root layout',
     'docs/rules.md': '',
   };
-  // Later releases: a private workspace root, the package in packages/astro-aeo/.
+  // Later releases: a private workspace root, the package in astro-aeo/.
   const workspaceLayout = {
     'package.json': JSON.stringify({ name: 'astro-aeo-workspace', private: true }),
-    'packages/astro-aeo/package.json': manifest,
-    'packages/astro-aeo/src/index.js': 'workspace layout',
+    'astro-aeo/package.json': manifest,
+    'astro-aeo/src/index.js': 'workspace layout',
     'recipes/blog/package.json': JSON.stringify({ name: 'astro-aeo-recipe-blog' }),
     'docs/rules.md': '',
   };
@@ -749,10 +749,10 @@ describe('package folder in a release tree', () => {
   // At the root, the package's view is the whole tree; publishedRoots narrows it later.
   test.each([
     ['the root layout', rootLayout, '', ['docs/rules.md', 'package.json', 'src/index.js']],
-    ['the workspace layout', workspaceLayout, 'packages/astro-aeo/', ['package.json', 'src/index.js']],
+    ['the workspace layout', workspaceLayout, 'astro-aeo/', ['package.json', 'src/index.js']],
   ])('finds the package in %s', (_label, tree, prefix, expected) => {
     const files = Object.keys(tree);
-    expect(packagePrefixIn(files, reader(tree), 'astro-aeo', 'packages/astro-aeo')).toBe(prefix);
+    expect(packagePrefixIn(files, reader(tree), 'astro-aeo', 'astro-aeo')).toBe(prefix);
     const view = packageView(files, reader(tree), prefix);
     expect(view.files.sort()).toEqual(expected);
     expect(JSON.parse(view.read('package.json') ?? '{}').name).toBe('astro-aeo');
@@ -761,6 +761,6 @@ describe('package folder in a release tree', () => {
 
   test('a root manifest of another name is not the package', () => {
     const tree = { 'package.json': JSON.stringify({ name: 'astro-aeo-workspace' }) };
-    expect(() => packagePrefixIn(Object.keys(tree), reader(tree), 'astro-aeo', 'packages/astro-aeo')).toThrow('no package.json for astro-aeo at packages/astro-aeo/ or the root');
+    expect(() => packagePrefixIn(Object.keys(tree), reader(tree), 'astro-aeo', 'astro-aeo')).toThrow('no package.json for astro-aeo at astro-aeo/ or the root');
   });
 });
