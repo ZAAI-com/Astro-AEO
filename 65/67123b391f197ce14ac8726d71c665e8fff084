@@ -1,0 +1,144 @@
+astro-aeo/src/page/page-model.test.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 5
+astro-aeo/src/integration/build-done.test.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 9,16,23
+astro-aeo/src/entries/schema.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 11-13,33
+astro-aeo/src/graph/schema/components/SpeakableJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-30
+astro-aeo/src/graph/schema/components/DatasetJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-7
+astro-aeo/src/audit/rules.test.js
+  s_6e417685d83f35::t_0c8ea51572040c 54
+astro-aeo/src/graph/schema/components/HowToJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-33
+astro-aeo/src/graph/schema/components/ProfilePageJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-7
+astro-aeo/ops/scripts/release/sync-package-readme.test.js
+  s_6e417685d83f35::t_0c8ea51572040c 13
+astro-aeo/src/graph/semantic/AeoHead.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-17
+astro-aeo/src/audit/editorial.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 3
+astro-aeo/src/integration/build-stages/semantic.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 4-6
+astro-aeo/src/graph/schema/components/schema-components.e2e.test.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-26
+astro-aeo/src/graph/semantic/semantic-envelope.test.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-394
+astro-aeo/src/base/shared/README.md
+  s_6e417685d83f35::t_0c8ea51572040c 56
+astro-aeo/src/audit/README.md
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 107,219
+astro-aeo/src/graph/semantic/head.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-245
+astro-aeo/src/serving/html-response.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 8
+astro-aeo/src/page/AeoPage.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 2
+astro-aeo/src/graph/schema/components/FaqJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-41
+astro-aeo/src/graph/schema/components/ProductJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-7
+astro-aeo/src/graph/schema/components/ReviewJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-7
+astro-aeo/src/graph/semantic/semantic-plugin.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-48
+astro-aeo/src/graph/schema/components/SoftwareApplicationJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-7
+astro-aeo/src/graph/schema/schema-google.test.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-348
+astro-aeo/src/graph/semantic/head-graph.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-328
+astro-aeo/src/graph/schema/components/LocalBusinessJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-7
+astro-aeo/src/graph/schema/components/ItemListJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-7
+astro-aeo/src/graph/semantic/schema-corpus.test.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-332
+astro-aeo/src/serving/page-handlers.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 8
+astro-aeo/src/graph/schema/components/ArticleJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-48
+astro-aeo/src/graph/schema/components/OrganizationJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-30
+docs/README.md
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 30-32,116-117
+astro-aeo/src/graph/semantic/catalog-breadcrumbs.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-65
+astro-aeo/src/integration/hooks/config-setup.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 11
+astro-aeo/test/repo/architecture.config.js
+  s_6e417685d83f35::t_0c8ea51572040c 24,130
+astro-aeo/README.md
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 30-32,116-117
+astro-aeo/src/graph/schema/components/BreadcrumbJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-58
+astro-aeo/src/integration/build-stages/schema-corpus.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 2
+astro-aeo/src/serving/serve/page.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 5,7-8,13
+astro-aeo/test/fixtures/README.md
+  s_6e417685d83f35::t_0c8ea51572040c 29,79
+astro-aeo/test/contracts/schema-components.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 2
+astro-aeo/src/graph/semantic/head-metadata.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-321
+astro-aeo/src/graph/semantic/schema-corpus.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-192
+astro-aeo/src/graph/schema/json.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-215
+astro-aeo/src/graph/schema/schema.test.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-551
+astro-aeo/src/graph/schema/components/schema-components.ssr.test.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-68
+astro-aeo/src/graph/semantic/head.test.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-667
+astro-aeo/src/graph/semantic/README.md
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-132
+astro-aeo/src/serving/serve/corpus.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 11
+astro-aeo/test/fixtures/sites/schema-tools/shared/Page.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 5
+astro-aeo/src/graph/semantic/semantic-envelope.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-732
+astro-aeo/src/README.md
+  s_6e417685d83f35::t_791ad1fe8eca0b 483-484
+  s_6e417685d83f35::t_74d01f4443e432 325-327
+astro-aeo/src/plugins/README.md
+  s_6e417685d83f35::t_74d01f4443e432 89-90
+astro-aeo/src/starlight/route-data.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 3
+astro-aeo/src/graph/schema/components/EntityJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-20
+astro-aeo/src/audit/site-rules.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 6
+astro-aeo/src/entries/components.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-14,16
+astro-aeo/src/integration/strip-markers.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 4
+astro-aeo/src/graph/semantic/head-html.js
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-82
+astro-aeo/src/graph/schema/README.md
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-195,198-269,271
+  s_6e417685d83f35::t_0c8ea51572040c 270
+  s_6e417685d83f35::t_74d01f4443e432 196-197
+astro-aeo/src/graph/schema/components/ServiceJsonLd.astro
+  s_6e417685d83f35::t_bb3f26e9ce0d8d 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6567123b391f197ce14ac8726d71c665e8fff084",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
