@@ -101,8 +101,8 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 | `build/sitemap-alias.test.js` | `unit` | `emitSitemapAlias`. |
 | `build/sitemap-validate.test.js` | `unit` | `validateLocalSitemap`, with the shared table `testing/contracts/hreflang-url.js`. |
 | `sitemap.e2e.test.js` | `unit` | Real builds of `fixtures/sites/sitemap-filtered` (no sitemap advertised when filtering removes every page) and `fixtures/sites/sitemap-owned` (an endpoint-owned alias survives). |
-| `test/e2e/index.e2e.test.js` | `unit` | The demo build auto-generates a sitemap and `robots.txt` references it. |
+| `src/engine/integration/demo-site.e2e.test.js` | `unit` | The demo build auto-generates a sitemap and `robots.txt` references it. |
 
 ```bash
-pnpm test src/discovery/sitemap test/e2e/index.e2e.test.js
+pnpm test src/discovery/sitemap src/engine/integration/demo-site.e2e.test.js
 ```

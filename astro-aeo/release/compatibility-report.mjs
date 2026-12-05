@@ -582,9 +582,9 @@ function capture(command, args) {
 /** The two byte-parity test files, by name. */
 export const PARITY_TEST_NAMES = ['golden-output.e2e.test.js', 'config-compat.e2e.test.js'];
 
-/** Where a parity test may live, old layout first. @param {string} name */
+/** Where a parity test may live: today's place first, then where older releases kept it. @param {string} name */
 export function parityTestCandidates(name) {
-  return [`src/${name}`, `test/e2e/${name}`];
+  return [`src/engine/integration/${name}`, `src/${name}`, `test/e2e/${name}`];
 }
 
 /**

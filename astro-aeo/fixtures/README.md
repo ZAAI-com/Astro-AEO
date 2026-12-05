@@ -9,7 +9,7 @@ Biome and Vitest's file search both leave this folder alone, so neither tool rew
 | Kind | Holds | Used by |
 | --- | --- | --- |
 | `sites/` | Buildable Astro projects, one per scenario (table below) | `*.e2e.test.js`, `*.ssr.test.js` and `*.dev.test.js` suites, the `demo:*` scripts |
-| `golden/` | Sites with frozen expected output: `golden-1.0`, `golden-1.2`, `config-compat` | `test/e2e/golden-output.e2e.test.js`, `golden-1.2.e2e.test.js`, `config-compat.e2e.test.js` |
+| `golden/` | Sites with frozen expected output: `golden-1.0`, `golden-1.2`, `config-compat` | `src/engine/integration/golden-output.e2e.test.js`, `golden-1.2.e2e.test.js`, `config-compat.e2e.test.js` |
 | `prebuilt/` | Committed build output (`dist-valid`, `dist-broken`, `dist-nollms`) that the validator and audit read as input | `src/commands/audit/validate.test.js`, `src/commands/audit/local.test.js`, `src/commands/audit/cli/audit-cli.test.js`, the action jobs in `.github/workflows/W1-Test.yml` |
 | `html/` | `extract-real`: markup copied from live pages, with the Markdown each one converts to | `src/content/extract/real-pages.test.js` |
 | `corpus/` | `plan-matrix`: one text snapshot per cell of the corpus planner matrix, plus the hook order | `src/content/corpus/corpus-plan-matrix.test.js` |
@@ -21,11 +21,11 @@ Biome and Vitest's file search both leave this folder alone, so neither tool rew
 | --- | --- |
 | `analytics-node` | `src/request/analytics/analytics.dev.test.js`, `analytics.ssr.test.js` |
 | `catalog-failures` | `src/content/page/catalog-failure.e2e.test.js` |
-| `demo` | `test/e2e/index.e2e.test.js`, `src/request/serving/middleware.dev.test.js`, `pnpm run demo:dev`, `demo:build`, `demo:validate` |
+| `demo` | `src/engine/integration/demo-site.e2e.test.js`, `src/request/serving/middleware.dev.test.js`, `pnpm run demo:dev`, `demo:build`, `demo:validate` |
 | `edge-static` | `src/request/edge/edge.e2e.test.js`, `test/edge/cloudflare-workerd.test.js` |
 | `marker-failure` | `src/engine/integration/build-failure.e2e.test.js` |
 | `marker-paths` | `src/content/page/marker-paths.e2e.test.js` |
-| `representations-1.2` | `test/e2e/representations-1.2.e2e.test.js` |
+| `representations-1.2` | `src/engine/integration/representations-1.2.e2e.test.js` |
 | `schema-tools` | `src/graph/schema/components/schema-components.e2e.test.js` (`static/`), `schema-components.ssr.test.js` (`node/`) |
 | `sitemap-filtered`, `sitemap-owned` | `src/discovery/sitemap/sitemap.e2e.test.js` |
 | `ssr-mixed` | `src/request/serving/middleware-mixed.ssr.test.js` |

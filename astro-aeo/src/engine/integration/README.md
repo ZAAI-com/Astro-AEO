@@ -209,11 +209,14 @@ What cannot be covered:
 | `strip-markers.test.js` | `unit` | Source marker removal from built HTML. |
 | `uncommitted-builds.test.js` | `unit` | The exit drain, called directly: each armed callback runs once, a throwing one does not stop the others, release, and a single `'exit'` listener. |
 | `build-failure.e2e.test.js` | `unit` | Builds `fixtures/sites/marker-failure`, where an integration after `aeo()` throws: the build fails, and no marker and no lock remain. |
+| `demo-site.e2e.test.js` | `unit` | Builds `fixtures/sites/demo` (a real site) and checks its artifacts, `validate`, the sitemap and the tab panels. |
+| `golden-output.e2e.test.js` | `unit` | Builds `fixtures/golden/golden-1.0`: byte identity with the actual 1.0 release. |
+| `config-compat.e2e.test.js` | `unit` | Builds `fixtures/golden/config-compat`: a 1.0-spelled configuration is rejected, and a canonical one matches the bytes of 1.6.1. |
+| `golden-1.2.e2e.test.js` | `unit` | Builds `fixtures/golden/golden-1.2`: the default managed graph and the six pre-1.2 component payloads. |
+| `representations-1.2.e2e.test.js` | `unit` | Builds `fixtures/sites/representations-1.2`: authored Markdown representations are preserved. |
 
-Whole-build tests that exercise this folder live in `test/e2e/` and also run in the `unit` project:
-`index.e2e.test.js` (`fixtures/sites/demo`), `representations-1.2.e2e.test.js`,
-`golden-output.e2e.test.js`, `golden-1.2.e2e.test.js` and `config-compat.e2e.test.js`.
-`src/request/serving/fallback-routes.dev.test.js` (`dev` project) runs `astro dev` against a project
+The last five sit here because this feature runs the build; each owns its fixture root, so the
+`unit` files can run in parallel. `src/request/serving/fallback-routes.dev.test.js` (`dev` project) runs `astro dev` against a project
 whose `/404` redirects.
 
 Frozen files: never regenerate these from the current implementation.
@@ -227,8 +230,7 @@ Frozen files: never regenerate these from the current implementation.
 - `fixtures/golden/golden-1.2/expected.json` is frozen bytes too (see `.gitattributes`).
 
 ```bash
-pnpm test src/integration
-pnpm test test/e2e
+pnpm test src/engine/integration
 pnpm run test:dev src/request/serving/fallback-routes.dev.test.js
 pnpm run test:types
 ```

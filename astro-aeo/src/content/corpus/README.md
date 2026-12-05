@@ -253,13 +253,13 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 | `build/emit-corpus.test.js` | Staging through the writer, gzip, ownership loss and cache invalidation. |
 | `build/preload-tokenizer.test.js`, `runtime/load-tokenizer.test.js` | Tokenizer specifier resolution and the memoized runtime fallback. |
 
-`test/e2e/golden-output.e2e.test.js` also compares the built `llms.txt` and `llms-full.txt` with
+`src/engine/integration/golden-output.e2e.test.js` also compares the built `llms.txt` and `llms-full.txt` with
 `fixtures/golden/golden-1.0/expected.json`, frozen output of the 1.0 release: never refresh it
 from the current implementation. All of these run in the `unit` project:
 
 ```bash
 pnpm test src/content/corpus/
-pnpm test test/e2e/golden-output.e2e.test.js
+pnpm test src/engine/integration/golden-output.e2e.test.js
 ```
 
 The `plan-matrix` snapshots are not frozen history, but a change to them is a change in artifact

@@ -154,7 +154,7 @@ not import `node:` modules or any Node-zone file, and its only bare imports are 
 | `extract.test.js` | The public `extractHtml` entry. |
 | `real-pages.test.js` | Markup copied from live pages in `fixtures/html/extract-real`: each `.html` input (with an optional `.options.json`) is compared with its `.md` file snapshot. |
 
-The demo build in `test/e2e/index.e2e.test.js` also checks tab panels through
+The demo build in `src/engine/integration/demo-site.e2e.test.js` also checks tab panels through
 `testing/contracts/tab-panels.js`. All run in the `unit` project:
 
 ```bash

@@ -74,8 +74,9 @@ as a broad local gate (see [the release check](../release/README.md#the-release-
   in `unit`, so CI's Node compatibility legs run it too.
 - `*.dev.test.js` and `*.ssr.test.js` must sit under `src/`: those projects include only `src/**`,
   and `unit` excludes both suffixes everywhere.
-- A suite that builds a whole site to check the package as a whole goes in `test/e2e/`. A check of
-  the repository itself (layout, links, paths, workflows) goes in `testing/checks/`.
+- A test that builds a whole site to check the package as a whole sits in `src/engine/integration/`,
+  the feature that runs the build. A check of the repository itself (layout, links, paths,
+  workflows) goes in `testing/checks/`.
 - Any test that spawns a build must own its fixture root. Vitest runs `unit` files in parallel,
   and two Astro builds cannot safely share an output folder. See
   [fixtures/README.md](../fixtures/README.md).
@@ -91,7 +92,7 @@ as a broad local gate (see [the release check](../release/README.md#the-release-
 | `test/adapters/` | The adapter build and runtime suites |
 | `test/edge/` | `cloudflare-workerd.test.js`: the Cloudflare handler in workerd in front of a real static build |
 | `test/examples/` | `examples.test.js` builds and audits each example; `emdash.test.js` builds the EmDash examples, seeds their databases and checks them on a running server |
-| `test/e2e/` | Whole-package builds: the demo site, the 1.0 and 1.2 golden outputs, the 1.0 to 2.0 config compatibility, the 1.2 representations |
+| `src/engine/integration/` | Beside the feature's own tests, the five whole-package builds: the demo site (`demo-site.e2e.test.js`), the 1.0 and 1.2 golden outputs, the 1.0 to 2.0 config compatibility, the 1.2 representations |
 | [`fixtures/`](../fixtures/README.md) | Not in this folder: it sits at the package top. Sites, frozen expected output, prebuilt build output, HTML samples, consumers, adapter projects |
 
 ## Paths
@@ -128,7 +129,7 @@ exist only at the root, because they cover the whole repository.
 
 | Command | Does |
 | --- | --- |
-| `pnpm test` | The `unit` Vitest project: colocated unit, CLI and build e2e tests, plus `testing/checks/` and `test/e2e/` |
+| `pnpm test` | The `unit` Vitest project: colocated unit, CLI and build e2e tests, plus `testing/checks/` |
 | `pnpm test path/to/file.test.js` | One file of the `unit` project |
 | `pnpm run test:watch` | The `unit` project in watch mode |
 | `pnpm run test:dev` | Dev-server e2e tests (`*.dev.test.js`, starts `astro dev`) |
@@ -153,7 +154,7 @@ exclusion of `fixtures/**` and `examples/**`.
 
 | Project | Script | Files | Needs |
 | --- | --- | --- | --- |
-| `unit` | `pnpm test` (or `pnpm test <file>` for one file), `test:watch` | `src/**/*.test.{js,ts}`, `ops/**`, `release/**`, `benchmarks/**` and `testing/**` (the same `*.test.{js,ts}`, which takes in `testing/checks/`), `test/e2e/**/*.test.js`, minus `*.dev.test.js` and `*.ssr.test.js` | Node only: unit, CLI and build e2e tests and the repository checks. The `*.e2e.test.js` files spawn `astro build`. Files run in parallel. |
+| `unit` | `pnpm test` (or `pnpm test <file>` for one file), `test:watch` | `src/**/*.test.{js,ts}`, `ops/**`, `release/**`, `benchmarks/**` and `testing/**` (the same `*.test.{js,ts}`, which takes in `testing/checks/`), minus `*.dev.test.js` and `*.ssr.test.js` | Node only: unit, CLI and build e2e tests and the repository checks. The `*.e2e.test.js` files spawn `astro build`. Files run in parallel. |
 | `ssr` | `test:ssr` | `src/**/*.ssr.test.js` | Builds and boots an `@astrojs/node` server |
 | `dev` | `test:dev` | `src/**/*.dev.test.js` | Spawns `astro dev`; one file at a time |
 | `adapters-build` | `test:adapters:build` | `test/adapters/build.test.js` | Builds the Node, Cloudflare, Deno, Vercel, Netlify and static Cloudflare fixtures; one file at a time, 180-second timeout |
@@ -235,10 +236,10 @@ updater, see [benchmarks](../release/README.md#benchmarks)) and
 
 | Suite | Fixture | What it proves |
 | --- | --- | --- |
-| `test/e2e/golden-output.e2e.test.js` | `golden/golden-1.0` | Static byte compatibility with the actual 1.0 implementation. Its configuration is translated into canonical keys. The emitted file set is compared on every Astro major; the bytes only on Astro 7, the major they were frozen against. |
-| `test/e2e/config-compat.e2e.test.js` | `golden/config-compat` | A 1.0-spelled configuration is rejected and names every removed key, and a canonical build is byte-identical to the bytes 1.6.1 produced (Astro 7 rendering). |
-| `test/e2e/golden-1.2.e2e.test.js` | `golden/golden-1.2` | The default managed graph keeps stable canonical IDs, and the six pre-1.2 JSON-LD component payloads stay byte-identical. |
-| `test/e2e/representations-1.2.e2e.test.js` | `sites/representations-1.2` | Authored content-collection and standalone Markdown are preserved. |
+| `src/engine/integration/golden-output.e2e.test.js` | `golden/golden-1.0` | Static byte compatibility with the actual 1.0 implementation. Its configuration is translated into canonical keys. The emitted file set is compared on every Astro major; the bytes only on Astro 7, the major they were frozen against. |
+| `src/engine/integration/config-compat.e2e.test.js` | `golden/config-compat` | A 1.0-spelled configuration is rejected and names every removed key, and a canonical build is byte-identical to the bytes 1.6.1 produced (Astro 7 rendering). |
+| `src/engine/integration/golden-1.2.e2e.test.js` | `golden/golden-1.2` | The default managed graph keeps stable canonical IDs, and the six pre-1.2 JSON-LD component payloads stay byte-identical. |
+| `src/engine/integration/representations-1.2.e2e.test.js` | `sites/representations-1.2` | Authored content-collection and standalone Markdown are preserved. |
 
 These files are evidence about past releases. Regenerating one from the current code would turn
 it into a snapshot of the current code, and the test could no longer detect a change. When a test

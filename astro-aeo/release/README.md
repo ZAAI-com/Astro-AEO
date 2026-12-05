@@ -142,7 +142,7 @@ exported names.
 | `--check` | Compare and exit non-zero on an unexpected difference. Writes nothing. Used by both gates. |
 | `--print-changes` | Print every removal and change from the base in the shape of the two tables, to review and paste. Writes nothing. |
 | (neither) | Write `release/evidence/<version>-compatibility-report.md` and `.json`, including the steps the current `release:check` run passed and the byte-parity results, then fail on an unexpected difference or a failed parity test |
-| `--run-parity` | Run the byte-parity tests (`golden-output.e2e.test.js`, `config-compat.e2e.test.js`) itself instead of reading the gate's result |
+| `--run-parity` | Run the byte-parity tests (`golden-output.e2e.test.js` and `config-compat.e2e.test.js` in `src/engine/integration/`) itself instead of reading the gate's result |
 | `--sizes` | Pack the working tree and read the base release's size from npm |
 
 `pnpm run compat:report` runs it with `--run-parity --sizes`.

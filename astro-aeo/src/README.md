@@ -533,7 +533,8 @@ and this page are excluded from the package (`files` in `package.json`).
    stays outside them.
 2. Put its test beside it as `<name>.test.js`. Name it `*.e2e.test.js` if it runs `astro build`,
    `*.dev.test.js` if it starts `astro dev`, and `*.ssr.test.js` if it builds and boots an
-   adapter server. Whole-package suites go in `test/e2e/`, repository checks in `testing/checks/`.
+   adapter server. A build of a whole site goes in the feature that runs the build
+   (`src/engine/integration/`), repository checks in `testing/checks/`.
    [`testing/README.md`](../testing/README.md) lists the projects that collect each kind.
 3. Update nothing else if the folder already exists and the imports fit the table above. Run
    `pnpm test testing/checks/architecture.test.js`; each failure names its rule (`R1` to `R15`), the

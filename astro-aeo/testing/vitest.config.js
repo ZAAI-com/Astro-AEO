@@ -42,8 +42,6 @@ export default defineConfig({
             'benchmarks/**/*.test.{js,ts}',
             // `testing/checks/` holds the repository-wide checks (roots, path tripwire, architecture guard).
             'testing/**/*.test.{js,ts}',
-            // Whole-package builds; the other folders of test/ have their own projects.
-            'test/e2e/**/*.test.js',
           ],
           // The two e2e suites that boot a server are opt-in: *.dev.test.js spawns
           // `astro dev` (`test:dev`), *.ssr.test.js builds and boots an adapter server

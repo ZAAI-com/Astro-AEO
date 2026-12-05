@@ -96,7 +96,7 @@ the `unit` project.
 | `src/commands/reports/reports.test.js` | `io.js` limits, symlink refusals, atomic `0600` exports and URL baselines; `csp.js` on report and audit HTML. |
 | `src/commands/audit/cli/formats/audit-formats.test.js` | `formatting.js` through every audit format. |
 | `release/compatibility-report.test.js` | Reading the commands from the `Usage:` block. |
-| `test/e2e/index.e2e.test.js` | `validate` on the demo build. |
+| `src/engine/integration/demo-site.e2e.test.js` | `validate` on the demo build. |
 
 ```bash
 pnpm test src/commands/reports/cli.test.js src/commands/audit/cli src/commands/doctor src/discovery/indexnow/cli testing/checks

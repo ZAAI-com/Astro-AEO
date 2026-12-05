@@ -17,7 +17,7 @@ let buildOutput = '';
 beforeAll(() => {
   // Astro's node logger routes everything below `error` to stdout, so the info and warn
   // lines asserted below do arrive on stdout. Capture both streams anyway, as
-  // test/e2e/index.e2e.test.js does, so a message that moves to stderr cannot turn a negative
+  // src/engine/integration/demo-site.e2e.test.js does, so a message that moves to stderr cannot turn a negative
   // assertion vacuous, and surface a non-zero exit instead of throwing a bare status.
   const result = spawnSync('node', [ASTRO_BIN, 'build', '--root', FIXTURE], {
     cwd: PACKAGE_ROOT,

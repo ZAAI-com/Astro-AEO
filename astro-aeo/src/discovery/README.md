@@ -99,8 +99,8 @@ in Astro's build or in the CLI and may use the filesystem. Enforced by
 | `build/url-map.test.js` | `unit` | `resolveWithinRoot` and `emitUrlMap`. |
 | `crawler-registry.test.js` | `unit` | The registry is frozen and dated, lookups are case-insensitive, observable identities are versioned apart from robots tokens. |
 | `src/request/serving/serve.test.js` | `unit` | Request-time rendering of the standalone `robots.txt`. |
-| `test/e2e/index.e2e.test.js` | `unit` | A real build of `fixtures/sites/demo`, including `robots.txt` and the domain profile. |
-| `test/e2e/golden-output.e2e.test.js`, `test/e2e/config-compat.e2e.test.js` | `unit` | Byte identity of the whole artifact set, `robots.txt` and the domain profile included. |
+| `src/engine/integration/demo-site.e2e.test.js` | `unit` | A real build of `fixtures/sites/demo`, including `robots.txt` and the domain profile. |
+| `src/engine/integration/golden-output.e2e.test.js`, `src/engine/integration/config-compat.e2e.test.js` | `unit` | Byte identity of the whole artifact set, `robots.txt` and the domain profile included. |
 
 The golden suites compare against `fixtures/golden/golden-1.0/expected.json` (output of the
 1.0 release) and `fixtures/golden/config-compat/expected-1.6.json` (output of the 1.6.1
@@ -108,5 +108,5 @@ release). Both are frozen: never regenerate them from the current implementation
 
 ```bash
 pnpm test src/discovery/build src/discovery/crawler-registry.test.js src/request/serving/serve.test.js
-pnpm test test/e2e/index.e2e.test.js test/e2e/golden-output.e2e.test.js test/e2e/config-compat.e2e.test.js
+pnpm test src/engine/integration/demo-site.e2e.test.js src/engine/integration/golden-output.e2e.test.js src/engine/integration/config-compat.e2e.test.js
 ```

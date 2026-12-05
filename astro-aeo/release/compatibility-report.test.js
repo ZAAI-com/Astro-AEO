@@ -425,8 +425,14 @@ describe('byte parity', () => {
     expect(result.map((entry) => entry.status)).toEqual(['passed', 'not run']);
   });
 
-  test('resolves each parity test to its old location, its new one, or neither', () => {
+  test('resolves each parity test to its current location, an older one, or neither', () => {
     const at = (/** @type {string[]} */ paths) => resolveParityTests((path) => paths.includes(path));
+    expect(at(['src/engine/integration/golden-output.e2e.test.js', 'src/engine/integration/config-compat.e2e.test.js'])).toEqual([
+      { name: 'golden-output.e2e.test.js', path: 'src/engine/integration/golden-output.e2e.test.js' },
+      { name: 'config-compat.e2e.test.js', path: 'src/engine/integration/config-compat.e2e.test.js' },
+    ]);
+    // The current place wins when an older one exists too.
+    expect(at(['src/engine/integration/golden-output.e2e.test.js', 'test/e2e/golden-output.e2e.test.js'])[0]).toEqual({ name: 'golden-output.e2e.test.js', path: 'src/engine/integration/golden-output.e2e.test.js' });
     expect(at(['src/golden-output.e2e.test.js', 'src/config-compat.e2e.test.js'])).toEqual([
       { name: 'golden-output.e2e.test.js', path: 'src/golden-output.e2e.test.js' },
       { name: 'config-compat.e2e.test.js', path: 'src/config-compat.e2e.test.js' },
@@ -441,12 +447,12 @@ describe('byte parity', () => {
     ]);
   });
 
-  test('matches Vitest results at the new location', () => {
-    const tests = ['test/e2e/golden-output.e2e.test.js', 'test/e2e/config-compat.e2e.test.js'];
+  test('matches Vitest results at the current location', () => {
+    const tests = ['src/engine/integration/golden-output.e2e.test.js', 'src/engine/integration/config-compat.e2e.test.js'];
     const result = parityFromVitestJson(
       report([
-        { name: '/repo/test/e2e/golden-output.e2e.test.js', status: 'passed' },
-        { name: '/repo/test/e2e/config-compat.e2e.test.js', status: 'passed' },
+        { name: '/repo/src/engine/integration/golden-output.e2e.test.js', status: 'passed' },
+        { name: '/repo/src/engine/integration/config-compat.e2e.test.js', status: 'passed' },
       ]),
       'unused',
       '7',

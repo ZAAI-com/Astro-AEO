@@ -244,14 +244,14 @@ re-exported here. Enforced by `testing/checks/architecture.test.js` (rules and a
 | `config.test.js` | `resolveConfig` defaults, validation errors and `resolveSiteMeta`. |
 | `config-features.test.js` | The 1.6 option contracts, including what reaches the runtime projection (`src/request/serving/build/serialize.js`). |
 | `config-removed.test.js` | `LEGACY_MOVES`, the removed-key error message, `liftLegacy` and `printMigration`. |
-| `test/e2e/config-compat.e2e.test.js` | Builds `fixtures/golden/config-compat` twice (see below). |
+| `src/engine/integration/config-compat.e2e.test.js` | Builds `fixtures/golden/config-compat` twice (see below). |
 | `ops/generators/schema-definition.test.js` | The published configuration schema matches the validators and is fresh. |
 
 All of them run in the `unit` project:
 
 ```bash
 pnpm test src/engine/config/
-pnpm test test/e2e/config-compat.e2e.test.js ops/generators/schema-definition.test.js
+pnpm test src/engine/integration/config-compat.e2e.test.js ops/generators/schema-definition.test.js
 pnpm run schema:check
 node testing/checks/check-migration-docs.mjs
 pnpm run test:types

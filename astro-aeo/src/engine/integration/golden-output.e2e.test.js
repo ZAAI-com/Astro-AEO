@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../testing/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../testing/paths.js';
 
 const FIXTURE = fixture('golden', 'golden-1.0');
 const ACTUAL = join(FIXTURE, 'dist');

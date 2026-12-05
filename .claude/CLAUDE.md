@@ -32,8 +32,8 @@ sorted by job: `release/` is the release gate and its checks (with `release/evid
 per release decision, gate or sign-off), `benchmarks/` the performance harnesses, `testing/` the
 Vitest config, the helpers tests share and the repository checks (`testing/checks/`, with the
 architecture guard), `fixtures/` the test sites and frozen expected output as plain data, and
-`ops/` the generators and shared helpers. `test/` holds the whole-package suites that no feature
-owns. `astro-aeo/docs/` (always written in full)
+`ops/` the generators and shared helpers. `test/` holds the adapter, edge and example suites.
+`astro-aeo/docs/` (always written in full)
 holds the pages about the whole package that no feature owns: the upgrade notes for 1.2 to 1.4, the
 AI setup prompt and the standards and compatibility page. Only `src`, `schema`, `README.md` and
 `LICENSE` ship; the package's `README.md` and `LICENSE` are generated copies of `docs/README.md` and

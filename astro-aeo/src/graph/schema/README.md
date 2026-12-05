@@ -260,12 +260,12 @@ Node-zone file. Enforced by `testing/checks/architecture.test.js` (rules and all
 | `schema-google.test.js` | `unit` | Google profiles and warnings, and the `google-*` findings the audit produces through `auditPages` only for a Google schema target. |
 | `components/schema-components.e2e.test.js` | `unit` | Runs `astro build` on `fixtures/sites/schema-tools/static` and checks every component's output against `testing/contracts/schema-components.js`. |
 | `components/schema-components.ssr.test.js` | `ssr` | The same contract on pages rendered on demand by `fixtures/sites/schema-tools/node`. |
-| `test/e2e/golden-1.2.e2e.test.js` | `unit` | The serialized output of the six components that existed in 1.2, frozen in `fixtures/golden/golden-1.2/expected.json`. |
+| `src/engine/integration/golden-1.2.e2e.test.js` | `unit` | The serialized output of the six components that existed in 1.2, frozen in `fixtures/golden/golden-1.2/expected.json`. |
 
 `fixtures/golden/golden-1.2/expected.json` freezes published 1.2 output. Never regenerate it
 from the current implementation: a difference there is a compatibility break.
 
 ```bash
-pnpm test src/schema test/e2e/golden-1.2.e2e.test.js
+pnpm test src/schema src/engine/integration/golden-1.2.e2e.test.js
 pnpm run test:ssr src/graph/schema/components/schema-components.ssr.test.js
 ```
