@@ -48,7 +48,7 @@
 /**
  * @typedef {object} Place Where a file sits in the feature layout.
  * @property {string} feature
- * @property {string} folder The feature folder with a trailing slash (`src/page/`, `src/content/page/`).
+ * @property {string} folder The feature folder with a trailing slash (`src/discovery/`, `src/content/page/`).
  * @property {string[]} below The folders between the feature folder and the file.
  */
 

@@ -15,18 +15,18 @@ import * as privateLock from '../base/cache/private-lock.js';
 import * as diagnosticsManifest from '../base/cache/diagnostics.js';
 import * as schemaCorpus from '../graph/semantic/schema-corpus.js';
 import * as evidence from '../base/cache/evidence.js';
-import * as distHtml from '../page/build/dist-html.js';
+import * as distHtml from '../content/page/build/dist-html.js';
 import { PACKAGE_ROOT } from '../../test/setup/paths.js';
 
 vi.mock('../base/cache/private-lock.js', { spy: true });
 vi.mock('../base/cache/diagnostics.js', { spy: true });
 vi.mock('../graph/semantic/schema-corpus.js', { spy: true });
 vi.mock('../base/cache/evidence.js', { spy: true });
-vi.mock('../page/build/dist-html.js', { spy: true });
+vi.mock('../content/page/build/dist-html.js', { spy: true });
 
 // The module is spied on above, so a wrapper needs the real lock from the unmocked module.
 const { acquirePrivateLock: realAcquirePrivateLock } = await vi.importActual('../base/cache/private-lock.js');
-const { createDistHtmlSource: realCreateDistHtmlSource } = await vi.importActual('../page/build/dist-html.js');
+const { createDistHtmlSource: realCreateDistHtmlSource } = await vi.importActual('../content/page/build/dist-html.js');
 const roots = [];
 
 test('exposes reciprocal version data to hooks and writes scoped archives through the shared writer', async () => {

@@ -49,8 +49,8 @@ pnpm run typecheck:starter # the starter tool's JSDoc types
 To run one file, pass its path (or part of it) as a filter. To run one test, add `-t`:
 
 ```bash
-pnpm test src/page/content.test.js
-pnpm test src/page/content.test.js -t "some test name"
+pnpm test src/content/page/content.test.js
+pnpm test src/content/page/content.test.js -t "some test name"
 pnpm run test:dev src/serving/middleware.dev.test.js
 ```
 

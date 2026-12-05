@@ -2,7 +2,7 @@
 import { AeoConfigError } from '../base/shared/errors.js';
 import { isPlainObject, getPath } from '../base/shared/object-path.js';
 import { cloneJsonValue } from '../base/shared/json-value.js';
-import { isPageVersion } from '../page/page-version.js';
+import { isPageVersion } from '../content/page/page-version.js';
 import { isRemoteModuleString } from './primitives.js';
 
 /** Validate scalar options before defaults can hide malformed input. @param {any} config */

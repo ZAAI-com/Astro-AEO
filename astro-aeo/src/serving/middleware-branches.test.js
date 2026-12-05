@@ -69,7 +69,7 @@ const { onRequest, isInternalAeoRequest } = await import('../entries/middleware.
 const { RUNTIME } = await import('./runtime-config.js');
 const { resolveConfig } = await import('../config/config.js');
 const serve = await import('./serve.js');
-const { COLLECT_FLAG } = await import('../page/page-marker.js');
+const { COLLECT_FLAG } = await import('../content/page/page-marker.js');
 const FETCH_STATE = Symbol.for('astro.fetchState');
 const defaults = {
   command: RUNTIME.command,

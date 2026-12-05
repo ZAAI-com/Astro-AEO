@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { createJsonlSink } from '../node/jsonl-sink.js';
 import { AeoConfigError } from '../../base/shared/errors.js';
-import { resolveCorpusTokenizerSpecifier } from '../../corpus/build/preload-tokenizer.js';
+import { resolveCorpusTokenizerSpecifier } from '../../content/corpus/build/preload-tokenizer.js';
 import { toSource } from '../../serving/build/serialize.js';
 
 export const ANALYTICS_MIDDLEWARE_ID = 'astro-aeo:analytics-middleware';

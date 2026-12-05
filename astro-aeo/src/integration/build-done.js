@@ -1,15 +1,15 @@
 // @ts-check
-import { stagePrivateRag } from '../corpus/rag/build/rag-store.js';
-import { validateRagReplacement } from '../corpus/rag/rag-records.js';
+import { stagePrivateRag } from '../content/corpus/rag/build/rag-store.js';
+import { validateRagReplacement } from '../content/corpus/rag/rag-records.js';
 import { runCachedPluginStage } from '../base/cache/stage-cache.js';
 import { stageBuildEvidence } from '../base/cache/evidence.js';
 import { PLUGIN_PAGE_LOSS_CODES } from '../plugins/build/dispatcher.js';
-import { createDistHtmlSource } from '../page/build/dist-html.js';
+import { createDistHtmlSource } from '../content/page/build/dist-html.js';
 import { stripSourceMarkers } from './strip-markers.js';
 import { guardUncommittedBuild } from './uncommitted-builds.js';
 import { resolveSiteMeta } from '../config/config.js';
-import { emitDotMd } from '../markdown/build/dotmd.js';
-import { stageCorpusArtifacts } from '../corpus/build/emit-corpus.js';
+import { emitDotMd } from '../content/markdown/build/dotmd.js';
+import { stageCorpusArtifacts } from '../content/corpus/build/emit-corpus.js';
 import { emitDomainProfile } from '../discovery/build/emit-domain-profile.js';
 import { emitUrlMap } from '../discovery/build/url-map.js';
 import { writeDiagnosticsManifest } from '../base/cache/diagnostics.js';
@@ -42,7 +42,7 @@ import { stageSchemaCorpus } from './build-stages/schema-corpus.js';
  * @property {boolean} [runtimeCorpora]            A page renders on demand, so middleware owns the corpus paths.
  * @property {boolean} [onDemandPages]             A project page renders on demand, outside the build inventory.
  * @property {{ module: string; specifier: string; namespace: any }[]} [catalogModules]
- * @property {import('../renderers/markdown-renderers.js').MarkdownRendererEntry[]} [markdownRenderers]
+ * @property {import('../content/renderers/markdown-renderers.js').MarkdownRendererEntry[]} [markdownRenderers]
  * @property {Awaited<ReturnType<typeof import('../plugins/build/dispatcher.js').createPluginDispatcher>>} [pluginDispatcher]
  * @property {'cloudflare'|'netlify'|'vercel'|null} [edgeProvider] Static edge negotiation provider, when configured.
  * @property {string | null} [adapterName]
@@ -82,11 +82,11 @@ export async function onBuildDone(config, options, env) {
   if (indexNowPrivate) buildDiagnostics.push(...indexNowPrivate.diagnostics);
 
   /** Pages the last diagnostics manifest of this build described; null until one is written. */
-  /** @type {import('../page/page-model.js').BuildPage[] | null} */
+  /** @type {import('../content/page/page-model.js').BuildPage[] | null} */
   let manifestPages = null;
   /** How many diagnostics the last diagnostics manifest of this build recorded. */
   let manifestCount = 0;
-  /** @param {import('../page/page-model.js').BuildPage[]} pages */
+  /** @param {import('../content/page/page-model.js').BuildPage[]} pages */
   const writeManifest = (pages) => {
     writeDiagnosticsManifest(env.projectRoot, pages, buildDiagnostics);
     manifestPages = pages;
@@ -209,7 +209,7 @@ function stripMarkersAfterFailure(pages, output, diagnostics, logger) {
  *   processingCache: ReturnType<typeof openProcessingCache>;
  *   indexNowPrivate: ReturnType<typeof readIndexNowPrivateState> | undefined;
  *   releaseLocks: () => void;
- *   writeManifest: (pages: import('../page/page-model.js').BuildPage[]) => void;
+ *   writeManifest: (pages: import('../content/page/page-model.js').BuildPage[]) => void;
  *   recordMarkerPages: (pages: { pathname: string }[]) => void;
  *   armExitGuard: (writer: ReturnType<typeof import('../base/output/build/artifacts.js').createArtifactWriter>) => void;
  * }} session

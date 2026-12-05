@@ -1,6 +1,6 @@
 // @ts-check
 import { onBuildDone } from '../build-done.js';
-import { absoluteUrl } from '../../page/page-model.js';
+import { absoluteUrl } from '../../content/page/page-model.js';
 import { runtimeOwnsCorpus } from '../runtime-snapshot.js';
 
 /** @typedef {import('../state.js').IntegrationState} IntegrationState */

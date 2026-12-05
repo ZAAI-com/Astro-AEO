@@ -25,8 +25,8 @@ A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its
 - **EmDash CMS**: `emdashAeo()` lists every published EmDash entry at its public URL and keeps `llms.txt` current as editors publish, on Node and Cloudflare. See [EmDash CMS](src/emdash/README.md).
 - **Starlight**: `starlightAeo()` adds Astro-AEO to a Starlight docs site as a plugin. See [Starlight](src/starlight/README.md).
 - **[.md companion pages](src/serving/README.md)**: a clean Markdown copy of every page, preserving authored Markdown when available and otherwise extracting from rendered HTML.
-- **[llms.txt and llms-full.txt](src/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
-- **[Alternate link tags](src/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
+- **[llms.txt and llms-full.txt](src/content/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
+- **[Alternate link tags](src/content/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
 - **[JSON-LD components](src/graph/schema/README.md#json-ld-components)**: FAQ, how-to, breadcrumb, organization, speakable, article, product, software application, review, item list, dataset, profile page, service, and local business.
 - **[Semantic graph](src/graph/schema/README.md)**: one deterministic, XSS-safe managed Schema.org graph on every eligible page, with typed builders and integrity validation.
 - **[Complete head metadata](src/graph/semantic/README.md)**: `AeoHead` owns canonical, robots, Open Graph, Twitter/X, locale, alternate, feed, pagination, author, and graph output without replacing unrelated authored tags.
@@ -106,13 +106,13 @@ Each feature has its own page.
 | Topic | Page |
 |---|---|
 | Every option and its default | [Configuration reference](src/config/README.md) |
-| Per-page options, authored sources, dynamic routes, catalogs, content and CMS helpers | [Pages](src/page/README.md) |
-| Which part of a rendered page becomes Markdown | [Extraction](src/extract/README.md) |
-| Custom renderers and the MDX and Defuddle adapters | [Markdown renderers](src/renderers/README.md) |
-| Where each part of the `.md` companions is documented | [Markdown companions](src/markdown/README.md) |
+| Per-page options, authored sources, dynamic routes, catalogs, content and CMS helpers | [Pages](src/content/page/README.md) |
+| Which part of a rendered page becomes Markdown | [Extraction](src/content/extract/README.md) |
+| Custom renderers and the MDX and Defuddle adapters | [Markdown renderers](src/content/renderers/README.md) |
+| Where each part of the `.md` companions is documented | [Markdown companions](src/content/markdown/README.md) |
 | `.md` companions on every host, and content negotiation | [Serving](src/serving/README.md) |
-| `llms.txt`, `llms-full.txt`, sections, small corpora, chunks, manifests, versions, request-time corpora | [Corpus](src/corpus/README.md) |
-| Private and published RAG records, LangChain and LlamaIndex mappings | [RAG records](src/corpus/rag/README.md) |
+| `llms.txt`, `llms-full.txt`, sections, small corpora, chunks, manifests, versions, request-time corpora | [Corpus](src/content/corpus/README.md) |
+| Private and published RAG records, LangChain and LlamaIndex mappings | [RAG records](src/content/corpus/rag/README.md) |
 | `AeoHead`, canonical, social and graph metadata | [AeoHead and managed metadata](src/graph/semantic/README.md) |
 | Schema graph API, schema corpus, JSON-LD components, Google profiles | [Schema](src/graph/schema/README.md) |
 | `robots.txt`, domain profile, crawler registry | [Discovery](src/discovery/README.md) |

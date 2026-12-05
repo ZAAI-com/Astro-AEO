@@ -140,7 +140,7 @@ unavailable. Missing companions and unestablished runtime inventory are disclose
 Companion reconstruction cannot recover private index directives or plugin drop decisions.
 Reconstruction exports available published text, not unavailable source, and may differ
 from private records in trailing newline/footer metadata. Whole fences and indivisible
-blocks remain intact; oversized chunks are disclosed. See [ingestion examples](../corpus/rag/README.md#framework-mappings).
+blocks remain intact; oversized chunks are disclosed. See [ingestion examples](../content/corpus/rag/README.md#framework-mappings).
 
 ### Versioned contracts
 

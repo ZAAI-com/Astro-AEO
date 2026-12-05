@@ -76,8 +76,8 @@ server or edge function) may import it, not even the pure `stage-cache.js`. Enfo
 - `pages-v1.json` and `trace-v1.json` are mode `0600` and share one content-derived `buildDigest`.
   They hold hashes, labels and counts: no source bodies, source locations, URLs or diagnostic
   messages. Trace outcomes and cache reasons are filtered through fixed allowlists. Private RAG
-  exports (`src/corpus/rag/build/rag-store.js`) stay separate from this evidence and reuse the same
-  digest.
+  exports (`src/content/corpus/rag/build/rag-store.js`) stay separate from this evidence and reuse
+  the same digest.
 - A package version change drops every processing entry. A parser or converter refresh drops only
   the stages that name it. A corrupt state or an unverifiable lock gives a cold, read-only session,
   never an error.

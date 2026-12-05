@@ -1,15 +1,15 @@
 // @ts-check
 // One request-time page: build it from HTML, run its hooks and enrich its graph.
-import { buildPage, basePrefix } from '../../page/page-model.js';
-import { createTurndown } from '../../extract/html-to-md.js';
+import { buildPage, basePrefix } from '../../content/page/page-model.js';
+import { createTurndown } from '../../content/extract/html-to-md.js';
 import { enrichHtmlHead, stripAeoHeadMarkers } from '../../graph/semantic/head.js';
 import { siteScopeUrl } from '../../base/shared/html/canonical.js';
 import { catalogBreadcrumbTrail } from '../../graph/semantic/catalog-breadcrumbs.js';
 import { reconcileSemanticEnvelope } from '../../graph/semantic/semantic-envelope.js';
 import { isExtractionEnvelope, isGraphEnvelope, isPageDescriptor, isPageMetadata, isPageRecord } from '../../plugins/plugin-validation.js';
-import { loadRuntimeMarkdownRenderers } from '../../renderers/runtime/load-renderers.js';
+import { loadRuntimeMarkdownRenderers } from '../../content/renderers/runtime/load-renderers.js';
 import { loadRuntimePlugins } from '../../plugins/runtime/runtime-plugins.js';
-import { routePatternFor } from '../../page/route-facts.js';
+import { routePatternFor } from '../../content/page/route-facts.js';
 import { createSemanticPlugin } from '../../graph/semantic/semantic-plugin.js';
 import { uniqueDiagnostics } from '../../base/shared/diagnostics.js';
 import { RuntimePageLifecycleError } from './errors.js';
@@ -29,7 +29,7 @@ const runtimeTurndown = new WeakMap();
  * @param {string} html
  * @param {Runtime} runtime
  * @param {{ descriptor?: import('../../entries/page.js').PageDescriptor; allowAuthored?: boolean; origin?: string; publicPathname?: string; rendererLoaders?: RuntimeMarkdownRendererLoader[]; pluginLoaders?: RuntimePluginLoader[]; failOnPluginIsolation?: boolean; deferPageHooks?: boolean }} [opts]
- * @returns {Promise<import('../../page/page-model.js').AeoPage | null>}
+ * @returns {Promise<import('../../content/page/page-model.js').AeoPage | null>}
  */
 export async function pageFromHtml(pathname, html, runtime, opts = {}) {
   const { descriptor: configuredDescriptor, origin } = opts;
@@ -121,7 +121,7 @@ export async function pageFromHtml(pathname, html, runtime, opts = {}) {
 }
 
 /** The corpus can defer these hooks until all private markers are collected.
- * @param {import('../../page/page-model.js').AeoPage} page
+ * @param {import('../../content/page/page-model.js').AeoPage} page
  * @param {NonNullable<Awaited<ReturnType<typeof loadRuntimePlugins>>>} plugins
  * @param {import('../../entries/index.js').Diagnostic[]} lifecycleDiagnostics
  * @param {string} lifecyclePathname
@@ -158,7 +158,7 @@ export async function runRuntimePageHooks(page, plugins, lifecycleDiagnostics, l
   });
   lifecycleDiagnostics.push(...transformed.diagnostics);
   if (transformed.isolated) return isolatedRuntimePage(opts, 'page:transform');
-  const replacement = /** @type {import('../../page/page-model.js').AeoPage} */ (/** @type {unknown} */ (transformed.value));
+  const replacement = /** @type {import('../../content/page/page-model.js').AeoPage} */ (/** @type {unknown} */ (transformed.value));
   page = {
     ...page,
     ...replacement,
@@ -175,9 +175,9 @@ export async function runRuntimePageHooks(page, plugins, lifecycleDiagnostics, l
   if (metadata.isolated) return isolatedRuntimePage(opts, 'page:metadata');
   page = {
     ...page,
-    metadata: /** @type {import('../../page/page-model.js').AeoPage['metadata']} */ (metadata.value),
-    title: /** @type {import('../../page/page-model.js').AeoPage['metadata']} */ (metadata.value).title,
-    description: /** @type {import('../../page/page-model.js').AeoPage['metadata']} */ (metadata.value).description ?? '',
+    metadata: /** @type {import('../../content/page/page-model.js').AeoPage['metadata']} */ (metadata.value),
+    title: /** @type {import('../../content/page/page-model.js').AeoPage['metadata']} */ (metadata.value).title,
+    description: /** @type {import('../../content/page/page-model.js').AeoPage['metadata']} */ (metadata.value).description ?? '',
     diagnostics: [...page.diagnostics, ...metadata.diagnostics],
   };
   return page;
@@ -189,7 +189,7 @@ export async function runRuntimePageHooks(page, plugins, lifecycleDiagnostics, l
  * isolates semantic output while leaving the application HTML available.
  *
  * @param {string} html
- * @param {import('../../page/page-model.js').AeoPage} page
+ * @param {import('../../content/page/page-model.js').AeoPage} page
  * @param {Runtime} runtime
  * @param {{ pluginLoaders?: RuntimePluginLoader[]; catalogLoaders?: RuntimeCatalogLoader[]; catalogDescriptors?: readonly import('../../entries/page.js').PageDescriptor[]; origin?: string; allowGlobal?: boolean }} [opts]
  */

@@ -2,9 +2,9 @@
 // Page eligibility and the HTML and Markdown response headers the middleware
 // answers with.
 import { RUNTIME } from './runtime-config.js';
-import { basePrefix, mdPathnameFor, pagePathForMdPath } from '../page/page-model.js';
+import { basePrefix, mdPathnameFor, pagePathForMdPath } from '../content/page/page-model.js';
 import { inspectRootPathname, isIncluded, normalizePath } from '../base/shared/match.js';
-import { extractPageMeta } from '../page/page-meta.js';
+import { extractPageMeta } from '../content/page/page-meta.js';
 import { stripAeoHeadMarkers } from '../graph/semantic/head.js';
 import { cancelResponseBody, etagFor, inheritedRepresentationHeaders, isIdentityEncoded, isNotModified, isUtf8HtmlResponse, responseBodyForbidden, stripRepresentationMetadata, transformedHtmlContentType } from '../base/shared/http/respond.js';
 import { stripBase } from './serve.js';

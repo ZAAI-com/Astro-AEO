@@ -1,19 +1,19 @@
 // @ts-check
 // Live corpus serving: llms files, other corpus artifacts and the schema corpus.
-import { validateRagReplacement } from '../../corpus/rag/rag-records.js';
-import { normalizeVersionPages } from '../../corpus/versions/version-pages.js';
-import { basePrefix } from '../../page/page-model.js';
-import { planCorpusArtifacts } from '../../corpus/corpus-artifacts.js';
-import { resolveSiteMeta } from '../../page/site-meta.js';
+import { validateRagReplacement } from '../../content/corpus/rag/rag-records.js';
+import { normalizeVersionPages } from '../../content/corpus/versions/version-pages.js';
+import { basePrefix } from '../../content/page/page-model.js';
+import { planCorpusArtifacts } from '../../content/corpus/corpus-artifacts.js';
+import { resolveSiteMeta } from '../../content/page/site-meta.js';
 import { isIncluded } from '../../base/shared/match.js';
 import { matchesExactPathname } from '../../base/output/artifact-path.js';
 import { cancelResponseBody, isHtmlResponse, isIdentityEncoded, isNullBodyStatus, isUtf8HtmlResponse } from '../../base/shared/http/respond.js';
 import { isSchemaGraphError, renderSchemaCorpus } from '../../graph/semantic/schema-corpus.js';
 import { siteScopeUrl, stableCanonical } from '../../base/shared/html/canonical.js';
 import { loadRuntimePlugins } from '../../plugins/runtime/runtime-plugins.js';
-import { loadRuntimeCorpusTokenizer } from '../../corpus/runtime/load-tokenizer.js';
+import { loadRuntimeCorpusTokenizer } from '../../content/corpus/runtime/load-tokenizer.js';
 import { parseDocument } from '../../base/shared/html/html-document.js';
-import { readMarker } from '../../page/page-marker.js';
+import { readMarker } from '../../content/page/page-marker.js';
 import { astroRouteLocale, normalizeOrigin, normalizePageAlternates, resolvePageLocale } from '../../base/shared/locale.js';
 import { uniqueDiagnostics } from '../../base/shared/diagnostics.js';
 import { RuntimeCorpusCollectionError, RuntimeCorpusPlanError, RuntimePageLifecycleError, RuntimeSchemaCorpusError } from './errors.js';

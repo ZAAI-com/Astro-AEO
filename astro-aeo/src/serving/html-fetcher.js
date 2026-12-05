@@ -3,7 +3,7 @@
 // probe, and the development loopback they fall back to. The loopback module is
 // reached only through the generated loader, never imported here.
 import { RUNTIME, RUNTIME_DEV_LOOPBACK_SOURCE } from './runtime-config.js';
-import { basePrefix } from '../page/page-model.js';
+import { basePrefix } from '../content/page/page-model.js';
 import { cancelResponseBody, responseBodyForbidden } from '../base/shared/http/respond.js';
 import { isForbiddenPrerenderedRewriteError, isNoMatchingStaticPathError } from './rewrite-diagnostics.js';
 import { CORPUS_PURPOSE, decodePathname, INTERNAL_PURPOSE_HEADER, INTERNAL_REQUEST_HEADER, INTERNAL_REWRITES, LOOPBACK_COLLECT_PATHS, withCollectionFlag, withTrailingSlash } from './internal-state.js';

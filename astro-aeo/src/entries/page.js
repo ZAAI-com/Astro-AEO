@@ -1,6 +1,6 @@
 // @ts-check
-import { isPageVersion, isVersionGroup } from '../page/page-version.js';
-import { isSourceKind, sourceKindFor } from '../page/source-kind.js';
+import { isPageVersion, isVersionGroup } from '../content/page/page-version.js';
+import { isSourceKind, sourceKindFor } from '../content/page/source-kind.js';
 
 /**
  * @typedef {object} AeoPageInput
@@ -28,7 +28,7 @@ import { isSourceKind, sourceKindFor } from '../page/source-kind.js';
  */
 export function defineAeoPage(input = {}) {
   const entry = /** @type {any} */ (input.source);
-  /** @type {import('../page/page-marker.js').PageMarker} */
+  /** @type {import('../content/page/page-marker.js').PageMarker} */
   const marker = {};
 
   const sourcePath = input.sourcePath ?? entry?.filePath ?? entry?.id;

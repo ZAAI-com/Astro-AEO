@@ -3,7 +3,7 @@
 // exactly once per module graph: the in-process rewrite registry and the
 // development loopback paths are read by `isInternalAeoRequest`, which the
 // generated analytics middleware imports through the public entry.
-import { COLLECT_FLAG } from '../page/page-marker.js';
+import { COLLECT_FLAG } from '../content/page/page-marker.js';
 import { inspectRootPathname } from '../base/shared/match.js';
 import { RUNTIME } from './runtime-config.js';
 

@@ -1,9 +1,9 @@
 // @ts-check
-import { normalizeVersionPages } from '../../corpus/versions/version-pages.js';
-import { collectPages } from '../../page/build/collect.js';
-import { mergeCatalogPages } from '../../page/build/catalogs.js';
+import { normalizeVersionPages } from '../../content/corpus/versions/version-pages.js';
+import { collectPages } from '../../content/page/build/collect.js';
+import { mergeCatalogPages } from '../../content/page/build/catalogs.js';
 import { createLocaleSnapshot, normalizePageAlternates, resolvePageLocale } from '../../base/shared/locale.js';
-import { routePatternFor } from '../../page/route-facts.js';
+import { routePatternFor } from '../../content/page/route-facts.js';
 import { isExtractionEnvelope, isPageDescriptor, isPageMetadata, isPageRecord } from '../../plugins/plugin-validation.js';
 
 /** @typedef {import('./context.js').BuildContext} BuildContext */

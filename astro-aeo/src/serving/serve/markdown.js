@@ -1,7 +1,7 @@
 // @ts-check
 // A direct `.md` companion request.
-import { pagePathForMdPath } from '../../page/page-model.js';
-import { renderMarkdownDocument } from '../../markdown/markdown-doc.js';
+import { pagePathForMdPath } from '../../content/page/page-model.js';
+import { renderMarkdownDocument } from '../../content/markdown/markdown-doc.js';
 import { isIdentityEncoded, isNullBodyStatus } from '../../base/shared/http/respond.js';
 import { canonicalRuntimePath, catalogRuntimePath } from './site.js';
 import { runtimeCatalogPagesFor } from './catalogs.js';

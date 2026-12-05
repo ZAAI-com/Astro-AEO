@@ -1,6 +1,6 @@
 // @ts-check
 import { AeoConfigError } from '../../base/shared/errors.js';
-import { assertInlineMarkdownRenderersSupported } from '../../renderers/build/preload-renderers.js';
+import { assertInlineMarkdownRenderersSupported } from '../../content/renderers/build/preload-renderers.js';
 import { isRuntimeFallbackEntrypoint } from '../fallback-routes.js';
 import { canonicalRuntimePath, normalize } from '../route-paths.js';
 import { warnMissingAllowedDomains } from './config-done.js';

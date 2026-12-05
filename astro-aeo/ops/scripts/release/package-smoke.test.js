@@ -49,14 +49,14 @@ describe('package contents derived from this repository', () => {
   });
 
   test('fails when a test file, a tsconfig.json or repository tooling is present', () => {
-    const extra = ['src/page/page-model.test.js', 'src/tsconfig.json', 'ops/scripts/lib/paths.mjs', 'docs/guide.md'];
+    const extra = ['src/content/page/page-model.test.js', 'src/tsconfig.json', 'ops/scripts/lib/paths.mjs', 'docs/guide.md'];
     const errors = checkPackContents({
       files: [...files, ...extra],
       tracked: [...files, ...extra],
       requirements,
     });
     expect(errors).toEqual([
-      'forbidden package file is present: src/page/page-model.test.js (a test file)',
+      'forbidden package file is present: src/content/page/page-model.test.js (a test file)',
       'forbidden package file is present: src/tsconfig.json (a TypeScript project file)',
       'forbidden package file is present: ops/scripts/lib/paths.mjs (repository tooling, not package code)',
       'forbidden package file is present: docs/guide.md (repository tooling, not package code)',
@@ -73,7 +73,7 @@ describe('package contents derived from this repository', () => {
 
   test('fails when a maintainer note is present, and lets a feature README ship', () => {
     const notes = ['src/README.md', 'src/base/output/README.md', 'src/base/shared/README.md'];
-    const shipped = ['README.md', 'src/corpus/README.md', 'src/corpus/rag/README.md', 'src/integration/README.md'];
+    const shipped = ['README.md', 'src/content/corpus/README.md', 'src/content/corpus/rag/README.md', 'src/integration/README.md'];
     const errors = checkPackContents({
       files: [...new Set([...files, ...shipped, ...notes])],
       tracked: [...new Set([...files, ...shipped, ...notes])],

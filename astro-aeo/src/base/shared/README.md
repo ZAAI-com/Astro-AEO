@@ -66,7 +66,7 @@ edge-safe files must not import from `node/`.
   (`test/repo/sort-locale.test.js` fails on any call in `src/`).
 - `object-path.js` holds the shared plain-object helpers.
 - `html/html-document.js` is where pages are parsed; other modules take a `Document` instead of
-  importing a parser. The one other `linkedom/worker` import is `src/extract/html-to-md.js`,
+  importing a parser. The one other `linkedom/worker` import is `src/content/extract/html-to-md.js`,
   which installs linkedom's `DOMParser` as a global only while Turndown loads.
 - `node/package-version.js` reads `package.json` through a module-relative URL
   (`../../../package.json`). Moving the file means updating that URL; the architecture guard

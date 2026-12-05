@@ -1,6 +1,6 @@
 // @ts-check
 // Request-time base, origin, locale-snapshot and path helpers.
-import { basePrefix } from '../../page/page-model.js';
+import { basePrefix } from '../../content/page/page-model.js';
 import { inspectRootPathname } from '../../base/shared/match.js';
 import { isLocalDevelopmentHostname } from '../../base/shared/html/canonical.js';
 import { normalizeOrigin } from '../../base/shared/locale.js';

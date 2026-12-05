@@ -4,7 +4,7 @@
 import { isPlainObject } from '../base/shared/object-path.js';
 import { AeoConfigError } from '../base/shared/errors.js';
 import { parseDocument } from '../base/shared/html/html-document.js';
-import { assertValidExtractionOptions } from '../extract/extractor.js';
+import { assertValidExtractionOptions } from '../content/extract/extractor.js';
 import { assertExactPathname } from '../base/output/artifact-path.js';
 import { cloneConfigJson, isModuleReference } from './primitives.js';
 

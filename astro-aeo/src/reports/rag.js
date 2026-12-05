@@ -5,10 +5,10 @@ import { MAX_BYTES, MAX_ROWS, readText, optionalJson, safeFile, ReportInvocation
 import { assertContract, assertSnapshot } from './contracts.js';
 import { readManifest } from './inspect.js';
 import { evidenceHash } from '../base/cache/evidence.js';
-import { isRagRecord, planRagRecords } from '../corpus/rag/rag-records.js';
+import { isRagRecord, planRagRecords } from '../content/corpus/rag/rag-records.js';
 import { inspectRootPathname, matchPath } from '../base/shared/match.js';
-import { pagePathForMdPath } from '../page/page-model.js';
-import { BUILTIN_TOKENIZER_IDENTITY, countApproximateTokens } from '../corpus/corpus-tokenizer.js';
+import { pagePathForMdPath } from '../content/page/page-model.js';
+import { BUILTIN_TOKENIZER_IDENTITY, countApproximateTokens } from '../content/corpus/corpus-tokenizer.js';
 
 /** @param {string} root @param {{dist:string;manifest?:string;origin?:string;base?:string;maxTokens?:number;pages?:string[]}} options
  * @returns {Promise<import('../entries/index.js').RagReportV1>} */

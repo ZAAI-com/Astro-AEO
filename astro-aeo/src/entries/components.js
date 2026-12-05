@@ -12,5 +12,5 @@ export { default as BreadcrumbJsonLd } from '../graph/schema/components/Breadcru
 export { default as OrganizationJsonLd } from '../graph/schema/components/OrganizationJsonLd.astro';
 export { default as SpeakableJsonLd } from '../graph/schema/components/SpeakableJsonLd.astro';
 export { default as ArticleJsonLd } from '../graph/schema/components/ArticleJsonLd.astro';
-export { default as AeoPage } from '../page/AeoPage.astro';
+export { default as AeoPage } from '../content/page/AeoPage.astro';
 export { default as AeoHead } from '../graph/semantic/AeoHead.astro';

@@ -1,6 +1,6 @@
 // @ts-check
 // The configuration-only artifacts: which path is an artifact, and robots and the domain profile.
-import { isPotentialCorpusArtifactPath } from '../../corpus/corpus-artifacts.js';
+import { isPotentialCorpusArtifactPath } from '../../content/corpus/corpus-artifacts.js';
 import { buildRobotsTxt, rootLlmsAvailable } from '../../discovery/render-robots-txt.js';
 import { buildDomainProfile } from '../../discovery/render-domain-profile.js';
 import { matchesExactPathname } from '../../base/output/artifact-path.js';

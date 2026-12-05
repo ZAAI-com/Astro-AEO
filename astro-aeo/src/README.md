@@ -104,17 +104,17 @@ runs these stages in order (modules under `src/integration/build-stages/` unless
 2. Merge Astro's concrete pages with the catalog descriptors and run the `page:discovered` plugin
    stage (`pages.js`). The list of pages that may carry a source marker is taken before that stage.
 3. Collect the built HTML and run `page:extract`, `page:transform` and `page:metadata`
-   (`pages.js`, through `src/page/build/collect.js`).
+   (`pages.js`, through `src/content/page/build/collect.js`).
 4. Create the build's one writer and stage the private deployment facts and diagnostics manifest
    (`writer.js`).
 5. Build each page's semantic graph and managed head (`semantic.js`).
 6. Resolve locales, alternates and versions (`pages.js`).
 7. Validate graphs across pages and stage the schema corpus (`schema-corpus.js`).
 8. Stage plugin artifacts (`plugin-artifacts.js`).
-9. Stage `.md` companions (`src/markdown/build/dotmd.js`), then the edge manifest when a static edge
-   provider is configured.
-10. Stage `llms.txt`, `llms-full.txt` and RAG records (`src/corpus/build/emit-corpus.js`), or
-    reserve their paths for the middleware when the runtime owns the corpus.
+9. Stage `.md` companions (`src/content/markdown/build/dotmd.js`), then the edge manifest when a
+   static edge provider is configured.
+10. Stage `llms.txt`, `llms-full.txt` and RAG records (`src/content/corpus/build/emit-corpus.js`),
+    or reserve their paths for the middleware when the runtime owns the corpus.
 11. Stage the domain profile (`src/discovery/build/emit-domain-profile.js`).
 12. Strip the source marker from every page that had one (`src/integration/strip-markers.js`).
     This runs unconditionally, after every generator, so it also covers pages all generators
@@ -278,7 +278,7 @@ A violation fails `test/repo/architecture.test.js` with one line per offender, i
 another reaching a build module would read:
 
 ```text
-R1 src/markdown/example.js -> node:fs (static)
+R1 src/content/markdown/example.js -> node:fs (static)
 R2 src/serving/example.js -> src/serving/build/serialize.js (static, node)
 ```
 
@@ -425,7 +425,7 @@ To change the structure on purpose, edit `architecture.config.js` as
   `robots.txt` and the domain profile depend only on configuration and are never declined.
 
 Rules that belong to one feature live in that feature's README, for example catalogs and their
-revalidation in [`src/page/README.md`](page/README.md), the fallback routes in
+revalidation in [`src/content/page/README.md`](content/page/README.md), the fallback routes in
 [`src/serving/README.md`](serving/README.md), and analytics delivery in
 [`src/analytics/README.md`](analytics/README.md).
 
@@ -474,19 +474,19 @@ The other exports point into `schema/` (generated JSON schemas) and `package.jso
 | [`base/shared`](base/shared/README.md) | Small helpers any feature may use; imports no feature | edge-safe, except `node/` |
 | [`cli`](cli/README.md) | The `astro-aeo` bin entry and the formatting, I/O and CSP helpers its commands share | Node |
 | [`config`](config/README.md) | Resolves and validates configuration, including the removed 1.0 keys | Node |
-| [`corpus`](corpus/README.md) | `llms.txt`, `llms-full.txt`, chunks, manifests, versions and RAG records | edge-safe, except `build/` |
+| [`content/corpus`](content/corpus/README.md) | `llms.txt`, `llms-full.txt`, chunks, manifests, versions and RAG records | edge-safe, except `build/` |
+| [`content/extract`](content/extract/README.md) | Turns rendered HTML into Markdown: selectors, DOM passes, Turndown | edge-safe |
+| [`content/markdown`](content/markdown/README.md) | `.md` companions and the alternate link tag | edge-safe, except `build/` |
+| [`content/page`](content/page/README.md) | Page model: per-page options, `AeoPage`, sources, catalogs, build collection | edge-safe, except `build/` |
+| [`content/renderers`](content/renderers/README.md) | Source-aware Markdown renderers and the MDX and Defuddle adapters | edge-safe, except `build/` |
 | [`discovery`](discovery/README.md) | `robots.txt`, domain profile, crawler registry, URL map, sitemap, IndexNow | edge-safe, except `build/`, `cli/` |
 | [`doctor`](doctor/README.md) | `astro-aeo doctor` and `astro-aeo fix` | Node |
 | [`edge`](edge/README.md) | Static edge negotiation: the build plugin and the Cloudflare, Netlify and Vercel handlers | edge-safe, except `build/` |
 | [`emdash`](emdash/README.md) | EmDash CMS integration and its catalog | edge-safe (entry `src/entries/emdash.js` is Node) |
-| [`extract`](extract/README.md) | Turns rendered HTML into Markdown: selectors, DOM passes, Turndown | edge-safe |
 | [`graph/schema`](graph/schema/README.md) | Schema.org graph API, JSON-LD components, Google profile checks | edge-safe |
 | [`graph/semantic`](graph/semantic/README.md) | `AeoHead` and the managed head metadata and graph | edge-safe |
 | [`integration`](integration/README.md) | The Astro integration: hooks, build stages, fallback routes | Node |
-| [`markdown`](markdown/README.md) | `.md` companions and the alternate link tag | edge-safe, except `build/` |
-| [`page`](page/README.md) | Page model: per-page options, `AeoPage`, sources, catalogs, build collection | edge-safe, except `build/` |
 | [`plugins`](plugins/README.md) | Plugin API: validation, stages, build and request-time dispatch | edge-safe, except `build/` |
-| [`renderers`](renderers/README.md) | Source-aware Markdown renderers and the MDX and Defuddle adapters | edge-safe, except `build/` |
 | [`reports`](reports/README.md) | Read-only `astro-aeo report` data reports | Node |
 | [`serving`](serving/README.md) | Request-time middleware: `.md` companions, negotiation, owned artifacts | edge-safe, except `build/` |
 | [`starlight`](starlight/README.md) | Starlight plugin | edge-safe (entry `src/entries/starlight.js` is Node) |

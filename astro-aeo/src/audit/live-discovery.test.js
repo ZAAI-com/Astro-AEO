@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 import { auditLive } from './live.js';
-import { countApproximateTokens } from '../corpus/corpus-tokenizer.js';
+import { countApproximateTokens } from '../content/corpus/corpus-tokenizer.js';
 import { auditLiveDiscovery, DISCOVERY_LIMIT } from './live-discovery.js';
 const origin = 'https://example.test';
 const text = '# Example\n\nContent.\n';

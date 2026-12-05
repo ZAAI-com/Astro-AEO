@@ -11,8 +11,8 @@ Biome and Vitest's file search both leave this folder alone, so neither tool rew
 | `sites/` | Buildable Astro projects, one per scenario (table below) | `*.e2e.test.js`, `*.ssr.test.js` and `*.dev.test.js` suites, the `demo:*` scripts |
 | `golden/` | Sites with frozen expected output: `golden-1.0`, `golden-1.2`, `config-compat` | `test/e2e/golden-output.e2e.test.js`, `golden-1.2.e2e.test.js`, `config-compat.e2e.test.js` |
 | `prebuilt/` | Committed build output (`dist-valid`, `dist-broken`, `dist-nollms`) that the validator and audit read as input | `src/audit/validate.test.js`, `src/audit/local.test.js`, `src/audit/cli/audit-cli.test.js`, the action jobs in `.github/workflows/W1-Test.yml` |
-| `html/` | `extract-real`: markup copied from live pages, with the Markdown each one converts to | `src/extract/real-pages.test.js` |
-| `corpus/` | `plan-matrix`: one text snapshot per cell of the corpus planner matrix, plus the hook order | `src/corpus/corpus-plan-matrix.test.js` |
+| `html/` | `extract-real`: markup copied from live pages, with the Markdown each one converts to | `src/content/extract/real-pages.test.js` |
+| `corpus/` | `plan-matrix`: one text snapshot per cell of the corpus planner matrix, plus the hook order | `src/content/corpus/corpus-plan-matrix.test.js` |
 | `consumers/` | `types-consumer` (TypeScript 5.5) and `js-consumer` (JavaScript with JSDoc) | `pnpm run test:types`, `pnpm run test:types:js` |
 | `adapters/` | One project per adapter (`node`, `cloudflare`, `deno`, `netlify`, `vercel`, `static-cloudflare`), the two benchmark baseline apps, and `shared/` (pages and modules the adapter projects import) | `test/adapters/`, `ops/scripts/checks/test-node-server-compat.mjs`, the benchmark scripts |
 | `shared/` | `TabPanels.astro`, imported by the `demo` and `ssr-node` sites | The tab panel contract in `test/contracts/tab-panels.js` |
@@ -20,11 +20,11 @@ Biome and Vitest's file search both leave this folder alone, so neither tool rew
 | Site | Used by |
 | --- | --- |
 | `analytics-node` | `src/analytics/analytics.dev.test.js`, `analytics.ssr.test.js` |
-| `catalog-failures` | `src/page/catalog-failure.e2e.test.js` |
+| `catalog-failures` | `src/content/page/catalog-failure.e2e.test.js` |
 | `demo` | `test/e2e/index.e2e.test.js`, `src/serving/middleware.dev.test.js`, `pnpm run demo:dev`, `demo:build`, `demo:validate` |
 | `edge-static` | `src/edge/edge.e2e.test.js`, `test/edge/cloudflare-workerd.test.js` |
 | `marker-failure` | `src/integration/build-failure.e2e.test.js` |
-| `marker-paths` | `src/page/marker-paths.e2e.test.js` |
+| `marker-paths` | `src/content/page/marker-paths.e2e.test.js` |
 | `representations-1.2` | `test/e2e/representations-1.2.e2e.test.js` |
 | `schema-tools` | `src/graph/schema/components/schema-components.e2e.test.js` (`static/`), `schema-components.ssr.test.js` (`node/`) |
 | `sitemap-filtered`, `sitemap-owned` | `src/discovery/sitemap/sitemap.e2e.test.js` |

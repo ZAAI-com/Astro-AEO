@@ -94,5 +94,5 @@ an edge build pays for every file on each cold start. `artifact-path.js` imports
 | `build/transaction.test.js` | `commitFileTransaction`: staging, duplicate and overlapping destinations, symlinks, modes, rollback |
 
 Run them with `pnpm test src/output`. Generators exercise the writer through their own tests,
-for example `src/markdown/build/dotmd.test.js`, `src/discovery/build/url-map.test.js` and
+for example `src/content/markdown/build/dotmd.test.js`, `src/discovery/build/url-map.test.js` and
 `src/discovery/sitemap/build/sitemap-finalize.test.js`.

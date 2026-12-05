@@ -22,16 +22,12 @@
 export const AREAS = {
   base: ['shared', 'output', 'cache'],
   graph: ['schema', 'semantic'],
+  content: ['page', 'extract', 'renderers', 'markdown', 'corpus'],
   cli: ['cli'],
-  extract: ['extract'],
-  renderers: ['renderers'],
-  page: ['page'],
   discovery: ['discovery'],
   edge: ['edge'],
-  markdown: ['markdown'],
   plugins: ['plugins'],
   config: ['config'],
-  corpus: ['corpus'],
   serving: ['serving'],
   audit: ['audit'],
   reports: ['reports'],
@@ -160,7 +156,7 @@ export const REWRITE_DIAGNOSTICS_IMPORTERS = ['src/serving/artifact-handlers.js'
 
 /** Floors: the middleware entry's closure must reach this module. */
 export const MIDDLEWARE = 'src/entries/middleware.js';
-export const MIDDLEWARE_REACHES = 'src/extract/extractor.js';
+export const MIDDLEWARE_REACHES = 'src/content/extract/extractor.js';
 
 /**
  * R12: the analytics plugin emits a middleware module that imports shipped modules by

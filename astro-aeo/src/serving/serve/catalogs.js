@@ -1,9 +1,9 @@
 // @ts-check
 // Runtime catalog listing, revalidation and merging. The listing caches live only here.
-import { normalizeVersionPages } from '../../corpus/versions/version-pages.js';
-import { absoluteUrl } from '../../page/page-model.js';
+import { normalizeVersionPages } from '../../content/corpus/versions/version-pages.js';
+import { absoluteUrl } from '../../content/page/page-model.js';
 import { normalizeCatalogPathname } from '../../base/shared/match.js';
-import { pageCatalogIdentity } from '../../page/page-identity.js';
+import { pageCatalogIdentity } from '../../content/page/page-identity.js';
 import { astroRouteLocale, normalizeOrigin } from '../../base/shared/locale.js';
 import { catalogRuntimePath, effectiveSiteUrl } from './site.js';
 

@@ -1,6 +1,6 @@
 // @ts-check
 import Defuddle from 'defuddle';
-import { createTurndown, htmlToMarkdownWithDiagnostics } from '../extract/html-to-md.js';
+import { createTurndown, htmlToMarkdownWithDiagnostics } from '../content/extract/html-to-md.js';
 import { parseDocument } from '../base/shared/html/html-document.js';
 import { isPlainObject } from '../base/shared/object.js';
 

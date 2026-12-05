@@ -1,5 +1,5 @@
 // @ts-check
-import { isPageVersion, isVersionGroup } from '../page/page-version.js';
+import { isPageVersion, isVersionGroup } from '../content/page/page-version.js';
 import { createId, validateGraph } from '../entries/schema.js';
 import { stableCanonical } from '../base/shared/html/canonical.js';
 import { inspectRootPathname, normalizeCatalogPathname } from '../base/shared/match.js';

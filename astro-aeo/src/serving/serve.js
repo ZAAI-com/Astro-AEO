@@ -23,9 +23,9 @@
 /** @typedef {{ body: string | null; source: Response | null }} MarkdownResult */
 /** @typedef {{ module: string; revalidate?: number | false; load: () => Promise<import('../entries/page.js').PageCatalog> }} RuntimeCatalogLoader */
 /** @typedef {{ listed: any[] | null; expiresAt: number }} RuntimeCatalogListing */
-/** @typedef {import('../renderers/runtime/load-renderers.js').RuntimeMarkdownRendererLoader} RuntimeMarkdownRendererLoader */
+/** @typedef {import('../content/renderers/runtime/load-renderers.js').RuntimeMarkdownRendererLoader} RuntimeMarkdownRendererLoader */
 /** @typedef {import('../plugins/runtime/runtime-plugins.js').RuntimePluginLoader} RuntimePluginLoader */
-/** @typedef {import('../corpus/runtime/load-tokenizer.js').RuntimeCorpusTokenizerLoader} RuntimeCorpusTokenizerLoader */
+/** @typedef {import('../content/corpus/runtime/load-tokenizer.js').RuntimeCorpusTokenizerLoader} RuntimeCorpusTokenizerLoader */
 /** @typedef {import('./dynamic-routes.js').RuntimeDynamicRouteSource} RuntimeDynamicRouteSource */
 /** @typedef {{ pathname: string; publicPathname: string; descriptor?: import('../entries/page.js').PageDescriptor }} RuntimePageTarget */
 

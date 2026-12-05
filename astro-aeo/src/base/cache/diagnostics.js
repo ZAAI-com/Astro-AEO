@@ -15,7 +15,7 @@ import { join } from 'node:path';
  * page record: source and rendered content must never enter this manifest.
  *
  * @param {string} projectRoot
- * @param {import('../../page/page-model.js').BuildPage[]} pages
+ * @param {import('../../content/page/page-model.js').BuildPage[]} pages
  * @param {import('../../entries/index.js').Diagnostic[]} [diagnostics]
  * @param {Date} [now]
  * @returns {string} final manifest path
@@ -39,7 +39,7 @@ export function diagnosticsManifestPath(projectRoot) {
 }
 
 /**
- * @param {import('../../page/page-model.js').BuildPage[]} pages
+ * @param {import('../../content/page/page-model.js').BuildPage[]} pages
  * @param {import('../../entries/index.js').Diagnostic[]} [diagnostics]
  * @param {Date} [now]
  */

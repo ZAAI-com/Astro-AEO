@@ -7,7 +7,7 @@ import { auditPages } from './site-rules.js';
  * diagnostics. Used only by `validation.onBuild: 'recommended'`. Link and
  * hreflang rules need the rendered site and stay with `astro-aeo audit`.
  *
- * @param {readonly import('../page/page-model.js').AeoPageRecord[]} pages
+ * @param {readonly import('../content/page/page-model.js').AeoPageRecord[]} pages
  * @returns {import('../entries/index.js').Diagnostic[]}
  */
 export function recommendedAuditDiagnostics(pages) {

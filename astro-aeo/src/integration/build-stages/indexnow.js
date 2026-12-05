@@ -10,7 +10,7 @@ import { prepareIndexNowQueue, serializeIndexNowAcknowledgment, serializeIndexNo
  * @param {{
  *   config: import('../../entries/index.js').ResolvedAstroAeoConfig;
  *   env: BuildEnv;
- *   pages: import('../../page/page-model.js').AeoPageRecord[];
+ *   pages: import('../../content/page/page-model.js').AeoPageRecord[];
  *   semanticPages: { page: import('../../entries/index.js').AeoPageRecord; graph: import('../../entries/schema.js').AeoGraph }[];
  *   writer: ReturnType<typeof import('../../base/output/build/artifacts.js').createArtifactWriter>;
  *   privateState: ReturnType<typeof import('../../discovery/indexnow/build/indexnow.js').readIndexNowPrivateState>;

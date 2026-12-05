@@ -28,13 +28,13 @@ export const RUNTIME = VIRTUAL;
 /** @type {{ module: string; load: () => Promise<import('../entries/page.js').PageCatalog> }[]} */
 export const RUNTIME_CATALOG_LOADERS = VIRTUAL_CATALOG_LOADERS;
 
-/** @type {import('../renderers/runtime/load-renderers.js').RuntimeMarkdownRendererLoader[]} */
+/** @type {import('../content/renderers/runtime/load-renderers.js').RuntimeMarkdownRendererLoader[]} */
 export const RUNTIME_MARKDOWN_RENDERER_LOADERS = VIRTUAL_MARKDOWN_RENDERER_LOADERS;
 
 /** @type {import('../plugins/runtime/runtime-plugins.js').RuntimePluginLoader[]} */
 export const RUNTIME_PLUGIN_LOADERS = VIRTUAL_RUNTIME_PLUGIN_LOADERS;
 
-/** @type {import('../corpus/runtime/load-tokenizer.js').RuntimeCorpusTokenizerLoader | undefined} */
+/** @type {import('../content/corpus/runtime/load-tokenizer.js').RuntimeCorpusTokenizerLoader | undefined} */
 export const RUNTIME_CORPUS_TOKENIZER_LOADER = VIRTUAL_CORPUS_TOKENIZER_LOADER;
 
 /** @type {import('./dynamic-routes.js').RuntimeDynamicRouteSource | null} */

@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { countApproximateTokens, normalizePublishedText } from '../corpus/corpus-tokenizer.js';
-import { normalizeCorpusManifest } from '../corpus/corpus-manifest.js';
+import { countApproximateTokens, normalizePublishedText } from '../content/corpus/corpus-tokenizer.js';
+import { normalizeCorpusManifest } from '../content/corpus/corpus-manifest.js';
 // Share the producer's BCP 47 normalization so the validator cannot disagree with
 // the build and runtime about what a canonical language tag is.
 import { canonicalLanguage } from '../base/shared/locale.js';

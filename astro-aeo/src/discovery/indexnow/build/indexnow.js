@@ -107,10 +107,10 @@ export function readIndexNowPrivateState(projectRoot, options = {}) {
 /**
  * Fingerprint indexable canonical HTML pages. A failed normalization preserves
  * the last acknowledged fingerprint for that URL, preventing a false removal.
- * @param {import('../../../page/page-model.js').AeoPageRecord[]} pages
+ * @param {import('../../../content/page/page-model.js').AeoPageRecord[]} pages
  * @param {{
  *   acknowledged?: import('./indexnow-state.js').UrlFingerprint[];
- *   graphFor?: (page: import('../../../page/page-model.js').AeoPageRecord) => unknown;
+ *   graphFor?: (page: import('../../../content/page/page-model.js').AeoPageRecord) => unknown;
  *   origins?: Iterable<string>;
  * }} [options]
  */
@@ -239,7 +239,7 @@ function indexNowStateDiagnostic(code, message) {
   };
 }
 
-/** @param {string} code @param {import('../../../page/page-model.js').AeoPageRecord} page @param {string} message */
+/** @param {string} code @param {import('../../../content/page/page-model.js').AeoPageRecord} page @param {string} message */
 function pageDiagnostic(code, page, message) {
   return {
     version: /** @type {const} */ (1),

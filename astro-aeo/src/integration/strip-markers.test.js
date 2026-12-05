@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createDistHtmlSource } from '../page/build/dist-html.js';
+import { createDistHtmlSource } from '../content/page/build/dist-html.js';
 import { stripSourceMarkers } from './strip-markers.js';
 
 const roots = [];

@@ -1,8 +1,8 @@
 // @ts-check
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { matchMarkdownAlternateLinks } from '../markdown/build/dotmd.js';
-import { extractMetaContent, extractTitle } from '../page/page-meta.js';
+import { matchMarkdownAlternateLinks } from '../content/markdown/build/dotmd.js';
+import { extractMetaContent, extractTitle } from '../content/page/page-meta.js';
 import { validateLocalSitemap } from '../discovery/sitemap/build/sitemap-validate.js';
 import { validateCorpusArtifacts } from './validate-corpus.js';
 
@@ -98,7 +98,7 @@ export function validateDist(distDir, opts = {}) {
     if (robotsMeta && /\b(?:noindex|none)\b/i.test(robotsMeta)) continue;
     pagesChecked++;
     // Require rel="alternate" (not just type="text/markdown") so this matches the
-    // injector in src/markdown/build/dotmd.js and a bare MIME-typed link is not
+    // injector in src/content/markdown/build/dotmd.js and a bare MIME-typed link is not
     // counted as a valid alternate.
     const links = matchMarkdownAlternateLinks(html);
     const rel =

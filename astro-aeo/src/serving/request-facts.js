@@ -2,7 +2,7 @@
 // What a request is, derived from its URL and the runtime configuration: who
 // owns the path, which artifact it names, and its memoized Markdown companion.
 import { RUNTIME, RUNTIME_CATALOG_LOADERS, RUNTIME_MARKDOWN_RENDERER_LOADERS, RUNTIME_PLUGIN_LOADERS } from './runtime-config.js';
-import { basePrefix, pagePathForMdPath } from '../page/page-model.js';
+import { basePrefix, pagePathForMdPath } from '../content/page/page-model.js';
 import { normalizePath } from '../base/shared/match.js';
 import { exactPathnameIdentity, matchesExactPathname } from '../base/output/artifact-path.js';
 import { cancelResponseBody } from '../base/shared/http/respond.js';

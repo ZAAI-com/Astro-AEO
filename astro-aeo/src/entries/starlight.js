@@ -1,6 +1,6 @@
 // @ts-check
 import aeo from './index.js';
-import { isPageVersion } from '../page/page-version.js';
+import { isPageVersion } from '../content/page/page-version.js';
 import { AeoConfigError } from '../base/shared/errors.js';
 import { assertNoRemovedKeys } from '../config/config-removed.js';
 import { declareContentRoutes } from '../integration/content-routes.js';

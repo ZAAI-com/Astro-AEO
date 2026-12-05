@@ -2,12 +2,12 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { resolveConfig } from '../../config/config.js';
-import { preloadCatalogModules } from '../../page/build/catalogs.js';
-import { assertInlineMarkdownRenderersSupported, preloadMarkdownRenderers } from '../../renderers/build/preload-renderers.js';
-import { corpusRoutePatterns } from '../../corpus/corpus-topology.js';
+import { preloadCatalogModules } from '../../content/page/build/catalogs.js';
+import { assertInlineMarkdownRenderersSupported, preloadMarkdownRenderers } from '../../content/renderers/build/preload-renderers.js';
+import { corpusRoutePatterns } from '../../content/corpus/corpus-topology.js';
 import { allowedDomainsWarning, hostnamesMissingFromAllowedDomains } from '../allowed-domains.js';
 import { createLocaleSnapshot } from '../../base/shared/locale.js';
-import { preloadCorpusTokenizer } from '../../corpus/build/preload-tokenizer.js';
+import { preloadCorpusTokenizer } from '../../content/corpus/build/preload-tokenizer.js';
 import { preloadAnalytics } from '../../analytics/build/analytics-plugin.js';
 import { runtimeOwnsCorpus } from '../runtime-snapshot.js';
 import { publicRuntimePathnames } from '../route-paths.js';

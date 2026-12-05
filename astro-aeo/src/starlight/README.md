@@ -117,14 +117,14 @@ Enforced by `test/repo/architecture.test.js`.
   (`config:setup`, `addIntegration`, `addRouteMiddleware`) and public route data
   (`Astro.locals.starlightRoute`), so the peer dependency stays optional.
 - `route-data.js` adds a marker only when the collection flag (`COLLECT_FLAG` from
-  `src/page/page-marker.js`) is set on `locals`, so a visitor's response never carries page
+  `src/content/page/page-marker.js`) is set on `locals`, so a visitor's response never carries page
   source. The marker is tagged `data-astro-aeo-marker="inferred"`, and the same pass that removes
   authored markers removes it.
 - `route-data.js` gets its options only from `virtual:astro-aeo/starlight-options`, which
   `src/entries/starlight.js` serves as a JSON literal. Runtime options must stay JSON-serializable.
-- An authored marker wins. `readMarker` (`src/page/page-marker.js`) prefers it over an inferred
-  one, copies only a missing `version`, `versionGroup` or `versionLinks` from the inferred marker,
-  and always keeps the inferred `localeFallback`.
+- An authored marker wins. `readMarker` (`src/content/page/page-marker.js`) prefers it over an
+  inferred one, copies only a missing `version`, `versionGroup` or `versionLinks` from the inferred
+  marker, and always keeps the inferred `localeFallback`.
 - `markdown.js` never evaluates anything. For a construct it cannot represent it returns
   `{ fallback }`, never partial Markdown; `marker.js` stores that as `sourceFallback` and the page
   falls back to rendered extraction.

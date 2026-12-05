@@ -25,8 +25,8 @@ A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its
 - **EmDash CMS**: `emdashAeo()` lists every published EmDash entry at its public URL and keeps `llms.txt` current as editors publish, on Node and Cloudflare. See [EmDash CMS](../astro-aeo/src/emdash/README.md).
 - **Starlight**: `starlightAeo()` adds Astro-AEO to a Starlight docs site as a plugin. See [Starlight](../astro-aeo/src/starlight/README.md).
 - **[.md companion pages](../astro-aeo/src/serving/README.md)**: a clean Markdown copy of every page, preserving authored Markdown when available and otherwise extracting from rendered HTML.
-- **[llms.txt and llms-full.txt](../astro-aeo/src/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
-- **[Alternate link tags](../astro-aeo/src/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
+- **[llms.txt and llms-full.txt](../astro-aeo/src/content/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
+- **[Alternate link tags](../astro-aeo/src/content/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
 - **[JSON-LD components](../astro-aeo/src/graph/schema/README.md#json-ld-components)**: FAQ, how-to, breadcrumb, organization, speakable, article, product, software application, review, item list, dataset, profile page, service, and local business.
 - **[Semantic graph](../astro-aeo/src/graph/schema/README.md)**: one deterministic, XSS-safe managed Schema.org graph on every eligible page, with typed builders and integrity validation.
 - **[Complete head metadata](../astro-aeo/src/graph/semantic/README.md)**: `AeoHead` owns canonical, robots, Open Graph, Twitter/X, locale, alternate, feed, pagination, author, and graph output without replacing unrelated authored tags.
@@ -106,13 +106,13 @@ Each feature has its own page.
 | Topic | Page |
 |---|---|
 | Every option and its default | [Configuration reference](../astro-aeo/src/config/README.md) |
-| Per-page options, authored sources, dynamic routes, catalogs, content and CMS helpers | [Pages](../astro-aeo/src/page/README.md) |
-| Which part of a rendered page becomes Markdown | [Extraction](../astro-aeo/src/extract/README.md) |
-| Custom renderers and the MDX and Defuddle adapters | [Markdown renderers](../astro-aeo/src/renderers/README.md) |
-| Where each part of the `.md` companions is documented | [Markdown companions](../astro-aeo/src/markdown/README.md) |
+| Per-page options, authored sources, dynamic routes, catalogs, content and CMS helpers | [Pages](../astro-aeo/src/content/page/README.md) |
+| Which part of a rendered page becomes Markdown | [Extraction](../astro-aeo/src/content/extract/README.md) |
+| Custom renderers and the MDX and Defuddle adapters | [Markdown renderers](../astro-aeo/src/content/renderers/README.md) |
+| Where each part of the `.md` companions is documented | [Markdown companions](../astro-aeo/src/content/markdown/README.md) |
 | `.md` companions on every host, and content negotiation | [Serving](../astro-aeo/src/serving/README.md) |
-| `llms.txt`, `llms-full.txt`, sections, small corpora, chunks, manifests, versions, request-time corpora | [Corpus](../astro-aeo/src/corpus/README.md) |
-| Private and published RAG records, LangChain and LlamaIndex mappings | [RAG records](../astro-aeo/src/corpus/rag/README.md) |
+| `llms.txt`, `llms-full.txt`, sections, small corpora, chunks, manifests, versions, request-time corpora | [Corpus](../astro-aeo/src/content/corpus/README.md) |
+| Private and published RAG records, LangChain and LlamaIndex mappings | [RAG records](../astro-aeo/src/content/corpus/rag/README.md) |
 | `AeoHead`, canonical, social and graph metadata | [AeoHead and managed metadata](../astro-aeo/src/graph/semantic/README.md) |
 | Schema graph API, schema corpus, JSON-LD components, Google profiles | [Schema](../astro-aeo/src/graph/schema/README.md) |
 | `robots.txt`, domain profile, crawler registry | [Discovery](../astro-aeo/src/discovery/README.md) |

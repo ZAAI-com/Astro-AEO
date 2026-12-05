@@ -121,7 +121,7 @@ export function documentUrlFor(pageUrl, canonical, siteUrl) {
  * Facts for a page the build already modeled. There is no rendered link or
  * anchor inventory at that point, so link rules stay silent for these pages.
  *
- * @param {import('../page/page-model.js').AeoPageRecord} page
+ * @param {import('../content/page/page-model.js').AeoPageRecord} page
  * @returns {PageFacts}
  */
 export function factsFromPageRecord(page) {

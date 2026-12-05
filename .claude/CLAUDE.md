@@ -95,7 +95,7 @@ The architecture guard, `test/repo/architecture.test.js`, enforces most of these
 - **The source marker is private transport.** `AeoPage` and the Starlight route data emit it only
   under the collection flag; the build always strips it, and request-time responses are redacted,
   errors and opted-out pages included (`src/integration/strip-markers.test.js`,
-  `src/page/marker-paths.e2e.test.js`).
+  `src/content/page/marker-paths.e2e.test.js`).
 - **Five hooks.** `src/entries/index.js` wires exactly `astro:config:setup`, `astro:server:start`,
   `astro:config:done`, `astro:routes:resolved` and `astro:build:done`; `astro:server:start` only
   records the development server's address for the loopback
@@ -175,7 +175,7 @@ The ones an agent needs, run from the repository root (each delegates to a packa
 ```bash
 pnpm install
 pnpm test                                # the unit project
-pnpm test src/page/content.test.js       # one file; add -t "name" for one test
+pnpm test src/content/page/content.test.js       # one file; add -t "name" for one test
 pnpm run typecheck                       # JSDoc types across src/
 pnpm run test:types                      # declarations on TypeScript 5.5 (also test:types:js)
 pnpm run test:starter                    # the starter's node:test suite (types: typecheck:starter)
