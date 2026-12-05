@@ -1,0 +1,44 @@
+astro-aeo/src/platforms/starlight/README.md
+  s_6e417685d83f35::t_f8b7b4779ac719 158,164
+kit/config/biome.base.jsonc
+  s_6e417685d83f35::t_4b3381173f39e7 87-89
+astro-aeo/src/commands/audit/README.md
+  s_6e417685d83f35::t_f8b7b4779ac719 327,332
+kit/config/README.md
+  s_6e417685d83f35::t_f8b7b4779ac719 36-37
+  s_6e417685d83f35::t_ec5e39f53c0587 38
+astro-aeo/testing/vitest.config.js
+  s_6e417685d83f35::t_b18d8d0dcfc287 85
+  s_6e417685d83f35::t_a3b0a8585a73e8 29
+examples/README.md
+  s_6e417685d83f35::t_d003536645daa5 33-34
+  s_6e417685d83f35::t_6c38d0a29e2f55 32
+astro-aeo/testing/README.md
+  s_6e417685d83f35::t_f8b7b4779ac719 98,126,157,167
+examples/emdash.test.js
+  s_6e417685d83f35::t_00c123e115d7ff 1-343
+astro-aeo/ops/README.md
+  s_6e417685d83f35::t_f8b7b4779ac719 73
+astro-aeo/src/platforms/emdash/README.md
+  s_6e417685d83f35::t_f8b7b4779ac719 174,177,185
+.claude/CLAUDE.md
+  s_6e417685d83f35::t_6c38d0a29e2f55 35,175-177
+examples/examples.test.js
+  s_6e417685d83f35::t_00c123e115d7ff 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "56bb3bb400b942e124d96d0966c2b29eb4ada734",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
