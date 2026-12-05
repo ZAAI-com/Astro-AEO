@@ -1,0 +1,115 @@
+astro-aeo/benchmarks/build-benchmark-baselines.mjs
+  s_6e417685d83f35::t_6f101f6cadb080 10
+astro-aeo/src/commands/audit/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 316,319,324
+astro-aeo/src/graph/semantic/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 126,128
+kit/config/biome.base.jsonc
+  s_6e417685d83f35::t_6f101f6cadb080 12
+.conductor/scripts/archive.sh
+  s_6e417685d83f35::t_6f101f6cadb080 5
+astro-aeo/src/platforms/emdash/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 181
+astro-aeo/testing/vitest.config.js
+  s_6e417685d83f35::t_6f101f6cadb080 29
+astro-aeo/ops/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 100-101
+astro-aeo/test/README.md
+  s_6e417685d83f35::t_c8b53b94b8891e 13,93
+  s_6e417685d83f35::t_e997cb37211026 79
+  s_6e417685d83f35::t_6f101f6cadb080 38,102,116,169,176,178,183-185,245-246
+astro-aeo/release/check-changesets.test.js
+  s_6e417685d83f35::t_6f101f6cadb080 35
+astro-aeo/fixtures/sites/edge-static/wrangler.jsonc
+  s_6e417685d83f35::t_a627d9e86700b2 1-7
+astro-aeo/src/graph/schema/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 261-263,265
+astro-aeo/fixtures/adapters/static-cloudflare/wrangler.jsonc
+  s_6e417685d83f35::t_a627d9e86700b2 1-6
+astro-aeo/src/request/analytics/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 140
+astro-aeo/src/content/extract/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 155
+.conductor/scripts/run-demo.sh
+  s_6e417685d83f35::t_6f101f6cadb080 5,13
+pnpm-workspace.yaml
+  s_6e417685d83f35::t_6f101f6cadb080 4
+astro-aeo/test/setup/clear-processing-caches.js
+  s_6e417685d83f35::t_6f101f6cadb080 9
+  s_6e417685d83f35::t_c3e1fc84ae8b43 53
+astro-aeo/src/engine/integration/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 211,214,221,224,227
+astro-aeo/fixtures/adapters/cloudflare/wrangler.jsonc
+  s_6e417685d83f35::t_a627d9e86700b2 1-6
+astro-aeo/src/engine/config/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 234,247
+astro-aeo/fixtures/sites/schema-tools/shared/Page.astro
+  s_6e417685d83f35::t_e997cb37211026 1-43
+astro-aeo/release/README.md
+  s_6e417685d83f35::t_c8b53b94b8891e 9
+astro-aeo/release/package-smoke.mjs
+  s_6e417685d83f35::t_c3e1fc84ae8b43 406
+astro-aeo/src/discovery/sitemap/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 103
+.claude/CLAUDE.md
+  s_6e417685d83f35::t_c8b53b94b8891e 24,32-33
+  s_6e417685d83f35::t_6f101f6cadb080 117,198
+astro-aeo/.gitattributes
+  s_6e417685d83f35::t_6f101f6cadb080 4-10,18
+astro-aeo/src/request/edge/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 127
+astro-aeo/test/repo/docs-links.test.js
+  s_6e417685d83f35::t_569ea52d95db7b 16
+astro-aeo/src/README.md
+  s_6e417685d83f35::t_c8b53b94b8891e 19
+astro-aeo/src/content/page/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 287-288
+astro-aeo/test/repo/roots.test.js
+  s_6e417685d83f35::t_d334162a720074 68,71,108
+astro-aeo/src/content/markdown/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 74
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_6f101f6cadb080 214,224,256,329-330,332
+astro-aeo/test/repo/paths.test.js
+  s_6e417685d83f35::t_6f101f6cadb080 86,314,316,318,324,328-329,331,341,346,354-355,364-365,387-388
+astro-aeo/benchmarks/run-release-benchmark.mjs
+  s_6e417685d83f35::t_6f101f6cadb080 17,19,26,62,64,66,68,121,138
+astro-aeo/src/commands/audit/cli/audit-cli.test.js
+  s_6e417685d83f35::t_6f101f6cadb080 183
+.github/CONTRIBUTING.md
+  s_6e417685d83f35::t_c8b53b94b8891e 8
+  s_6e417685d83f35::t_6f101f6cadb080 49
+astro-aeo/fixtures/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 3
+  s_6e417685d83f35::t_e997cb37211026 1-2,4-90
+astro-aeo/src/platforms/starlight/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 149,158
+astro-aeo/src/discovery/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 102,105-106
+astro-aeo/src/request/serving/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 311-314
+astro-aeo/test/adapters/static-cloudflare.test.js
+  s_6e417685d83f35::t_6f101f6cadb080 11
+astro-aeo/test/setup/paths.js
+  s_6e417685d83f35::t_c3e1fc84ae8b43 11
+astro-aeo/src/content/corpus/README.md
+  s_6e417685d83f35::t_6f101f6cadb080 244,257
+astro-aeo/package.json
+  s_6e417685d83f35::t_6f101f6cadb080 211,224-227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f1227a909d3071bfccded484a0a802531873281d",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
