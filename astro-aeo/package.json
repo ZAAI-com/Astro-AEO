@@ -39,12 +39,12 @@
       "types": "./src/entries/starlight.d.ts",
       "default": "./src/entries/starlight.js"
     },
-    "./starlight/route-data": "./src/starlight/route-data.js",
+    "./starlight/route-data": "./src/platforms/starlight/route-data.js",
     "./emdash": {
       "types": "./src/entries/emdash.d.ts",
       "default": "./src/entries/emdash.js"
     },
-    "./emdash/catalog": "./src/emdash/catalog.js",
+    "./emdash/catalog": "./src/platforms/emdash/catalog.js",
     "./edge": {
       "types": "./src/entries/edge.d.ts",
       "default": "./src/entries/edge.js"

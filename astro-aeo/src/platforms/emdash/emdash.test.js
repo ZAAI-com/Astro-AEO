@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import emdashAeo, { emdashDefaults } from '../entries/emdash.js';
-import { resolveConfig } from '../engine/config/config.js';
+import emdashAeo, { emdashDefaults } from '../../entries/emdash.js';
+import { resolveConfig } from '../../engine/config/config.js';
 
 const EMDASH = { name: 'emdash', hooks: {} };
 const roots = [];
@@ -28,7 +28,7 @@ function projectRoot(files = {}) {
 
 /**
  * @param {unknown[]} integrations
- * @param {import('../entries/emdash.js').EmDashAeoOptions} [options]
+ * @param {import('../../entries/emdash.js').EmDashAeoOptions} [options]
  * @param {URL} [root]
  */
 function setup(integrations = [EMDASH], options = {}, root = projectRoot()) {

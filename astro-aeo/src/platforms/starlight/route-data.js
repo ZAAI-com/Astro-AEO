@@ -1,6 +1,6 @@
 // @ts-check
-import { COLLECT_FLAG, INFERRED_MARKER, MARKER_MIME } from '../content/page/page-marker.js';
-import { serializeJsonLd } from '../graph/schema/serialize-jsonld.js';
+import { COLLECT_FLAG, INFERRED_MARKER, MARKER_MIME } from '../../content/page/page-marker.js';
+import { serializeJsonLd } from '../../graph/schema/serialize-jsonld.js';
 import { starlightMarker } from './marker.js';
 // @ts-expect-error The options module exists only inside a Starlight project's Vite graph.
 import options from 'virtual:astro-aeo/starlight-options';

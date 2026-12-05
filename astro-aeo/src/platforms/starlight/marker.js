@@ -1,5 +1,5 @@
 // @ts-check
-import { createTechArticle } from '../entries/schema.js';
+import { createTechArticle } from '../../entries/schema.js';
 import { starlightMarkdown } from './markdown.js';
 import { starlightVersion } from './versions.js';
 
@@ -17,7 +17,7 @@ import { starlightVersion } from './versions.js';
  *
  * @param {any} route `Astro.locals.starlightRoute`
  * @param {StarlightAeoRuntimeOptions} options
- * @returns {import('../content/page/page-marker.js').PageMarker | null}
+ * @returns {import('../../content/page/page-marker.js').PageMarker | null}
  */
 export function starlightMarker(route, options) {
   const entry = route?.entry;
@@ -30,7 +30,7 @@ export function starlightMarker(route, options) {
   const language = route.isFallback === true && typeof route.entryMeta?.lang === 'string' ? route.entryMeta.lang : typeof route.lang === 'string' ? route.lang : undefined;
   const modified = route.lastUpdated instanceof Date && !Number.isNaN(route.lastUpdated.getTime()) ? route.lastUpdated.toISOString() : undefined;
 
-  /** @type {import('../content/page/page-marker.js').PageMarker} */
+  /** @type {import('../../content/page/page-marker.js').PageMarker} */
   const marker = {
     title,
     ...(description ? { description } : {}),

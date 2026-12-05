@@ -30,8 +30,8 @@ Biome and Vitest's file search both leave this folder alone, so neither tool rew
 | `sitemap-filtered`, `sitemap-owned` | `src/discovery/sitemap/sitemap.e2e.test.js` |
 | `ssr-mixed` | `src/request/serving/middleware-mixed.ssr.test.js` |
 | `ssr-node` | `src/request/serving/middleware.ssr.test.js` |
-| `starlight-static`, `starlight-node` | `src/starlight/starlight.e2e.test.js`, `starlight.ssr.test.js` |
-| `starlight-versions-static`, `starlight-versions-node` | `src/starlight/starlight-versions.e2e.test.js`, `starlight-versions.ssr.test.js` |
+| `starlight-static`, `starlight-node` | `src/platforms/starlight/starlight.e2e.test.js`, `starlight.ssr.test.js` |
+| `starlight-versions-static`, `starlight-versions-node` | `src/platforms/starlight/starlight-versions.e2e.test.js`, `starlight-versions.ssr.test.js` |
 | `static-adapter` | `src/request/serving/static-adapter-corpus.ssr.test.js` |
 
 ## One build per fixture root

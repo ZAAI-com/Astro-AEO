@@ -1,6 +1,6 @@
 // @ts-check
 import { describe, expect, it } from 'vitest';
-import starlightAeo, { starlightDefaults } from '../entries/starlight.js';
+import starlightAeo, { starlightDefaults } from '../../entries/starlight.js';
 
 /** @param {unknown[]} integrations */
 function setup(integrations = [], options = {}) {

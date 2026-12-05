@@ -98,7 +98,7 @@ only when `taxonomies` names their route, and only for terms that have published
 | Starter | `/posts/*`, root pages such as `/about` | `taxonomies` |
 | Your own mix | every collection with a URL pattern | `collections` for `llms.txt` sections or to leave one out |
 
-Each row has a complete, tested project under [`examples/`](../../../examples/): `emdash-blog`,
+Each row has a complete, tested project under [`examples/`](../../../../examples/): `emdash-blog`,
 `emdash-marketing`, `emdash-portfolio`, `emdash-starter`, the mixed `emdash` site, and
 `emdash-cloudflare`.
 
@@ -113,8 +113,8 @@ Each row has a complete, tested project under [`examples/`](../../../examples/):
   configured `site` origin, not for arbitrary `Host` headers.
 - Request-time corpora need Astro 6.3 or newer, and EmDash needs Node 22.16 or newer.
 - On Cloudflare the catalog reads D1 through EmDash's own per-request session, so the options are
-  the same as on Node. [`emdash-cloudflare`](../../../examples/emdash-cloudflare/) runs the mixed site in
-  workerd on a local D1 database.
+  the same as on Node. [`emdash-cloudflare`](../../../../examples/emdash-cloudflare/) runs the mixed
+  site in workerd on a local D1 database.
 
 ## Working on this code
 
@@ -133,7 +133,7 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 ### Allowed imports
 
 `emdash` may import `config`, `integration` and `page` (`ALLOW` in
-[`architecture.config.js`](../../test/repo/architecture.config.js)); no feature imports it. The
+[`architecture.config.js`](../../../test/repo/architecture.config.js)); no feature imports it. The
 feature is mixed: `src/entries/emdash.js` is in the Node zone (it is one of `NODE_ENTRIES` and reads
 files with `node:fs`), while every file in this folder is edge-safe, because `catalog.js` runs in
 the consumer's server build, including workerd. Only `src/entries/emdash.js` imports `config` and
@@ -173,7 +173,7 @@ the consumer's server build, including workerd. Only `src/entries/emdash.js` imp
 | `url-pattern.test.js` | `unit` | Pattern interpolation, date parsing and globs. |
 | `test/examples/emdash.test.js` | `examples` | Builds each `emdash` and `emdash-<template>` example once, audits it, serves it and checks the request-time contract against its seeded database. |
 
-The [EmDash examples](../../../examples/) need a seeded database and a running server, so
+The [EmDash examples](../../../../examples/) need a seeded database and a running server, so
 `test/examples/examples.test.js` only checks that they exist and leaves them to `emdash.test.js`.
 `emdash-cloudflare` runs in workerd through `astro preview`; the harness seeds Miniflare's local D1
 file with EmDash's CLI after the first request creates it, then waits one `revalidate` window. The
@@ -181,7 +181,7 @@ example test skips below Node 22.16, which EmDash requires.
 `test/fixtures/consumers/types-consumer/consumer.ts` checks the declarations.
 
 ```bash
-pnpm test src/emdash
+pnpm test src/platforms/emdash
 pnpm run test:examples test/examples/emdash.test.js
 pnpm run test:types
 ```

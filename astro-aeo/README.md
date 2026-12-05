@@ -9,7 +9,7 @@ crawler policies, and domain identity metadata with no external services or clie
 
 It is the Astro sibling of [Jekyll-AEO](https://github.com/ZAAI-com/Jekyll-AEO).
 
-> **New in 1.5: [EmDash CMS](src/emdash/README.md) support.** Running a site on
+> **New in 1.5: [EmDash CMS](src/platforms/emdash/README.md) support.** Running a site on
 > [EmDash](https://emdashcms.com/)? Add `emdashAeo()` and every published post, page, and project
 > gets a Markdown copy and a place in `llms.txt`, updated within seconds of publishing. It works
 > with the Blog, Marketing, Portfolio, and Starter templates, on Node and Cloudflare.
@@ -22,8 +22,8 @@ A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its
 
 ## Features
 
-- **EmDash CMS**: `emdashAeo()` lists every published EmDash entry at its public URL and keeps `llms.txt` current as editors publish, on Node and Cloudflare. See [EmDash CMS](src/emdash/README.md).
-- **Starlight**: `starlightAeo()` adds Astro-AEO to a Starlight docs site as a plugin. See [Starlight](src/starlight/README.md).
+- **EmDash CMS**: `emdashAeo()` lists every published EmDash entry at its public URL and keeps `llms.txt` current as editors publish, on Node and Cloudflare. See [EmDash CMS](src/platforms/emdash/README.md).
+- **Starlight**: `starlightAeo()` adds Astro-AEO to a Starlight docs site as a plugin. See [Starlight](src/platforms/starlight/README.md).
 - **[.md companion pages](src/request/serving/README.md)**: a clean Markdown copy of every page, preserving authored Markdown when available and otherwise extracting from rendered HTML.
 - **[llms.txt and llms-full.txt](src/content/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
 - **[Alternate link tags](src/content/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
@@ -82,7 +82,7 @@ site root, an alternate link tag, a managed Schema.org graph on each eligible pa
 canonical URL, and a sitemap (via the auto-wired `@astrojs/sitemap`). Enable `discovery.robots`,
 `site.profile`, `corpus.urlMap`, and the experimental `schema.corpus` outputs when you want them.
 
-Using EmDash or Starlight? Use [`emdashAeo()`](src/emdash/README.md) or [`starlightAeo()`](src/starlight/README.md)
+Using EmDash or Starlight? Use [`emdashAeo()`](src/platforms/emdash/README.md) or [`starlightAeo()`](src/platforms/starlight/README.md)
 instead of `aeo()`; each registers Astro-AEO with the right defaults for that framework.
 
 ## Configuration
@@ -122,8 +122,8 @@ Each feature has its own page.
 | Privacy-first request analytics | [Analytics](src/request/analytics/README.md) |
 | The incremental processing cache and private build evidence | [Processing cache](src/base/cache/README.md) |
 | Negotiation on static Cloudflare, Netlify and Vercel sites | [Static edge negotiation](src/request/edge/README.md) |
-| Starlight docs sites | [Starlight plugin](src/starlight/README.md) |
-| EmDash CMS sites | [EmDash CMS integration](src/emdash/README.md) |
+| Starlight docs sites | [Starlight plugin](src/platforms/starlight/README.md) |
+| EmDash CMS sites | [EmDash CMS integration](src/platforms/emdash/README.md) |
 | `astro-aeo validate` | [Validator CLI](src/commands/cli/README.md) |
 | `astro-aeo audit`, publishing advice, content optimization | [Audit](src/commands/audit/README.md) |
 | Every audit rule ID | [Audit rules](../docs/rules.md) |
@@ -139,12 +139,12 @@ Each feature has its own page.
 
 `emdashAeo()` brings Astro-AEO to an [EmDash](https://emdashcms.com/) site: every published entry
 gets a Markdown copy and a place in `llms.txt` within seconds of publishing, on Node and Cloudflare.
-Setup, defaults and per-template notes are in [EmDash CMS integration](src/emdash/README.md).
+Setup, defaults and per-template notes are in [EmDash CMS integration](src/platforms/emdash/README.md).
 
 ## Starlight
 
 `starlightAeo()` adds Astro-AEO to a Starlight docs site as a plugin, and each docs page publishes
-its authored Markdown. Options and versioned docs are in [Starlight plugin](src/starlight/README.md).
+its authored Markdown. Options and versioned docs are in [Starlight plugin](src/platforms/starlight/README.md).
 
 ## Static edge negotiation
 

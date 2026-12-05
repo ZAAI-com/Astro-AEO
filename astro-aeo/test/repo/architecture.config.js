@@ -27,8 +27,7 @@ export const AREAS = {
   request: ['serving', 'edge', 'analytics', 'plugins'],
   commands: ['cli', 'audit', 'doctor', 'reports'],
   engine: ['integration', 'config'],
-  starlight: ['starlight'],
-  emdash: ['emdash'],
+  platforms: ['starlight', 'emdash'],
 };
 
 /** The 23 features, in the order of `AREAS`. */

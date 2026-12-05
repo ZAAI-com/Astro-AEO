@@ -347,9 +347,9 @@ Some references are invisible to a plain import graph. Each is pinned by a test.
 | Virtual module `astro-aeo:dynamic-routes` | Development only: lazy imports of prerendered dynamic route modules, as a startup list or, for `devDynamicDiscovery: 'hot'`, through Astro's `virtual:astro:routes` | `test/adapters/build.test.js` asserts its sentinels are absent from every adapter build |
 | Virtual module `astro-aeo:dev-loopback` | Development only: the loopback origin and nonce, and an import of `src/request/serving/dev-loopback.js` by absolute path | `test/adapters/build.test.js` (sentinels absent); R5 (no static importer of the loopback) |
 | Virtual module `astro-aeo:analytics-middleware`, from `src/request/analytics/build/analytics-plugin.js` | Generated only when analytics is enabled (outside `astro dev`, not when a static edge plugin is configured). Its plugin also resolves `astro-aeo/middleware`, so the registered middleware becomes this module. It imports shipped files by absolute path: `src/entries/middleware.js`, `src/request/serving/runtime-config.js`, `src/request/analytics/analytics-middleware.js`, `src/request/analytics/delivery.js` and, for the JSONL sink, `src/request/analytics/node/jsonl-sink.js` | R12 pins exactly those targets and their zones; `src/request/analytics/build/analytics-plugin.test.js` |
-| Virtual modules `virtual:astro-aeo/starlight-options` and `virtual:astro-aeo/emdash` | The Starlight plugin's options for its route middleware; the EmDash bridge, the only module that imports `emdash`, resolved from the project root | `src/starlight/starlight.test.js`, `src/emdash/emdash.test.js` |
+| Virtual modules `virtual:astro-aeo/starlight-options` and `virtual:astro-aeo/emdash` | The Starlight plugin's options for its route middleware; the EmDash bridge, the only module that imports `emdash`, resolved from the project root | `src/platforms/starlight/starlight.test.js`, `src/platforms/emdash/emdash.test.js` |
 | `new URL('<path>', import.meta.url)` | Files read or imported by path: the fallback route entry `src/request/serving/fallback.js` (from `src/engine/integration/fallback-routes.js`), `package.json`, the schemas `src/commands/reports/contracts.js` reads by name, and the generated-module targets above | R12 (every such URL resolves; a computed one must match a tracked file); the tarball check requires every target to ship |
-| Bare self-specifiers | `astro-aeo/middleware` (registered by `astro:config:setup`), `astro-aeo/starlight/route-data` (Starlight route middleware, order `post`), `astro-aeo/emdash/catalog` (the EmDash catalog module) | `src/request/analytics/build/analytics-plugin.test.js`, `src/starlight/starlight.test.js`, `src/emdash/emdash.test.js`; `ops/scripts/release/package-smoke.mjs` resolves `astro-aeo/middleware` in an installed consumer |
+| Bare self-specifiers | `astro-aeo/middleware` (registered by `astro:config:setup`), `astro-aeo/starlight/route-data` (Starlight route middleware, order `post`), `astro-aeo/emdash/catalog` (the EmDash catalog module) | `src/request/analytics/build/analytics-plugin.test.js`, `src/platforms/starlight/starlight.test.js`, `src/platforms/emdash/emdash.test.js`; `ops/scripts/release/package-smoke.mjs` resolves `astro-aeo/middleware` in an installed consumer |
 | Non-enumerable property on the integration object | `Symbol.for('astro-aeo.indexnow.prepare-input')`, defined in `src/entries/index.js`, which the `indexnow prepare` command reads from the loaded Astro configuration | `src/engine/integration/index-config.test.js` |
 
 ## The guard
@@ -456,9 +456,9 @@ feature folder it sits in.
 | `astro-aeo/edge/netlify` | `src/request/edge/netlify.js` | `src/request/edge/netlify.d.ts` | edge | edge-safe |
 | `astro-aeo/edge/vercel` | `src/request/edge/vercel.js` | `src/request/edge/vercel.d.ts` | edge | edge-safe |
 | `astro-aeo/starlight` | `src/entries/starlight.js` | `src/entries/starlight.d.ts` | starlight | Node |
-| `astro-aeo/starlight/route-data` | `src/starlight/route-data.js` | none | starlight | edge-safe |
+| `astro-aeo/starlight/route-data` | `src/platforms/starlight/route-data.js` | none | starlight | edge-safe |
 | `astro-aeo/emdash` | `src/entries/emdash.js` | `src/entries/emdash.d.ts` | emdash | Node |
-| `astro-aeo/emdash/catalog` | `src/emdash/catalog.js` | none | emdash | edge-safe |
+| `astro-aeo/emdash/catalog` | `src/platforms/emdash/catalog.js` | none | emdash | edge-safe |
 
 The bin `astro-aeo` is `src/commands/cli/astro-aeo.js`. It is a dependency unit of its own (`bin`),
 apart from the helpers beside it in `src/commands/cli/`, and `src/entries/components.js` is a unit
@@ -482,16 +482,16 @@ says why. The other exports point into `schema/` (generated JSON schemas) and `p
 | [`content/page`](content/page/README.md) | Page model: per-page options, `AeoPage`, sources, catalogs, build collection | edge-safe, except `build/` |
 | [`content/renderers`](content/renderers/README.md) | Source-aware Markdown renderers and the MDX and Defuddle adapters | edge-safe, except `build/` |
 | [`discovery`](discovery/README.md) | `robots.txt`, domain profile, crawler registry, URL map, sitemap, IndexNow | edge-safe, except `build/`, `cli/` |
-| [`emdash`](emdash/README.md) | EmDash CMS integration and its catalog | edge-safe (entry `src/entries/emdash.js` is Node) |
 | [`engine/config`](engine/config/README.md) | Resolves and validates configuration, including the removed 1.0 keys | Node |
 | [`engine/integration`](engine/integration/README.md) | The Astro integration: hooks, build stages, fallback routes | Node |
 | [`graph/schema`](graph/schema/README.md) | Schema.org graph API, JSON-LD components, Google profile checks | edge-safe |
 | [`graph/semantic`](graph/semantic/README.md) | `AeoHead` and the managed head metadata and graph | edge-safe |
+| [`platforms/emdash`](platforms/emdash/README.md) | EmDash CMS integration and its catalog | edge-safe (entry `src/entries/emdash.js` is Node) |
+| [`platforms/starlight`](platforms/starlight/README.md) | Starlight plugin | edge-safe (entry `src/entries/starlight.js` is Node) |
 | [`request/analytics`](request/analytics/README.md) | Opt-in request analytics: observation middleware, delivery, the JSONL sink | edge-safe, except `build/`, `node/` |
 | [`request/edge`](request/edge/README.md) | Static edge negotiation: the build plugin and the Cloudflare, Netlify and Vercel handlers | edge-safe, except `build/` |
 | [`request/plugins`](request/plugins/README.md) | Plugin API: validation, stages, build and request-time dispatch | edge-safe, except `build/` |
 | [`request/serving`](request/serving/README.md) | Request-time middleware: `.md` companions, negotiation, owned artifacts | edge-safe, except `build/` |
-| [`starlight`](starlight/README.md) | Starlight plugin | edge-safe (entry `src/entries/starlight.js` is Node) |
 
 Most feature READMEs are user documentation first, and they ship in the npm package. `output`
 and `shared` have no user-facing behavior, so their READMEs are for maintainers only. Those two

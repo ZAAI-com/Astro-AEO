@@ -190,7 +190,7 @@ warns, records `catalog-load-failed`, and contributes nothing.
 ## EmDash
 
 EmDash sites use `emdashAeo()` instead of `aeo()`, with a catalog that lists every published entry.
-See [EmDash CMS](../../emdash/README.md).
+See [EmDash CMS](../../platforms/emdash/README.md).
 
 ## Working on this code
 
@@ -288,8 +288,8 @@ in the Node zone and is the only part that may read the filesystem, run git, imp
 | `marker-paths.e2e.test.js` | Builds `test/fixtures/sites/marker-paths`: markers are removed from file-format and status pages. |
 
 The build-time marker pass and inferred markers are also covered by
-`src/engine/integration/strip-markers.test.js` and `src/starlight/marker.test.js`. All of these run
-in the `unit` project:
+`src/engine/integration/strip-markers.test.js` and `src/platforms/starlight/marker.test.js`. All of
+these run in the `unit` project:
 
 ```bash
 pnpm test src/content/page/

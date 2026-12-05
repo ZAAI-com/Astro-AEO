@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import aeo from './index.js';
 import { DEFAULT_SECTIONS } from '../engine/config/config.js';
 import { assertNoRemovedKeys } from '../engine/config/config-removed.js';
-import { DEFAULT_MAX_ENTRIES } from '../emdash/inventory.js';
-import { urlPatternGlob } from '../emdash/url-pattern.js';
+import { DEFAULT_MAX_ENTRIES } from '../platforms/emdash/inventory.js';
+import { urlPatternGlob } from '../platforms/emdash/url-pattern.js';
 
 const BRIDGE_MODULE = 'virtual:astro-aeo/emdash';
 const RESOLVED_BRIDGE_MODULE = `\0${BRIDGE_MODULE}`;

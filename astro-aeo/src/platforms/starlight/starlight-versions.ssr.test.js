@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { request as httpRequest } from 'node:http';
 import { join } from 'node:path';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../test/setup/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../test/setup/paths.js';
 
 const root = fixture('sites', 'starlight-versions-node');
 let server;

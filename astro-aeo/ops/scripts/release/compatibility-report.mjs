@@ -81,6 +81,7 @@ export const EXPECTED_CHANGES = {
     './edge/vercel [types]: ./src/edge/vercel.d.ts -> ./src/request/edge/vercel.d.ts',
     './emdash [default]: ./src/emdash.js -> ./src/entries/emdash.js',
     './emdash [types]: ./src/emdash.d.ts -> ./src/entries/emdash.d.ts',
+    './emdash/catalog [default]: ./src/emdash/catalog.js -> ./src/platforms/emdash/catalog.js',
     './extract [default]: ./src/extract.js -> ./src/entries/extract.js',
     './extract [types]: ./src/extract.d.ts -> ./src/entries/extract.d.ts',
     './mdx [default]: ./src/adapters/mdx.js -> ./src/entries/mdx.js',
@@ -93,6 +94,7 @@ export const EXPECTED_CHANGES = {
     './schema [types]: ./src/schema.d.ts -> ./src/entries/schema.d.ts',
     './starlight [default]: ./src/starlight.js -> ./src/entries/starlight.js',
     './starlight [types]: ./src/starlight.d.ts -> ./src/entries/starlight.d.ts',
+    './starlight/route-data [default]: ./src/starlight/route-data.js -> ./src/platforms/starlight/route-data.js',
   ],
 };
 
