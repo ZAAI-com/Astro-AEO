@@ -219,7 +219,7 @@ re-exported here. Enforced by `test/repo/architecture.test.js` (rules and allow 
   never throws anything else, whatever the configuration holds.
 - `LEGACY_MOVES` records the 1.0 keys removed in 2.0 and does not grow. A future rename needs its
   own deprecation cycle and major release. The migration-doc check
-  (`ops/scripts/checks/check-migration-docs.mjs`) fails when the "Migrating to 2.0" table in the
+  (`testing/checks/check-migration-docs.mjs`) fails when the "Migrating to 2.0" table in the
   repository's `docs/README.md` misses a move.
 - Generators read canonical paths only. Nothing outside this folder reads a 1.0 spelling.
 - `CONFIG_SHAPE` in `config.js` lists every known key. An unknown key is warned about and ignored,
@@ -229,7 +229,7 @@ re-exported here. Enforced by `test/repo/architecture.test.js` (rules and allow 
 - Invalid values throw `AeoConfigError` (from `src/base/shared/errors.js`) with the configuration
   path in the message.
 - When adding or changing an option, keep these aligned in the same change: `config.js` and
-  `CONFIG_SHAPE`, `ops/scripts/schema/schema-definition.mjs`, the declarations in
+  `CONFIG_SHAPE`, `ops/generators/schema-definition.mjs`, the declarations in
   `src/entries/index.d.ts`, the configuration reference above, the CHANGELOG (through
   `pnpm changeset`), the tests, and `test/fixtures/consumers/types-consumer/consumer.ts`. Then run
   `pnpm run schema:generate`. Never hand-edit `schema/astro-aeo.schema.json`.
@@ -245,15 +245,15 @@ re-exported here. Enforced by `test/repo/architecture.test.js` (rules and allow 
 | `config-features.test.js` | The 1.6 option contracts, including what reaches the runtime projection (`src/request/serving/build/serialize.js`). |
 | `config-removed.test.js` | `LEGACY_MOVES`, the removed-key error message, `liftLegacy` and `printMigration`. |
 | `test/e2e/config-compat.e2e.test.js` | Builds `test/fixtures/golden/config-compat` twice (see below). |
-| `ops/scripts/schema/schema-definition.test.js` | The published configuration schema matches the validators and is fresh. |
+| `ops/generators/schema-definition.test.js` | The published configuration schema matches the validators and is fresh. |
 
 All of them run in the `unit` project:
 
 ```bash
 pnpm test src/engine/config/
-pnpm test test/e2e/config-compat.e2e.test.js ops/scripts/schema/schema-definition.test.js
+pnpm test test/e2e/config-compat.e2e.test.js ops/generators/schema-definition.test.js
 pnpm run schema:check
-node ops/scripts/checks/check-migration-docs.mjs
+node testing/checks/check-migration-docs.mjs
 pnpm run test:types
 ```
 

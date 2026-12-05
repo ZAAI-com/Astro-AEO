@@ -3,7 +3,7 @@
 // per-file `REPO` constant, so a later file move changes one line here.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PACKAGE_ROOT, REPO_ROOT } from '../../ops/scripts/lib/paths.mjs';
+import { PACKAGE_ROOT, REPO_ROOT } from '../../ops/lib/paths.mjs';
 
 export { PACKAGE_ROOT, REPO_ROOT };
 

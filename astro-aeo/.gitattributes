@@ -11,8 +11,8 @@ test/fixtures/html/extract-real/** -text
 
 # Generated files: collapsed in diffs and kept out of language statistics.
 schema/*.json linguist-generated
-ops/benchmarks/baselines/*.json linguist-generated
-ops/benchmarks/results/*.json linguist-generated
-ops/release-evidence/*.json linguist-generated
+benchmarks/baselines/*.json linguist-generated
+benchmarks/results/*.json linguist-generated
+release/evidence/*.json linguist-generated
 
 test/fixtures/** linguist-vendored

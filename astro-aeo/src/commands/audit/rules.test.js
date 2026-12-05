@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { renderRuleDocs } from '../../../ops/scripts/schema/rule-docs.mjs';
+import { renderRuleDocs } from '../../../ops/generators/rule-docs.mjs';
 import { AUDIT_CATEGORIES, categoryFor, getRule, helpUrlFor, listRules } from './rules.js';
 import { PACKAGE_ROOT, REPO_ROOT } from '../../../test/setup/paths.js';
 

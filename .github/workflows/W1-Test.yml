@@ -103,7 +103,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Require a Changeset or an already-versioned release
         if: matrix.astro == '7' && github.event_name == 'pull_request'
-        run: node astro-aeo/ops/scripts/release/check-changesets.mjs --since "origin/${{ github.base_ref }}"
+        run: node astro-aeo/release/check-changesets.mjs --since "origin/${{ github.base_ref }}"
       # Astro 6 requires Vite 7 and says so at startup, but the lockfile resolves
       # Vite 8 for Astro 7. Pin the pair so this leg tests a combination users have.
       # Only the package is pinned; the examples are not part of this leg.
@@ -321,7 +321,7 @@ jobs:
       # rather than vitest.mjs: the shim sets NODE_PATH, which the
       # Starlight fixture's bundled native Markdown binding needs to resolve.
       - name: Default test suite under Node ${{ matrix.node }}
-        run: node_modules/.bin/vitest run --config ops/config/vitest.config.js --project unit
+        run: node_modules/.bin/vitest run --config testing/vitest.config.js --project unit
       - name: Current TypeScript under Node ${{ matrix.node }}
         run: node node_modules/typescript/bin/tsc --noEmit -p src
       - name: TypeScript 5.5 consumer under Node ${{ matrix.node }}

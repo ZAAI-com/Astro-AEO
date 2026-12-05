@@ -86,9 +86,9 @@ describe('tool roots', () => {
 
   // Only the helper may find a root from its own location; every other tool imports it,
   // so the roots stay right when a tool moves or the package moves into a workspace.
-  test('ops scripts and benchmarks take their roots from ops/scripts/lib/paths.mjs', () => {
-    const helper = join(PACKAGE_ROOT, 'ops/scripts/lib/paths.mjs');
-    const files = [...scripts(join(PACKAGE_ROOT, 'ops/scripts')), ...scripts(join(PACKAGE_ROOT, 'ops/benchmarks'))].filter((file) => file !== helper);
+  test('the tool folders take their roots from ops/lib/paths.mjs', () => {
+    const helper = join(PACKAGE_ROOT, 'ops/lib/paths.mjs');
+    const files = ['ops', 'release', 'benchmarks', 'testing'].flatMap((folder) => scripts(join(PACKAGE_ROOT, folder))).filter((file) => file !== helper);
     expect(files.length).toBeGreaterThan(30);
     const offenders = files.flatMap((file) =>
       readFileSync(file, 'utf8')

@@ -11,10 +11,10 @@
       "**",
       "!!astro-aeo/test/fixtures",
       "!astro-aeo/schema",
-      "!astro-aeo/ops/release-evidence",
+      "!astro-aeo/release/evidence",
       "!docs/rules.md",
-      "!astro-aeo/ops/benchmarks/baselines",
-      "!astro-aeo/ops/benchmarks/results",
+      "!astro-aeo/benchmarks/baselines",
+      "!astro-aeo/benchmarks/results",
       "!examples/*/seed",
       "!**/*.astro",
       "!**/*.md",
@@ -97,7 +97,7 @@
     },
     {
       // JSON Schema has a `then` keyword, and these scripts write schemas.
-      "includes": ["astro-aeo/ops/scripts/schema/**"],
+      "includes": ["astro-aeo/ops/generators/**"],
       "linter": { "rules": { "suspicious": { "noThenProperty": "off" } } }
     }
   ]

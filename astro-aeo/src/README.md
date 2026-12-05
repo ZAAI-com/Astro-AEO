@@ -7,7 +7,7 @@ files `package.json` exports that belong in no feature folder; its root holds on
 `astro-aeo` for someone who knows JavaScript and Astro but not this codebase. Each of the 23 feature
 folders has its own README for the detail of that feature; [Features](#features) lists them. Testing
 and releasing have their own pages: the [test README](../test/README.md) and the
-[release guide](../ops/scripts/release/README.md). User documentation starts at the repository
+[release guide](../release/README.md). User documentation starts at the repository
 [README](../../docs/README.md).
 
 The layout is data in [`test/repo/architecture.config.js`](../test/repo/architecture.config.js),
@@ -16,8 +16,8 @@ import and layout rules (see [the guard](#the-guard)).
 
 The repository is a pnpm workspace. The published package lives in `astro-aeo/` at the root, and
 the example projects in `examples/` are workspace members that link it from the working tree.
-**Paths on this page that start with `src/`, `schema/`, `test/` or `ops/scripts/` (and
-`ops/benchmarks/`) are relative to `astro-aeo/`.** `docs/`, `examples/`, `.github/`,
+**Paths on this page that start with `src/`, `schema/`, `test/`, `release/`, `benchmarks/`,
+`testing/` or `ops/` are relative to `astro-aeo/`.** `docs/`, `examples/`, `.github/`,
 `.changeset/`, `action.yml` and the shared `kit/config/` bases are at the repository root.
 
 ## What the package does
@@ -375,7 +375,7 @@ Some references are invisible to a plain import graph. Each is pinned by a test.
 | Virtual module `astro-aeo:analytics-middleware`, from `src/request/analytics/build/analytics-plugin.js` | Generated only when analytics is enabled (outside `astro dev`, not when a static edge plugin is configured). Its plugin also resolves `astro-aeo/middleware`, so the registered middleware becomes this module. It imports shipped files by absolute path: `src/entries/middleware.js`, `src/request/serving/runtime-config.js`, `src/request/analytics/analytics-middleware.js`, `src/request/analytics/delivery.js` and, for the JSONL sink, `src/request/analytics/node/jsonl-sink.js` | R12 pins exactly those targets and their zones; `src/request/analytics/build/analytics-plugin.test.js` |
 | Virtual modules `virtual:astro-aeo/starlight-options` and `virtual:astro-aeo/emdash` | The Starlight plugin's options for its route middleware; the EmDash bridge, the only module that imports `emdash`, resolved from the project root | `src/platforms/starlight/starlight.test.js`, `src/platforms/emdash/emdash.test.js` |
 | `new URL('<path>', import.meta.url)` | Files read or imported by path: the fallback route entry `src/request/serving/fallback.js` (from `src/engine/integration/fallback-routes.js`), `package.json`, the schemas `src/commands/reports/contracts.js` reads by name, and the generated-module targets above | R12 (every such URL resolves; a computed one must match a tracked file); the tarball check requires every target to ship |
-| Bare self-specifiers | `astro-aeo/middleware` (registered by `astro:config:setup`), `astro-aeo/starlight/route-data` (Starlight route middleware, order `post`), `astro-aeo/emdash/catalog` (the EmDash catalog module) | `src/request/analytics/build/analytics-plugin.test.js`, `src/platforms/starlight/starlight.test.js`, `src/platforms/emdash/emdash.test.js`; `ops/scripts/release/package-smoke.mjs` resolves `astro-aeo/middleware` in an installed consumer |
+| Bare self-specifiers | `astro-aeo/middleware` (registered by `astro:config:setup`), `astro-aeo/starlight/route-data` (Starlight route middleware, order `post`), `astro-aeo/emdash/catalog` (the EmDash catalog module) | `src/request/analytics/build/analytics-plugin.test.js`, `src/platforms/starlight/starlight.test.js`, `src/platforms/emdash/emdash.test.js`; `release/package-smoke.mjs` resolves `astro-aeo/middleware` in an installed consumer |
 | Non-enumerable property on the integration object | `Symbol.for('astro-aeo.indexnow.prepare-input')`, defined in `src/entries/index.js`, which the `indexnow prepare` command reads from the loaded Astro configuration | `src/engine/integration/index-config.test.js` |
 
 ## The guard

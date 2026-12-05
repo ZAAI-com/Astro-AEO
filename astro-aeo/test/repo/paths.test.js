@@ -311,7 +311,7 @@ describe('repository paths named by tooling', () => {
 describe('path extractor', () => {
   test('keeps path tokens and drops URLs, flags, globs and expansions', () => {
     const text = [
-      'node ./ops/scripts/release/release-check.mjs --tag "$GITHUB_REF_NAME" --root=test/fixtures/sites/demo',
+      'node ./release/release-check.mjs --tag "$GITHUB_REF_NAME" --root=test/fixtures/sites/demo',
       'curl https://example.com/src/index.js -o out.json',
       'ls test/fixtures/*.json src/{a,b}.js `pwd`/src',
       // biome-ignore lint/suspicious/noTemplateCurlyInString: shell and workflow syntax under test
@@ -321,7 +321,7 @@ describe('path extractor', () => {
       // Lone words: only a tracked top-level file counts, never a directory name.
       'pnpm test && test -s kit && cat action.yml',
     ].join('\n');
-    expect(pathTokens(text).filter((token) => isCandidate(token, REPO_ROOT))).toEqual(['ops/scripts/release/release-check.mjs', 'test/fixtures/sites/demo', 'test/fixtures/sites/demo', 'test/fixtures/sites/demo/dist', 'action.yml']);
+    expect(pathTokens(text).filter((token) => isCandidate(token, REPO_ROOT))).toEqual(['release/release-check.mjs', 'test/fixtures/sites/demo', 'test/fixtures/sites/demo', 'test/fixtures/sites/demo/dist', 'action.yml']);
   });
 
   test('requires only the part of a generated output path that precedes the output', () => {
@@ -370,14 +370,14 @@ describe('path extractor', () => {
   test('reports a missing package script, bin or export target', () => {
     const pkg = {
       scripts: {
-        'schema:check': 'node ops/scripts/schema/check-schema-gone.mjs',
-        ok: 'node ops/scripts/schema/check-schema.mjs',
+        'schema:check': 'node ops/generators/check-schema-gone.mjs',
+        ok: 'node ops/generators/check-schema.mjs',
       },
       bin: { 'astro-aeo': './bin/missing.js' },
       exports: { './gone': { types: './src/gone.d.ts', default: './src/entries/index.js' } },
     };
     expect(missingPaths(packageCandidates(pkg, PACKAGE_ROOT))).toEqual([
-      'astro-aeo/ops/scripts/schema/check-schema-gone.mjs (named by astro-aeo/package.json, script schema:check)',
+      'astro-aeo/ops/generators/check-schema-gone.mjs (named by astro-aeo/package.json, script schema:check)',
       'astro-aeo/bin/missing.js (named by astro-aeo/package.json, bin astro-aeo)',
       'astro-aeo/src/gone.d.ts (named by astro-aeo/package.json, exports ./gone types)',
     ]);

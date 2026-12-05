@@ -14,7 +14,7 @@ Biome and Vitest's file search both leave this folder alone, so neither tool rew
 | `html/` | `extract-real`: markup copied from live pages, with the Markdown each one converts to | `src/content/extract/real-pages.test.js` |
 | `corpus/` | `plan-matrix`: one text snapshot per cell of the corpus planner matrix, plus the hook order | `src/content/corpus/corpus-plan-matrix.test.js` |
 | `consumers/` | `types-consumer` (TypeScript 5.5) and `js-consumer` (JavaScript with JSDoc) | `pnpm run test:types`, `pnpm run test:types:js` |
-| `adapters/` | One project per adapter (`node`, `cloudflare`, `deno`, `netlify`, `vercel`, `static-cloudflare`), the two benchmark baseline apps, and `shared/` (pages and modules the adapter projects import) | `test/adapters/`, `ops/scripts/checks/test-node-server-compat.mjs`, the benchmark scripts |
+| `adapters/` | One project per adapter (`node`, `cloudflare`, `deno`, `netlify`, `vercel`, `static-cloudflare`), the two benchmark baseline apps, and `shared/` (pages and modules the adapter projects import) | `test/adapters/`, `testing/test-node-server-compat.mjs`, the benchmark scripts |
 | `shared/` | `TabPanels.astro`, imported by the `demo` and `ssr-node` sites | The tab panel contract in `test/contracts/tab-panels.js` |
 
 | Site | Used by |
@@ -84,7 +84,7 @@ the package does not export.
 `adapters/node-baseline` and `adapters/cloudflare-baseline` are the `node` and `cloudflare`
 adapter projects without Astro-AEO: the same `src/` files and the same `site`, `base` and
 `output`, with the integration left out of the configuration. The full release gate builds them
-with `ops/scripts/release/build-benchmark-baselines.mjs`, and
-`ops/scripts/release/run-release-benchmark.mjs` compares each adapter build with its baseline,
+with `benchmarks/build-benchmark-baselines.mjs`, and
+`benchmarks/run-release-benchmark.mjs` compares each adapter build with its baseline,
 so the report shows the bytes Astro-AEO adds apart from what Astro and the adapter contribute.
-`ops/benchmarks/fixture-parity.test.js` keeps each pair's `src/` identical.
+`benchmarks/fixture-parity.test.js` keeps each pair's `src/` identical.

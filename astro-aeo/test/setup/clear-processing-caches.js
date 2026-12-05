@@ -11,7 +11,7 @@
 // test/setup/paths.js, which reads installed packages on import.
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { PACKAGE_ROOT, REPO_ROOT } from '../../ops/scripts/lib/paths.mjs';
+import { PACKAGE_ROOT, REPO_ROOT } from '../../ops/lib/paths.mjs';
 
 /** Folders that hold sources, output or dependencies, never a project of their own. */
 const SKIPPED = new Set(['node_modules', 'dist', 'src', 'public', 'seed']);

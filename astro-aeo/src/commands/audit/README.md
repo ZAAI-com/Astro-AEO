@@ -269,7 +269,7 @@ Enforced by `test/repo/architecture.test.js`.
 - `rules.js` is the immutable registry. A `ruleId` is an existing emitted `code`, spelled
   verbatim. `rules.test.js` fails when any emitter under `src/` gains a code the registry lacks, or
   when the registry lists a code no source mentions.
-- `docs/rules.md` is generated from the registry (`node ops/scripts/schema/generate-rule-docs.mjs`,
+- `docs/rules.md` is generated from the registry (`node ops/generators/generate-rule-docs.mjs`,
   run in `astro-aeo/`) and `rules.test.js` compares it byte for byte. Never edit it by hand.
 - The order of `AUDIT_CATEGORIES` is part of the report contract.
 - `site-rules.js` runs over `PageFacts`, which `local.js` (a build directory), `live.js` (an

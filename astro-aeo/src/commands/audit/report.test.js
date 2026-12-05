@@ -1,6 +1,6 @@
 // @ts-check
 import { describe, expect, it } from 'vitest';
-import { buildAuditReportSchema } from '../../../ops/scripts/schema/audit-report-schema.mjs';
+import { buildAuditReportSchema } from '../../../ops/generators/audit-report-schema.mjs';
 import { createFinding } from './finding.js';
 import { createAuditReport, serializeAuditReport } from './report.js';
 
