@@ -287,7 +287,7 @@ and test suites.
 
 ## License
 
-MIT (c) 2026 ZAAI. Built and maintained by [ZAAI](https://zaai.com). Sibling project: [Jekyll-AEO](https://github.com/ZAAI-com/Jekyll-AEO).
+MIT (c) 2026 Manuel Gruber (ZAAI). Built and maintained by [ZAAI](https://zaai.com). Sibling project: [Jekyll-AEO](https://github.com/ZAAI-com/Jekyll-AEO).
 
 ### Compatibility and measurement evidence
 
