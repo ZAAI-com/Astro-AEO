@@ -1,0 +1,21 @@
+.github/ISSUE_TEMPLATE/bug_report.yml
+  s_292b61dff0c461::t_ceccde789d02e5 10
+.github/PULL_REQUEST_TEMPLATE.md
+  s_292b61dff0c461::t_b755622f5da3f0 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "093c878f92fbdbcb825edd8ac56511a480544e73",
+  "prompts": {},
+  "sessions": {
+    "s_292b61dff0c461": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6776a1c2-2c0b-4111-8970-a1f1a48622b9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
