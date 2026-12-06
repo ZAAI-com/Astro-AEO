@@ -113,7 +113,7 @@ of `src/`, the test sits in the tool's folder.
 | `FIXTURES` | `fixtures` |
 | `fixture(...segments)` | A path inside it, for example `fixture('sites', 'demo')` |
 | `ASTRO_BIN` | The Astro CLI entry, to spawn with `process.execPath` |
-| `installedBin(root, name, command?)` | A package's CLI entry as installed for the project at `root`, for example an example's own Astro |
+| `installedBin(root, name, command?)` | A package's CLI entry as installed for the project at `root`, for example an example's own Astro (from [`ops/lib/commands.mjs`](../ops/lib/commands.mjs), which the release scripts share) |
 | `CLI_BIN` | The `astro-aeo` CLI entry, read from `package.json` `bin` |
 
 Tests do not compute the repository root or a fixture path themselves (no per-file `REPO`

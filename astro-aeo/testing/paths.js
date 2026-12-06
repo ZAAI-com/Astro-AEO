@@ -3,9 +3,13 @@
 // per-file `REPO` constant, so a later file move changes one line here.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { installedBin } from '../ops/lib/commands.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
 
 export { PACKAGE_ROOT, REPO_ROOT };
+
+// A package's CLI entry as installed for a project, to spawn with `process.execPath`.
+export { installedBin };
 
 /** Absolute path of the fixtures folder. */
 export const FIXTURES = join(PACKAGE_ROOT, 'fixtures');
@@ -18,22 +22,6 @@ export const FIXTURES = join(PACKAGE_ROOT, 'fixtures');
  */
 export function fixture(...segments) {
   return join(FIXTURES, ...segments);
-}
-
-/**
- * Absolute path of a command's entry file in the package `name` as installed for the
- * project at `root`, for spawning it with `process.execPath`. A workspace member such as
- * an example has its own `node_modules`, so it runs the copies it declares.
- *
- * @param {string} root Project directory whose `node_modules` holds the package.
- * @param {string} name Package name.
- * @param {string} [command] Bin name, when the package has several. Defaults to `name`.
- * @returns {string}
- */
-export function installedBin(root, name, command = name) {
-  const directory = join(root, 'node_modules', name);
-  const { bin } = JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8'));
-  return join(directory, typeof bin === 'string' ? bin : bin[command]);
 }
 
 /** Absolute path of the Astro CLI entry, for spawning `astro` with `process.execPath`. */

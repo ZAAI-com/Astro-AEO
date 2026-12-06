@@ -1,0 +1,64 @@
+import { spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { PACKAGE_ROOT } from './paths.mjs';
+import { installedBin, pnpmCommand } from './commands.mjs';
+
+describe('installedBin', () => {
+  /** @type {string} */
+  let root;
+
+  beforeAll(async () => {
+    root = await mkdtemp(join(tmpdir(), 'astro-aeo-installed-bin-'));
+    for (const [name, bin] of [
+      ['single', './cli.js'],
+      ['several', { first: 'bin/first.js', second: 'bin/second.mjs' }],
+      ['none', undefined],
+    ]) {
+      await mkdir(join(root, 'node_modules', name), { recursive: true });
+      await writeFile(join(root, 'node_modules', name, 'package.json'), JSON.stringify({ name, bin }));
+    }
+  });
+
+  afterAll(async () => {
+    if (root) await rm(root, { recursive: true, force: true });
+  });
+
+  test('resolves a string bin and a named entry of a bin object', () => {
+    expect(installedBin(root, 'single')).toBe(join(root, 'node_modules', 'single', 'cli.js'));
+    expect(installedBin(root, 'several', 'second')).toBe(join(root, 'node_modules', 'several', 'bin', 'second.mjs'));
+  });
+
+  test('fails clearly when the package has no such bin', () => {
+    expect(() => installedBin(root, 'several')).toThrow('several in');
+    expect(() => installedBin(root, 'none')).toThrow('has no "none" bin');
+  });
+
+  test('finds the installed Astro and wrangler entries the release scripts run', () => {
+    for (const [name, expected] of [
+      ['astro', /node_modules[\\/]astro[\\/].+\.[cm]?js$/],
+      ['wrangler', /node_modules[\\/]wrangler[\\/]bin[\\/]wrangler\.js$/],
+    ]) {
+      const bin = installedBin(PACKAGE_ROOT, name);
+      expect(bin).toMatch(expected);
+      const result = spawnSync(process.execPath, [bin, '--version'], { cwd: PACKAGE_ROOT, encoding: 'utf8', env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+      expect(result.status, `${name} --version: ${result.stderr}`).toBe(0);
+    }
+  });
+});
+
+describe('pnpmCommand', () => {
+  test('runs the JavaScript entry of the pnpm that started the script with this Node', () => {
+    for (const entry of ['/home/me/.cache/node/corepack/v1/pnpm/11.0.0/bin/pnpm.mjs', '/usr/lib/node_modules/pnpm/bin/pnpm.cjs', 'C:\\Users\\me\\AppData\\Roaming\\npm\\node_modules\\pnpm\\bin\\pnpm.cjs']) {
+      expect(pnpmCommand(['run', 'check'], { npm_execpath: entry })).toEqual([process.execPath, [entry, 'run', 'check']]);
+    }
+  });
+
+  test('keeps pnpm from PATH without a JavaScript pnpm entry', () => {
+    for (const env of [{}, { npm_execpath: '' }, { npm_execpath: '/usr/local/bin/pnpm' }, { npm_execpath: 'C:\\pnpm\\pnpm.exe' }, { npm_execpath: '/usr/lib/node_modules/npm/bin/npm-cli.js' }, { npm_execpath: '/usr/lib/node_modules/yarn/bin/yarn.js' }]) {
+      expect(pnpmCommand(['test'], env)).toEqual(['pnpm', ['test']]);
+    }
+  });
+});

@@ -20,6 +20,7 @@ import { relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { RELEASE_THRESHOLDS } from '../benchmarks/thresholds.mjs';
+import { installedBin } from '../ops/lib/commands.mjs';
 import { relativeImportClosure } from '../ops/lib/import-closure.mjs';
 import { isEntryPoint } from '../ops/lib/entry.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
@@ -333,7 +334,8 @@ async function main() {
         ],
         { cwd: consumer },
       );
-      run(resolve(consumer, 'node_modules/.bin/astro'), ['build'], { cwd: consumer });
+      // Astro's own entry, run with this Node: the .bin shim is a .cmd file on Windows.
+      run(process.execPath, [installedBin(consumer, 'astro'), 'build'], { cwd: consumer });
 
       const markdown = await readFile(resolve(consumer, 'dist/index.md'), 'utf8');
       if (!markdown.includes('# Authored source')) {
