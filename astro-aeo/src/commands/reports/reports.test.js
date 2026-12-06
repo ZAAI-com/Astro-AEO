@@ -226,6 +226,28 @@ describe('component and ownership changes', () => {
     expect(changesReport(snapshot([], [], false), old).pages[0].status).toBe('unconfirmed-addition');
     expect(changesReport(old, snapshot([])).pages[0].status).toBe('removed');
   });
+  it('gates on a RAG hash change only when both inventories are complete', () => {
+    const rag = (text, complete = true) => createPageSnapshot([sourcePage()], [], complete, [{ id: 'page:/guide', text }]);
+    const confirmed = changesReport(rag('a'), rag('b'));
+    expect(confirmed.ragChanged).toBe(true);
+    expect([confirmed.pages, confirmed.artifacts]).toEqual([[], []]);
+    expect(changesFail(confirmed, 'changed')).toBe(true);
+    expect(changesFail(confirmed, 'any')).toBe(true);
+    expect(changesFail(confirmed, 'removed')).toBe(false);
+    expect(changesFail(confirmed, 'none')).toBe(false);
+    for (const report of [changesReport(rag('a', false), rag('b')), changesReport(rag('a'), rag('b', false))]) {
+      expect(report.ragChanged).toBe(true);
+      expect(changesFail(report, 'changed')).toBe(false);
+      expect(changesFail(report, 'any')).toBe(false);
+      assertContract(report, 'changes-report-v1');
+    }
+    // RAG turned on between builds: the hash appears in one snapshot only, which is a change.
+    const enabled = changesReport(snapshot(), rag('a'));
+    expect(enabled.ragChanged).toBe(true);
+    expect(changesFail(enabled, 'changed')).toBe(true);
+    expect(changesFail(changesReport(snapshot([sourcePage()], [], false), rag('a')), 'changed')).toBe(false);
+    expect(changesFail(changesReport(rag('a'), rag('a')), 'any')).toBe(false);
+  });
   it('rejects forged evidence fields, traversal and duplicate identities', () => {
     expect(() => assertSnapshot({ ...snapshot(), sourceBody: 'secret' })).toThrow('does not match');
     expect(() =>
