@@ -1,0 +1,138 @@
+# artifacts
+/en/llms.txt kind=index locale="en" section=null part=null tokens=54 source=null contents=d745c5974b223ab6
+/en/llms-full.txt kind=full locale="en" section=null part=null tokens=217 source=null pageIds=["/en/","/en/guide"] contents=ea5cc6b6134f10c6
+/fr/llms.txt kind=index locale="fr" section=null part=null tokens=54 source=null contents=ab93cf29515c1706
+/fr/llms-full.txt kind=full locale="fr" section=null part=null tokens=217 source=null pageIds=["/fr/","/fr/guide"] contents=2dc722f9b007c9ba
+# diagnostics
+# rag records
+# tokenizer {"name":"astro-aeo-approx","version":"1","approximate":true}
+# manifest
+{
+  "version": 1,
+  "origin": "https://example.test",
+  "base": "/docs",
+  "tokenizer": {
+    "name": "astro-aeo-approx",
+    "version": "1",
+    "approximate": true
+  },
+  "locales": [
+    {
+      "origin": "https://example.test",
+      "locale": "en",
+      "language": "en",
+      "canonicalArtifact": "/docs/en/llms.txt"
+    },
+    {
+      "origin": "https://example.test",
+      "locale": "fr",
+      "language": "fr",
+      "canonicalArtifact": "/docs/fr/llms.txt"
+    }
+  ],
+  "pages": [
+    {
+      "origin": "https://example.test",
+      "id": "/en/",
+      "canonicalUrl": "https://example.test/en/",
+      "markdownUrl": "https://example.test/en.md",
+      "locale": "en",
+      "language": "en",
+      "section": "Home",
+      "tokenCount": 10,
+      "hash": "sha256:eca2fe5ca1c8f7d96bffd3652e2c2d296ebc56c30efdd6838f5c370e6e1983e2",
+      "sourceStrategy": "rendered",
+      "chunks": []
+    },
+    {
+      "origin": "https://example.test",
+      "id": "/en/guide",
+      "canonicalUrl": "https://example.test/en/guide",
+      "markdownUrl": "https://example.test/en/guide.md",
+      "locale": "en",
+      "language": "en",
+      "section": "Pages",
+      "tokenCount": 134,
+      "hash": "sha256:2a8e6dc39314f58c49114e2c67e6be6de88461ee973c6389d1c4eb298d25787b",
+      "sourceStrategy": "rendered",
+      "chunks": []
+    },
+    {
+      "origin": "https://example.test",
+      "id": "/fr/",
+      "canonicalUrl": "https://example.test/fr/",
+      "markdownUrl": "https://example.test/fr.md",
+      "locale": "fr",
+      "language": "fr",
+      "section": "Home",
+      "tokenCount": 10,
+      "hash": "sha256:3fc78c70b081e3d0884c585aa8156e0890eb4cfef6780253d379368a9a2571b3",
+      "sourceStrategy": "rendered",
+      "chunks": []
+    },
+    {
+      "origin": "https://example.test",
+      "id": "/fr/guide",
+      "canonicalUrl": "https://example.test/fr/guide",
+      "markdownUrl": "https://example.test/fr/guide.md",
+      "locale": "fr",
+      "language": "fr",
+      "section": "Pages",
+      "tokenCount": 134,
+      "hash": "sha256:d45a57a1a795b26df955f513509b4579af340fda9e7acb0f6238f7135da5bb09",
+      "sourceStrategy": "rendered",
+      "chunks": []
+    }
+  ],
+  "artifacts": [
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms-full.txt",
+      "kind": "full",
+      "locale": "en",
+      "section": null,
+      "part": null,
+      "tokenCount": 217,
+      "hash": "sha256:ea5cc6b6134f10c610b622783a80ffb30367568a18d4d7d0ef7be744bf77f08b",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms.txt",
+      "kind": "index",
+      "locale": "en",
+      "section": null,
+      "part": null,
+      "tokenCount": 54,
+      "hash": "sha256:d745c5974b223ab6811414135953b5b25856b97a77b69405b9389df7f2e9c053",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/fr/llms-full.txt",
+      "kind": "full",
+      "locale": "fr",
+      "section": null,
+      "part": null,
+      "tokenCount": 217,
+      "hash": "sha256:2dc722f9b007c9badd2822546efbc5607f89ea87cad06b4f3bf9bf7716309d6c",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/fr/llms.txt",
+      "kind": "index",
+      "locale": "fr",
+      "section": null,
+      "part": null,
+      "tokenCount": 54,
+      "hash": "sha256:ab93cf29515c1706f173ac1aa0b5e42d0347e97c74d3ee9ce240f419903f835b",
+      "encoding": "identity",
+      "sourcePathname": null
+    }
+  ]
+}
+

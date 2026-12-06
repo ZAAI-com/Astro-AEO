@@ -1,0 +1,105 @@
+{
+  "$schema": "../../node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true,
+    "defaultBranch": "main"
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!!astro-aeo/fixtures",
+      "!astro-aeo/schema",
+      "!astro-aeo/release/evidence",
+      "!docs/rules.md",
+      "!astro-aeo/benchmarks/baselines",
+      "!astro-aeo/benchmarks/results",
+      "!examples/*/seed",
+      "!**/*.astro",
+      "!**/*.md",
+      "!**/*.yml",
+      "!**/*.yaml"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 300,
+    "lineEnding": "lf"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "always",
+      "trailingCommas": "all",
+      "arrowParentheses": "always"
+    }
+  },
+  // Configuration files keep one entry per line: their lists are read and diffed as lists.
+  "json": {
+    "formatter": {
+      "lineWidth": 100
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "off"
+      }
+    }
+  },
+  // Every rule of the recommended preset is on unless it is listed here with its reason.
+  // A single deliberate exception in the code takes a `biome-ignore` comment instead.
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        // `a && a.b` and `a?.b` differ when `a` is falsy but not nullish, so existing
+        // checks stay as written.
+        "useOptionalChain": "off"
+      },
+      "correctness": {
+        // A React rule. This package has no React components or hooks.
+        "noComponentHookFactories": "off",
+        // Hook, plugin and callback signatures keep parameters they do not read.
+        "noUnusedFunctionParameters": "off"
+      },
+      "style": {
+        // String concatenation is allowed where it reads better than a template literal.
+        "useTemplate": "off"
+      },
+      "suspicious": {
+        // `while ((match = pattern.exec(text)))` is the idiom for regular expression loops.
+        "noAssignInExpressions": "off",
+        // Sanitizers and validators match control characters on purpose.
+        "noControlCharactersInRegex": "off",
+        // A `forEach` callback may be an expression arrow such as `(x) => set.add(x)`.
+        "useIterableCallbackReturn": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      // Examples are projects that users copy and that the starter scaffolds new
+      // projects from, so they keep a conventional width. The two test files loose in
+      // examples/ are not projects and are formatted like any other code.
+      "includes": ["examples/*/**"],
+      "formatter": { "lineWidth": 100 }
+    },
+    {
+      // Public declarations say `void` and `any` where the API means them.
+      "includes": ["**/*.d.ts"],
+      "linter": {
+        "rules": { "suspicious": { "noConfusingVoidType": "off", "noExplicitAny": "off" } }
+      }
+    },
+    {
+      // JSON Schema has a `then` keyword, and these scripts write schemas.
+      "includes": ["astro-aeo/ops/generators/**"],
+      "linter": { "rules": { "suspicious": { "noThenProperty": "off" } } }
+    }
+  ]
+}

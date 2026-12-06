@@ -1,230 +1,54 @@
 {
-  "name": "astro-aeo",
-  "version": "2.0.1",
-  "description": "Answer Engine Optimization for Astro: .md companion pages, llms.txt, llms-full.txt, robots.txt AI-bot policies, domain-profile.json, sitemap auto-wiring, JSON-LD components, a validator CLI, and one-line EmDash CMS support.",
+  "name": "astro-aeo-workspace",
+  "private": true,
+  "description": "Workspace root of the astro-aeo repository. The published package is astro-aeo/, the only package at the root; bundles/create-astro-aeo is a private repository tool.",
   "type": "module",
   "license": "MIT",
-  "author": "ZAAI (https://zaai.com)",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ZAAI-com/Astro-AEO.git"
-  },
-  "homepage": "https://zaai.com/astro-aeo/",
-  "bugs": {
-    "url": "https://github.com/zaai-com/astro-aeo/issues"
-  },
-  "exports": {
-    ".": {
-      "types": "./src/index.d.ts",
-      "default": "./src/index.js"
-    },
-    "./components": {
-      "types": "./components/index.d.ts",
-      "default": "./components/index.js"
-    },
-    "./page": {
-      "types": "./src/page.d.ts",
-      "default": "./src/page.js"
-    },
-    "./extract": {
-      "types": "./src/extract.d.ts",
-      "default": "./src/extract.js"
-    },
-    "./content": {
-      "types": "./src/content.d.ts",
-      "default": "./src/content.js"
-    },
-    "./starlight": {
-      "types": "./src/starlight.d.ts",
-      "default": "./src/starlight.js"
-    },
-    "./starlight/route-data": "./src/starlight/route-data.js",
-    "./emdash": {
-      "types": "./src/emdash.d.ts",
-      "default": "./src/emdash.js"
-    },
-    "./emdash/catalog": "./src/emdash/catalog.js",
-    "./edge": {
-      "types": "./src/edge.d.ts",
-      "default": "./src/edge.js"
-    },
-    "./edge/cloudflare": {
-      "types": "./src/edge/cloudflare.d.ts",
-      "default": "./src/edge/cloudflare.js"
-    },
-    "./edge/netlify": {
-      "types": "./src/edge/netlify.d.ts",
-      "default": "./src/edge/netlify.js"
-    },
-    "./edge/vercel": {
-      "types": "./src/edge/vercel.d.ts",
-      "default": "./src/edge/vercel.js"
-    },
-    "./mdx": {
-      "types": "./src/adapters.d.ts",
-      "default": "./src/adapters/mdx.js"
-    },
-    "./defuddle": {
-      "types": "./src/adapters.d.ts",
-      "default": "./src/adapters/defuddle.js"
-    },
-    "./middleware": {
-      "types": "./src/runtime/middleware.d.ts",
-      "default": "./src/runtime/middleware.js"
-    },
-    "./schema": {
-      "types": "./src/schema.d.ts",
-      "default": "./src/schema.js"
-    },
-    "./schema.json": "./schema/astro-aeo.schema.json",
-    "./audit-report.schema.json": "./schema/audit-report-v1.schema.json",
-    "./package.json": "./package.json",
-    "./analytics": {
-      "types": "./src/analytics.d.ts",
-      "default": "./src/analytics.js"
-    },
-    "./analytics-event.schema.json": "./schema/analytics-event-v1.schema.json",
-    "./rag-record.schema.json": "./schema/rag-record-v1.schema.json",
-    "./rag-index.schema.json": "./schema/rag-index-v1.schema.json",
-    "./analytics-report.schema.json": "./schema/analytics-report-v1.schema.json",
-    "./changes-report.schema.json": "./schema/changes-report-v1.schema.json",
-    "./page-snapshot.schema.json": "./schema/page-snapshot-v1.schema.json",
-    "./processing-trace.schema.json": "./schema/processing-trace-v1.schema.json",
-    "./inspect-report.schema.json": "./schema/inspect-report-v1.schema.json",
-    "./graph-report.schema.json": "./schema/graph-report-v1.schema.json",
-    "./rag-report.schema.json": "./schema/rag-report-v1.schema.json"
-  },
-  "bin": {
-    "astro-aeo": "./bin/astro-aeo.js"
-  },
-  "files": [
-    "src",
-    "components",
-    "bin",
-    "cli",
-    "schema",
-    "README.md",
-    "LICENSE",
-    "!**/*.test.js",
-    "!**/*.test.ts"
-  ],
   "engines": {
-    "node": ">=22.22.1"
+    "node": ">=22.23.4"
   },
   "packageManager": "pnpm@11.17.0",
-  "keywords": [
-    "astro",
-    "astro-integration",
-    "astro-component",
-    "withastro",
-    "starlight",
-    "plugin",
-    "aeo",
-    "geo",
-    "seo",
-    "optimization",
-    "tooling",
-    "llms.txt",
-    "llms",
-    "llm",
-    "ai",
-    "ai-search",
-    "answer-engines",
-    "generative-engine-optimization",
-    "robots.txt",
-    "json-ld",
-    "schema.org",
-    "markdown",
-    "emdash",
-    "cms"
-  ],
-  "peerDependencies": {
-    "@astrojs/starlight": ">=0.32.0",
-    "@mdx-js/mdx": "^3.1.1",
-    "@opentelemetry/api": "^1.9.0",
-    "astro": ">=6.0.0",
-    "defuddle": "^0.19.2",
-    "emdash": ">=1.0.1"
-  },
-  "peerDependenciesMeta": {
-    "@astrojs/starlight": {
-      "optional": true
-    },
-    "emdash": {
-      "optional": true
-    },
-    "@mdx-js/mdx": {
-      "optional": true
-    },
-    "defuddle": {
-      "optional": true
-    },
-    "@opentelemetry/api": {
-      "optional": true
-    }
-  },
-  "dependencies": {
-    "@astrojs/sitemap": "^3.7.6",
-    "linkedom": "^0.18.15",
-    "schema-dts": "^2.1.0",
-    "turndown": "^7.2.5",
-    "yaml": "^2.9.1"
-  },
   "devDependencies": {
-    "@astrojs/cloudflare": "14.4.9",
-    "@astrojs/netlify": "8.2.14",
-    "@astrojs/node": "^11.1.14",
-    "@astrojs/react": "^7.1.9",
-    "@astrojs/starlight": "0.43.2",
-    "@astrojs/vercel": "11.0.22",
-    "@changesets/cli": "^3.1.0",
-    "@deno/astro-adapter": "0.6.0",
-    "@emdash-cms/cloudflare": "1.6.0",
-    "@mdx-js/mdx": "^3.1.1",
-    "@types/node": "^26.6.11",
-    "@types/turndown": "^5.0.6",
-    "astro": "^7.4.13",
-    "astro-aeo": "link:.",
-    "defuddle": "^0.19.13",
-    "emdash": "1.6.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "tslib": "^2.9.1",
-    "typescript": "^7.0.2",
-    "typescript-floor": "npm:typescript@5.5.4",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.170.0"
+    "@biomejs/biome": "2.6.9",
+    "@changesets/cli": "^3.1.0"
   },
   "scripts": {
-    "test": "vitest run",
-    "test:adapters": "pnpm run test:adapters:build && pnpm run test:adapters:runtime",
-    "test:adapters:build": "vitest run --config vitest.adapters-build.config.js",
-    "test:adapters:runtime": "vitest run --config vitest.adapters-runtime.config.js",
-    "test:compat:node": "node scripts/test-node-server-compat.mjs",
-    "test:edge": "vitest run --config vitest.edge.config.js",
-    "test:recipes": "vitest run --config vitest.recipes.config.js",
-    "test:dev": "vitest run --config vitest.dev.config.js",
-    "test:ssr": "vitest run --config vitest.ssr.config.js",
-    "test:trailing": "node scripts/test-node-server-compat.mjs --trailing-matrix",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "test:types": "node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/types-consumer/tsconfig.json",
-    "schema:generate": "node scripts/generate-schema.mjs",
-    "schema:check": "node scripts/check-schema.mjs",
+    "lint": "biome lint --config-path kit/config/biome.base.jsonc",
+    "format": "biome format --write --config-path kit/config/biome.base.jsonc",
+    "check": "biome ci --error-on-warnings --config-path kit/config/biome.base.jsonc",
     "changeset": "changeset",
-    "changeset:check": "node scripts/check-changesets.mjs --since origin/main",
-    "benchmark": "node --expose-gc benchmarks/run.mjs",
-    "benchmark:check": "node --expose-gc benchmarks/run.mjs --enforce",
-    "benchmark:audit": "node benchmarks/audit.mjs --enforce",
-    "benchmark:baseline": "node scripts/update-benchmark-baseline.mjs",
-    "indexnow:smoke": "node scripts/indexnow-network-smoke.mjs",
-    "package:smoke": "node scripts/package-smoke.mjs",
-    "release:check": "node scripts/release-check.mjs",
-    "compat:report": "node scripts/compatibility-report.mjs --run-parity --sizes",
-    "demo:dev": "cd fixtures/demo && astro dev",
-    "demo:build": "astro build --root fixtures/demo",
-    "demo:validate": "node bin/astro-aeo.js validate fixtures/demo/dist",
-    "test:types:js": "node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/js-consumer/tsconfig.json",
-    "benchmark:projects": "node benchmarks/projects.mjs --prepare-baseline --enforce"
+    "create": "node bundles/create-astro-aeo/src/create-astro-aeo.js",
+    "test": "pnpm --filter astro-aeo run test",
+    "test:adapters": "pnpm --filter astro-aeo run test:adapters",
+    "test:adapters:build": "pnpm --filter astro-aeo run test:adapters:build",
+    "test:adapters:runtime": "pnpm --filter astro-aeo run test:adapters:runtime",
+    "test:compat:node": "pnpm --filter astro-aeo run test:compat:node",
+    "test:edge": "pnpm --filter astro-aeo run test:edge",
+    "test:examples": "pnpm --filter astro-aeo run test:examples",
+    "test:dev": "pnpm --filter astro-aeo run test:dev",
+    "test:ssr": "pnpm --filter astro-aeo run test:ssr",
+    "test:trailing": "pnpm --filter astro-aeo run test:trailing",
+    "test:watch": "pnpm --filter astro-aeo run test:watch",
+    "test:starter": "pnpm --filter create-astro-aeo run test",
+    "typecheck:starter": "pnpm --filter create-astro-aeo run typecheck",
+    "typecheck": "pnpm --filter astro-aeo run typecheck",
+    "test:types": "pnpm --filter astro-aeo run test:types",
+    "schema:generate": "pnpm --filter astro-aeo run schema:generate",
+    "schema:check": "pnpm --filter astro-aeo run schema:check",
+    "changeset:check": "pnpm --filter astro-aeo run changeset:check",
+    "benchmark": "pnpm --filter astro-aeo run benchmark",
+    "benchmark:check": "pnpm --filter astro-aeo run benchmark:check",
+    "benchmark:audit": "pnpm --filter astro-aeo run benchmark:audit",
+    "benchmark:baseline": "pnpm --filter astro-aeo run benchmark:baseline",
+    "indexnow:smoke": "pnpm --filter astro-aeo run indexnow:smoke",
+    "package:smoke": "pnpm --filter astro-aeo run package:smoke",
+    "release:check": "pnpm --filter astro-aeo run release:check",
+    "readme:sync": "pnpm --filter astro-aeo run readme:sync",
+    "compat:report": "pnpm --filter astro-aeo run compat:report",
+    "demo:dev": "pnpm --filter astro-aeo run demo:dev",
+    "demo:build": "pnpm --filter astro-aeo run demo:build",
+    "demo:validate": "pnpm --filter astro-aeo run demo:validate",
+    "test:types:js": "pnpm --filter astro-aeo run test:types:js",
+    "benchmark:projects": "pnpm --filter astro-aeo run benchmark:projects"
   }
 }

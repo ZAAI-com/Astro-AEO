@@ -1,0 +1,22 @@
+{
+  "name": "create-astro-aeo",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Repository tool that scaffolds an Astro project with Astro-AEO from one of the examples in examples/. Never published.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "create-astro-aeo": "./src/create-astro-aeo.js"
+  },
+  "engines": {
+    "node": ">=22.22.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "scripts": {
+    "test": "node --test \"src/**/*.test.js\"",
+    "typecheck": "tsc --noEmit -p src"
+  }
+}

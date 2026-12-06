@@ -1,1 +1,223 @@
-@../AGENTS.md
+# Rules for coding agents
+
+Rules for coding agents in this repository. This file holds only what spans features; each
+feature's own rules live in its folder README. User documentation starts at `docs/README.md`.
+
+## What this is
+
+`astro-aeo` is an Astro integration, a CLI (`astro-aeo validate`, `audit`, `report`, `doctor`,
+`fix`, `indexnow`) and a set of JSON-LD components, shipped as plain ESM with no build step. At
+build time it turns rendered pages into `.md` companions and emits `llms.txt`, `llms-full.txt`,
+`robots.txt`, a domain profile, a URL map and a sitemap alias. At request time a pre-middleware
+(one that runs before the project's own) serves companions, content negotiation and those text
+artifacts, and owns the corpus paths when a project page renders on demand.
+
+## Where things are
+
+The repository is a pnpm workspace. Its root is a private manifest that holds the shared tooling
+(Biome, Changesets) and delegates every other script to a package. The members are the one
+published package, `astro-aeo/` (the only package folder at the root), the private starter tool
+`bundles/create-astro-aeo/` (every other package lives in `bundles/`), and the 14 private
+example projects in `examples/`, which link `astro-aeo` from the working tree.
+
+**Paths in this file and in the feature, tool and test READMEs that start with `src/`, `schema/`,
+`release/`, `benchmarks/`, `testing/`, `fixtures/` or `ops/` are relative to `astro-aeo/`.**
+Everything else (`docs/`, `examples/`, `.github/`, `.changeset/`, `action.yml`, the shared
+`kit/config/` bases) is at the repository root, and paths in the starter are written in full
+(`bundles/create-astro-aeo/...`).
+
+In the package: `src/` is the shipped code, one folder per area (each holding the folders of its
+features), and `schema/` holds generated JSON schemas (also shipped). The maintainer tooling is
+sorted by job: `release/` is the release gate and its checks (with `release/evidence/`, one record
+per release decision, gate or sign-off), `benchmarks/` the performance harnesses, `testing/` the
+Vitest config, the helpers tests share and the repository checks (`testing/checks/`, with the
+architecture guard), `fixtures/` the test sites and frozen expected output as plain data, and `ops/`
+the generators and shared helpers. There is no `test/` folder: a test sits beside the code it covers
+(see "Tests"). `astro-aeo/docs/` (always written in full) holds the pages about the whole package
+that no feature owns: the upgrade notes for 1.2 to 1.4, the AI setup prompt and the standards and
+compatibility page. Only `src`, `schema`, `README.md` and `LICENSE` ship; the package's `README.md`
+and `LICENSE` are generated copies of `docs/README.md` and the root `LICENSE`
+(`pnpm run readme:sync`). At the root: `docs/` holds the README (GitHub shows it on the
+repository's front page) and `rules.md`, the generated audit rule reference (both frozen, see
+below), `examples/` complete example projects (and the two tests that build them), `kit/config/`
+the TypeScript and Biome bases shared by packages, and `action.yml` the GitHub Action.
+
+The starter, `bundles/create-astro-aeo/`, is a private repository tool, never published: from a
+clone, `pnpm run create -- ../my-site --template blog` scaffolds a new project from one of the
+examples. `src/` holds the CLI and its colocated tests. It reads `examples/` of the clone it runs in
+(the files git tracks, `astro-aeo` pinned to the current version, Markdown links that leave the
+example turned into GitHub URLs), fails outside a clone and refuses a target folder inside it.
+[Its README](../bundles/create-astro-aeo/README.md) is the user documentation.
+
+| To learn | Read |
+| --- | --- |
+| The feature list, entry files, zones, build and request flows, the architecture guard | [`src/README.md`](../astro-aeo/src/README.md) |
+| Running and placing tests, what CI runs | [`testing/README.md`](../astro-aeo/testing/README.md) |
+| Changesets, release gates, the tag | [`release/README.md`](../astro-aeo/release/README.md) |
+| Tooling and every script | [`ops/README.md`](../astro-aeo/ops/README.md) (generators, helpers and the pointers to `release/`, `benchmarks/` and `testing/`), shared configs in [`kit/config/README.md`](../kit/config/README.md) |
+
+## The working rule
+
+1. Before editing a feature folder, read its `README.md`, especially "Working on this code" (file
+   map, allowed imports, invariants, tests).
+2. The tests are the authority. Where a README and a test disagree, the test is right and the
+   README gets fixed in the same change.
+3. When behavior changes, update the feature README in the same change as the code and tests.
+
+## Invariants that span features
+
+The architecture guard, `testing/checks/architecture.test.js`, enforces most of these from the data in
+`testing/checks/architecture.config.js`; each failure names its rule (`R1` to `R15`).
+
+- **Zones.** The Node zone is `NODE_FEATURES` (`audit`, `cache`, `cli`, `config`, `doctor`,
+  `integration`, `reports`), any `build/`, `cli/` or `node/` folder of a feature, and
+  `NODE_ENTRIES` (`src/entries/index.js`, `src/entries/starlight.js`,
+  `src/entries/emdash.js`). Every other `src/` file is edge-safe: it enters consumer server and
+  edge builds, so it never imports `node:` or a Node builtin, never reaches a Node-zone file,
+  takes bare imports only from `BARE_ALLOW`, and never uses `eval`, `Function` or a computed
+  `import()` (R1, R2, R3, R14). Logic the build and the request-time server share lives there,
+  so both produce the same bytes. Keep its imports light.
+- **Feature imports.** `ALLOW` lists what each feature may import at run time (types are exempt).
+  It is in dependency order, acyclic and exact: an allowance no import uses also fails (R6).
+- **Area order.** `AREA_ALLOW` lists what each area may import at run time (types are exempt), so
+  `base` imports nothing and `platforms` sits on top. It is in dependency order, acyclic and exact
+  like `ALLOW`, and an entry file counts as the area of its owner feature (R15).
+- **`src/` root** holds only `README.md` and `tsconfig.json`. The entry files (the `exports`
+  targets that belong in no feature folder) sit in `src/entries/`, which holds nothing else (R9).
+  Every other file sits in a feature folder (R10).
+- **Runtime configuration stays serializable.** It crosses into server builds as source text
+  through `astro-aeo:runtime-config`. Function options apply during builds only; keep warnings and
+  fallbacks explicit (`src/request/serving/build/serialize.test.js`).
+- **Development-only code never reaches a production or adapter build.** The loopback
+  (`src/request/serving/dev-loopback.js`) and the dynamic-route loaders are reached only through
+  virtual modules emitted in `astro dev`: R5 forbids a static importer of the loopback, R4 keeps it
+  out of edge closures, and `src/request/serving/adapter-build.adapters.test.js` checks every
+  adapter build for their sentinels. `src/request/serving/rewrite-diagnostics.js` does ship; R5 pins its four importers.
+- **Middleware entry.** The bare specifier `astro-aeo/middleware`, registered with
+  `order: 'pre'`. Vite resolves it, and registering it must not require an adapter
+  (`src/request/analytics/build/analytics-plugin.test.js`).
+- **One output writer.** Every artifact the build emits goes through
+  `src/base/output/build/artifacts.js`, which arbitrates ownership and commits in one transaction.
+  Keep its policies and messages stable (`src/base/output/build/artifacts-messages.test.js`).
+- **The source marker is private transport.** `AeoPage` and the Starlight route data emit it only
+  under the collection flag; the build always strips it, and request-time responses are redacted,
+  errors and opted-out pages included (`src/engine/integration/strip-markers.test.js`,
+  `src/content/page/marker-paths.e2e.test.js`).
+- **Five hooks.** `src/entries/index.js` wires exactly `astro:config:setup`, `astro:server:start`,
+  `astro:config:done`, `astro:routes:resolved` and `astro:build:done`; `astro:server:start` only
+  records the development server's address for the loopback
+  (`src/engine/integration/integration-lifecycle.test.js`).
+
+## Frozen surface
+
+Change none of these without an explicit owner decision; a removal also needs a major release.
+
+- Every `package.json` `exports` subpath and the bin name, with their declarations, CLI commands,
+  audit rule IDs and artifact owners. `release/compatibility-report.mjs` fails on any
+  difference its `EXPECTED_REMOVALS` or `EXPECTED_CHANGES` does not list.
+- `validate` and `ValidateResult`, output included. New checks go to `audit`.
+- Generated output bytes: change them only on purpose, with a changeset. The golden files
+  `fixtures/golden/**/expected*.json` are never regenerated from the current implementation.
+- `docs/rules.md` path and anchors. Every audit finding's `helpUrl` is
+  `https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md#<rule-id>`, with dots removed from
+  the ID (`HELP_BASE_URL` in `src/commands/audit/rules.js`), so its path and its heading anchors are
+  part of published output. It is generated by `node ops/generators/generate-rule-docs.mjs` (in
+  `astro-aeo/`), never edited by hand, and `src/commands/audit/rules.test.js` fails when its bytes
+  differ from the generator's.
+- `docs/README.md` as the README GitHub shows on the front page. The removed-key error links to
+  `https://github.com/ZAAI-com/Astro-AEO#migrating-to-20`, the front page's anchor of its heading
+  `### Migrating to 2.0`. GitHub shows the first README it finds in `.github/`, the repository
+  root or `docs/`, so no README may be added to `.github/` or the root, and the heading's text
+  must not change.
+- `LEGACY_MOVES`, which does not grow: a future rename needs its own deprecation cycle.
+- `action.yml` at the repository root: inputs reach the shell only as environment variables, and
+  the exit status comes after the SARIF upload (`testing/checks/action.test.js`).
+- `.github/workflows/W2-Release.yml`: npm Trusted Publishing is bound to that file name.
+
+## Package conventions
+
+One package is published: `astro-aeo`, from a numeric tag (`release/README.md`).
+The starter `create-astro-aeo` and the examples are private workspace members (version `0.0.0`),
+never versioned, tagged or published.
+
+- Plain ESM JavaScript with `// @ts-check` and JSDoc. Every shipped file runs as published, with
+  no build step. Users install from the npm registry; because the package sits in a workspace
+  folder, a git install works only with pnpm's subdirectory selector
+  (`pnpm add "github:ZAAI-com/Astro-AEO#path:/astro-aeo"`), which the full release
+  gate exercises (`package-smoke.mjs --git`).
+- Public declarations are hand-written in 15 files: twelve `src/entries/*.d.ts` and
+  `src/request/edge/{cloudflare,netlify,vercel}.d.ts`. A provider subpath declares only the runtime
+  exports it provides. Update declarations and consumer type tests with their code.
+- Five runtime dependencies: `@astrojs/sitemap`, `turndown`, `linkedom` (as `linkedom/worker`), the
+  type-only `schema-dts`, and `yaml`, which exists only so `astro-aeo fix` can edit `render.yaml`
+  keeping comments and key order; only `src/commands/doctor/fix/render-yaml.js` loads it, by dynamic
+  `import()` (R3). Do not add another without a comparably strong reason.
+- `create-astro-aeo` has zero runtime dependencies: only Node built-ins (`parseArgs`,
+  `readline/promises`, `fs/promises`, `child_process`), plus git to list an example's files. It
+  never needs the network except to install a scaffolded project's dependencies when asked, and
+  starts the package manager with an argument array. Keep it that way.
+- `astro-aeo` and the starter run on Node 22.22.1+ (the floor of `sitemap` 10, which
+  `@astrojs/sitemap` uses); `astro-aeo` also needs Astro 6+. Contributors use pnpm 11 and Node 22.23.4+ (Astro 7.4's floor).
+- No em dashes anywhere, code comments and commit messages included: use a colon, comma or
+  parentheses.
+
+## Tests
+
+- Put a test beside its code as `<name>.test.js`; add or update tests with every behavior change.
+  Tests of a feature sit in its folder under `src/` (a test that builds a whole site sits in
+  `src/engine/integration/`, the feature that runs the build); tests of a tool sit beside it in
+  `release/`, `benchmarks/`, `testing/` and `ops/`; repository-wide checks are in `testing/checks/`.
+  Name it `*.e2e.test.js` if it runs `astro build`, `*.dev.test.js` if it starts `astro dev`,
+  `*.ssr.test.js` if it builds and boots an adapter server, `*.adapters.test.js` if it builds or
+  runs the adapter fixtures, and `*.edge.test.js` if it runs the edge handler in workerd (the last
+  four only under `src/`).
+- One Vitest config, `testing/vitest.config.js`, defines seven projects. Every caller passes
+  `--config` and `--project`; the package scripts do it for you.
+- Tests take the roots and fixture paths from `testing/paths.js` (`fixture('sites', 'demo')`),
+  never from counting `..`; the expectation tables several suites share are in `testing/contracts/`.
+- The two tests of the examples, `examples/examples.test.js` and `examples/emdash.test.js`, sit in
+  the repository's `examples/` folder, outside the package; the `examples` project collects them
+  with the include `../examples/*.test.js`. They are the only tests outside the package.
+- A test that spawns a build owns its fixture root, because `unit` files run in parallel.
+  Details: [`testing/README.md`](../astro-aeo/testing/README.md).
+- The starter has no Vitest: its colocated `*.test.js` files use `node:test` and run with
+  `pnpm run test:starter`. They scaffold every example, so they run only inside the repository.
+
+## Commands
+
+The ones an agent needs, run from the repository root (each delegates to a package with
+`pnpm --filter <package> run <script>`, and the `astro-aeo` ones work the same inside
+`astro-aeo/`); [`ops/README.md`](../astro-aeo/ops/README.md) points to every script.
+
+```bash
+pnpm install
+pnpm test                                # the unit project
+pnpm test src/content/page/content.test.js       # one file; add -t "name" for one test
+pnpm run typecheck                       # JSDoc types across src/
+pnpm run test:types                      # declarations on TypeScript 5.5 (also test:types:js)
+pnpm run test:starter                    # the starter's node:test suite (types: typecheck:starter)
+pnpm run create -- ../my-site            # scaffold a project from an example with the starter
+pnpm run format                          # Biome over the whole repository; `pnpm run check` is what CI runs
+pnpm run readme:sync                     # after editing docs/README.md or LICENSE
+pnpm run schema:generate                 # after a configuration or report contract change
+pnpm run release:check -- --quick        # the broad gate before handoff
+```
+
+## Configuration, schema and releases
+
+- A configuration change keeps these aligned: `src/engine/config/config.js` and `CONFIG_SHAPE`,
+  `ops/generators/schema-definition.mjs`, the declarations (`ResolvedAstroAeoConfig`
+  included), the reference in `src/engine/config/README.md`, a changeset, tests, and
+  `fixtures/consumers/types-consumer/consumer.ts`. Then run `pnpm run schema:generate`;
+  never hand-edit `schema/astro-aeo.schema.json` or anything else in `schema/`.
+- Published behavior, configuration, types, generated output or runtime compatibility changes
+  need `pnpm changeset`. Docs, tests and maintenance use an empty one only when CI requires it. A
+  feature README under `src/` ships, so editing it counts, and so does `docs/README.md`, whose
+  synced copy ships. `src/README.md`, `src/base/output/README.md` and `src/base/shared/README.md`
+  are maintainer notes that `files` excludes. Changesets lives at the root; the root manifest,
+  the starter and the examples are private members that are never versioned or tagged, so a
+  change to them alone needs no changeset.
+- Before handoff, run checks proportional to the change, then `pnpm run release:check -- --quick`.
+  Never run two full release gates on one machine at once: they bind fixed loopback ports and
+  build into the same fixture folders. Versioning, the full gate and publication are in
+  [`release/README.md`](../astro-aeo/release/README.md).

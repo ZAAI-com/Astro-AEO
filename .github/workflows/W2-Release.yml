@@ -11,22 +11,20 @@ permissions:
 
 jobs:
   astro-node-runtime:
-    uses: ./.github/workflows/W-Node-Compat.yml
+    uses: ./.github/workflows/X1-Node-Compat.yml
 
   publish:
     needs: astro-node-runtime
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           # The release benchmark builds the published 1.6.0 tag, so fetch tags too.
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/setup-ci
         with:
-          node-version: '24'
-          cache: 'pnpm'
+          runtimes: 'true'
           registry-url: 'https://registry.npmjs.org'
       - name: Verify npm supports Trusted Publishing
         run: |
@@ -41,17 +39,11 @@ jobs:
           }
           console.log(`npm ${version} supports Trusted Publishing.`);
           NODE
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version-file: .tool-versions
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: .tool-versions
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
       - name: Verify release tag, package, adapters, and performance
         run: pnpm run release:check -- --tag "$GITHUB_REF_NAME" --require-tag --require-clean
         env:
           ASTRO_AEO_ADAPTER_RUNTIMES: node,cloudflare,deno,bun
+      # The published package is the workspace member, not the private root.
       - name: Publish to npm with OIDC and provenance
+        working-directory: astro-aeo
         run: npm publish --provenance --access public

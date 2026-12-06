@@ -1,0 +1,269 @@
+{
+  "version": "2.1.0",
+  "base": "2.0.1",
+  "head": "b3f8154e",
+  "surfaces": {
+    "artifactOwners": {
+      "before": 8,
+      "after": 8,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "auditRules": {
+      "before": 267,
+      "after": 267,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "bin": {
+      "before": 1,
+      "after": 1,
+      "removed": [],
+      "added": [],
+      "changed": [
+        "astro-aeo: ./bin/astro-aeo.js -> ./src/commands/cli/astro-aeo.js"
+      ],
+      "unexpected": []
+    },
+    "cli": {
+      "before": 11,
+      "after": 11,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "declarations": {
+      "before": 321,
+      "after": 321,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "dependencies": {
+      "before": 5,
+      "after": 5,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "engines": {
+      "before": 1,
+      "after": 1,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "exports": {
+      "before": 109,
+      "after": 109,
+      "removed": [],
+      "added": [],
+      "changed": [
+        ". [default]: ./src/index.js -> ./src/entries/index.js",
+        ". [types]: ./src/index.d.ts -> ./src/entries/index.d.ts",
+        "./analytics [default]: ./src/analytics.js -> ./src/entries/analytics.js",
+        "./analytics [types]: ./src/analytics.d.ts -> ./src/entries/analytics.d.ts",
+        "./components [default]: ./components/index.js -> ./src/entries/components.js",
+        "./components [types]: ./components/index.d.ts -> ./src/entries/components.d.ts",
+        "./content [default]: ./src/content.js -> ./src/entries/content.js",
+        "./content [types]: ./src/content.d.ts -> ./src/entries/content.d.ts",
+        "./defuddle [default]: ./src/adapters/defuddle.js -> ./src/entries/defuddle.js",
+        "./defuddle [types]: ./src/adapters.d.ts -> ./src/entries/adapters.d.ts",
+        "./edge [default]: ./src/edge.js -> ./src/entries/edge.js",
+        "./edge [types]: ./src/edge.d.ts -> ./src/entries/edge.d.ts",
+        "./edge/cloudflare [default]: ./src/edge/cloudflare.js -> ./src/request/edge/cloudflare.js",
+        "./edge/cloudflare [types]: ./src/edge/cloudflare.d.ts -> ./src/request/edge/cloudflare.d.ts",
+        "./edge/netlify [default]: ./src/edge/netlify.js -> ./src/request/edge/netlify.js",
+        "./edge/netlify [types]: ./src/edge/netlify.d.ts -> ./src/request/edge/netlify.d.ts",
+        "./edge/vercel [default]: ./src/edge/vercel.js -> ./src/request/edge/vercel.js",
+        "./edge/vercel [types]: ./src/edge/vercel.d.ts -> ./src/request/edge/vercel.d.ts",
+        "./emdash [default]: ./src/emdash.js -> ./src/entries/emdash.js",
+        "./emdash [types]: ./src/emdash.d.ts -> ./src/entries/emdash.d.ts",
+        "./emdash/catalog [default]: ./src/emdash/catalog.js -> ./src/platforms/emdash/catalog.js",
+        "./extract [default]: ./src/extract.js -> ./src/entries/extract.js",
+        "./extract [types]: ./src/extract.d.ts -> ./src/entries/extract.d.ts",
+        "./mdx [default]: ./src/adapters/mdx.js -> ./src/entries/mdx.js",
+        "./mdx [types]: ./src/adapters.d.ts -> ./src/entries/adapters.d.ts",
+        "./middleware [default]: ./src/runtime/middleware.js -> ./src/entries/middleware.js",
+        "./middleware [types]: ./src/runtime/middleware.d.ts -> ./src/entries/middleware.d.ts",
+        "./page [default]: ./src/page.js -> ./src/entries/page.js",
+        "./page [types]: ./src/page.d.ts -> ./src/entries/page.d.ts",
+        "./schema [default]: ./src/schema.js -> ./src/entries/schema.js",
+        "./schema [types]: ./src/schema.d.ts -> ./src/entries/schema.d.ts",
+        "./starlight [default]: ./src/starlight.js -> ./src/entries/starlight.js",
+        "./starlight [types]: ./src/starlight.d.ts -> ./src/entries/starlight.d.ts",
+        "./starlight/route-data [default]: ./src/starlight/route-data.js -> ./src/platforms/starlight/route-data.js"
+      ],
+      "unexpected": []
+    },
+    "peerDependencies": {
+      "before": 6,
+      "after": 6,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    },
+    "schema": {
+      "before": 142,
+      "after": 142,
+      "removed": [],
+      "added": [],
+      "changed": [],
+      "unexpected": []
+    }
+  },
+  "memberLevelNotes": [],
+  "parity": [
+    {
+      "test": "src/engine/integration/golden-output.e2e.test.js",
+      "status": "passed (release:check default suite)",
+      "astro": "7.4.13"
+    },
+    {
+      "test": "src/engine/integration/config-compat.e2e.test.js",
+      "status": "passed (release:check default suite)",
+      "astro": "7.4.13"
+    }
+  ],
+  "gates": [
+    {
+      "name": "Formatting and lint rules",
+      "status": "passed"
+    },
+    {
+      "name": "Configuration schema freshness",
+      "status": "passed"
+    },
+    {
+      "name": "Migration documentation freshness",
+      "status": "passed"
+    },
+    {
+      "name": "Examples link the working tree",
+      "status": "passed"
+    },
+    {
+      "name": "Package README and LICENSE match their sources",
+      "status": "passed"
+    },
+    {
+      "name": "Changeset coverage",
+      "status": "passed"
+    },
+    {
+      "name": "Release metadata",
+      "status": "passed"
+    },
+    {
+      "name": "Current TypeScript declarations",
+      "status": "passed"
+    },
+    {
+      "name": "Oldest supported TypeScript consumer",
+      "status": "passed"
+    },
+    {
+      "name": "JavaScript/JSDoc consumer",
+      "status": "passed"
+    },
+    {
+      "name": "Unit, CLI, and static build tests",
+      "status": "passed"
+    },
+    {
+      "name": "Starter types",
+      "status": "passed"
+    },
+    {
+      "name": "Starter CLI and scaffolding tests",
+      "status": "passed"
+    },
+    {
+      "name": "Development-server contract",
+      "status": "passed"
+    },
+    {
+      "name": "Node adapter contract",
+      "status": "passed"
+    },
+    {
+      "name": "Base-path trailing-slash matrix",
+      "status": "passed"
+    },
+    {
+      "name": "Adapter build matrix",
+      "status": "passed"
+    },
+    {
+      "name": "Adapter local-runtime matrix",
+      "status": "passed"
+    },
+    {
+      "name": "Static edge handler in workerd",
+      "status": "passed"
+    },
+    {
+      "name": "Examples build and audit clean",
+      "status": "passed"
+    },
+    {
+      "name": "Offline audit of 10,000 pages",
+      "status": "passed"
+    },
+    {
+      "name": "Adapter bundle baselines",
+      "status": "passed"
+    },
+    {
+      "name": "Packed tarball install and Astro build",
+      "status": "passed"
+    },
+    {
+      "name": "Git dependency install and Astro build",
+      "status": "passed"
+    },
+    {
+      "name": "Starter scaffolds, builds and audits",
+      "status": "passed"
+    },
+    {
+      "name": "IndexNow live transport smoke",
+      "status": "passed"
+    },
+    {
+      "name": "Paired project and warm-cache evidence",
+      "status": "passed"
+    },
+    {
+      "name": "Performance safety ceilings",
+      "status": "passed"
+    }
+  ],
+  "sizes": {
+    "current": {
+      "packed": 587939,
+      "unpacked": 2172113,
+      "files": 330
+    },
+    "base": {
+      "unpacked": 1910505,
+      "files": 235
+    }
+  },
+  "toolchain": {
+    "node": "24.15.0",
+    "pnpm": "11.17.0",
+    "astro": "7.4.13",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

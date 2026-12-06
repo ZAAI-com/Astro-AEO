@@ -1,0 +1,180 @@
+{
+  "index": {
+    "pathname": "/en/llms.txt",
+    "kind": "index",
+    "locale": "en",
+    "section": null,
+    "part": null,
+    "origin": "https://example.test",
+    "base": "/docs",
+    "siteMeta": {
+      "name": "Example",
+      "description": "Corpus fixture"
+    },
+    "note": "<undefined>",
+    "artifactVersion": "<undefined>",
+    "family": {
+      "enabled": true,
+      "sections": [
+        {
+          "title": "Home",
+          "match": "/"
+        }
+      ],
+      "defaultSection": "Pages",
+      "includeDescriptions": true,
+      "showLastModified": false,
+      "includeHtmlOnly": false
+    },
+    "markdown": {
+      "enabled": true
+    },
+    "pages": [
+      {
+        "pathname": "/en/",
+        "url": "https://example.test/en/",
+        "canonicalUrl": "https://example.test/en/",
+        "mdHref": "/en.md",
+        "locale": "en",
+        "language": "en",
+        "title": "Home en",
+        "description": "Home en (en)",
+        "directives": {
+          "index": true,
+          "includeInLlms": true,
+          "includeInLlmsFull": true,
+          "generateMarkdown": true
+        },
+        "aeoTokens": [],
+        "rendering": "<undefined>"
+      },
+      {
+        "pathname": "/en/guide",
+        "url": "https://example.test/en/guide",
+        "canonicalUrl": "https://example.test/en/guide",
+        "mdHref": "/en/guide.md",
+        "locale": "en",
+        "language": "en",
+        "title": "Guide en",
+        "description": "Guide en (en)",
+        "directives": {
+          "index": true,
+          "includeInLlms": true,
+          "includeInLlmsFull": true,
+          "generateMarkdown": true
+        },
+        "aeoTokens": [],
+        "rendering": "<undefined>"
+      }
+    ]
+  },
+  "directory": {
+    "pathname": "/llms.txt",
+    "kind": "index",
+    "locale": null,
+    "section": null,
+    "part": null,
+    "origin": "https://example.test",
+    "base": "/docs",
+    "siteMeta": {
+      "name": "Example",
+      "description": "Corpus fixture"
+    },
+    "note": "<undefined>",
+    "artifactVersion": "<undefined>",
+    "family": "<undefined>",
+    "markdown": "<undefined>",
+    "pages": [],
+    "directory": [
+      {
+        "locale": "en",
+        "language": "en",
+        "origin": "<undefined>",
+        "origins": [
+          "<undefined>"
+        ]
+      },
+      {
+        "locale": "fr",
+        "language": "fr",
+        "origin": "<undefined>",
+        "origins": [
+          "<undefined>"
+        ]
+      }
+    ]
+  },
+  "chunk": {
+    "pages": [
+      {
+        "id": "/en/",
+        "title": "Home en",
+        "canonicalUrl": "https://example.test/en/",
+        "description": "Home en (en)",
+        "markdown": "# Home en\n\nWelcome to the en site."
+      }
+    ],
+    "maxTokens": 60,
+    "tokenizer": {
+      "name": "astro-aeo-approx",
+      "version": "1",
+      "approximate": true
+    },
+    "options": "<undefined>"
+  },
+  "rag": {
+    "maxTokens": 40,
+    "tokenizer": {
+      "name": "astro-aeo-approx",
+      "version": "1",
+      "approximate": true
+    },
+    "options": "<undefined>",
+    "pages": [
+      {
+        "pathname": "/en/",
+        "canonicalUrl": "https://example.test/en/",
+        "locale": "en",
+        "language": "en",
+        "version": "<undefined>",
+        "versionGroup": "<undefined>",
+        "title": "Home en",
+        "section": "Home",
+        "markdown": "# Home en\n\nWelcome to the en site."
+      },
+      {
+        "pathname": "/fr/",
+        "canonicalUrl": "https://example.test/fr/",
+        "locale": "fr",
+        "language": "fr",
+        "version": "<undefined>",
+        "versionGroup": "<undefined>",
+        "title": "Home fr",
+        "section": "Home",
+        "markdown": "# Home fr\n\nWelcome to the fr site."
+      },
+      {
+        "pathname": "/en/guide",
+        "canonicalUrl": "https://example.test/en/guide",
+        "locale": "en",
+        "language": "en",
+        "version": "<undefined>",
+        "versionGroup": "<undefined>",
+        "title": "Guide en",
+        "section": "Pages",
+        "markdown": "# Guide en\n\nInstall the package, then add it to the integrations list of the project configuration. (en)\n\nEvery page that renders gets a Markdown companion with the same canonical address. (en)\n\nThe corpus groups those companions into sections and plans text files for each locale. (en)\n\nBudgets decide how much of each page reaches the small corpus and every chunk file. (en)\n\nBuilds and request-time middleware plan the same strings from the same page records. (en)"
+      },
+      {
+        "pathname": "/fr/guide",
+        "canonicalUrl": "https://example.test/fr/guide",
+        "locale": "fr",
+        "language": "fr",
+        "version": "<undefined>",
+        "versionGroup": "<undefined>",
+        "title": "Guide fr",
+        "section": "Pages",
+        "markdown": "# Guide fr\n\nInstall the package, then add it to the integrations list of the project configuration. (fr)\n\nEvery page that renders gets a Markdown companion with the same canonical address. (fr)\n\nThe corpus groups those companions into sections and plans text files for each locale. (fr)\n\nBudgets decide how much of each page reaches the small corpus and every chunk file. (fr)\n\nBuilds and request-time middleware plan the same strings from the same page records. (fr)"
+      }
+    ]
+  }
+}

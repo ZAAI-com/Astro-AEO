@@ -1,0 +1,230 @@
+{
+  "name": "astro-aeo",
+  "version": "2.1.0",
+  "description": "Answer Engine Optimization for Astro: .md companion pages, llms.txt, llms-full.txt, robots.txt AI-bot policies, domain-profile.json, sitemap auto-wiring, JSON-LD components, a validator CLI, and one-line EmDash CMS support.",
+  "type": "module",
+  "license": "MIT",
+  "author": "ZAAI (https://zaai.com)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZAAI-com/Astro-AEO.git",
+    "directory": "astro-aeo"
+  },
+  "homepage": "https://zaai.com/astro-aeo/",
+  "bugs": {
+    "url": "https://github.com/zaai-com/astro-aeo/issues"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/entries/index.d.ts",
+      "default": "./src/entries/index.js"
+    },
+    "./components": {
+      "types": "./src/entries/components.d.ts",
+      "default": "./src/entries/components.js"
+    },
+    "./page": {
+      "types": "./src/entries/page.d.ts",
+      "default": "./src/entries/page.js"
+    },
+    "./extract": {
+      "types": "./src/entries/extract.d.ts",
+      "default": "./src/entries/extract.js"
+    },
+    "./content": {
+      "types": "./src/entries/content.d.ts",
+      "default": "./src/entries/content.js"
+    },
+    "./starlight": {
+      "types": "./src/entries/starlight.d.ts",
+      "default": "./src/entries/starlight.js"
+    },
+    "./starlight/route-data": "./src/platforms/starlight/route-data.js",
+    "./emdash": {
+      "types": "./src/entries/emdash.d.ts",
+      "default": "./src/entries/emdash.js"
+    },
+    "./emdash/catalog": "./src/platforms/emdash/catalog.js",
+    "./edge": {
+      "types": "./src/entries/edge.d.ts",
+      "default": "./src/entries/edge.js"
+    },
+    "./edge/cloudflare": {
+      "types": "./src/request/edge/cloudflare.d.ts",
+      "default": "./src/request/edge/cloudflare.js"
+    },
+    "./edge/netlify": {
+      "types": "./src/request/edge/netlify.d.ts",
+      "default": "./src/request/edge/netlify.js"
+    },
+    "./edge/vercel": {
+      "types": "./src/request/edge/vercel.d.ts",
+      "default": "./src/request/edge/vercel.js"
+    },
+    "./mdx": {
+      "types": "./src/entries/adapters.d.ts",
+      "default": "./src/entries/mdx.js"
+    },
+    "./defuddle": {
+      "types": "./src/entries/adapters.d.ts",
+      "default": "./src/entries/defuddle.js"
+    },
+    "./middleware": {
+      "types": "./src/entries/middleware.d.ts",
+      "default": "./src/entries/middleware.js"
+    },
+    "./schema": {
+      "types": "./src/entries/schema.d.ts",
+      "default": "./src/entries/schema.js"
+    },
+    "./schema.json": "./schema/astro-aeo.schema.json",
+    "./audit-report.schema.json": "./schema/audit-report-v1.schema.json",
+    "./package.json": "./package.json",
+    "./analytics": {
+      "types": "./src/entries/analytics.d.ts",
+      "default": "./src/entries/analytics.js"
+    },
+    "./analytics-event.schema.json": "./schema/analytics-event-v1.schema.json",
+    "./rag-record.schema.json": "./schema/rag-record-v1.schema.json",
+    "./rag-index.schema.json": "./schema/rag-index-v1.schema.json",
+    "./analytics-report.schema.json": "./schema/analytics-report-v1.schema.json",
+    "./changes-report.schema.json": "./schema/changes-report-v1.schema.json",
+    "./page-snapshot.schema.json": "./schema/page-snapshot-v1.schema.json",
+    "./processing-trace.schema.json": "./schema/processing-trace-v1.schema.json",
+    "./inspect-report.schema.json": "./schema/inspect-report-v1.schema.json",
+    "./graph-report.schema.json": "./schema/graph-report-v1.schema.json",
+    "./rag-report.schema.json": "./schema/rag-report-v1.schema.json"
+  },
+  "bin": {
+    "astro-aeo": "./src/commands/cli/astro-aeo.js"
+  },
+  "files": [
+    "src",
+    "schema",
+    "./README.md",
+    "./LICENSE",
+    "!**/*.test.js",
+    "!**/*.test.ts",
+    "!src/tsconfig.json",
+    "!src/README.md",
+    "!src/base/output/README.md",
+    "!src/base/shared/README.md"
+  ],
+  "engines": {
+    "node": ">=22.22.1"
+  },
+  "keywords": [
+    "astro",
+    "astro-integration",
+    "astro-component",
+    "withastro",
+    "starlight",
+    "plugin",
+    "aeo",
+    "geo",
+    "seo",
+    "optimization",
+    "tooling",
+    "llms.txt",
+    "llms",
+    "llm",
+    "ai",
+    "ai-search",
+    "answer-engines",
+    "generative-engine-optimization",
+    "robots.txt",
+    "json-ld",
+    "schema.org",
+    "markdown",
+    "emdash",
+    "cms"
+  ],
+  "peerDependencies": {
+    "@astrojs/starlight": ">=0.32.0",
+    "@mdx-js/mdx": "^3.1.1",
+    "@opentelemetry/api": "^1.9.0",
+    "astro": ">=6.0.0",
+    "defuddle": "^0.19.2",
+    "emdash": ">=1.0.1"
+  },
+  "peerDependenciesMeta": {
+    "@astrojs/starlight": {
+      "optional": true
+    },
+    "emdash": {
+      "optional": true
+    },
+    "@mdx-js/mdx": {
+      "optional": true
+    },
+    "defuddle": {
+      "optional": true
+    },
+    "@opentelemetry/api": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "linkedom": "^0.18.15",
+    "schema-dts": "^2.1.0",
+    "turndown": "^7.2.5",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@astrojs/cloudflare": "14.4.9",
+    "@astrojs/netlify": "8.2.14",
+    "@astrojs/node": "^11.1.14",
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/starlight": "0.43.2",
+    "@astrojs/vercel": "11.0.22",
+    "@deno/astro-adapter": "0.6.0",
+    "@emdash-cms/cloudflare": "1.6.0",
+    "@mdx-js/mdx": "^3.1.1",
+    "@types/node": "^26.6.11",
+    "@types/turndown": "^5.0.6",
+    "astro": "^7.4.13",
+    "astro-aeo": "link:.",
+    "defuddle": "^0.19.13",
+    "emdash": "1.6.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tslib": "^2.9.1",
+    "typescript": "^7.0.2",
+    "typescript-floor": "npm:typescript@5.5.4",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
+  },
+  "scripts": {
+    "test": "vitest run --config testing/vitest.config.js --project unit",
+    "test:adapters": "pnpm run test:adapters:build && pnpm run test:adapters:runtime",
+    "test:adapters:build": "vitest run --config testing/vitest.config.js --project adapters-build",
+    "test:adapters:runtime": "vitest run --config testing/vitest.config.js --project adapters-runtime",
+    "test:compat:node": "node testing/test-node-server-compat.mjs",
+    "test:edge": "vitest run --config testing/vitest.config.js --project edge",
+    "test:examples": "vitest run --config testing/vitest.config.js --project examples",
+    "test:dev": "vitest run --config testing/vitest.config.js --project dev",
+    "test:ssr": "vitest run --config testing/vitest.config.js --project ssr",
+    "test:trailing": "node testing/test-node-server-compat.mjs --trailing-matrix",
+    "test:watch": "vitest --config testing/vitest.config.js --project unit",
+    "typecheck": "tsc --noEmit -p src",
+    "test:types": "node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/consumers/types-consumer/tsconfig.json",
+    "schema:generate": "node ops/generators/generate-schema.mjs",
+    "schema:check": "node ops/generators/check-schema.mjs",
+    "changeset:check": "node release/check-changesets.mjs --since origin/main",
+    "benchmark": "node --expose-gc benchmarks/run.mjs",
+    "benchmark:check": "node --expose-gc benchmarks/run.mjs --enforce",
+    "benchmark:audit": "node benchmarks/audit.mjs --enforce",
+    "benchmark:baseline": "node benchmarks/update-benchmark-baseline.mjs",
+    "indexnow:smoke": "node release/indexnow-network-smoke.mjs",
+    "package:smoke": "node release/package-smoke.mjs",
+    "release:check": "node release/release-check.mjs",
+    "readme:sync": "node release/sync-package-readme.mjs",
+    "compat:report": "node release/compatibility-report.mjs --run-parity --sizes",
+    "demo:dev": "cd fixtures/sites/demo && astro dev",
+    "demo:build": "astro build --root fixtures/sites/demo",
+    "demo:validate": "node src/commands/cli/astro-aeo.js validate fixtures/sites/demo/dist",
+    "test:types:js": "node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/consumers/js-consumer/tsconfig.json",
+    "benchmark:projects": "node benchmarks/projects.mjs --prepare-baseline --enforce"
+  }
+}

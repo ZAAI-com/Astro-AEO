@@ -1,0 +1,18 @@
+* text=auto eol=lf
+
+# Frozen bytes: no end-of-line conversion on any platform.
+fixtures/golden/golden-1.0/expected.json -text
+fixtures/golden/golden-1.2/expected.json -text
+fixtures/golden/config-compat/expected-1.6.json -text
+fixtures/prebuilt/dist-valid/** -text
+fixtures/prebuilt/dist-broken/** -text
+fixtures/prebuilt/dist-nollms/** -text
+fixtures/html/extract-real/** -text
+
+# Generated files: collapsed in diffs and kept out of language statistics.
+schema/*.json linguist-generated
+benchmarks/baselines/*.json linguist-generated
+benchmarks/results/*.json linguist-generated
+release/evidence/*.json linguist-generated
+
+fixtures/** linguist-vendored

@@ -1,0 +1,131 @@
+// @ts-check
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, describe, test } from 'node:test';
+import { FALLBACK_NAME, assertSafePath, insideFolder, inspectTarget, projectFiles, sanitizePackageName, writeProject } from './scaffold.js';
+
+const scratch = await mkdtemp(join(tmpdir(), 'create-astro-aeo-scaffold-'));
+after(() => rm(scratch, { recursive: true, force: true }));
+
+describe('sanitizePackageName', () => {
+  test('keeps a valid name', () => {
+    assert.equal(sanitizePackageName('my-site'), 'my-site');
+    assert.equal(sanitizePackageName('site.v2_final~x'), 'site.v2_final~x');
+  });
+
+  test('lowercases and replaces what npm does not allow', () => {
+    assert.equal(sanitizePackageName('My Site'), 'my-site');
+    assert.equal(sanitizePackageName('  Café & Bar!  '), 'caf-bar');
+    assert.equal(sanitizePackageName('a///b'), 'a-b');
+    assert.equal(sanitizePackageName('@scope/name'), 'scope-name');
+  });
+
+  test('drops leading dots and underscores, and trailing separators', () => {
+    assert.equal(sanitizePackageName('.hidden'), 'hidden');
+    assert.equal(sanitizePackageName('__site__'), 'site');
+    assert.equal(sanitizePackageName('-site-'), 'site');
+  });
+
+  test('falls back when nothing usable remains or the name is reserved', () => {
+    for (const folder of ['', '...', '!!!', '日本', 'node_modules', 'favicon.ico']) {
+      assert.equal(sanitizePackageName(folder), FALLBACK_NAME, folder);
+    }
+  });
+
+  test('stays within 214 characters', () => {
+    assert.equal(sanitizePackageName('a'.repeat(300)).length, 214);
+  });
+});
+
+describe('inspectTarget', () => {
+  test('tells a missing, empty, non-empty folder and a file apart', async () => {
+    assert.equal((await inspectTarget(join(scratch, 'missing'))).state, 'missing');
+    const empty = join(scratch, 'empty');
+    await mkdir(join(empty, '.git'), { recursive: true });
+    assert.equal((await inspectTarget(empty)).state, 'empty');
+    const full = join(scratch, 'full');
+    await mkdir(full);
+    await writeFile(join(full, 'notes.txt'), 'x');
+    assert.deepEqual(await inspectTarget(full), { state: 'not-empty', entries: ['notes.txt'] });
+    await writeFile(join(scratch, 'file'), 'x');
+    assert.equal((await inspectTarget(join(scratch, 'file'))).state, 'not-a-folder');
+  });
+});
+
+describe('insideFolder', () => {
+  test('compares real locations, through the nearest existing parent of a missing path', async () => {
+    const folder = join(scratch, 'clone');
+    await mkdir(join(folder, 'examples'), { recursive: true });
+    await symlink(join(folder, 'examples'), join(scratch, 'link-into-clone'), 'dir');
+    for (const path of [folder, join(folder, 'examples'), join(folder, 'new', 'deeper'), join(scratch, 'link-into-clone'), join(scratch, 'link-into-clone', 'new')]) {
+      assert.equal(await insideFolder(folder, path), true, path);
+    }
+    for (const path of [scratch, join(scratch, 'clone-sibling'), join(scratch, 'clone-sibling', 'new'), join(folder, '..', 'other')]) {
+      assert.equal(await insideFolder(folder, path), false, path);
+    }
+    // Below a file: placed through the file, so the caller can still say it is not a folder.
+    await writeFile(join(folder, 'notes.txt'), 'x');
+    assert.equal(await insideFolder(folder, join(folder, 'notes.txt', 'new')), true);
+  });
+});
+
+describe('projectFiles', () => {
+  const template = [
+    { path: '.gitignore', data: Buffer.from('dist/\n') },
+    { path: 'README.md', data: Buffer.from('# Example\n') },
+    {
+      path: 'package.json',
+      data: Buffer.from(`${JSON.stringify({ name: 'astro-aeo-example-blog', private: true, dependencies: { 'astro-aeo': '^2.0.1' } }, null, 2)}\n`),
+    },
+  ];
+
+  test('names the package, leaving every other file alone', () => {
+    const files = projectFiles(template, { name: 'my-site' });
+    assert.deepEqual(
+      files.map((file) => file.path),
+      ['.gitignore', 'README.md', 'package.json'],
+    );
+    assert.equal(files[0].data, template[0].data);
+    assert.equal(files[1].data, template[1].data);
+    assert.deepEqual(JSON.parse(String(files[2].data)), {
+      name: 'my-site',
+      private: true,
+      dependencies: { 'astro-aeo': '^2.0.1' },
+    });
+  });
+});
+
+describe('writeProject', () => {
+  test('refuses template paths that leave the project', () => {
+    for (const path of ['../x', 'a/../../x', '/etc/passwd', 'C:/x', 'a\\b', 'a//b', './a', '']) {
+      assert.throws(() => assertSafePath(path), /outside the project/, path);
+    }
+    assert.doesNotThrow(() => assertSafePath('src/pages/[slug].astro'));
+  });
+
+  test('writes nested files into a new folder', async () => {
+    const target = join(scratch, 'written');
+    await writeProject(target, [
+      { path: 'a.txt', data: Buffer.from('a') },
+      { path: 'src/pages/index.astro', data: Buffer.from('b') },
+    ]);
+    assert.deepEqual((await readdir(target, { recursive: true })).sort(), ['a.txt', 'src', 'src/pages', 'src/pages/index.astro']);
+    assert.equal(await readFile(join(target, 'src/pages/index.astro'), 'utf8'), 'b');
+  });
+
+  test('never writes through a symbolic link that leads outside the folder', async () => {
+    const outside = join(scratch, 'outside');
+    await mkdir(outside);
+    const target = join(scratch, 'linked');
+    await mkdir(target);
+    await symlink(outside, join(target, 'src'), 'dir');
+    await assert.rejects(writeProject(target, [{ path: 'src/index.astro', data: Buffer.from('x') }]), /leads outside/);
+    await writeFile(join(outside, 'victim.txt'), 'safe');
+    await symlink(join(outside, 'victim.txt'), join(target, 'victim.txt'));
+    await assert.rejects(writeProject(target, [{ path: 'victim.txt', data: Buffer.from('x') }]), /other than a file/);
+    assert.deepEqual(await readdir(outside), ['victim.txt']);
+    assert.equal(await readFile(join(outside, 'victim.txt'), 'utf8'), 'safe');
+  });
+});

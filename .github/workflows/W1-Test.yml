@@ -15,29 +15,50 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/setup-ci
         with:
-          node-version: '24'
-          cache: 'pnpm'
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version-file: .tool-versions
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: .tool-versions
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          runtimes: 'true'
       # Run the publication gate before tagging on a fresh runner. Tag and
       # human-sign-off metadata remain the strict W2-Release prerequisite.
       - name: Verify the full candidate without publishing
         run: pnpm run release:check -- --require-clean
         env:
           ASTRO_AEO_ADAPTER_RUNTIMES: node,cloudflare,deno,bun
+
+  lint:
+    name: lint and format
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-ci
+      # Fails on a formatting difference, a lint error or a lint warning.
+      - name: Check formatting and lint rules
+        run: pnpm run check
+
+  # The starter, a private repository tool: zero runtime dependencies, its own node:test
+  # suite (which scaffolds every example from the files git tracks) and its own type check.
+  starter:
+    name: create-astro-aeo
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-ci
+      - name: Starter types
+        run: pnpm run typecheck:starter
+      - name: Starter CLI and scaffolding tests
+        run: pnpm run test:starter
 
   test:
     name: test (astro ${{ matrix.astro }})
@@ -47,28 +68,24 @@ jobs:
       matrix:
         astro: ['6', '7']
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: 'pnpm'
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-ci
       - name: Require a Changeset or an already-versioned release
         if: matrix.astro == '7' && github.event_name == 'pull_request'
-        run: node scripts/check-changesets.mjs --since "origin/${{ github.base_ref }}"
+        run: node astro-aeo/release/check-changesets.mjs --since "origin/${{ github.base_ref }}"
       # Astro 6 requires Vite 7 and says so at startup, but the lockfile resolves
       # Vite 8 for Astro 7. Pin the pair so this leg tests a combination users have.
+      # Only the package is pinned; the examples are not part of this leg.
       - name: Pin Astro version for this leg
         if: matrix.astro != '7'
-        run: pnpm add -D astro@${{ matrix.astro }} vite@7
+        run: pnpm --filter astro-aeo add -D astro@${{ matrix.astro }} vite@7
       # Print the pairing this leg actually resolved rather than reasoning about it
       # from the lockfile.
       - name: Report the Astro and Vite pairing under test
+        working-directory: astro-aeo
         run: |
           node -e "
           const { createRequire } = require('node:module');
@@ -106,22 +123,12 @@ jobs:
     name: adapter runtime contract
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/setup-ci
         with:
-          node-version: '24'
-          cache: 'pnpm'
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version-file: .tool-versions
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: .tool-versions
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          runtimes: 'true'
       - name: Request contract on Node, workerd, Deno, and Bun
         env:
           ASTRO_AEO_ADAPTER_RUNTIMES: node,cloudflare,deno,bun
@@ -131,16 +138,10 @@ jobs:
     name: static edge handler in workerd
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: 'pnpm'
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-ci
       - name: Accept contract against the Cloudflare handler in workerd
         run: pnpm run test:edge
 
@@ -148,22 +149,19 @@ jobs:
     name: audit action smoke
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: 'pnpm'
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-ci
       # No upload here: that needs `security-events: write`, which a pull request from a fork lacks.
+      # The action stays at the repository root; the CLI it runs is the package's own,
+      # installed in astro-aeo through its self link.
       - name: A clean build passes
         id: clean
         uses: ./
         with:
-          target: fixtures/dist-valid
+          working-directory: astro-aeo
+          target: fixtures/prebuilt/dist-valid
           upload-sarif: 'false'
       - name: The report is SARIF 2.1.0
         run: node -e "const s=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); if (s.version!=='2.1.0'||!Array.isArray(s.runs[0].results)) process.exit(1)" "${{ steps.clean.outputs.sarif-file }}"
@@ -172,10 +170,12 @@ jobs:
         continue-on-error: true
         uses: ./
         with:
-          target: fixtures/dist-broken
+          working-directory: astro-aeo
+          target: fixtures/prebuilt/dist-broken
           upload-sarif: 'false'
           sarif-file: broken.sarif
       - name: The failure was reported, and only after the report existed
+        working-directory: astro-aeo
         run: test "${{ steps.broken.outcome }}" = "failure" && test -s broken.sarif
 
   action-upload:
@@ -188,29 +188,25 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: 'pnpm'
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-ci
       - name: Audit the valid fixture and upload its SARIF to code scanning
         id: upload
         uses: ./
         with:
-          target: fixtures/dist-valid
+          working-directory: astro-aeo
+          target: fixtures/prebuilt/dist-valid
           sarif-file: astro-aeo-upload.sarif
       - name: Record what was uploaded
+        working-directory: astro-aeo
         run: |
           echo "uploaded ${{ steps.upload.outputs.sarif-file }} (exit ${{ steps.upload.outputs.exit-code }})"
           node -e "const s=JSON.parse(require('fs').readFileSync('astro-aeo-upload.sarif','utf8'));console.log(s.runs[0].results.length,'results')"
 
   astro-node-runtime:
-    uses: ./.github/workflows/W-Node-Compat.yml
+    uses: ./.github/workflows/X1-Node-Compat.yml
 
   node-compat:
     name: node ${{ matrix.node }} compat
@@ -219,23 +215,25 @@ jobs:
       fail-fast: false
       matrix:
         node: ['22.22.1', '24', '26']
+    # Every `run:` step below exercises the package, so it runs in the package folder.
+    # This default does not reach the setup-ci helper: a local action is resolved from the
+    # repository root and its own steps ignore a job's `defaults`, so its install runs at
+    # the root. That is the same install as before, since `pnpm install` in a workspace
+    # member installs the whole workspace.
+    defaults:
+      run:
+        working-directory: astro-aeo
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
       # Install with the primary CI Node, then switch to the matrix Node below to
       # exercise the published artifact on that runtime.
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: 'pnpm'
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-ci
       # Astro 7.4 requires Node >=22.23.4. Test our Node floor with Astro 6 and Vite 7.
       - name: Pin Astro and Vite for the Node floor
         if: matrix.node == '22.22.1'
-        run: pnpm add -D astro@6 vite@7
+        run: pnpm --filter astro-aeo add -D astro@6 vite@7
       - name: Report the Astro and Vite pairing under test
         if: matrix.node == '22.22.1'
         run: |
@@ -246,11 +244,11 @@ jobs:
           const vite = createRequire(require.resolve('astro/package.json'))('vite/package.json');
           console.log('Astro ' + astro.version + ' resolves Vite ' + vite.version);
           "
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
       - name: Smoke import under Node
-        run: node -e "import('./src/index.js').then(m => { if (typeof m.default !== 'function') process.exit(1) })"
+        run: node -e "import('./src/entries/index.js').then(m => { if (typeof m.default !== 'function') process.exit(1) })"
       # Through the real exports map, which the check above bypasses by importing
       # the file directly. A typo in the map would otherwise ship.
       #
@@ -264,12 +262,16 @@ jobs:
       # rather than vitest.mjs: the shim sets NODE_PATH, which the
       # Starlight fixture's bundled native Markdown binding needs to resolve.
       - name: Default test suite under Node ${{ matrix.node }}
-        run: node_modules/.bin/vitest run
+        run: node_modules/.bin/vitest run --config testing/vitest.config.js --project unit
       - name: Current TypeScript under Node ${{ matrix.node }}
-        run: node node_modules/typescript/bin/tsc --noEmit
+        run: node node_modules/typescript/bin/tsc --noEmit -p src
       - name: TypeScript 5.5 consumer under Node ${{ matrix.node }}
         run: |
-          node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/types-consumer/tsconfig.json
-          node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/js-consumer/tsconfig.json
+          node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/consumers/types-consumer/tsconfig.json
+          node node_modules/typescript-floor/bin/tsc --noEmit -p fixtures/consumers/js-consumer/tsconfig.json
       - name: CLI runs under Node
-        run: node bin/astro-aeo.js validate fixtures/dist-valid
+        run: node src/commands/cli/astro-aeo.js validate fixtures/prebuilt/dist-valid
+      # The starter declares the same Node floor; its suite needs only Node and git.
+      - name: Starter tests under Node ${{ matrix.node }}
+        working-directory: bundles/create-astro-aeo
+        run: node --test "src/**/*.test.js"

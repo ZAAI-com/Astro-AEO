@@ -1,0 +1,16 @@
+export { default as ProductJsonLd } from '../graph/schema/components/ProductJsonLd.astro';
+export { default as SoftwareApplicationJsonLd } from '../graph/schema/components/SoftwareApplicationJsonLd.astro';
+export { default as ReviewJsonLd } from '../graph/schema/components/ReviewJsonLd.astro';
+export { default as ItemListJsonLd } from '../graph/schema/components/ItemListJsonLd.astro';
+export { default as DatasetJsonLd } from '../graph/schema/components/DatasetJsonLd.astro';
+export { default as ProfilePageJsonLd } from '../graph/schema/components/ProfilePageJsonLd.astro';
+export { default as ServiceJsonLd } from '../graph/schema/components/ServiceJsonLd.astro';
+export { default as LocalBusinessJsonLd } from '../graph/schema/components/LocalBusinessJsonLd.astro';
+export { default as FaqJsonLd } from '../graph/schema/components/FaqJsonLd.astro';
+export { default as HowToJsonLd } from '../graph/schema/components/HowToJsonLd.astro';
+export { default as BreadcrumbJsonLd } from '../graph/schema/components/BreadcrumbJsonLd.astro';
+export { default as OrganizationJsonLd } from '../graph/schema/components/OrganizationJsonLd.astro';
+export { default as SpeakableJsonLd } from '../graph/schema/components/SpeakableJsonLd.astro';
+export { default as ArticleJsonLd } from '../graph/schema/components/ArticleJsonLd.astro';
+export { default as AeoPage } from '../content/page/AeoPage.astro';
+export { default as AeoHead } from '../graph/semantic/AeoHead.astro';

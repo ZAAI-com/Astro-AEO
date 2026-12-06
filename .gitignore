@@ -4,13 +4,9 @@ dist/
 .netlify/
 .vercel/
 .wrangler/
-fixtures/demo/dist/
-fixtures/demo/.astro/
 # The config-compat fixture builds twice, once per configuration era, and diffs them.
-fixtures/config-compat/dist-legacy/
-fixtures/config-compat/dist-canonical/
-fixtures/config-compat/.astro/
-fixtures/demo/node_modules/
+dist-legacy/
+dist-canonical/
 *.log
 .DS_Store
 *.tsbuildinfo
@@ -22,12 +18,11 @@ fixtures/demo/node_modules/
 
 # Test coverage output (vitest --coverage)
 coverage/
-fixtures/ssr-node/dist/
-fixtures/ssr-node/.astro/
 
 # Local Mantic index cache
 .mantic/
 
 # Conductor workspace scratch: release-evidence screenshots, submitted fixtures and
-# gate logs are kept local. docs/release-evidence/ records their hashes instead.
+# gate logs are kept local. astro-aeo/release/evidence/ records their hashes
+# instead.
 .context/

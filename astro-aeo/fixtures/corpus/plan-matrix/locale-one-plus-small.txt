@@ -1,0 +1,94 @@
+# artifacts
+/en/llms.txt kind=index locale="en" section=null part=null tokens=54 source=null contents=d745c5974b223ab6
+/en/llms-full.txt kind=full locale="en" section=null part=null tokens=217 source=null pageIds=["/en/","/en/guide"] contents=ea5cc6b6134f10c6
+/en/llms-small.txt kind=small locale="en" section=null part=null tokens=93 source=null pageIds=["/en/","/en/guide"] contents=decea92948fa5723
+# diagnostics
+small-corpus-first-block-omitted warning pathname="/en/guide" details={"locale":"en","section":"Pages"} message=The first indivisible block for "/en/guide" does not fit; its wrapper was retained.
+# rag records
+# tokenizer {"name":"astro-aeo-approx","version":"1","approximate":true}
+# manifest
+{
+  "version": 1,
+  "origin": "https://example.test",
+  "base": "/docs",
+  "tokenizer": {
+    "name": "astro-aeo-approx",
+    "version": "1",
+    "approximate": true
+  },
+  "locales": [
+    {
+      "origin": "https://example.test",
+      "locale": "en",
+      "language": "en",
+      "canonicalArtifact": "/docs/en/llms.txt"
+    }
+  ],
+  "pages": [
+    {
+      "origin": "https://example.test",
+      "id": "/en/",
+      "canonicalUrl": "https://example.test/en/",
+      "markdownUrl": "https://example.test/en.md",
+      "locale": "en",
+      "language": "en",
+      "section": "Home",
+      "tokenCount": 10,
+      "hash": "sha256:eca2fe5ca1c8f7d96bffd3652e2c2d296ebc56c30efdd6838f5c370e6e1983e2",
+      "sourceStrategy": "rendered",
+      "chunks": []
+    },
+    {
+      "origin": "https://example.test",
+      "id": "/en/guide",
+      "canonicalUrl": "https://example.test/en/guide",
+      "markdownUrl": "https://example.test/en/guide.md",
+      "locale": "en",
+      "language": "en",
+      "section": "Pages",
+      "tokenCount": 134,
+      "hash": "sha256:2a8e6dc39314f58c49114e2c67e6be6de88461ee973c6389d1c4eb298d25787b",
+      "sourceStrategy": "rendered",
+      "chunks": []
+    }
+  ],
+  "artifacts": [
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms-full.txt",
+      "kind": "full",
+      "locale": "en",
+      "section": null,
+      "part": null,
+      "tokenCount": 217,
+      "hash": "sha256:ea5cc6b6134f10c610b622783a80ffb30367568a18d4d7d0ef7be744bf77f08b",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms-small.txt",
+      "kind": "small",
+      "locale": "en",
+      "section": null,
+      "part": null,
+      "tokenCount": 93,
+      "hash": "sha256:decea92948fa5723eae11974a722b86fea2fb73c7770919515914d4b004679c6",
+      "encoding": "identity",
+      "sourcePathname": null
+    },
+    {
+      "origin": "https://example.test",
+      "pathname": "/docs/en/llms.txt",
+      "kind": "index",
+      "locale": "en",
+      "section": null,
+      "part": null,
+      "tokenCount": 54,
+      "hash": "sha256:d745c5974b223ab6811414135953b5b25856b97a77b69405b9389df7f2e9c053",
+      "encoding": "identity",
+      "sourcePathname": null
+    }
+  ]
+}
+
