@@ -1,0 +1,33 @@
+.changeset/review-fixes-runtime.md
+  s_6e417685d83f35::t_219eddb9c378d6 10
+astro-aeo/src/base/shared/README.md
+  s_6e417685d83f35::t_9718b61566d3d9 20
+astro-aeo/src/base/shared/compare.js
+  s_481088ec48006a::t_f20cf20d136a05 15-19,21
+astro-aeo/src/base/shared/compare.test.js
+  s_481088ec48006a::t_7ee9d64ea95f83 20-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d00eeab46337dc61e5f7825a25d09b8279055342",
+  "prompts": {},
+  "sessions": {
+    "s_481088ec48006a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b5fc3f58-bf7e-4b93-a1f7-06e4f763aa45",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
