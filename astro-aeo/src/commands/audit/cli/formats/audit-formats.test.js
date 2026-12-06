@@ -86,6 +86,17 @@ describe('audit report formats', () => {
     expect(row.replace(/\\\|/g, '').split('|')).toHaveLength(6);
   });
 
+  it('markdown links only https help URLs', () => {
+    const rowOf = (/** @type {any} */ input) =>
+      renderAuditReport(input, 'markdown')
+        .split('\n')
+        .find((line) => line.includes('orphan-md')) ?? '';
+    expect(rowOf(report)).toContain('| [orphan-md](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md#orphan-md) |');
+    const hostile = { ...report, findings: report.findings.map((finding) => (finding.ruleId === 'orphan-md' ? { ...finding, helpUrl: 'javascript:alert(1)' } : finding)) };
+    expect(rowOf(hostile)).toContain('| warning | orphan-md |');
+    expect(rowOf(hostile)).not.toContain('javascript:');
+  });
+
   it('markdown escapes strikethrough tildes and entity ampersands', () => {
     const tilde = createAuditReport({ toolVersion: '1.4.0', target: { kind: 'dist', value: 'dist' }, findings: [createFinding({ ruleId: 'orphan-md', severity: 'warning', message: '~~x~~ &amp; /~user/', file: '/a.md' })] });
     const row =
