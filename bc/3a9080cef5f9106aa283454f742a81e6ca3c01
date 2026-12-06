@@ -1,0 +1,27 @@
+astro-aeo/src/engine/integration/index-config.test.js
+  s_6e417685d83f35::t_d649a5f9ccacb0 135-180
+.changeset/review-behavior.md
+  s_6e417685d83f35::t_8fd7a8ed49f8f0 6
+astro-aeo/src/discovery/indexnow/README.md
+  s_6e417685d83f35::t_954ea535a04dd4 17-22
+astro-aeo/src/engine/integration/README.md
+  s_6e417685d83f35::t_89ec9bc01bfd1c 49,208
+astro-aeo/src/engine/integration/indexnow-provider.js
+  s_6e417685d83f35::t_d59b022024a620 36-37,39-45,49-64,66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bc3a9080cef5f9106aa283454f742a81e6ca3c01",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}

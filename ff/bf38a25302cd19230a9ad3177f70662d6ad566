@@ -1,0 +1,25 @@
+astro-aeo/src/platforms/starlight/marker.test.js
+  s_6e417685d83f35::t_78b8c9565330f3 54-63
+.changeset/review-behavior.md
+  s_6e417685d83f35::t_bfb47c9cc95e89 10
+astro-aeo/src/platforms/starlight/README.md
+  s_6e417685d83f35::t_49530eae176650 37,147
+astro-aeo/src/platforms/starlight/marker.js
+  s_6e417685d83f35::t_a1718187798957 76,86-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ffbf38a25302cd19230a9ad3177f70662d6ad566",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}

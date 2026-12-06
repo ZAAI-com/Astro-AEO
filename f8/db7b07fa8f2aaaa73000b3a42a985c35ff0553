@@ -1,0 +1,25 @@
+astro-aeo/src/engine/config/config.test.js
+  s_6e417685d83f35::t_633c40ef905340 558-576
+.changeset/review-behavior.md
+  s_6e417685d83f35::t_ff81f55e511348 8
+astro-aeo/src/engine/config/README.md
+  s_6e417685d83f35::t_356a62a80b9c33 143-144,235-237
+astro-aeo/src/engine/config/config.js
+  s_6e417685d83f35::t_23611cf72d6a24 39-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f8db7b07fa8f2aaaa73000b3a42a985c35ff0553",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
