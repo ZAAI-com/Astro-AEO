@@ -1,0 +1,25 @@
+.changeset/review-hardening.md
+  s_6e417685d83f35::t_fe90e37fce18cf 8
+astro-aeo/src/commands/audit/cli/formats/audit-formats.test.js
+  s_6e417685d83f35::t_65111fd031527b 5,141-151
+astro-aeo/src/commands/cli/README.md
+  s_6e417685d83f35::t_b8d7b34a6bd124 72-74
+astro-aeo/src/commands/cli/formatting.js
+  s_6e417685d83f35::t_67b69aad73ac6d 48-59,61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "55e8621df12e3ba535cf40d8d076d3656911dacb",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
