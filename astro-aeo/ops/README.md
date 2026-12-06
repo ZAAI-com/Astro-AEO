@@ -49,7 +49,8 @@ Run them from any directory.
 | Script | What it does | Called by |
 | --- | --- | --- |
 | `generate-schema.mjs` | Writes every JSON schema in `schema/` | `pnpm run schema:generate` |
-| `check-schema.mjs` | Fails when a committed schema in `schema/` differs from what the generators produce | `pnpm run schema:check`; release:check, quick and full |
+| `check-schema.mjs` | Fails when a committed schema in `schema/` differs from what the generators produce, or when the configuration schema does not cover what `resolveConfig()` returns | `pnpm run schema:check`; release:check, quick and full |
+| `schema-coverage.mjs` | `assertResolvedSurface` and `assertDefaults`: walk the resolved configuration against the schema (nested objects, the `oneOf` branch the value selects by its `const` properties, array `items`, an object `additionalProperties`) and report undeclared fields and differing defaults | Imported by `check-schema.mjs` |
 | `schema-definition.mjs` | Builds the configuration schema, `astro-aeo.schema.json` | Imported by `generate-schema.mjs`, `check-schema.mjs` |
 | `audit-report-schema.mjs` | Builds `audit-report-v1.schema.json` | Imported by `generate-schema.mjs`, `check-schema.mjs`, `src/commands/audit/report.test.js` |
 | `analytics-schema.mjs` | Builds `analytics-event-v1.schema.json` | Imported by `generate-schema.mjs`, `check-schema.mjs` |
