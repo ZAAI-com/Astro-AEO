@@ -1,0 +1,29 @@
+.changeset/review-fixes.md
+  s_6e417685d83f35::t_90de30a9a5ede3 25
+.github/CODE_OF_CONDUCT.md
+  s_6e417685d83f35::t_6858a39a0e7665 30
+LICENSE
+  s_6e417685d83f35::t_7b3aa6ad34cf2b 3
+astro-aeo/LICENSE
+  s_6e417685d83f35::t_d43ea5347476b5 3
+astro-aeo/README.md
+  s_6e417685d83f35::t_6401cae75cb9ea 290
+docs/README.md
+  s_6e417685d83f35::t_fe33fa03cf7261 290
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cb697acc0985bc94a5e634b959392bdde885d485",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
