@@ -72,6 +72,13 @@ it('omits credentials embedded in the query of an otherwise plain URL', () => {
   }
 });
 
+it('omits credentials from URLs of any scheme and leaves other text alone', () => {
+  const report = (text) => JSON.parse(serializeAuditReport(createAuditReport({ ...base, findings: [createFinding({ ruleId: 'canonical-duplicate', severity: 'warning', message: 'Shared ' + text, evidence: text, url: 'https://example.test/' })] }))).findings[0];
+  expect(report('ftp://user:secret@example.test/a')).toMatchObject({ message: 'Shared ftp://example.test/a', evidence: 'ftp://example.test/a' });
+  expect(report('sftp://user@example.test/a').evidence).toBe('sftp://example.test/a');
+  for (const text of ['ftp://example.test/a', 'git+ssh://example.test/repo.git', 'Shared by user:secret@example.test, see mailto:a@b.test']) expect(report(text)).toMatchObject({ message: 'Shared ' + text, evidence: text });
+});
+
 it('keeps a plain query that only contains an @ sign', () => {
   const url = 'https://example.test/search?q=a@b.com';
   const output = serializeAuditReport(createAuditReport({ ...base, findings: [createFinding({ ruleId: 'canonical-duplicate', severity: 'warning', message: 'Shared ' + url, evidence: url, url })] }));

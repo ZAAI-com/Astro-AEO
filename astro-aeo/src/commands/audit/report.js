@@ -94,7 +94,7 @@ function embedsCredentials(text) {
  * audit exports omit its credentials and query without changing validator bytes.
  * @param {string} text */
 function redactCredentialUrls(text) {
-  return text.replace(/https?:\/\/[^\s"'<>]+/gi, (candidate) => {
+  return text.replace(/[a-z][a-z\d+.-]*:\/\/[^\s"'<>]+/gi, (candidate) => {
     try {
       const url = new URL(candidate);
       if (!url.username && !url.password && !embedsCredentials(url.search + url.hash)) return candidate;
