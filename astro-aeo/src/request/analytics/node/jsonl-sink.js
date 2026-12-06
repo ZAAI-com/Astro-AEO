@@ -2,7 +2,7 @@
 // This module is reachable only through enabled generated Node entrypoints.
 import { constants } from 'node:fs';
 import { lstat, mkdir, open } from 'node:fs/promises';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 /** @param {string} filename @param {string} [root] @returns {import('../../../entries/analytics.js').AnalyticsSink} */
 export function createJsonlSink(filename = '.astro/aeo-analytics/events-v1.jsonl', root = process.cwd()) {
@@ -18,7 +18,11 @@ export function createJsonlSink(filename = '.astro/aeo-analytics/events-v1.jsonl
       let current = resolve(root);
       const rootStat = await lstat(current);
       if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) throw new Error('Unsafe analytics root');
-      for (const part of relative(root, dirname(target)).split(/[\\/]/).filter(Boolean)) {
+      // Split only on what the platform treats as a separator (a backslash is a name character on
+      // POSIX), so the folders created are the ones `open()` walks.
+      for (const part of relative(root, dirname(target))
+        .split(sep === '\\' ? /[\\/]/ : '/')
+        .filter(Boolean)) {
         current = resolve(current, part);
         try {
           await mkdir(current, { mode: 0o700 });
