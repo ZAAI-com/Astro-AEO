@@ -899,6 +899,9 @@ describe('published report contracts match their producers', () => {
     expect(() => assertContract(event({ pathKind: 'unlisted' }), 'analytics-event-v1')).toThrow();
     expect(() => assertContract(event({ crawler: { identity: 'GPTBot', classification: 'unclassified' } }), 'analytics-event-v1')).toThrow();
     expect(() => assertContract(event({ crawler: { identity: 'unknown', classification: 'claimed' } }), 'analytics-event-v1')).toThrow();
+    // The schema alone rejects the paths the runtime never emits and the traffic report refuses.
+    for (const path of ['//host', '/../secret', '/a/..', '/a\\b', '/a?b', 'guide']) expect(() => assertContract(event({ path }), 'analytics-event-v1')).toThrow();
+    for (const path of ['/', '/docs/users/[id]', '/.well-known/llms.txt', '/%2e%2e/x']) expect(() => assertContract(event({ path }), 'analytics-event-v1')).not.toThrow();
     const report = trafficReport(JSON.stringify(event()));
     expect(() => assertContract(report, 'analytics-report-v1')).not.toThrow();
     expect(() => assertContract({ ...report, paths: [{ key: '/guide?token=x', observed: 1 }] }, 'analytics-report-v1')).toThrow();
