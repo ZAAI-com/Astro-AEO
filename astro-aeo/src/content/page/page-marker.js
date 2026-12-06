@@ -2,6 +2,9 @@
 import { htmlTagAttribute, removeHtmlElements } from '../../base/shared/html/html-head-ranges.js';
 
 export const MARKER_SELECTOR = 'script[data-astro-aeo-marker]';
+// The marker attribute in page text, in any letter case: the pre-check before stripping, which
+// must find every spelling the case-insensitive attribute matcher removes.
+export const MARKER_ATTRIBUTE_TEXT = /data-astro-aeo-marker/i;
 export const MARKER_MIME = 'application/vnd.astro-aeo+json';
 // A marker an ecosystem plugin derived from route data. An authored `<AeoPage>` marker always wins over it.
 export const INFERRED_MARKER = 'inferred';
@@ -84,6 +87,6 @@ export function removeMarkers(document) {
  * @returns {string}
  */
 export function stripMarkersFromHtml(html) {
-  if (!html.includes('data-astro-aeo-marker')) return html;
+  if (!MARKER_ATTRIBUTE_TEXT.test(html)) return html;
   return removeHtmlElements(html, 'script', ({ source }) => htmlTagAttribute(source, 'data-astro-aeo-marker') !== undefined);
 }

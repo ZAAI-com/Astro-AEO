@@ -38,6 +38,18 @@ describe('stripSourceMarkers', () => {
     expect(readFileSync(join(root, '500.html'), 'utf8')).not.toContain('data-astro-aeo-marker');
   });
 
+  test('removes a marker attribute written in uppercase', () => {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-strip-upper-'));
+    roots.push(root);
+    mkdirSync(join(root, 'upper'), { recursive: true });
+    writeFileSync(join(root, 'upper', 'index.html'), marked.replace('data-astro-aeo-marker', 'DATA-ASTRO-AEO-MARKER'));
+
+    const stripped = stripSourceMarkers([{ pathname: '/upper' }], createDistHtmlSource({ distDir: pathToFileURL(`${root}/`), buildFormat: 'directory' }));
+
+    expect(stripped).toBe(1);
+    expect(readFileSync(join(root, 'upper', 'index.html'), 'utf8')).toBe('<html><body><main>Public</main></body></html>');
+  });
+
   test('ignores unreadable pages and pages without markers', () => {
     const root = mkdtempSync(join(tmpdir(), 'astro-aeo-strip-none-'));
     roots.push(root);

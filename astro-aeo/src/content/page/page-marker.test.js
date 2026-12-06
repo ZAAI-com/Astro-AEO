@@ -53,6 +53,13 @@ describe('removal', () => {
     expect(stripMarkersFromHtml(html)).toBe(html);
   });
 
+  test('an uppercase marker attribute is stripped, but never read as a marker', () => {
+    const upper = withMarker('{"markdown":"# Private"}').replace('data-astro-aeo-marker', 'DATA-Astro-AEO-Marker');
+    expect(stripMarkersFromHtml(upper)).not.toContain('Private');
+    expect(stripMarkersFromHtml(upper)).toContain('<h1>Rendered</h1>');
+    expect(readMarker(parseDocument(upper))).toBeNull();
+  });
+
   test('a payload containing a closing tag cannot break out of the element', () => {
     // The component serializes through the same escaper as the JSON-LD blocks,
     // which escapes "<", so this shape cannot occur; assert the reader survives it.
