@@ -84,6 +84,21 @@ describe('catalog module preflight', () => {
     expect(diagnostics).toEqual([expect.objectContaining({ code: 'catalog-unsupported-module-format', sourcePath: '  ./x.ts  ' })]);
   });
 
+  // File URLs that no local path stands for (a host with a space, an encoded slash, a remote host
+  // on POSIX) take the extension from the URL text itself, trimmed like every other module.
+  test.each(['  file://exa mple/catalog.ts  ', '  file:///project/a%2Fcatalog.ts  ', '  file://server/share/catalog.ts  '])('classifies the padded file URL %j by its extension', async (module) => {
+    const warnings = [];
+    const diagnostics = [];
+    const load = vi.fn();
+
+    const modules = await preloadCatalogModules([{ module }], '/project', { warn: (message) => warnings.push(message) }, diagnostics, load);
+
+    expect(modules).toEqual([]);
+    expect(load).not.toHaveBeenCalled();
+    expect(warnings).toEqual([expect.stringContaining('uses .ts, but')]);
+    expect(diagnostics).toEqual([expect.objectContaining({ code: 'catalog-unsupported-module-format', sourcePath: module })]);
+  });
+
   test('lets Node resolve a bare package subpath regardless of its spelling', async () => {
     const load = vi.fn(async () => ({ default: { listPages: () => [] } }));
 
