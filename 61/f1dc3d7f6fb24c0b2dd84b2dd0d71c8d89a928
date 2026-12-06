@@ -1,0 +1,21 @@
+action.yml
+  s_6e417685d83f35::t_a187ef43eabddb 58-60
+astro-aeo/testing/checks/action.test.js
+  s_6e417685d83f35::t_27fd2d8bb2e2c7 36-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "61f1dc3d7f6fb24c0b2dd84b2dd0d71c8d89a928",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
