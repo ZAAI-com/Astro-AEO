@@ -86,7 +86,8 @@ const FACTORIES = {
         if (response.status === 303) return { kind: 'redirect', response };
         const rewritten = response.headers.get('x-middleware-rewrite');
         if (rewritten) {
-          // The platform serves the rewritten asset. A stale manifest shows up there as a 404.
+          // The platform serves the rewritten asset. The handler probes a companion before it rewrites,
+          // so a stale manifest falls back to the HTML and never reaches this branch as a 404.
           const served = await site.asset(new URL(rewritten).pathname);
           return { kind: served.ok ? 'markdown' : 'pass', response };
         }

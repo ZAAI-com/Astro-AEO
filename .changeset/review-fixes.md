@@ -2,8 +2,14 @@
 "astro-aeo": patch
 ---
 
+Bug fixes:
+
 - A code block whose `<pre>` starts with an HTML comment, such as the hydration markers Svelte and Vue render (`<!--[-->`), now becomes a fenced code block with its language and line breaks in the `.md` companion and the corpora, instead of one line of inline code.
 - A runtime plugin whose hook returns an object with a throwing getter or a Proxy is now isolated with `plugin-invalid-diagnostics` or `plugin-invalid-result`, as the build already did, instead of failing the request with a 500 on `.md` companions and the corpora. At build time, a diagnostics list that throws when read is now reported as `plugin-invalid-diagnostics` instead of `plugin-invalid-result`.
+- `astro-aeo report changes --fail-on changed` (or `any`) no longer fails because the private RAG hash changed when the baseline or the current inventory is incomplete. The report still shows `ragChanged`.
+- The audit no longer warns about `markdown-html-residue` for HTML inside Markdown code: fences indented up to three spaces or inside list items (how code blocks in lists are written), unclosed fences, fences containing a line like ` ```js `, code spans of two or more backticks and code spans that continue on the next line. The finding and its location now always agree, and the word counts and the `markdown-raw-html` check skip the same code.
+- Audit reports and exports now remove credentials from URLs of any scheme in messages and evidence, such as `ftp://user:secret@host/`, not only from `http://` and `https://` URLs.
+- In the audit's Markdown format, also used for the GitHub Action's job summary, `~` and `&` in messages are now escaped, so `~~x~~` no longer renders struck through and `&amp;` no longer renders as `&`. In SARIF, a file name containing `#` or `?` is now percent-encoded in the artifact URI, so it is no longer read as a fragment or query.
 - A configuration section set to something other than an object, such as `corpus: { runtime: 'unlimited' }`, now logs a warning that names the option and says its defaults apply, instead of silently using the defaults. This covers `corpus.runtime`, `corpus.urlMap`, `corpus.index`, `corpus.full`, `discovery.sitemap`, `discovery.sitemap.alias`, `site.profile`, `pages`, `markdown`, `markdown.extraction`, `schema`, `schema.corpus`, `metadata`, `validation`, `artifacts` and the top-level `corpus`, `site` and `discovery`. `corpus.runtime.maxPages` now rejects numbers above `Number.MAX_SAFE_INTEGER`, like the other numeric options.
 - A `URL` given as `corpus.tokenizer.module` no longer makes the build warn that a function option is skipped at request time. The tokenizer already worked at request time; only the warning was wrong.
 - The private build diagnostics manifest (`.astro/aeo-cache/diagnostics-v1.json`) keeps only the documented extraction diagnostics fields of a page. Other keys a page catalog or a plugin put in a page's `extraction` object are no longer copied into it.
@@ -11,3 +17,4 @@
 - The list of `public/` files embedded in server builds is now sorted, so the server bundle bytes no longer depend on the order the build machine's filesystem lists directories in.
 - The Vercel edge handler now releases the body of a manifest response that is not OK before it tries again on the next request, as the Cloudflare and Netlify handlers already did.
 - The edge README now says correctly what happens on Vercel when a stale edge manifest lists a companion that is gone: the handler checks the companion first and falls back to the HTML, rather than the platform answering `404`.
+- The Markdown companions reference shipped in the package no longer says every page links to its companion when `markdown.alternateLink` is `'never'`, and says exactly what companions share with the full corpora and chunks.
