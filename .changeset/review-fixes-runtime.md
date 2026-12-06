@@ -10,3 +10,4 @@
 - Two different strings that English collation treats as equal (for example the composed and decomposed forms of `café`) now always sort in the same order, so the schema graph, the schema map and the build's ownership records no longer depend on the order their inputs arrived in for such names.
 - The list of `public/` files embedded in server builds is now sorted, so the server bundle bytes no longer depend on the order the build machine's filesystem lists directories in.
 - The Vercel edge handler now releases the body of a manifest response that is not OK before it tries again on the next request, as the Cloudflare and Netlify handlers already did.
+- The edge README now says correctly what happens on Vercel when a stale edge manifest lists a companion that is gone: the handler checks the companion first and falls back to the HTML, rather than the platform answering `404`.

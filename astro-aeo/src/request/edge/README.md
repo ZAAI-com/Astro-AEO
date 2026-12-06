@@ -50,8 +50,10 @@ the manifest is missing, malformed, or from a future version. On Cloudflare and 
 serves the companion itself as `text/markdown; charset=utf-8` with the asset's `ETag` and cache policy,
 `304` for a matching `If-None-Match`, and no body for `HEAD`, and it also falls back to the HTML when a
 stale manifest lists a companion that is gone. Vercel middleware cannot read a response, so there the
-handler rewrites to the companion and the platform serves it: for a companion that a stale manifest
-lists but that is gone, the negotiated request gets the platform's `404`, not the HTML.
+handler rewrites to the companion and the platform serves it. Before it rewrites or redirects, it checks
+the companion with an anonymous `HEAD` request (no caller credentials, a two-second timeout): when that
+does not answer `200`, as for a companion that a stale manifest lists but that is gone, the negotiated
+request falls back to the HTML with `Vary: Accept`.
 
 The plugin is rejected with an error when the project configures an adapter (the Astro middleware already
 negotiates there), when a page renders on demand, or when `markdown.negotiation` is `'off'`. Without the
