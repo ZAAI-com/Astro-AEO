@@ -1,0 +1,28 @@
+astro-aeo/README.md
+  s_6e417685d83f35::t_e9e49f9a28d69e 178
+astro-aeo/package.json
+  s_6e417685d83f35::t_5f43dd2c392f42 3
+astro-aeo/CHANGELOG.md
+  s_6e417685d83f35::t_efd286d513fe7e 9-16,24-25,31-32,52-53
+  s_6e417685d83f35::t_5f43dd2c392f42 5-8,17-23,26-30,33-51,54-56
+.github/ISSUE_TEMPLATE/bug_report.yml
+  s_6e417685d83f35::t_e9e49f9a28d69e 45
+docs/README.md
+  s_6e417685d83f35::t_e9e49f9a28d69e 178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "259bfe74abe61d95336f9a9b97d0aacd6e71d87d",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
