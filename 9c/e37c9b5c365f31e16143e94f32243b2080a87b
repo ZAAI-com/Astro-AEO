@@ -1,0 +1,29 @@
+.changeset/review-fixes.md
+  s_6e417685d83f35::t_9bc3337133854d 24
+astro-aeo/ops/generators/rag-schema.mjs
+  s_6e417685d83f35::t_c417ad832bc385 1,6-7
+astro-aeo/ops/generators/schema-definition.mjs
+  s_6e417685d83f35::t_b1fe3d7d6e7f0a 300-301,303
+astro-aeo/schema/rag-record-v1.schema.json
+  s_6e417685d83f35::t_ee05c3c25034d0 135
+astro-aeo/schema/rag-report-v1.schema.json
+  s_6e417685d83f35::t_566a2bf78cbf46 184
+astro-aeo/src/commands/reports/reports.test.js
+  s_6e417685d83f35::t_dff25c8ac57908 932-934
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9ce37c9b5c365f31e16143e94f32243b2080a87b",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
