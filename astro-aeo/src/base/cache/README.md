@@ -66,7 +66,8 @@ server or edge function) may import it, not even the pure `stage-cache.js`. Enfo
 
 - The diagnostics manifest `.astro/aeo-cache/diagnostics-v1.json` is versioned and sanitized. It
   copies only selected metadata from a page record (pathname, source strategy and path, extraction
-  diagnostics, diagnostics), never source or rendered content, and keeps only well-formed version 1
+  diagnostics, diagnostics), never source or rendered content, keeps only the declared
+  `ExtractionDiagnostics` fields with their declared types, and keeps only well-formed version 1
   diagnostics. It is written with mode `0600`: staged through the build's writer by
   `src/engine/integration/build-stages/writer.js`, or written atomically (temporary file, then
   rename) by `writeDiagnosticsManifest`, which `src/engine/integration/build-done.js` calls.

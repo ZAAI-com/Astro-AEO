@@ -52,7 +52,7 @@ export function serializeDiagnosticsManifest(pages, diagnostics = [], now = new 
       pathname: page.pathname,
       ...(page.source ? { source: sourceStrategy(page.source) } : {}),
       ...(sourcePath(page.source) ? { sourcePath: sourcePath(page.source) } : {}),
-      ...(page.extraction ? { extraction: page.extraction } : {}),
+      ...(page.extraction && typeof page.extraction === 'object' ? { extraction: extractionDiagnostics(page.extraction) } : {}),
       diagnostics: sanitizeDiagnostics(page.diagnostics),
     })),
     diagnostics: sanitizeDiagnostics(diagnostics),
@@ -81,6 +81,24 @@ export function sanitizeDiagnostics(diagnostics) {
       },
     ];
   });
+}
+
+/**
+ * Keep only the declared `ExtractionDiagnostics` fields, each with its declared type: a catalog
+ * or a plugin can hand over an object with any other key.
+ * @param {object} value
+ * @returns {import('../../entries/index.js').ExtractionDiagnostics}
+ */
+function extractionDiagnostics(value) {
+  const extraction = /** @type {Record<string, unknown>} */ (value);
+  /** @type {Record<string, unknown>} */
+  const kept = {};
+  // In the extractor's order: strings for the strategy and the fallback reason, counts otherwise.
+  for (const key of ['strategy', 'selectedNodes', 'removedNodes', 'keptHtmlBlocks', 'inputCharacters', 'outputCharacters', 'fallbackReason']) {
+    const field = extraction[key];
+    if (key === 'strategy' || key === 'fallbackReason' ? typeof field === 'string' : Number.isSafeInteger(field) && /** @type {number} */ (field) >= 0) kept[key] = field;
+  }
+  return /** @type {any} */ (kept);
 }
 
 /** @param {unknown} source @returns {string} */

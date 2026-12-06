@@ -28,6 +28,9 @@ describe('writeDiagnosticsManifest', () => {
             removedNodes: 2,
             inputCharacters: 100,
             outputCharacters: 20,
+            fallbackReason: 'no-match',
+            body: 'SECRET CATALOG BODY',
+            keptHtmlBlocks: -1,
           },
           diagnostics: [],
         },
@@ -50,6 +53,8 @@ describe('writeDiagnosticsManifest', () => {
     expect(raw).not.toContain('/tmp/x.html');
     expect(raw).not.toContain('SECRET SOURCE');
     expect(raw).not.toContain('astro-aeo-marker');
+    expect(raw).not.toContain('SECRET CATALOG BODY');
+    expect(JSON.parse(raw).pages[0].extraction).toEqual({ strategy: 'main', selectedNodes: 1, removedNodes: 2, inputCharacters: 100, outputCharacters: 20, fallbackReason: 'no-match' });
     expect(JSON.parse(raw)).toMatchObject({
       version: 1,
       pages: [{ pathname: '/x', source: 'marker', sourcePath: 'src/x.md' }],
