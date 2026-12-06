@@ -31,6 +31,7 @@ Delivery options:
 | `jsonl` | Node adapter, Node-based development or preview only (not workerd/Deno); default `.astro/aeo-analytics/events-v1.jsonl`, mode `0600`, serialized appends, no symlinks or paths escaping the project. The path is split into folders on the platform's separators only (`/` on macOS and Linux, `/` and `\` on Windows). |
 | `webhook` | `{ type: 'webhook', url: 'https://events.example.test', headers: { Authorization: { env: 'EVENT_TOKEN', prefix: 'Bearer ' } } }`; secrets resolved at request time, one-event envelopes, redirects rejected, two-second timeout. The sink always sends `content-type: application/json`: a configured `content-type` header (any letter case) is never resolved or sent, and the configuration warns that it is ignored. |
 | `opentelemetry` | An HTTPS `endpoint` for OTLP/HTTP JSON, or separately installed optional `@opentelemetry/api` peer. Counters have bounded attributes, never path attributes. Edge helpers can inject a meter-backed sink. |
+| `module` | `{ type: 'module', module: './analytics.mjs', options: { ... } }`; strict JSON options and a default export `{ apiVersion: 1, createSink(options) }` returning a function `(event) => void | Promise<void>`. Setup is preflighted. |
 
 The OTLP endpoint receives one monotonic delta sum point, `astro_aeo.requests` with value 1, per
 event. Each attribute set is one delta stream, kept per sink (one per server instance): a point
@@ -38,7 +39,6 @@ starts at the previous point's time for that stream, the first at the time the s
 so intervals are contiguous, never overlap and are never empty. Two events on the same millisecond
 get times one nanosecond apart. This follows the OpenTelemetry metrics data model; it has not been
 checked against a particular collector.
-| `module` | `{ type: 'module', module: './analytics.mjs', options: { ... } }`; strict JSON options and a default export `{ apiVersion: 1, createSink(options) }` returning a function `(event) => void | Promise<void>`. Setup is preflighted. |
 
 Strict preflight failures reject configuration; non-strict failures disable delivery with
 sanitized advice. Runtime failures are caught and reported once (strict: error; otherwise:
