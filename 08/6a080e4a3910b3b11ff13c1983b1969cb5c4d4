@@ -1,0 +1,23 @@
+astro-aeo/release/README.md
+  s_6e417685d83f35::t_1f914c84bd5f88 129
+astro-aeo/release/compatibility-report.test.js
+  s_6e417685d83f35::t_caa30ef2c59020 201-202,204,206-207,209-214
+astro-aeo/release/compatibility-report.mjs
+  s_6e417685d83f35::t_543d6b05769dab 7,28,47-48,55-57,60,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "086a080e4a3910b3b11ff13c1983b1969cb5c4d4",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
