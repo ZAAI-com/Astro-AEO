@@ -26,7 +26,7 @@ import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
 import { EVIDENCE_DIR } from './release-evidence.mjs';
 
 /** The default base: the latest release tag. */
-export const DEFAULT_BASE = '2.1.0';
+export const DEFAULT_BASE = '2.2.0';
 
 /** The bin whose help text lists the CLI commands. */
 const CLI_BIN = 'astro-aeo';
@@ -45,7 +45,7 @@ const FALLBACK_ROOTS = ['src', 'components', 'bin', 'cli', 'schema'];
 /**
  * The removals this release makes on purpose. Keys are surface names; values are
  * exact entries or `prefix*` patterns; a declaration is `<subpath>#<Name>`, such as
- * `./page#CatalogPage`. Empty for 2.1.x: a minor or patch release removes nothing. The
+ * `./page#CatalogPage`. Empty for 2.2.x: a minor or patch release removes nothing. The
  * 2.0.0 list is in git history and in its compatibility report (spelled by file there).
  * `--print-changes` prints the current lists.
  * @type {Record<string, string[]>}
@@ -54,7 +54,7 @@ export const EXPECTED_REMOVALS = {};
 
 /**
  * Values this release changes on purpose, as `name: from -> to`. Empty: nothing changed
- * since 2.1.0. The 2.1.0 list (every `exports` and `bin` entry retargeted into
+ * since 2.2.0. The 2.1.0 list (every `exports` and `bin` entry retargeted into
  * `src/entries/` and the area folders) is in git history and in its compatibility report.
  * @type {Record<string, string[]>}
  */
@@ -62,7 +62,7 @@ export const EXPECTED_CHANGES = {};
 
 /**
  * Member-level declaration changes this release makes on purpose. The surface diff
- * sees exported names only, so these are listed by hand. Empty for 2.1.x.
+ * sees exported names only, so these are listed by hand. Empty for 2.2.x.
  * @type {string[]}
  */
 export const MEMBER_LEVEL_NOTES = [];

@@ -198,8 +198,8 @@ describe('comparison', () => {
     expect(result.engines.unexpected).toEqual([]);
   });
 
-  test('the defaults compare with 2.1.0 and expect no removal or change', () => {
-    expect(DEFAULT_BASE).toBe('2.1.0');
+  test('the defaults compare with 2.2.0 and expect no removal or change', () => {
+    expect(DEFAULT_BASE).toBe('2.2.0');
     expect(EXPECTED_REMOVALS).toEqual({});
     expect(EXPECTED_CHANGES).toEqual({});
     expect(MEMBER_LEVEL_NOTES).toEqual([]);
