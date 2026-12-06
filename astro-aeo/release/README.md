@@ -264,7 +264,7 @@ describes. The compatibility report files for the version are written by the rep
 
 1. Run `pnpm changeset version` at the repository root. It consumes the pending changesets, bumps
    the version in `astro-aeo/package.json` and writes the `## <version>` section of
-   `astro-aeo/CHANGELOG.md` (the root `CHANGELOG.md` only points there). The private
+   `astro-aeo/CHANGELOG.md`, the repository's only changelog. The private
    root, starter and examples are never versioned.
 2. Write `release/evidence/<version>-semantic-validation.md` and complete its sign-off.
    Optionally write the compatibility report with `pnpm run compat:report` or
