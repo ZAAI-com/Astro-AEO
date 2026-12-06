@@ -110,8 +110,14 @@ pnpm run benchmark:baseline .astro/aeo-benchmarks/1.4-reference.json \
   --output benchmarks/baselines/baseline-1.6.0.json
 ```
 
-The updater refuses reports without a runner class or with a failed safety ceiling. Raw request
-samples remain in the private report and are intentionally omitted from the committed summary.
+The updater refuses reports without a runner class, with a failed safety ceiling, or without a
+measurement a baseline needs: the request metrics, both bundles and the Cloudflare Worker startup
+time (with `--sizes-only`, the package sizes and both bundles). It names what is missing. These are
+the measurements `run.mjs --require-complete` requires (`missingBenchmarkMeasurements` in
+`comparison.mjs`), because the comparison silently skips any metric the baseline lacks, so a
+baseline from a run without a request origin or adapter bundles would stop later runs comparing
+them. Raw request samples remain in the private report and are intentionally omitted from the
+committed summary.
 
 A manual W1-Test dispatch also runs the complete release gate on a fresh GitHub-hosted runner,
 without publishing or using a release tag. Use that job to check the candidate when unrelated
@@ -212,7 +218,7 @@ roots from [`ops/lib/paths.mjs`](../ops/README.md#finding-the-roots). "release:c
 | --- | --- | --- |
 | `build-benchmark-baselines.mjs` | Builds the `node-baseline` and `cloudflare-baseline` fixtures, the adapter apps without Astro-AEO | release:check full |
 | `run-release-benchmark.mjs` | Rebuilds the Node and Cloudflare adapter fixtures, serves them, and runs the microbenchmark with requests, build output sizes and Worker startup, enforced and complete | release:check full, unless `--skip-performance` |
-| `update-benchmark-baseline.mjs` | Writes a committed baseline from a passing benchmark report; needs the report and `--output`, never defaults | `pnpm run benchmark:baseline` |
+| `update-benchmark-baseline.mjs` | Writes a committed baseline from a passing, complete benchmark report; needs the report and `--output`, never defaults | `pnpm run benchmark:baseline` |
 
 The commands that run the harness, from the repository root or inside `astro-aeo/`:
 

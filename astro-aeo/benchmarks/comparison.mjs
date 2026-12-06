@@ -60,6 +60,28 @@ export function compareBenchmarkReports(current, baseline, explainedBy = []) {
 }
 
 /**
+ * Name the measurements a complete run records but this report lacks. `run.mjs --require-complete`
+ * fails on them, and the baseline updater refuses such a report, because the comparison silently
+ * skips any metric the baseline does not have.
+ * @param {Record<string, any>} report
+ * @param {{ sizesOnly?: boolean }} [options] `sizesOnly` asks for the package sizes and both bundles only
+ * @returns {string[]}
+ */
+export function missingBenchmarkMeasurements(report, options = {}) {
+  const missing = [];
+  if (options.sizesOnly && !(Number.isFinite(report.package?.packedBytes) && Number.isFinite(report.package?.unpackedBytes))) {
+    missing.push('package sizes were not recorded');
+  }
+  if (!options.sizesOnly && !report.requests) missing.push('request benchmarks were not recorded');
+  if (!report.bundles?.node) missing.push('Node bundle sizes were not recorded');
+  if (!report.bundles?.cloudflare) missing.push('Cloudflare bundle sizes were not recorded');
+  if (!options.sizesOnly && !Number.isFinite(report.cloudflareStartupMs)) {
+    missing.push('Cloudflare Worker startup active time was not recorded');
+  }
+  return missing;
+}
+
+/**
  * Find an explicit explanation in an unconsumed changeset or the current release section.
  * The marker survives `changeset version`, so tag CI can validate a consumed explanation.
  * @param {{
