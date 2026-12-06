@@ -372,6 +372,8 @@ describe('conversion fidelity', () => {
       ['pre language-*', '<pre class="language-js"><code>x</code></pre>', '```js\nx\n```'],
       ['explicit class wins over data-language', '<pre data-language="bash"><code class="language-text">x</code></pre>', '```text\nx\n```'],
       ['newline after pre', '<pre data-language="bash">\n<code>npm install</code></pre>', '```bash\nnpm install\n```'],
+      ['comment before code', '<pre data-language="js"><!--[--><code>const a = 1;\nconst b = 2;</code></pre>', '```js\nconst a = 1;\nconst b = 2;\n```'],
+      ['comment and newline before code', '<pre data-language="js">\n<!--[-->\n<code>const a = 1;\nconst b = 2;</code></pre>', '```js\nconst a = 1;\nconst b = 2;\n```'],
       ['caption filename', '<figure><figcaption>index.html (what most bots see)</figcaption><pre><code>&lt;p&gt;</code></pre></figure>', '_index.html (what most bots see)_\n\n```html\n<p>\n```'],
       ['caption prose', '<figure><figcaption>Running the server with Node.js</figcaption><pre><code>npm start</code></pre></figure>', '_Running the server with Node.js_\n\n```\nnpm start\n```'],
       ['caption prose opening with a name', '<figure><figcaption>Next.js build output</figcaption><pre><code>ready</code></pre></figure>', '_Next.js build output_\n\n```\nready\n```'],

@@ -66,7 +66,8 @@ export function normalizeCodeBlocks(root) {
     const code = pre.firstElementChild;
     if (code?.localName !== 'code' || pre.closest(`[${KEEP_ATTRIBUTE}]`)) continue;
     // Browsers ignore the newline after <pre>; without the text node the block fences.
-    while (pre.firstChild !== code && pre.firstChild?.nodeType === 3 && !(pre.firstChild.textContent ?? '').trim()) {
+    // Comments before the code (Svelte and Vue hydration markers such as `<!--[-->`) would stop it too.
+    while (pre.firstChild !== code && (pre.firstChild?.nodeType === 8 || (pre.firstChild?.nodeType === 3 && !(pre.firstChild.textContent ?? '').trim()))) {
       pre.firstChild.remove();
     }
     // Expressive Code renders each line as a block with no newline between them.
