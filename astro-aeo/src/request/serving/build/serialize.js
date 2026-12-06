@@ -39,7 +39,8 @@ export function runtimeConfigProjection(config) {
 export function findNonSerializable(value, path = '') {
   if (typeof value === 'function') return [path || '(root)'];
   if (value === null || typeof value !== 'object') return [];
-  if (value instanceof RegExp || value instanceof Date) return [];
+  // A URL (a file URL module option) is emitted as its href string, which every module option accepts.
+  if (value instanceof RegExp || value instanceof Date || value instanceof URL) return [];
   if (value instanceof Set || value instanceof Map) {
     return [...value].flatMap((entry, i) => findNonSerializable(entry, `${path}[${i}]`));
   }

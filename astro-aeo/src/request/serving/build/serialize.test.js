@@ -89,6 +89,12 @@ describe('findNonSerializable', () => {
     expect(findNonSerializable({ a: /x/, b: new Date(0), c: new Set([1]) })).toEqual([]);
   });
 
+  test('a URL tokenizer module is serializable and emitted as its href', () => {
+    const config = runtimeConfigProjection(resolveConfig({ corpus: { tokenizer: { module: new URL('file:///tmp/tok.js') } } }));
+    expect(findNonSerializable(config)).toEqual([]);
+    expect(roundTrip(config).corpus.tokenizer).toEqual({ module: 'file:///tmp/tok.js' });
+  });
+
   test('a class instance is reported, since only plain objects survive', () => {
     class Thing {}
     expect(findNonSerializable({ thing: new Thing() })).toEqual(['thing']);
