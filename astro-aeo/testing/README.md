@@ -273,9 +273,11 @@ that is not empty and an unknown template, `--dry-run`, `--list`, `--version`, p
 sanitizing, writes that would leave the folder, and the install step with a stand-in package
 manager on `PATH`. It also scaffolds every example into a temporary folder and compares the result
 with the files git tracks in that example: byte for byte, except `package.json`, whose `name` and
-`astro-aeo` range are the only differences, and Markdown whose links leave the example. The starter
-reads `examples/` directly through `git ls-files`, so the tests need git and a clone of the
-repository.
+`astro-aeo` range are the only differences, and Markdown whose links leave the example. It also
+checks that every example tracks a `.gitignore` listing `node_modules/`, `dist/`, `.astro/`, `.env`
+and `.env.*`, since a scaffolded project has no other. The starter reads `examples/` directly
+through `git ls-files`, so the tests need git and a clone of the repository; a folder of
+`examples/` that git does not track is not an example.
 
 `release/starter-smoke.mjs`, a step of the full release gate, runs the starter from
 the working tree to scaffold `blog` and `starlight` outside the repository, installs them with the

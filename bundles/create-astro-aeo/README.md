@@ -40,6 +40,10 @@ Astro site that builds on its own and passes `astro-aeo audit` with no errors. P
 pnpm run create -- --list
 ```
 
+An example is a folder of `examples/` whose `package.json` git tracks and the checkout has: a new
+example shows up once it is added to git, and a folder git does not track (the `node_modules` and
+`dist` that an example removed on another branch leaves behind, say) is ignored.
+
 | Template | Shows |
 | --- | --- |
 | `marketing` (the default) | companions, `llms.txt`, robots policy, organization graph |
@@ -77,8 +81,10 @@ nothing is installed unless `--install` is given.
    there, and installing in it would resolve the clone's workspace instead of the project. It
    also refuses a folder that is not empty, unless `--force` is given. A folder holding only
    `.git` counts as empty.
-2. Copies the files git tracks in the example into the folder (never `node_modules`, `dist` or other
-   build output), and never writes outside it.
+2. Copies the files git tracks in the example into the folder, its `.gitignore` included (never
+   `node_modules`, `dist` or other build output), and never writes outside it: every file is
+   checked before the first is written, so a refusal (a symbolic link in the folder that leads
+   outside it, say) leaves the folder as it was.
 3. Sets the `name` in `package.json` and pins its `astro-aeo` dependency to
    `^<version in astro-aeo/package.json>`. Relative Markdown links that leave the example (to a sibling
    example, say) become GitHub URLs, because the copy has no siblings. The rest of the example stays
