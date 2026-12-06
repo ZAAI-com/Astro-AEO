@@ -1,0 +1,39 @@
+.changeset/review-hardening.md
+  s_6e417685d83f35::t_f034efaf0e0a48 1-7
+astro-aeo/src/base/shared/README.md
+  s_6e417685d83f35::t_d47724ba36edbf 35,89
+astro-aeo/src/base/shared/node/module-specifier.js
+  s_6e417685d83f35::t_7e586cfdbb3cbc 27-37,41,45
+astro-aeo/src/base/shared/node/module-specifier.test.js
+  s_6e417685d83f35::t_fa0652b0a6ba9c 1-20
+astro-aeo/src/content/corpus/build/preload-tokenizer.js
+  s_6e417685d83f35::t_35d5c9d40b3b19 5,60-62
+astro-aeo/src/content/corpus/build/preload-tokenizer.test.js
+  s_6e417685d83f35::t_0775f16b513028 39-43
+astro-aeo/src/content/renderers/README.md
+  s_6e417685d83f35::t_cc9c6321844b38 80-82
+astro-aeo/src/content/renderers/build/preload-renderers.js
+  s_6e417685d83f35::t_cfdbb4bd242243 7,63-64,67,89-91,196-198
+astro-aeo/src/content/renderers/build/preload-renderers.test.js
+  s_6e417685d83f35::t_3cf287ad6b1af9 150-164
+astro-aeo/src/request/plugins/build/runtime-modules.js
+  s_6e417685d83f35::t_b69fec66df96af 5,52-56
+astro-aeo/src/request/plugins/build/runtime-modules.test.js
+  s_6e417685d83f35::t_108bb3c1c62fc8 128-132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5ce1ab0d3370309c334efa2e647d5b3f000e864c",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
