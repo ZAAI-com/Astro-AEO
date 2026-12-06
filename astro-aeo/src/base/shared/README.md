@@ -77,6 +77,7 @@ edge-safe files must not import from `node/`.
 | Test | Covers |
 | --- | --- |
 | `compare.test.js` | `compareCodeUnits` and `compareEnglish` |
+| `diagnostics.test.js` | `uniqueDiagnostics`, details compared in any key order |
 | `hash.test.js` | Canonical JSON and SHA-256 |
 | `json-value.test.js` | JSON cloning and freezing |
 | `locale.test.js` | Locale snapshots and alternates, against `testing/contracts/hreflang-url.js` |
