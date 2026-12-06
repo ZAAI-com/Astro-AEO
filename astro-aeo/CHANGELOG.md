@@ -28,7 +28,7 @@ All notable changes to this project are documented here. This project follows [S
   Benchmark regression explanation: the release benchmark compares against the published 1.6.0
   baseline, so it still reports the Cloudflare build output growth that 2.0.0 explained (`linkedom`
   0.18.15's prebuilt worker). This release moves and splits source files and adds no runtime behavior.
-  The package tarball is also larger than the baseline (581 kB packed and 2.1 MB unpacked, against
+  The package tarball is also larger than the baseline (588 kB packed and 2.2 MB unpacked, against
   495 kB and 1.9 MB in 1.6.0). Part of that is code added in 2.0.0 and 2.0.1; the rest is the
   feature READMEs, which now ship with their reference and maintainer sections and never reach a
   consumer's build output. Both sizes stay under the package size ceilings.
