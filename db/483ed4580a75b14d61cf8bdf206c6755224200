@@ -1,0 +1,23 @@
+astro-aeo/src/request/edge/runtime/vercel-handler.js
+  s_6e417685d83f35::t_851511761ad1d0 59-65
+astro-aeo/src/request/edge/runtime/handler.test.js
+  s_6e417685d83f35::t_f7bd64e0eb5d4d 350-375
+.changeset/review-fixes-runtime.md
+  s_6e417685d83f35::t_5b7fa191300f20 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "db483ed4580a75b14d61cf8bdf206c6755224200",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
