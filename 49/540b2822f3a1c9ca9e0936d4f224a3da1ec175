@@ -1,0 +1,21 @@
+.changeset/review-fixes.md
+  s_6e417685d83f35::t_579f2e5831c81a 5-6,9-12,20
+astro-aeo/src/request/edge/runtime/handler.test.js
+  s_6e417685d83f35::t_8ba39af075ad32 89-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "49540b2822f3a1c9ca9e0936d4f224a3da1ec175",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
