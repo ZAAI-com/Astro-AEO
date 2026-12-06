@@ -1,0 +1,26 @@
+astro-aeo/release/evidence/2.2.0-semantic-validation.md
+  s_6e417685d83f35::t_21bef722111361 1-136,139-171,175-199
+  s_6e417685d83f35::t_1163d1981e37ef 137-138,172-174
+astro-aeo/release/evidence/2.2.0-compatibility-report.md
+  s_6e417685d83f35::t_bb1ebbc541a167 1-78
+astro-aeo/CHANGELOG.md
+  s_6e417685d83f35::t_21bef722111361 11
+astro-aeo/release/evidence/2.2.0-compatibility-report.json
+  s_6e417685d83f35::t_bb1ebbc541a167 1-232
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8f821d59088dca386419103e5f0d59bf05aa5c85",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
