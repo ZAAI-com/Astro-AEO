@@ -43,7 +43,7 @@ export function renderSarif(report) {
                 locations: [
                   {
                     physicalLocation: {
-                      artifactLocation: { uri: encodeURI(finding.file.replace(/^\//, '')), uriBaseId: 'AUDITROOT' },
+                      artifactLocation: { uri: encodeURI(finding.file.replace(/^\//, '')).replace(/\?/g, '%3F').replace(/#/g, '%23'), uriBaseId: 'AUDITROOT' },
                       ...(validLocation(finding.location) && finding.location
                         ? {
                             region: {

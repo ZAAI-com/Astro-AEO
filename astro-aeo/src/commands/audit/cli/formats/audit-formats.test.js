@@ -86,6 +86,21 @@ describe('audit report formats', () => {
     expect(row.replace(/\\\|/g, '').split('|')).toHaveLength(6);
   });
 
+  it('markdown escapes strikethrough tildes and entity ampersands', () => {
+    const tilde = createAuditReport({ toolVersion: '1.4.0', target: { kind: 'dist', value: 'dist' }, findings: [createFinding({ ruleId: 'orphan-md', severity: 'warning', message: '~~x~~ &amp; /~user/', file: '/a.md' })] });
+    const row =
+      renderAuditReport(tilde, 'markdown')
+        .split('\n')
+        .find((line) => line.includes('orphan-md')) ?? '';
+    expect(row).toContain('\\~\\~x\\~\\~ \\&amp; /\\~user/');
+  });
+
+  it('sarif percent-encodes # and ? in a file name so they stay part of the path', () => {
+    const named = createAuditReport({ toolVersion: '1.4.0', target: { kind: 'dist', value: 'dist' }, findings: [createFinding({ ruleId: 'orphan-md', severity: 'warning', message: 'x', file: '/docs/a#b?.md', location: { line: 1, column: 1 } })] });
+    const [result] = JSON.parse(renderAuditReport(named, 'sarif')).runs[0].results;
+    expect(result.locations[0].physicalLocation.artifactLocation).toEqual({ uri: 'docs/a%23b%3F.md', uriBaseId: 'AUDITROOT' });
+  });
+
   it('github escapes command delimiters so a message cannot forge an annotation', () => {
     const lines = renderAuditReport(report, 'github').trimEnd().split('\n');
     expect(lines).toHaveLength(4);

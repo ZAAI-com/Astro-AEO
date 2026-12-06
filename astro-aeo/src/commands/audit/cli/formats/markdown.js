@@ -3,7 +3,7 @@ import { place, printable } from '../../../cli/formatting.js';
 
 /** Escape what would otherwise become Markdown or HTML inside a table cell. @param {string} value */
 function cell(value) {
-  return printable(value).replace(/[\\`*_{}[\]<>|#]/g, (character) => `\\${character}`);
+  return printable(value).replace(/[\\`*_{}[\]<>|#~&]/g, (character) => `\\${character}`);
 }
 
 /** @param {import('../../../../entries/index.js').AuditReportV1} report */
