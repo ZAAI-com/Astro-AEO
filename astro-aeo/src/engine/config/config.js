@@ -77,7 +77,7 @@ export function resolveConfig(rawConfig = {}, logger) {
   const sitemapPolicy = sitemapMode === 'disabled' ? 'never' : resolveSitemapPolicy(robots.includeSitemap);
   // The alias writer refuses a name that is not a bare filename, but warns only in a build
   // that produced a valid sitemap source, so the resolver says it up front.
-  if (sitemapMode !== 'disabled' && alias.enabled !== false && alias.outputFilename !== undefined && !isPlainFilename(alias.outputFilename)) {
+  if (sitemapMode !== 'disabled' && alias.enabled !== false && alias.outputFilename !== undefined && alias.outputFilename !== null && !isPlainFilename(alias.outputFilename)) {
     logger?.warn(`astro-aeo: config key "discovery.sitemap.alias.outputFilename" is not a bare filename (the sitemap alias will not be written)`);
   }
   const indexEnabled = resolveBoolean(corpusIndex.enabled, 'corpus.index.enabled', true);

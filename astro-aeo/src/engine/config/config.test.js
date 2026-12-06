@@ -549,6 +549,10 @@ describe('resolveConfig', () => {
       expect(resolved.discovery.sitemap.alias.outputFilename).toBe(outputFilename);
     }
     expect(warningsFor({ discovery: { sitemap: { alias: { outputFilename: 'map.xml' } } } }).warnings).toEqual([]);
+    // An explicit null takes the default name, like an omitted key, so there is nothing to warn about.
+    const defaulted = warningsFor({ discovery: { sitemap: { alias: { outputFilename: /** @type {any} */ (null) } } } });
+    expect(defaulted.warnings).toEqual([]);
+    expect(defaulted.resolved.discovery.sitemap.alias.outputFilename).toBe('sitemap.xml');
     expect(warningsFor({}).warnings).toEqual([]);
     // Nothing would be written anyway when the alias or the sitemap is off.
     expect(warningsFor({ discovery: { sitemap: { alias: { enabled: false, outputFilename: 'maps/sitemap.xml' } } } }).warnings).toEqual([]);
