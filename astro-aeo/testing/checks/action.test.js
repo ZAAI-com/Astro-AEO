@@ -30,4 +30,22 @@ describe('action.yml', () => {
     expect(steps[1].uses).toMatch(/^github\/codeql-action\/upload-sarif@/);
     expect(steps.at(-1).run).toContain('exit "$AEO_EXIT"');
   });
+
+  test('passes the audited folder to SARIF from the repository root, only for a folder and a CLI that knows the option', () => {
+    const run = steps[0].run;
+    expect(run).toContain('help=$(npx --no-install astro-aeo --help 2>/dev/null)');
+    expect(run).toContain('if [[ "$help" == *--sarif-root* ]]; then');
+    expect(run).toContain('git rev-parse --show-toplevel');
+    expect(run).toContain('/^https?:\\/\\//i.test(process.env.AEO_TARGET)');
+    // Before the args input, so an explicit --sarif-root in args wins.
+    expect(run).toMatch(/--summary-output "\$summary" "\$\{sarif_root\[@\]\}" \$AEO_ARGS\n/);
+  });
+
+  test('uploads only a report that was written, wherever sarif-file points', () => {
+    expect(steps[0].run).toContain('/* | [A-Za-z]:[\\\\/]*) sarif=$AEO_SARIF ;;');
+    expect(steps[0].run).toContain('if [ -f "$sarif" ]; then echo "sarif-written=true" >> "$GITHUB_OUTPUT"; fi');
+    expect(steps[1].if).toContain("inputs.upload-sarif == 'true' && steps.audit.outputs.sarif-written == 'true'");
+    expect(steps[1].if).not.toContain('hashFiles');
+    expect(steps[1].with.sarif_file).toContain('steps.audit.outputs.sarif-file');
+  });
 });

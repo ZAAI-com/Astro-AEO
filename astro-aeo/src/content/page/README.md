@@ -246,7 +246,9 @@ in the Node zone and is the only part that may read the filesystem, run git, imp
 - Marker removal is an unconditional build-time pass, independent of generators
   (`src/engine/integration/strip-markers.js`). At request time, collected responses are also
   stripped before conversion or forwarding, including errors and opted-out pages (in
-  `src/request/serving/`).
+  `src/request/serving/`). Removal matches the attribute in any letter case; `readMarker` reads
+  only the lowercase attribute the package writes, so another spelling is removed but never
+  trusted as a source.
 - `readMarker` prefers an authored marker over an `inferred` one. Inferred facts still fill a
   missing `version`, `versionGroup` or `versionLinks`, and an inferred `localeFallback` always
   survives.

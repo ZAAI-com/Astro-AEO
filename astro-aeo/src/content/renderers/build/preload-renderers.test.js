@@ -147,4 +147,19 @@ describe('Markdown renderer specifier resolution', () => {
   test.each(['https://example.test/renderer.js', 'data:text/javascript,1'])('rejects the remote module %j', (module) => {
     expect(() => resolveRendererSpecifier(module, '/project')).toThrow(`astro-aeo: Markdown renderer "${module}" must be a local file or package module; remote modules are not supported.`);
   });
+
+  // On Windows the path resolves on the project's drive.
+  test.skipIf(process.platform === 'win32')('omits a Windows path without a drive letter with a warning that says so, and still fails on a remote module', async () => {
+    const message = String.raw`Markdown renderer "\site\renderer.mjs" is a Windows path without a drive letter; add the drive, such as C:\site\renderer.mjs.`;
+    expect(() => resolveRendererSpecifier(String.raw`\site\renderer.mjs`, '/project')).toThrow(message);
+    const warnings = [];
+    const diagnostics = [];
+    const load = vi.fn();
+    const loaded = await preloadMarkdownRenderers([{ module: String.raw`\site\renderer.mjs` }], '/project', { warn: (text) => warnings.push(text) }, diagnostics, load);
+    expect(loaded).toEqual([]);
+    expect(load).not.toHaveBeenCalled();
+    expect(warnings).toEqual([String.raw`astro-aeo: Markdown renderer "\site\renderer.mjs" failed to load and was omitted; ${message} rendered HTML extraction remains available.`]);
+    expect(diagnostics).toMatchObject([{ code: 'markdown-renderer-load-failed', sourcePath: String.raw`\site\renderer.mjs` }]);
+    await expect(preloadMarkdownRenderers([{ module: 'https://example.test/renderer.js' }], '/project', { warn: () => {} }, [], load)).rejects.toThrow('remote modules are not supported');
+  });
 });

@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { pnpmCommand } from '../ops/lib/commands.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
 
 const pkg = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
@@ -89,7 +90,10 @@ const started = Date.now();
 const completed = [];
 for (const [name, command, commandArgs, directory = PACKAGE_ROOT] of steps) {
   console.log(`\n==> ${name}`);
-  const result = spawnSync(command, commandArgs, {
+  // pnpm runs through the pnpm that started this check, when it has a JavaScript entry, so a
+  // pnpm.cmd shim on Windows is not needed; otherwise pnpm from PATH, as before.
+  const [executable, executableArgs] = command === 'pnpm' ? pnpmCommand(commandArgs) : [command, commandArgs];
+  const result = spawnSync(executable, executableArgs, {
     cwd: directory,
     stdio: 'inherit',
     env: { ...process.env, ASTRO_AEO_RELEASE_STEPS: JSON.stringify(completed) },

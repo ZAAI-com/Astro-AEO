@@ -1,4 +1,5 @@
 // @ts-check
+import { isRepresentation } from '../../../request/plugins/plugin-validation.js';
 
 /** @param {unknown} value @param {{ id: string; pathname: string; replace?: boolean }} expected */
 function isArtifactEnvelope(value, expected) {
@@ -15,6 +16,17 @@ function isArtifactEnvelope(value, expected) {
   );
 }
 
+/** @param {{ plugin: string; pathname: string }} claim @returns {import('../../../entries/index.js').Diagnostic} */
+function missingRepresentation(claim) {
+  return {
+    version: 1,
+    code: 'plugin-artifact-missing',
+    severity: 'error',
+    message: `Plugin "${claim.plugin}" did not produce a valid representation for its declared artifact.`,
+    pathname: claim.pathname,
+  };
+}
+
 /**
  * @param {Awaited<ReturnType<typeof import('../../../request/plugins/build/dispatcher.js').createPluginDispatcher>>} dispatcher
  * @param {import('../../../entries/index.js').AeoPageRecord[]} pages
@@ -25,6 +37,9 @@ function isArtifactEnvelope(value, expected) {
 export async function emitPluginArtifacts(dispatcher, pages, writer, diagnostics, runtimeOutput) {
   const safePages = pages.map((page) => ({ id: page.id, pathname: page.pathname }));
   for (const claim of dispatcher.claims) {
+    // A runtime claim is served again per request, which refuses a content type
+    // that `isRepresentation` rejects, so the build holds it to the same check.
+    const runtimeClaim = runtimeOutput && dispatcher.runtimeManifest.plugins.some((plugin) => plugin.name === claim.plugin && plugin.claims.some((candidate) => candidate.id === claim.id && candidate.pathname === claim.pathname));
     const generated = await dispatcher.run(
       'artifact:generate',
       {
@@ -41,14 +56,8 @@ export async function emitPluginArtifacts(dispatcher, pages, writer, diagnostics
     diagnostics.push(...generated.diagnostics);
     if (generated.isolated) continue;
     const representation = /** @type {any} */ (generated.value).representation;
-    if (!representation || typeof representation.body !== 'string' || typeof representation.contentType !== 'string') {
-      diagnostics.push({
-        version: 1,
-        code: 'plugin-artifact-missing',
-        severity: 'error',
-        message: `Plugin "${claim.plugin}" did not produce a valid representation for its declared artifact.`,
-        pathname: claim.pathname,
-      });
+    if (!representation || typeof representation.body !== 'string' || typeof representation.contentType !== 'string' || (runtimeClaim && !isRepresentation(representation))) {
+      diagnostics.push(missingRepresentation(claim));
       continue;
     }
     const validated = await dispatcher.run(
@@ -70,7 +79,10 @@ export async function emitPluginArtifacts(dispatcher, pages, writer, diagnostics
     diagnostics.push(...validated.diagnostics);
     if (validated.isolated) continue;
     const validatedRepresentation = /** @type {any} */ (validated.value).representation;
-    const runtimeClaim = runtimeOutput && dispatcher.runtimeManifest.plugins.some((plugin) => plugin.name === claim.plugin && plugin.claims.some((candidate) => candidate.id === claim.id && candidate.pathname === claim.pathname));
+    if (runtimeClaim && !isRepresentation(validatedRepresentation)) {
+      diagnostics.push(missingRepresentation(claim));
+      continue;
+    }
     writer.write({
       route: claim.pathname,
       owner: { kind: 'plugin', name: claim.plugin, claimId: claim.id },

@@ -20,6 +20,7 @@ import { relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { RELEASE_THRESHOLDS } from '../benchmarks/thresholds.mjs';
+import { installedBin, npmCommand, pnpmCommand } from '../ops/lib/commands.mjs';
 import { relativeImportClosure } from '../ops/lib/import-closure.mjs';
 import { isEntryPoint } from '../ops/lib/entry.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
@@ -240,7 +241,7 @@ async function main() {
   await mkdir(packDirectory);
 
   try {
-    const output = run('npm', ['pack', '--json', '--pack-destination', packDirectory], {
+    const output = run(...npmCommand(['pack', '--json', '--pack-destination', packDirectory]), {
       capture: true,
     });
     const jsonStart = output.indexOf('[');
@@ -299,7 +300,7 @@ async function main() {
       // Prefer the content-addressed store populated by the root's frozen install,
       // while allowing pnpm to fill a missing optional tarball. This also avoids
       // npm independently re-resolving Astro's fast-moving prerelease graph.
-      run('pnpm', ['install', '--prefer-offline'], { cwd: consumer });
+      run(...pnpmCommand(['install', '--prefer-offline']), { cwd: consumer });
       const importTargets = [
         'astro-aeo',
         'astro-aeo/page',
@@ -333,7 +334,8 @@ async function main() {
         ],
         { cwd: consumer },
       );
-      run(resolve(consumer, 'node_modules/.bin/astro'), ['build'], { cwd: consumer });
+      // Astro's own entry, run with this Node: the .bin shim is a .cmd file on Windows.
+      run(process.execPath, [installedBin(consumer, 'astro'), 'build'], { cwd: consumer });
 
       const markdown = await readFile(resolve(consumer, 'dist/index.md'), 'utf8');
       if (!markdown.includes('# Authored source')) {
@@ -378,7 +380,7 @@ async function main() {
       // This install must not be frozen. The consumer's manifest was just edited to
       // declare both optional peers, so its lockfile is intentionally stale here, and
       // pnpm defaults frozen-lockfile to true whenever CI is set.
-      run('pnpm', ['install', '--prefer-offline', '--no-frozen-lockfile'], { cwd: consumer });
+      run(...pnpmCommand(['install', '--prefer-offline', '--no-frozen-lockfile']), { cwd: consumer });
       run(
         'node',
         [

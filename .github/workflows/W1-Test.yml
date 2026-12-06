@@ -177,6 +177,9 @@ jobs:
       - name: The failure was reported, and only after the report existed
         working-directory: astro-aeo
         run: test "${{ steps.broken.outcome }}" = "failure" && test -s broken.sarif
+      - name: The report's file paths start at the repository root
+        working-directory: astro-aeo
+        run: node -e "const l=JSON.parse(require('fs').readFileSync('broken.sarif','utf8')).runs[0].results.flatMap((r)=>r.locations??[]).map((x)=>x.physicalLocation.artifactLocation); if (!l.length||!l.every((x)=>x.uriBaseId==='%SRCROOT%'&&x.uri.startsWith('astro-aeo/fixtures/prebuilt/dist-broken/'))) process.exit(1)"
 
   action-upload:
     # A real code-scanning upload needs security-events: write, which a fork pull request

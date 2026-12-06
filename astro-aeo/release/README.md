@@ -51,8 +51,15 @@ The patterns mirror `files` in `astro-aeo/package.json`, and
 `release/check-changesets.test.js` fails when the two lists disagree.
 
 `release/check-changesets.mjs --since <ref>` (also `pnpm run changeset:check`, against
-`origin/main`) passes when `changeset status` finds every counted change covered. When it does
-not, it still passes for an already-versioned release: no pending changeset files, a
+`origin/main`) passes when `changeset status` finds every counted change covered and, when a
+file that ships changed since the ref, a changeset added since then releases `astro-aeo`.
+`changeset status` alone accepts any new changeset, an empty one included, so the script reads
+its release plan (`--output`, written to a temporary folder) and fails when shipped files changed
+but every new changeset is empty; the message names the files. "Ships" here is what the `files`
+list in `astro-aeo/package.json` packs (its negations included) plus `docs/README.md` and the
+root `LICENSE`, the sources of the synced copies. A change to `package.json` alone, a test, a
+maintainer note or tooling still passes with an empty changeset. An already-versioned release
+passes too: no pending changeset files (or only empty ones, for shipped changes), a
 `package.json` version above the base's, and a `## <version>` heading in `CHANGELOG.md` that the
 base does not have. CI runs it on pull requests against the pull request's base branch; the
 release check runs it against `origin/main`.
@@ -83,7 +90,7 @@ Both modes start with these steps:
 | Examples link the working tree | `testing/checks/check-example-links.mjs` | Every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to `astro-aeo/` in the lockfile and in its `node_modules`, so `test:examples` never tests a registry copy. |
 | Package README and LICENSE match their sources | `release/sync-package-readme.mjs --check` | `astro-aeo/README.md` is `docs/README.md` with its relative links re-based for the package folder, and `LICENSE` a byte copy of the root's. Fix with `pnpm run readme:sync`. |
 | Changeset coverage | `check-changesets.mjs --since origin/main` | See [changesets](#changesets). Skipped with `--require-tag`. |
-| Release metadata | `release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version, `CHANGELOG.md` has an exact `## <version>` heading, and a given tag equals the version. |
+| Release metadata | `release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version (SemVer 2.0.0: no leading zeros in numeric identifiers, no `+build` metadata), `CHANGELOG.md` has an exact `## <version>` heading, and a given tag equals the version. |
 | Current TypeScript declarations | `pnpm run typecheck` | JSDoc types across `src/` |
 | Oldest supported TypeScript consumer | `pnpm run test:types` | The declarations on TypeScript 5.5 |
 | JavaScript/JSDoc consumer | `pnpm run test:types:js` | The declarations from checked JavaScript |
@@ -126,7 +133,7 @@ instead of `--check`.
 
 [`release/compatibility-report.mjs`](compatibility-report.mjs)
 compares what a consumer sees in the working tree with a release tag (default `DEFAULT_BASE`,
-currently `2.0.1`; override with `--base <tag>`). It reads each tree through its own
+currently `2.1.0`; override with `--base <tag>`). It reads each tree through its own
 `package.json` and compares these surfaces: `exports`, `bin`, dependency names, peer dependencies,
 `engines`, exported declaration names per subpath, configuration schema paths, CLI commands, audit
 rule IDs and artifact owners. Every surface is keyed by public name, not by file, so moving a file
@@ -257,7 +264,7 @@ describes. The compatibility report files for the version are written by the rep
 
 1. Run `pnpm changeset version` at the repository root. It consumes the pending changesets, bumps
    the version in `astro-aeo/package.json` and writes the `## <version>` section of
-   `astro-aeo/CHANGELOG.md` (the root `CHANGELOG.md` only points there). The private
+   `astro-aeo/CHANGELOG.md`, the repository's only changelog. The private
    root, starter and examples are never versioned.
 2. Write `release/evidence/<version>-semantic-validation.md` and complete its sign-off.
    Optionally write the compatibility report with `pnpm run compat:report` or

@@ -33,29 +33,37 @@ export function indexNowPrepareInput(state, { root, astroConfig }) {
   // Recompute it from the config just loaded; keep the cached set only when
   // this config names no usable site to recompute from.
   let eligibleOrigins;
+  /** @type {Set<string> | undefined} */
+  let recomputed;
   try {
-    eligibleOrigins = [
-      ...eligibleIndexNowOrigins({
-        primaryOrigin: normalizeIndexNowOrigin(String(astroConfig?.site ?? '')),
-        i18nOrigins: createLocaleSnapshot(astroConfig?.i18n, String(astroConfig?.site ?? '')).origins,
-        overrides: resolved.discovery.indexNow.origins,
-        mode: resolved.discovery.indexNow.state,
-      }),
-    ].sort();
+    recomputed = eligibleIndexNowOrigins({
+      primaryOrigin: normalizeIndexNowOrigin(String(astroConfig?.site ?? '')),
+      i18nOrigins: createLocaleSnapshot(astroConfig?.i18n, String(astroConfig?.site ?? '')).origins,
+      overrides: resolved.discovery.indexNow.origins,
+      mode: resolved.discovery.indexNow.state,
+    });
+    eligibleOrigins = [...recomputed].sort();
   } catch {
     eligibleOrigins = cached.eligibleOrigins;
   }
-  const origins = cached.origins.map((item) => {
-    const override = configured.get(item.origin);
-    return {
-      origin: item.origin,
-      ...(override?.key ? { key: override.key } : {}),
-      ...(override?.keyLocation ? { keyLocation: override.keyLocation } : {}),
-      ...(item.targetDigest ? { targetDigest: item.targetDigest } : {}),
-    };
-  });
+  // A recomputed set also scopes the origins, as the build does: a cached
+  // origin the config retired, or an override outside the set (any origin but
+  // the primary one in `public` mode), is neither fetched nor queued.
+  /** @param {string} origin */
+  const eligible = (origin) => !recomputed || recomputed.has(origin);
+  const origins = cached.origins
+    .filter((item) => eligible(item.origin))
+    .map((item) => {
+      const override = configured.get(item.origin);
+      return {
+        origin: item.origin,
+        ...(override?.key ? { key: override.key } : {}),
+        ...(override?.keyLocation ? { keyLocation: override.keyLocation } : {}),
+        ...(item.targetDigest ? { targetDigest: item.targetDigest } : {}),
+      };
+    });
   for (const item of resolved.discovery.indexNow.origins) {
-    if (!origins.some((candidate) => candidate.origin === item.origin)) origins.push({ ...item });
+    if (eligible(item.origin) && !origins.some((candidate) => candidate.origin === item.origin)) origins.push({ ...item });
   }
   return {
     ...cached,

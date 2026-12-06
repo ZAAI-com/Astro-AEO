@@ -1,6 +1,9 @@
 // @ts-check
 // Templates are the example projects in the `examples/` folder of the repository clone this tool
-// runs in; there is no other source. `exampleTemplate` turns an example folder into a template: the
+// runs in; there is no other source. An example is a folder there whose `package.json` git tracks
+// and the checkout has; a folder git does not track is not one, such as the ignored
+// `node_modules`, `dist` and `.astro` that switching to a branch without that example leaves
+// behind. `exampleTemplate` turns an example folder into a template: the
 // files git tracks there (so never `node_modules`, `dist`, `.astro` or other build output), with
 // the `astro-aeo` dependency pinned to `^<version in astro-aeo/package.json>`. In the template's
 // Markdown files, a relative link that leaves the example folder (to a sibling example, say)
@@ -11,7 +14,7 @@
 // An example folder without a row there is an error, not a template without a description.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { dirname, join, posix } from 'node:path';
 
 /**
@@ -196,6 +199,26 @@ export function trackedExampleFiles(exampleDir) {
 }
 
 /**
+ * The examples: the folders of `examples/` whose `package.json` git tracks and the checkout has,
+ * sorted by name. Like a template's files they come from git, so a folder git does not track is
+ * not an example (such as the ignored `node_modules`, `dist` and `.astro` that a branch without
+ * that example leaves behind), and neither is one deleted from disk but not yet from git.
+ *
+ * @param {string} examplesDir Absolute path of `examples/`.
+ * @returns {string[]}
+ */
+export function trackedExampleFolders(examplesDir) {
+  // Not trackedExampleFiles: its check for build output refuses one template, not the whole list.
+  const names = git(examplesDir, ['ls-files', '-z', '--', '.'])
+    .split('\0')
+    .filter((path) => /^[^/]+\/package\.json$/.test(path))
+    .map((path) => path.split('/')[0])
+    .filter((name) => existsSync(join(examplesDir, name, 'package.json')));
+  // A file in conflict is listed once per merge stage; and 'emdash-blog/' sorts before 'emdash/'.
+  return [...new Set(names)].sort();
+}
+
+/**
  * Turns an example folder into a template, its files in path order.
  *
  * @param {string} exampleDir Absolute path of `examples/<name>`.
@@ -267,13 +290,15 @@ export function exampleDescriptions(readme) {
 }
 
 /**
- * Every example as a template entry, in the order of the `examples/README.md` table.
+ * Every example as a template entry, in the order of the `examples/README.md` table. The examples
+ * come from git (`trackedExampleFolders`); an example without a row, or a row without an example,
+ * is an error.
  *
  * @param {string} examplesDir Absolute path of `examples/`.
  * @returns {Promise<TemplateEntry[]>}
  */
 export async function readExampleIndex(examplesDir) {
-  const folders = (await readdir(examplesDir, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  const folders = trackedExampleFolders(examplesDir);
   const descriptions = exampleDescriptions(await readFile(join(examplesDir, 'README.md'), 'utf8'));
   const problems = [];
   for (const name of folders) {
@@ -282,7 +307,9 @@ export async function readExampleIndex(examplesDir) {
     }
   }
   for (const name of descriptions.keys()) {
-    if (!folders.includes(name)) problems.push(`the table names ${name}, which is not a folder`);
+    if (!folders.includes(name)) {
+      problems.push(`the table names ${name}, which is not an example: examples/${name}/package.json is missing or git does not track it`);
+    }
   }
   if (problems.length > 0) {
     throw new Error(`examples/README.md does not describe the examples:\n${problems.join('\n')}`);

@@ -34,7 +34,7 @@ Each docs page publishes its authored Markdown, not a conversion of the rendered
 | Option | Default | Meaning |
 |---|---|---|
 | `aeo` | `{}` | Options for the Astro-AEO integration. |
-| `links.pagination` | `true` | Append Starlight's previous and next page links to each companion. |
+| `links.pagination` | `true` | Append Starlight's previous and next page links to each companion. Parentheses in a link are percent-encoded, and a hand-written link that is already percent-encoded keeps its escapes. |
 | `links.edit` | `false` | Append the "edit this page" URL when Starlight resolved one. |
 | `links.source` | unset | Append a repository source-view URL using an explicit `{ baseUrl }` ending in `/`. Independent of edit links. |
 | `links.versions` | `false` | Append known same-locale version links to companions and corpus text. |
@@ -144,7 +144,7 @@ Enforced by `testing/checks/architecture.test.js`.
 | Test | Project | Covers |
 |---|---|---|
 | `markdown.test.js` | `unit` | Conversion rules, code fences and fallbacks. |
-| `marker.test.js` | `unit` | Marker facts, source links, and marker precedence through `readMarker`. |
+| `marker.test.js` | `unit` | Marker facts, source links, pagination link encoding, and marker precedence through `readMarker`. |
 | `starlight.test.js` | `unit` | Registration, the options module, version prefixes, defaults and rejected setups. |
 | `starlight.e2e.test.js` | `unit` | `astro build` of `fixtures/sites/starlight-static`. |
 | `starlight-versions.e2e.test.js` | `unit` | Multilingual versioned build of `sites/starlight-versions-static`. |

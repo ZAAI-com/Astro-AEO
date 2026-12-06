@@ -175,7 +175,7 @@ permissions:
 steps:
   - uses: actions/checkout@v4
   - run: npm ci && npm run build
-  - uses: ZAAI-com/Astro-AEO@2.1.0
+  - uses: ZAAI-com/Astro-AEO@2.2.0
     with:
       target: dist            # or a deployed URL
       fail-on: error          # error, warning or none
@@ -186,6 +186,15 @@ scanning, adds a Markdown summary to the job, and only then reports the audit's 
 are uploaded even when they fail the job. Set `upload-sarif: 'false'` where the workflow lacks
 `security-events: write`, such as a pull request from a fork. Other inputs: `working-directory`,
 `sarif-file`, and `args` for extra `audit` flags.
+
+Code scanning reads SARIF file paths from the repository root. When `target` is a folder inside the
+repository and your project has `astro-aeo` 2.2.0 or later, the action passes that folder's path
+from the repository root as `--sarif-root`, so `working-directory: site` with `target: dist` reports
+`site/dist/blog/index.html`, and a source file named by a build diagnostic as `site/src/...`. A URL
+target has no files, and an older `astro-aeo` gets the earlier, build-relative paths. Code scanning
+can only show a file that is in the commit: build output is usually git-ignored, so those alerts
+name the right path but have no file to open. See
+[SARIF paths](src/commands/audit/README.md#sarif-paths).
 
 ## Examples
 
@@ -287,7 +296,7 @@ and test suites.
 
 ## License
 
-MIT (c) 2026 ZAAI. Built and maintained by [ZAAI](https://zaai.com). Sibling project: [Jekyll-AEO](https://github.com/ZAAI-com/Jekyll-AEO).
+MIT (c) 2026 Manuel Gruber (ZAAI). Built and maintained by [ZAAI](https://zaai.com). Sibling project: [Jekyll-AEO](https://github.com/ZAAI-com/Jekyll-AEO).
 
 ### Compatibility and measurement evidence
 

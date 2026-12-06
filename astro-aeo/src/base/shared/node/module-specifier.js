@@ -25,11 +25,24 @@ export function splitSpecifierSuffix(specifier) {
 }
 
 /**
+ * Whether a Windows absolute path is rooted without a drive letter, such as `\site\x.mjs`.
+ * Windows resolves it on the current drive; another platform has no drive to use, so each
+ * caller rejects it there with its own error. Two leading separators (a UNC or device
+ * path) do not count.
+ * @param {string} pathname
+ */
+export function isRootedWithoutDrive(pathname) {
+  return /^[\\/](?![\\/])/.test(pathname);
+}
+
+/**
  * Convert a Windows absolute path when validation runs on another platform.
  * On Windows, each caller's platform-native pathToFileURL branch owns this case.
+ * A path rooted without a drive letter throws a TypeError: it would become a UNC host.
  * @param {string} pathname
  */
 export function portableWindowsFileUrl(pathname) {
+  if (isRootedWithoutDrive(pathname)) throw new TypeError('A Windows path without a drive letter cannot be resolved on this platform.');
   const normalized = pathname.replace(/\\/g, '/');
   if (/^[a-z]:\//i.test(normalized)) return pathToFileURL(`/${normalized}`).href;
   const [host, ...segments] = normalized.replace(/^\/+/, '').split('/');

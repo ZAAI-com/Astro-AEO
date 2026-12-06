@@ -29,5 +29,5 @@ release, and some point at places that have since moved. For example,
 `1.6.0-release-preparation.md` links `benchmarks/1.6.0-local.json` and
 `benchmarks/1.6.0-projects.json`, which now live in `benchmarks/results/`, and
 `2.0.0-roadmap-closure.md` names `src/build/incremental.test.js`, now
-`src/cache/incremental.test.js`. To follow such a path, read the record at its release tag
+`src/base/cache/incremental.test.js`. To follow such a path, read the record at its release tag
 (`git show <version>:<path>`) or find where the file went with `git log --follow`.

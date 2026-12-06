@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { installedBin, npmCommand, pnpmCommand } from '../ops/lib/commands.mjs';
 import { isEntryPoint } from '../ops/lib/entry.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
 
@@ -63,7 +64,7 @@ async function main() {
   const packs = join(temporary, 'pack');
   await mkdir(packs);
   try {
-    const output = run('npm', ['pack', '--json', '--pack-destination', packs], {
+    const output = run(...npmCommand(['pack', '--json', '--pack-destination', packs]), {
       cwd: PACKAGE_ROOT,
       capture: true,
     });
@@ -81,13 +82,13 @@ async function main() {
       // sharp's (it ships prebuilt binaries), and leave astro-aeo's optional peers alone.
       await writeFile(join(project, 'pnpm-workspace.yaml'), 'allowBuilds:\n  esbuild: true\n  sharp: false\n');
       await writeFile(join(project, '.npmrc'), 'auto-install-peers=false\n');
-      run('pnpm', ['install', '--prefer-offline'], { cwd: project });
+      run(...pnpmCommand(['install', '--prefer-offline']), { cwd: project });
       const installed = await realpath(join(project, 'node_modules', 'astro-aeo'));
       if (installed.startsWith(await realpath(REPO_ROOT))) {
         throw new Error(`${template} resolved astro-aeo to the working tree, not the tarball`);
       }
-      run(join(project, 'node_modules', '.bin', 'astro'), ['build'], { cwd: project });
-      run(join(project, 'node_modules', '.bin', 'astro-aeo'), ['audit', 'dist'], {
+      run(process.execPath, [installedBin(project, 'astro'), 'build'], { cwd: project });
+      run(process.execPath, [installedBin(project, 'astro-aeo'), 'audit', 'dist'], {
         cwd: project,
       });
       console.log(`${template}: scaffolded by the starter, built, and audited clean.`);

@@ -1,5 +1,5 @@
 // @ts-check
-import { lstat, mkdir, readdir, realpath, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readdir, realpath, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 /** The name a project gets when its folder name has nothing usable in it. */
@@ -78,29 +78,87 @@ export function assertSafePath(path) {
 }
 
 /**
- * Writes the files below `target`, creating it when missing. Every file must resolve inside
- * `target` after symbolic links, and an existing symbolic link is never written through, so
- * nothing outside the folder changes even with `--force`.
+ * Writes the files below `target`, creating it when missing. Every file is checked against the
+ * folder as it is before the first is written (the list comes from git, so no file is another
+ * file's folder): the nearest folder on its way that exists must be a folder inside `target`
+ * after symbolic links, and anything but a file at its place (a symbolic link included), or a
+ * file that is also linked from elsewhere (a hard link), is never written through. So a refusal
+ * leaves the folder as it was, and nothing outside it changes even with `--force`.
  *
  * @param {string} target Absolute path.
  * @param {import('./templates.js').TemplateFile[]} files
  */
 export async function writeProject(target, files) {
+  for (const { path } of files) assertSafePath(path);
   await mkdir(target, { recursive: true });
   const root = await realpath(target);
+  /** @type {{ path: string, destination: string, data: Buffer }[]} */
+  const checked = [];
   for (const { path, data } of files) {
-    assertSafePath(path);
     const destination = resolve(target, ...path.split('/'));
+    const existing = await nearestEntry(dirname(destination));
+    const folder = await realpath(existing).catch(() => null);
+    if (folder !== null && !inside(root, folder)) {
+      throw new Error(`refusing to write ${path}: its folder leads outside ${target}`);
+    }
+    if (folder === null || !(await stat(folder)).isDirectory()) {
+      throw new Error(`refusing to write ${path}: ${relative(target, existing).split(sep).join('/')} is not a folder`);
+    }
+    await assertFileOrMissing(path, destination);
+    checked.push({ path, destination, data });
+  }
+  for (const { path, destination, data } of checked) {
     const parent = dirname(destination);
     await mkdir(parent, { recursive: true });
+    // Checked again here and below, in case the folder changed since the check above.
     if (!inside(root, await realpath(parent))) {
       throw new Error(`refusing to write ${path}: its folder leads outside ${target}`);
     }
-    const existing = await lstat(destination).catch(() => null);
-    if (existing && !existing.isFile()) {
-      throw new Error(`refusing to write ${path}: something other than a file is there`);
-    }
+    await assertFileOrMissing(path, destination);
     await writeFile(destination, data);
+  }
+}
+
+/**
+ * Refuses to write `path` when something other than a file is at `destination`, or a file that
+ * another name also links to (writing it would change that file too).
+ *
+ * @param {string} path Template-relative, for the message.
+ * @param {string} destination Absolute.
+ */
+async function assertFileOrMissing(path, destination) {
+  const existing = await lstat(destination).catch((error) => {
+    const code = /** @type {NodeJS.ErrnoException} */ (error).code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return null;
+    throw error;
+  });
+  if (existing && !existing.isFile()) {
+    throw new Error(`refusing to write ${path}: something other than a file is there`);
+  }
+  if (existing && existing.nlink > 1) {
+    throw new Error(`refusing to write ${path}: the file there is also linked from elsewhere`);
+  }
+}
+
+/**
+ * `path` itself when something is there (a symbolic link counts, even one that leads nowhere),
+ * otherwise its nearest parent that is.
+ *
+ * @param {string} path Absolute.
+ * @returns {Promise<string>}
+ */
+async function nearestEntry(path) {
+  let current = path;
+  for (;;) {
+    try {
+      await lstat(current);
+      return current;
+    } catch (error) {
+      const parent = dirname(current);
+      const code = /** @type {NodeJS.ErrnoException} */ (error).code;
+      if ((code !== 'ENOENT' && code !== 'ENOTDIR' && code !== 'ELOOP') || parent === current) throw error;
+      current = parent;
+    }
   }
 }
 

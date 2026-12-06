@@ -1,6 +1,7 @@
 // @ts-check
 import { matchesExactPathname } from '../../base/output/artifact-path.js';
 import { isPotentialCorpusArtifactPath } from '../../content/corpus/corpus-artifacts.js';
+import { isPlainFilename } from '../../discovery/sitemap/sitemap-alias-name.js';
 
 /**
  * @param {string} pathname
@@ -13,7 +14,9 @@ export function isOwnedArtifactPath(pathname, config) {
   if (pathname === '/.well-known/astro-aeo-indexnow-v1.json' && config.discovery.indexNow.enabled && config.discovery.indexNow.state === 'public') return true;
   if (pathname === '/.well-known/domain-profile.json' && config.site.profile.enabled) return true;
   if (config.schema.corpus.enabled && (matchesExactPathname(pathname, config.schema.corpus.graphPath) || matchesExactPathname(pathname, config.schema.corpus.mapPath))) return true;
-  if (config.discovery.sitemap.mode !== 'disabled' && config.discovery.sitemap.alias.enabled && pathname === `/${config.discovery.sitemap.alias.outputFilename.replace(/^\/+/, '')}`) {
+  // The alias writer refuses a name that is not a bare filename, so no such path is claimed.
+  const aliasName = config.discovery.sitemap.alias.outputFilename;
+  if (config.discovery.sitemap.mode !== 'disabled' && config.discovery.sitemap.alias.enabled && isPlainFilename(aliasName) && pathname === `/${aliasName}`) {
     return true;
   }
   return false;

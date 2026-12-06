@@ -8,12 +8,20 @@ describe('isOwnedArtifactPath', () => {
       site: { profile: { enabled: true } },
       discovery: {
         robots: { enabled: true },
-        sitemap: { alias: { outputFilename: 'index/sitemap.xml' } },
+        sitemap: { alias: { outputFilename: 'site-map.xml' } },
         indexNow: { enabled: true },
       },
     });
-    for (const path of ['/llms.txt', '/llms-full.txt', '/robots.txt', '/.well-known/astro-aeo-indexnow-v1.json', '/.well-known/domain-profile.json', '/index/sitemap.xml']) {
+    for (const path of ['/llms.txt', '/llms-full.txt', '/robots.txt', '/.well-known/astro-aeo-indexnow-v1.json', '/.well-known/domain-profile.json', '/site-map.xml']) {
       expect(isOwnedArtifactPath(path, config), path).toBe(true);
+    }
+  });
+
+  test('does not claim a sitemap alias name that the alias writer refuses', () => {
+    for (const outputFilename of ['index/sitemap.xml', '/sitemap.xml', 'index\\sitemap.xml']) {
+      const config = resolveConfig({ discovery: { sitemap: { alias: { outputFilename } } } });
+      expect(isOwnedArtifactPath(`/${outputFilename.replace(/^\/+/, '')}`, config), outputFilename).toBe(false);
+      expect(isOwnedArtifactPath('/sitemap.xml', config), outputFilename).toBe(false);
     }
   });
 

@@ -122,6 +122,83 @@ describe('plugin dispatcher', () => {
     expect(JSON.stringify(result.diagnostics)).not.toContain('private payload');
   });
 
+  test.each([
+    [
+      'a diagnostic whose code getter throws',
+      () => ({
+        action: 'keep',
+        diagnostics: [
+          {
+            get code() {
+              throw new Error('getter boom');
+            },
+            message: 'm',
+          },
+        ],
+      }),
+      'plugin-invalid-diagnostics',
+    ],
+    [
+      'a diagnostics getter that throws',
+      () => ({
+        action: 'keep',
+        get diagnostics() {
+          throw new Error('getter boom');
+        },
+      }),
+      'plugin-invalid-diagnostics',
+    ],
+    [
+      'a value getter that throws',
+      () => ({
+        action: 'replace',
+        get value() {
+          throw new Error('getter boom');
+        },
+      }),
+      'plugin-invalid-result',
+    ],
+    [
+      'a Proxy result whose traps throw',
+      () => {
+        const boom = () => {
+          throw new Error('trap boom');
+        };
+        // Awaiting the hook reads `then`, which must pass, or the hook itself counts as failed.
+        return new Proxy({}, { get: (_target, key) => (key === 'then' ? undefined : boom()), has: boom, getOwnPropertyDescriptor: boom, ownKeys: boom, getPrototypeOf: boom });
+      },
+      'plugin-invalid-result',
+    ],
+  ])('isolates %s with its own code', async (_name, hookResult, code) => {
+    let laterRan = false;
+    const dispatcher = await createPluginDispatcher({
+      command: 'build',
+      plugins: [
+        {
+          name: 'throwing',
+          apiVersion: 1,
+          setup(api) {
+            api.on('page:metadata', hookResult);
+          },
+        },
+        {
+          name: 'later',
+          apiVersion: 1,
+          setup(api) {
+            api.on('page:metadata', () => {
+              laterRan = true;
+            });
+          },
+        },
+      ],
+    });
+    const result = await dispatcher.run('page:metadata', { title: 'original' }, { pathname: '/one' });
+    expect(result).toMatchObject({ value: { title: 'original' }, isolated: true });
+    expect(result.diagnostics).toEqual([expect.objectContaining({ code, pathname: '/one', details: { plugin: 'throwing', stage: 'page:metadata' } })]);
+    expect(JSON.stringify(result.diagnostics)).not.toContain('boom');
+    expect(laterRan).toBe(false);
+  });
+
   test('retains diagnostic context without retaining plugin-authored message payloads', async () => {
     const dispatcher = await createPluginDispatcher({
       command: 'build',

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { ACCEPT_CONTRACT } from '../../base/shared/http/accept-contract.js';
 import { startProcess, stopProcess, waitForReady } from '../../../testing/adapter-helpers.js';
-import { ASTRO_BIN, PACKAGE_ROOT, fixture } from '../../../testing/paths.js';
+import { ASTRO_BIN, PACKAGE_ROOT, fixture, installedBin } from '../../../testing/paths.js';
 
 // The Cloudflare handler in real workerd, in front of the real static build: the
 // assets binding, streamed bodies and header handling are the platform's, not a mock's.
@@ -14,7 +14,7 @@ let server;
 beforeAll(async () => {
   const build = spawnSync(process.execPath, [ASTRO_BIN, 'build', '--root', FIXTURE], { cwd: PACKAGE_ROOT, encoding: 'utf8' });
   if (build.status !== 0) throw new Error(`${build.stdout}${build.stderr}`);
-  server = startProcess(join(PACKAGE_ROOT, 'node_modules/.bin/wrangler'), ['dev', '--config', join(FIXTURE, 'wrangler.jsonc'), '--ip', '127.0.0.1', '--port', '4584', '--inspector-port', '0', '--local'], { env: { WRANGLER_SEND_METRICS: 'false', CI: '1' } });
+  server = startProcess(process.execPath, [installedBin(PACKAGE_ROOT, 'wrangler'), 'dev', '--config', join(FIXTURE, 'wrangler.jsonc'), '--ip', '127.0.0.1', '--port', '4584', '--inspector-port', '0', '--local'], { env: { WRANGLER_SEND_METRICS: 'false', CI: '1' } });
   await waitForReady(ORIGIN, server);
 }, 180000);
 

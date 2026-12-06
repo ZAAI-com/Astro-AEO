@@ -5,6 +5,7 @@ import { deepMerge, isPlainObject } from '../../base/shared/object-path.js';
 import { assertNoRemovedKeys } from './config-removed.js';
 import { AeoConfigError } from '../../base/shared/errors.js';
 import { resolveSitemapPolicy } from '../../discovery/sitemap/build/sitemap-plan.js';
+import { isPlainFilename } from '../../discovery/sitemap/sitemap-alias-name.js';
 import { assertExactPathname } from '../../base/output/artifact-path.js';
 import { resolveAnalytics, resolveCacheControl, resolveCorpusRag, resolveCorpusVersions, validateScalarOptions } from './config-features.js';
 import { resolveProfileOrigins } from './config-profile.js';
@@ -35,6 +36,13 @@ export function resolveConfig(rawConfig = {}, logger) {
   const replacementPaths = validateReplacementPaths(userConfig.artifacts?.replace);
   const metadataDefaults = validateMetadataDefaults(userConfig.metadata?.defaults);
   const schema = validateSchemaOptions(userConfig.schema);
+  // The request handler never serves a path ending in `.gz`, and the file written there
+  // holds plain JSON-LD or XML, so such a path builds but cannot work as intended.
+  if (schema.corpus.enabled) {
+    for (const key of /** @type {const} */ (['graphPath', 'mapPath'])) {
+      if (schema.corpus[key].endsWith('.gz')) logger?.warn(`astro-aeo: config key "schema.corpus.${key}" ends in .gz (the file is not compressed, and Astro-AEO does not serve it at request time)`);
+    }
+  }
   const validation = validateValidationOptions(userConfig.validation);
   const plugins = validatePlugins(userConfig.plugins);
   const i18n = validateI18nOptions(userConfig.i18n);
@@ -67,6 +75,11 @@ export function resolveConfig(rawConfig = {}, logger) {
   const sitemapFilenameBase = sitemap.options?.filenameBase ?? 'sitemap';
   const sitemapMode = sitemap.mode ?? 'auto';
   const sitemapPolicy = sitemapMode === 'disabled' ? 'never' : resolveSitemapPolicy(robots.includeSitemap);
+  // The alias writer refuses a name that is not a bare filename, but warns only in a build
+  // that produced a valid sitemap source, so the resolver says it up front.
+  if (sitemapMode !== 'disabled' && alias.enabled !== false && alias.outputFilename !== undefined && alias.outputFilename !== null && !isPlainFilename(alias.outputFilename)) {
+    logger?.warn(`astro-aeo: config key "discovery.sitemap.alias.outputFilename" is not a bare filename (the sitemap alias will not be written)`);
+  }
   const indexEnabled = resolveBoolean(corpusIndex.enabled, 'corpus.index.enabled', true);
   const fullEnabled = resolveBoolean(corpusFull.enabled, 'corpus.full.enabled', true);
   if (corpusManifest.enabled && !indexEnabled && !fullEnabled && !corpusSmall.enabled && !corpusChunks.enabled && !(corpusRag.enabled && corpusRag.publish)) {
@@ -124,7 +137,7 @@ export function resolveConfig(rawConfig = {}, logger) {
     plugins,
     i18n,
     cache,
-    analytics: resolveAnalytics(userConfig.analytics),
+    analytics: resolveAnalytics(userConfig.analytics, logger),
     corpus: {
       versions: resolveCorpusVersions(userConfig.corpus?.versions),
       rag: corpusRag,
@@ -277,6 +290,32 @@ const CONFIG_SHAPE = {
 };
 
 /**
+ * Sections `resolveConfig` reads with `?? {}` and no validator checks, so any
+ * value that is not an object silently means their defaults. The other object
+ * sections are rejected by their validators.
+ */
+const DEFAULTED_SECTIONS = new Set([
+  'pages',
+  'markdown',
+  'markdown.extraction',
+  'corpus',
+  'corpus.index',
+  'corpus.full',
+  'corpus.urlMap',
+  'corpus.runtime',
+  'site',
+  'site.profile',
+  'artifacts',
+  'metadata',
+  'schema',
+  'schema.corpus',
+  'validation',
+  'discovery',
+  'discovery.sitemap',
+  'discovery.sitemap.alias',
+]);
+
+/**
  * @param {Record<string, unknown>} value
  * @param {any} shape
  * @param {{ warn: (m: string) => void } | undefined} logger
@@ -295,7 +334,12 @@ function warnUnknownKeys(value, shape, logger, path = '') {
       continue;
     }
     const nested = value[key];
-    if (child === null || !isPlainObject(nested)) continue;
+    if (child === null) continue;
+    if (!isPlainObject(nested)) {
+      // `null` means the defaults, like an omitted section, so only other values warn.
+      if (nested !== null && DEFAULTED_SECTIONS.has(dotted)) logger.warn(`astro-aeo: config key "${dotted}" is not an object (ignored, defaults apply)`);
+      continue;
+    }
     warnUnknownKeys(nested, child, logger, dotted);
   }
 }

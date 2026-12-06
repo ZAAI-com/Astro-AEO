@@ -67,7 +67,7 @@ types) are declared in `src/entries/index.d.ts`, not in this folder.
 | `stages.js` | `PLUGIN_STAGES`: the lifecycle stages in the order they run. Edge-safe. |
 | `safe-diagnostics.js` | Safety helpers both dispatchers share: `immutablePipelineInput` (serialize, clone and freeze a value before a hook sees it) and `sanitizeDiagnostics` (keep a hook diagnostic's code and trusted context, drop its free-form text). Edge-safe. |
 | `plugin-recovery.js` | `recoveredHookDiagnostic`: the `plugin-hook-recovered` warning for a `recoverable` hook that threw. Edge-safe. |
-| `plugin-validation.js` | Shape guards for values crossing a hook: `isPageDescriptor`, `isPageRecord`, `isPageMetadata`, `isExtractionEnvelope`, `isGraphEnvelope`. Edge-safe, used at build and request time. |
+| `plugin-validation.js` | Shape guards for values crossing a hook: `isPageDescriptor`, `isPageRecord`, `isPageMetadata`, `isExtractionEnvelope`, `isGraphEnvelope`, and `isRepresentation` (the artifact representation a runtime plugin may serve). Edge-safe, used at build and request time. |
 | `build/dispatcher.js` | `createPluginDispatcher`: validates plugin definitions, runs `setup`, records hooks, cache declarations and artifact claims, runs each stage's hooks in order with isolation and recovery, and builds the `runtimeManifest`. Also `PLUGIN_PAGE_LOSS_CODES`. Build time. |
 | `build/runtime-modules.js` | `runtimePluginModules` and `resolveRuntimePluginSpecifier`: turn the runtime manifest into literal module specifiers for the consumer's Vite graph. Build time. |
 | `runtime/runtime-plugins.js` | Request-time half: loads and checks runtime modules against the build manifest (`loadRuntimePlugins`), finds a plugin artifact claim (`runtimePluginArtifactFor`), builds fixed page handles and serves a plugin-owned artifact. Edge-safe. |
@@ -103,6 +103,10 @@ development server. Enforced by `testing/checks/architecture.test.js` (rules and
   plugin is never a network operation.
 - A runtime plugin reads only pages Astro-AEO already enumerated, through fixed lazy handles. It
   cannot supply a pathname, request, headers, cookies, credentials or rewrite target of its own.
+- A runtime artifact claim is held to one representation check, `isRepresentation` (a string
+  body, a content type of 1 to 200 characters with a `/` and no control characters), at build and
+  request time. The build reports `plugin-artifact-missing` when the generated or validated
+  representation fails it, so a type the request handler would refuse does not build silently.
 - Artifact claims are exact app-relative pathnames. At request time, two claims on one path, or a
   claim on a path Astro-AEO itself generates, fail closed. A path the project owns wins unless the
   one claimant opted into `replace` during build setup.
@@ -118,12 +122,13 @@ development server. Enforced by `testing/checks/architecture.test.js` (rules and
 | --- | --- | --- |
 | `build/dispatcher.test.js` | `unit` | Sequential hooks with frozen values, isolation without persisting thrown values, page-loss codes. |
 | `build/runtime-modules.test.js` | `unit` | Manifest order, project-root resolution, omitted versus `null` options, rejection of remote URLs. |
-| `runtime/runtime-plugins.test.js` | `unit` | Exact claims, ownership and replacement, encoded pathnames, duplicate claims failing closed. |
-| `plugin-validation.test.js` | `unit` | The shape guards for pages, descriptors, metadata and extraction envelopes. |
+| `runtime/runtime-plugins.test.js` | `unit` | Exact claims, ownership and replacement, encoded pathnames, duplicate claims and a content type without a slash failing closed. |
+| `plugin-validation.test.js` | `unit` | The shape guards for pages, descriptors, metadata, extraction envelopes and artifact representations. |
+| `src/engine/integration/build-stages/plugin-artifacts.test.js` | `unit` | The build-time representation check of runtime artifact claims. |
 | `plugin-version-validation.test.js` | `unit` | Version fields failing closed in hook replacements. |
 | `recovery.test.js` | `unit` | `recoverable` hooks across the build dispatcher and the runtime loader, and `rag:record` drops. |
 | `src/request/serving/middleware-plugin.test.js` | `unit` | Runtime plugins inside the middleware. |
 
 ```bash
-pnpm test src/request/plugins src/request/serving/middleware-plugin.test.js
+pnpm test src/request/plugins src/engine/integration/build-stages src/request/serving/middleware-plugin.test.js
 ```

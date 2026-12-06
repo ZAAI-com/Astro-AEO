@@ -9,9 +9,9 @@ otherwise Markdown extracted from the rendered HTML. The `markdown` options are 
 - [Markdown renderers and optional adapters](../renderers/README.md)
 - [Giving a page its own source](../page/README.md#giving-a-page-its-own-source)
 
-Each eligible page also links to its companion with `<link rel="alternate" type="text/markdown">`,
-set by `markdown.alternateLink` (`'auto'`, `'always'` or `'never'`) in the
-[configuration reference](../../engine/config/README.md).
+Unless `markdown.alternateLink` is `'never'`, each eligible page also links to its companion with
+`<link rel="alternate" type="text/markdown">`; the option (`'auto'`, `'always'` or `'never'`) is in
+the [configuration reference](../../engine/config/README.md).
 
 ## Working on this code
 
@@ -49,7 +49,8 @@ the user's server or edge function and may not import `node:` modules or any Nod
 - `pageMarkdown` adds version links only when the page opts in with `versionLinks: true`, only for
   known `version` alternates with a public HTTP(S) URL (no credentials, query or fragment), and
   never changes the authored text. Companions, full corpora and chunks therefore carry the same
-  bytes.
+  `pageMarkdown` text, version-link footer included; a companion only wraps it in its optional
+  frontmatter and last-modified footer (`renderMarkdownDocument`).
 - `emitDotMd` writes no companion for a catalog page published on another origin and records a
   `catalog-foreign-origin-companion` warning, matching the corpus planner, which also excludes
   foreign-origin pages.

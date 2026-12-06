@@ -2,7 +2,7 @@
 
 Small, complete Astro projects, one per kind of site. Each builds on its own and passes `astro-aeo audit` with no errors; `pnpm run test:examples` proves it on every release. They are not part of the published `astro-aeo` package.
 
-To start a project from one, copy its folder: it installs `astro-aeo` from npm. In a clone of the repository, `pnpm run create -- ../my-site --template <example>` (or without `--template` to choose) makes the copy for you: [create-astro-aeo](../bundles/create-astro-aeo/README.md) is a repository tool that reads the examples here. The description in the table below is the one-line description its `--list` prints, so every example needs a row.
+To start a project from one, copy its folder: it installs `astro-aeo` from npm. In a clone of the repository, `pnpm run create -- ../my-site --template <example>` (or without `--template` to choose) makes the copy for you: [create-astro-aeo](../bundles/create-astro-aeo/README.md) is a repository tool that reads the examples here. The description in the table below is the one-line description its `--list` prints, so every example (a folder here whose `package.json` git tracks) needs a row. Each example also tracks its own `.gitignore` (dependencies, build output, `.env` files), because a copy no longer sits under the repository's; the starter's tests fail for an example without one.
 
 | Example | Shows |
 |---|---|

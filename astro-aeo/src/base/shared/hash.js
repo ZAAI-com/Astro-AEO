@@ -34,7 +34,6 @@ export async function sha256Digest(value) {
   return `sha256:${await sha256Hex(value)}`;
 }
 
-/** @param {unknown} value @param {string} path */
 /** @param {unknown} value @param {string} path @param {Set<object>} seen @returns {any} */
 function canonicalValue(value, path, seen) {
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
@@ -46,12 +45,20 @@ function canonicalValue(value, path, seen) {
     if (seen.has(value)) throw new TypeError(`${path} contains a cycle.`);
     seen.add(value);
     try {
-      return value.map((entry, index) => canonicalValue(entry, `${path}[${index}]`, seen));
+      const output = [];
+      for (let index = 0; index < value.length; index++) {
+        // Read each index as an own data property: a hole or a getter is not JSON.
+        const descriptor = Object.getOwnPropertyDescriptor(value, index);
+        if (!descriptor) throw new TypeError(`${path}[${index}] is a hole in a sparse array.`);
+        if (!('value' in descriptor)) throw new TypeError(`${path}[${index}] is an accessor.`);
+        output.push(canonicalValue(descriptor.value, `${path}[${index}]`, seen));
+      }
+      return output;
     } finally {
       seen.delete(value);
     }
   }
-  if (value === null || typeof value !== 'object') {
+  if (typeof value !== 'object') {
     throw new TypeError(`${path} is not a JSON value.`);
   }
   const prototype = Object.getPrototypeOf(value);

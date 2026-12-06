@@ -2,7 +2,7 @@
 // This module is reachable only through enabled generated Node entrypoints.
 import { constants } from 'node:fs';
 import { lstat, mkdir, open } from 'node:fs/promises';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 /** @param {string} filename @param {string} [root] @returns {import('../../../entries/analytics.js').AnalyticsSink} */
 export function createJsonlSink(filename = '.astro/aeo-analytics/events-v1.jsonl', root = process.cwd()) {
@@ -18,7 +18,11 @@ export function createJsonlSink(filename = '.astro/aeo-analytics/events-v1.jsonl
       let current = resolve(root);
       const rootStat = await lstat(current);
       if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) throw new Error('Unsafe analytics root');
-      for (const part of relative(root, dirname(target)).split(/[\\/]/).filter(Boolean)) {
+      // Split only on what the platform treats as a separator (a backslash is a name character on
+      // POSIX), so the folders created are the ones `open()` walks.
+      for (const part of relative(root, dirname(target))
+        .split(sep === '\\' ? /[\\/]/ : '/')
+        .filter(Boolean)) {
         current = resolve(current, part);
         try {
           await mkdir(current, { mode: 0o700 });
@@ -28,6 +32,12 @@ export function createJsonlSink(filename = '.astro/aeo-analytics/events-v1.jsonl
         const stat = await lstat(current);
         if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error('Unsafe analytics directory');
       }
+      // Best effort: the `lstat` checks above refuse a symlink (or non-directory) that already exists
+      // at an ancestor, and `O_NOFOLLOW` refuses one at the file itself. `O_NOFOLLOW` covers only the
+      // last component, so an ancestor swapped for a symlink between its check and this `open()` is
+      // followed. Closing that needs an open relative to a checked directory handle (`openat`),
+      // which Node does not offer without native code. Exploiting it needs write access to the
+      // project directory while the server runs.
       const file = await open(target, constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | constants.O_NOFOLLOW | constants.O_NONBLOCK, 0o600);
       try {
         if (!(await file.stat()).isFile()) throw new Error('Unsafe analytics destination');

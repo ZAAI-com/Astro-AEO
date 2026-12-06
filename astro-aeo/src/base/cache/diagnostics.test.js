@@ -1,10 +1,31 @@
 import { afterEach, describe, expect, test } from 'vitest';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { writeDiagnosticsManifest } from './diagnostics.js';
 
 const roots = [];
+/** Whether this platform lets the tests create symbolic links (Windows may not). */
+const canSymlink = (() => {
+  const root = mkdtempSync(join(tmpdir(), 'astro-aeo-diagnostics-'));
+  try {
+    symlinkSync(root, join(root, 'link'), 'dir');
+    return true;
+  } catch {
+    return false;
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+})();
+
+/** @param {string} prefix */
+function temporaryRoot(prefix = 'astro-aeo-diagnostics-') {
+  const root = mkdtempSync(join(tmpdir(), prefix));
+  roots.push(root);
+  return root;
+}
+
+const page = { pathname: '/x', diagnostics: [] };
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
@@ -28,6 +49,9 @@ describe('writeDiagnosticsManifest', () => {
             removedNodes: 2,
             inputCharacters: 100,
             outputCharacters: 20,
+            fallbackReason: 'no-match',
+            body: 'SECRET CATALOG BODY',
+            keptHtmlBlocks: -1,
           },
           diagnostics: [],
         },
@@ -50,10 +74,56 @@ describe('writeDiagnosticsManifest', () => {
     expect(raw).not.toContain('/tmp/x.html');
     expect(raw).not.toContain('SECRET SOURCE');
     expect(raw).not.toContain('astro-aeo-marker');
+    expect(raw).not.toContain('SECRET CATALOG BODY');
+    expect(JSON.parse(raw).pages[0].extraction).toEqual({ strategy: 'main', selectedNodes: 1, removedNodes: 2, inputCharacters: 100, outputCharacters: 20, fallbackReason: 'no-match' });
     expect(JSON.parse(raw)).toMatchObject({
       version: 1,
       pages: [{ pathname: '/x', source: 'marker', sourcePath: 'src/x.md' }],
       diagnostics: [{ code: 'safe-finding', pathname: '/x' }],
     });
+  });
+
+  test.skipIf(process.platform === 'win32')('writes the manifest with mode 0600 and leaves no temporary file', () => {
+    const root = temporaryRoot();
+    const output = writeDiagnosticsManifest(root, [page]);
+
+    expect(statSync(output).mode & 0o777).toBe(0o600);
+    expect(JSON.parse(readFileSync(output, 'utf8')).pages).toEqual([{ pathname: '/x', diagnostics: [] }]);
+    expect(readdirSync(join(root, '.astro', 'aeo-cache'))).toEqual(['diagnostics-v1.json']);
+  });
+
+  test.skipIf(!canSymlink)('refuses to write through a symlinked aeo-cache that points outside the project', () => {
+    const root = temporaryRoot();
+    const outside = temporaryRoot('astro-aeo-diagnostics-outside-');
+    mkdirSync(join(root, '.astro'));
+    symlinkSync(outside, join(root, '.astro', 'aeo-cache'), 'dir');
+
+    expect(() => writeDiagnosticsManifest(root, [page])).toThrow(/diagnostics manifest destination ancestry is unsafe/);
+    expect(readdirSync(outside)).toEqual([]);
+  });
+
+  test.skipIf(!canSymlink)('refuses to create the cache folder through a symlinked .astro', () => {
+    const root = temporaryRoot();
+    const outside = temporaryRoot('astro-aeo-diagnostics-outside-');
+    symlinkSync(outside, join(root, '.astro'), 'dir');
+
+    expect(() => writeDiagnosticsManifest(root, [page])).toThrow(/diagnostics manifest destination ancestry is unsafe/);
+    expect(readdirSync(outside)).toEqual([]);
+  });
+
+  test.skipIf(!canSymlink)('never follows a pre-planted temporary-file symlink', () => {
+    const root = temporaryRoot();
+    const outside = temporaryRoot('astro-aeo-diagnostics-outside-');
+    const target = join(outside, 'target.txt');
+    writeFileSync(target, 'untouched');
+    const directory = join(root, '.astro', 'aeo-cache');
+    mkdirSync(directory, { recursive: true });
+    // The name the writer used before it made the temporary file unique.
+    symlinkSync(target, join(directory, `.diagnostics-v1.${process.pid}.tmp`));
+
+    const output = writeDiagnosticsManifest(root, [page]);
+
+    expect(readFileSync(target, 'utf8')).toBe('untouched');
+    expect(JSON.parse(readFileSync(output, 'utf8')).version).toBe(1);
   });
 });

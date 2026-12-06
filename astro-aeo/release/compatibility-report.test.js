@@ -198,35 +198,20 @@ describe('comparison', () => {
     expect(result.engines.unexpected).toEqual([]);
   });
 
-  test('the defaults expect no removal and only retargeted entry files', () => {
-    expect(DEFAULT_BASE).toBe('2.0.1');
+  test('the defaults compare with 2.1.0 and expect no removal or change', () => {
+    expect(DEFAULT_BASE).toBe('2.1.0');
     expect(EXPECTED_REMOVALS).toEqual({});
+    expect(EXPECTED_CHANGES).toEqual({});
     expect(MEMBER_LEVEL_NOTES).toEqual([]);
-    // Files move, nothing else changes: each expected change is an `exports` condition
-    // or a `bin` entry of the current package.json, spelled with its current target,
-    // and that target exists.
+    // Every export and bin target of the current package.json exists, so an empty table
+    // does not hide a target that points nowhere.
     const pkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
-    /** @type {Record<string, Record<string, string>>} */
-    const targets = {
-      exports: exportSurface(pkg.exports).values,
-      bin: typeof pkg.bin === 'string' ? { [pkg.name]: pkg.bin } : (pkg.bin ?? {}),
-    };
-    for (const [surface, entries] of Object.entries(EXPECTED_CHANGES)) {
-      expect(['exports', 'bin']).toContain(surface);
-      for (const entry of entries) {
-        const match = /^(.+): (\S+) -> (\S+)$/u.exec(entry);
-        expect(match, entry).not.toBeNull();
-        const [, name, , to] = /** @type {RegExpExecArray} */ (match);
-        if (surface === 'exports') expect(name, entry).toMatch(/^\.\S* \[[^\]]+\]$/u);
-        expect(targets[surface][name], entry).toBe(to);
-        expect(existsSync(join(PACKAGE_ROOT, to)), entry).toBe(true);
-      }
-    }
-    // Every target in src/entries/ or in a feature folder inside an area (src/<area>/<feature>/)
-    // moved there after the base, so each is listed.
-    const entryConditions = Object.keys(targets.exports).filter((name) => /^\.\/src\/(?:entries\/|[^/]+\/[^/]+\/)/u.test(targets.exports[name]));
-    expect(entryConditions.length).toBeGreaterThan(20);
-    expect(EXPECTED_CHANGES.exports.map((entry) => entry.split(': ')[0]).sort()).toEqual(entryConditions.sort());
+    const targets = [...Object.values(exportSurface(pkg.exports).values).filter((value) => value.startsWith('./')), ...Object.values(typeof pkg.bin === 'string' ? { [pkg.name]: pkg.bin } : (pkg.bin ?? {}))];
+    expect(targets.length).toBeGreaterThan(20);
+    for (const target of targets) expect(existsSync(join(PACKAGE_ROOT, target)), target).toBe(true);
+    // With empty tables, identical surfaces pass, and any removal or change is unexpected.
+    const same = collectSurfaces(BASE.read, BASE.files);
+    expect(Object.values(compareSurfaces(same, same)).flatMap((entry) => entry.unexpected)).toEqual([]);
     const result = compareSurfaces(collectSurfaces(BASE.read, BASE.files), collectSurfaces(current.read, current.files));
     expect(result.declarations.unexpected).toEqual(['removed .#Dropped', 'removed ./page#CatalogPage']);
     expect(result.schema.unexpected).toEqual(['removed dotmd', 'removed dotmd.enabled']);

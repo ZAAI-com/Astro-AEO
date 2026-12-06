@@ -3,7 +3,9 @@
 ## Migrating to 1.4
 
 1.4 adds features and changes no configuration key. A project that uses none of them emits the same
-public files as 1.3.2. Four behaviors are worth knowing before you upgrade:
+public files as 1.3.2, except its Markdown companions (and the corpora built from them): extraction
+now converts figures, definition lists and simple tables to Markdown and drops interface chrome such
+as buttons and hidden elements. Four behaviors are worth knowing before you upgrade:
 
 - `validation.onBuild: 'recommended'` also gates on the audit rules a build can answer from its page
   model. With the default `failOn: 'error'`, the one new blocking rule is `markdown-empty`: a Markdown

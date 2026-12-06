@@ -38,7 +38,7 @@ integrations: [
 ],
 ```
 
-By default `@astrojs/sitemap` names its index `sitemap-index.xml` (a custom `filenameBase` makes it `${filenameBase}-index.xml`), so a request for the conventional `/sitemap.xml` returns 404. With `discovery.sitemap.alias.enabled` (the default), Astro-AEO byte-copies the generated index to `/sitemap.xml` after generation. The copy is byte-identical, but it is created only when the source exists and the target does not. Any existing build output wins, including a file from `public/`, a prerendered Astro endpoint, or another integration. Remove that output if you want Astro-AEO to provide the alias instead.
+By default `@astrojs/sitemap` names its index `sitemap-index.xml` (a custom `filenameBase` makes it `${filenameBase}-index.xml`), so a request for the conventional `/sitemap.xml` returns 404. With `discovery.sitemap.alias.enabled` (the default), Astro-AEO byte-copies the generated index to `/sitemap.xml` after generation. The copy is byte-identical, but it is created only when the source exists and the target does not. Any existing build output wins, including a file from `public/`, a prerendered Astro endpoint, or another integration. Remove that output if you want Astro-AEO to provide the alias instead. `alias.outputFilename` must be a bare filename at the build root: a name with a path separator, such as `maps/sitemap.xml`, logs a configuration warning, is not written, and leaves that path to the project.
 
 `discovery.robots.sitemapPath` defaults to the tracked sitemap output name (`/sitemap-index.xml`, or `/${filenameBase}-index.xml`). When `includeSitemap` is omitted, Astro-AEO automatically emits the line only if that path exists in the static build. Set `includeSitemap: true` to force the line for an SSR or runtime-only sitemap, or `false` to suppress it. In `astro dev`, automatic mode recognizes public files and concrete Astro routes but does not advertise the build-only `@astrojs/sitemap` output.
 
@@ -52,6 +52,7 @@ rules.
 | File | Role |
 | --- | --- |
 | `sitemap-xml.js` | `parseSitemapXml`: a strict parser for the XML subset of the sitemap protocol (index or urlset, with hreflang alternates). Edge-safe; also used by the audit's live discovery. |
+| `sitemap-alias-name.js` | `isPlainFilename`: the alias name rule (a bare filename at the output root). Shared by `emitSitemapAlias`, `isOwnedArtifactPath` in `src/request/serving/owned-artifacts.js` and the configuration warning in `src/engine/config/config.js`. Edge-safe. |
 | `build/sitemap-plan.js` | `resolveSitemapPlan` (whether to register `@astrojs/sitemap`, and whether a sitemap is expected), `resolveSitemapPolicy` (`includeSitemap` to `auto`, `always` or `never`), `sitemapPathExists` and `sitemapPathMatchesRoute`. Build time. |
 | `build/sitemap-finalize.js` | `finalizeSitemapOutputs`: after every sitemap integration has written, validates the source, emits the alias, decides whether a `Sitemap:` line is advertised and writes `robots.txt`. Build time. |
 | `build/sitemap-alias.js` | `emitSitemapAlias`: byte-copies the generated index to the alias name (default `/sitemap.xml`) through the artifact writer (owner `sitemapAlias`). Build time. |
@@ -61,8 +62,9 @@ rules.
 
 The sub-area has the import rules of `discovery`: it may import `cache`, `output` and `shared`.
 Its files are imported by `integration` (`hooks/config-setup.js`, `sitemap-finalizer.js`,
-`runtime-snapshot.js`), `config` (`resolveSitemapPolicy`) and `audit`. `sitemap-xml.js` is
-edge-safe: it may not import `node:` modules or any Node-zone file. `build/` is in the Node zone.
+`runtime-snapshot.js`), `config` (`resolveSitemapPolicy`, `isPlainFilename`), `serving`
+(`isPlainFilename`) and `audit`. `sitemap-xml.js` and `sitemap-alias-name.js` are edge-safe: they
+may not import `node:` modules or any Node-zone file. `build/` is in the Node zone.
 Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 [`architecture.config.js`](../../../testing/checks/architecture.config.js)).
 
@@ -82,6 +84,9 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
   validation still suppresses the line.
 - `emitSitemapAlias` never overwrites an existing target and never throws: every failure is a
   warning.
+- One alias name rule, `isPlainFilename`: a name the alias writer refuses (for example
+  `maps/sitemap.xml`) is never claimed as an owned path at request time, and `resolveConfig` warns
+  about it once.
 - `validateLocalSitemap` never fetches a reference. An index may traverse only regular,
   non-symlink files beneath the build output, on the configured origin.
 - `parseSitemapXml` is strict on purpose: an HTML-style parser repairs malformed XML and would make

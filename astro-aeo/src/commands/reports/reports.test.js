@@ -226,6 +226,28 @@ describe('component and ownership changes', () => {
     expect(changesReport(snapshot([], [], false), old).pages[0].status).toBe('unconfirmed-addition');
     expect(changesReport(old, snapshot([])).pages[0].status).toBe('removed');
   });
+  it('gates on a RAG hash change only when both inventories are complete', () => {
+    const rag = (text, complete = true) => createPageSnapshot([sourcePage()], [], complete, [{ id: 'page:/guide', text }]);
+    const confirmed = changesReport(rag('a'), rag('b'));
+    expect(confirmed.ragChanged).toBe(true);
+    expect([confirmed.pages, confirmed.artifacts]).toEqual([[], []]);
+    expect(changesFail(confirmed, 'changed')).toBe(true);
+    expect(changesFail(confirmed, 'any')).toBe(true);
+    expect(changesFail(confirmed, 'removed')).toBe(false);
+    expect(changesFail(confirmed, 'none')).toBe(false);
+    for (const report of [changesReport(rag('a', false), rag('b')), changesReport(rag('a'), rag('b', false))]) {
+      expect(report.ragChanged).toBe(true);
+      expect(changesFail(report, 'changed')).toBe(false);
+      expect(changesFail(report, 'any')).toBe(false);
+      assertContract(report, 'changes-report-v1');
+    }
+    // RAG turned on between builds: the hash appears in one snapshot only, which is a change.
+    const enabled = changesReport(snapshot(), rag('a'));
+    expect(enabled.ragChanged).toBe(true);
+    expect(changesFail(enabled, 'changed')).toBe(true);
+    expect(changesFail(changesReport(snapshot([sourcePage()], [], false), rag('a')), 'changed')).toBe(false);
+    expect(changesFail(changesReport(rag('a'), rag('a')), 'any')).toBe(false);
+  });
   it('rejects forged evidence fields, traversal and duplicate identities', () => {
     expect(() => assertSnapshot({ ...snapshot(), sourceBody: 'secret' })).toThrow('does not match');
     expect(() =>
@@ -877,6 +899,9 @@ describe('published report contracts match their producers', () => {
     expect(() => assertContract(event({ pathKind: 'unlisted' }), 'analytics-event-v1')).toThrow();
     expect(() => assertContract(event({ crawler: { identity: 'GPTBot', classification: 'unclassified' } }), 'analytics-event-v1')).toThrow();
     expect(() => assertContract(event({ crawler: { identity: 'unknown', classification: 'claimed' } }), 'analytics-event-v1')).toThrow();
+    // The schema alone rejects the paths the runtime never emits and the traffic report refuses.
+    for (const path of ['//host', '/../secret', '/a/..', '/a\\b', '/a?b', 'guide']) expect(() => assertContract(event({ path }), 'analytics-event-v1')).toThrow();
+    for (const path of ['/', '/docs/users/[id]', '/.well-known/llms.txt', '/%2e%2e/x']) expect(() => assertContract(event({ path }), 'analytics-event-v1')).not.toThrow();
     const report = trafficReport(JSON.stringify(event()));
     expect(() => assertContract(report, 'analytics-report-v1')).not.toThrow();
     expect(() => assertContract({ ...report, paths: [{ key: '/guide?token=x', observed: 1 }] }, 'analytics-report-v1')).toThrow();
@@ -904,6 +929,9 @@ describe('published report contracts match their producers', () => {
     expect(() => assertContract(report([{ ...chunk, id: chunk.pageId }]), 'rag-report-v1')).toThrow();
     for (const pathname of ['//host', '/../secret', '/a\\b', '/a\u2028/../secret', '/' + 'a'.repeat(2048)]) expect(() => assertContract(report([{ ...page, metadata: { ...page.metadata, pathname } }]), 'rag-report-v1')).toThrow();
     for (const url of ['file:///etc/passwd', 'https://user:secret@example.test/']) expect(() => assertContract(report([{ ...page, metadata: { ...page.metadata, url } }]), 'rag-report-v1')).toThrow();
+    // The host and port rule of the configuration schema: no port the URL parser rejects.
+    for (const url of ['https://example.com:99999/', 'https://example.com:65536/', 'https://exa:mple.com:80/']) expect(() => assertContract(report([{ ...page, metadata: { ...page.metadata, url } }]), 'rag-report-v1')).toThrow();
+    for (const url of ['https://[::1]:8080/a', 'https://example.com:65535/', 'http://example.test/guide/']) expect(() => assertContract(report([{ ...page, metadata: { ...page.metadata, url } }]), 'rag-report-v1')).not.toThrow();
   });
   it('accepts a processing trace with more than 100,000 stages', () => {
     const stages = Array.from({ length: 100001 }, () => ({

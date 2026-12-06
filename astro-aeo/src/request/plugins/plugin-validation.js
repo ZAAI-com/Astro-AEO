@@ -93,6 +93,28 @@ export function isGraphEnvelope(value, expected) {
   return candidate.normalizedGraph === undefined || candidate.normalizedGraph === null || isAeoGraph(candidate.normalizedGraph, candidate.page.canonicalUrl);
 }
 
+/**
+ * The artifact representation a runtime plugin may serve: a string body and a
+ * content type of 1 to 200 characters with a `/` and no control characters.
+ * The build checks runtime claims with it too, so a type the request handler
+ * would refuse fails the build instead of every request.
+ * @param {unknown} value
+ * @returns {value is { body: string; contentType: string }}
+ */
+export function isRepresentation(value) {
+  const representation = /** @type {any} */ (value);
+  return Boolean(
+    value &&
+      typeof value === 'object' &&
+      typeof representation.body === 'string' &&
+      typeof representation.contentType === 'string' &&
+      representation.contentType.length > 0 &&
+      representation.contentType.length <= 200 &&
+      representation.contentType.includes('/') &&
+      !/[\r\n\u0000-\u001f\u007f]/.test(representation.contentType),
+  );
+}
+
 /** @param {unknown} value */
 function isRepresentations(value) {
   if (!isPlainObject(value)) return false;

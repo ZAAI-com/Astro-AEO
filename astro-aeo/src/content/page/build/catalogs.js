@@ -114,7 +114,7 @@ function localCatalogExtension(module, specifier) {
   try {
     return extname(fileURLToPath(new URL(specifier))).toLowerCase();
   } catch {
-    return extname(module.replace(/[?#].*$/, '')).toLowerCase();
+    return extname(value.replace(/[?#].*$/, '')).toLowerCase();
   }
 }
 

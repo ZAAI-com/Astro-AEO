@@ -2,6 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { PACKAGE_ROOT } from '../ops/lib/paths.mjs';
+import { missingBenchmarkMeasurements } from './comparison.mjs';
 
 const argv = process.argv.slice(2);
 // A shared developer machine can measure deterministic sizes but not timings.
@@ -28,6 +29,12 @@ if (!report.environment?.runnerClass) {
 }
 if (report.failures?.length) {
   throw new Error(`Refusing to record a failing benchmark: ${report.failures.join('; ')}`);
+}
+// A report from a run without a request origin or adapter bundles has no failures, but a
+// baseline written from it would silently stop later runs comparing what it lacks.
+const missing = missingBenchmarkMeasurements(report, { sizesOnly });
+if (missing.length > 0) {
+  throw new Error(`Refusing to record an incomplete benchmark${sizesOnly ? ' (--sizes-only)' : ''}: ${missing.join('; ')}`);
 }
 
 const { rawSamplesMs: _rawSamples, ...requests } = report.requests ?? {};

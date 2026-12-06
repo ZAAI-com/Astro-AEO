@@ -15,4 +15,4 @@
 - [ ] Commit titles are imperative and capitalized, say what and why, are at most 50 characters, and have no conventional-commit prefix (for example "Add path helpers so tools survive file moves").
 - [ ] No em dashes in docs, comments or commit messages.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and conventions. Security problems go through [SECURITY.md](SECURITY.md), not a pull request.
+See [CONTRIBUTING.md](https://github.com/ZAAI-com/Astro-AEO/blob/main/.github/CONTRIBUTING.md) for setup and conventions. Security problems go through [SECURITY.md](https://github.com/ZAAI-com/Astro-AEO/blob/main/.github/SECURITY.md), not a pull request.

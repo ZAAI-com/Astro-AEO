@@ -16,7 +16,8 @@ export function auditApplicability(pages, options) {
   const links = pages.some((page) => page.renderedHtml && page.links.length > 0);
   const evidence = {
     discovery: [options.discoveryObserved ? 'applicable' : 'unknown', options.discoveryObserved ? 'Discovery artifacts were inspected.' : 'Discovery artifacts were not inspected.'],
-    metadata: [indexable ? 'applicable' : any ? 'not-applicable' : 'unknown', indexable ? 'Indexable page metadata was observed.' : any ? 'Observed pages are noindex.' : 'No page metadata was observed.'],
+    // Only a complete inventory shows that no page is indexable; a partial one may have missed it.
+    metadata: [indexable ? 'applicable' : any && complete ? 'not-applicable' : 'unknown', indexable ? 'Indexable page metadata was observed.' : any && complete ? 'Observed pages are noindex.' : any ? 'No indexable page was observed in this inventory.' : 'No page metadata was observed.'],
     markdown: [markdown ? 'applicable' : 'unknown', markdown ? 'Published companion content was observed.' : 'No published companion content was observed.'],
     corpus: [options.corpusObserved ? 'applicable' : 'unknown', options.corpusObserved ? 'Corpus artifacts were inspected.' : 'Corpus artifacts were not inspected.'],
     'structured-data': [graph ? 'applicable' : any && complete ? 'not-applicable' : 'unknown', graph ? 'Structured data declarations were observed.' : 'No structured data declarations were observed in this inventory.'],
