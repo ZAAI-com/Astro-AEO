@@ -19,7 +19,7 @@ inputs:
     description: 'Upload the SARIF report to GitHub code scanning. Requires the security-events write permission.'
     default: 'true'
   sarif-file:
-    description: Where to write the SARIF report, relative to the working directory.
+    description: Where to write the SARIF report, relative to the working directory or absolute.
     default: astro-aeo.sarif
   args:
     description: Extra arguments for `astro-aeo audit`, such as `--base /docs` or `--max-pages 200`.
@@ -51,16 +51,40 @@ runs:
         annotations=$(mktemp)
         summary=$(mktemp)
         trap 'rm -f "$annotations" "$summary"' EXIT
+        # Code scanning reads SARIF paths from the repository root. When the target is a folder inside
+        # the repository and the installed CLI knows --sarif-root (2.2.0 and later), pass the folder's
+        # path from there. A URL target has no files; --sarif-root in args overrides this.
+        sarif_root=()
+        if npx --no-install astro-aeo --help 2>/dev/null | grep -q -e '--sarif-root'; then
+          AEO_REPOSITORY=$(git rev-parse --show-toplevel 2>/dev/null || printf '%s' "$GITHUB_WORKSPACE")
+          export AEO_REPOSITORY
+          root=$(node -e '
+            const { realpathSync } = require("node:fs");
+            const { isAbsolute, relative, resolve, sep } = require("node:path");
+            if (/^https?:\/\//i.test(process.env.AEO_TARGET)) process.exit(0);
+            try {
+              const path = relative(realpathSync(process.env.AEO_REPOSITORY), realpathSync(resolve(process.env.AEO_TARGET)));
+              if (path !== ".." && !path.startsWith(".." + sep) && !isAbsolute(path)) process.stdout.write(path.split(sep).join("/") || ".");
+            } catch {}
+          ')
+          if [ -n "$root" ]; then sarif_root=(--sarif-root "$root"); fi
+        fi
         # shellcheck disable=SC2086
-        npx --no-install astro-aeo audit "$AEO_TARGET" --format sarif --output "$AEO_SARIF" --fail-on "$AEO_FAIL_ON" --github-output "$annotations" --summary-output "$summary" $AEO_ARGS
+        npx --no-install astro-aeo audit "$AEO_TARGET" --format sarif --output "$AEO_SARIF" --fail-on "$AEO_FAIL_ON" --github-output "$annotations" --summary-output "$summary" "${sarif_root[@]}" $AEO_ARGS
         code=$?
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
-        echo "sarif-file=$PWD/$AEO_SARIF" >> "$GITHUB_OUTPUT"
+        # An absolute sarif-file stays as given; the upload runs only when the report was written.
+        case "$AEO_SARIF" in
+          /* | [A-Za-z]:[\\/]*) sarif=$AEO_SARIF ;;
+          *) sarif=$PWD/$AEO_SARIF ;;
+        esac
+        echo "sarif-file=$sarif" >> "$GITHUB_OUTPUT"
+        if [ -f "$sarif" ]; then echo "sarif-written=true" >> "$GITHUB_OUTPUT"; fi
         cat "$annotations"
         cat "$summary" >> "$GITHUB_STEP_SUMMARY"
         exit 0
 
-    - if: ${{ inputs.upload-sarif == 'true' && hashFiles(format('{0}/{1}', inputs.working-directory, inputs.sarif-file)) != '' }}
+    - if: ${{ inputs.upload-sarif == 'true' && steps.audit.outputs.sarif-written == 'true' }}
       uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         sarif_file: ${{ steps.audit.outputs.sarif-file }}
