@@ -31,6 +31,13 @@ Delivery options:
 | `jsonl` | Node adapter, Node-based development or preview only (not workerd/Deno); default `.astro/aeo-analytics/events-v1.jsonl`, mode `0600`, serialized appends, no symlinks or paths escaping the project. |
 | `webhook` | `{ type: 'webhook', url: 'https://events.example.test', headers: { Authorization: { env: 'EVENT_TOKEN', prefix: 'Bearer ' } } }`; secrets resolved at request time, one-event envelopes, redirects rejected, two-second timeout. |
 | `opentelemetry` | An HTTPS `endpoint` for OTLP/HTTP JSON, or separately installed optional `@opentelemetry/api` peer. Counters have bounded attributes, never path attributes. Edge helpers can inject a meter-backed sink. |
+
+The OTLP endpoint receives one monotonic delta sum point, `astro_aeo.requests` with value 1, per
+event. Each attribute set is one delta stream, kept per sink (one per server instance): a point
+starts at the previous point's time for that stream, the first at the time the sink was created,
+so intervals are contiguous, never overlap and are never empty. Two events on the same millisecond
+get times one nanosecond apart. This follows the OpenTelemetry metrics data model; it has not been
+checked against a particular collector.
 | `module` | `{ type: 'module', module: './analytics.mjs', options: { ... } }`; strict JSON options and a default export `{ apiVersion: 1, createSink(options) }` returning a function `(event) => void | Promise<void>`. Setup is preflighted. |
 
 Strict preflight failures reject configuration; non-strict failures disable delivery with
@@ -133,7 +140,7 @@ line on purpose, so its targets are pinned (see below). Enforced by `testing/che
 | Test | Project | Covers |
 | --- | --- | --- |
 | `observe.test.js` | `unit` | Response identity, the bounded event, the request headers read, scope and sampling. |
-| `delivery.test.js` | `unit` | The console marker, webhook secrets, envelopes and timeout, OpenTelemetry counters without path attributes. |
+| `delivery.test.js` | `unit` | The console marker, webhook secrets, envelopes and timeout, OpenTelemetry counters without path attributes, contiguous and strictly ordered OTLP delta intervals per attribute set. |
 | `analytics-middleware.test.js` | `unit` | The wrapper: facts captured before a rewrite, provider lifetimes, development console, artifact identities. |
 | `build/analytics-plugin.test.js` | `unit` | Identical projection when absent or disabled, surface mapping, rejection of unobservable builds. |
 | `node/jsonl-sink.test.js` | `unit` | Private serialized appends, refusal of symlinks, recovery after failure. |
