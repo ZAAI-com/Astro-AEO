@@ -1,0 +1,29 @@
+docs/README.md
+  s_6e417685d83f35::t_6c9ad5989c148b 190-198
+.changeset/sarif-repository-paths.md
+  s_6e417685d83f35::t_6ddc8e3706762a 6
+.github/workflows/W1-Test.yml
+  s_6e417685d83f35::t_2c4a926a975111 180-182
+action.yml
+  s_6e417685d83f35::t_9e8ab027dd6cfd 22,54-71,73,76-82,87
+astro-aeo/README.md
+  s_6e417685d83f35::t_456e984738f7bc 190-198
+astro-aeo/testing/checks/action.test.js
+  s_6e417685d83f35::t_732bb30e0989b5 33-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "007122f2838fb736d7851a5ff7c3654d2669a0a6",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
