@@ -77,7 +77,9 @@ own peer and nothing else outside the bare-import allowlist (`BARE_ALLOW_PER_FIL
   graph. A module that fails to load is omitted with a `markdown-renderer-load-failed` diagnostic,
   so it can never break the HTML build or server startup. The message includes the reason only for
   a `MarkdownRendererShapeError`, which this package authors; an arbitrary import error can carry
-  paths or secrets and is never surfaced.
+  paths or secrets and is never surfaced. A Windows path rooted without a drive letter (such as
+  `\site\renderer.mjs`) in a build on another platform is omitted the same way, with a shape error
+  that says the drive is missing; a remote URL stays a configuration error.
 - Inline renderer functions cannot cross the build/runtime module boundary. They are accepted only
   for fully prerendered builds, which `assertInlineMarkdownRenderersSupported` checks after routes
   resolve.

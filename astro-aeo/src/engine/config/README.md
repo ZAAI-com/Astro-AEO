@@ -97,7 +97,7 @@ aeo({
       alias: {
         enabled: true,               // mirror the generated index when /sitemap.xml is free
         sourceFilename: 'sitemap-index.xml',  // defaults to the @astrojs/sitemap filenameBase output
-        outputFilename: 'sitemap.xml',        // conventional filename written at the build root
+        outputFilename: 'sitemap.xml',        // bare filename written at the build root; one with a '/' warns and is not written
       },
     },
 
@@ -140,8 +140,8 @@ aeo({
     strictReferences: true,
     corpus: {
       enabled: false,
-      graphPath: '/schema/graph.jsonld',
-      mapPath: '/schema/schema-map.xml',
+      graphPath: '/schema/graph.jsonld',   // exact pathnames; a path ending in .gz warns (written
+      mapPath: '/schema/schema-map.xml',   // uncompressed, and never served at request time)
     },
   },
 
@@ -178,7 +178,8 @@ and `analytics` (`enabled: false`, `scope: 'agents'`, `sampleRate: 1`, `strict: 
 Analytics adapters use a `type` of `console`, `jsonl`, `webhook`, `opentelemetry`, or `module`.
 IP, query and referrer privacy settings accept only `'omit'`. Delivery headers use runtime
 environment references such as `{ Authorization: { env: 'AEO_TOKEN', prefix: 'Bearer ' } }`,
-never build-time secret values. Invalid booleans, enum values and new options report their
+never build-time secret values. A `content-type` header is ignored with a warning: delivery always
+sends its own. Invalid booleans, enum values and new options report their
 configuration path through `AeoConfigError`. A module option (`corpus.tokenizer.module`,
 `analytics.adapter.module`) accepts a relative or absolute path, a Windows drive or UNC path, a
 `file:` URL in any letter case, or a package specifier, and rejects any other scheme.
@@ -189,7 +190,7 @@ configuration path through `AeoConfigError`. A module option (`corpus.tokenizer.
 
 | File | Role |
 | --- | --- |
-| `config.js` | `resolveConfig`: rejects removed 1.0 keys, warns about unknown keys through the `CONFIG_SHAPE` table, applies defaults and calls the section validators. Also exports `DEFAULT_SECTIONS` and re-exports `assertExactPathname` and `resolveSiteMeta` (which lives in `src/content/page/site-meta.js`). |
+| `config.js` | `resolveConfig`: rejects removed 1.0 keys, warns about unknown keys through the `CONFIG_SHAPE` table and about unchecked sections that are not objects (`DEFAULTED_SECTIONS`), applies defaults and calls the section validators. Also exports `DEFAULT_SECTIONS` and re-exports `assertExactPathname` and `resolveSiteMeta` (which lives in `src/content/page/site-meta.js`). |
 | `config-removed.js` | The `LEGACY_MOVES` table of 1.0 keys removed in 2.0, `assertNoRemovedKeys`, `liftLegacy` and `printMigration` (the paste-ready replacement block). |
 | `config-features.js` | `validateScalarOptions` (boolean and enum checks that run before defaults can hide bad input) and the resolvers for `markdown.cacheControl`, `corpus.versions`, `corpus.rag` and `analytics`. |
 | `config-profile.js` | Resolves `site.profile.origins`: per-origin overrides that inherit the shared profile values but never its `enabled` flag. |
@@ -225,7 +226,16 @@ re-exported here. Enforced by `testing/checks/architecture.test.js` (rules and a
 - `CONFIG_SHAPE` in `config.js` lists every known key. An unknown key is warned about and ignored,
   not rejected; a key set to `undefined` is treated exactly like an absent key, both for warnings
   and for defaults. Subtrees marked `PASSTHROUGH` (for example `site.organization`,
-  `metadata.defaults`, `corpus.tokenizer.options`) are not checked key by key.
+  `metadata.defaults`, `corpus.tokenizer.options`) are not checked key by key. A section that no
+  validator checks (`DEFAULTED_SECTIONS` in `config.js`, for example `corpus.runtime`) but that is
+  set to a value other than an object or `null` is warned about in the same pass and resolves to
+  its defaults; the other sections reject such a value.
+- A few values that build today but cannot work warn once in `resolveConfig` instead of throwing,
+  because a minor release must not fail a configuration that builds:
+  `discovery.sitemap.alias.outputFilename` that is not a bare filename (the alias writer refuses
+  it, so the alias is not written and its path is not claimed), and, with the schema corpus
+  enabled, a `schema.corpus.graphPath` or `mapPath` ending in `.gz` (the file holds plain JSON-LD
+  or XML, and the request handler never serves a `.gz` path).
 - Invalid values throw `AeoConfigError` (from `src/base/shared/errors.js`) with the configuration
   path in the message.
 - When adding or changing an option, keep these aligned in the same change: `config.js` and
@@ -241,7 +251,7 @@ re-exported here. Enforced by `testing/checks/architecture.test.js` (rules and a
 
 | Test | Covers |
 | --- | --- |
-| `config.test.js` | `resolveConfig` defaults, validation errors and `resolveSiteMeta`. |
+| `config.test.js` | `resolveConfig` defaults, validation errors, configuration warnings and `resolveSiteMeta`. |
 | `config-features.test.js` | The 1.6 option contracts, including what reaches the runtime projection (`src/request/serving/build/serialize.js`). |
 | `config-removed.test.js` | `LEGACY_MOVES`, the removed-key error message, `liftLegacy` and `printMigration`. |
 | `src/engine/integration/config-compat.e2e.test.js` | Builds `fixtures/golden/config-compat` twice (see below). |

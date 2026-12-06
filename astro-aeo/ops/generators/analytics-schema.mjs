@@ -1,4 +1,5 @@
 import { ANALYTICS_CRAWLER_REGISTRY } from '../../src/discovery/crawler-registry.js';
+import { SAFE_PATHNAME_PATTERN } from './rag-schema.mjs';
 const object = (properties) => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
 /** The privacy-fixed wire contract, not an arbitrary request logging envelope. */
 export function buildAnalyticsEventSchema() {
@@ -13,7 +14,8 @@ export function buildAnalyticsEventSchema() {
       registryVersion: { type: 'string', minLength: 1, maxLength: 16, pattern: '^\\d+$' },
       method: { enum: ['GET', 'HEAD'] },
       status: { type: 'integer', minimum: 0, maximum: 599 },
-      path: { type: 'string', minLength: 1, maxLength: 2048, pattern: '^(?:/[^?#\\u0000-\\u001f\\u007f]*|\\(unlisted\\))$' },
+      // The pathname rule the RAG and report schemas share, or the sentinel for an unlisted path.
+      path: { type: 'string', minLength: 1, maxLength: 2048, pattern: `${SAFE_PATHNAME_PATTERN}|^\\(unlisted\\)$` },
       pathKind: { enum: ['inventory', 'artifact', 'pattern', 'unlisted'] },
       crawler: object({ identity: { enum: ['unknown', ...ANALYTICS_CRAWLER_REGISTRY.map(({ token }) => token)] }, classification: { enum: ['claimed', 'unclassified'] } }),
       representation: { enum: ['html', 'markdown', 'artifact', 'redirect', 'other'] },

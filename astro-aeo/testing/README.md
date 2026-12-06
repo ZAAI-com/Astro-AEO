@@ -43,7 +43,7 @@ pnpm run demo:build    # build the demo site
 pnpm run demo:validate # run the validator CLI on the demo build
 pnpm run test:ssr      # adapter e2e (builds and boots @astrojs/node)
 pnpm run test:trailing # always/never/ignore under a base path on the Node adapter
-pnpm run test:adapters # build five adapters; request-test Node, workerd, Deno, and Bun
+pnpm run test:adapters # build six adapters; request-test Node, workerd, Deno, and Bun
 pnpm run release:check # schema, compatibility, tarball, adapters, and benchmarks
 pnpm run test:starter      # the starter tool's node:test suite (see below)
 pnpm run typecheck:starter # the starter tool's JSDoc types
@@ -113,7 +113,7 @@ of `src/`, the test sits in the tool's folder.
 | `FIXTURES` | `fixtures` |
 | `fixture(...segments)` | A path inside it, for example `fixture('sites', 'demo')` |
 | `ASTRO_BIN` | The Astro CLI entry, to spawn with `process.execPath` |
-| `installedBin(root, name, command?)` | A package's CLI entry as installed for the project at `root`, for example an example's own Astro |
+| `installedBin(root, name, command?)` | A package's CLI entry as installed for the project at `root`, for example an example's own Astro (from [`ops/lib/commands.mjs`](../ops/lib/commands.mjs), which the release scripts share) |
 | `CLI_BIN` | The `astro-aeo` CLI entry, read from `package.json` `bin` |
 
 Tests do not compute the repository root or a fixture path themselves (no per-file `REPO`
@@ -142,7 +142,7 @@ exist only at the root, because they cover the whole repository.
 | `pnpm run test:watch` | The `unit` project in watch mode |
 | `pnpm run test:dev` | Dev-server e2e tests (`*.dev.test.js`, starts `astro dev`) |
 | `pnpm run test:ssr` | Adapter e2e tests (`*.ssr.test.js`, builds and boots `@astrojs/node`) |
-| `pnpm run test:adapters` | Builds the five adapter fixtures, then runs the request contract on Node, workerd, Deno and Bun |
+| `pnpm run test:adapters` | Builds the six adapter fixtures, then runs the request contract on Node, workerd, Deno and Bun |
 | `pnpm run test:edge` | The Cloudflare edge handler in workerd |
 | `pnpm run test:examples` | Builds and audits every project in `examples/` |
 | `pnpm run test:trailing` | Trailing-slash matrix under a base path on the Node adapter |
@@ -273,9 +273,11 @@ that is not empty and an unknown template, `--dry-run`, `--list`, `--version`, p
 sanitizing, writes that would leave the folder, and the install step with a stand-in package
 manager on `PATH`. It also scaffolds every example into a temporary folder and compares the result
 with the files git tracks in that example: byte for byte, except `package.json`, whose `name` and
-`astro-aeo` range are the only differences, and Markdown whose links leave the example. The starter
-reads `examples/` directly through `git ls-files`, so the tests need git and a clone of the
-repository.
+`astro-aeo` range are the only differences, and Markdown whose links leave the example. It also
+checks that every example tracks a `.gitignore` listing `node_modules/`, `dist/`, `.astro/`, `.env`
+and `.env.*`, since a scaffolded project has no other. The starter reads `examples/` directly
+through `git ls-files`, so the tests need git and a clone of the repository; a folder of
+`examples/` that git does not track is not an example.
 
 `release/starter-smoke.mjs`, a step of the full release gate, runs the starter from
 the working tree to scaffold `blog` and `starlight` outside the repository, installs them with the

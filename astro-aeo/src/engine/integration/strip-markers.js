@@ -1,6 +1,6 @@
 // @ts-check
 import { writeFileSync } from 'node:fs';
-import { stripMarkersFromHtml } from '../../content/page/page-marker.js';
+import { MARKER_ATTRIBUTE_TEXT, stripMarkersFromHtml } from '../../content/page/page-marker.js';
 import { stripAeoHeadMarkers } from '../../graph/semantic/head.js';
 
 /**
@@ -25,8 +25,9 @@ export function stripSourceMarkers(rawPages, source, writer) {
     if (!read) continue;
     const { html, htmlPath } = read;
     // A substring test first: most pages have no marker, and this avoids running
-    // the pattern over every byte of every page in the build.
-    if (!html.includes('data-astro-aeo-marker') && !html.includes('data-astro-aeo-head')) continue;
+    // the pattern over every byte of every page in the build. The marker test
+    // ignores letter case, like the attribute matcher that removes it.
+    if (!MARKER_ATTRIBUTE_TEXT.test(html) && !html.includes('data-astro-aeo-head')) continue;
     /** @param {string} value */
     const clean = (value) => stripAeoHeadMarkers(stripMarkersFromHtml(value));
     const cleaned = clean(html);

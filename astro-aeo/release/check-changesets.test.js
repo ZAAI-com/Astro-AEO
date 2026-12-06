@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { statSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -7,6 +7,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { PACKAGE_ROOT, REPO_ROOT } from '../testing/paths.js';
+import { checkChangesets, shipsFrom } from './check-changesets.mjs';
 
 const packageJson = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
 const writtenConfig = JSON.parse(await readFile(resolve(REPO_ROOT, '.changeset', 'config.json'), 'utf8'));
@@ -197,6 +198,121 @@ async function changedWith(paths) {
 function git(...args) {
   execFileSync('git', args, {
     cwd: repo,
+    stdio: 'pipe',
+    env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
+  });
+}
+
+describe('shipped files', () => {
+  const options = { packageDirectory: PACKAGE_DIR, files: packageJson.files };
+
+  test('are the files package.json packs and the sources of its synced copies', () => {
+    const packed = SHIPPED.filter((path) => path !== `${PACKAGE_DIR}/package.json`);
+    expect(packed.filter((path) => !shipsFrom(path, options))).toEqual([]);
+    expect(['docs/README.md', 'LICENSE'].every((path) => shipsFrom(path, options))).toBe(true);
+  });
+
+  test('exclude colocated tests, maintainer notes, tooling, the manifest and other repository files', () => {
+    const others = [...COLOCATED_TESTS, ...UNSHIPPED.filter((path) => path !== 'docs/README.md' && path !== 'LICENSE'), ...STARTER, `${PACKAGE_DIR}/package.json`, `${PACKAGE_DIR}/src/tsconfig.json`];
+    expect(others.filter((path) => shipsFrom(path, options))).toEqual([]);
+  });
+});
+
+describe('check-changesets', () => {
+  // The CLI runs from its own install, so the throwaway repository needs no node_modules.
+  const cliManifest = createRequire(import.meta.url).resolve('@changesets/cli/package.json');
+  /** @type {string} */
+  let cliBin;
+  beforeAll(async () => {
+    cliBin = resolve(dirname(cliManifest), JSON.parse(await readFile(cliManifest, 'utf8')).bin.changeset);
+  });
+  /** @type {import('./check-changesets.mjs').RunChangeset} */
+  const runChangeset = (args, cwd) => spawnSync(process.execPath, [cliBin, ...args], { cwd, encoding: 'utf8' });
+  const PATCH = '---\n"astro-aeo": patch\n---\n\nFix a thing.\n';
+  const EMPTY = '---\n---\n\nDocs only.\n';
+
+  /**
+   * A throwaway repository shaped like this one, committed at version 1.0.0, then edited in
+   * the working tree. New files are staged so Changesets sees them in `git diff`.
+   * @param {Record<string, string>} edits Repository-relative path to new contents.
+   */
+  async function check(edits) {
+    const root = await mkdtemp(join(tmpdir(), 'astro-aeo-check-changesets-'));
+    try {
+      const base = {
+        'package.json': '{"name":"workspace","private":true}\n',
+        'pnpm-workspace.yaml': `packages:\n  - '${PACKAGE_DIR}'\n`,
+        '.changeset/config.json': `${JSON.stringify(writtenConfig, null, 2)}\n`,
+        '.changeset/README.md': 'Changesets\n',
+        'docs/README.md': 'base\n',
+        LICENSE: 'base\n',
+        [`${PACKAGE_DIR}/package.json`]: `${JSON.stringify({ name: 'astro-aeo', version: '1.0.0', files: packageJson.files })}\n`,
+        [`${PACKAGE_DIR}/CHANGELOG.md`]: '# astro-aeo\n\n## 1.0.0\n\nFirst.\n',
+        [`${PACKAGE_DIR}/README.md`]: 'base\n',
+        [`${PACKAGE_DIR}/src/entries/index.js`]: 'base\n',
+        [`${PACKAGE_DIR}/src/engine/config/config.test.js`]: 'base\n',
+      };
+      for (const [path, text] of Object.entries(base)) await put(root, path, text);
+      gitIn(root, 'init', '--quiet');
+      gitIn(root, 'add', '--all');
+      gitIn(root, '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', 'commit', '--quiet', '--no-verify', '-m', 'base');
+      for (const [path, text] of Object.entries(edits)) await put(root, path, text);
+      gitIn(root, 'add', '--all');
+      return await checkChangesets({ since: 'HEAD', repoRoot: root, packageRoot: join(root, PACKAGE_DIR), runChangeset });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }
+
+  test('fails when a shipped file changed and only an empty changeset was added', async () => {
+    const result = await check({ [`${PACKAGE_DIR}/src/entries/index.js`]: 'edited\n', '.changeset/docs.md': EMPTY });
+    expect(result.ok).toBe(false);
+    expect(result.message).toBe(
+      `Shipped files changed since HEAD (${PACKAGE_DIR}/src/entries/index.js), but the changesets added since then are empty (.changeset/docs.md), so none releases astro-aeo. Run "pnpm changeset" and select astro-aeo: an empty changeset covers only docs, tests and maintenance.`,
+    );
+  });
+
+  test('fails when only docs/README.md changed, whose synced copy ships, without a changeset', async () => {
+    const result = await check({ 'docs/README.md': 'edited\n' });
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain('Shipped files changed since HEAD (docs/README.md), but no changeset was added since then, so none releases astro-aeo.');
+  });
+
+  test('passes when a shipped file changed and a changeset releases astro-aeo', async () => {
+    const result = await check({ [`${PACKAGE_DIR}/src/entries/index.js`]: 'edited\n', '.changeset/docs.md': EMPTY, '.changeset/fix.md': PATCH });
+    expect(result).toMatchObject({ ok: true, message: 'Changeset coverage is valid since HEAD.' });
+  });
+
+  test('passes when only a test changed and an empty changeset was added', async () => {
+    const result = await check({ [`${PACKAGE_DIR}/src/engine/config/config.test.js`]: 'edited\n', '.changeset/tests.md': EMPTY });
+    expect(result).toMatchObject({ ok: true, message: 'Changeset coverage is valid since HEAD.' });
+  });
+
+  test('still fails when a shipped file changed without any changeset', async () => {
+    const result = await check({ [`${PACKAGE_DIR}/src/entries/index.js`]: 'edited\n' });
+    expect(result).toMatchObject({ ok: false, message: 'Published-package changes since HEAD require a pending changeset or an already-versioned release.' });
+  });
+
+  test('still passes when the changesets were already consumed into a new version and its changelog', async () => {
+    const result = await check({
+      [`${PACKAGE_DIR}/src/entries/index.js`]: 'edited\n',
+      [`${PACKAGE_DIR}/package.json`]: `${JSON.stringify({ name: 'astro-aeo', version: '1.0.1', files: packageJson.files })}\n`,
+      [`${PACKAGE_DIR}/CHANGELOG.md`]: '# astro-aeo\n\n## 1.0.1\n\n### Patch Changes\n\n- Fix a thing.\n\n## 1.0.0\n\nFirst.\n',
+    });
+    expect(result).toMatchObject({ ok: true, message: 'Changesets were already consumed into version 1.0.1 and its changelog since HEAD.' });
+  });
+});
+
+/** @param {string} root @param {string} path @param {string} text */
+async function put(root, path, text) {
+  await mkdir(dirname(join(root, path)), { recursive: true });
+  await writeFile(join(root, path), text);
+}
+
+/** @param {string} cwd @param {...string} args */
+function gitIn(cwd, ...args) {
+  execFileSync('git', args, {
+    cwd,
     stdio: 'pipe',
     env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
   });

@@ -23,9 +23,21 @@ export function createOpenTelemetrySink(options) {
   }
   if (!options.endpoint) throw new TypeError('astro-aeo: OpenTelemetry requires an optional-peer meter or an HTTPS OTLP endpoint');
   httpsUrl(options.endpoint);
+  const clock = options.clock ?? Date.now;
+  const created = BigInt(Math.trunc(clock())) * 1000000n;
+  // A delta stream (one per attribute set) has contiguous, non-overlapping intervals: each point
+  // starts at the previous point's time, the first at sink creation (OpenTelemetry metrics data
+  // model). A point never repeats or precedes its stream's last time, so it is bumped by 1 ns.
+  /** @type {Map<string, bigint>} */
+  const last = new Map();
   return async (event) => {
-    const time = String(BigInt(Math.trunc((options.clock ?? Date.now)())) * 1000000n);
     const values = attributes(event);
+    const stream = JSON.stringify(values);
+    const start = last.get(stream) ?? created;
+    const now = BigInt(Math.trunc(clock())) * 1000000n;
+    const end = now > start ? now : start + 1n;
+    last.set(stream, end);
+    const time = String(end);
     await post(
       /** @type {string} */ (options.endpoint),
       {
@@ -41,7 +53,12 @@ export function createOpenTelemetrySink(options) {
                       aggregationTemporality: 1,
                       isMonotonic: true,
                       dataPoints: [
-                        { startTimeUnixNano: time, timeUnixNano: time, asInt: '1', attributes: Object.entries(values).map(([key, value]) => ({ key, value: typeof value === 'number' ? (Number.isInteger(value) ? { intValue: String(value) } : { doubleValue: value }) : { stringValue: value } })) },
+                        {
+                          startTimeUnixNano: String(start),
+                          timeUnixNano: time,
+                          asInt: '1',
+                          attributes: Object.entries(values).map(([key, value]) => ({ key, value: typeof value === 'number' ? (Number.isInteger(value) ? { intValue: String(value) } : { doubleValue: value }) : { stringValue: value } })),
+                        },
                       ],
                     },
                   },
@@ -68,6 +85,8 @@ function httpsUrl(value) {
 async function post(url, body, options) {
   const headers = new Headers({ 'content-type': 'application/json' });
   for (const [name, reference] of Object.entries(options.headers ?? {})) {
+    // The sink always sends its own content type, so a configured one is never resolved or used.
+    if (name.toLowerCase() === 'content-type') continue;
     const secret = options.secret?.(reference.env);
     if (!secret) throw new Error('astro-aeo: analytics runtime secret is unavailable');
     headers.set(name, `${reference.prefix ?? ''}${secret}`);

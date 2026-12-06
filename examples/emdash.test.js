@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { auditDist } from '../astro-aeo/src/commands/audit/local.js';
 import { spawnProcessTree } from '../astro-aeo/ops/lib/process-tree.mjs';
 import { fetchWithHost, stopProcess, waitForReady } from '../astro-aeo/testing/adapter-helpers.js';
-import { installedBin, REPO_ROOT } from '../astro-aeo/testing/paths.js';
+import { installedBin, PACKAGE_ROOT, REPO_ROOT } from '../astro-aeo/testing/paths.js';
 
 // Every EmDash site renders on demand, so a build emits no page HTML. Each example
 // is built once here, audited, then served from its standalone Node entry so the
@@ -313,7 +313,9 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name example', (example) => {
 
   test('the build emitted no corpus files and no database outside the example', () => {
     expect(existsSync(join(root, 'dist/client/llms.txt'))).toBe(false);
-    expect(existsSync(join(REPO_ROOT, 'data.db'))).toBe(false);
+    // A `file:./data.db` resolved against the runner's folder would land in one of these: the
+    // package scripts run Vitest from astro-aeo/, a run started at the repository root from there.
+    for (const folder of [REPO_ROOT, PACKAGE_ROOT]) expect(existsSync(join(folder, 'data.db')), folder).toBe(false);
   });
 
   test.skipIf(!example.late)(

@@ -6,6 +6,7 @@ import { RELEASE_THRESHOLDS } from './thresholds.mjs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { npmCommand } from '../ops/lib/commands.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
 
 const args = process.argv.slice(2);
@@ -66,7 +67,7 @@ try {
   const outputCeilings = { 10: 12856, 1000: 1245586, 10000: 12648586 };
   const output = resolve(option('--output', join(REPO_ROOT, '.context/batch12-projects.json')));
   temporary = await mkdtemp(join(tmpdir(), 'aeo-project-benchmark-'));
-  const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: PACKAGE_ROOT, encoding: 'utf8' }))[0];
+  const packed = JSON.parse(execFileSync(...npmCommand(['pack', '--dry-run', '--json']), { cwd: PACKAGE_ROOT, encoding: 'utf8' }))[0];
   const report = {
     version: 1,
     package: { packedBytes: packed.size, unpackedBytes: packed.unpackedSize },

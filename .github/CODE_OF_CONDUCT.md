@@ -27,7 +27,7 @@ whenever someone speaks for the project in public.
 
 ## Reporting
 
-If you experience or witness unacceptable behavior, contact the ZAAI team through https://zaai.com.
+If you experience or witness unacceptable behavior, contact the ZAAI team through https://zaai.com/astro-aeo/.
 Every report will be reviewed, and the identity of the person reporting will be kept private.
 
 Security vulnerabilities are not conduct reports. Please follow [SECURITY.md](SECURITY.md) for those.

@@ -125,6 +125,11 @@ describe('runtime plugin specifier resolution', () => {
     expect(resolveRuntimePluginSpecifier(entrypoint, '/project')).toBe(expected);
   });
 
+  // On Windows the path resolves on the project's drive.
+  test.skipIf(process.platform === 'win32')('rejects a Windows path without a drive letter instead of reading it as a UNC host', () => {
+    expect(() => resolveRuntimePluginSpecifier(String.raw`\site\plugin.mjs?x`, '/project')).toThrow(String.raw`astro-aeo: runtime plugin entrypoint "\site\plugin.mjs?x" is a Windows path without a drive letter; add the drive, such as C:\site\plugin.mjs.`);
+  });
+
   test('rejects an invalid file URL', () => {
     expect(() => resolveRuntimePluginSpecifier('file://exa mple/', '/project')).toThrow('astro-aeo: runtime plugin entrypoint "file://exa mple/" must be a valid local file URL.');
   });

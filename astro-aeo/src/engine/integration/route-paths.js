@@ -2,13 +2,16 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { readdirSync } from 'node:fs';
+import { compareCodeUnits } from '../../base/shared/compare.js';
 
 /**
  * Public files are external runtime owners just like project and integration
  * routes. Their physical path is app-relative: Astro mounts the public
  * directory at the configured base rather than requiring a second base folder
  * inside public/. Symlinks are ignored so configuration discovery never follows
- * a project-controlled path outside publicDir.
+ * a project-controlled path outside publicDir. The list is sorted by code unit:
+ * it reaches the emitted server source, which must not depend on the order the
+ * filesystem lists a directory in.
  *
  * @param {URL} publicDir
  * @returns {string[]}
@@ -33,7 +36,7 @@ export function publicRuntimePathnames(publicDir) {
     }
   };
   visit(root, []);
-  return files.map(normalize);
+  return files.map(normalize).sort(compareCodeUnits);
 }
 
 /**

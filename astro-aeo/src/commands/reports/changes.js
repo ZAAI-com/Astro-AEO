@@ -51,7 +51,9 @@ export function changesReport(baseline, current) {
   };
 }
 
-/** Only confirmed changes trip an explicit gate. @param {import('../../entries/index.js').ChangesReportV1} report @param {string} failOn */
+/** Only confirmed changes trip an explicit gate. A RAG hash change is confirmed only when both
+ * inventories are complete, since a page missing from either one also changes the hash.
+ * @param {import('../../entries/index.js').ChangesReportV1} report @param {string} failOn */
 export function changesFail(report, failOn) {
-  return [...report.pages, ...report.artifacts].some((change) => ['added', 'changed', 'removed'].includes(change.status) && (failOn === 'any' || change.status === failOn)) || (report.ragChanged && ['any', 'changed'].includes(failOn));
+  return [...report.pages, ...report.artifacts].some((change) => ['added', 'changed', 'removed'].includes(change.status) && (failOn === 'any' || change.status === failOn)) || (report.ragChanged && report.baselineComplete && report.currentComplete && ['any', 'changed'].includes(failOn));
 }

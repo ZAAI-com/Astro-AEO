@@ -1,16 +1,41 @@
 // @ts-check
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join, posix } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { devNull, tmpdir } from 'node:os';
+import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, describe, test } from 'node:test';
-import { findRepository, known, openTemplates, outsideLinkTarget, pinAstroAeo, readExampleIndex, exampleDescriptions, repositoryWebUrl, rewriteMarkdownLinks } from './templates.js';
+import { findRepository, known, openTemplates, outsideLinkTarget, pinAstroAeo, readExampleIndex, exampleDescriptions, repositoryWebUrl, rewriteMarkdownLinks, trackedExampleFolders } from './templates.js';
 
 const PACKAGE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const repository = await findRepository(PACKAGE_ROOT);
 const scratch = await mkdtemp(join(tmpdir(), 'create-astro-aeo-templates-'));
 after(() => rm(scratch, { recursive: true, force: true }));
+
+/**
+ * A scratch `examples/` folder in a new git repository, with `tracked` added to git (nothing is
+ * committed, so no identity is needed). The developer's own git configuration stays out.
+ *
+ * @param {string} name
+ * @param {Record<string, string>} files Paths below `examples/`, with their text.
+ * @param {string[]} tracked Paths below `examples/` to add to git.
+ * @returns {Promise<string>} The absolute path of `examples/`.
+ */
+async function scratchExamples(name, files, tracked) {
+  const examples = join(scratch, name, 'examples');
+  for (const [path, text] of Object.entries(files)) {
+    await mkdir(dirname(join(examples, path)), { recursive: true });
+    await writeFile(join(examples, path), text);
+  }
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' };
+  const init = spawnSync('git', ['init', '-q'], { cwd: join(scratch, name), env, encoding: 'utf8' });
+  assert.equal(init.status, 0, init.stderr);
+  // -f: a global ignore file (~/.config/git/ignore) is read even without a global configuration.
+  const add = spawnSync('git', ['add', '-f', '--', ...tracked], { cwd: examples, env, encoding: 'utf8' });
+  assert.equal(add.status, 0, add.stderr);
+  return examples;
+}
 
 describe('template transforms', () => {
   test('pin astro-aeo and keep every other byte of package.json', () => {
@@ -38,9 +63,7 @@ describe('example descriptions', () => {
 
   test('every example in this repository has one, in table order', async () => {
     const entries = await readExampleIndex(repository.examplesDir);
-    const folders = (await readdir(repository.examplesDir, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
     assert.equal(entries.length, 14);
-    assert.deepEqual(entries.map((entry) => entry.name).sort(), folders.sort());
     for (const entry of entries) assert.ok(entry.description.length > 10, entry.name);
     assert.deepEqual(
       entries.filter((entry) => entry.database).map((entry) => entry.name),
@@ -49,17 +72,42 @@ describe('example descriptions', () => {
   });
 
   test('an example without a row, or a row without an example, fails', async () => {
-    const examples = join(scratch, 'examples');
-    for (const name of ['blog', 'new-one']) {
-      await mkdir(join(examples, name), { recursive: true });
-      await writeFile(join(examples, name, 'package.json'), '{}\n');
-    }
-    await writeFile(join(examples, 'README.md'), '| Example | Shows |\n|---|---|\n| [blog](blog/) | a blog |\n| [gone](gone/) | removed |\n');
+    const examples = await scratchExamples(
+      'missing-rows',
+      {
+        'README.md': '| Example | Shows |\n|---|---|\n| [blog](blog/) | a blog |\n| [gone](gone/) | removed |\n',
+        'blog/package.json': '{}\n',
+        'new-one/package.json': '{}\n',
+      },
+      ['.'],
+    );
     await assert.rejects(readExampleIndex(examples), (error) => {
       assert.match(String(error), /example new-one has no description/);
-      assert.match(String(error), /names gone, which is not a folder/);
+      assert.match(String(error), /names gone, which is not an example: examples\/gone\/package\.json is missing or git does not track it/);
       return true;
     });
+  });
+
+  test('a folder git does not track is not an example', async () => {
+    // What switching to a branch without an example leaves behind: its ignored node_modules and
+    // dist. Also a stray package.json git does not track, a tracked folder without one, and an
+    // example deleted from disk but not yet from git.
+    const examples = await scratchExamples(
+      'leftovers',
+      {
+        'README.md': '| Example | Shows |\n|---|---|\n| [blog](blog/) | a blog |\n',
+        'blog/package.json': '{}\n',
+        'removed/node_modules/astro/package.json': '{}\n',
+        'removed/dist/index.html': '',
+        'stray/package.json': '{}\n',
+        'assets/logo.svg': '<svg/>\n',
+        'deleted/package.json': '{}\n',
+      },
+      ['README.md', 'blog/package.json', 'assets/logo.svg', 'deleted/package.json'],
+    );
+    await rm(join(examples, 'deleted'), { recursive: true });
+    assert.deepEqual(trackedExampleFolders(examples), ['blog']);
+    assert.deepEqual(await readExampleIndex(examples), [{ name: 'blog', description: 'a blog', database: false }]);
   });
 });
 
@@ -189,5 +237,19 @@ describe('every real template', () => {
     }
     // The EmDash READMEs link to each other: 2 in each of four, 1 in emdash-cloudflare, 5 in emdash.
     assert.equal(rewritten, 14);
+  });
+
+  test('tracks a .gitignore that keeps installs, builds and secrets out of a new repository', async () => {
+    // A scaffolded project gets only the files git tracks in its example, so the repository's
+    // own .gitignore no longer covers it.
+    const source = await openTemplates(PACKAGE_ROOT);
+    for (const entry of source.entries) {
+      const gitignore = (await source.files(entry.name)).find((file) => file.path === '.gitignore');
+      assert.ok(gitignore, `${entry.name} tracks no .gitignore`);
+      const patterns = String(gitignore.data).split('\n');
+      for (const pattern of ['node_modules/', 'dist/', '.astro/', '.env', '.env.*']) {
+        assert.ok(patterns.includes(pattern), `${entry.name}/.gitignore does not list ${pattern}`);
+      }
+    }
   });
 });

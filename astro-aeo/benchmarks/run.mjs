@@ -9,8 +9,9 @@ import { DEFAULT_EXTRACTION, htmlToMarkdownWithDiagnostics } from '../src/conten
 import { resolveConfig } from '../src/engine/config/config.js';
 import { RuntimeCorpusLimitError, serveLlmsIndex } from '../src/request/serving/serve.js';
 import { RELEASE_THRESHOLDS } from './thresholds.mjs';
-import { compareBenchmarkReports, findBenchmarkRegressionExplanations } from './comparison.mjs';
+import { compareBenchmarkReports, findBenchmarkRegressionExplanations, missingBenchmarkMeasurements } from './comparison.mjs';
 import { measurePairedRequestLatency, summarizeLatency } from './request-latency.mjs';
+import { npmCommand } from '../ops/lib/commands.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
 
 const args = parseArgs(process.argv.slice(2));
@@ -160,7 +161,7 @@ async function measureRetainedHeap(html, conversions) {
 }
 
 function packageMetadata() {
-  const result = spawnSync('npm', ['pack', '--dry-run', '--json'], {
+  const result = spawnSync(...npmCommand(['pack', '--dry-run', '--json']), {
     cwd: PACKAGE_ROOT,
     encoding: 'utf8',
   });
@@ -365,14 +366,7 @@ function evaluate(report, limits, options) {
   if (report.cloudflareStartupMs !== null && report.cloudflareStartupMs > limits.cloudflareStartupMs) {
     failures.push(`Cloudflare Worker startup active time ${report.cloudflareStartupMs} > ${limits.cloudflareStartupMs} ms`);
   }
-  if (options.requireComplete) {
-    if (!report.requests) failures.push('request benchmarks were not recorded');
-    if (!report.bundles.node) failures.push('Node bundle sizes were not recorded');
-    if (!report.bundles.cloudflare) failures.push('Cloudflare bundle sizes were not recorded');
-    if (report.cloudflareStartupMs === null || !Number.isFinite(report.cloudflareStartupMs)) {
-      failures.push('Cloudflare Worker startup active time was not recorded');
-    }
-  }
+  if (options.requireComplete) failures.push(...missingBenchmarkMeasurements(report));
   return failures;
 }
 

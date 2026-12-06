@@ -54,7 +54,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 2048,
-      "pattern": "^(?:/[^?#\\u0000-\\u001f\\u007f]*|\\(unlisted\\))$"
+      "pattern": "^(?!//)(?![\\s\\S]*/\\.{1,2}(?:/|$))/[^?#\\\\\\u0000-\\u001f\\u007f]*$|^\\(unlisted\\)$"
     },
     "pathKind": {
       "enum": [

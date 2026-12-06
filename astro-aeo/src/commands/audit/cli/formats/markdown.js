@@ -3,7 +3,7 @@ import { place, printable } from '../../../cli/formatting.js';
 
 /** Escape what would otherwise become Markdown or HTML inside a table cell. @param {string} value */
 function cell(value) {
-  return printable(value).replace(/[\\`*_{}[\]<>|#]/g, (character) => `\\${character}`);
+  return printable(value).replace(/[\\`*_{}[\]<>|#~&]/g, (character) => `\\${character}`);
 }
 
 /** @param {import('../../../../entries/index.js').AuditReportV1} report */
@@ -20,7 +20,8 @@ export function renderMarkdown(report) {
   if (report.findings.length > 0) {
     lines.push('| Severity | Rule | Where | Message |', '|---|---|---|---|');
     for (const finding of report.findings) {
-      const rule = finding.helpUrl ? `[${cell(finding.ruleId)}](${finding.helpUrl})` : cell(finding.ruleId);
+      // Only the registry's own https help links become links, as in the HTML format.
+      const rule = finding.helpUrl?.startsWith('https://') ? `[${cell(finding.ruleId)}](${finding.helpUrl})` : cell(finding.ruleId);
       lines.push(`| ${finding.severity} | ${rule} | ${cell(place(finding))} | ${cell(finding.message)} |`);
     }
     lines.push('');

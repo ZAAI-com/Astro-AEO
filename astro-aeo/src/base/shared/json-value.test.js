@@ -31,6 +31,19 @@ describe('strict JSON values', () => {
     expect(() => cloneJsonValue(JSON.parse('{"__proto__":true}'))).toThrow(/forbidden/);
   });
 
+  test('rejects an accessor on an array index without running it', () => {
+    let calls = 0;
+    const array = Object.defineProperty(['a', 'b'], 1, {
+      get() {
+        calls++;
+        return 'b';
+      },
+      enumerable: true,
+    });
+    expect(() => cloneJsonValue({ list: array }, 'options')).toThrow('options.list[1] must not be an accessor.');
+    expect(calls).toBe(0);
+  });
+
   test('immutable clones are deeply frozen', () => {
     const value = immutableJsonValue({ nested: ['safe'] });
     expect(Object.isFrozen(value)).toBe(true);

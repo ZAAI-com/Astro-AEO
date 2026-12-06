@@ -52,6 +52,37 @@ describe('markdown-raw-html', () => {
   });
 });
 
+describe('markdown-html-residue', () => {
+  function residue(markdown) {
+    const page = extractPageFacts('<html lang="en"><head><title>Example</title><meta name="description" content="Example"></head><body></body></html>', {
+      url: 'https://example.test/',
+      file: '/index.html',
+      markdown,
+      markdownFile: '/index.md',
+    });
+    return auditPages([page]).filter((finding) => finding.ruleId === 'markdown-html-residue');
+  }
+  const code = '<div class="demo">example</div>';
+
+  test.each([
+    ['a fence indented one to three spaces', `   \`\`\`html\n${code}\n   \`\`\``],
+    ['a fence in a list item, indented under its marker', `1.  Step one\n\n    \`\`\`html\n    ${code}\n    \`\`\`\n\n2.  Step two`],
+    ['a fence that starts on the list marker line', `-   \`\`\`html\n    ${code}\n    \`\`\`\n-   Next`],
+    ['a tilde fence', `~~~html\n${code}\n~~~`],
+    ['an unclosed fence, which runs to the end', `\`\`\`html\n${code}\n`],
+    ['a fence whose inner line looks like an opener with an info string', `\`\`\`md\n\`\`\`js\n${code}\n\`\`\``],
+    ['a code span of two backticks', `Use \`\`${code}\`\` here.`],
+    ['a code span that continues across a line break', `Use \`the markup\n${code}\` here.`],
+  ])('ignores HTML inside %s', (_name, markdown) => {
+    expect(residue(`${prose}\n\n${markdown}`)).toEqual([]);
+  });
+
+  test('still reports residue outside code, at its line', () => {
+    const markdown = `${prose}\n\n1.  Step\n\n    \`\`\`html\n    ${code}\n    \`\`\`\n\nUse \`\`<span>\`\` or \`a\n<div>\`.\n\n<section class="hero">real</section>`;
+    expect(residue(markdown)).toMatchObject([{ evidence: '<section', file: '/index.md', locationSource: 'markdown', location: { line: 14, column: 1 } }]);
+  });
+});
+
 describe('structured data references', () => {
   /** @param {string[]} scripts */
   function referenceFindings(scripts) {

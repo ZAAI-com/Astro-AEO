@@ -1,7 +1,8 @@
 // @ts-check
 import { describe, expect, it } from 'vitest';
-import { createFinding } from '../../finding.js';
+import { createFinding, fromDiagnostic } from '../../finding.js';
 import { createAuditReport } from '../../report.js';
+import { escapeXml } from '../../../cli/formatting.js';
 import { AUDIT_FORMATS, isAuditFormat, renderAuditReport } from './audit-formats.js';
 
 const ESCAPE = String.fromCharCode(27);
@@ -86,6 +87,77 @@ describe('audit report formats', () => {
     expect(row.replace(/\\\|/g, '').split('|')).toHaveLength(6);
   });
 
+  it('markdown links only https help URLs', () => {
+    const rowOf = (/** @type {any} */ input) =>
+      renderAuditReport(input, 'markdown')
+        .split('\n')
+        .find((line) => line.includes('orphan-md')) ?? '';
+    expect(rowOf(report)).toContain('| [orphan-md](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md#orphan-md) |');
+    const hostile = { ...report, findings: report.findings.map((finding) => (finding.ruleId === 'orphan-md' ? { ...finding, helpUrl: 'javascript:alert(1)' } : finding)) };
+    expect(rowOf(hostile)).toContain('| warning | orphan-md |');
+    expect(rowOf(hostile)).not.toContain('javascript:');
+  });
+
+  it('markdown escapes strikethrough tildes and entity ampersands', () => {
+    const tilde = createAuditReport({ toolVersion: '1.4.0', target: { kind: 'dist', value: 'dist' }, findings: [createFinding({ ruleId: 'orphan-md', severity: 'warning', message: '~~x~~ &amp; /~user/', file: '/a.md' })] });
+    const row =
+      renderAuditReport(tilde, 'markdown')
+        .split('\n')
+        .find((line) => line.includes('orphan-md')) ?? '';
+    expect(row).toContain('\\~\\~x\\~\\~ \\&amp; /\\~user/');
+  });
+
+  it('sarif percent-encodes # and ? in a file name so they stay part of the path', () => {
+    const named = createAuditReport({ toolVersion: '1.4.0', target: { kind: 'dist', value: 'dist' }, findings: [createFinding({ ruleId: 'orphan-md', severity: 'warning', message: 'x', file: '/docs/a#b?.md', location: { line: 1, column: 1 } })] });
+    const [result] = JSON.parse(renderAuditReport(named, 'sarif')).runs[0].results;
+    expect(result.locations[0].physicalLocation.artifactLocation).toEqual({ uri: 'docs/a%23b%3F.md', uriBaseId: 'AUDITROOT' });
+  });
+
+  describe('sarif with sarifRoot', () => {
+    const located = createAuditReport({
+      toolVersion: '2.2.0',
+      target: { kind: 'dist', value: 'dist' },
+      findings: [
+        createFinding({ ruleId: 'orphan-md', severity: 'warning', message: 'built', file: '/docs/a #b?.md', location: { line: 1, column: 1 } }),
+        createFinding({ ruleId: 'llms-empty', severity: 'warning', message: 'validator', file: 'llms.txt' }),
+        fromDiagnostic({ version: 1, code: 'catalog-load-failed', severity: 'error', message: 'source', sourcePath: './src\\catalog.mjs' }),
+        createFinding({ ruleId: 'schema.invalid-id', severity: 'error', message: 'page', url: '/page/' }),
+      ],
+    });
+    /** @param {string} sarifRoot */
+    const render = (sarifRoot) => JSON.parse(renderAuditReport(located, 'sarif', { sarifRoot })).runs[0];
+    /** @param {any} run @param {string} message */
+    const result = (run, message) => run.results.find((/** @type {any} */ candidate) => candidate.message.text === message);
+
+    it('writes build files below the build root and source files below the project root, from the repository root', () => {
+      const run = render('site/dist');
+      expect(run.originalUriBaseIds).toEqual({ '%SRCROOT%': { description: { text: 'The repository root. Every uri is relative to it.' } } });
+      expect(result(run, 'built').locations[0].physicalLocation).toEqual({ artifactLocation: { uri: 'site/dist/docs/a%20%23b%3F.md', uriBaseId: '%SRCROOT%' }, region: { startLine: 1, startColumn: 1 } });
+      expect(result(run, 'validator').locations[0].physicalLocation.artifactLocation).toEqual({ uri: 'site/dist/llms.txt', uriBaseId: '%SRCROOT%' });
+      expect(result(run, 'source').locations[0].physicalLocation.artifactLocation).toEqual({ uri: 'site/src/catalog.mjs', uriBaseId: '%SRCROOT%' });
+      expect(result(run, 'source').properties.file).toBeUndefined();
+      expect(result(run, 'page').locations).toBeUndefined();
+    });
+
+    it('puts a build root at the repository root and leaves a source file outside it unlocated', () => {
+      const run = render('');
+      expect(result(run, 'built').locations[0].physicalLocation.artifactLocation.uri).toBe('docs/a%20%23b%3F.md');
+      expect(result(run, 'validator').locations[0].physicalLocation.artifactLocation.uri).toBe('llms.txt');
+      expect(result(run, 'source').locations).toBeUndefined();
+      expect(result(run, 'source').properties.file).toBe('./src\\catalog.mjs');
+      expect(render('dist').results.find((/** @type {any} */ candidate) => candidate.message.text === 'source').locations[0].physicalLocation.artifactLocation.uri).toBe('src/catalog.mjs');
+    });
+
+    it('changes nothing without sarifRoot, and only sarif reads it', () => {
+      const plain = JSON.parse(renderAuditReport(located, 'sarif')).runs[0];
+      expect(plain.originalUriBaseIds).toBeUndefined();
+      expect(result(plain, 'source').locations[0].physicalLocation.artifactLocation).toEqual({ uri: './src%5Ccatalog.mjs', uriBaseId: 'AUDITROOT' });
+      expect(renderAuditReport(located, 'sarif', {})).toBe(renderAuditReport(located, 'sarif'));
+      expect(renderAuditReport(located, 'json', { sarifRoot: 'site/dist' })).toBe(renderAuditReport(located, 'json'));
+      expect(renderAuditReport(located, 'json')).not.toContain('projectFile');
+    });
+  });
+
   it('github escapes command delimiters so a message cannot forge an annotation', () => {
     const lines = renderAuditReport(report, 'github').trimEnd().split('\n');
     expect(lines).toHaveLength(4);
@@ -109,6 +181,17 @@ describe('audit report formats', () => {
     expect(output.match(/<testsuite /g)?.length).toBe(output.match(/<\/testsuite>/g)?.length);
     const attributes = output.match(/="[^"]*"/g) ?? [];
     expect(attributes.every((attribute) => !/[<>]/.test(attribute))).toBe(true);
+  });
+
+  it('junit and html drop characters XML 1.0 forbids and keep every other character', () => {
+    expect(escapeXml('a\uFFFFb\uFFFEc\uD800d\uDC00e')).toBe('a?b?c?d?e');
+    const ordinary = 'caf\u00E9 \uD83D\uDE00 \u{10FFFF} \uE000 \uFFFD \uD7FF ~ \u00A0';
+    expect(escapeXml(ordinary)).toBe(ordinary);
+    expect(escapeXml('<a & "b">')).toBe('&lt;a &amp; &quot;b&quot;&gt;');
+    const titled = { ...report, findings: report.findings.map((finding) => (finding.ruleId === 'schema.invalid-id' ? { ...finding, message: 'Title \uFFFF \uD83D\uDE00' } : finding)) };
+    expect(renderAuditReport(titled, 'junit')).toContain('<failure type="error" message="Title ? \uD83D\uDE00"/>');
+    expect(renderAuditReport(titled, 'html')).toContain('Title ? \uD83D\uDE00');
+    expect(renderAuditReport(titled, 'html')).not.toContain('\uFFFF');
   });
 
   it.each(

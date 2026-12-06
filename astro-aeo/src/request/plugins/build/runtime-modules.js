@@ -2,7 +2,7 @@
 import { isAbsolute, resolve, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { AeoConfigError } from '../../../base/shared/errors.js';
-import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../../base/shared/node/module-specifier.js';
+import { FILE_URL, URL_SCHEME, isRootedWithoutDrive, portableWindowsFileUrl, splitSpecifierSuffix } from '../../../base/shared/node/module-specifier.js';
 
 /**
  * Resolve the runtime half of configured plugins into literal imports for the
@@ -49,7 +49,11 @@ export function resolveRuntimePluginSpecifier(value, projectRoot) {
   }
   if (specifier.startsWith('.') || isAbsolute(specifier) || win32.isAbsolute(specifier)) {
     const { pathname, suffix } = splitSpecifierSuffix(specifier);
-    const url = win32.isAbsolute(pathname) && !isAbsolute(pathname) ? portableWindowsFileUrl(pathname) : pathToFileURL(resolve(projectRoot, pathname)).href;
+    const portable = win32.isAbsolute(pathname) && !isAbsolute(pathname);
+    if (portable && isRootedWithoutDrive(pathname)) {
+      throw new AeoConfigError(`astro-aeo: runtime plugin entrypoint "${value}" is a Windows path without a drive letter; add the drive, such as C:\\site\\plugin.mjs.`);
+    }
+    const url = portable ? portableWindowsFileUrl(pathname) : pathToFileURL(resolve(projectRoot, pathname)).href;
     return `${url}${suffix}`;
   }
   if (URL_SCHEME.test(specifier)) {

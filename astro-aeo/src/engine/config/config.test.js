@@ -188,6 +188,8 @@ describe('resolveConfig', () => {
     expect(resolveConfig({ corpus: { runtime: { maxPages: 'unlimited' } } }).corpus.runtime.maxPages).toBe('unlimited');
     expect(() => resolveConfig({ corpus: { runtime: { maxPages: 0 } } })).toThrow(AeoConfigError);
     expect(() => resolveConfig({ corpus: { runtime: { maxPages: 1.5 } } })).toThrow(AeoConfigError);
+    expect(resolveConfig({ corpus: { runtime: { maxPages: Number.MAX_SAFE_INTEGER } } }).corpus.runtime.maxPages).toBe(Number.MAX_SAFE_INTEGER);
+    expect(() => resolveConfig({ corpus: { runtime: { maxPages: 2 ** 53 } } })).toThrow(AeoConfigError);
   });
 
   test('resolves corpus planning, locale, and cache options', () => {
@@ -532,6 +534,50 @@ describe('resolveConfig', () => {
     expect(resolveConfig({ discovery: { sitemap: { options: { filenameBase: 'sm' } }, robots: { sitemapPath: '/x.xml' } } }).discovery.robots.sitemapPath).toBe('/x.xml');
   });
 
+  test('a sitemap alias name with a path separator warns once that the alias will not be written', () => {
+    const ALIAS_WARNING = 'astro-aeo: config key "discovery.sitemap.alias.outputFilename" is not a bare filename (the sitemap alias will not be written)';
+    /** @param {any} config */
+    const warningsFor = (config) => {
+      const warnings = [];
+      const resolved = resolveConfig(config, { warn: (m) => warnings.push(m) });
+      return { warnings, resolved };
+    };
+    for (const outputFilename of ['maps/sitemap.xml', '/sitemap.xml', 'maps\\sitemap.xml', '..']) {
+      const { warnings, resolved } = warningsFor({ discovery: { sitemap: { alias: { outputFilename } } } });
+      expect(warnings).toEqual([ALIAS_WARNING]);
+      // A warning, not an error: the name still resolves as configured.
+      expect(resolved.discovery.sitemap.alias.outputFilename).toBe(outputFilename);
+    }
+    expect(warningsFor({ discovery: { sitemap: { alias: { outputFilename: 'map.xml' } } } }).warnings).toEqual([]);
+    // An explicit null takes the default name, like an omitted key, so there is nothing to warn about.
+    const defaulted = warningsFor({ discovery: { sitemap: { alias: { outputFilename: /** @type {any} */ (null) } } } });
+    expect(defaulted.warnings).toEqual([]);
+    expect(defaulted.resolved.discovery.sitemap.alias.outputFilename).toBe('sitemap.xml');
+    expect(warningsFor({}).warnings).toEqual([]);
+    // Nothing would be written anyway when the alias or the sitemap is off.
+    expect(warningsFor({ discovery: { sitemap: { alias: { enabled: false, outputFilename: 'maps/sitemap.xml' } } } }).warnings).toEqual([]);
+    expect(warningsFor({ discovery: { sitemap: { mode: 'disabled', alias: { outputFilename: 'maps/sitemap.xml' } } } }).warnings).toEqual([]);
+  });
+
+  test('a schema corpus path ending in .gz warns, and still resolves as configured', () => {
+    /** @param {any} corpus */
+    const resolve = (corpus) => {
+      const warnings = [];
+      const resolved = resolveConfig({ schema: { corpus } }, { warn: (m) => warnings.push(m) });
+      return { warnings, corpus: resolved.schema.corpus };
+    };
+    const both = resolve({ enabled: true, graphPath: '/schema/graph.jsonld.gz', mapPath: '/schema/map.xml.gz' });
+    expect(both.warnings).toEqual([
+      'astro-aeo: config key "schema.corpus.graphPath" ends in .gz (the file is not compressed, and Astro-AEO does not serve it at request time)',
+      'astro-aeo: config key "schema.corpus.mapPath" ends in .gz (the file is not compressed, and Astro-AEO does not serve it at request time)',
+    ]);
+    expect(both.corpus).toMatchObject({ graphPath: '/schema/graph.jsonld.gz', mapPath: '/schema/map.xml.gz' });
+    expect(resolve({ enabled: true }).warnings).toEqual([]);
+    expect(resolve({ enabled: true, graphPath: '/schema/gz/graph.jsonld' }).warnings).toEqual([]);
+    // A disabled corpus writes and serves neither path.
+    expect(resolve({ graphPath: '/schema/graph.jsonld.gz' }).warnings).toEqual([]);
+  });
+
   test('sitemap alias nested typos warn with a dotted path', () => {
     const warnings = [];
     resolveConfig({ discovery: { sitemap: { alias: { enabld: true } } } }, { warn: (m) => warnings.push(m) });
@@ -575,6 +621,27 @@ describe('resolveConfig', () => {
     expect(warnings).toEqual(['astro-aeo: unknown config key "markdown.typo" (ignored)']);
   });
 
+  test('a section that is not an object warns once and resolves to its defaults', () => {
+    for (const value of [true, 100, 'unlimited', []]) {
+      const warnings = [];
+      const c = resolveConfig(/** @type {any} */ ({ corpus: { runtime: value } }), { warn: (m) => warnings.push(m) });
+      expect(warnings).toEqual(['astro-aeo: config key "corpus.runtime" is not an object (ignored, defaults apply)']);
+      expect(c.corpus.runtime.maxPages).toBe(50);
+    }
+    const warnings = [];
+    const c = resolveConfig(/** @type {any} */ ({ corpus: { urlMap: true, index: 1, full: 'all' }, discovery: { sitemap: 'auto' }, site: { profile: true }, pages: [] }), { warn: (m) => warnings.push(m) });
+    expect(warnings).toEqual(['corpus.urlMap', 'corpus.index', 'corpus.full', 'discovery.sitemap', 'site.profile', 'pages'].map((path) => `astro-aeo: config key "${path}" is not an object (ignored, defaults apply)`));
+    expect(c).toEqual(resolveConfig());
+  });
+
+  test('a null section stays silent and a validated section still throws without the warning', () => {
+    const warnings = [];
+    const logger = { warn: (/** @type {string} */ m) => warnings.push(m) };
+    expect(resolveConfig(/** @type {any} */ ({ corpus: { runtime: null, urlMap: null }, site: { profile: null } }), logger)).toEqual(resolveConfig());
+    expect(() => resolveConfig(/** @type {any} */ ({ corpus: { small: true } }), logger)).toThrow(AeoConfigError);
+    expect(warnings).toEqual([]);
+  });
+
   test('an unknown top-level key is not descended into', () => {
     const warnings = [];
     resolveConfig({ nope: { alsoNope: true } }, { warn: (m) => warnings.push(m) });
@@ -612,6 +679,17 @@ describe('resolveConfig', () => {
       },
       { warn: (m) => warnings.push(m) },
     );
+    expect(warnings).toEqual([]);
+  });
+
+  test('an analytics content-type header warns once that it is ignored and still resolves', () => {
+    const warnings = [];
+    const headers = { 'Content-Type': { env: 'TYPE_A' }, 'content-type': { env: 'TYPE_B' }, Authorization: { env: 'TOKEN', prefix: 'Bearer ' } };
+    const c = resolveConfig({ analytics: { enabled: true, adapter: { type: 'webhook', url: 'https://events.example.test', headers } } }, { warn: (m) => warnings.push(m) });
+    expect(c.analytics.adapter.headers).toEqual(headers);
+    expect(warnings).toEqual(['astro-aeo: analytics.adapter.headers content-type is ignored; analytics delivery always sends its own content type.']);
+    warnings.length = 0;
+    resolveConfig({ analytics: { adapter: { type: 'opentelemetry', endpoint: 'https://otel.example.test/v1/metrics', headers: { Authorization: { env: 'TOKEN' } } } } }, { warn: (m) => warnings.push(m) });
     expect(warnings).toEqual([]);
   });
 });

@@ -51,6 +51,16 @@ describe('Starlight marker', () => {
     });
   });
 
+  it('encodes parentheses in pagination links, so an unbalanced one cannot end the Markdown link', () => {
+    const pagination = { prev: { href: '/a)b/', label: 'Odd' }, next: { href: '/guides/(beta)/', label: 'Beta' } };
+    expect(starlightMarker(route({ pagination }), options)?.markdown).toBe('# Install\n\nRun it.\n\n---\n\n- Previous: [Odd](/a%29b/)\n- Next: [Beta](/guides/%28beta%29/)\n');
+  });
+
+  it('keeps a valid percent escape in a hand-written link and encodes every other character as before', () => {
+    const pagination = { prev: { href: '/caf%C3%A9/100%25/', label: 'Encoded' }, next: { href: '/café/100%/50%zz/', label: 'Raw' } };
+    expect(starlightMarker(route({ pagination }), options)?.markdown).toBe('# Install\n\nRun it.\n\n---\n\n- Previous: [Encoded](/caf%C3%A9/100%25/)\n- Next: [Raw](/caf%C3%A9/100%25/50%25zz/)\n');
+  });
+
   it('honors the link and TechArticle options', () => {
     const marker = starlightMarker(route(), { links: { pagination: false, edit: true }, techArticle: false });
     expect(marker?.markdown).toBe('# Install\n\nRun it.\n\n---\n\n- Edit this page: <https://example.com/edit/install.md>\n');

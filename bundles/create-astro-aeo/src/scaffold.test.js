@@ -1,6 +1,6 @@
 // @ts-check
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
@@ -121,11 +121,93 @@ describe('writeProject', () => {
     const target = join(scratch, 'linked');
     await mkdir(target);
     await symlink(outside, join(target, 'src'), 'dir');
-    await assert.rejects(writeProject(target, [{ path: 'src/index.astro', data: Buffer.from('x') }]), /leads outside/);
+    for (const path of ['src/index.astro', 'src/pages/index.astro', 'src/pages/blog/first-post.astro']) {
+      await assert.rejects(writeProject(target, [{ path, data: Buffer.from('x') }]), /leads outside/, path);
+    }
+    // No folder was created through the link either.
+    assert.deepEqual(await readdir(outside), []);
     await writeFile(join(outside, 'victim.txt'), 'safe');
     await symlink(join(outside, 'victim.txt'), join(target, 'victim.txt'));
     await assert.rejects(writeProject(target, [{ path: 'victim.txt', data: Buffer.from('x') }]), /other than a file/);
     assert.deepEqual(await readdir(outside), ['victim.txt']);
     assert.equal(await readFile(join(outside, 'victim.txt'), 'utf8'), 'safe');
+  });
+
+  test('never writes through a hard link to a file outside the folder', async () => {
+    const outside = join(scratch, 'outside-hard');
+    await mkdir(outside);
+    await writeFile(join(outside, 'victim.txt'), 'safe');
+    const target = join(scratch, 'hard-linked');
+    await mkdir(target);
+    await link(join(outside, 'victim.txt'), join(target, 'README.md'));
+    await assert.rejects(
+      writeProject(target, [
+        { path: 'a.txt', data: Buffer.from('a') },
+        { path: 'README.md', data: Buffer.from('template') },
+      ]),
+      /README\.md: the file there is also linked from elsewhere/,
+    );
+    assert.equal(await readFile(join(outside, 'victim.txt'), 'utf8'), 'safe');
+    assert.deepEqual(await readdir(target), ['README.md']);
+  });
+
+  test('refuses a template path that leaves the folder before it creates the folder', async () => {
+    const target = join(scratch, 'never-created');
+    await assert.rejects(writeProject(target, [{ path: '../escape.txt', data: Buffer.from('x') }]), /outside the project/);
+    assert.equal((await readdir(scratch)).includes('never-created'), false);
+  });
+
+  test('checks every file before it writes the first', async () => {
+    const outside = join(scratch, 'outside-late');
+    await mkdir(outside);
+    const target = join(scratch, 'late');
+    await mkdir(target);
+    await writeFile(join(target, 'README.md'), 'mine');
+    await symlink(outside, join(target, 'src'), 'dir');
+    const files = [
+      { path: 'README.md', data: Buffer.from('template') },
+      { path: 'astro.config.mjs', data: Buffer.from('x') },
+      { path: 'src/pages/index.astro', data: Buffer.from('x') },
+    ];
+    await assert.rejects(writeProject(target, files), /leads outside/);
+    assert.deepEqual((await readdir(target)).sort(), ['README.md', 'src']);
+    assert.equal(await readFile(join(target, 'README.md'), 'utf8'), 'mine');
+    assert.deepEqual(await readdir(outside), []);
+  });
+
+  test('refuses a file, or a symbolic link that leads nowhere, where a folder is needed', async () => {
+    const outside = join(scratch, 'outside-dangling');
+    await mkdir(outside);
+    const target = join(scratch, 'blocked');
+    await mkdir(target);
+    await writeFile(join(target, 'src'), 'mine');
+    await symlink(join(outside, 'missing'), join(target, 'lib'), 'dir');
+    await symlink('loop', join(target, 'loop'));
+    for (const [path, blocker] of [
+      ['src/pages/index.astro', 'src'],
+      ['lib/x.js', 'lib'],
+      ['lib/deeper/x.js', 'lib'],
+      ['loop/x.js', 'loop'],
+    ]) {
+      await assert.rejects(
+        writeProject(target, [
+          { path: 'a.txt', data: Buffer.from('a') },
+          { path, data: Buffer.from('x') },
+        ]),
+        new RegExp(`${path}: ${blocker} is not a folder`),
+        path,
+      );
+    }
+    assert.deepEqual((await readdir(target)).sort(), ['lib', 'loop', 'src']);
+    assert.equal(await readFile(join(target, 'src'), 'utf8'), 'mine');
+    assert.deepEqual(await readdir(outside), []);
+  });
+
+  test('follows a symbolic link that stays inside the folder', async () => {
+    const target = join(scratch, 'inner-link');
+    await mkdir(join(target, 'real-src'), { recursive: true });
+    await symlink('real-src', join(target, 'src'), 'dir');
+    await writeProject(target, [{ path: 'src/pages/index.astro', data: Buffer.from('b') }]);
+    assert.equal(await readFile(join(target, 'real-src', 'pages', 'index.astro'), 'utf8'), 'b');
   });
 });

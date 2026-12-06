@@ -80,6 +80,6 @@ export function validateCorpusCompressionOptions(input = {}) {
 export function resolveRuntimeMaxPages(value) {
   if (value === undefined) return 50;
   if (value === 'unlimited') return value;
-  if (Number.isInteger(value) && value > 0) return value;
+  if (Number.isSafeInteger(value) && value > 0) return value;
   throw new AeoConfigError('astro-aeo: corpus.runtime.maxPages must be a positive integer or "unlimited".');
 }

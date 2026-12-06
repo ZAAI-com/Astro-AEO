@@ -1,5 +1,5 @@
 // @ts-check
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -51,5 +51,27 @@ describe('processing cache cleanup', () => {
 
   test('treats a missing start folder as nothing to clear', () => {
     expect(clearProcessingCachesBelow(join(root, 'missing'), 3)).toEqual([]);
+  });
+
+  test('skips a project whose .astro or aeo-cache is a symbolic link outside the walk', (context) => {
+    const outside = mkdtempSync(join(tmpdir(), 'astro-aeo-clear-caches-outside-'));
+    const walked = mkdtempSync(join(tmpdir(), 'astro-aeo-clear-caches-linked-'));
+    try {
+      seed(join(outside, 'aeo-cache', 'processing-v1'));
+      seed(join(outside, 'cache-only', 'processing-v1'));
+      mkdirSync(join(walked, 'by-cache', '.astro'), { recursive: true });
+      try {
+        symlinkSync(outside, join(walked, '.astro'), 'dir');
+        symlinkSync(join(outside, 'cache-only'), join(walked, 'by-cache', '.astro', 'aeo-cache'), 'dir');
+      } catch {
+        context.skip('this platform cannot create symbolic links');
+      }
+      expect(clearProcessingCachesBelow(walked, 1)).toEqual([]);
+      expect(existsSync(join(outside, 'aeo-cache', 'processing-v1', 'entry.json'))).toBe(true);
+      expect(existsSync(join(outside, 'cache-only', 'processing-v1', 'entry.json'))).toBe(true);
+    } finally {
+      rmSync(walked, { recursive: true, force: true });
+      rmSync(outside, { recursive: true, force: true });
+    }
   });
 });

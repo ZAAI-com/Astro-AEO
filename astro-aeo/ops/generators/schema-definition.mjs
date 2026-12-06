@@ -297,8 +297,10 @@ const analyticsAdapter = (type, properties = {}, required = []) => ({
   ...object({ type: { const: type }, ...properties }, `${type} analytics delivery.`),
   required: ['type', ...required],
 });
+/** A URL host (a bracketed IPv6 address or a name with no credentials) and an optional port the URL parser accepts (0 to 65535). Also used by `rag-schema.mjs`. */
+export const URL_HOST_PORT_PATTERN = '(?:\\[[^\\]\\s/?#@]+\\]|[^/?#@\\s:\\[\\]]+)(?::(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d{2}|6[0-4]\\d{3}|[1-5]\\d{4}|\\d{1,4})?)?';
 // Mirrors resolveAdapter: HTTPS, no credentials, no fragment, and a port the URL parser accepts.
-const analyticsUrl = { type: 'string', format: 'uri', pattern: '^[Hh][Tt][Tt][Pp][Ss]://(?:\\[[^\\]\\s/?#@]+\\]|[^/?#@\\s:\\[\\]]+)(?::(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d{2}|6[0-4]\\d{3}|[1-5]\\d{4}|\\d{1,4})?)?(?:[/?][^#\\s]*)?$' };
+const analyticsUrl = { type: 'string', format: 'uri', pattern: `^[Hh][Tt][Tt][Pp][Ss]://${URL_HOST_PORT_PATTERN}(?:[/?][^#\\s]*)?$` };
 
 const canonicalProperties = {
   analytics: object(

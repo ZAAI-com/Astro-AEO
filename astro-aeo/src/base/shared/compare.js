@@ -12,7 +12,11 @@ export function compareCodeUnits(/** @type {string} */ left, /** @type {string} 
 // output keeps its order (`alpha` before `Zeta`, unlike `compareCodeUnits`).
 const english = new Intl.Collator('en');
 
-/** Compare strings with English collation, whatever the machine locale. */
+/**
+ * Compare strings with English collation, whatever the machine locale. The collator ties
+ * strings that differ (NFC and NFD forms, ignorable code points), so a code-unit comparison
+ * breaks those ties and the order is total.
+ */
 export function compareEnglish(/** @type {string} */ left, /** @type {string} */ right) {
-  return english.compare(left, right);
+  return english.compare(left, right) || compareCodeUnits(left, right);
 }

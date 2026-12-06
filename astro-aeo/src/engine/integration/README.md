@@ -37,7 +37,7 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 | `build-stages/writer.js` | `createBuildWriter`: the build's one deferred artifact writer, plus the staged deployment facts and diagnostics manifest. |
 | `build-stages/semantic.js` | Builds each page's semantic graph and managed head, and registers the HTML transform the writer replays at commit. |
 | `build-stages/schema-corpus.js` | Validates the collected page graphs, and writes the schema corpus graph and map or reserves them for request time. |
-| `build-stages/plugin-artifacts.js` | Runs `artifact:generate` and `artifact:validate` for plugin artifact claims, and the `build:complete` stage. |
+| `build-stages/plugin-artifacts.js` | Runs `artifact:generate` and `artifact:validate` for plugin artifact claims, and the `build:complete` stage. A runtime claim must return a representation the request handler accepts (`isRepresentation`), or the build reports `plugin-artifact-missing`. |
 | `build-stages/indexnow.js` | Stages the IndexNow public and private state in the same transaction, without resolving a secret or sending a request. |
 | `strip-markers.js` | Removes every private source marker from the built HTML. Build time. |
 | `uncommitted-builds.js` | The one `process.on('exit')` listener that aborts the writer of a build that never committed, so a build that fails after `onBuildDone` still strips its markers and releases its locks. |
@@ -46,7 +46,7 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 | `content-routes.js` | `declareContentRoutes` and `contentRoutesFor`: route patterns an ecosystem integration declares as content (Starlight declares `/[...slug]`), keyed by the integration object. |
 | `route-paths.js` | Path helpers: runtime pathnames of `public/` files, normalization, canonical runtime paths. |
 | `allowed-domains.js` | Finds the configured origins that the Node adapter's `security.allowedDomains` does not allow, and words the warning. |
-| `indexnow-provider.js` | The config-mode IndexNow prepare input, which `astro-aeo indexnow prepare --source config` reads from the integration. |
+| `indexnow-provider.js` | The config-mode IndexNow prepare input, which `astro-aeo indexnow prepare --source config` reads from the integration. It recomputes the eligible origins with the build's rule (`eligibleIndexNowOrigins`) and keeps only those origins. |
 
 ### Allowed imports
 
@@ -203,10 +203,12 @@ What cannot be covered:
 | `integration-lifecycle.test.js` | `unit` | Characterization of `aeo()` across its hooks: generated virtual modules, the development loopback address, `astro:config:done` without setup, the `allowedDomains` latch, and the sitemap finalizer, including one that throws. |
 | `integration-hooks.test.js` | `unit` | Fallback route injection, route ownership, corpus ownership, deferred route diagnostics, development warnings, and the `allowedDomains` warning. |
 | `build-done.test.js` | `unit` | The staged plugin pipeline, catalog origins, lock release, and the build stage order, including the shared diagnostics array and the writer position. |
+| `build-stages/plugin-artifacts.test.js` | `unit` | Plugin artifact claims: a runtime claim whose generated or validated content type the request handler would refuse is reported, a build-only claim is left to the artifact writer. |
 | `edge.test.js` | `unit` | Static edge plugin gating, the edge manifest and the deployment facts. |
-| `index-config.test.js` | `unit` | Runtime configuration projection warnings and the config-mode IndexNow provider. |
+| `index-config.test.js` | `unit` | Runtime configuration projection warnings and the config-mode IndexNow provider, including the origins it leaves out. |
 | `allowed-domains.test.js` | `unit` | Origin matching against `security.allowedDomains`. |
 | `strip-markers.test.js` | `unit` | Source marker removal from built HTML. |
+| `route-paths.test.js` | `unit` | Runtime pathnames of `public/` files, sorted by code unit whatever order the filesystem lists them in. |
 | `uncommitted-builds.test.js` | `unit` | The exit drain, called directly: each armed callback runs once, a throwing one does not stop the others, release, and a single `'exit'` listener. |
 | `build-failure.e2e.test.js` | `unit` | Builds `fixtures/sites/marker-failure`, where an integration after `aeo()` throws: the build fails, and no marker and no lock remain. |
 | `demo-site.e2e.test.js` | `unit` | Builds `fixtures/sites/demo` (a real site) and checks its artifacts, `validate`, the sitemap and the tab panels. |

@@ -66,10 +66,15 @@ server or edge function) may import it, not even the pure `stage-cache.js`. Enfo
 
 - The diagnostics manifest `.astro/aeo-cache/diagnostics-v1.json` is versioned and sanitized. It
   copies only selected metadata from a page record (pathname, source strategy and path, extraction
-  diagnostics, diagnostics), never source or rendered content, and keeps only well-formed version 1
+  diagnostics, diagnostics), never source or rendered content, keeps only the declared
+  `ExtractionDiagnostics` fields with their declared types, and keeps only well-formed version 1
   diagnostics. It is written with mode `0600`: staged through the build's writer by
   `src/engine/integration/build-stages/writer.js`, or written atomically (temporary file, then
   rename) by `writeDiagnosticsManifest`, which `src/engine/integration/build-done.js` calls.
+  Both stay inside the project: the writer through `confineTo`, and `writeDiagnosticsManifest`
+  throws, before it creates any folder, when `.astro` or `.astro/aeo-cache` is a symbolic link or
+  not a directory (the build then fails as the writer's commit would), and creates its uniquely
+  named temporary file with `O_EXCL` and `O_NOFOLLOW`.
 - `deployment-v1.json` (mode `0600`, staged by `src/engine/integration/build-stages/writer.js`)
   holds output mode, adapter name, base, build format, trailing slash, negotiation mode, edge
   provider and an ownership digest. Names and modes only, never a path or an environment value.
@@ -101,7 +106,7 @@ server or edge function) may import it, not even the pure `stage-cache.js`. Enfo
 | `processing-cache.test.js` | Keys, invalidation, read-only sessions, the sweep and canonical JSON. |
 | `incremental.test.js` | End to end reuse with `collectPages`: 10,000 warm pages do no extraction, unsafe renderers and hooks rerun without disabling other stages. |
 | `private-lock.test.js` | Claim, release, stale reclamation, contention and symlink safety. |
-| `diagnostics.test.js` | The manifest holds only private metadata, never page content. |
+| `diagnostics.test.js` | The manifest holds only private metadata, never page content, is mode `0600`, and is never written through a symlinked folder or temporary file. |
 | `evidence.test.js` | Snapshot hashes, redaction, `0600` modes, digest parity and output restoration. |
 
 Private-file staging is also covered by `src/engine/integration/build-done.test.js`. All run in the

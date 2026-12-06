@@ -260,7 +260,12 @@ function normalizeResult(result, plugin, stage, pathname) {
     };
   }
   const action = /** @type {any} */ (result).action;
-  const diagnostics = sanitizeDiagnostics(/** @type {any} */ (result).diagnostics, plugin, stage, pathname);
+  let diagnostics;
+  try {
+    diagnostics = sanitizeDiagnostics(/** @type {any} */ (result).diagnostics, plugin, stage, pathname);
+  } catch {
+    diagnostics = null;
+  }
   if (diagnostics === null) {
     return {
       action: 'isolate',

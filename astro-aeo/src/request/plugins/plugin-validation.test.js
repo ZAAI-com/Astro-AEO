@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { createGraph } from '../../entries/schema.js';
-import { isExtractionEnvelope, isGraphEnvelope, isPageDescriptor, isPageMetadata, isPageRecord } from './plugin-validation.js';
+import { isExtractionEnvelope, isGraphEnvelope, isPageDescriptor, isPageMetadata, isPageRecord, isRepresentation } from './plugin-validation.js';
 
 function pageRecord() {
   return {
@@ -142,4 +142,14 @@ test('page records admit encoded reserved route characters, not unsafe path form
   for (const pathname of ['/x%2Fy', '/%2e%2e/secret', '/%252e%252e/secret', '/why?now', '/why#now']) {
     expect(isPageRecord({ ...page, pathname, mdHref: `${pathname}.md` })).toBe(false);
   }
+});
+
+test('artifact representations need a string body and a content type of 1 to 200 characters with a slash and no control character', () => {
+  expect(isRepresentation({ body: '', contentType: 'text/plain; charset=utf-8' })).toBe(true);
+  expect(isRepresentation({ body: '', contentType: `a/${'x'.repeat(198)}` })).toBe(true);
+  for (const contentType of ['', 'text', `a/${'x'.repeat(199)}`, 'text/plain\n', 'text/plain\u007f']) {
+    expect(isRepresentation({ body: '', contentType })).toBe(false);
+  }
+  expect(isRepresentation({ body: 1, contentType: 'text/plain' })).toBe(false);
+  expect(isRepresentation(null)).toBe(false);
 });

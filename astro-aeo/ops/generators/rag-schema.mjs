@@ -1,9 +1,10 @@
+import { URL_HOST_PORT_PATTERN } from './schema-definition.mjs';
 /** Root-relative public pathname, matching `inspectRootPathname` for its raw form:
  * no `//` prefix, dot segments, backslash, query, fragment or control character.
  * Encoded traversal stays a runtime check. */
 export const SAFE_PATHNAME_PATTERN = '^(?!//)(?![\\s\\S]*/\\.{1,2}(?:/|$))/[^?#\\\\\\u0000-\\u001f\\u007f]*$';
-/** A public HTTP(S) URL with no credentials, as `safeUrl` in src/content/corpus/rag/rag-records.js produces. */
-const PUBLIC_URL_PATTERN = '^[Hh][Tt][Tt][Pp][Ss]?://[^/?#@\\s]+(?:/[^?#\\s]*)?$';
+/** A public HTTP(S) URL with no credentials and a port the URL parser accepts, as `safeUrl` in src/content/corpus/rag/rag-records.js produces. */
+const PUBLIC_URL_PATTERN = `^[Hh][Tt][Tt][Pp][Ss]?://${URL_HOST_PORT_PATTERN}(?:/[^?#\\s]*)?$`;
 
 /** Public record schema and private content-index schema. No raw source fields. */
 export function buildRagRecordSchema() {

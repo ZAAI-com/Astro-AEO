@@ -30,7 +30,9 @@ export function compareFindings(left, right) {
     (left.location?.endColumn ?? 0) - (right.location?.endColumn ?? 0) ||
     compareCodeUnits(left.locationSource ?? '', right.locationSource ?? '') ||
     compareCodeUnits(left.message, right.message) ||
-    compareCodeUnits(left.evidence ?? '', right.evidence ?? '')
+    compareCodeUnits(left.evidence ?? '', right.evidence ?? '') ||
+    // Last: the help address follows from the rule ID, so real findings never get here.
+    compareCodeUnits(left.helpUrl ?? '', right.helpUrl ?? '')
   );
 }
 
@@ -94,7 +96,7 @@ function embedsCredentials(text) {
  * audit exports omit its credentials and query without changing validator bytes.
  * @param {string} text */
 function redactCredentialUrls(text) {
-  return text.replace(/https?:\/\/[^\s"'<>]+/gi, (candidate) => {
+  return text.replace(/[a-z][a-z\d+.-]*:\/\/[^\s"'<>]+/gi, (candidate) => {
     try {
       const url = new URL(candidate);
       if (!url.username && !url.password && !embedsCredentials(url.search + url.hash)) return candidate;

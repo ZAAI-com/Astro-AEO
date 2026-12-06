@@ -39,6 +39,18 @@ test('missing secret fails without issuing a request or echoing its name', async
   await expect(sink(event)).rejects.toThrow('runtime secret is unavailable');
   expect(fetch).not.toHaveBeenCalled();
 });
+test('a content-type header secret is never resolved, so an unset one does not fail delivery', async () => {
+  const fetch = vi.fn(async () => new Response(null, { status: 204 }));
+  const secret = vi.fn((name) => (name === 'TOKEN' ? 'value' : undefined));
+  const headers = { 'Content-Type': { env: 'UNSET_TYPE' }, 'content-type': { env: 'UNSET_OTHER' }, authorization: { env: 'TOKEN' } };
+  await createWebhookSink({ url: 'https://example.test', headers, secret, fetch })(event);
+  await createOpenTelemetrySink({ endpoint: 'https://otel.test/v1/metrics', headers, secret, fetch })(event);
+  expect(secret.mock.calls).toEqual([['TOKEN'], ['TOKEN']]);
+  for (const [, init] of fetch.mock.calls) {
+    expect(init.headers.get('content-type')).toBe('application/json');
+    expect(init.headers.get('authorization')).toBe('value');
+  }
+});
 test('webhook timeout signal aborts at two seconds and HTTP observation stays caught', async () => {
   vi.useFakeTimers();
   // Node AbortSignal.timeout uses its native clock: capture its declared delay.
@@ -72,13 +84,56 @@ test('optional-peer counters use bounded attributes and never path or timestamp 
 });
 test('OTLP HTTP JSON emits a delta counter without path attributes', async () => {
   const fetch = vi.fn(async () => new Response(null, { status: 204 }));
-  await createOpenTelemetrySink({ endpoint: 'https://otel.test/v1/metrics', clock: () => 123456, fetch })(event);
+  const times = [100000, 123456];
+  await createOpenTelemetrySink({ endpoint: 'https://otel.test/v1/metrics', clock: () => /** @type {number} */ (times.shift()), fetch })(event);
   const body = JSON.parse(fetch.mock.calls[0][1].body);
   const metric = body.resourceMetrics[0].scopeMetrics[0].metrics[0];
   expect(metric.name).toBe('astro_aeo.requests');
   expect(metric.sum).toMatchObject({ aggregationTemporality: 1, isMonotonic: true });
-  expect(metric.sum.dataPoints[0]).toMatchObject({ asInt: '1', timeUnixNano: '123456000000' });
+  // The first point of a stream starts when the sink was created.
+  expect(metric.sum.dataPoints[0]).toMatchObject({ asInt: '1', startTimeUnixNano: '100000000000', timeUnixNano: '123456000000' });
   // OTLP intValue accepts integers only, so the fractional sample rate is a double.
   expect(metric.sum.dataPoints[0].attributes).toContainEqual({ key: 'sample_rate', value: { doubleValue: 0.5 } });
   expect(JSON.stringify(body)).not.toContain('secret-path');
+});
+/** @param {any} fetch */
+const otlpPoints = (fetch) => fetch.mock.calls.map(([, init]) => JSON.parse(init.body).resourceMetrics[0].scopeMetrics[0].metrics[0].sum.dataPoints[0]);
+test('OTLP delta points of one stream have contiguous, non-empty intervals', async () => {
+  const fetch = vi.fn(async () => new Response(null, { status: 204 }));
+  const times = [1000, 2000, 5000, 9000];
+  const sink = createOpenTelemetrySink({ endpoint: 'https://otel.test/v1/metrics', clock: () => /** @type {number} */ (times.shift()), fetch });
+  for (let i = 0; i < 3; i++) await sink(event);
+  const points = otlpPoints(fetch);
+  expect(points.map((point) => [point.startTimeUnixNano, point.timeUnixNano])).toEqual([
+    ['1000000000', '2000000000'],
+    ['2000000000', '5000000000'],
+    ['5000000000', '9000000000'],
+  ]);
+});
+test('OTLP events on one clock tick produce distinct, ordered points', async () => {
+  const fetch = vi.fn(async () => new Response(null, { status: 204 }));
+  const sink = createOpenTelemetrySink({ endpoint: 'https://otel.test/v1/metrics', clock: () => 7000, fetch });
+  await Promise.all([sink(event), sink(event), sink(event)]);
+  const points = otlpPoints(fetch);
+  expect(points.map((point) => [point.startTimeUnixNano, point.timeUnixNano])).toEqual([
+    ['7000000000', '7000000001'],
+    ['7000000001', '7000000002'],
+    ['7000000002', '7000000003'],
+  ]);
+  for (const point of points) expect(BigInt(point.startTimeUnixNano) < BigInt(point.timeUnixNano)).toBe(true);
+});
+test('OTLP keeps one delta stream per attribute set and never moves a stream backward', async () => {
+  const fetch = vi.fn(async () => new Response(null, { status: 204 }));
+  const times = [1000, 3000, 4000, 2000];
+  const sink = createOpenTelemetrySink({ endpoint: 'https://otel.test/v1/metrics', clock: () => /** @type {number} */ (times.shift()), fetch });
+  await sink(event);
+  await sink({ ...event, status: 404 });
+  // The clock steps back: the stream's next point still starts at its last time and moves forward.
+  await sink(event);
+  const points = otlpPoints(fetch);
+  expect(points.map((point) => [point.startTimeUnixNano, point.timeUnixNano])).toEqual([
+    ['1000000000', '3000000000'],
+    ['1000000000', '4000000000'],
+    ['3000000000', '3000000001'],
+  ]);
 });

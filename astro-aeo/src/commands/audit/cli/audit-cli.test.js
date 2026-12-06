@@ -234,6 +234,65 @@ describe('audit CLI', () => {
   });
 });
 
+describe('audit --sarif-root', () => {
+  /** A repository with the project in `site/`: a copy of dist-broken and one build diagnostic on a source file. */
+  const repository = () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-sarif-root-')));
+    roots.push(root);
+    cpSync(BROKEN, join(root, 'site/dist'), { recursive: true });
+    mkdirSync(join(root, 'site/.astro/aeo-cache'), { recursive: true });
+    writeFileSync(join(root, 'site/.astro/aeo-cache/diagnostics-v1.json'), JSON.stringify({ version: 1, generatedAt: '2026-01-01T00:00:00.000Z', pages: [], diagnostics: [{ version: 1, code: 'catalog-load-failed', severity: 'warning', message: 'catalog', sourcePath: 'src/catalog.mjs' }] }));
+    return root;
+  };
+  /** @param {string} root @param {string[]} args */
+  const sarif = async (root, args) => JSON.parse((await runAudit(args, { cwd: root, version: '2.2.0' })).output).runs[0];
+  /** @param {any} run */
+  const uris = (run) => run.results.flatMap((/** @type {any} */ result) => (result.locations ?? []).map((/** @type {any} */ location) => location.physicalLocation.artifactLocation));
+
+  test('writes build files and source files from the repository root', async () => {
+    const root = repository();
+    const run = await sarif(root, ['site/dist', '--format', 'sarif', '--sarif-root', './site\\dist/']);
+    expect(run.originalUriBaseIds['%SRCROOT%'].uri).toBeUndefined();
+    const locations = uris(run);
+    expect(locations.length).toBeGreaterThan(2);
+    expect(locations.every((/** @type {any} */ location) => location.uriBaseId === '%SRCROOT%')).toBe(true);
+    expect(locations.map((/** @type {any} */ location) => location.uri)).toContain('site/dist/llms.txt');
+    expect(locations.map((/** @type {any} */ location) => location.uri)).toContain('site/src/catalog.mjs');
+    expect(locations.filter((/** @type {any} */ location) => location.uri !== 'site/src/catalog.mjs').every((/** @type {any} */ location) => location.uri.startsWith('site/dist/'))).toBe(true);
+  });
+
+  test('leaves the default SARIF paths relative to the build root', async () => {
+    const root = repository();
+    const run = await sarif(root, ['site/dist', '--format', 'sarif']);
+    expect(run.originalUriBaseIds).toBeUndefined();
+    expect(uris(run)).toContainEqual({ uri: 'llms.txt', uriBaseId: 'AUDITROOT' });
+    expect(uris(run)).toContainEqual({ uri: 'src/catalog.mjs', uriBaseId: 'AUDITROOT' });
+  });
+
+  test.each([
+    ['a non-SARIF format', [BROKEN, '--format', 'json', '--sarif-root', 'dist'], '--sarif-root applies only to --format sarif'],
+    ['the default format', [BROKEN, '--sarif-root', 'dist'], '--sarif-root applies only to --format sarif'],
+    ['a URL target', ['https://example.com/', '--format', 'sarif', '--sarif-root', 'dist'], '--sarif-root applies to a build directory, not a URL'],
+    ...['', '/abs/dist', '\\\\server\\share', 'C:\\site\\dist', 'c:dist', 'file:///dist', '../dist', 'site/../dist', 'site/..', 'dist\n'].map((value) => [
+      `the root ${JSON.stringify(value)}`,
+      [BROKEN, '--format', 'sarif', '--sarif-root', value],
+      '--sarif-root must be a path relative to the repository root',
+    ]),
+  ])('rejects %s as a usage error', async (_name, args, message) => {
+    const fetch = /** @type {typeof globalThis.fetch} */ (async () => new Response('', { status: 500 }));
+    const failure = runAudit(/** @type {string[]} */ (args), { version: '2.2.0', fetch });
+    await expect(failure).rejects.toBeInstanceOf(AuditInvocationError);
+    await expect(failure).rejects.toThrow(/** @type {string} */ (message));
+  });
+
+  test('exits 2 through the bin on a bad root', () => {
+    const result = audit([BROKEN, '--format', 'sarif', '--sarif-root', '../outside']);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('--sarif-root must be a path relative to the repository root');
+    expect(result.stdout).toBe('');
+  });
+});
+
 describe('single-observation audit exports', () => {
   test('exports URL SARIF, annotations and summary without repeating the crawl or publishing queries', async () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-action-')));

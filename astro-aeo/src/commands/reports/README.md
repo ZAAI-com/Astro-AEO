@@ -84,6 +84,9 @@ The default `--fail-on none` never treats a content change as an invocation fail
 Choose `added`, `changed`, `removed` or `any` to gate on confirmed changes. Incomplete or
 digest-mismatched current inventories cannot confirm removals; incomplete baselines cannot
 confirm additions. Unconfirmed entries do not trip the gate. Digest warnings remain visible.
+A private RAG hash change (including RAG turned on or off, so only one snapshot has the hash)
+trips `changed` and `any` only when both inventories are complete; otherwise `ragChanged` is
+still reported but does not fail the command.
 
 URL baselines must be explicit HTTP(S), without credentials or fragments. Requests have a
 two-second timeout, reject redirects, enforce the byte cap, and resolve no references.
@@ -196,7 +199,8 @@ through the `cli` helpers (`src/commands/cli/io.js`), and HTML uses `src/command
   `buildTimeIncomplete` or `inventoryComplete: false`.
 - `changesFail` trips only on confirmed changes. An incomplete or digest-mismatched snapshot turns
   an addition or removal into `unconfirmed-addition` or `unconfirmed-removal`, which never fails
-  the gate.
+  the gate. `ragChanged` counts only when the report's `baselineComplete` and `currentComplete`
+  are both true.
 - The frozen `validate` formatter lives in `src/commands/audit/cli/validate-report.js`;
   `reports.test.js` pins its output.
 

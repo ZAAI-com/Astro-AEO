@@ -52,15 +52,24 @@ export function fromLegacyFinding(legacy) {
   });
 }
 
+/**
+ * Marks a finding whose `file` is relative to the project root (a build
+ * diagnostic's source file) rather than to the audited build root. A symbol key
+ * survives the report's object spreads but never reaches JSON, so reports keep
+ * their bytes; only SARIF with `--sarif-root` reads it.
+ */
+export const PROJECT_FILE = Symbol('astro-aeo.projectFile');
+
 /** @param {Diagnostic} diagnostic @returns {Finding} */
 export function fromDiagnostic(diagnostic) {
-  return createFinding({
+  const finding = createFinding({
     ruleId: diagnostic.code,
     severity: diagnostic.severity,
     message: diagnostic.message,
     file: portablePath(diagnostic.sourcePath),
     url: diagnostic.pathname,
   });
+  return finding.file ? Object.assign(finding, { [PROJECT_FILE]: true }) : finding;
 }
 
 /** @param {GraphFinding} graph @returns {Finding} */

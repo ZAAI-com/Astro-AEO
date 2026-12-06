@@ -45,6 +45,7 @@ export async function runAudit(args, context) {
         concurrency: { type: 'string' },
         heuristics: { type: 'boolean', default: false },
         'schema-target': { type: 'string', default: 'schema' },
+        'sarif-root': { type: 'string' },
       },
     });
   } catch (error) {
@@ -68,6 +69,9 @@ export async function runAudit(args, context) {
   }
   const target = positionals[0] ?? 'dist';
   const live = /^https?:\/\//i.test(target);
+  if (values['sarif-root'] !== undefined && format !== 'sarif') throw new AuditInvocationError('--sarif-root applies only to --format sarif');
+  if (values['sarif-root'] !== undefined && live) throw new AuditInvocationError('--sarif-root applies to a build directory, not a URL');
+  const sarifRoot = values['sarif-root'] === undefined ? undefined : repositoryPath(values['sarif-root']);
   /** @type {ReturnType<typeof auditDist> & { scope?: import('../../../entries/index.js').AuditCrawlScope }} */
   let result;
   if (live) {
@@ -118,7 +122,7 @@ export async function runAudit(args, context) {
     ...(result.scope ? { scope: result.scope } : {}),
     score: !values['no-score'],
   });
-  const output = renderAuditReport(report, format, { failOn });
+  const output = renderAuditReport(report, format, { failOn, ...(sarifRoot !== undefined ? { sarifRoot } : {}) });
   const failed = report.findings.some((finding) => failsGate(finding.severity, failOn));
   // Each extra format renders only when its export is requested.
   const exports = [
@@ -135,6 +139,25 @@ export async function runAudit(args, context) {
     throw new AuditInvocationError('Could not safely write audit output.');
   }
   return { exitCode: failed ? 1 : 0, output: values.output ? '' : output, ...(values.output ? { written: resolve(cwd, values.output) } : {}) };
+}
+
+/**
+ * `--sarif-root`: the build directory's path from the repository root, with POSIX
+ * separators and no `.` or empty segment; `''` is the repository root itself. An
+ * absolute path, a drive, a URL or a `..` segment could point outside the
+ * repository, so each is a usage error.
+ *
+ * @param {string} value
+ */
+function repositoryPath(value) {
+  const path = value.replaceAll('\\', '/');
+  if (path === '' || path.startsWith('/') || /^[A-Za-z][A-Za-z\d+.-]*:/.test(path) || /[\u0000-\u001f\u007f]/.test(path) || path.split('/').includes('..')) {
+    throw new AuditInvocationError('--sarif-root must be a path relative to the repository root, without ".." segments (use . for the root itself)');
+  }
+  return path
+    .split('/')
+    .filter((segment) => segment !== '' && segment !== '.')
+    .join('/');
 }
 
 /**

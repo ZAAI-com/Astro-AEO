@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { createArtifactWriter } from '../../../base/output/build/artifacts.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isPlainFilename } from '../sitemap-alias-name.js';
 
 /**
  * Mirror (byte-copy) the sitemap index @astrojs/sitemap wrote into the build
@@ -72,13 +73,4 @@ export function emitSitemapAlias(distDir, config, logger, writer = undefined) {
     logger?.warn(`astro-aeo: sitemapAlias copy failed: ${err instanceof Error ? err.message : String(err)}`);
     return false;
   }
-}
-
-/**
- * A bare filename at the output root: non-empty, not "."/"..", no path separator.
- * @param {string} name
- * @returns {boolean}
- */
-function isPlainFilename(name) {
-  return typeof name === 'string' && name.length > 0 && name !== '.' && name !== '..' && !/[\\/]/.test(name);
 }

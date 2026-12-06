@@ -1,10 +1,13 @@
 {
   "name": "astro-aeo",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Answer Engine Optimization for Astro: .md companion pages, llms.txt, llms-full.txt, robots.txt AI-bot policies, domain-profile.json, sitemap auto-wiring, JSON-LD components, a validator CLI, and one-line EmDash CMS support.",
   "type": "module",
   "license": "MIT",
-  "author": "ZAAI (https://zaai.com)",
+  "author": {
+    "name": "Manuel Gruber (ZAAI)",
+    "url": "https://zaai.com"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ZAAI-com/Astro-AEO.git",

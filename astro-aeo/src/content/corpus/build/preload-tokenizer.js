@@ -2,7 +2,7 @@
 import { isAbsolute, resolve, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { corpusTokenizerOptions, probeCorpusTokenizer, validateCorpusTokenizerModule } from '../corpus-tokenizer.js';
-import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../../base/shared/node/module-specifier.js';
+import { FILE_URL, URL_SCHEME, isRootedWithoutDrive, portableWindowsFileUrl, splitSpecifierSuffix } from '../../../base/shared/node/module-specifier.js';
 
 const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (new Function('specifier', 'return import(specifier)'));
 
@@ -57,7 +57,9 @@ export function resolveCorpusTokenizerSpecifier(module, projectRoot) {
   }
   if (value.startsWith('.') || isAbsolute(value) || win32.isAbsolute(value)) {
     const { pathname, suffix } = splitSpecifierSuffix(value);
-    const url = win32.isAbsolute(pathname) && !isAbsolute(pathname) ? portableWindowsFileUrl(pathname) : pathToFileURL(resolve(projectRoot, pathname)).href;
+    const portable = win32.isAbsolute(pathname) && !isAbsolute(pathname);
+    if (portable && isRootedWithoutDrive(pathname)) throw new TypeError('Corpus tokenizer module path needs a drive letter, such as C:\\site\\tokenizer.mjs.');
+    const url = portable ? portableWindowsFileUrl(pathname) : pathToFileURL(resolve(projectRoot, pathname)).href;
     return `${url}${suffix}`;
   }
   if (URL_SCHEME.test(value)) throw new TypeError('Remote corpus tokenizer modules are not supported.');

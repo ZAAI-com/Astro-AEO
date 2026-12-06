@@ -80,6 +80,23 @@ describe('runtime plugin artifacts', () => {
     ]);
   });
 
+  test('fails a representation closed when its content type has no slash, the type the build now reports', async () => {
+    const claim = { id: 'feed', pathname: '/feed.txt' };
+    const untyped = loader({
+      load: async () => ({
+        name: 'feed',
+        apiVersion: 1,
+        setup(api) {
+          api.claimArtifact(claim);
+          api.on('artifact:generate', ({ value }) => ({ action: 'replace', value: { claim: value.claim, representation: { body: 'feed', contentType: 'text' } } }));
+          api.on('artifact:validate', () => ({ action: 'keep' }));
+        },
+      }),
+    });
+    const response = await serveRuntimePluginArtifact(runtimePluginArtifactFor('/feed.txt', [untyped]), new Request('https://example.com/feed.txt'), [untyped]);
+    expect(response.status).toBe(500);
+  });
+
   test('matches encoded claims to decoded runtime pathnames', () => {
     const encoded = loader({
       claims: [{ id: 'feed', pathname: '/caf%C3%A9%25.txt', replace: true }],
@@ -468,6 +485,84 @@ describe('runtime plugin diagnostic sanitizing', () => {
         { version: 1, code: '---', severity: 'error', message: `Plugin "${shown}" reported --- during page:metadata.`, pathname: '/one', details },
       ]),
     );
+  });
+
+  /**
+   * A result whose traps throw, so even reading its action fails. Awaiting the
+   * hook reads `then`, which must pass, or the hook itself counts as failed.
+   */
+  function throwingProxy() {
+    const boom = () => {
+      throw new Error('trap boom');
+    };
+    return new Proxy({}, { get: (_target, key) => (key === 'then' ? undefined : boom()), has: boom, getOwnPropertyDescriptor: boom, ownKeys: boom, getPrototypeOf: boom });
+  }
+
+  test.each([
+    [
+      'a diagnostic whose code getter throws',
+      () => ({
+        action: 'keep',
+        diagnostics: [
+          {
+            get code() {
+              throw new Error('getter boom');
+            },
+            message: 'm',
+          },
+        ],
+      }),
+      'plugin-invalid-diagnostics',
+    ],
+    [
+      'a diagnostics getter that throws',
+      () => ({
+        action: 'keep',
+        get diagnostics() {
+          throw new Error('getter boom');
+        },
+      }),
+      'plugin-invalid-diagnostics',
+    ],
+    [
+      'an action getter that throws',
+      () => ({
+        get action() {
+          throw new Error('getter boom');
+        },
+      }),
+      'plugin-invalid-result',
+    ],
+    [
+      'a value getter that throws',
+      () => ({
+        action: 'replace',
+        get value() {
+          throw new Error('getter boom');
+        },
+      }),
+      'plugin-invalid-result',
+    ],
+    ['a Proxy result whose traps throw', throwingProxy, 'plugin-invalid-result'],
+    ['a replacement the validator throws on', () => ({ action: 'replace', value: throwingProxy() }), 'plugin-invalid-replacement'],
+  ])('isolates %s instead of rejecting', async (_name, hookResult, code) => {
+    let laterRan = false;
+    const runtime = await loadRuntimePlugins([
+      stageLoader('throwing', (api) => {
+        api.on('page:metadata', hookResult);
+      }),
+      stageLoader('later', (api) => {
+        api.on('page:metadata', () => {
+          laterRan = true;
+        });
+      }),
+    ]);
+    const validate = (/** @type {any} */ value) => typeof value.title === 'string';
+    const result = await runtime.run('page:metadata', { title: 'x' }, { pathname: '/one', validate });
+    expect(result).toMatchObject({ value: { title: 'x' }, isolated: true });
+    expect(result.diagnostics).toEqual([expect.objectContaining({ code, pathname: '/one', details: { plugin: 'throwing', stage: 'page:metadata' } })]);
+    expect(JSON.stringify(result.diagnostics)).not.toContain('boom');
+    expect(laterRan).toBe(false);
   });
 
   test('drops undefined members and freezes the input, and rejects what JSON cannot carry', async () => {

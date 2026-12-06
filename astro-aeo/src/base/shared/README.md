@@ -17,7 +17,7 @@ dependency order: every feature may import it, and it imports no feature.
 | File | Zone | Role |
 | --- | --- | --- |
 | `base-path.js` | edge-safe | Astro `base` helpers: `basePrefix`, `withBase`, `normalizeBase` |
-| `compare.js` | edge-safe | `compareCodeUnits`: orders strings by UTF-16 code units, without locale rules. `compareEnglish`: orders strings with a pinned English collation, never the machine's locale |
+| `compare.js` | edge-safe | `compareCodeUnits`: orders strings by UTF-16 code units, without locale rules. `compareEnglish`: orders strings with a pinned English collation, never the machine's locale, and breaks the collator's ties by code unit so only equal strings compare equal |
 | `diagnostics.js` | edge-safe | `uniqueDiagnostics`: drops repeated diagnostics, keeping the first of each |
 | `errors.js` | edge-safe | `AeoConfigError`, thrown from `resolveConfig` for a configuration that cannot be defaulted |
 | `hash.js` | edge-safe | `canonicalJson`, `sha256Hex`, `sha256Digest`, with Web Crypto only |
@@ -32,7 +32,7 @@ dependency order: every feature may import it, and it imports no feature.
 | `http/accept-contract.js` | edge-safe | `ACCEPT_CONTRACT`: the table that decides whether an Accept header selects Markdown |
 | `http/negotiate.js` | edge-safe | `parseAccept`, `prefersMarkdown` |
 | `http/respond.js` | edge-safe | Response helpers: media types, ETags, conditional requests, text responses, representation headers |
-| `node/module-specifier.js` | Node | The module specifier kernel shared by the build-time resolvers (plugins, renderers, tokenizer, catalogs) |
+| `node/module-specifier.js` | Node | The module specifier kernel shared by the build-time resolvers (plugins, renderers, tokenizer, catalogs); `isRootedWithoutDrive` finds a Windows path each resolver must reject off Windows |
 | `node/package-version.js` | Node | `readPackageVersion`, `extractionProducer`: the package version and the producer identity the processing cache keys on |
 | `node/public-ip.js` | Node | `isPublicIp`, for config-time origin checks and the IndexNow transport |
 
@@ -77,14 +77,17 @@ edge-safe files must not import from `node/`.
 | Test | Covers |
 | --- | --- |
 | `compare.test.js` | `compareCodeUnits` and `compareEnglish` |
+| `diagnostics.test.js` | `uniqueDiagnostics`, details compared in any key order |
 | `hash.test.js` | Canonical JSON and SHA-256 |
 | `json-value.test.js` | JSON cloning and freezing |
 | `locale.test.js` | Locale snapshots and alternates, against `testing/contracts/hreflang-url.js` |
 | `match.test.js` | Pathname normalization and matching |
+| `object.test.js` | `isPlainObject`, including Proxies whose inspection throws |
 | `object-path.test.js` | Path access and merging |
 | `html/canonical.test.js` | Canonical URL helpers |
 | `http/negotiate.test.js` | Accept parsing, against `http/accept-contract.js` |
 | `http/respond.test.js` | Response helpers |
+| `node/module-specifier.test.js` | Portable Windows file URLs, and the rooted path without a drive they reject |
 
 Run them with `pnpm test src/shared`. The files without a test of their own are covered through
 the features that use them.

@@ -28,10 +28,17 @@ Delivery options:
 | Adapter | Configuration and constraints |
 | --- | --- |
 | `console` | Default; marked one-event JSON lines. |
-| `jsonl` | Node adapter, Node-based development or preview only (not workerd/Deno); default `.astro/aeo-analytics/events-v1.jsonl`, mode `0600`, serialized appends, no symlinks or paths escaping the project. |
-| `webhook` | `{ type: 'webhook', url: 'https://events.example.test', headers: { Authorization: { env: 'EVENT_TOKEN', prefix: 'Bearer ' } } }`; secrets resolved at request time, one-event envelopes, redirects rejected, two-second timeout. |
+| `jsonl` | Node adapter, Node-based development or preview only (not workerd/Deno); default `.astro/aeo-analytics/events-v1.jsonl`, mode `0600`, serialized appends, no symlinks or paths escaping the project. The path is split into folders on the platform's separators only (`/` on macOS and Linux, `/` and `\` on Windows). |
+| `webhook` | `{ type: 'webhook', url: 'https://events.example.test', headers: { Authorization: { env: 'EVENT_TOKEN', prefix: 'Bearer ' } } }`; secrets resolved at request time, one-event envelopes, redirects rejected, two-second timeout. The sink always sends `content-type: application/json`: a configured `content-type` header (any letter case) is never resolved or sent, and the configuration warns that it is ignored. |
 | `opentelemetry` | An HTTPS `endpoint` for OTLP/HTTP JSON, or separately installed optional `@opentelemetry/api` peer. Counters have bounded attributes, never path attributes. Edge helpers can inject a meter-backed sink. |
 | `module` | `{ type: 'module', module: './analytics.mjs', options: { ... } }`; strict JSON options and a default export `{ apiVersion: 1, createSink(options) }` returning a function `(event) => void | Promise<void>`. Setup is preflighted. |
+
+The OTLP endpoint receives one monotonic delta sum point, `astro_aeo.requests` with value 1, per
+event. Each attribute set is one delta stream, kept per sink (one per server instance): a point
+starts at the previous point's time for that stream, the first at the time the sink was created,
+so intervals are contiguous, never overlap and are never empty. Two events on the same millisecond
+get times one nanosecond apart. This follows the OpenTelemetry metrics data model; it has not been
+checked against a particular collector.
 
 Strict preflight failures reject configuration; non-strict failures disable delivery with
 sanitized advice. Runtime failures are caught and reported once (strict: error; otherwise:
@@ -112,6 +119,12 @@ line on purpose, so its targets are pinned (see below). Enforced by `testing/che
 - `node/jsonl-sink.js` enters only generated Node, development and preview modules, never an
   edge-safe import closure. `validateAnalyticsSurface` rejects the `jsonl` adapter on any other
   surface.
+- The JSONL symlink refusal is best effort. Before each append, `lstat` checks every ancestor
+  folder and `open()` uses `O_NOFOLLOW`, so a symlink or non-folder that already exists on the path,
+  and a symlink at the file itself, are refused. `O_NOFOLLOW` covers only the last path component,
+  so a folder swapped for a symlink between its check and the `open()` is followed. Node cannot open
+  a path relative to an already checked directory handle (`openat`) without native code, so this
+  race stays open; exploiting it needs write access to the project directory while the server runs.
 - Only public `GET` and `HEAD` responses are observed, and `User-Agent` is the only request header
   read. Internal rewrite, collection and loopback state stays owned by the original middleware:
   the wrapper receives `isInternalAeoRequest` and records request facts before calling it.
@@ -122,7 +135,8 @@ line on purpose, so its targets are pinned (see below). Enforced by `testing/che
   has settled, so it cannot delay the visitor's response.
 - For the webhook and OpenTelemetry sinks, generated code holds secret names, never secret values:
   each value is read per delivery through `secret(name)` (from `process.env`, the
-  `cloudflare:workers` `env` or `Deno.env`).
+  `cloudflare:workers` `env` or `Deno.env`). A `content-type` header is skipped, never read: the
+  sink sets its own.
 - Static edge handlers accept an observer explicitly (`src/request/edge/runtime/observation.js`).
   The integration never installs a deployment handler.
 - `build/analytics-plugin.js` loads adapter modules with a `Function`-built `import()`. That is
@@ -133,10 +147,10 @@ line on purpose, so its targets are pinned (see below). Enforced by `testing/che
 | Test | Project | Covers |
 | --- | --- | --- |
 | `observe.test.js` | `unit` | Response identity, the bounded event, the request headers read, scope and sampling. |
-| `delivery.test.js` | `unit` | The console marker, webhook secrets, envelopes and timeout, OpenTelemetry counters without path attributes. |
+| `delivery.test.js` | `unit` | The console marker, webhook secrets (a `content-type` header skipped), envelopes and timeout, OpenTelemetry counters without path attributes, contiguous and strictly ordered OTLP delta intervals per attribute set. |
 | `analytics-middleware.test.js` | `unit` | The wrapper: facts captured before a rewrite, provider lifetimes, development console, artifact identities. |
 | `build/analytics-plugin.test.js` | `unit` | Identical projection when absent or disabled, surface mapping, rejection of unobservable builds. |
-| `node/jsonl-sink.test.js` | `unit` | Private serialized appends, refusal of symlinks, recovery after failure. |
+| `node/jsonl-sink.test.js` | `unit` | Private serialized appends, refusal of symlinks, recovery after failure, a backslash kept as a name character on POSIX. |
 | `analytics.ssr.test.js` | `ssr` | Builds `fixtures/sites/analytics-node`: absent and disabled builds are byte-identical and analytics-free, and the real middleware records bounded observations once. |
 | `analytics.dev.test.js` | `dev` | `astro dev` on the same fixture: console output alongside a configured module, collection and loopback re-entries excluded. |
 | `src/request/edge/runtime/observation.test.js` | `unit` | Observers injected into the static edge handlers. |
