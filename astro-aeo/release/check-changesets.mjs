@@ -3,6 +3,7 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { pnpmCommand } from '../ops/lib/commands.mjs';
 import { isEntryPoint } from '../ops/lib/entry.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
 import { SOURCES } from './sync-package-readme.mjs';
@@ -16,7 +17,7 @@ const SYNCED_SOURCES = /** @type {string[]} */ (Object.values(SOURCES));
  */
 
 /** @type {RunChangeset} */
-const pnpmChangeset = (args, cwd) => spawnSync('pnpm', ['exec', 'changeset', ...args], { cwd, encoding: 'utf8' });
+const pnpmChangeset = (args, cwd) => spawnSync(...pnpmCommand(['exec', 'changeset', ...args]), { cwd, encoding: 'utf8' });
 
 if (isEntryPoint(import.meta.url)) {
   const sinceIndex = process.argv.indexOf('--since');

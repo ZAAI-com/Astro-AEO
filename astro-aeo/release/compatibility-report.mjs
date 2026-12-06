@@ -20,6 +20,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix, relative, sep } from 'node:path';
+import { npmCommand, pnpmCommand } from '../ops/lib/commands.mjs';
 import { isEntryPoint } from '../ops/lib/entry.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
 import { EVIDENCE_DIR } from './release-evidence.mjs';
@@ -660,8 +661,8 @@ function parityTestPaths() {
 
 /** @param {string} base */
 function measureSizes(base) {
-  const current = capture('npm', ['pack', '--dry-run', '--json']);
-  const released = capture('npm', ['view', `astro-aeo@${base}`, 'dist', '--json']);
+  const current = capture(...npmCommand(['pack', '--dry-run', '--json']));
+  const released = capture(...npmCommand(['view', `astro-aeo@${base}`, 'dist', '--json']));
   /** @param {string} text */
   const parse = (text) => {
     try {
@@ -698,7 +699,7 @@ function toolchain() {
   };
   return {
     node: process.versions.node,
-    pnpm: capture('pnpm', ['--version']).stdout.trim() || 'unknown',
+    pnpm: capture(...pnpmCommand(['--version'])).stdout.trim() || 'unknown',
     astro: version('astro'),
     typescript: version('typescript'),
     vitest: version('vitest'),

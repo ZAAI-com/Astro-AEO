@@ -3,8 +3,8 @@
 // looked up on PATH. Without a shell, Windows cannot run the `.cmd` shims a package manager
 // writes there; the JavaScript entry behind them runs the same everywhere with
 // `process.execPath`.
-import { readFileSync } from 'node:fs';
-import { join, win32 } from 'node:path';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, join, win32 } from 'node:path';
 
 /**
  * Absolute path of a command's entry file in the package `name` as installed for the
@@ -39,4 +39,36 @@ export function pnpmCommand(args, env = process.env) {
   // win32.basename splits on both separators, so the check reads the same on every platform.
   if (entry && /^pnpm(?:\.[cm]?js)?$/.test(win32.basename(entry)) && /\.[cm]?js$/.test(entry)) return [process.execPath, [entry, ...args]];
   return ['pnpm', args];
+}
+
+/**
+ * The command and arguments that run npm: the npm bundled with the running Node (its
+ * JavaScript entry `npm-cli.js`, run with `process.execPath`) when the `npm` that PATH finds
+ * first is that same npm, else `npm` from PATH as before. The bundled entry is looked for in
+ * `<node dir>/node_modules/npm` (Windows) and `<node dir>/../lib/node_modules/npm` (macOS and
+ * Linux). PATH's `npm` counts as the same when it is `npm.cmd` beside `node.exe` on Windows, or a
+ * link to that entry elsewhere, so a version manager or Homebrew's layout keeps the PATH lookup.
+ *
+ * @param {string[]} args Arguments for npm.
+ * @param {{ env?: NodeJS.ProcessEnv, execPath?: string, platform?: NodeJS.Platform }} [context] Defaults to the running process.
+ * @returns {[string, string[]]}
+ */
+export function npmCommand(args, { env = process.env, execPath = process.execPath, platform = process.platform } = {}) {
+  const windows = platform === 'win32';
+  const nodeDirectory = dirname(execPath);
+  const entry = [join(nodeDirectory, 'node_modules', 'npm', 'bin', 'npm-cli.js'), join(nodeDirectory, '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')].find((candidate) => existsSync(candidate));
+  if (!entry) return ['npm', args];
+  const name = windows ? 'npm.cmd' : 'npm';
+  const onPath = (env.PATH ?? env.Path ?? '')
+    .split(windows ? ';' : ':')
+    .filter(Boolean)
+    .map((directory) => join(directory, name))
+    .find((candidate) => existsSync(candidate));
+  if (!onPath) return ['npm', args];
+  const real = /** @param {string} path */ (path) => {
+    const resolved = realpathSync(path);
+    return windows ? resolved.toLowerCase() : resolved;
+  };
+  const same = real(onPath) === real(entry) || (windows && real(dirname(onPath)) === real(nodeDirectory));
+  return same ? [execPath, [entry, ...args]] : ['npm', args];
 }

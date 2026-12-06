@@ -11,6 +11,7 @@ import { RuntimeCorpusLimitError, serveLlmsIndex } from '../src/request/serving/
 import { RELEASE_THRESHOLDS } from './thresholds.mjs';
 import { compareBenchmarkReports, findBenchmarkRegressionExplanations, missingBenchmarkMeasurements } from './comparison.mjs';
 import { measurePairedRequestLatency, summarizeLatency } from './request-latency.mjs';
+import { npmCommand } from '../ops/lib/commands.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
 
 const args = parseArgs(process.argv.slice(2));
@@ -160,7 +161,7 @@ async function measureRetainedHeap(html, conversions) {
 }
 
 function packageMetadata() {
-  const result = spawnSync('npm', ['pack', '--dry-run', '--json'], {
+  const result = spawnSync(...npmCommand(['pack', '--dry-run', '--json']), {
     cwd: PACKAGE_ROOT,
     encoding: 'utf8',
   });
