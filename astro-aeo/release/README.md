@@ -126,7 +126,7 @@ instead of `--check`.
 
 [`release/compatibility-report.mjs`](compatibility-report.mjs)
 compares what a consumer sees in the working tree with a release tag (default `DEFAULT_BASE`,
-currently `2.0.1`; override with `--base <tag>`). It reads each tree through its own
+currently `2.1.0`; override with `--base <tag>`). It reads each tree through its own
 `package.json` and compares these surfaces: `exports`, `bin`, dependency names, peer dependencies,
 `engines`, exported declaration names per subpath, configuration schema paths, CLI commands, audit
 rule IDs and artifact owners. Every surface is keyed by public name, not by file, so moving a file

@@ -4,7 +4,7 @@
 // EXPECTED_REMOVALS; any other removal or change fails, so a major release cannot
 // drop a public name by accident. Not shipped: `release/` is outside the package.
 //
-//   node release/compatibility-report.mjs [--base 2.0.1] [--check | --print-changes] [--run-parity] [--sizes]
+//   node release/compatibility-report.mjs [--base <tag>] [--check | --print-changes] [--run-parity] [--sizes]
 //
 // --check          compare and exit non-zero on an unexpected difference; write nothing
 // --print-changes  print every removal and change from the base in the shape of
@@ -25,7 +25,7 @@ import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
 import { EVIDENCE_DIR } from './release-evidence.mjs';
 
 /** The default base: the latest release tag. */
-export const DEFAULT_BASE = '2.0.1';
+export const DEFAULT_BASE = '2.1.0';
 
 /** The bin whose help text lists the CLI commands. */
 const CLI_BIN = 'astro-aeo';
@@ -44,63 +44,24 @@ const FALLBACK_ROOTS = ['src', 'components', 'bin', 'cli', 'schema'];
 /**
  * The removals this release makes on purpose. Keys are surface names; values are
  * exact entries or `prefix*` patterns; a declaration is `<subpath>#<Name>`, such as
- * `./page#CatalogPage`. Empty for 2.0.x: a patch release removes nothing. The 2.0.0
- * list is in git history and in its compatibility report (spelled by file there).
+ * `./page#CatalogPage`. Empty for 2.1.x: a minor or patch release removes nothing. The
+ * 2.0.0 list is in git history and in its compatibility report (spelled by file there).
  * `--print-changes` prints the current lists.
  * @type {Record<string, string[]>}
  */
 export const EXPECTED_REMOVALS = {};
 
 /**
- * Values this release changes on purpose, as `name: from -> to`. This release moves
- * files (the entry files now sit in `src/entries/`, the features in area folders such as
- * `src/request/`), so each retargeted `exports` and `bin` entry is listed here. The table goes back to empty when the default base moves
- * to the release that ships the move.
+ * Values this release changes on purpose, as `name: from -> to`. Empty: nothing changed
+ * since 2.1.0. The 2.1.0 list (every `exports` and `bin` entry retargeted into
+ * `src/entries/` and the area folders) is in git history and in its compatibility report.
  * @type {Record<string, string[]>}
  */
-export const EXPECTED_CHANGES = {
-  bin: ['astro-aeo: ./bin/astro-aeo.js -> ./src/commands/cli/astro-aeo.js'],
-  exports: [
-    '. [default]: ./src/index.js -> ./src/entries/index.js',
-    '. [types]: ./src/index.d.ts -> ./src/entries/index.d.ts',
-    './analytics [default]: ./src/analytics.js -> ./src/entries/analytics.js',
-    './analytics [types]: ./src/analytics.d.ts -> ./src/entries/analytics.d.ts',
-    './components [default]: ./components/index.js -> ./src/entries/components.js',
-    './components [types]: ./components/index.d.ts -> ./src/entries/components.d.ts',
-    './content [default]: ./src/content.js -> ./src/entries/content.js',
-    './content [types]: ./src/content.d.ts -> ./src/entries/content.d.ts',
-    './defuddle [default]: ./src/adapters/defuddle.js -> ./src/entries/defuddle.js',
-    './defuddle [types]: ./src/adapters.d.ts -> ./src/entries/adapters.d.ts',
-    './edge [default]: ./src/edge.js -> ./src/entries/edge.js',
-    './edge [types]: ./src/edge.d.ts -> ./src/entries/edge.d.ts',
-    './edge/cloudflare [default]: ./src/edge/cloudflare.js -> ./src/request/edge/cloudflare.js',
-    './edge/cloudflare [types]: ./src/edge/cloudflare.d.ts -> ./src/request/edge/cloudflare.d.ts',
-    './edge/netlify [default]: ./src/edge/netlify.js -> ./src/request/edge/netlify.js',
-    './edge/netlify [types]: ./src/edge/netlify.d.ts -> ./src/request/edge/netlify.d.ts',
-    './edge/vercel [default]: ./src/edge/vercel.js -> ./src/request/edge/vercel.js',
-    './edge/vercel [types]: ./src/edge/vercel.d.ts -> ./src/request/edge/vercel.d.ts',
-    './emdash [default]: ./src/emdash.js -> ./src/entries/emdash.js',
-    './emdash [types]: ./src/emdash.d.ts -> ./src/entries/emdash.d.ts',
-    './emdash/catalog [default]: ./src/emdash/catalog.js -> ./src/platforms/emdash/catalog.js',
-    './extract [default]: ./src/extract.js -> ./src/entries/extract.js',
-    './extract [types]: ./src/extract.d.ts -> ./src/entries/extract.d.ts',
-    './mdx [default]: ./src/adapters/mdx.js -> ./src/entries/mdx.js',
-    './mdx [types]: ./src/adapters.d.ts -> ./src/entries/adapters.d.ts',
-    './middleware [default]: ./src/runtime/middleware.js -> ./src/entries/middleware.js',
-    './middleware [types]: ./src/runtime/middleware.d.ts -> ./src/entries/middleware.d.ts',
-    './page [default]: ./src/page.js -> ./src/entries/page.js',
-    './page [types]: ./src/page.d.ts -> ./src/entries/page.d.ts',
-    './schema [default]: ./src/schema.js -> ./src/entries/schema.js',
-    './schema [types]: ./src/schema.d.ts -> ./src/entries/schema.d.ts',
-    './starlight [default]: ./src/starlight.js -> ./src/entries/starlight.js',
-    './starlight [types]: ./src/starlight.d.ts -> ./src/entries/starlight.d.ts',
-    './starlight/route-data [default]: ./src/starlight/route-data.js -> ./src/platforms/starlight/route-data.js',
-  ],
-};
+export const EXPECTED_CHANGES = {};
 
 /**
  * Member-level declaration changes this release makes on purpose. The surface diff
- * sees exported names only, so these are listed by hand. Empty for 2.0.x.
+ * sees exported names only, so these are listed by hand. Empty for 2.1.x.
  * @type {string[]}
  */
 export const MEMBER_LEVEL_NOTES = [];
