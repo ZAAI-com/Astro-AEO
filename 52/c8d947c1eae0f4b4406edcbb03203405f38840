@@ -1,0 +1,19 @@
+astro-aeo/release/evidence/2.2.0-semantic-validation.md
+  s_6428127b7c2246::t_9ff6b30f2391d6 25,229
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "52c8d947c1eae0f4b4406edcbb03203405f38840",
+  "prompts": {},
+  "sessions": {
+    "s_6428127b7c2246": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a37494eb-e468-447a-bc84-34df861d163b",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
