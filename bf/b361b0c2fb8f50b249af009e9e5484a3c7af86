@@ -1,0 +1,27 @@
+astro-aeo/src/content/page/README.md
+  s_6e417685d83f35::t_2955fadd7b2fa1 249-251
+astro-aeo/src/content/page/page-marker.js
+  s_6e417685d83f35::t_22391463363ff2 5-7,90
+astro-aeo/src/content/page/page-marker.test.js
+  s_6e417685d83f35::t_67450d605ae850 56-62
+astro-aeo/src/engine/integration/strip-markers.js
+  s_6e417685d83f35::t_df6377b66077f5 3,28-30
+astro-aeo/src/engine/integration/strip-markers.test.js
+  s_6e417685d83f35::t_de49c9113a19c8 41-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bfb361b0c2fb8f50b249af009e9e5484a3c7af86",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
