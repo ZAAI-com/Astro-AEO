@@ -51,8 +51,15 @@ The patterns mirror `files` in `astro-aeo/package.json`, and
 `release/check-changesets.test.js` fails when the two lists disagree.
 
 `release/check-changesets.mjs --since <ref>` (also `pnpm run changeset:check`, against
-`origin/main`) passes when `changeset status` finds every counted change covered. When it does
-not, it still passes for an already-versioned release: no pending changeset files, a
+`origin/main`) passes when `changeset status` finds every counted change covered and, when a
+file that ships changed since the ref, a changeset added since then releases `astro-aeo`.
+`changeset status` alone accepts any new changeset, an empty one included, so the script reads
+its release plan (`--output`, written to a temporary folder) and fails when shipped files changed
+but every new changeset is empty; the message names the files. "Ships" here is what the `files`
+list in `astro-aeo/package.json` packs (its negations included) plus `docs/README.md` and the
+root `LICENSE`, the sources of the synced copies. A change to `package.json` alone, a test, a
+maintainer note or tooling still passes with an empty changeset. An already-versioned release
+passes too: no pending changeset files (or only empty ones, for shipped changes), a
 `package.json` version above the base's, and a `## <version>` heading in `CHANGELOG.md` that the
 base does not have. CI runs it on pull requests against the pull request's base branch; the
 release check runs it against `origin/main`.
