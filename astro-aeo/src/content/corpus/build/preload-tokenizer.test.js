@@ -36,4 +36,9 @@ describe('corpus tokenizer specifier resolution', () => {
     expect(() => resolveCorpusTokenizerSpecifier(module, '/project')).toThrow(TypeError);
     expect(() => resolveCorpusTokenizerSpecifier(module, '/project')).toThrow(message);
   });
+
+  // On Windows the path resolves on the project's drive.
+  test.skipIf(process.platform === 'win32')('rejects a Windows path without a drive letter instead of reading it as a UNC host', () => {
+    expect(() => resolveCorpusTokenizerSpecifier(String.raw`\site\tokenizer.mjs`, '/project')).toThrow(new TypeError(String.raw`Corpus tokenizer module path needs a drive letter, such as C:\site\tokenizer.mjs.`));
+  });
 });

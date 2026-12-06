@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { AeoConfigError } from '../../../base/shared/errors.js';
 import { MarkdownRendererShapeError, rendererOptions, validateMarkdownRendererModule } from '../markdown-renderers.js';
 import { isPlainObject } from '../../../base/shared/object.js';
-import { FILE_URL, URL_SCHEME, portableWindowsFileUrl, splitSpecifierSuffix } from '../../../base/shared/node/module-specifier.js';
+import { FILE_URL, URL_SCHEME, isRootedWithoutDrive, portableWindowsFileUrl, splitSpecifierSuffix } from '../../../base/shared/node/module-specifier.js';
 
 const nativeImport = /** @type {(specifier: string) => Promise<any>} */ (new Function('specifier', 'return import(specifier)'));
 
@@ -60,9 +60,11 @@ export async function preloadMarkdownRenderers(configured, projectRoot, logger, 
     const descriptor = validateRendererDescriptor(configuredRenderer, index);
     const module = displayModule(descriptor.module);
     const options = rendererOptions(descriptor.options, `astro-aeo: markdown.renderers[${index}].options`);
-    const specifier = resolveRendererSpecifier(descriptor.module, projectRoot);
+    /** @type {string | undefined} */
+    let specifier;
 
     try {
+      specifier = resolveRendererSpecifier(descriptor.module, projectRoot);
       const namespace = await load(specifier);
       const implementation = validateMarkdownRendererModule(namespace?.default, module);
       if (names.has(implementation.name)) {
@@ -84,6 +86,9 @@ export async function preloadMarkdownRenderers(configured, projectRoot, logger, 
         render: implementation.render,
       });
     } catch (error) {
+      // A specifier error stays a configuration error, except a path that needs a drive
+      // letter: it cannot load, and it is reported as the load failure it used to be.
+      if (specifier === undefined && !(error instanceof MarkdownRendererShapeError)) throw error;
       // An import failure and a malformed export are both caught here. Only our own
       // shape error carries a message authored in this package, so only that one is safe
       // to surface; an arbitrary import failure can embed paths or secrets and stays
@@ -188,7 +193,9 @@ export function resolveRendererSpecifier(module, projectRoot) {
   }
   if (value.startsWith('.') || isAbsolute(value) || win32.isAbsolute(value)) {
     const { pathname, suffix } = splitSpecifierSuffix(value);
-    const url = win32.isAbsolute(pathname) && !isAbsolute(pathname) ? portableWindowsFileUrl(pathname) : pathToFileURL(resolve(projectRoot, pathname)).href;
+    const portable = win32.isAbsolute(pathname) && !isAbsolute(pathname);
+    if (portable && isRootedWithoutDrive(pathname)) throw new MarkdownRendererShapeError(`Markdown renderer "${value}" is a Windows path without a drive letter; add the drive, such as C:\\site\\renderer.mjs.`);
+    const url = portable ? portableWindowsFileUrl(pathname) : pathToFileURL(resolve(projectRoot, pathname)).href;
     return `${url}${suffix}`;
   }
   if (URL_SCHEME.test(value)) {

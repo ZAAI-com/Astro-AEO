@@ -32,7 +32,7 @@ dependency order: every feature may import it, and it imports no feature.
 | `http/accept-contract.js` | edge-safe | `ACCEPT_CONTRACT`: the table that decides whether an Accept header selects Markdown |
 | `http/negotiate.js` | edge-safe | `parseAccept`, `prefersMarkdown` |
 | `http/respond.js` | edge-safe | Response helpers: media types, ETags, conditional requests, text responses, representation headers |
-| `node/module-specifier.js` | Node | The module specifier kernel shared by the build-time resolvers (plugins, renderers, tokenizer, catalogs) |
+| `node/module-specifier.js` | Node | The module specifier kernel shared by the build-time resolvers (plugins, renderers, tokenizer, catalogs); `isRootedWithoutDrive` finds a Windows path each resolver must reject off Windows |
 | `node/package-version.js` | Node | `readPackageVersion`, `extractionProducer`: the package version and the producer identity the processing cache keys on |
 | `node/public-ip.js` | Node | `isPublicIp`, for config-time origin checks and the IndexNow transport |
 
@@ -86,6 +86,7 @@ edge-safe files must not import from `node/`.
 | `html/canonical.test.js` | Canonical URL helpers |
 | `http/negotiate.test.js` | Accept parsing, against `http/accept-contract.js` |
 | `http/respond.test.js` | Response helpers |
+| `node/module-specifier.test.js` | Portable Windows file URLs, and the rooted path without a drive they reject |
 
 Run them with `pnpm test src/shared`. The files without a test of their own are covered through
 the features that use them.
