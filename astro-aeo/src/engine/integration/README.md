@@ -207,6 +207,7 @@ What cannot be covered:
 | `index-config.test.js` | `unit` | Runtime configuration projection warnings and the config-mode IndexNow provider. |
 | `allowed-domains.test.js` | `unit` | Origin matching against `security.allowedDomains`. |
 | `strip-markers.test.js` | `unit` | Source marker removal from built HTML. |
+| `route-paths.test.js` | `unit` | Runtime pathnames of `public/` files, sorted by code unit whatever order the filesystem lists them in. |
 | `uncommitted-builds.test.js` | `unit` | The exit drain, called directly: each armed callback runs once, a throwing one does not stop the others, release, and a single `'exit'` listener. |
 | `build-failure.e2e.test.js` | `unit` | Builds `fixtures/sites/marker-failure`, where an integration after `aeo()` throws: the build fails, and no marker and no lock remain. |
 | `demo-site.e2e.test.js` | `unit` | Builds `fixtures/sites/demo` (a real site) and checks its artifacts, `validate`, the sitemap and the tab panels. |
