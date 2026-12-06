@@ -1,0 +1,56 @@
+astro-aeo/src/content/corpus/README.md
+  s_c54a7fa4deace4::t_ce19e9c801ad1c 3-5
+  s_c54a7fa4deace4::t_b117cdd94e1690 240-243
+astro-aeo/src/content/corpus/plan-families.js
+  s_c54a7fa4deace4::t_82754beb96987b 330
+  s_c54a7fa4deace4::t_84a769fe3b8d80 15
+  s_c54a7fa4deace4::t_a95ad9f63458ca 313-321
+astro-aeo/src/content/corpus/versions/version-corpus.js
+  s_c54a7fa4deace4::t_7484604a49d6a5 44-45
+  s_c54a7fa4deace4::t_1e71aa81fa4b59 84
+  s_c54a7fa4deace4::t_3dc869761e3c15 60-68
+  s_c54a7fa4deace4::t_8f97824229bc37 100
+  s_c54a7fa4deace4::t_5136663648d351 3
+astro-aeo/src/content/corpus/plan-helpers.js
+  s_c54a7fa4deace4::t_8053d19839b4b9 136,140-144,146,148-151
+  s_c54a7fa4deace4::t_6f530952a7b618 137-139,145
+  s_c54a7fa4deace4::t_148974156696f8 147
+astro-aeo/src/request/serving/middleware-empty-rag.test.js
+  s_c54a7fa4deace4::t_21e4ed48789925 1-80
+astro-aeo/src/content/corpus/build/emit-corpus.js
+  s_c54a7fa4deace4::t_6871da0b7d2e1f 46-49,51-53
+  s_c54a7fa4deace4::t_95ba4ac41f6205 98-102
+  s_c54a7fa4deace4::t_0ab4222952c7d7 54-59
+astro-aeo/src/content/corpus/rag/README.md
+  s_c54a7fa4deace4::t_ee43c30a6a3e68 15-22
+  s_c54a7fa4deace4::t_50f7fa6af606bd 174-179
+  s_c54a7fa4deace4::t_3bfedd858aa0f2 188-189
+astro-aeo/src/commands/audit/rules.js
+  s_c54a7fa4deace4::t_6bac8e6ab58783 100
+astro-aeo/src/content/corpus/build/emit-corpus.test.js
+  s_c54a7fa4deace4::t_312a12521a4a35 255-270
+astro-aeo/src/content/corpus/rag/build/rag-store.test.js
+  s_c54a7fa4deace4::t_6dcafb89ce4dfa 2,14,156-221
+astro-aeo/src/content/corpus/rag/rag-plan.test.js
+  s_c54a7fa4deace4::t_d03557c625ff51 221-243
+astro-aeo/src/request/serving/README.md
+  s_c54a7fa4deace4::t_bb2dc202121ae1 307
+docs/rules.md
+  s_c54a7fa4deace4::t_ca94b8f2f71e00 697-700
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "014d42927059b6ba02cbad8ff9038d910d8e6edc",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
