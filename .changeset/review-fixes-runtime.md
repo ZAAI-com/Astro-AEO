@@ -9,3 +9,4 @@
 - The private build diagnostics manifest (`.astro/aeo-cache/diagnostics-v1.json`) keeps only the documented extraction diagnostics fields of a page. Other keys a page catalog or a plugin put in a page's `extraction` object are no longer copied into it.
 - Two different strings that English collation treats as equal (for example the composed and decomposed forms of `café`) now always sort in the same order, so the schema graph, the schema map and the build's ownership records no longer depend on the order their inputs arrived in for such names.
 - The list of `public/` files embedded in server builds is now sorted, so the server bundle bytes no longer depend on the order the build machine's filesystem lists directories in.
+- The Vercel edge handler now releases the body of a manifest response that is not OK before it tries again on the next request, as the Cloudflare and Netlify handlers already did.

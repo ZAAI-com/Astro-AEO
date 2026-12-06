@@ -347,6 +347,32 @@ test.each([
   expect(heads).toEqual([]);
 });
 
+test('Vercel cancels the unread body of a manifest response that is not OK, and retries', async () => {
+  let manifestFetches = 0;
+  let cancelled = 0;
+  const fetch = /** @type {any} */ (
+    async (/** @type {URL} */ url) => {
+      if (!new URL(url).pathname.endsWith('.json')) return new Response(null, { status: 200 });
+      manifestFetches++;
+      const response = new Response('missing', { status: 404 });
+      const body = /** @type {ReadableStream} */ (response.body);
+      const cancel = body.cancel.bind(body);
+      body.cancel = (reason) => {
+        cancelled++;
+        return cancel(reason);
+      };
+      return response;
+    }
+  );
+  const handler = createVercelHandler({ fetch, next: (init) => new Response(null, { headers: init?.headers }), rewrite: () => new Response(null) });
+  for (let i = 0; i < 2; i++) {
+    const response = await handler(request('/guide/', { accept: 'text/markdown' }));
+    expect(response.headers.get('vary')).toBeNull();
+  }
+  expect(manifestFetches).toBe(2);
+  expect(cancelled).toBe(2);
+});
+
 test.each([404, 503, 'throw'])('Vercel preflight %s falls back before rewriting or redirecting', async (outcome) => {
   for (const mode of ['response', 'redirect']) {
     let rewrites = 0;

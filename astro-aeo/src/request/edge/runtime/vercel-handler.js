@@ -56,7 +56,13 @@ export function createVercelHandler(options) {
     if (!cached) {
       try {
         const response = await (options.fetch ?? globalThis.fetch)(new URL(manifestPathname, request.url), { headers: { 'user-agent': INTERNAL_AGENT } });
-        cached = response.ok ? readEdgeManifest(await response.json()) : null;
+        if (!response.ok) {
+          // Release the unread body, as the shared negotiator does; the next request retries.
+          await response.body?.cancel();
+          cached = null;
+        } else {
+          cached = readEdgeManifest(await response.json());
+        }
       } catch {
         cached = null;
       }
