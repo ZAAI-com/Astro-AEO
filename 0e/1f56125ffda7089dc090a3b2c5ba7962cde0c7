@@ -1,0 +1,27 @@
+.github/CONTRIBUTING.md
+  s_6e417685d83f35::t_40d69f0eb89edd 68-71
+astro-aeo/docs/migrating.md
+  s_6e417685d83f35::t_ce327209457e89 6-8
+.changeset/review-fixes-audit.md
+  s_6e417685d83f35::t_173a46b83e0f27 1-5
+astro-aeo/release/evidence/README.md
+  s_6e417685d83f35::t_691b8154409e59 32
+astro-aeo/src/content/markdown/README.md
+  s_6e417685d83f35::t_94460a87131a30 12-14,52-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0e1f56125ffda7089dc090a3b2c5ba7962cde0c7",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
