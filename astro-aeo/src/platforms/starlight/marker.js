@@ -73,7 +73,7 @@ function footer(route, options) {
       ['Next', route.pagination?.next],
     ])) {
       if (typeof link?.href === 'string' && typeof link.label === 'string') {
-        links.push(`- ${label}: [${link.label.replace(/[[\]\\]/g, '\\$&')}](${encodeURI(link.href)})`);
+        links.push(`- ${label}: [${link.label.replace(/[[\]\\]/g, '\\$&')}](${markdownHref(link.href)})`);
       }
     }
   }
@@ -81,6 +81,21 @@ function footer(route, options) {
   const source = sourceRepositoryUrl(route.entry?.filePath, options.links.source?.baseUrl);
   if (source) links.push(`- Source: <${source}>`);
   return links.length > 0 ? ['', '---', '', ...links] : [];
+}
+
+/**
+ * A pagination href as a Markdown link destination. Starlight's own hrefs are unencoded
+ * slugs, while a hand-written `prev`/`next` or sidebar link may already be percent-encoded,
+ * so a valid `%XX` escape stays as written (as a browser reads the same href) and the rest
+ * goes through `encodeURI`. `(` and `)` are encoded too: an unbalanced `)` would end the link.
+ * @param {string} href
+ */
+function markdownHref(href) {
+  return href
+    .split(/(%[0-9A-Fa-f]{2})/)
+    .map((part, index) => (index % 2 === 1 ? part : encodeURI(part)))
+    .join('')
+    .replace(/[()]/g, (character) => (character === '(' ? '%28' : '%29'));
 }
 
 /** Explicit repository base only; never expose an absolute local path.
