@@ -33,7 +33,8 @@ describe('action.yml', () => {
 
   test('passes the audited folder to SARIF from the repository root, only for a folder and a CLI that knows the option', () => {
     const run = steps[0].run;
-    expect(run).toContain("npx --no-install astro-aeo --help 2>/dev/null | grep -q -e '--sarif-root'");
+    expect(run).toContain('help=$(npx --no-install astro-aeo --help 2>/dev/null)');
+    expect(run).toContain('if [[ "$help" == *--sarif-root* ]]; then');
     expect(run).toContain('git rev-parse --show-toplevel');
     expect(run).toContain('/^https?:\\/\\//i.test(process.env.AEO_TARGET)');
     // Before the args input, so an explicit --sarif-root in args wins.

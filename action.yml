@@ -55,7 +55,9 @@ runs:
         # the repository and the installed CLI knows --sarif-root (2.2.0 and later), pass the folder's
         # path from there. A URL target has no files; --sarif-root in args overrides this.
         sarif_root=()
-        if npx --no-install astro-aeo --help 2>/dev/null | grep -q -e '--sarif-root'; then
+        # Captured, not piped into grep -q: a reader that stops at the first match can fail the writer.
+        help=$(npx --no-install astro-aeo --help 2>/dev/null)
+        if [[ "$help" == *--sarif-root* ]]; then
           AEO_REPOSITORY=$(git rev-parse --show-toplevel 2>/dev/null || printf '%s' "$GITHUB_WORKSPACE")
           export AEO_REPOSITORY
           root=$(node -e '
