@@ -46,7 +46,7 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 | `content-routes.js` | `declareContentRoutes` and `contentRoutesFor`: route patterns an ecosystem integration declares as content (Starlight declares `/[...slug]`), keyed by the integration object. |
 | `route-paths.js` | Path helpers: runtime pathnames of `public/` files, normalization, canonical runtime paths. |
 | `allowed-domains.js` | Finds the configured origins that the Node adapter's `security.allowedDomains` does not allow, and words the warning. |
-| `indexnow-provider.js` | The config-mode IndexNow prepare input, which `astro-aeo indexnow prepare --source config` reads from the integration. |
+| `indexnow-provider.js` | The config-mode IndexNow prepare input, which `astro-aeo indexnow prepare --source config` reads from the integration. It recomputes the eligible origins with the build's rule (`eligibleIndexNowOrigins`) and keeps only those origins. |
 
 ### Allowed imports
 
@@ -205,7 +205,7 @@ What cannot be covered:
 | `build-done.test.js` | `unit` | The staged plugin pipeline, catalog origins, lock release, and the build stage order, including the shared diagnostics array and the writer position. |
 | `build-stages/plugin-artifacts.test.js` | `unit` | Plugin artifact claims: a runtime claim whose generated or validated content type the request handler would refuse is reported, a build-only claim is left to the artifact writer. |
 | `edge.test.js` | `unit` | Static edge plugin gating, the edge manifest and the deployment facts. |
-| `index-config.test.js` | `unit` | Runtime configuration projection warnings and the config-mode IndexNow provider. |
+| `index-config.test.js` | `unit` | Runtime configuration projection warnings and the config-mode IndexNow provider, including the origins it leaves out. |
 | `allowed-domains.test.js` | `unit` | Origin matching against `security.allowedDomains`. |
 | `strip-markers.test.js` | `unit` | Source marker removal from built HTML. |
 | `route-paths.test.js` | `unit` | Runtime pathnames of `public/` files, sorted by code unit whatever order the filesystem lists them in. |

@@ -14,6 +14,12 @@ deployed digest before submission. `private` uses only the transferred CI acknow
 there; an explicit `submit: "changed"` is resolved to `"all"` with a warning. The default queue is
 `.astro/aeo-cache/indexnow/pending-v1.json`.
 
+`indexnow prepare --source config` reuses the last build's cached input with the options of the
+configuration it loads. It recomputes the origins it may notify from that configuration exactly as
+a build does (only the primary origin in `public` mode), and leaves out any other origin, such as
+one whose override was removed since the build, so it neither fetches that origin's state file nor
+queues it. When the loaded configuration names no usable `site`, the cached origins stay as built.
+
 A removal is inferred from a URL's absence, so it is only trustworthy when the build saw every
 page. When a build cannot, because a catalog entry was rejected, a plugin failed, or a page's built
 HTML could not be read, removals are withheld for that build and a warning names the cause. New and

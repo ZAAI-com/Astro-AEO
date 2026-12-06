@@ -132,4 +132,50 @@ describe('runtime configuration projection', () => {
     // Without a usable site the cached set is the only answer available.
     expect(provider({ root, astroConfig: {} }).eligibleOrigins).toEqual(['https://example.com', 'https://example.de', 'https://example.fr']);
   });
+
+  /** @param {string} root @param {string[]} origins */
+  function cacheInput(root, origins) {
+    writePrivateFile(
+      indexNowPaths(root).prepareInput,
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode: 'private',
+        submit: 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env' },
+        origins: origins.map((origin) => ({ origin })),
+        eligibleOrigins: origins,
+        current: [{ url: 'https://example.com/', fingerprint: sha256('page') }],
+      }),
+    );
+  }
+
+  test('config-mode IndexNow input drops a cached origin whose override the config retired', () => {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-config-indexnow-'));
+    roots.push(root);
+    cacheInput(root, ['https://example.com', 'https://retired.example']);
+    const integration = aeo({
+      discovery: { indexNow: { enabled: true, state: 'private', key: { source: 'env', name: 'INDEXNOW_CONFIG_KEY' }, origins: [{ origin: 'https://other.example' }] } },
+    });
+    const input = integration[INDEXNOW_PREPARE_PROVIDER]({ root, astroConfig: { site: 'https://example.com' } });
+    expect(input.eligibleOrigins).toEqual(['https://example.com', 'https://other.example']);
+    expect(input.origins).toEqual([{ origin: 'https://example.com' }, { origin: 'https://other.example' }]);
+    // Without a usable site nothing is recomputed, so nothing is filtered either.
+    expect(integration[INDEXNOW_PREPARE_PROVIDER]({ root, astroConfig: {} }).origins.map((item) => item.origin)).toEqual(['https://example.com', 'https://retired.example', 'https://other.example']);
+  });
+
+  test('config-mode IndexNow input keeps only the primary origin in public mode, as the build does', () => {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-config-indexnow-'));
+    roots.push(root);
+    cacheInput(root, ['https://example.com', 'https://secondary.example']);
+    const integration = aeo({
+      discovery: { indexNow: { enabled: true, state: 'public', key: { source: 'env', name: 'INDEXNOW_CONFIG_KEY' }, origins: [{ origin: 'https://secondary.example' }] } },
+    });
+    const input = integration[INDEXNOW_PREPARE_PROVIDER]({ root, astroConfig: { site: 'https://example.com' } });
+    expect(input.eligibleOrigins).toEqual(['https://example.com']);
+    expect(input.origins).toEqual([{ origin: 'https://example.com' }]);
+  });
 });
