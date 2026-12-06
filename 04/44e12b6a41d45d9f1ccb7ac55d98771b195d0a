@@ -1,0 +1,28 @@
+astro-aeo/src/request/analytics/delivery.js
+  s_6e417685d83f35::t_b7df857e3e2163 26-32,35-40
+  s_6e417685d83f35::t_a9d95f47a372a6 56
+  s_6e417685d83f35::t_404d66e3e35570 57-61
+astro-aeo/src/request/analytics/delivery.test.js
+  s_6e417685d83f35::t_c696fd85f4f128 75-76,81-82
+  s_6e417685d83f35::t_48819625a69ea2 87-127
+.changeset/review-analytics.md
+  s_6e417685d83f35::t_8bede13b3972d0 1-7
+astro-aeo/src/request/analytics/README.md
+  s_6e417685d83f35::t_b0a7e3dcdd634f 34-40,143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0444e12b6a41d45d9f1ccb7ac55d98771b195d0a",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
