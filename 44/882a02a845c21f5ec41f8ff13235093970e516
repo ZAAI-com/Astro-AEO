@@ -1,0 +1,25 @@
+astro-aeo/ops/generators/schema-coverage.test.js
+  s_6e417685d83f35::t_ea8b3b4298133a 1-91
+astro-aeo/ops/generators/schema-coverage.mjs
+  s_6e417685d83f35::t_c104654bf266d1 1-101
+astro-aeo/ops/README.md
+  s_6e417685d83f35::t_d37fb6c53f18ff 52-53
+astro-aeo/ops/generators/check-schema.mjs
+  s_6e417685d83f35::t_c124775e0e1a3b 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "44882a02a845c21f5ec41f8ff13235093970e516",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}

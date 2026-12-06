@@ -1,0 +1,36 @@
+astro-aeo/ops/lib/commands.mjs
+  s_6e417685d83f35::t_cdd6f6a52d895f 1-41
+  s_6e417685d83f35::t_8f8e6b6a9f45e1 42
+astro-aeo/ops/lib/commands.test.js
+  s_6e417685d83f35::t_9901a1df30ef0b 1-64
+astro-aeo/benchmarks/build-benchmark-baselines.mjs
+  s_6e417685d83f35::t_fc5bd16d510271 4,7-8,12
+astro-aeo/ops/README.md
+  s_6e417685d83f35::t_2edc753979291d 74
+astro-aeo/release/package-smoke.mjs
+  s_6e417685d83f35::t_959aa43c437e8d 23,337-338
+astro-aeo/release/release-check.mjs
+  s_6e417685d83f35::t_5b9293bc307fe1 5,93-96
+astro-aeo/src/request/edge/cloudflare-workerd.edge.test.js
+  s_6e417685d83f35::t_e6a7d6db46e150 6,17
+astro-aeo/testing/README.md
+  s_6e417685d83f35::t_30f4a05802d916 116
+astro-aeo/testing/paths.js
+  s_6e417685d83f35::t_a7a48c61152523 6,11-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ad3d6c92f59f209f62078db80b3733d55d58e70c",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}

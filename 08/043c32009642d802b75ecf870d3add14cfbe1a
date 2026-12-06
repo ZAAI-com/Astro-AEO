@@ -1,0 +1,27 @@
+astro-aeo/benchmarks/update-benchmark-baseline.test.js
+  s_6e417685d83f35::t_dbfb34f775e3e5 1-100
+astro-aeo/benchmarks/README.md
+  s_6e417685d83f35::t_18adb2c480db86 113-120,221
+astro-aeo/benchmarks/comparison.mjs
+  s_6e417685d83f35::t_560b4cd676d5c7 62-83
+astro-aeo/benchmarks/run.mjs
+  s_6e417685d83f35::t_a8225cfa36d3c2 12,368
+astro-aeo/benchmarks/update-benchmark-baseline.mjs
+  s_6e417685d83f35::t_970d93fc49c461 5,33-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "08043c32009642d802b75ecf870d3add14cfbe1a",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
