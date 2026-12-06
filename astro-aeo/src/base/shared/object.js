@@ -3,15 +3,21 @@
 
 /**
  * A plain object: not null, not an array, and made by an object literal or with a null
- * prototype. Class instances, maps and dates are not plain.
+ * prototype. Class instances, maps and dates are not plain. A value whose inspection throws
+ * (a revoked Proxy, a Proxy with a throwing trap) is not plain either, so callers report
+ * their own error instead of a raw TypeError.
  *
  * @param {unknown} value
  * @returns {value is Record<string, any>}
  */
 export function isPlainObject(value) {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
+  try {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  } catch {
+    return false;
+  }
 }
 
 /**

@@ -82,6 +82,7 @@ edge-safe files must not import from `node/`.
 | `json-value.test.js` | JSON cloning and freezing |
 | `locale.test.js` | Locale snapshots and alternates, against `testing/contracts/hreflang-url.js` |
 | `match.test.js` | Pathname normalization and matching |
+| `object.test.js` | `isPlainObject`, including Proxies whose inspection throws |
 | `object-path.test.js` | Path access and merging |
 | `html/canonical.test.js` | Canonical URL helpers |
 | `http/negotiate.test.js` | Accept parsing, against `http/accept-contract.js` |
