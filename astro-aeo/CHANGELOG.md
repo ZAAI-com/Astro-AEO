@@ -8,7 +8,7 @@ Benchmark regression explanation: the release benchmark still compares against t
 baseline, so it reports again the growth that 2.0.0 and 2.1.0 explained: the Cloudflare build output
 (`linkedom` 0.18.15's prebuilt worker) and the package tarball (code added in 2.0.0 and 2.0.1, and
 the feature READMEs that ship since 2.1.0). Against 2.1.0 this release adds about 12 kB packed and
-38 kB unpacked to the tarball (600 kB and 2.2 MB, one more file) and about 2.5 kB raw and 0.2 kB
+38 kB unpacked to the tarball (600 kB and 2.2 MB, one more file) and about 2.5 kB raw and 0.8 kB
 gzip to Astro-AEO's share of the Cloudflare bundle: the fixes and checks listed below. Every absolute
 ceiling still holds.
 
