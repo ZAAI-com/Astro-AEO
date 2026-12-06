@@ -1,5 +1,5 @@
 // @ts-check
-import { markdownRegion } from './regions.js';
+import { markdownCodeRanges, markdownRegion, maskMarkdownCode } from './regions.js';
 import { validateGraph } from '../../entries/schema.js';
 import { createFinding, fromGraphFinding } from './finding.js';
 import { auditEditorial } from './editorial.js';
@@ -105,7 +105,8 @@ function auditMarkdown(page, findings) {
   if (!/^#\s+\S/m.test(prose)) {
     findings.push(at(page, 'markdown-no-h1', 'warning', `the Markdown companion has no top-level heading: ${page.url}`));
   }
-  const residue = RESIDUE.exec(prose);
+  // The same masked text `markdownRegion` searches, so the finding fires exactly when it has a location.
+  const residue = RESIDUE.exec(maskMarkdownCode(page.markdown));
   if (residue) {
     findings.push({
       ...at(page, 'markdown-html-residue', 'warning', `the Markdown companion still contains layout HTML: ${page.url}`),
@@ -412,9 +413,16 @@ function auditContentDuplicates(pages, findings) {
   }
 }
 
-/** @param {string} markdown */
+/** The Markdown without its fenced blocks and code spans, for word counts and markup ratios.
+ * @param {string} markdown */
 function stripFences(markdown) {
-  return markdown.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, '').replace(/`[^`\n]*`/g, '');
+  let prose = '',
+    last = 0;
+  for (const [start, end] of markdownCodeRanges(markdown)) {
+    prose += markdown.slice(last, start);
+    last = end;
+  }
+  return prose + markdown.slice(last);
 }
 
 /** Audit known records only; an unobserved external target is not evidence of a defect.

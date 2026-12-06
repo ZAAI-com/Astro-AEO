@@ -234,7 +234,7 @@ Paths are relative to this folder.
 | `facts.js` | Defines `PageFacts`, what the rules need to know about one page, and produces it from rendered HTML (`extractPageFacts`) or from a build page record (`factsFromPageRecord`). |
 | `site-rules.js` | `auditPages`: the site-wide rules over `PageFacts` (titles, descriptions, canonicals, links and anchors, companion quality, JSON-LD, hreflang and version alternates), plus the opt-in Google profile and editorial checks. |
 | `editorial.js` | The score-neutral editorial heuristics behind `--heuristics`: content blocks from Markdown or HTML, and the advice derived from them. |
-| `regions.js` | Line and column locations inside the audited HTML or Markdown bytes. |
+| `regions.js` | Line and column locations inside the audited HTML or Markdown bytes, and `markdownCodeRanges`, the one reader of Markdown code (fenced blocks and code spans) that the companion rules skip. |
 | `applicability.js` | Decides per category whether the audit observed enough to score it: `applicable`, `not-applicable` or `unknown`. |
 | `score.js` | Advisory readiness scoring (`astro-aeo-readiness-v2`): a deduction per finding with a per-rule cap, a score per applicable category, and their mean. |
 | `report.js` | Builds and serializes the deterministic `AuditReportV1`, with a total order over findings. |
@@ -286,6 +286,11 @@ Enforced by `testing/checks/architecture.test.js`.
   and not-applicable categories out.
 - `regions.js` locations point only into audited bytes (rendered HTML or a Markdown companion),
   never into inferred Astro or MDX source.
+- The companion rules ignore Markdown code through `markdownCodeRanges` alone: fenced blocks
+  (indented up to three spaces within their list item, backticks or tildes, unclosed ones running
+  to the end) and code spans of any backtick run, across line breaks within a paragraph.
+  `markdown-html-residue` searches the same masked text as `markdownRegion`, so the finding and its
+  location always agree. Indented code blocks without a fence are not masked.
 - `live.js` sends no cookie, authorization or caller header, contacts only allowlisted origins,
   checks every redirect hop against that list, and queues each breadth-first level in sorted
   order, so which pages fit under the cap never depends on response timing.

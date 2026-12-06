@@ -1,6 +1,6 @@
 // @ts-check
 import { describe, it, expect } from 'vitest';
-import { htmlRegions, regionLocator, markdownRegion } from './regions.js';
+import { htmlRegions, regionLocator, markdownRegion, markdownCodeRanges, maskMarkdownCode } from './regions.js';
 import { extractPageFacts } from './facts.js';
 import { auditPages } from './site-rules.js';
 
@@ -48,5 +48,30 @@ describe('audited-byte source regions', () => {
     expect(markdownRegion('Use ``<div>`` here.\n<div>real</div>', /<div/i)).toMatchObject({ line: 2, column: 1 });
     // An unclosed `` run and a lone backtick are literal text, so the markup stays visible.
     expect(markdownRegion('a ``x <div>y</div> ` z', /<div/i)).toMatchObject({ line: 1, column: 7 });
+  });
+  it.each([
+    ['fences in list items', '1.  Step\n\n    ```html\n    <div>a</div>\n    ```\n\n<div>real</div>', 7],
+    ['fences on a list marker line', '-   ```html\n    <div>a</div>\n    ```\n-   next\n\n<div>real</div>', 6],
+    ['tilde fences', '~~~html\n<div>a</div>\n~~~\n\n<div>real</div>', 5],
+    ['a fence line with an info string, which does not close', '```md\n```js\n<div>a</div>\n```\n\n<div>real</div>', 6],
+    ['code spans across a line break', 'Use `a\n<div>` here.\n\n<div>real</div>', 4],
+    ['fences closed by the end of their list item', '-   a\n\n    ```\n    <div>code</div>\n<div>real</div>', 5],
+  ])('masks %s before locating residue', (_name, markdown, line) => {
+    expect(markdownRegion(markdown, /<div/i)).toMatchObject({ line, column: 1 });
+  });
+  it('masks an unclosed fence to the end, and nothing across a blank line or in an indented block', () => {
+    expect(markdownRegion('# T\n\n```html\n<div>x</div>\n', /<div/i)).toBeUndefined();
+    expect(markdownRegion('Use `a\n\n<div>` here.', /<div/i)).toMatchObject({ line: 3, column: 1 });
+    expect(markdownRegion('    ```\n<div>real</div>\n    ```', /<div/i)).toMatchObject({ line: 2, column: 1 });
+  });
+  it('keeps every offset and newline when masking code', () => {
+    const markdown = '# T\r\n\r\n```html\r\n<div>a</div>\r\n```\r\nUse ``x`` and `y`.\n';
+    const masked = maskMarkdownCode(markdown);
+    expect(masked).toBe('# T\r\n\r\n       \r\n            \r\n   \r\nUse       and    .\n');
+    expect(markdownCodeRanges(markdown)).toEqual([
+      [7, 33],
+      [39, 44],
+      [49, 52],
+    ]);
   });
 });
