@@ -283,7 +283,9 @@ Enforced by `testing/checks/architecture.test.js`.
   that fail the gate.
 - Readiness v2 scores only categories whose applicability is `applicable`. `applicability.js`
   marks a category it did not observe `unknown`, never a success, and `score.js` leaves unknown
-  and not-applicable categories out.
+  and not-applicable categories out. `not-applicable` rests on an absence (no indexable page, no
+  structured data, a single language, no rendered links), so it needs a complete inventory; a live
+  crawl or an offline audit without complete build evidence reports such a category `unknown`.
 - `regions.js` locations point only into audited bytes (rendered HTML or a Markdown companion),
   never into inferred Astro or MDX source.
 - The companion rules ignore Markdown code through `markdownCodeRanges` alone: fenced blocks
@@ -314,7 +316,7 @@ All audit tests run in the `unit` project.
 |---|---|
 | `rules.test.js` | Registry completeness against every emitter in `src/`, no stale or malformed entries, and a current `docs/rules.md`. |
 | `finding.test.js` | Adapters from the older finding shapes to `Finding`. |
-| `site-rules.test.js`, `closure.test.js` | Site-wide rules, and cross-page evidence: references, duplicates within a locale and version, unknown applicability. |
+| `site-rules.test.js`, `closure.test.js` | Site-wide rules, and cross-page evidence: references, duplicates within a locale and version, unknown applicability (including metadata on a partial inventory of noindex pages). |
 | `editorial.test.js` | Editorial heuristics. |
 | `regions.test.js` | Source locations. |
 | `score.test.js`, `report.test.js` | Scoring, report order, byte-stable serialization and the wire schema keys. |

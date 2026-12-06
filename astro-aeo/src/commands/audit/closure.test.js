@@ -42,6 +42,17 @@ describe('site-wide audit evidence', () => {
     expect(local.find((entry) => entry.category === 'corpus')?.status).toBe('unknown');
     expect(auditApplicability([page], { mode: 'live' }).find((entry) => entry.category === 'internationalization')?.status).toBe('unknown');
   });
+  it('marks metadata not-applicable for noindex pages only when the inventory is complete', () => {
+    const page = extractPageFacts('<html lang="en"><head><meta name="robots" content="noindex"></head><main>hello</main></html>', { url: '/' });
+    expect(page.noindex).toBe(true);
+    /** @param {Parameters<typeof auditApplicability>[1]} options */
+    const metadata = (options) => auditApplicability([page], options).find((entry) => entry.category === 'metadata');
+    expect(metadata({ mode: 'offline', inventoryComplete: true })).toEqual({ category: 'metadata', status: 'not-applicable', reason: 'Observed pages are noindex.' });
+    // A capped live crawl never claims a complete inventory, so an indexable page may lie beyond it.
+    expect(metadata({ mode: 'live', inventoryComplete: false })).toEqual({ category: 'metadata', status: 'unknown', reason: 'No indexable page was observed in this inventory.' });
+    expect(metadata({ mode: 'live' })?.status).toBe('unknown');
+    expect(auditApplicability([], { mode: 'live' }).find((entry) => entry.category === 'metadata')).toEqual({ category: 'metadata', status: 'unknown', reason: 'No page metadata was observed.' });
+  });
   it('treats language tags that differ only in case as one language', () => {
     const pages = ['en-US', 'en-us'].map((lang, index) => extractPageFacts('<html lang="' + lang + '"><main>hello</main></html>', { url: '/' + index }));
     expect(auditApplicability(pages, { mode: 'offline', inventoryComplete: true }).find((entry) => entry.category === 'internationalization')?.status).toBe('not-applicable');
