@@ -97,7 +97,7 @@ aeo({
       alias: {
         enabled: true,               // mirror the generated index when /sitemap.xml is free
         sourceFilename: 'sitemap-index.xml',  // defaults to the @astrojs/sitemap filenameBase output
-        outputFilename: 'sitemap.xml',        // conventional filename written at the build root
+        outputFilename: 'sitemap.xml',        // bare filename written at the build root; one with a '/' warns and is not written
       },
     },
 
@@ -229,6 +229,10 @@ re-exported here. Enforced by `testing/checks/architecture.test.js` (rules and a
   validator checks (`DEFAULTED_SECTIONS` in `config.js`, for example `corpus.runtime`) but that is
   set to a value other than an object or `null` is warned about in the same pass and resolves to
   its defaults; the other sections reject such a value.
+- A few values that build today but cannot work warn once in `resolveConfig` instead of throwing,
+  because a minor release must not fail a configuration that builds:
+  `discovery.sitemap.alias.outputFilename` that is not a bare filename (the alias writer refuses
+  it, so the alias is not written and its path is not claimed).
 - Invalid values throw `AeoConfigError` (from `src/base/shared/errors.js`) with the configuration
   path in the message.
 - When adding or changing an option, keep these aligned in the same change: `config.js` and
@@ -244,7 +248,7 @@ re-exported here. Enforced by `testing/checks/architecture.test.js` (rules and a
 
 | Test | Covers |
 | --- | --- |
-| `config.test.js` | `resolveConfig` defaults, validation errors and `resolveSiteMeta`. |
+| `config.test.js` | `resolveConfig` defaults, validation errors, configuration warnings and `resolveSiteMeta`. |
 | `config-features.test.js` | The 1.6 option contracts, including what reaches the runtime projection (`src/request/serving/build/serialize.js`). |
 | `config-removed.test.js` | `LEGACY_MOVES`, the removed-key error message, `liftLegacy` and `printMigration`. |
 | `src/engine/integration/config-compat.e2e.test.js` | Builds `fixtures/golden/config-compat` twice (see below). |

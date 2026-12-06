@@ -5,6 +5,7 @@ import { deepMerge, isPlainObject } from '../../base/shared/object-path.js';
 import { assertNoRemovedKeys } from './config-removed.js';
 import { AeoConfigError } from '../../base/shared/errors.js';
 import { resolveSitemapPolicy } from '../../discovery/sitemap/build/sitemap-plan.js';
+import { isPlainFilename } from '../../discovery/sitemap/sitemap-alias-name.js';
 import { assertExactPathname } from '../../base/output/artifact-path.js';
 import { resolveAnalytics, resolveCacheControl, resolveCorpusRag, resolveCorpusVersions, validateScalarOptions } from './config-features.js';
 import { resolveProfileOrigins } from './config-profile.js';
@@ -67,6 +68,11 @@ export function resolveConfig(rawConfig = {}, logger) {
   const sitemapFilenameBase = sitemap.options?.filenameBase ?? 'sitemap';
   const sitemapMode = sitemap.mode ?? 'auto';
   const sitemapPolicy = sitemapMode === 'disabled' ? 'never' : resolveSitemapPolicy(robots.includeSitemap);
+  // The alias writer refuses a name that is not a bare filename, but warns only in a build
+  // that produced a valid sitemap source, so the resolver says it up front.
+  if (sitemapMode !== 'disabled' && alias.enabled !== false && alias.outputFilename !== undefined && !isPlainFilename(alias.outputFilename)) {
+    logger?.warn(`astro-aeo: config key "discovery.sitemap.alias.outputFilename" is not a bare filename (the sitemap alias will not be written)`);
+  }
   const indexEnabled = resolveBoolean(corpusIndex.enabled, 'corpus.index.enabled', true);
   const fullEnabled = resolveBoolean(corpusFull.enabled, 'corpus.full.enabled', true);
   if (corpusManifest.enabled && !indexEnabled && !fullEnabled && !corpusSmall.enabled && !corpusChunks.enabled && !(corpusRag.enabled && corpusRag.publish)) {

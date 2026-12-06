@@ -534,6 +534,27 @@ describe('resolveConfig', () => {
     expect(resolveConfig({ discovery: { sitemap: { options: { filenameBase: 'sm' } }, robots: { sitemapPath: '/x.xml' } } }).discovery.robots.sitemapPath).toBe('/x.xml');
   });
 
+  test('a sitemap alias name with a path separator warns once that the alias will not be written', () => {
+    const ALIAS_WARNING = 'astro-aeo: config key "discovery.sitemap.alias.outputFilename" is not a bare filename (the sitemap alias will not be written)';
+    /** @param {any} config */
+    const warningsFor = (config) => {
+      const warnings = [];
+      const resolved = resolveConfig(config, { warn: (m) => warnings.push(m) });
+      return { warnings, resolved };
+    };
+    for (const outputFilename of ['maps/sitemap.xml', '/sitemap.xml', 'maps\\sitemap.xml', '..']) {
+      const { warnings, resolved } = warningsFor({ discovery: { sitemap: { alias: { outputFilename } } } });
+      expect(warnings).toEqual([ALIAS_WARNING]);
+      // A warning, not an error: the name still resolves as configured.
+      expect(resolved.discovery.sitemap.alias.outputFilename).toBe(outputFilename);
+    }
+    expect(warningsFor({ discovery: { sitemap: { alias: { outputFilename: 'map.xml' } } } }).warnings).toEqual([]);
+    expect(warningsFor({}).warnings).toEqual([]);
+    // Nothing would be written anyway when the alias or the sitemap is off.
+    expect(warningsFor({ discovery: { sitemap: { alias: { enabled: false, outputFilename: 'maps/sitemap.xml' } } } }).warnings).toEqual([]);
+    expect(warningsFor({ discovery: { sitemap: { mode: 'disabled', alias: { outputFilename: 'maps/sitemap.xml' } } } }).warnings).toEqual([]);
+  });
+
   test('sitemap alias nested typos warn with a dotted path', () => {
     const warnings = [];
     resolveConfig({ discovery: { sitemap: { alias: { enabld: true } } } }, { warn: (m) => warnings.push(m) });
