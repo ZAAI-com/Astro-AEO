@@ -411,10 +411,15 @@ export function cliCommands(text) {
   return commands;
 }
 
-/** @param {string} text @returns {string[]} */
+/**
+ * The rule IDs of every `rules(category, severity, applicability, ids)` call. The ID list may end
+ * with a trailing comma, as Biome writes a call that spans lines; without the optional comma the
+ * match would run on into the next call and read its category and severity as IDs.
+ * @param {string} text @returns {string[]}
+ */
 export function auditRuleIds(text) {
   const ids = [];
-  for (const match of text.matchAll(/rules\(\s*'[^']+'\s*,\s*'[^']+'\s*,\s*\[[^\]]*\]\s*,\s*\[([\s\S]*?)\]\s*\)/g)) {
+  for (const match of text.matchAll(/rules\(\s*'[^']+'\s*,\s*'[^']+'\s*,\s*\[[^\]]*\]\s*,\s*\[([\s\S]*?)\]\s*,?\s*\)/g)) {
     for (const id of match[1].matchAll(/'([^']+)'/g)) ids.push(id[1]);
   }
   return ids;

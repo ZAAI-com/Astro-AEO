@@ -25,6 +25,7 @@ import {
   schemaPaths,
 } from './compatibility-report.mjs';
 import { PACKAGE_ROOT } from '../ops/lib/paths.mjs';
+import { listRules } from '../src/commands/audit/rules.js';
 
 /**
  * The allowlists 2.0.0 shipped with, kept to prove the comparison on a real major
@@ -94,6 +95,16 @@ describe('surface collection', () => {
     expect(cliCommands('Usage:\n  astro-aeo report traffic|changes|inspect|graph|rag [input]\n\n')).toEqual(['report traffic', 'report changes', 'report inspect', 'report graph', 'report rag']);
     expect(cliCommands('Usage:\n  astro-aeo a|b c|d e [x]\n\n')).toEqual(['a c e', 'a d e', 'b c e', 'b d e']);
     expect(auditRuleIds("rules('a', 'warning', [], ['x'])")).toEqual(['x']);
+  });
+
+  test('reads rule IDs from calls Biome wraps with a trailing comma', () => {
+    const wrapped = "  ...rules(\n    'build',\n    'error',\n    ['build'],\n    [\n      'first-id',\n      'second-id',\n    ],\n  ),\n  ...rules('corpus', 'warning', ['offline'], ['third-id']),\n";
+    expect(auditRuleIds(wrapped)).toEqual(['first-id', 'second-id', 'third-id']);
+  });
+
+  test('reads exactly the rule IDs the shipped registry lists, in its order', () => {
+    const ids = auditRuleIds(readFileSync(join(PACKAGE_ROOT, 'src/commands/audit/rules.js'), 'utf8'));
+    expect(ids).toEqual(listRules().map((rule) => rule.ruleId));
   });
 
   test('flattens nested export conditions and root shorthands', () => {
