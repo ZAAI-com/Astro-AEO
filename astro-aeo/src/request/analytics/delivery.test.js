@@ -39,6 +39,18 @@ test('missing secret fails without issuing a request or echoing its name', async
   await expect(sink(event)).rejects.toThrow('runtime secret is unavailable');
   expect(fetch).not.toHaveBeenCalled();
 });
+test('a content-type header secret is never resolved, so an unset one does not fail delivery', async () => {
+  const fetch = vi.fn(async () => new Response(null, { status: 204 }));
+  const secret = vi.fn((name) => (name === 'TOKEN' ? 'value' : undefined));
+  const headers = { 'Content-Type': { env: 'UNSET_TYPE' }, 'content-type': { env: 'UNSET_OTHER' }, authorization: { env: 'TOKEN' } };
+  await createWebhookSink({ url: 'https://example.test', headers, secret, fetch })(event);
+  await createOpenTelemetrySink({ endpoint: 'https://otel.test/v1/metrics', headers, secret, fetch })(event);
+  expect(secret.mock.calls).toEqual([['TOKEN'], ['TOKEN']]);
+  for (const [, init] of fetch.mock.calls) {
+    expect(init.headers.get('content-type')).toBe('application/json');
+    expect(init.headers.get('authorization')).toBe('value');
+  }
+});
 test('webhook timeout signal aborts at two seconds and HTTP observation stays caught', async () => {
   vi.useFakeTimers();
   // Node AbortSignal.timeout uses its native clock: capture its declared delay.

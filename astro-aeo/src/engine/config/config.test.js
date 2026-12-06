@@ -677,6 +677,17 @@ describe('resolveConfig', () => {
     );
     expect(warnings).toEqual([]);
   });
+
+  test('an analytics content-type header warns once that it is ignored and still resolves', () => {
+    const warnings = [];
+    const headers = { 'Content-Type': { env: 'TYPE_A' }, 'content-type': { env: 'TYPE_B' }, Authorization: { env: 'TOKEN', prefix: 'Bearer ' } };
+    const c = resolveConfig({ analytics: { enabled: true, adapter: { type: 'webhook', url: 'https://events.example.test', headers } } }, { warn: (m) => warnings.push(m) });
+    expect(c.analytics.adapter.headers).toEqual(headers);
+    expect(warnings).toEqual(['astro-aeo: analytics.adapter.headers content-type is ignored; analytics delivery always sends its own content type.']);
+    warnings.length = 0;
+    resolveConfig({ analytics: { adapter: { type: 'opentelemetry', endpoint: 'https://otel.example.test/v1/metrics', headers: { Authorization: { env: 'TOKEN' } } } } }, { warn: (m) => warnings.push(m) });
+    expect(warnings).toEqual([]);
+  });
 });
 
 describe('robots sitemap tri-state', () => {

@@ -80,8 +80,8 @@ export function resolveCorpusRag(input) {
   };
 }
 
-/** @param {unknown} input @returns {import('../../entries/index.js').ResolvedAnalyticsOptions} */
-export function resolveAnalytics(input) {
+/** @param {unknown} input @param {{ warn: (message: string) => void }} [logger] @returns {import('../../entries/index.js').ResolvedAnalyticsOptions} */
+export function resolveAnalytics(input, logger) {
   const value = object(input === undefined ? {} : input, 'analytics', ['enabled', 'scope', 'sampleRate', 'strict', 'adapter', 'privacy']);
   const scope = value.scope === undefined ? 'agents' : value.scope;
   if (scope !== 'agents' && scope !== 'all') fail('analytics.scope', 'must be agents or all');
@@ -93,7 +93,7 @@ export function resolveAnalytics(input) {
   for (const key of ['ip', 'query', 'referrer']) {
     if (privacy[key] !== undefined && privacy[key] !== 'omit') fail(`analytics.privacy.${key}`, 'must be omit');
   }
-  const adapter = resolveAdapter(value.adapter);
+  const adapter = resolveAdapter(value.adapter, logger);
   return {
     enabled: boolean(value.enabled, 'analytics.enabled', false),
     scope,
@@ -104,8 +104,8 @@ export function resolveAnalytics(input) {
   };
 }
 
-/** @param {unknown} input @returns {import('../../entries/index.js').AnalyticsAdapter} */
-function resolveAdapter(input) {
+/** @param {unknown} input @param {{ warn: (message: string) => void }} [logger] @returns {import('../../entries/index.js').AnalyticsAdapter} */
+function resolveAdapter(input, logger) {
   const path = 'analytics.adapter';
   const value = object(input === undefined ? { type: 'console' } : input, path);
   const keys = /** @type {Record<string, string[]>} */ ({
@@ -156,6 +156,8 @@ function resolveAdapter(input) {
     if (secret.prefix !== undefined && (typeof secret.prefix !== 'string' || /[^\x20-\x7e]/.test(secret.prefix))) fail(`${path}.headers.${name}.prefix`, 'must be an ASCII header prefix');
     references[name] = { env: secret.env, ...(secret.prefix === undefined ? {} : { prefix: secret.prefix }) };
   }
+  // Delivery always sends its own content type and skips a configured one, so say so once.
+  if (Object.keys(references).some((name) => name.toLowerCase() === 'content-type')) logger?.warn(`astro-aeo: ${path}.headers content-type is ignored; analytics delivery always sends its own content type.`);
   return /** @type {import('../../entries/index.js').AnalyticsAdapter} */ ({ type: value.type, ...(endpoint === undefined ? {} : { [field]: endpoint }), ...(headers === undefined ? {} : { headers: references }) });
 }
 

@@ -137,7 +137,7 @@ export function resolveConfig(rawConfig = {}, logger) {
     plugins,
     i18n,
     cache,
-    analytics: resolveAnalytics(userConfig.analytics),
+    analytics: resolveAnalytics(userConfig.analytics, logger),
     corpus: {
       versions: resolveCorpusVersions(userConfig.corpus?.versions),
       rag: corpusRag,

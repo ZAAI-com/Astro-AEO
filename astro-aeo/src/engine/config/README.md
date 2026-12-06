@@ -178,7 +178,8 @@ and `analytics` (`enabled: false`, `scope: 'agents'`, `sampleRate: 1`, `strict: 
 Analytics adapters use a `type` of `console`, `jsonl`, `webhook`, `opentelemetry`, or `module`.
 IP, query and referrer privacy settings accept only `'omit'`. Delivery headers use runtime
 environment references such as `{ Authorization: { env: 'AEO_TOKEN', prefix: 'Bearer ' } }`,
-never build-time secret values. Invalid booleans, enum values and new options report their
+never build-time secret values. A `content-type` header is ignored with a warning: delivery always
+sends its own. Invalid booleans, enum values and new options report their
 configuration path through `AeoConfigError`. A module option (`corpus.tokenizer.module`,
 `analytics.adapter.module`) accepts a relative or absolute path, a Windows drive or UNC path, a
 `file:` URL in any letter case, or a package specifier, and rejects any other scheme.

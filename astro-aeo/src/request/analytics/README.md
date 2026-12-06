@@ -29,7 +29,7 @@ Delivery options:
 | --- | --- |
 | `console` | Default; marked one-event JSON lines. |
 | `jsonl` | Node adapter, Node-based development or preview only (not workerd/Deno); default `.astro/aeo-analytics/events-v1.jsonl`, mode `0600`, serialized appends, no symlinks or paths escaping the project. |
-| `webhook` | `{ type: 'webhook', url: 'https://events.example.test', headers: { Authorization: { env: 'EVENT_TOKEN', prefix: 'Bearer ' } } }`; secrets resolved at request time, one-event envelopes, redirects rejected, two-second timeout. |
+| `webhook` | `{ type: 'webhook', url: 'https://events.example.test', headers: { Authorization: { env: 'EVENT_TOKEN', prefix: 'Bearer ' } } }`; secrets resolved at request time, one-event envelopes, redirects rejected, two-second timeout. The sink always sends `content-type: application/json`: a configured `content-type` header (any letter case) is never resolved or sent, and the configuration warns that it is ignored. |
 | `opentelemetry` | An HTTPS `endpoint` for OTLP/HTTP JSON, or separately installed optional `@opentelemetry/api` peer. Counters have bounded attributes, never path attributes. Edge helpers can inject a meter-backed sink. |
 
 The OTLP endpoint receives one monotonic delta sum point, `astro_aeo.requests` with value 1, per
@@ -129,7 +129,8 @@ line on purpose, so its targets are pinned (see below). Enforced by `testing/che
   has settled, so it cannot delay the visitor's response.
 - For the webhook and OpenTelemetry sinks, generated code holds secret names, never secret values:
   each value is read per delivery through `secret(name)` (from `process.env`, the
-  `cloudflare:workers` `env` or `Deno.env`).
+  `cloudflare:workers` `env` or `Deno.env`). A `content-type` header is skipped, never read: the
+  sink sets its own.
 - Static edge handlers accept an observer explicitly (`src/request/edge/runtime/observation.js`).
   The integration never installs a deployment handler.
 - `build/analytics-plugin.js` loads adapter modules with a `Function`-built `import()`. That is
@@ -140,7 +141,7 @@ line on purpose, so its targets are pinned (see below). Enforced by `testing/che
 | Test | Project | Covers |
 | --- | --- | --- |
 | `observe.test.js` | `unit` | Response identity, the bounded event, the request headers read, scope and sampling. |
-| `delivery.test.js` | `unit` | The console marker, webhook secrets, envelopes and timeout, OpenTelemetry counters without path attributes, contiguous and strictly ordered OTLP delta intervals per attribute set. |
+| `delivery.test.js` | `unit` | The console marker, webhook secrets (a `content-type` header skipped), envelopes and timeout, OpenTelemetry counters without path attributes, contiguous and strictly ordered OTLP delta intervals per attribute set. |
 | `analytics-middleware.test.js` | `unit` | The wrapper: facts captured before a rewrite, provider lifetimes, development console, artifact identities. |
 | `build/analytics-plugin.test.js` | `unit` | Identical projection when absent or disabled, surface mapping, rejection of unobservable builds. |
 | `node/jsonl-sink.test.js` | `unit` | Private serialized appends, refusal of symlinks, recovery after failure. |

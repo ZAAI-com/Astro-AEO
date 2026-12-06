@@ -85,6 +85,8 @@ function httpsUrl(value) {
 async function post(url, body, options) {
   const headers = new Headers({ 'content-type': 'application/json' });
   for (const [name, reference] of Object.entries(options.headers ?? {})) {
+    // The sink always sends its own content type, so a configured one is never resolved or used.
+    if (name.toLowerCase() === 'content-type') continue;
     const secret = options.secret?.(reference.env);
     if (!secret) throw new Error('astro-aeo: analytics runtime secret is unavailable');
     headers.set(name, `${reference.prefix ?? ''}${secret}`);
