@@ -1,0 +1,55 @@
+astro-aeo/testing/README.md
+  s_6e417685d83f35::t_0b3f15a3655bc4 276-280
+bundles/create-astro-aeo/README.md
+  s_292b61dff0c461::t_118144b9e2fcfe 43-46,84-87
+bundles/create-astro-aeo/src/scaffold.js
+  s_292b61dff0c461::t_a7bb776a090a0e 2,81-86,92,95-96,99-110,113,117,122-164
+bundles/create-astro-aeo/src/scaffold.test.js
+  s_292b61dff0c461::t_b3ca83116735ff 3,124-128,135-212
+bundles/create-astro-aeo/src/templates.js
+  s_292b61dff0c461::t_bf24a5e4a77387 3-6,17,201-220,293-295,301,310-312
+bundles/create-astro-aeo/src/templates.test.js
+  s_292b61dff0c461::t_6e0572ceb9f342 3-6,9,16-39,75-83,86,90-111,241-254
+examples/README.md
+  s_6e417685d83f35::t_583cc997af1378 5
+examples/blog/.gitignore
+  s_6e417685d83f35::t_41a198d12d3086 1-5
+examples/commerce/.gitignore
+  s_6e417685d83f35::t_83a93a4118cc1c 1-5
+examples/i18n/.gitignore
+  s_6e417685d83f35::t_e1a7c6facf949d 1-5
+examples/local-business/.gitignore
+  s_6e417685d83f35::t_f41dce7aabfb25 1-5
+examples/marketing/.gitignore
+  s_6e417685d83f35::t_b89d497bb1f8b8 1-5
+examples/saas/.gitignore
+  s_6e417685d83f35::t_4bf7b4b1b04356 1-5
+examples/ssr/.gitignore
+  s_6e417685d83f35::t_ffb9dfab67160b 1-5
+examples/starlight/.gitignore
+  s_6e417685d83f35::t_0744d1d2b080ad 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "590bba1340a0ac8158d180fd12988bbd7ce9d104",
+  "prompts": {},
+  "sessions": {
+    "s_292b61dff0c461": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6776a1c2-2c0b-4111-8970-a1f1a48622b9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
