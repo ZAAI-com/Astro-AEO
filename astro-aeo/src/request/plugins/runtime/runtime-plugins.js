@@ -308,30 +308,45 @@ async function loadAll(loaders, command) {
           return { value, diagnostics, isolated: true };
         }
         const hookResult = /** @type {any} */ (result);
-        const sanitized = sanitizeDiagnostics(hookResult.diagnostics, registration.plugin, stage, context.pathname);
+        // A result with throwing getters or Proxy traps fails closed like the build dispatcher,
+        // which reads the action first and treats a throw there as an invalid result.
+        let action;
+        try {
+          action = hookResult.action;
+        } catch {
+          diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-invalid-result'));
+          return { value, diagnostics, isolated: true };
+        }
+        let sanitized;
+        try {
+          sanitized = sanitizeDiagnostics(hookResult.diagnostics, registration.plugin, stage, context.pathname);
+        } catch {
+          sanitized = null;
+        }
         if (sanitized === null) {
           diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-invalid-diagnostics'));
           return { value, diagnostics, isolated: true };
         }
         diagnostics.push(...sanitized);
-        if (stage === 'rag:record' && hookResult.action === 'drop') return { value, diagnostics, isolated: false, dropped: true };
-        if (hookResult.action === 'keep') continue;
-        if (hookResult.action === 'isolate') {
+        if (stage === 'rag:record' && action === 'drop') return { value, diagnostics, isolated: false, dropped: true };
+        if (action === 'keep') continue;
+        if (action === 'isolate') {
           if (sanitized.length === 0) {
             diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-scope-isolated'));
           }
           return { value, diagnostics, isolated: true };
         }
-        if (hookResult.action !== 'replace' || !Object.hasOwn(result, 'value')) {
+        let replacement;
+        try {
+          if (action !== 'replace' || !Object.hasOwn(result, 'value')) throw new TypeError('invalid plugin result');
+          replacement = hookResult.value;
+        } catch {
           diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-invalid-result'));
           return { value, diagnostics, isolated: true };
         }
-        if (context.validate && !context.validate(hookResult.value)) {
-          diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-invalid-replacement'));
-          return { value, diagnostics, isolated: true };
-        }
         try {
-          value = immutableJsonValue(hookResult.value, `${registration.plugin} ${stage} runtime replacement`);
+          if (context.validate && !context.validate(replacement)) throw new TypeError('invalid plugin replacement');
+          value = immutableJsonValue(replacement, `${registration.plugin} ${stage} runtime replacement`);
         } catch {
           diagnostics.push(failure(registration.plugin, stage, context.pathname, 'plugin-invalid-replacement'));
           return { value, diagnostics, isolated: true };

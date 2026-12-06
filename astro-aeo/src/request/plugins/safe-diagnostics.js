@@ -24,7 +24,8 @@ export function immutablePipelineInput(value, label) {
 
 /**
  * Validate plugin-reported diagnostics and rebuild each one from trusted context.
- * `null` means the list is malformed. An empty or missing pathname is left out.
+ * `null` means the list is malformed, or reading it threw (a getter or a Proxy trap).
+ * An empty or missing pathname is left out.
  *
  * @param {unknown} input
  * @param {string} plugin
@@ -34,26 +35,30 @@ export function immutablePipelineInput(value, label) {
  */
 export function sanitizeDiagnostics(input, plugin, stage, pathname) {
   if (input === undefined) return [];
-  if (!Array.isArray(input)) return null;
   const diagnostics = [];
-  for (const diagnostic of input) {
-    if (!diagnostic || typeof diagnostic !== 'object') return null;
-    const item = /** @type {any} */ (diagnostic);
-    if (typeof item.code !== 'string' || !item.code.trim() || typeof item.message !== 'string' || !item.message.trim() || (item.severity !== undefined && !['info', 'warning', 'error'].includes(item.severity))) {
-      return null;
+  try {
+    if (!Array.isArray(input)) return null;
+    for (const diagnostic of input) {
+      if (!diagnostic || typeof diagnostic !== 'object') return null;
+      const item = /** @type {any} */ (diagnostic);
+      if (typeof item.code !== 'string' || !item.code.trim() || typeof item.message !== 'string' || !item.message.trim() || (item.severity !== undefined && !['info', 'warning', 'error'].includes(item.severity))) {
+        return null;
+      }
+      diagnostics.push({
+        version: /** @type {const} */ (1),
+        code: safeToken(item.code) || 'plugin-diagnostic',
+        severity: item.severity ?? 'warning',
+        // A plugin-authored message is an arbitrary payload and can echo source
+        // bodies, entity values, markers, or credentials. Preserve the useful
+        // machine code and trusted lifecycle context, but never persist that
+        // free-form value in Astro-AEO diagnostics.
+        message: safeDiagnosticMessage(plugin, stage, item.code),
+        ...(pathname ? { pathname } : {}),
+        details: { plugin, stage },
+      });
     }
-    diagnostics.push({
-      version: /** @type {const} */ (1),
-      code: safeToken(item.code) || 'plugin-diagnostic',
-      severity: item.severity ?? 'warning',
-      // A plugin-authored message is an arbitrary payload and can echo source
-      // bodies, entity values, markers, or credentials. Preserve the useful
-      // machine code and trusted lifecycle context, but never persist that
-      // free-form value in Astro-AEO diagnostics.
-      message: safeDiagnosticMessage(plugin, stage, item.code),
-      ...(pathname ? { pathname } : {}),
-      details: { plugin, stage },
-    });
+  } catch {
+    return null;
   }
   return diagnostics;
 }
