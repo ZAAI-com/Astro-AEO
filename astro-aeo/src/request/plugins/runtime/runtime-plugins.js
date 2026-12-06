@@ -4,6 +4,7 @@ import { assertExactPathname, matchesExactPathname } from '../../../base/output/
 import { inspectRootPathname } from '../../../base/shared/match.js';
 import { textResponse } from '../../../base/shared/http/respond.js';
 import { recoveredHookDiagnostic } from '../plugin-recovery.js';
+import { isRepresentation } from '../plugin-validation.js';
 import { immutablePipelineInput, sanitizeDiagnostics } from '../safe-diagnostics.js';
 import { PLUGIN_STAGES } from '../stages.js';
 
@@ -398,21 +399,6 @@ function isArtifactEnvelope(value, expected, requireRepresentation) {
   const claim = envelope.claim;
   if (!claim || claim.id !== expected.id || claim.pathname !== expected.pathname || claim.replace !== expected.replace) return false;
   return requireRepresentation ? isRepresentation(envelope.representation) : true;
-}
-
-/** @param {unknown} value @returns {value is { body: string; contentType: string }} */
-function isRepresentation(value) {
-  const representation = /** @type {any} */ (value);
-  return Boolean(
-    value &&
-      typeof value === 'object' &&
-      typeof representation.body === 'string' &&
-      typeof representation.contentType === 'string' &&
-      representation.contentType.length > 0 &&
-      representation.contentType.length <= 200 &&
-      representation.contentType.includes('/') &&
-      !/[\r\n\u0000-\u001f\u007f]/.test(representation.contentType),
-  );
 }
 
 /** @param {unknown} value */

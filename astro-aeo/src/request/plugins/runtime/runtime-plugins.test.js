@@ -80,6 +80,23 @@ describe('runtime plugin artifacts', () => {
     ]);
   });
 
+  test('fails a representation closed when its content type has no slash, the type the build now reports', async () => {
+    const claim = { id: 'feed', pathname: '/feed.txt' };
+    const untyped = loader({
+      load: async () => ({
+        name: 'feed',
+        apiVersion: 1,
+        setup(api) {
+          api.claimArtifact(claim);
+          api.on('artifact:generate', ({ value }) => ({ action: 'replace', value: { claim: value.claim, representation: { body: 'feed', contentType: 'text' } } }));
+          api.on('artifact:validate', () => ({ action: 'keep' }));
+        },
+      }),
+    });
+    const response = await serveRuntimePluginArtifact(runtimePluginArtifactFor('/feed.txt', [untyped]), new Request('https://example.com/feed.txt'), [untyped]);
+    expect(response.status).toBe(500);
+  });
+
   test('matches encoded claims to decoded runtime pathnames', () => {
     const encoded = loader({
       claims: [{ id: 'feed', pathname: '/caf%C3%A9%25.txt', replace: true }],
