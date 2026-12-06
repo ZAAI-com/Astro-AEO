@@ -30,7 +30,9 @@ export function compareFindings(left, right) {
     (left.location?.endColumn ?? 0) - (right.location?.endColumn ?? 0) ||
     compareCodeUnits(left.locationSource ?? '', right.locationSource ?? '') ||
     compareCodeUnits(left.message, right.message) ||
-    compareCodeUnits(left.evidence ?? '', right.evidence ?? '')
+    compareCodeUnits(left.evidence ?? '', right.evidence ?? '') ||
+    // Last: the help address follows from the rule ID, so real findings never get here.
+    compareCodeUnits(left.helpUrl ?? '', right.helpUrl ?? '')
   );
 }
 

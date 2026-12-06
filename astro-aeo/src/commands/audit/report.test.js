@@ -19,6 +19,20 @@ describe('audit report', () => {
     expect(report.summary).toEqual({ errors: 2, warnings: 2, infos: 0, pagesChecked: 2 });
   });
 
+  it('breaks a tie between findings that differ only in help address', () => {
+    const [finding] = findings;
+    const first = { ...finding, helpUrl: 'https://example.test/a' };
+    const second = { ...finding, helpUrl: 'https://example.test/b' };
+    const bare = { ...finding };
+    delete bare.helpUrl;
+    for (const input of [
+      [second, bare, first],
+      [first, second, bare],
+    ]) {
+      expect(createAuditReport({ ...base, findings: input, score: false }).findings.map((item) => item.helpUrl)).toEqual([undefined, 'https://example.test/a', 'https://example.test/b']);
+    }
+  });
+
   it('serializes to the same bytes whatever order findings were discovered in', () => {
     const forward = serializeAuditReport(createAuditReport({ ...base, findings }));
     const backward = serializeAuditReport(createAuditReport({ ...base, findings: [...findings].reverse() }));
