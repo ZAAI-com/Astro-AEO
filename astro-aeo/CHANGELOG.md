@@ -14,7 +14,7 @@ All notable changes to this project are documented here. This project follows [S
 
   The documentation moved with the code. The repository README, now `docs/README.md`, is a short
   landing page, and each feature has its own reference in its folder's `README.md`, which ships in
-  the package. The setup prompt, the standards and compatibility page and the upgrade notes for 1.2
+  the package (the maintainer notes of `output` and `shared` excepted). The setup prompt, the standards and compatibility page and the upgrade notes for 1.2
   to 1.4 moved to `astro-aeo/docs/`. The guides that earlier READMEs linked to as separate
   pages (content optimization, doctor, Google schema profiles, RAG ingestion and reports) are now
   sections of the audit, doctor, schema, RAG and reports READMEs; their old GitHub addresses, linked

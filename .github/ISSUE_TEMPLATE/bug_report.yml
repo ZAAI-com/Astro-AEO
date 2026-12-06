@@ -92,7 +92,6 @@ body:
         - label: Starlight (`starlightAeo()` from `astro-aeo/starlight`)
         - label: EmDash (`emdashAeo()` from `astro-aeo/emdash`)
         - label: Static edge negotiation (`astro-aeo/edge/*`)
-        - label: None of these
 
   - type: input
     id: environment
@@ -100,6 +99,8 @@ body:
       label: Node version and package manager
       description: Also name Bun or Deno here if they serve your site, and say which adapter you meant if you picked "Other" above.
       placeholder: Node 22.22.1, pnpm 11
+    validations:
+      required: true
 
   - type: textarea
     id: doctor
