@@ -1,6 +1,6 @@
 // @ts-check
 import { describe, expect, it } from 'vitest';
-import { createFinding } from '../../finding.js';
+import { createFinding, fromDiagnostic } from '../../finding.js';
 import { createAuditReport } from '../../report.js';
 import { escapeXml } from '../../../cli/formatting.js';
 import { AUDIT_FORMATS, isAuditFormat, renderAuditReport } from './audit-formats.js';
@@ -111,6 +111,51 @@ describe('audit report formats', () => {
     const named = createAuditReport({ toolVersion: '1.4.0', target: { kind: 'dist', value: 'dist' }, findings: [createFinding({ ruleId: 'orphan-md', severity: 'warning', message: 'x', file: '/docs/a#b?.md', location: { line: 1, column: 1 } })] });
     const [result] = JSON.parse(renderAuditReport(named, 'sarif')).runs[0].results;
     expect(result.locations[0].physicalLocation.artifactLocation).toEqual({ uri: 'docs/a%23b%3F.md', uriBaseId: 'AUDITROOT' });
+  });
+
+  describe('sarif with sarifRoot', () => {
+    const located = createAuditReport({
+      toolVersion: '2.2.0',
+      target: { kind: 'dist', value: 'dist' },
+      findings: [
+        createFinding({ ruleId: 'orphan-md', severity: 'warning', message: 'built', file: '/docs/a #b?.md', location: { line: 1, column: 1 } }),
+        createFinding({ ruleId: 'llms-empty', severity: 'warning', message: 'validator', file: 'llms.txt' }),
+        fromDiagnostic({ version: 1, code: 'catalog-load-failed', severity: 'error', message: 'source', sourcePath: './src\\catalog.mjs' }),
+        createFinding({ ruleId: 'schema.invalid-id', severity: 'error', message: 'page', url: '/page/' }),
+      ],
+    });
+    /** @param {string} sarifRoot */
+    const render = (sarifRoot) => JSON.parse(renderAuditReport(located, 'sarif', { sarifRoot })).runs[0];
+    /** @param {any} run @param {string} message */
+    const result = (run, message) => run.results.find((/** @type {any} */ candidate) => candidate.message.text === message);
+
+    it('writes build files below the build root and source files below the project root, from the repository root', () => {
+      const run = render('site/dist');
+      expect(run.originalUriBaseIds).toEqual({ '%SRCROOT%': { description: { text: 'The repository root. Every uri is relative to it.' } } });
+      expect(result(run, 'built').locations[0].physicalLocation).toEqual({ artifactLocation: { uri: 'site/dist/docs/a%20%23b%3F.md', uriBaseId: '%SRCROOT%' }, region: { startLine: 1, startColumn: 1 } });
+      expect(result(run, 'validator').locations[0].physicalLocation.artifactLocation).toEqual({ uri: 'site/dist/llms.txt', uriBaseId: '%SRCROOT%' });
+      expect(result(run, 'source').locations[0].physicalLocation.artifactLocation).toEqual({ uri: 'site/src/catalog.mjs', uriBaseId: '%SRCROOT%' });
+      expect(result(run, 'source').properties.file).toBeUndefined();
+      expect(result(run, 'page').locations).toBeUndefined();
+    });
+
+    it('puts a build root at the repository root and leaves a source file outside it unlocated', () => {
+      const run = render('');
+      expect(result(run, 'built').locations[0].physicalLocation.artifactLocation.uri).toBe('docs/a%20%23b%3F.md');
+      expect(result(run, 'validator').locations[0].physicalLocation.artifactLocation.uri).toBe('llms.txt');
+      expect(result(run, 'source').locations).toBeUndefined();
+      expect(result(run, 'source').properties.file).toBe('./src\\catalog.mjs');
+      expect(render('dist').results.find((/** @type {any} */ candidate) => candidate.message.text === 'source').locations[0].physicalLocation.artifactLocation.uri).toBe('src/catalog.mjs');
+    });
+
+    it('changes nothing without sarifRoot, and only sarif reads it', () => {
+      const plain = JSON.parse(renderAuditReport(located, 'sarif')).runs[0];
+      expect(plain.originalUriBaseIds).toBeUndefined();
+      expect(result(plain, 'source').locations[0].physicalLocation.artifactLocation).toEqual({ uri: './src%5Ccatalog.mjs', uriBaseId: 'AUDITROOT' });
+      expect(renderAuditReport(located, 'sarif', {})).toBe(renderAuditReport(located, 'sarif'));
+      expect(renderAuditReport(located, 'json', { sarifRoot: 'site/dist' })).toBe(renderAuditReport(located, 'json'));
+      expect(renderAuditReport(located, 'json')).not.toContain('projectFile');
+    });
   });
 
   it('github escapes command delimiters so a message cannot forge an annotation', () => {

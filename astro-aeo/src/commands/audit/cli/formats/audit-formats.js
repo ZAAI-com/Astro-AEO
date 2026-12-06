@@ -25,12 +25,13 @@ export function isAuditFormat(format) {
   return Object.hasOwn(AUDIT_FORMATS, format);
 }
 
-/** @typedef {{ failOn?: import('../../../cli/formatting.js').FailOn }} AuditRenderOptions */
+/** @typedef {{ failOn?: import('../../../cli/formatting.js').FailOn; sarifRoot?: string }} AuditRenderOptions */
 
 /**
  * @param {AuditReportV1} report
  * @param {keyof typeof AUDIT_FORMATS} format
- * @param {AuditRenderOptions} [options] Only `junit` reads `failOn`; pass the CLI's gate.
+ * @param {AuditRenderOptions} [options] Only `junit` reads `failOn`; pass the CLI's gate. Only
+ *   `sarif` reads `sarifRoot`, the build root's normalized path from the repository root.
  */
 export function renderAuditReport(report, format, options = {}) {
   /** @type {(report: AuditReportV1, options: AuditRenderOptions) => string} */

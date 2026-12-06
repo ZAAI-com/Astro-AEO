@@ -32,6 +32,7 @@ attributes are checked both offline and live, except on noindex pages.
 | `--output <file>` | Write the report to a file (temporary file, then rename) and print nothing to standard output. |
 | `--fail-on <level>` | `error` (default), `warning`, or `none`. A `junit` report fails exactly these findings' cases; the others pass with their message in `<system-out>`. |
 | `--github-output <file>` / `--summary-output <file>` | Export annotations and Markdown from the same audit, without another crawl. |
+| `--sarif-root <path>` | SARIF and build directory only. The build directory's path from the repository root (`.` for the root itself), so GitHub code scanning finds the files. See [SARIF paths](#sarif-paths). |
 | `--discovery` | URL only. Opt in to bounded discovery, sitemap, and manifest/content checks. |
 | `--discovery-base <path>` | URL only, requires `--discovery`. Deployment base (default `/`). |
 | `--no-score` | Omit scores and per-finding deductions. |
@@ -63,9 +64,39 @@ existing readiness-v1 reports; severity, not readiness, controls failure.
 
 Audit source regions refer to the **audited rendered HTML or companion Markdown**, never guessed
 Astro/MDX source lines. Columns are one-based UTF-16, with exclusive end columns. Ambiguous locations
-are omitted. SARIF file regions use paths relative to the audited build root. URL-only findings keep
-URL evidence and receive Action annotations/summary entries without a fictitious repository file.
-The composite Action creates SARIF, annotations, and its summary from one audit.
+are omitted. SARIF file regions use paths relative to the audited build root unless `--sarif-root` is
+given (see [SARIF paths](#sarif-paths)). URL-only findings keep URL evidence and receive Action
+annotations/summary entries without a fictitious repository file. The composite Action creates
+SARIF, annotations, and its summary from one audit.
+
+### SARIF paths
+
+GitHub code scanning reads a result's `artifactLocation.uri` as a path from the repository root and
+matches it against the files committed to the repository; it does not look up `uriBaseId`. Without
+`--sarif-root`, a SARIF `uri` is relative to the audited build directory, with the base `AUDITROOT`
+left undefined, so in code scanning `blog/index.html` points to a file that does not exist in the
+repository. With `--sarif-root`, every `uri` starts at the repository root, under the base
+`%SRCROOT%`, which the run declares in `originalUriBaseIds` (described, without an absolute location):
+
+```bash
+# Run in site/, a project that builds to site/dist
+npx astro-aeo audit dist --format sarif --output aeo.sarif --sarif-root site/dist
+```
+
+- A file of the build output gets the build directory's path: `site/dist/blog/index.html`.
+- A source file named by a build diagnostic (read from `.astro/aeo-cache` beside the build
+  directory) is relative to the project, the build directory's parent: `site/src/catalog.mjs`. With
+  `--sarif-root .` that parent lies outside the repository, so such a finding gets no location and
+  keeps its path in the result's `properties.file`.
+- Separators are `/`, a trailing `/` is ignored, and `#`, `?` and spaces are percent-encoded. An
+  absolute path, a drive, a URL or a `..` segment is a usage error (exit `2`), and so is the option
+  with another format or a URL target.
+
+The limit: code scanning can only show a file that is in the commit. Build output is usually
+git-ignored, so a finding in `dist/` still names a path the repository does not have; the option
+makes that path correct, not present. Findings on committed files (a source file from a build
+diagnostic, or build output you commit) resolve to the real file. GitHub's documentation does not
+say how it shows an alert whose file is missing. The composite Action passes `--sarif-root` for you.
 
 Cross-page JSON-LD references use definitions in all observed pages; unvisited live targets stay
 unknown. Exact duplicate visible main content is warned only for substantial, indexable pages within
@@ -230,7 +261,7 @@ Paths are relative to this folder.
 | File | Role |
 |---|---|
 | `rules.js` | The immutable rule registry: every `ruleId` with its category, default severity, help URL and where it applies (`build`, `offline`, `live`). Also `AUDIT_CATEGORIES`, whose order is the report order. |
-| `finding.js` | Builds the public `Finding`, and adapts the older shapes (validator findings, build diagnostics, schema graph findings, sitemap findings) to it, keeping each `code` verbatim as `ruleId`. |
+| `finding.js` | Builds the public `Finding`, and adapts the older shapes (validator findings, build diagnostics, schema graph findings, sitemap findings) to it, keeping each `code` verbatim as `ruleId`. A build diagnostic's finding carries the `PROJECT_FILE` symbol: its `file` is relative to the project, not the build directory. |
 | `facts.js` | Defines `PageFacts`, what the rules need to know about one page, and produces it from rendered HTML (`extractPageFacts`) or from a build page record (`factsFromPageRecord`). |
 | `site-rules.js` | `auditPages`: the site-wide rules over `PageFacts` (titles, descriptions, canonicals, links and anchors, companion quality, JSON-LD, hreflang and version alternates), plus the opt-in Google profile and editorial checks. |
 | `editorial.js` | The score-neutral editorial heuristics behind `--heuristics`: content blocks from Markdown or HTML, and the advice derived from them. |
@@ -249,7 +280,7 @@ Paths are relative to this folder.
 | `cli/formats/audit-formats.js` | The format table and dispatcher. |
 | `cli/formats/terminal.js` | Terminal format. |
 | `cli/formats/github.js` | GitHub Actions annotations. |
-| `cli/formats/sarif.js` | SARIF 2.1.0. |
+| `cli/formats/sarif.js` | SARIF 2.1.0, with paths from the build root, or from the repository root under `--sarif-root`. |
 | `cli/formats/html.js` | A self-contained HTML page with no script and a hash-based CSP. |
 | `cli/formats/markdown.js` | Markdown summary. |
 | `cli/formats/junit.js` | JUnit XML, one suite per category. |
@@ -301,6 +332,9 @@ Enforced by `testing/checks/architecture.test.js`.
   an unvisited page target stays unknown rather than missing.
 - `--github-output` and `--summary-output` render the same report object as the main output: one
   audit observation feeds every export.
+- SARIF without `--sarif-root` keeps its bytes (`AUDITROOT`, build-root paths). The `PROJECT_FILE`
+  symbol never reaches JSON; only SARIF with `--sarif-root` reads it, to place a source file under
+  the project root.
 - `local.js` refuses a build root reached through a symbolic link (`UnsafeAuditRootError`), and
   never reports an absolute path or a source body from the private manifests.
 - Audit HTML gets its Content-Security-Policy from `src/commands/cli/csp.js`, with exact hashes and
