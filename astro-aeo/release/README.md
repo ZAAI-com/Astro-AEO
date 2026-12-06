@@ -90,7 +90,7 @@ Both modes start with these steps:
 | Examples link the working tree | `testing/checks/check-example-links.mjs` | Every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to `astro-aeo/` in the lockfile and in its `node_modules`, so `test:examples` never tests a registry copy. |
 | Package README and LICENSE match their sources | `release/sync-package-readme.mjs --check` | `astro-aeo/README.md` is `docs/README.md` with its relative links re-based for the package folder, and `LICENSE` a byte copy of the root's. Fix with `pnpm run readme:sync`. |
 | Changeset coverage | `check-changesets.mjs --since origin/main` | See [changesets](#changesets). Skipped with `--require-tag`. |
-| Release metadata | `release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version, `CHANGELOG.md` has an exact `## <version>` heading, and a given tag equals the version. |
+| Release metadata | `release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version (SemVer 2.0.0: no leading zeros in numeric identifiers, no `+build` metadata), `CHANGELOG.md` has an exact `## <version>` heading, and a given tag equals the version. |
 | Current TypeScript declarations | `pnpm run typecheck` | JSDoc types across `src/` |
 | Oldest supported TypeScript consumer | `pnpm run test:types` | The declarations on TypeScript 5.5 |
 | JavaScript/JSDoc consumer | `pnpm run test:types:js` | The declarations from checked JavaScript |
