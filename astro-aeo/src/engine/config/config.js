@@ -277,6 +277,32 @@ const CONFIG_SHAPE = {
 };
 
 /**
+ * Sections `resolveConfig` reads with `?? {}` and no validator checks, so any
+ * value that is not an object silently means their defaults. The other object
+ * sections are rejected by their validators.
+ */
+const DEFAULTED_SECTIONS = new Set([
+  'pages',
+  'markdown',
+  'markdown.extraction',
+  'corpus',
+  'corpus.index',
+  'corpus.full',
+  'corpus.urlMap',
+  'corpus.runtime',
+  'site',
+  'site.profile',
+  'artifacts',
+  'metadata',
+  'schema',
+  'schema.corpus',
+  'validation',
+  'discovery',
+  'discovery.sitemap',
+  'discovery.sitemap.alias',
+]);
+
+/**
  * @param {Record<string, unknown>} value
  * @param {any} shape
  * @param {{ warn: (m: string) => void } | undefined} logger
@@ -295,7 +321,12 @@ function warnUnknownKeys(value, shape, logger, path = '') {
       continue;
     }
     const nested = value[key];
-    if (child === null || !isPlainObject(nested)) continue;
+    if (child === null) continue;
+    if (!isPlainObject(nested)) {
+      // `null` means the defaults, like an omitted section, so only other values warn.
+      if (nested !== null && DEFAULTED_SECTIONS.has(dotted)) logger.warn(`astro-aeo: config key "${dotted}" is not an object (ignored, defaults apply)`);
+      continue;
+    }
     warnUnknownKeys(nested, child, logger, dotted);
   }
 }

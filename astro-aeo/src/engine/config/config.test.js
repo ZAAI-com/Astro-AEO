@@ -188,6 +188,8 @@ describe('resolveConfig', () => {
     expect(resolveConfig({ corpus: { runtime: { maxPages: 'unlimited' } } }).corpus.runtime.maxPages).toBe('unlimited');
     expect(() => resolveConfig({ corpus: { runtime: { maxPages: 0 } } })).toThrow(AeoConfigError);
     expect(() => resolveConfig({ corpus: { runtime: { maxPages: 1.5 } } })).toThrow(AeoConfigError);
+    expect(resolveConfig({ corpus: { runtime: { maxPages: Number.MAX_SAFE_INTEGER } } }).corpus.runtime.maxPages).toBe(Number.MAX_SAFE_INTEGER);
+    expect(() => resolveConfig({ corpus: { runtime: { maxPages: 2 ** 53 } } })).toThrow(AeoConfigError);
   });
 
   test('resolves corpus planning, locale, and cache options', () => {
@@ -573,6 +575,27 @@ describe('resolveConfig', () => {
     expect(warnings).toEqual([]);
     resolveConfig(/** @type {any} */ ({ markdown: { typo: 1 } }), logger);
     expect(warnings).toEqual(['astro-aeo: unknown config key "markdown.typo" (ignored)']);
+  });
+
+  test('a section that is not an object warns once and resolves to its defaults', () => {
+    for (const value of [true, 100, 'unlimited', []]) {
+      const warnings = [];
+      const c = resolveConfig(/** @type {any} */ ({ corpus: { runtime: value } }), { warn: (m) => warnings.push(m) });
+      expect(warnings).toEqual(['astro-aeo: config key "corpus.runtime" is not an object (ignored, defaults apply)']);
+      expect(c.corpus.runtime.maxPages).toBe(50);
+    }
+    const warnings = [];
+    const c = resolveConfig(/** @type {any} */ ({ corpus: { urlMap: true, index: 1, full: 'all' }, discovery: { sitemap: 'auto' }, site: { profile: true }, pages: [] }), { warn: (m) => warnings.push(m) });
+    expect(warnings).toEqual(['corpus.urlMap', 'corpus.index', 'corpus.full', 'discovery.sitemap', 'site.profile', 'pages'].map((path) => `astro-aeo: config key "${path}" is not an object (ignored, defaults apply)`));
+    expect(c).toEqual(resolveConfig());
+  });
+
+  test('a null section stays silent and a validated section still throws without the warning', () => {
+    const warnings = [];
+    const logger = { warn: (/** @type {string} */ m) => warnings.push(m) };
+    expect(resolveConfig(/** @type {any} */ ({ corpus: { runtime: null, urlMap: null }, site: { profile: null } }), logger)).toEqual(resolveConfig());
+    expect(() => resolveConfig(/** @type {any} */ ({ corpus: { small: true } }), logger)).toThrow(AeoConfigError);
+    expect(warnings).toEqual([]);
   });
 
   test('an unknown top-level key is not descended into', () => {
