@@ -555,6 +555,25 @@ describe('resolveConfig', () => {
     expect(warningsFor({ discovery: { sitemap: { mode: 'disabled', alias: { outputFilename: 'maps/sitemap.xml' } } } }).warnings).toEqual([]);
   });
 
+  test('a schema corpus path ending in .gz warns, and still resolves as configured', () => {
+    /** @param {any} corpus */
+    const resolve = (corpus) => {
+      const warnings = [];
+      const resolved = resolveConfig({ schema: { corpus } }, { warn: (m) => warnings.push(m) });
+      return { warnings, corpus: resolved.schema.corpus };
+    };
+    const both = resolve({ enabled: true, graphPath: '/schema/graph.jsonld.gz', mapPath: '/schema/map.xml.gz' });
+    expect(both.warnings).toEqual([
+      'astro-aeo: config key "schema.corpus.graphPath" ends in .gz (the file is not compressed, and Astro-AEO does not serve it at request time)',
+      'astro-aeo: config key "schema.corpus.mapPath" ends in .gz (the file is not compressed, and Astro-AEO does not serve it at request time)',
+    ]);
+    expect(both.corpus).toMatchObject({ graphPath: '/schema/graph.jsonld.gz', mapPath: '/schema/map.xml.gz' });
+    expect(resolve({ enabled: true }).warnings).toEqual([]);
+    expect(resolve({ enabled: true, graphPath: '/schema/gz/graph.jsonld' }).warnings).toEqual([]);
+    // A disabled corpus writes and serves neither path.
+    expect(resolve({ graphPath: '/schema/graph.jsonld.gz' }).warnings).toEqual([]);
+  });
+
   test('sitemap alias nested typos warn with a dotted path', () => {
     const warnings = [];
     resolveConfig({ discovery: { sitemap: { alias: { enabld: true } } } }, { warn: (m) => warnings.push(m) });

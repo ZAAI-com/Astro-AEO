@@ -36,6 +36,13 @@ export function resolveConfig(rawConfig = {}, logger) {
   const replacementPaths = validateReplacementPaths(userConfig.artifacts?.replace);
   const metadataDefaults = validateMetadataDefaults(userConfig.metadata?.defaults);
   const schema = validateSchemaOptions(userConfig.schema);
+  // The request handler never serves a path ending in `.gz`, and the file written there
+  // holds plain JSON-LD or XML, so such a path builds but cannot work as intended.
+  if (schema.corpus.enabled) {
+    for (const key of /** @type {const} */ (['graphPath', 'mapPath'])) {
+      if (schema.corpus[key].endsWith('.gz')) logger?.warn(`astro-aeo: config key "schema.corpus.${key}" ends in .gz (the file is not compressed, and Astro-AEO does not serve it at request time)`);
+    }
+  }
   const validation = validateValidationOptions(userConfig.validation);
   const plugins = validatePlugins(userConfig.plugins);
   const i18n = validateI18nOptions(userConfig.i18n);

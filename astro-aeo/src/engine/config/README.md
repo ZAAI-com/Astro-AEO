@@ -140,8 +140,8 @@ aeo({
     strictReferences: true,
     corpus: {
       enabled: false,
-      graphPath: '/schema/graph.jsonld',
-      mapPath: '/schema/schema-map.xml',
+      graphPath: '/schema/graph.jsonld',   // exact pathnames; a path ending in .gz warns (written
+      mapPath: '/schema/schema-map.xml',   // uncompressed, and never served at request time)
     },
   },
 
@@ -232,7 +232,9 @@ re-exported here. Enforced by `testing/checks/architecture.test.js` (rules and a
 - A few values that build today but cannot work warn once in `resolveConfig` instead of throwing,
   because a minor release must not fail a configuration that builds:
   `discovery.sitemap.alias.outputFilename` that is not a bare filename (the alias writer refuses
-  it, so the alias is not written and its path is not claimed).
+  it, so the alias is not written and its path is not claimed), and, with the schema corpus
+  enabled, a `schema.corpus.graphPath` or `mapPath` ending in `.gz` (the file holds plain JSON-LD
+  or XML, and the request handler never serves a `.gz` path).
 - Invalid values throw `AeoConfigError` (from `src/base/shared/errors.js`) with the configuration
   path in the message.
 - When adding or changing an option, keep these aligned in the same change: `config.js` and
