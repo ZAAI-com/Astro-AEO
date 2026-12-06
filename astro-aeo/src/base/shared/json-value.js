@@ -37,10 +37,14 @@ function clone(value, path, seen) {
     if (Array.isArray(value)) {
       const output = [];
       for (let index = 0; index < value.length; index++) {
-        if (!Object.hasOwn(value, index)) {
+        const descriptor = Object.getOwnPropertyDescriptor(value, index);
+        if (!descriptor) {
           throw new TypeError(`${path} must not contain sparse arrays.`);
         }
-        output.push(clone(value[index], `${path}[${index}]`, seen));
+        if (!('value' in descriptor)) {
+          throw new TypeError(`${path}[${index}] must not be an accessor.`);
+        }
+        output.push(clone(descriptor.value, `${path}[${index}]`, seen));
       }
       return output;
     }

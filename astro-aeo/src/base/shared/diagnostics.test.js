@@ -31,4 +31,10 @@ describe('uniqueDiagnostics', () => {
     const kept = uniqueDiagnostics(list, { details: true });
     expect(kept).toEqual([list[0], list[1], list[2], list[5]]);
   });
+
+  test('still compares details that canonical JSON rejects by their JSON text', () => {
+    // biome-ignore lint/suspicious/noSparseArray: a sparse array is the case canonical JSON rejects
+    const list = [diagnostic({ details: { list: [1, , 3] } }), diagnostic({ details: { list: [1, null, 3] } })];
+    expect(uniqueDiagnostics(list, { details: true })).toEqual([list[0]]);
+  });
 });
