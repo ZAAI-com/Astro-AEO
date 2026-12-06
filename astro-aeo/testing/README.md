@@ -43,7 +43,7 @@ pnpm run demo:build    # build the demo site
 pnpm run demo:validate # run the validator CLI on the demo build
 pnpm run test:ssr      # adapter e2e (builds and boots @astrojs/node)
 pnpm run test:trailing # always/never/ignore under a base path on the Node adapter
-pnpm run test:adapters # build five adapters; request-test Node, workerd, Deno, and Bun
+pnpm run test:adapters # build six adapters; request-test Node, workerd, Deno, and Bun
 pnpm run release:check # schema, compatibility, tarball, adapters, and benchmarks
 pnpm run test:starter      # the starter tool's node:test suite (see below)
 pnpm run typecheck:starter # the starter tool's JSDoc types
@@ -142,7 +142,7 @@ exist only at the root, because they cover the whole repository.
 | `pnpm run test:watch` | The `unit` project in watch mode |
 | `pnpm run test:dev` | Dev-server e2e tests (`*.dev.test.js`, starts `astro dev`) |
 | `pnpm run test:ssr` | Adapter e2e tests (`*.ssr.test.js`, builds and boots `@astrojs/node`) |
-| `pnpm run test:adapters` | Builds the five adapter fixtures, then runs the request contract on Node, workerd, Deno and Bun |
+| `pnpm run test:adapters` | Builds the six adapter fixtures, then runs the request contract on Node, workerd, Deno and Bun |
 | `pnpm run test:edge` | The Cloudflare edge handler in workerd |
 | `pnpm run test:examples` | Builds and audits every project in `examples/` |
 | `pnpm run test:trailing` | Trailing-slash matrix under a base path on the Node adapter |

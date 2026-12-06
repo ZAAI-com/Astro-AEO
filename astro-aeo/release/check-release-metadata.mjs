@@ -26,7 +26,15 @@ if (tag && tag !== pkg.version) {
 }
 
 const changesetDir = resolve(REPO_ROOT, '.changeset');
-const pending = (await readdir(changesetDir, { withFileTypes: true }).catch(() => [])).filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md').map((entry) => basename(entry.name));
+// Only a missing folder means no pending changesets; any other read error must stop the check.
+const pending = (
+  await readdir(changesetDir, { withFileTypes: true }).catch((error) => {
+    if (error?.code === 'ENOENT') return [];
+    throw error;
+  })
+)
+  .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md')
+  .map((entry) => basename(entry.name));
 if (requireTag && pending.length > 0) {
   errors.push(`unconsumed changesets remain: ${pending.join(', ')}`);
 }
