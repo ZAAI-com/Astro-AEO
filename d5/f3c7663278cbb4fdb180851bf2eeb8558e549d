@@ -1,0 +1,33 @@
+astro-aeo/benchmarks/corpus-fixture.mjs
+  s_c54a7fa4deace4::t_17e2f14f918cd9 1-102
+astro-aeo/benchmarks/corpus-planning.mjs
+  s_c54a7fa4deace4::t_4c3f3ee3d1f9f7 1-87
+astro-aeo/benchmarks/corpus-planning.test.js
+  s_c54a7fa4deace4::t_346e4c474d52f4 1-24
+astro-aeo/benchmarks/README.md
+  s_c54a7fa4deace4::t_bf3d320eb65fbb 76-98,235,245
+astro-aeo/benchmarks/comparison.mjs
+  s_c54a7fa4deace4::t_35a2e7946b9f71 29-31
+astro-aeo/benchmarks/comparison.test.js
+  s_c54a7fa4deace4::t_dd0a4481b10763 1-2,5,67-97
+astro-aeo/benchmarks/run.mjs
+  s_c54a7fa4deace4::t_7327164ebad054 12,61,90,357
+astro-aeo/benchmarks/thresholds.mjs
+  s_c54a7fa4deace4::t_6cf5d70d95f2cc 75-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d5f3c7663278cbb4fdb180851bf2eeb8558e549d",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
