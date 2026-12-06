@@ -1,0 +1,35 @@
+astro-aeo/benchmarks/projects.mjs
+  s_6e417685d83f35::t_71a0535e68f6f1 9,70
+astro-aeo/benchmarks/run.mjs
+  s_6e417685d83f35::t_489965d3c8d015 14,164
+astro-aeo/ops/README.md
+  s_6e417685d83f35::t_719a65980e4c55 72,74
+astro-aeo/ops/lib/commands.mjs
+  s_6e417685d83f35::t_ffcffd40d709fd 6-7,43-74
+astro-aeo/ops/lib/commands.test.js
+  s_6e417685d83f35::t_698a79d8175321 2,7,65-129
+astro-aeo/release/check-changesets.mjs
+  s_6e417685d83f35::t_f2965e6eed04df 6,20
+astro-aeo/release/compatibility-report.mjs
+  s_6e417685d83f35::t_6cb4480b01e267 23,664-665,702
+astro-aeo/release/package-smoke.mjs
+  s_6e417685d83f35::t_2aee1161c39b9f 23,244,303,383
+astro-aeo/release/starter-smoke.mjs
+  s_6e417685d83f35::t_c2c6a01a0af60b 12,67,85,90-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4f84fbd81dbf978187e385ae8ac4d281f66c0d77",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}

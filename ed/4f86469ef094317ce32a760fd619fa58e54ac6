@@ -1,0 +1,41 @@
+.changeset/review-analytics.md
+  s_70de33cb1dbd79::t_00b51b79e74e89 9
+astro-aeo/src/request/analytics/README.md
+  s_70de33cb1dbd79::t_d10cca0ea02d05 31,147
+astro-aeo/src/request/analytics/node/jsonl-sink.js
+  s_754645a3fee72e::t_7da6b85f585022 5,21-25
+astro-aeo/src/request/analytics/node/jsonl-sink.test.js
+  s_1d726f93ac8495::t_1fbc417fb60729 2,39-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ed4f86469ef094317ce32a760fd619fa58e54ac6",
+  "prompts": {},
+  "sessions": {
+    "s_1d726f93ac8495": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "18b103f2-79bc-429c-b190-ca68c9168738",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_70de33cb1dbd79": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eefbd855-27b8-42db-9548-d991d9153a7e",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_754645a3fee72e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65c87df7-e44c-4ec3-9f30-8078bfba6ca5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
