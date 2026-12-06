@@ -4,11 +4,19 @@ All notable changes to this project are documented here. This project follows [S
 
 ## 2.2.0
 
+Benchmark regression explanation: the release benchmark still compares against the published 1.6.0
+baseline, so it reports again the growth that 2.0.0 and 2.1.0 explained: the Cloudflare build output
+(`linkedom` 0.18.15's prebuilt worker) and the package tarball (code added in 2.0.0 and 2.0.1, and
+the feature READMEs that ship since 2.1.0). Against 2.1.0 this release adds about 12 kB packed and
+38 kB unpacked to the tarball (600 kB and 2.2 MB, one more file) and about 2.5 kB raw and 0.2 kB
+gzip to Astro-AEO's share of the Cloudflare bundle: the fixes and checks listed below. Every absolute
+ceiling still holds.
+
 ### Minor Changes
 
 - SARIF paths for code scanning:
 
-  - `astro-aeo audit --format sarif` takes a new `--sarif-root <path>` option: the build directory's path from the repository root. With it, every - SARIF paths for code scanning: file location starts at the repository root, which is how GitHub code scanning reads it: a built file as `site/dist/blog/index.html`, and a source file named by a build diagnostic as `site/src/catalog.mjs`, relative to the project that holds the build directory. Without the option the - SARIF paths for code scanning: report is unchanged. Code scanning can only show files that are in the commit, so findings in git-ignored build output name the right path but still have no file to open.
+  - `astro-aeo audit --format sarif` takes a new `--sarif-root <path>` option: the build directory's path from the repository root. With it, every SARIF file location starts at the repository root, which is how GitHub code scanning reads it: a built file as `site/dist/blog/index.html`, and a source file named by a build diagnostic as `site/src/catalog.mjs`, relative to the project that holds the build directory. Without the option the SARIF report is unchanged. Code scanning can only show files that are in the commit, so findings in git-ignored build output name the right path but still have no file to open.
   - The GitHub Action passes `--sarif-root` for you when `target` is a folder inside the repository and the project's `astro-aeo` is 2.2.0 or later, so its code scanning alerts name files from the repository root (`site/dist/blog/index.html` for `working-directory: site` and `target: dist`). With an older `astro-aeo` or a URL target the report is as before. An absolute `sarif-file` no longer skips the upload without a message: the report is uploaded whenever it was written.
 
 - Stricter checks and warnings:
@@ -28,6 +36,7 @@ All notable changes to this project are documented here. This project follows [S
   - A webhook or OpenTelemetry `headers` entry named `content-type` (any letter case) is now skipped when the sink resolves header secrets, and the configuration logs a warning that it is ignored. The sink always sends its own content type, so the header was never used, but when its environment variable was unset every event logged "analytics delivery failed".
   - On macOS and Linux, a `jsonl` path with a backslash in a folder name, such as `logs\archive/events.jsonl`, now writes to the folder named `logs\archive`. The sink used to create `logs/archive/` instead and then fail every delivery.
   - The analytics README now says that the `jsonl` sink's symlink refusal is best effort: a folder on the path swapped for a symlink while an event is being written can still be followed, which needs write access to the project directory while the server runs. Behavior is unchanged.
+
 - Bug fixes:
 
   - A code block whose `<pre>` starts with an HTML comment, such as the hydration markers Svelte and Vue render (`<!--[-->`), now becomes a fenced code block with its language and line breaks in the `.md` companion and the corpora, instead of one line of inline code.
@@ -49,6 +58,7 @@ All notable changes to this project are documented here. This project follows [S
   - The published analytics event schema (`astro-aeo/analytics-event.schema.json`) now applies the same pathname rule as the traffic report and the RAG schemas: a validator that uses the schema alone now rejects a `path` that starts with `//`, contains a `.` or `..` segment or contains a backslash, none of which the package ever produced.
   - The published RAG record schema (`astro-aeo/rag-record.schema.json`) and the RAG report schema that embeds it (`astro-aeo/rag-report.schema.json`) now accept a URL port only from 0 to 65535, with the host and port rule of the configuration schema: a validator that uses these schemas alone now rejects a `url` such as `https://example.com:99999/`, which the package never produced. Bracketed IPv6 hosts are still accepted.
   - The license, the README and the package's `author` field now name the same copyright holder, Manuel Gruber (ZAAI). The license terms (MIT) are unchanged.
+
 - Hardening:
 
   - A runtime plugin entrypoint or Markdown renderer module written as a Windows path without a drive letter, such as `\site\plugin.mjs`, is no longer read as a network share name in a build on macOS or Linux. A runtime plugin now stops the build with an error that says the drive letter is missing, instead of a Vite error about a file URL host, and the `markdown-renderer-load-failed` warning for a renderer now says why it was omitted.
