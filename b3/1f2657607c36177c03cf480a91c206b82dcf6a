@@ -1,0 +1,21 @@
+.changeset/review-fixes.md
+  s_6e417685d83f35::t_cdcab862c3e77f 25
+astro-aeo/package.json
+  s_6e417685d83f35::t_cdcab862c3e77f 7-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b31f2657607c36177c03cf480a91c206b82dcf6a",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
