@@ -7,7 +7,7 @@ body:
       value: |
         Thanks for taking the time to report a bug. A small reproduction is the fastest way to a fix.
 
-        **Found a security problem?** Please do not open a public issue. Report it privately instead: [report a vulnerability](https://github.com/ZAAI-com/Astro-AEO/security/advisories/new) (see the [security policy](https://github.com/ZAAI-com/Astro-AEO/blob/main/SECURITY.md)).
+        **Found a security problem?** Please do not open a public issue. Report it privately instead: [report a vulnerability](https://github.com/ZAAI-com/Astro-AEO/security/advisories/new) (see the [security policy](https://github.com/ZAAI-com/Astro-AEO/blob/main/.github/SECURITY.md)).
 
   - type: textarea
     id: what-happened
