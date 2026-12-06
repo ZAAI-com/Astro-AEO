@@ -1,0 +1,21 @@
+astro-aeo/src/commands/audit/report.js
+  s_6e417685d83f35::t_2af7e7dce28fc5 33-35
+astro-aeo/src/commands/audit/report.test.js
+  s_6e417685d83f35::t_b650742db87f97 22-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "100a2098cce6d801478b7e478f0c2d06ca72e459",
+  "prompts": {},
+  "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
