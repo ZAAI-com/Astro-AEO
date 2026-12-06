@@ -69,7 +69,9 @@ imported only by `astro-aeo.js` and by files inside that same folder. Enforced b
   both use it, so they cannot disagree.
 - Report text bound for a terminal, a log or markup goes through `printable` (`escapeXml` calls it
   first). It replaces control characters, including the escape character, C1 controls, U+2028 and
-  U+2029, so audited content cannot repaint a screen or forge a log line.
+  U+2029, so audited content cannot repaint a screen or forge a log line. `escapeXml` also replaces
+  every character outside the XML 1.0 `Char` production (U+FFFE, U+FFFF, a lone surrogate) with
+  `?`, so a JUnit report stays parseable.
 - `io.js` reads at most `MAX_BYTES` (16 MiB) per input. It refuses a symbolic link in any path
   component from the trusted root down and anything that is not a regular file, opens files with
   `O_NOFOLLOW`, and rejects invalid UTF-8 instead of changing bytes before hashing.

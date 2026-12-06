@@ -45,7 +45,18 @@ export function printable(value) {
   return output;
 }
 
-/** @param {string} value */
+/**
+ * A character outside the XML 1.0 `Char` production: U+FFFE, U+FFFF and a lone
+ * surrogate (with the `u` flag a valid surrogate pair is one astral character).
+ * Controls are already gone after `printable`.
+ */
+const NOT_XML_CHAR = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
+
+/**
+ * Printable text escaped for XML and HTML. A character XML 1.0 forbids becomes `?`,
+ * so a JUnit report stays parseable.
+ * @param {string} value
+ */
 export function escapeXml(value) {
-  return printable(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  return printable(value).replace(NOT_XML_CHAR, '?').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }

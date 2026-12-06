@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { createFinding } from '../../finding.js';
 import { createAuditReport } from '../../report.js';
+import { escapeXml } from '../../../cli/formatting.js';
 import { AUDIT_FORMATS, isAuditFormat, renderAuditReport } from './audit-formats.js';
 
 const ESCAPE = String.fromCharCode(27);
@@ -135,6 +136,17 @@ describe('audit report formats', () => {
     expect(output.match(/<testsuite /g)?.length).toBe(output.match(/<\/testsuite>/g)?.length);
     const attributes = output.match(/="[^"]*"/g) ?? [];
     expect(attributes.every((attribute) => !/[<>]/.test(attribute))).toBe(true);
+  });
+
+  it('junit and html drop characters XML 1.0 forbids and keep every other character', () => {
+    expect(escapeXml('a\uFFFFb\uFFFEc\uD800d\uDC00e')).toBe('a?b?c?d?e');
+    const ordinary = 'caf\u00E9 \uD83D\uDE00 \u{10FFFF} \uE000 \uFFFD \uD7FF ~ \u00A0';
+    expect(escapeXml(ordinary)).toBe(ordinary);
+    expect(escapeXml('<a & "b">')).toBe('&lt;a &amp; &quot;b&quot;&gt;');
+    const titled = { ...report, findings: report.findings.map((finding) => (finding.ruleId === 'schema.invalid-id' ? { ...finding, message: 'Title \uFFFF \uD83D\uDE00' } : finding)) };
+    expect(renderAuditReport(titled, 'junit')).toContain('<failure type="error" message="Title ? \uD83D\uDE00"/>');
+    expect(renderAuditReport(titled, 'html')).toContain('Title ? \uD83D\uDE00');
+    expect(renderAuditReport(titled, 'html')).not.toContain('\uFFFF');
   });
 
   it.each(
