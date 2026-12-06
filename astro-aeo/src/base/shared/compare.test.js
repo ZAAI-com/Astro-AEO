@@ -17,6 +17,17 @@ describe('compareEnglish', () => {
     expect(compareEnglish('a', 'a')).toBe(0);
   });
 
+  test('breaks collation ties by code unit, so only equal strings compare equal', () => {
+    const nfc = 'caf\u00e9';
+    const nfd = 'cafe\u0301';
+    expect(new Intl.Collator('en').compare(nfc, nfd)).toBe(0);
+    expect(compareEnglish(nfc, nfd)).toBe(compareCodeUnits(nfc, nfd));
+    expect(compareEnglish(nfd, nfc)).toBe(-compareEnglish(nfc, nfd));
+    expect([nfc, nfd].sort(compareEnglish)).toEqual([nfd, nfc].sort(compareEnglish));
+    expect(compareEnglish('a\u0001', 'a')).toBe(1);
+    expect(compareEnglish('ab', 'a\u00adb')).toBe(compareCodeUnits('ab', 'a\u00adb'));
+  });
+
   test('the locale is pinned because collation differs by language', () => {
     // Estonian sorts z between s and t, so an unpinned localeCompare on an Estonian machine
     // puts `/zebra` before `/t`.

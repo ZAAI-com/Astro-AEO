@@ -17,7 +17,7 @@ dependency order: every feature may import it, and it imports no feature.
 | File | Zone | Role |
 | --- | --- | --- |
 | `base-path.js` | edge-safe | Astro `base` helpers: `basePrefix`, `withBase`, `normalizeBase` |
-| `compare.js` | edge-safe | `compareCodeUnits`: orders strings by UTF-16 code units, without locale rules. `compareEnglish`: orders strings with a pinned English collation, never the machine's locale |
+| `compare.js` | edge-safe | `compareCodeUnits`: orders strings by UTF-16 code units, without locale rules. `compareEnglish`: orders strings with a pinned English collation, never the machine's locale, and breaks the collator's ties by code unit so only equal strings compare equal |
 | `diagnostics.js` | edge-safe | `uniqueDiagnostics`: drops repeated diagnostics, keeping the first of each |
 | `errors.js` | edge-safe | `AeoConfigError`, thrown from `resolveConfig` for a configuration that cannot be defaulted |
 | `hash.js` | edge-safe | `canonicalJson`, `sha256Hex`, `sha256Digest`, with Web Crypto only |
