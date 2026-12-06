@@ -1,0 +1,44 @@
+astro-aeo/src/commands/audit/regions.js
+  s_6e417685d83f35::t_d00dc01cf0c199 146,149-150,160,167-174,196-197
+  s_6e417685d83f35::t_b5f67a619bad68 143-145
+  s_6e417685d83f35::t_8e3abe1e972fce 147-148
+  s_6e417685d83f35::t_fbf047a968f7aa 151-153,157-159
+  s_6e417685d83f35::t_82522e8f2d1d71 161-166
+  s_6e417685d83f35::t_9e670cbc4be3a7 175-177,193-195
+  s_6e417685d83f35::t_f1f9dfe90f1313 198-200
+  s_49ae30261f88e0::t_85b4dc4448cef3 80,83-142,154-156,178-192,201-223
+.changeset/review-fixes-audit.md
+  s_6e417685d83f35::t_194f30cd7734f6 7
+astro-aeo/src/commands/audit/README.md
+  s_6e417685d83f35::t_23351f81b246a6 237,289-293
+astro-aeo/src/commands/audit/regions.test.js
+  s_6e417685d83f35::t_f117bb94a26276 3,52-76
+astro-aeo/src/commands/audit/site-rules.js
+  s_6e417685d83f35::t_c73a8dd4b25bd6 2,108-109,416-417,419-425
+astro-aeo/src/commands/audit/site-rules.test.js
+  s_6e417685d83f35::t_987d7d94cc2050 55-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c92baae4a8e723b5f2dc64eacc18050bab302885",
+  "prompts": {},
+  "sessions": {
+    "s_49ae30261f88e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-add7b1833c4377ebb",
+        "model": "unknown"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
