@@ -32,6 +32,12 @@ export function createJsonlSink(filename = '.astro/aeo-analytics/events-v1.jsonl
         const stat = await lstat(current);
         if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error('Unsafe analytics directory');
       }
+      // Best effort: the `lstat` checks above refuse a symlink (or non-directory) that already exists
+      // at an ancestor, and `O_NOFOLLOW` refuses one at the file itself. `O_NOFOLLOW` covers only the
+      // last component, so an ancestor swapped for a symlink between its check and this `open()` is
+      // followed. Closing that needs an open relative to a checked directory handle (`openat`),
+      // which Node does not offer without native code. Exploiting it needs write access to the
+      // project directory while the server runs.
       const file = await open(target, constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | constants.O_NOFOLLOW | constants.O_NONBLOCK, 0o600);
       try {
         if (!(await file.stat()).isFile()) throw new Error('Unsafe analytics destination');

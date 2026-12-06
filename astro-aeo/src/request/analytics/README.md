@@ -119,6 +119,12 @@ line on purpose, so its targets are pinned (see below). Enforced by `testing/che
 - `node/jsonl-sink.js` enters only generated Node, development and preview modules, never an
   edge-safe import closure. `validateAnalyticsSurface` rejects the `jsonl` adapter on any other
   surface.
+- The JSONL symlink refusal is best effort. Before each append, `lstat` checks every ancestor
+  folder and `open()` uses `O_NOFOLLOW`, so a symlink or non-folder that already exists on the path,
+  and a symlink at the file itself, are refused. `O_NOFOLLOW` covers only the last path component,
+  so a folder swapped for a symlink between its check and the `open()` is followed. Node cannot open
+  a path relative to an already checked directory handle (`openat`) without native code, so this
+  race stays open; exploiting it needs write access to the project directory while the server runs.
 - Only public `GET` and `HEAD` responses are observed, and `User-Agent` is the only request header
   read. Internal rewrite, collection and loopback state stays owned by the original middleware:
   the wrapper receives `isInternalAeoRequest` and records request facts before calling it.
