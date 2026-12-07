@@ -1,0 +1,49 @@
+astro-aeo/ops/README.md
+  s_c54a7fa4deace4::t_969c2ba1fd6a72 61-62
+astro-aeo/ops/generators/generate-schema-vocabulary.mjs
+  s_c54a7fa4deace4::t_7de40014b71138 1-9
+astro-aeo/ops/generators/rule-docs.mjs
+  s_054b2164ed10c7::t_2cf196113cdd49 11-12
+astro-aeo/ops/generators/schema-vocabulary.mjs
+  s_c54a7fa4deace4::t_0a9e8ed85dffd8 1-155
+astro-aeo/ops/generators/schema-vocabulary.test.js
+  s_054b2164ed10c7::t_9d28e5d515f239 1-49
+astro-aeo/src/commands/audit/README.md
+  s_c54a7fa4deace4::t_60af3fd332ba7d 150-162,304-305,339-342,396
+astro-aeo/src/commands/audit/rules.js
+  s_c54a7fa4deace4::t_8f34dbb181d86d 295
+astro-aeo/src/commands/audit/schema-vocabulary.js
+  s_c54a7fa4deace4::t_8d6652a594f27e 1-975
+astro-aeo/src/commands/audit/site-rules.js
+  s_c54a7fa4deace4::t_45588a173f00c1 9,160-164
+astro-aeo/src/commands/audit/vocabulary.js
+  s_c54a7fa4deace4::t_0532b37124be70 1-139
+astro-aeo/src/commands/audit/vocabulary.test.js
+  s_c54a7fa4deace4::t_8a63b32d950d7e 1-84
+docs/rules.md
+  s_c54a7fa4deace4::t_cbadc800cc84ea 805-810
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "363195969205d9cccd76946e7e83a94a842f2abf",
+  "prompts": {},
+  "sessions": {
+    "s_054b2164ed10c7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "088ff39b-249f-4449-98ef-985f1e6bfcd7",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
