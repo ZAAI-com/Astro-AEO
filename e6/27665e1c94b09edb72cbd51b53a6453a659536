@@ -1,19 +1,27 @@
 astro-aeo/fixtures/consumers/types-consumer/consumer.ts
   s_c54a7fa4deace4::t_59303f3c6105e2 447,453,489-490
+  s_c54a7fa4deace4::t_605ad948c81765 447,453,489-490
 astro-aeo/fixtures/sites/schema-tools/shared/Page.astro
   s_c54a7fa4deace4::t_9aa70f0e037705 33-34
+  s_c54a7fa4deace4::t_2f21ecd7f02e81 33-34
 astro-aeo/src/entries/components.d.ts
   s_c54a7fa4deace4::t_a29e53eb9b8a1e 115,131
+  s_c54a7fa4deace4::t_ae75236669b229 115,131
 astro-aeo/src/graph/schema/README.md
   s_c54a7fa4deace4::t_3cc88f64fe97a9 81-82
+  s_c54a7fa4deace4::t_df62bc970df304 81-82
 astro-aeo/src/graph/schema/components/FaqJsonLd.astro
   s_c54a7fa4deace4::t_e75a0c73346daa 19,36
+  s_c54a7fa4deace4::t_ae9cad3aa91cc1 19,36
 astro-aeo/src/graph/schema/components/HowToJsonLd.astro
   s_c54a7fa4deace4::t_92b4470d9ddbc1 12,28
+  s_c54a7fa4deace4::t_edaefaabe49bdc 12,28
 astro-aeo/testing/contracts/schema-components.js
   s_c54a7fa4deace4::t_852e14576251ef 7-28,40-44
+  s_c54a7fa4deace4::t_f8c206e868ecf9 7-28,40-44
 .changeset/powerbeat-feedback.md
   s_c54a7fa4deace4::t_0dae8148133613 8
+  s_c54a7fa4deace4::t_9c4c9c10a9cd29 8
 ---
 {
   "schema_version": "authorship/3.0.0",
