@@ -1,0 +1,19 @@
+.changeset/powerbeat-feedback.md
+  s_054b2164ed10c7::t_c338c8a85c9578 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bad92aa93d0aa331b02359218ed57b608b647b0c",
+  "prompts": {},
+  "sessions": {
+    "s_054b2164ed10c7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "088ff39b-249f-4449-98ef-985f1e6bfcd7",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
