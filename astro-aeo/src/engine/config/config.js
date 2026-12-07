@@ -94,7 +94,7 @@ export function resolveConfig(rawConfig = {}, logger) {
     site: {
       name: userConfig.site?.name ?? '',
       description: userConfig.site?.description ?? '',
-      defaultLocale: userConfig.site?.defaultLocale,
+      defaultLocale: userConfig.site?.defaultLocale ?? undefined,
       organization,
       profile: {
         enabled: profile.enabled ?? false,

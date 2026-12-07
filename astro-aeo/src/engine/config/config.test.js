@@ -683,6 +683,12 @@ describe('resolveConfig', () => {
     expect(() => resolveConfig(/** @type {any} */ ({ corpus: { rag: { maxTokens: null } } }))).toThrow(AeoConfigError);
   });
 
+  test('a null default locale resolves like an omitted one', () => {
+    const c = resolveConfig(/** @type {any} */ ({ site: { defaultLocale: null } }));
+    expect(c.site.defaultLocale).toBeUndefined();
+    expect(c).toEqual(resolveConfig());
+  });
+
   test('sitemap options that are not a plain object warn once and resolve to the defaults', () => {
     for (const value of [42, 'sitemap', [], true]) {
       const warnings = [];
