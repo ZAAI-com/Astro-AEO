@@ -1,0 +1,47 @@
+.changeset/section-locale-match.md
+  s_47b73e40759603::t_1e8885c8bfabd2 1-7
+astro-aeo/fixtures/consumers/types-consumer/consumer.ts
+  s_47b73e40759603::t_7c3306cca2b3b0 70,160,162-164
+astro-aeo/ops/generators/schema-definition.mjs
+  s_47b73e40759603::t_ab955dac31037b 54-60,67-80
+astro-aeo/ops/generators/schema-definition.test.js
+  s_47b73e40759603::t_c928c1cc7d68a6 46-55,228
+astro-aeo/schema/astro-aeo.schema.json
+  s_47b73e40759603::t_efa648f4cd9a8e 1
+astro-aeo/src/content/corpus/README.md
+  s_47b73e40759603::t_b006b8ed825600 9,13-14,22-23
+astro-aeo/src/content/corpus/llms-txt-sections.test.js
+  s_47b73e40759603::t_d96f13efa309d0 39-120
+astro-aeo/src/content/corpus/render-llms-txt.js
+  s_47b73e40759603::t_38edf5562e1829 4,48-70,82-89
+astro-aeo/src/engine/config/README.md
+  s_47b73e40759603::t_d0f3b8ad052490 55-56,184-186,201
+astro-aeo/src/engine/config/config.js
+  s_47b73e40759603::t_1b592ea415973f 13,59
+astro-aeo/src/engine/config/config.test.js
+  s_47b73e40759603::t_56c94036799116 239-270
+astro-aeo/src/engine/config/validate-corpus.js
+  s_47b73e40759603::t_0f30a3684dcda7 2-3,8-42
+astro-aeo/src/entries/index.d.ts
+  s_47b73e40759603::t_9001d0db6383e7 543-554,567-569,571
+astro-aeo/src/request/serving/build/serialize.js
+  s_47b73e40759603::t_822aaa43cd85df 86
+astro-aeo/src/request/serving/build/serialize.test.js
+  s_47b73e40759603::t_5162a42b242349 4,99-141,153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "09265833a94878fb4fad83f1dcc863086c47354c",
+  "prompts": {},
+  "sessions": {
+    "s_47b73e40759603": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c1e4a52-3b8d-4f6a-9e21-5d0c8b7a6f13",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
