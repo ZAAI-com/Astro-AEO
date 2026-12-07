@@ -21,11 +21,17 @@ export function isPlainObject(value) {
 }
 
 /**
- * Any object that is not null and not an array, whatever its prototype.
+ * Any object that is not null and not an array, whatever its prototype. A revoked Proxy, whose
+ * `Array.isArray` check throws, is not a record, so callers report their own error instead of a
+ * raw TypeError. A Proxy with throwing traps passes; reading its properties still throws.
  *
  * @param {unknown} value
  * @returns {value is Record<string, any>}
  */
 export function isRecord(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  try {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+  } catch {
+    return false;
+  }
 }
