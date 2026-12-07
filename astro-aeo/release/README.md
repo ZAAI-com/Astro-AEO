@@ -58,8 +58,10 @@ file that ships changed since the ref, a changeset added since then releases `as
 its release plan (`--output`, written to a temporary folder) and fails when shipped files changed
 but every new changeset is empty; the message names the files. "Ships" here is what the `files`
 list in `astro-aeo/package.json` packs (its negations included) plus the root `README.md` and
-`LICENSE`, the sources of the synced copies. A change to `package.json` alone, a test, a
-maintainer note or tooling still passes with an empty changeset. An already-versioned release
+`LICENSE`, the sources of the synced copies. `files` does not pack `astro-aeo/package.json`, so
+the script compares it with the base's manifest: it ships when any top-level key other than
+`version`, `devDependencies` and `scripts` was added, removed or changed. A change to only those
+three keys, a test, a maintainer note or tooling still passes with an empty changeset. An already-versioned release
 passes too: no pending changeset files (or only empty ones, for shipped changes), a
 `package.json` version above the base's, and a `## <version>` heading in `CHANGELOG.md` that the
 base does not have. CI runs it on pull requests against the pull request's base branch; the

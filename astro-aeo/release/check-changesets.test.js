@@ -7,7 +7,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { PACKAGE_ROOT, REPO_ROOT } from '../testing/paths.js';
-import { checkChangesets, shipsFrom } from './check-changesets.mjs';
+import { checkChangesets, shippedManifestKeys, shipsFrom } from './check-changesets.mjs';
 
 const packageJson = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
 const writtenConfig = JSON.parse(await readFile(resolve(REPO_ROOT, '.changeset', 'config.json'), 'utf8'));
@@ -212,9 +212,19 @@ describe('shipped files', () => {
     expect(['README.md', 'LICENSE'].every((path) => shipsFrom(path, options))).toBe(true);
   });
 
-  test('exclude colocated tests, maintainer notes, tooling, the manifest and other repository files', () => {
-    const others = [...COLOCATED_TESTS, ...UNSHIPPED.filter((path) => path !== 'README.md' && path !== 'LICENSE'), ...STARTER, `${PACKAGE_DIR}/package.json`, `${PACKAGE_DIR}/src/tsconfig.json`];
+  test('exclude colocated tests, maintainer notes, tooling and other repository files', () => {
+    const others = [...COLOCATED_TESTS, ...UNSHIPPED.filter((path) => path !== 'README.md' && path !== 'LICENSE'), ...STARTER, `${PACKAGE_DIR}/src/tsconfig.json`];
     expect(others.filter((path) => shipsFrom(path, options))).toEqual([]);
+  });
+
+  // `files` does not pack the manifest, so check-changesets compares it with the base instead.
+  test('count a manifest key unless it is version, devDependencies or scripts', () => {
+    const base = { name: 'astro-aeo', version: '1.0.0', dependencies: { yaml: '^2.0.0' }, scripts: { test: 'vitest' } };
+    expect(shippedManifestKeys(base, { ...base, version: '1.0.1', scripts: {}, devDependencies: { vitest: '^4.0.0' } })).toEqual([]);
+    expect(shippedManifestKeys(base, { ...base, dependencies: { yaml: '^2.1.0' } })).toEqual(['dependencies']);
+    expect(shippedManifestKeys(base, { ...base, sideEffects: false })).toEqual(['sideEffects']);
+    const { dependencies, ...withoutDependencies } = base;
+    expect(shippedManifestKeys(base, withoutDependencies)).toEqual(['dependencies']);
   });
 });
 
@@ -285,6 +295,25 @@ describe('check-changesets', () => {
 
   test('passes when only a test changed and an empty changeset was added', async () => {
     const result = await check({ [`${PACKAGE_DIR}/src/engine/config/config.test.js`]: 'edited\n', '.changeset/tests.md': EMPTY });
+    expect(result).toMatchObject({ ok: true, message: 'Changeset coverage is valid since HEAD.' });
+  });
+
+  /** @param {Record<string, unknown>} fields The manifest's fields beside the base ones. */
+  const manifest = (fields) => `${JSON.stringify({ name: 'astro-aeo', version: '1.0.0', files: packageJson.files, ...fields })}\n`;
+
+  test('fails when a dependency changed and only an empty changeset was added', async () => {
+    const result = await check({ [`${PACKAGE_DIR}/package.json`]: manifest({ dependencies: { yaml: '^2.8.0' } }), '.changeset/docs.md': EMPTY });
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain(`Shipped files changed since HEAD (${PACKAGE_DIR}/package.json (dependencies)), but the changesets added since then are empty (.changeset/docs.md)`);
+  });
+
+  test('passes when only the manifest version changed and an empty changeset was added', async () => {
+    const result = await check({ [`${PACKAGE_DIR}/package.json`]: manifest({ version: '1.0.1' }), '.changeset/docs.md': EMPTY });
+    expect(result).toMatchObject({ ok: true, message: 'Changeset coverage is valid since HEAD.' });
+  });
+
+  test('passes when only manifest scripts and devDependencies changed and an empty changeset was added', async () => {
+    const result = await check({ [`${PACKAGE_DIR}/package.json`]: manifest({ scripts: { test: 'vitest' }, devDependencies: { vitest: '^4.0.0' } }), '.changeset/tooling.md': EMPTY });
     expect(result).toMatchObject({ ok: true, message: 'Changeset coverage is valid since HEAD.' });
   });
 
