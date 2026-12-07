@@ -57,11 +57,25 @@ describe('_headers', () => {
   });
 
   test.each([
+    ['a plain rule', `/*.md\n  Content-Type: ${MIME}\n`],
+    ['CRLF line endings', `# mine\r\n/*.md\r\n  Content-Type: ${MIME}\r\n`],
+    ['a header name and value in another case', '/*.md\n  content-TYPE:   Text/Markdown; Charset=UTF-8  \n'],
+    ['other headers and .md rules that set no type', `/*.md\n  X-Robots-Tag: noindex\n  Content-Type: ${MIME}\n\n/docs/*.md\n  Cache-Control: max-age=60\n`],
+    ['a narrower rule with the same type', `/*.md\n  Content-Type: ${MIME}\n/docs/*.md\n  Content-Type: ${MIME}\n`],
+  ])('leaves a hand-written rule that already serves Markdown unchanged: %s', (_label, text) => {
+    expect(fixHeadersFile(text)).toEqual({ status: 'unchanged', text });
+  });
+
+  test.each([
     ['a duplicated start marker', `${START_MARKER}\n${START_MARKER}\n${END_MARKER}\n`],
     ['an unpaired marker', `${START_MARKER}\n/*.md\n`],
     ['markers out of order', `${END_MARKER}\n${START_MARKER}\n`],
     ['a competing rule outside the block', '/*.md\n  Content-Type: text/plain\n'],
     ['a competing Content-Type for a .md path', '/docs/*.md\n  X-A: b\n  content-type: text/plain\n'],
+    ['the Markdown type on a narrower path only', `/docs/*.md\n  Content-Type: ${MIME}\n`],
+    ['a correct rule next to a .md rule with another type', `/*.md\n  Content-Type: ${MIME}\n/docs/*.md\n  Content-Type: text/plain\n`],
+    ['a /*.md rule without a content type', '/*.md\n  X-Robots-Tag: noindex\n'],
+    ['the Markdown type without its charset', '/*.md\n  Content-Type: text/markdown\n'],
   ])('refuses %s', (_label, text) => {
     expect(() => fixHeadersFile(text)).toThrow(FixRefusal);
   });
@@ -192,6 +206,17 @@ describe('astro-aeo fix', () => {
     expect(second).toMatchObject({ changed: false, written: false });
     expect(readFileSync(join(root, 'vercel.json'), 'utf8')).toBe(written);
     expect(readdirSync(join(root, '.astro/aeo-backups'))).toEqual(['20260921T102030Z']);
+  });
+
+  test('reports nothing to do for a hand-written _headers rule that already serves Markdown', async () => {
+    const handWritten = `/assets/*\r\n  Cache-Control: max-age=600\r\n/*.md\r\n  CONTENT-TYPE: ${MIME}\r\n`;
+    const root = project({ 'netlify.toml': '[build]\n', 'public/_headers': handWritten });
+    const before = tree(root);
+    for (const args of [[root], [root, '--write'], [root, '--provider', 'cloudflare', '--write']]) {
+      expect(await runFix(args)).toEqual({ changed: false, written: false, output: 'astro-aeo fix: public/_headers already serves .md as text/markdown. Nothing to do.\n' });
+    }
+    expect(readFileSync(join(root, 'public/_headers'), 'utf8')).toBe(handWritten);
+    expect(tree(root)).toEqual(before);
   });
 
   test('creates a missing _headers file without a backup', async () => {

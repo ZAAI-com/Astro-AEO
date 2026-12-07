@@ -100,6 +100,83 @@ describe('doctor, local files only', () => {
   });
 });
 
+describe('doctor --provider and a _headers file without a provider file', () => {
+  const mime = (/** @type {import('./doctor.js').DoctorCheck[]} */ checks) => checks.find((check) => check.id === 'markdown-mime');
+  const HEADERS_ONLY = { 'public/_headers': '/*\n  X-Frame-Options: DENY\n' };
+
+  test('reads public/_headers as evidence when no provider file is found', async () => {
+    const root = project(HEADERS_ONLY);
+    const before = mime((await runDoctor([root])).checks);
+    expect(before).toMatchObject({
+      status: 'missing',
+      message: 'public/_headers does not set the Markdown content type',
+      hint: 'run `astro-aeo fix --provider cloudflare --write` (or --provider netlify, which edits the same file)',
+      evidence: [{ source: 'public/_headers', confidence: 'medium' }],
+    });
+    // fix keeps its own detection, so the hint names a provider; both edit this file.
+    await expect(runFix([root, '--write'])).rejects.toThrow(/no supported provider configuration/);
+    await runFix([root, '--provider', 'cloudflare', '--write']);
+    const after = await runDoctor([root, '--json']);
+    expect(mime(after.checks)).toMatchObject({ status: 'unverified', message: 'public/_headers serves .md as text/markdown', evidence: [{ source: 'public/_headers' }] });
+    expect(after.exitCode).toBe(0);
+    // The JSON report keeps its shape: the same top-level keys and check fields.
+    const report = JSON.parse(after.output);
+    expect(Object.keys(report)).toEqual(['version', 'checks']);
+    expect(Object.keys(mime(report.checks) ?? {})).toEqual(['id', 'status', 'message', 'hint', 'evidence']);
+  });
+
+  test('honors --public-dir and refuses a linked _headers file', async () => {
+    const managed = '# astro-aeo:start markdown-mime\n/*.md\n  Content-Type: text/markdown; charset=utf-8\n# astro-aeo:end markdown-mime\n';
+    const root = project({ 'static/_headers': managed });
+    expect(mime((await runDoctor([root])).checks)).toMatchObject({ status: 'unverified', message: expect.stringContaining('no provider configuration found') });
+    expect(mime((await runDoctor([root, '--public-dir', 'static'])).checks)).toMatchObject({ status: 'unverified', message: 'static/_headers serves .md as text/markdown' });
+    const outside = project({ headers: '/*.md\n  Content-Type: text/markdown; charset=utf-8\n' });
+    const linked = project({});
+    mkdirSync(join(linked, 'public'));
+    symlinkSync(join(outside, 'headers'), join(linked, 'public/_headers'));
+    expect(mime((await runDoctor([linked])).checks)?.status).toBe('conflicting');
+  });
+
+  test('a hand-written .md rule passes when it sets the Markdown type, bare or with a provider file', async () => {
+    const handWritten = { 'public/_headers': '/*.md\r\n  content-type: text/markdown; charset=utf-8\r\n' };
+    const bare = mime((await runDoctor([project(handWritten)])).checks);
+    const netlify = mime((await runDoctor([project({ ...handWritten, 'netlify.toml': '' })])).checks);
+    expect(bare).toMatchObject({ status: 'unverified', message: 'public/_headers serves .md as text/markdown', hint: 'local configuration only; pass --url to verify the deployment', evidence: [{ source: 'public/_headers' }] });
+    expect(netlify).toMatchObject({ status: 'unverified', message: 'public/_headers serves .md as text/markdown', hint: 'local configuration only; pass --url to verify the deployment' });
+    expect(netlify?.evidence).toBeUndefined();
+  });
+
+  test.each([
+    ['another type', '/*.md\n  Content-Type: text/plain\n'],
+    ['a narrower path only', '/docs/*.md\n  Content-Type: text/markdown; charset=utf-8\n'],
+  ])('a hand-written .md rule with %s stays conflicting', async (_label, headers) => {
+    for (const files of [{ 'public/_headers': headers }, { 'public/_headers': headers, 'wrangler.toml': '' }]) {
+      expect(mime((await runDoctor([project(files)])).checks)).toMatchObject({ status: 'conflicting', message: expect.stringContaining('outside an astro-aeo block') });
+    }
+  });
+
+  test('a provider file wins over a bare _headers file', async () => {
+    const root = project({ ...HEADERS_ONLY, 'vercel.json': '{}' });
+    expect(mime((await runDoctor([root])).checks)).toMatchObject({ status: 'missing', message: 'vercel.json does not set the Markdown content type', hint: 'run `astro-aeo fix --write`' });
+    expect(mime((await runDoctor([root])).checks)?.evidence).toBeUndefined();
+  });
+
+  test('--provider wins over detection', async () => {
+    const root = project({ 'vercel.json': '{}', 'netlify.toml': '' });
+    expect(mime((await runDoctor([root])).checks)?.status).toBe('conflicting');
+    expect(mime((await runDoctor([root, '--provider', 'vercel'])).checks)).toMatchObject({ status: 'missing', message: 'vercel.json does not set the Markdown content type', hint: 'run `astro-aeo fix --provider vercel --write`' });
+    expect(mime((await runDoctor([root, '--provider', 'netlify'])).checks)).toMatchObject({ status: 'missing', message: 'public/_headers does not set the Markdown content type', hint: 'run `astro-aeo fix --provider netlify --write`' });
+    expect(mime((await runDoctor([project({}), '--provider', 'render'])).checks)).toMatchObject({ status: 'missing', message: 'render.yaml does not exist' });
+  });
+
+  test('--provider accepts the snippet hosts and rejects unknown names like fix', async () => {
+    const check = mime((await runDoctor([project({}), '--provider', 'nginx'])).checks);
+    expect(check).toMatchObject({ status: 'unverified', hint: expect.stringContaining('astro-aeo fix --provider nginx') });
+    await expect(runDoctor([project({}), '--provider', 'fastly'])).rejects.toThrow(DoctorInvocationError);
+    await expect(runDoctor([project({}), '--provider', 'fastly'])).rejects.toThrow(/--provider must be one of cloudflare, netlify, vercel, render, nginx/);
+  });
+});
+
 describe('doctor evidence and read-only advice', () => {
   test('Render MIME evidence needs both root and nested rules', async () => {
     const root = project({ 'render.yaml': 'services:\n  - runtime: static\n    headers:\n      - path: /*.md\n        name: Content-Type\n        value: text/markdown; charset=utf-8\n' });
@@ -416,6 +493,7 @@ describe('doctor and fix through the CLI', () => {
     expect(run(['doctor', root, '--bogus']).status).toBe(2);
     expect(run(['doctor', 'no-such-dir']).status).toBe(2);
     expect(run(['fix', root, '--provider', 'fastly']).status).toBe(2);
+    expect(run(['doctor', root, '--provider', 'fastly']).status).toBe(2);
     const refused = run(['fix', project({})]);
     expect(refused.status).toBe(2);
     expect(refused.stderr).toContain('no supported provider configuration');
