@@ -97,7 +97,7 @@ const RULE_LIST = Object.freeze([
   ...rules('links', 'error', ['offline'], ['corpus-link-missing']),
   ...rules('metadata', 'warning', ['build'], ['metadata-conflict', 'metadata-duplicate']),
   ...rules('corpus', 'warning', ['build'], ['small-corpus-first-block-omitted']),
-  ...rules('corpus', 'info', ['build'], ['small-corpus-truncated']),
+  ...rules('corpus', 'info', ['build'], ['rag-no-eligible-pages', 'small-corpus-truncated']),
   ...rules(
     'build',
     'error',

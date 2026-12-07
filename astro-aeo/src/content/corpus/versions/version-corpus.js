@@ -1,6 +1,6 @@
 // @ts-check
 import { planCorpusArtifacts } from '../corpus-artifacts.js';
-import { localeGroups } from '../plan-helpers.js';
+import { localeGroups, ragNoEligiblePagesFinding } from '../plan-helpers.js';
 import { corpusPathname, corpusVersions } from '../corpus-topology.js';
 import { normalizeVersionPages } from './version-pages.js';
 import { normalizeCorpusManifest, serializeCorpusManifest } from '../corpus-manifest.js';
@@ -41,6 +41,8 @@ export async function planVersionCorpus(input) {
       const diagnostics = [];
       /** @type {import('../../../entries/index.js').RagRecordV1[]} */
       const ragRecords = [];
+      /** @type {string[]} */
+      const skippedRag = [];
       for (const version of labels) {
         const pages = byVersion.get(version) ?? [];
         if (pages.length === 0 && version !== versions.current) continue;
@@ -54,8 +56,16 @@ export async function planVersionCorpus(input) {
           config: { ...input.config, corpus: { ...input.config.corpus, versions: undefined, manifest: { enabled: input.config.corpus.manifest.enabled && pages.some((page) => !page.corpusExcluded) } } },
         });
         ragRecords.push(...(part.ragRecords ?? []));
-        diagnostics.push(...part.diagnostics.filter((diagnostic) => diagnostic.code !== 'corpus-tokenizer-fallback'));
         const map = (/** @type {string} */ pathname, /** @type {string|null|undefined} */ locale) => corpusPathname(pathname, { locale, version, current: versions.current });
+        // Skipped RAG files of every version are reported once, after the loop.
+        for (const diagnostic of part.diagnostics) {
+          if (diagnostic.code !== 'rag-no-eligible-pages') continue;
+          for (const pathname of /** @type {{ pathnames: string[] }} */ (diagnostic.details).pathnames) {
+            const segment = /^\/([^/]+)\/llms\/rag\.jsonl$/.exec(pathname)?.[1];
+            skippedRag.push(map(pathname, segment === undefined ? null : decodeURIComponent(segment)));
+          }
+        }
+        diagnostics.push(...part.diagnostics.filter((diagnostic) => diagnostic.code !== 'corpus-tokenizer-fallback' && diagnostic.code !== 'rag-no-eligible-pages'));
         const deployed = (/** @type {string} */ pathname, /** @type {string|null|undefined} */ locale) => {
           const base = input.base && input.base !== '/' ? input.base.replace(/\/$/, '') : '';
           return `${base}${map(base && pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : pathname, locale)}`;
@@ -71,6 +81,7 @@ export async function planVersionCorpus(input) {
           manifests.push({ pathname: map('/llms/manifest.json', null), manifest, contents: '' });
         }
       }
+      if (skippedRag.length) diagnostics.push(ragNoEligiblePagesFinding(skippedRag));
       return { artifacts, manifests, diagnostics, ragRecords };
     },
     { skipProbe: input.tokenizerProbed === true, cachedCount: input.cachedCount },
@@ -86,7 +97,7 @@ export async function planVersionCorpus(input) {
   const manifest = parts.length
     ? normalizeCorpusManifest({ ...parts[0].manifest, versions: { current: versions.current, order: labels }, locales: parts.flatMap((part) => part.manifest.locales), pages: parts.flatMap((part) => part.manifest.pages), artifacts: parts.flatMap((part) => part.manifest.artifacts) })
     : undefined;
-  if (!manifest && input.config.corpus.manifest.enabled && !(input.deferEmptyManifest && !normalized.pages.some((page) => !page.corpusExcluded)) && planned.result.diagnostics.length === 0) {
+  if (!manifest && input.config.corpus.manifest.enabled && !(input.deferEmptyManifest && !normalized.pages.some((page) => !page.corpusExcluded)) && planned.result.diagnostics.every((diagnostic) => diagnostic.code === 'rag-no-eligible-pages')) {
     planned.result.diagnostics.push({ code: 'corpus-manifest-canonical-missing', severity: 'error', message: 'No canonical corpus artifact exists for the versioned inventory.' });
   }
   return {

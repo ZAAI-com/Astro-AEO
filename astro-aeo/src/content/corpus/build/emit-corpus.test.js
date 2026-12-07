@@ -252,4 +252,29 @@ describe('stageCorpusArtifacts', () => {
     expect(result.manifest).toBeUndefined();
     expect(env.diagnostics.filter(({ code }) => code === 'corpus-manifest-skipped')).toHaveLength(1);
   });
+
+  // A runtime-owned build sees only prerendered pages; the request-time plan decides
+  // whether a RAG file has records, so the build keeps the path reserved and stays quiet.
+  test('keeps an empty RAG path reserved for middleware without a skip finding', async () => {
+    const hidden = { ...page('/en/guide', 'en'), aeoTokens: ['noindex'] };
+    const config = resolveConfig({ corpus: { rag: { enabled: true, publish: true } } });
+    const env = environment({ runtime: true, i18n: undefined });
+    await stageCorpusArtifacts([hidden], config, env);
+    expect(env.writer.writes.filter(({ route }) => route.endsWith('rag.jsonl'))).toEqual([expect.objectContaining({ route: '/llms/rag.jsonl', owner: { kind: 'core', name: 'corpusRag' }, runtime: true })]);
+    expect(env.diagnostics.some(({ code }) => code === 'rag-no-eligible-pages')).toBe(false);
+
+    const staticEnv = environment({ i18n: undefined });
+    await stageCorpusArtifacts([hidden], config, staticEnv);
+    expect(staticEnv.writer.writes.some(({ route }) => route.includes('rag'))).toBe(false);
+    expect(staticEnv.diagnostics.filter(({ code }) => code === 'rag-no-eligible-pages')).toHaveLength(1);
+  });
+
+  test('keeps a RAG path reserved for middleware when a rag:record hook drops every record', async () => {
+    const config = resolveConfig({ corpus: { rag: { enabled: true, publish: true } } });
+    const ragHook = async (record) => ({ value: record, diagnostics: [], isolated: false, dropped: true });
+    const env = environment({ runtime: true, i18n: undefined, ragHook });
+    await stageCorpusArtifacts([page('/en/guide', 'en')], config, env);
+    expect(env.writer.writes.filter(({ route }) => route.endsWith('rag.jsonl'))).toEqual([expect.objectContaining({ route: '/llms/rag.jsonl', owner: { kind: 'core', name: 'corpusRag' }, contents: '', runtime: true })]);
+    expect(env.diagnostics.some(({ code }) => code === 'rag-no-eligible-pages')).toBe(false);
+  });
 });

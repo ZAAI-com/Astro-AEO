@@ -3,6 +3,7 @@ import { BUILTIN_CORPUS_TOKENIZER, countCorpusTokens, validateCorpusTokenizerMod
 import { serializeRagRecords } from './rag-records.js';
 import { normalizeCorpusManifest, serializeCorpusManifest } from '../corpus-manifest.js';
 import { sha256Digest } from '../../../base/shared/hash.js';
+import { ragNoEligiblePagesFinding } from '../plan-helpers.js';
 
 /** @typedef {(record: import('../../../entries/index.js').RagRecordV1) => Promise<{value: import('../../../entries/index.js').RagRecordV1; diagnostics: import('../../../entries/index.js').Diagnostic[]; isolated: boolean; dropped?: boolean}>} RagHook */
 
@@ -41,10 +42,27 @@ export async function finishRagPlan(plan, input) {
     plan.artifacts = plan.artifacts.filter((artifact) => artifact.kind !== 'rag');
   } else {
     plan.ragRecords = records;
+    /** @type {string[]} */
+    const emptied = [];
     for (const artifact of plan.artifacts.filter((artifact) => artifact.kind === 'rag')) {
       const contents = serializeRagRecords(records.filter((record) => (artifact.version === undefined || record.metadata.contentVersion === artifact.version) && (artifact.locale === null || record.metadata.locale === artifact.locale)));
+      if (contents === '') {
+        emptied.push(artifact.pathname);
+        continue;
+      }
       if (contents !== artifact.contents) artifact.tokenCount = await count(contents);
       artifact.contents = contents;
+    }
+    // A file whose every record a hook dropped is skipped like a file the planner
+    // found no record for: removed here, so no manifest lists it, and reported in
+    // the same single finding.
+    if (emptied.length) {
+      plan.artifacts = plan.artifacts.filter((artifact) => !(artifact.kind === 'rag' && emptied.includes(artifact.pathname)));
+      const index = plan.diagnostics.findIndex((diagnostic) => diagnostic.code === 'rag-no-eligible-pages');
+      const earlier = index === -1 ? [] : /** @type {{ pathnames: string[] }} */ (plan.diagnostics[index].details).pathnames;
+      const finding = ragNoEligiblePagesFinding([...earlier, ...emptied]);
+      if (index === -1) plan.diagnostics.push(finding);
+      else plan.diagnostics[index] = finding;
     }
   }
   // RAG hooks cannot alter measured text. Artifact JSONL hashes do change with

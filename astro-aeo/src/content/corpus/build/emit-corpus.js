@@ -43,14 +43,20 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
     cachedChunks: (identity, produce) =>
       cachedStage(env.cache, 'artifact-chunks-v2', { identity, module: config.corpus.tokenizer?.module }, produce, (value) => Boolean(value && typeof value === 'object' && Array.isArray(/** @type {any} */ (value).chunks) && Array.isArray(/** @type {any} */ (value).diagnostics))),
   });
+  // The planner leaves out a public RAG file with no record. When middleware
+  // owns the corpus, this build sees only prerendered pages and the request-time
+  // plan decides, so the path stays reserved and the build reports nothing.
+  const skippedRag = plan.diagnostics.flatMap((diagnostic) => (diagnostic.code === 'rag-no-eligible-pages' ? /** @type {{ pathnames: string[] }} */ (diagnostic.details).pathnames : []));
   env.diagnostics.push(
-    ...plan.diagnostics.map(
-      (diagnostic) =>
-        /** @type {import('../../../entries/index.js').Diagnostic} */ ({
-          version: /** @type {const} */ (1),
-          ...diagnostic,
-        }),
-    ),
+    ...plan.diagnostics
+      .filter((diagnostic) => !(env.runtime && diagnostic.code === 'rag-no-eligible-pages'))
+      .map(
+        (diagnostic) =>
+          /** @type {import('../../../entries/index.js').Diagnostic} */ ({
+            version: /** @type {const} */ (1),
+            ...diagnostic,
+          }),
+      ),
   );
 
   /** @type {Array<Omit<import('../corpus-artifacts.js').CorpusTextArtifact, 'contents'> & { contents: string | Uint8Array; encoding: 'identity'|'gzip' }>} */
@@ -88,6 +94,11 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
       ...(artifact.encoding === 'gzip' ? { contentType: 'application/gzip' } : artifact.kind === 'rag' ? { contentType: 'application/x-ndjson; charset=utf-8' } : {}),
       ...(env.runtime ? { runtime: true } : {}),
     });
+  }
+  if (env.runtime) {
+    for (const pathname of skippedRag) {
+      env.writer.write({ route: pathname, owner: { kind: 'core', name: 'corpusRag' }, contents: '', group: `astro-aeo/corpus:${pathname}`, contentType: 'application/x-ndjson; charset=utf-8', runtime: true });
+    }
   }
 
   /**

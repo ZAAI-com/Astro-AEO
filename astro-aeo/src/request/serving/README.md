@@ -304,7 +304,7 @@ The development rewrite fallback:
 
 | Test | Project | Covers |
 | --- | --- | --- |
-| `middleware-*.test.js` (13 files) | `unit` | The middleware with a mocked runtime: build collection and branches, build-owned corpora, catalog refresh, corpus authentication, completeness, failures and limits, dynamic routes, head enrichment, runtime plugins, project route ownership, redirects, the schema corpus. |
+| `middleware-*.test.js` (14 files) | `unit` | The middleware with a mocked runtime: build collection and branches, build-owned corpora, catalog refresh, corpus authentication, completeness, failures and limits, dynamic routes, head enrichment, runtime plugins, project route ownership, redirects, the schema corpus, and the `404` for a public RAG file with no record. |
 | `serve.test.js` | `unit` | The `serve/` modules: standalone artifacts, renderers, breadcrumbs, plugin page lifecycle, corpus limits, completeness, manifest, locales, schema corpus, `serveMarkdown` and the page inventory. |
 | `dynamic-routes.test.js`, `owned-artifacts.test.js`, `rewrite-diagnostics.test.js`, `fallback.test.js` | `unit` | The module of the same name. |
 | `build/serialize.test.js`, `build/virtual-plugin.test.js` | `unit` | `toSource`, `findNonSerializable` and the generated virtual modules. |

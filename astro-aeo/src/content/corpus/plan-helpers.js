@@ -133,6 +133,23 @@ export function finding(code, severity, message) {
   return { code, severity, message };
 }
 
+/**
+ * The one diagnostic for public RAG files left out of a plan because no page in
+ * their scope yields a record. `pathnames` are app-relative like every plan path;
+ * a versioned plan merges the findings of its versions into one.
+ * @param {readonly string[]} pathnames
+ */
+export function ragNoEligiblePagesFinding(pathnames) {
+  const files = pathnames.length === 1 ? '1 public RAG file was' : `${pathnames.length} public RAG files were`;
+  const held = pathnames.length === 1 ? 'it would hold' : 'each would hold';
+  return {
+    code: 'rag-no-eligible-pages',
+    severity: /** @type {const} */ ('info'),
+    message: `${files} not published because ${held} no record: no page in its scope is eligible (noindex, no-llms, no-llms-full or excluded from the corpus), or a rag:record hook dropped every record.`,
+    details: { pathnames: [...pathnames] },
+  };
+}
+
 /** @param {any} page */
 export function pageId(page) {
   return page.id;

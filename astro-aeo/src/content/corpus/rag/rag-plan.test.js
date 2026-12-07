@@ -135,6 +135,8 @@ test.each(['malformed', 'isolate', 'throw'])('fails closed for %s hooks, not an 
   expect(plan.ragRecords).toEqual([]);
   expect(plan.artifacts.some((entry) => entry.kind === 'rag')).toBe(false);
   expect(JSON.stringify(plan.diagnostics)).not.toContain('SECRET');
+  // Withholding the export is its own outcome, not a skipped file.
+  expect(plan.diagnostics.some((entry) => entry.code === 'rag-no-eligible-pages')).toBe(false);
 });
 
 test('authorized thrown exceptions keep valid records and continue later hooks', async () => {
@@ -217,4 +219,67 @@ test('recounts changed RAG artifacts through the cache with a serializable token
     expect(identity).toEqual({ name: 'astro-aeo-approx', version: '1', approximate: true });
     expect(Object.values(identity).some((value) => typeof value === 'function')).toBe(false);
   }
+});
+
+test('skipped RAG files of every version and locale raise one finding and are listed nowhere', async () => {
+  const hidden = (locale, version) => ({ ...page(locale, version), aeoTokens: ['noindex'] });
+  const request = input({ i18n: { indexes: 'both' }, corpus: { rag: { enabled: true, publish: true }, versions: { current: 'v2', order: ['v1'] }, manifest: { enabled: true } } }, [page('en'), hidden('fr'), hidden('en', 'v1'), hidden('fr', 'v1')]);
+  for (const plan of [await planCorpusArtifacts(request), await planCorpusArtifacts({ ...request, requestTime: true })]) {
+    expect(plan.artifacts.filter((entry) => entry.kind === 'rag').map((entry) => entry.pathname)).toEqual(['/llms/rag.jsonl', '/en/llms/rag.jsonl']);
+    const skipped = plan.diagnostics.filter((entry) => entry.code === 'rag-no-eligible-pages');
+    expect(skipped).toHaveLength(1);
+    expect(skipped[0].severity).toBe('info');
+    expect(skipped[0].message).toMatch(/^4 public RAG files were not published because/);
+    expect(skipped[0].details).toEqual({ pathnames: ['/fr/llms/rag.jsonl', '/v1/llms/rag.jsonl', '/en/v1/llms/rag.jsonl', '/fr/v1/llms/rag.jsonl'] });
+    expect(plan.diagnostics.filter((entry) => entry.severity === 'error')).toEqual([]);
+    const listed = [plan.manifest, ...plan.manifests.map((scoped) => scoped.manifest)].flatMap((manifest) => manifest.artifacts.filter((entry) => entry.kind === 'rag').map((entry) => entry.pathname));
+    expect(listed.sort()).toEqual(['/docs/en/llms/rag.jsonl', '/docs/llms/rag.jsonl']);
+    for (const pathname of skipped[0].details.pathnames) expect(isPotentialCorpusArtifactPath(pathname, request.config)).toBe(true);
+  }
+});
+
+test('a build with records keeps every RAG file and raises no skip finding', async () => {
+  const plan = await planCorpusArtifacts(input({ i18n: { indexes: 'both' }, corpus: { rag: { enabled: true, publish: true } } }, [page('en'), page('fr')]));
+  expect(plan.artifacts.filter((entry) => entry.kind === 'rag').map((entry) => entry.pathname)).toEqual(['/llms/rag.jsonl', '/en/llms/rag.jsonl', '/fr/llms/rag.jsonl']);
+  expect(plan.diagnostics.some((entry) => entry.code === 'rag-no-eligible-pages')).toBe(false);
+});
+
+const dropWhere = (predicate) => async (record) => ({ value: record, diagnostics: [], isolated: false, dropped: predicate(record) });
+
+test('a file whose every record a hook drops is skipped like one with no eligible page, at build and request time', async () => {
+  const request = { ...input({ i18n: { indexes: 'both' }, corpus: { rag: { enabled: true, publish: true }, versions: { current: 'v2', order: ['v1'] }, manifest: { enabled: true } } }, [page('en'), page('fr'), page('en', 'v1'), page('fr', 'v1')]), ragHook: dropWhere(() => true) };
+  for (const plan of [await planCorpusArtifacts(request), await planCorpusArtifacts({ ...request, requestTime: true })]) {
+    expect(plan.ragRecords).toEqual([]);
+    expect(plan.artifacts.some((entry) => entry.kind === 'rag')).toBe(false);
+    const skipped = plan.diagnostics.filter((entry) => entry.code === 'rag-no-eligible-pages');
+    expect(skipped).toHaveLength(1);
+    expect(skipped[0].message).toBe('6 public RAG files were not published because each would hold no record: no page in its scope is eligible (noindex, no-llms, no-llms-full or excluded from the corpus), or a rag:record hook dropped every record.');
+    expect(skipped[0].details.pathnames.sort()).toEqual(['/en/llms/rag.jsonl', '/en/v1/llms/rag.jsonl', '/fr/llms/rag.jsonl', '/fr/v1/llms/rag.jsonl', '/llms/rag.jsonl', '/v1/llms/rag.jsonl']);
+    const listed = [plan.manifest, ...plan.manifests.map((scoped) => scoped.manifest)].flatMap((manifest) => manifest.artifacts.filter((entry) => entry.kind === 'rag'));
+    expect(listed).toEqual([]);
+  }
+});
+
+test('hook drops merge with planner skips into one finding, and a locale with records keeps its file', async () => {
+  const hidden = { ...page('de'), aeoTokens: ['noindex'] };
+  const request = { ...input({ i18n: { indexes: 'locale' }, corpus: { rag: { enabled: true, publish: true }, manifest: { enabled: true } } }, [page('en'), page('fr'), hidden]), ragHook: dropWhere((record) => record.metadata.locale === 'fr') };
+  const plan = await planCorpusArtifacts(request);
+  const rag = plan.artifacts.filter((entry) => entry.kind === 'rag');
+  expect(rag.map((entry) => entry.pathname)).toEqual(['/en/llms/rag.jsonl']);
+  expect(rag[0].contents).toContain('"locale":"en"');
+  expect(rag[0].tokenCount).toBe(countApproximateTokens(rag[0].contents));
+  const skipped = plan.diagnostics.filter((entry) => entry.code === 'rag-no-eligible-pages');
+  expect(skipped).toHaveLength(1);
+  expect(skipped[0].severity).toBe('info');
+  expect(skipped[0].details).toEqual({ pathnames: ['/de/llms/rag.jsonl', '/fr/llms/rag.jsonl'] });
+  expect(plan.manifest.artifacts.filter((entry) => entry.kind === 'rag')).toEqual([expect.objectContaining({ pathname: '/docs/en/llms/rag.jsonl', hash: await sha256Digest(rag[0].contents) })]);
+});
+
+test('a hook that drops only some records keeps the file and raises no skip finding', async () => {
+  const plan = await planCorpusArtifacts({ ...input({ corpus: { rag: { enabled: true, publish: true }, manifest: { enabled: true } } }), ragHook: dropWhere((record) => record.kind === 'page') });
+  expect(plan.ragRecords).toHaveLength(1);
+  const rag = plan.artifacts.filter((entry) => entry.kind === 'rag');
+  expect(rag).toHaveLength(1);
+  expect(rag[0].contents.trim().split('\n')).toHaveLength(1);
+  expect(plan.diagnostics.some((entry) => entry.code === 'rag-no-eligible-pages')).toBe(false);
 });

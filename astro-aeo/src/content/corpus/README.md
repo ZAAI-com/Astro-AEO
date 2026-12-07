@@ -1,6 +1,8 @@
 # Corpus: llms.txt, chunks and manifests
 
-RAG records (`corpus.rag`) are documented in [Private RAG records](rag/README.md).
+RAG records (`corpus.rag`) are documented in [Private RAG records](rag/README.md). A public
+`rag.jsonl` file whose scope has no eligible page, or whose every record a `rag:record` hook
+drops, is not published at all, and the build reports it once as `rag-no-eligible-pages`.
 
 ## Sections
 
@@ -235,6 +237,10 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 - The renderers in `render-llms-txt.js` and `render-corpus.js` never depend on a filesystem path,
   because they also run at request time.
 - Manifest normalization clones its input; caller-owned arrays are never mutated.
+- A public RAG file with no record is never planned (or, when hooks drop every record, removed
+  after them), so no artifact, gzip sibling or manifest entry names it and the middleware answers its path like any absent corpus path. Its one
+  `rag-no-eligible-pages` finding is merged across versions (see the
+  [RAG README](rag/README.md#invariants)).
 
 ### Tests
 

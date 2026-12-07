@@ -694,6 +694,10 @@ Severity: error. Raised by: live.
 
 Severity: warning. Raised by: build.
 
+### rag-no-eligible-pages
+
+Severity: info. Raised by: build.
+
 ### small-corpus-first-block-omitted
 
 Severity: warning. Raised by: build.
