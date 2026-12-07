@@ -97,7 +97,7 @@ aeo({
       alias: {
         enabled: true,               // mirror the generated index when /sitemap.xml is free
         sourceFilename: 'sitemap-index.xml',  // defaults to the @astrojs/sitemap filenameBase output
-        outputFilename: 'sitemap.xml',        // bare filename written at the build root; one with a '/' warns and is not written
+        outputFilename: 'sitemap.xml',        // bare filename written at the build root; one with '/', '?', '#' or '%' warns and is not written
       },
     },
 
@@ -236,8 +236,9 @@ re-exported here. Enforced by `testing/checks/architecture.test.js` (rules and a
   value.
 - A few values that build today but cannot work warn once in `resolveConfig` instead of throwing,
   because a minor release must not fail a configuration that builds:
-  `discovery.sitemap.alias.outputFilename` that is not a bare filename (the alias writer refuses
-  it, so the alias is not written and its path is not claimed), and, with the schema corpus
+  `discovery.sitemap.alias.outputFilename` that is not a bare filename, or that holds `?`, `#`, `%`
+  or a control character (the alias writer refuses it, so the alias is not written and its path is
+  not claimed), and, with the schema corpus
   enabled, a `schema.corpus.graphPath` or `mapPath` ending in `.gz` (the file holds plain JSON-LD
   or XML, and the request handler never serves a `.gz` path).
 - Invalid values throw `AeoConfigError` (from `src/base/shared/errors.js`) with the configuration

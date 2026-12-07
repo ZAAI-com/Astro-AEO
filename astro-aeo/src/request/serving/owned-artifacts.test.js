@@ -18,7 +18,7 @@ describe('isOwnedArtifactPath', () => {
   });
 
   test('does not claim a sitemap alias name that the alias writer refuses', () => {
-    for (const outputFilename of ['index/sitemap.xml', '/sitemap.xml', 'index\\sitemap.xml']) {
+    for (const outputFilename of ['index/sitemap.xml', '/sitemap.xml', 'index\\sitemap.xml', 'sitemap?.xml', 'site#map.xml', 'site%20map.xml']) {
       const config = resolveConfig({ discovery: { sitemap: { alias: { outputFilename } } } });
       expect(isOwnedArtifactPath(`/${outputFilename.replace(/^\/+/, '')}`, config), outputFilename).toBe(false);
       expect(isOwnedArtifactPath('/sitemap.xml', config), outputFilename).toBe(false);

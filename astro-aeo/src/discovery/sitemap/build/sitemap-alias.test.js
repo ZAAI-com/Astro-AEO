@@ -108,6 +108,19 @@ describe('emitSitemapAlias', () => {
     expect(warnings.some((w) => w.includes('bare filenames'))).toBe(true);
   });
 
+  test('an outputFilename with a URL query, fragment, escape or control character: returns false, warns, writes nothing', () => {
+    writeFileSync(join(dir, 'sitemap-index.xml'), RAW);
+    for (const outputFilename of ['sitemap?.xml', 'site#map.xml', 'a%2Fb.xml', 'tab\tname.xml', 'del\u007f.xml']) {
+      warnings.length = 0;
+      expect(emitSitemapAlias(distDir, cfg({ outputFilename }), logger), outputFilename).toBe(false);
+      expect(existsSync(join(dir, outputFilename)), outputFilename).toBe(false);
+      expect(
+        warnings.some((w) => w.includes('bare filenames')),
+        outputFilename,
+      ).toBe(true);
+    }
+  });
+
   test('copy failure (source is a directory): returns false, warns, does not throw', () => {
     mkdirSync(join(dir, 'sitemap-index.xml'));
     const result = emitSitemapAlias(distDir, cfg(), logger);
