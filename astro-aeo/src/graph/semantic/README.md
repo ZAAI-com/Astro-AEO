@@ -37,9 +37,9 @@ non-critical date warnings. These warnings do not affect eligibility. Astro-AEO 
 authored value through unchanged without normalizing it or adding a timezone.
 
 Its typed props cover `title`, `description`, `canonical`, `robots`, `openGraph`, `twitter`,
-`locale`, `hreflang`, `feeds`, `pagination`, `markdownAlternate`, `themeColor`, `authors` (`author`
-remains a 1.x alias), `graph`,
-and `infer`.
+`locale`, `hreflang`, `feeds`, `pagination`, `markdownAlternate`, `themeColor`, `authors`, `graph`,
+and `infer`. The singular `author` prop was removed in 2.0: a page that still passes it gets the
+warning `aeo-head-author-removed`, and the value is ignored.
 
 An explicit component works even when `schema.autoInject` is false. `infer={false}` disables
 inference for that page while retaining its explicit metadata and graph. Canonicals resolve in

@@ -8,3 +8,4 @@ Structured data, RAG, IndexNow, audit and doctor improvements:
 - `FaqJsonLd` and `HowToJsonLd` accept an optional `inLanguage` prop. It is emitted only when set, so existing output is unchanged.
 - `astro-aeo doctor` now checks the Markdown content type in `public/_headers` when no provider file is in the project, and accepts `--provider <name>` to name the host. A hand-written `_headers` rule for `/*.md` that already sets `text/markdown; charset=utf-8` now counts as correct: `doctor` reports it as serving Markdown and `fix` reports nothing to change.
 - `astro-aeo indexnow prepare` warns when every URL is queued again because the previous release's acknowledgments were not carried over, and the IndexNow README explains how to carry them in CI with a cache.
+- The `AeoHead` README no longer calls `author` a 1.x alias: the prop was removed in 2.0, and a leftover value is ignored with the `aeo-head-author-removed` warning.
