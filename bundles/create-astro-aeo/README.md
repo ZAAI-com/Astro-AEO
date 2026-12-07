@@ -1,9 +1,9 @@
 # create-astro-aeo
 
-A repository tool that starts a new Astro project with [Astro-AEO](../../docs/README.md) already set
+A repository tool that starts a new Astro project with [Astro-AEO](../../README.md) already set
 up, from one of the example projects in [`examples/`](../../examples/README.md). It is private and
 never published: it runs from a clone of the repository, where it reads the examples. Without a
-clone, copy an example folder instead (the repository [README](../../docs/README.md#examples)
+clone, copy an example folder instead (the repository [README](../../README.md#examples)
 explains how).
 
 From the root of a clone, after `pnpm install`:

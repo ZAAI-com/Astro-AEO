@@ -40,10 +40,11 @@ members: `privatePackages` keeps Changesets from versioning or tagging them, and
 never need a changeset, even where a path such as `bundles/create-astro-aeo/src/cli.js` matches a
 pattern (`release/check-changesets.test.js` proves it with the Changesets tooling). A
 feature README under `src/` ships in the tarball, so editing one counts. So does an edit of
-`docs/README.md` (the README GitHub shows on the repository's front page) or the root `LICENSE`:
-the package ships their synced copies, `pnpm run readme:sync` must copy the change into the
-package, and the release gate fails until it does. The patterns name the package's `README.md`,
-the copy, so the edit needs a changeset even though `docs/` itself is outside them. The three maintainer notes do not ship and do not count.
+the root `README.md` (the README GitHub shows on the repository's front page) or the root
+`LICENSE`: the package ships their synced copies, `pnpm run readme:sync` must copy the change into
+the package, and the release gate fails until it does. The patterns name the package's
+`README.md`, the copy, so the edit needs a changeset even though the root files themselves are
+outside them. The three maintainer notes do not ship and do not count.
 Documentation, tests and internal maintenance may use an empty changeset (`pnpm changeset --empty`)
 only when CI explicitly requires one.
 
@@ -56,8 +57,8 @@ file that ships changed since the ref, a changeset added since then releases `as
 `changeset status` alone accepts any new changeset, an empty one included, so the script reads
 its release plan (`--output`, written to a temporary folder) and fails when shipped files changed
 but every new changeset is empty; the message names the files. "Ships" here is what the `files`
-list in `astro-aeo/package.json` packs (its negations included) plus `docs/README.md` and the
-root `LICENSE`, the sources of the synced copies. A change to `package.json` alone, a test, a
+list in `astro-aeo/package.json` packs (its negations included) plus the root `README.md` and
+`LICENSE`, the sources of the synced copies. A change to `package.json` alone, a test, a
 maintainer note or tooling still passes with an empty changeset. An already-versioned release
 passes too: no pending changeset files (or only empty ones, for shipped changes), a
 `package.json` version above the base's, and a `## <version>` heading in `CHANGELOG.md` that the
@@ -86,9 +87,9 @@ Both modes start with these steps:
 | --- | --- | --- |
 | Formatting and lint rules | `pnpm run check` | Biome finds no formatting difference, lint error or lint warning. Fix with `pnpm run format`; see [lint and format](../testing/README.md#lint-and-format). |
 | Configuration schema freshness | `ops/generators/check-schema.mjs` | Every committed `schema/*.json` equals its generator's output, the configuration schema covers every resolved option, and its defaults match `resolveConfig()`. Fix with `pnpm run schema:generate`; never hand-edit the schema files. |
-| Migration documentation freshness | `testing/checks/check-migration-docs.mjs` | The "Migrating to 2.0" section of `docs/README.md` names both sides of every removed 1.0 key. |
+| Migration documentation freshness | `testing/checks/check-migration-docs.mjs` | The "Migrating to 2.0" section of the root `README.md` names both sides of every removed 1.0 key. |
 | Examples link the working tree | `testing/checks/check-example-links.mjs` | Every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to `astro-aeo/` in the lockfile and in its `node_modules`, so `test:examples` never tests a registry copy. |
-| Package README and LICENSE match their sources | `release/sync-package-readme.mjs --check` | `astro-aeo/README.md` is `docs/README.md` with its relative links re-based for the package folder, and `LICENSE` a byte copy of the root's. Fix with `pnpm run readme:sync`. |
+| Package README and LICENSE match their sources | `release/sync-package-readme.mjs --check` | `astro-aeo/README.md` is the root `README.md` with its relative links re-based for the package folder, and `LICENSE` a byte copy of the root's. Fix with `pnpm run readme:sync`. |
 | Changeset coverage | `check-changesets.mjs --since origin/main` | See [changesets](#changesets). Skipped with `--require-tag`. |
 | Release metadata | `release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version (SemVer 2.0.0: no leading zeros in numeric identifiers, no `+build` metadata), `CHANGELOG.md` has an exact `## <version>` heading, and a given tag equals the version. |
 | Current TypeScript declarations | `pnpm run typecheck` | JSDoc types across `src/` |
@@ -305,7 +306,7 @@ are in [`benchmarks/`](../benchmarks/README.md#scripts).
 | --- | --- | --- |
 | `release-check.mjs` | Runs the release gate: each step in order, stopping at the first failure | `pnpm run release:check`; `W1-Test.yml` manual run (`--require-clean`); `W2-Release.yml` (`--tag`, `--require-tag`, `--require-clean`) |
 | `check-changesets.mjs` | Passes when `changeset status` finds coverage since a Git ref, or when the changesets were already consumed into a new version and its changelog heading | `pnpm run changeset:check`; release:check, quick and full, unless `--require-tag`; `W1-Test.yml` pull request job |
-| `sync-package-readme.mjs` | Writes `astro-aeo/README.md` from the repository's `docs/README.md` with its relative links re-based for the package folder, and `LICENSE` as a byte copy of the root's; `--check` fails when a committed copy differs | `pnpm run readme:sync`; release:check, quick and full (`--check`) |
+| `sync-package-readme.mjs` | Writes `astro-aeo/README.md` from the repository's root `README.md` with its relative links re-based for the package folder, and `LICENSE` as a byte copy of the root's; `--check` fails when a committed copy differs | `pnpm run readme:sync`; release:check, quick and full (`--check`) |
 | `check-release-metadata.mjs` | Checks the version is SemVer with an exact `CHANGELOG.md` heading and matches the tag; with `--require-tag`, also no pending changesets and a passed semantic validation record | release:check, quick and full |
 | `release-evidence.mjs` | `releaseEvidenceErrors`: validates a `<version>-semantic-validation.md` record (heading, release row, `Passed`, no `Pending`); `EVIDENCE_DIR`: the records folder, `release/evidence/` | Imported by `check-release-metadata.mjs`, `compatibility-report.mjs` |
 | `compatibility-report.mjs` | Diffs the published surface of the working tree against a release tag; fails on an unexpected removal or change, or writes the report | release:check, last step (`--check`, or `--sizes` with `--compat-report`); `pnpm run compat:report` |
@@ -318,7 +319,7 @@ The commands that run them, from the repository root (each delegates to the pack
 
 | Command | Does |
 | --- | --- |
-| `pnpm run readme:sync` | Writes the package's `README.md` and `LICENSE` from the repository's `docs/README.md` and root `LICENSE`; the release gate checks them |
+| `pnpm run readme:sync` | Writes the package's `README.md` and `LICENSE` from the repository's root `README.md` and `LICENSE`; the release gate checks them |
 | `pnpm run changeset:check` | Changeset coverage since `origin/main` |
 | `pnpm run package:smoke` | Packs the package, installs it into a scratch Astro project and builds it |
 | `pnpm run compat:report` | Writes the compatibility report under `release/evidence/` |

@@ -192,7 +192,7 @@ describe('Markdown links', () => {
     console.log(`docs-links: ${sources.length} files, ${result.links} relative links, ${result.anchors} anchors`);
     // Floors: an empty or broken scan must not pass silently.
     expect(sources.length).toBeGreaterThanOrEqual(40);
-    expect(sources).toContain('docs/README.md');
+    expect(sources).toContain('README.md');
     expect(sources).toContain('astro-aeo/src/engine/config/README.md');
     expect(result.links).toBeGreaterThanOrEqual(100);
     expect(result.anchors).toBeGreaterThanOrEqual(10);
