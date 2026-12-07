@@ -4,7 +4,7 @@ import { link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
-import { FALLBACK_NAME, assertSafePath, insideFolder, inspectTarget, projectFiles, sanitizePackageName, writeProject } from './scaffold.js';
+import { FALLBACK_NAME, assertSafePath, insideFolder, inspectTarget, projectFiles, sanitizePackageName, writeFileAt, writeProject } from './scaffold.js';
 
 const scratch = await mkdtemp(join(tmpdir(), 'create-astro-aeo-scaffold-'));
 after(() => rm(scratch, { recursive: true, force: true }));
@@ -131,6 +131,43 @@ describe('writeProject', () => {
     await assert.rejects(writeProject(target, [{ path: 'victim.txt', data: Buffer.from('x') }]), /other than a file/);
     assert.deepEqual(await readdir(outside), ['victim.txt']);
     assert.equal(await readFile(join(outside, 'victim.txt'), 'utf8'), 'safe');
+  });
+
+  // writeFileAt is the open that writeProject ends with; called alone it shows that the open
+  // itself refuses a link planted after writeProject's checks, not only those checks.
+  test('refuses at the open a symbolic link planted after the checks', { skip: process.platform === 'win32' && 'Windows has no O_NOFOLLOW' }, async () => {
+    const outside = join(scratch, 'outside-open');
+    await mkdir(outside);
+    await writeFile(join(outside, 'victim.txt'), 'safe');
+    const target = join(scratch, 'open-linked');
+    await mkdir(target);
+    await symlink(join(outside, 'victim.txt'), join(target, 'victim.txt'));
+    await symlink(join(outside, 'missing.txt'), join(target, 'dangling.txt'));
+    await assert.rejects(writeFileAt('victim.txt', join(target, 'victim.txt'), Buffer.from('x')), /victim\.txt: something other than a file is there/);
+    await assert.rejects(writeFileAt('dangling.txt', join(target, 'dangling.txt'), Buffer.from('x')), /dangling\.txt: something other than a file is there/);
+    assert.equal(await readFile(join(outside, 'victim.txt'), 'utf8'), 'safe');
+    assert.deepEqual(await readdir(outside), ['victim.txt']);
+  });
+
+  test('refuses at the open a hard link planted after the checks, before truncating it', async () => {
+    const outside = join(scratch, 'outside-open-hard');
+    await mkdir(outside);
+    await writeFile(join(outside, 'victim.txt'), 'safe');
+    const target = join(scratch, 'open-hard-linked');
+    await mkdir(target);
+    await link(join(outside, 'victim.txt'), join(target, 'README.md'));
+    await assert.rejects(writeFileAt('README.md', join(target, 'README.md'), Buffer.from('x')), /README\.md: the file there is also linked from elsewhere/);
+    assert.equal(await readFile(join(outside, 'victim.txt'), 'utf8'), 'safe');
+  });
+
+  test('replaces a shorter or longer file at the open, and creates a missing one', async () => {
+    const target = join(scratch, 'open-plain');
+    await mkdir(target);
+    await writeFile(join(target, 'long.txt'), 'a much longer old content');
+    await writeFileAt('long.txt', join(target, 'long.txt'), Buffer.from('new'));
+    await writeFileAt('new.txt', join(target, 'new.txt'), Buffer.from('fresh'));
+    assert.equal(await readFile(join(target, 'long.txt'), 'utf8'), 'new');
+    assert.equal(await readFile(join(target, 'new.txt'), 'utf8'), 'fresh');
   });
 
   test('never writes through a hard link to a file outside the folder', async () => {
