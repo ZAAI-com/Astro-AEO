@@ -210,7 +210,8 @@ with the `astro-aeo` tarball in place of the registry version, and requires `ast
 
 ## Benchmarks
 
-The two performance steps measure the current tree against the published `1.6.0` release. Their
+The two performance steps measure the current tree against published releases: the project
+benchmark against `1.6.0`, the release benchmark against sizes measured from `2.2.0`. Their
 ceilings and the comparison rules are documented in
 [`benchmarks/README.md`](../benchmarks/README.md); this section is the summary.
 
@@ -222,8 +223,8 @@ ceilings and the comparison rules are documented in
 - **`run-release-benchmark.mjs`** rebuilds the Node and Cloudflare adapter fixtures, serves them on
   `127.0.0.1:4581` (Node) and `127.0.0.1:4582` (workerd through `astro preview`), profiles Worker
   startup, then runs `benchmarks/run.mjs --enforce --require-complete`. That run compares with
-  `benchmarks/baselines/baseline-1.6.0.json`, a size-only reference measured from the `1.6.0`
-  tag.
+  `benchmarks/baselines/baseline-2.2.0.json`, a size-only reference measured from a checkout
+  whose package bytes equal the published `2.2.0` tarball.
 
 The absolute safety ceilings in `benchmarks/thresholds.mjs` always fail the gate. A relative
 regression is a compared metric more than 10 percent above the baseline. Package and build output
