@@ -47,7 +47,7 @@ Options for "audit":
   --discovery-base <path> URL only: deployment base for --discovery
   --github-output <file> Write annotations from the same audit
   --summary-output <file> Write Markdown summary from the same audit
-  --sarif-root <path> SARIF only: the build directory's path from the repository root
+  --sarif-root <path> SARIF and GitHub annotations: the build directory's path from the repository root
   --max-pages <n>   URL only: page cap, or "unlimited" (default: 500)
   --allow-origin <origin>
                     URL only, repeatable: another origin the crawl may follow

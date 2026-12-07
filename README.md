@@ -187,13 +187,14 @@ are uploaded even when they fail the job. Set `upload-sarif: 'false'` where the 
 `security-events: write`, such as a pull request from a fork. Other inputs: `working-directory`,
 `sarif-file`, and `args` for extra `audit` flags.
 
-Code scanning reads SARIF file paths from the repository root. When `target` is a folder inside the
-repository and your project has `astro-aeo` 2.2.0 or later, the action passes that folder's path
-from the repository root as `--sarif-root`, so `working-directory: site` with `target: dist` reports
-`site/dist/blog/index.html`, and a source file named by a build diagnostic as `site/src/...`. A URL
-target has no files, and an older `astro-aeo` gets the earlier, build-relative paths. Code scanning
-can only show a file that is in the commit: build output is usually git-ignored, so those alerts
-name the right path but have no file to open. See
+Code scanning reads SARIF file paths from the repository root, and GitHub reads annotation paths the
+same way. When `target` is a folder inside the repository and your project has `astro-aeo` 2.2.0
+or later, the action passes that folder's path from the repository root as `--sarif-root`, so
+`working-directory: site` with `target: dist` reports `site/dist/blog/index.html`, and a source
+file named by a build diagnostic as `site/src/...`. With `astro-aeo` 2.3.0 or later the pull
+request annotations use the same paths. A URL target has no files, and an older `astro-aeo` gets
+the earlier, build-relative paths. Code scanning can only show a file that is in the commit: build
+output is usually git-ignored, so those alerts name the right path but have no file to open. See
 [SARIF paths](astro-aeo/src/commands/audit/README.md#sarif-paths).
 
 ## Examples

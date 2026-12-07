@@ -56,7 +56,8 @@ export function fromLegacyFinding(legacy) {
  * Marks a finding whose `file` is relative to the project root (a build
  * diagnostic's source file) rather than to the audited build root. A symbol key
  * survives the report's object spreads but never reaches JSON, so reports keep
- * their bytes; only SARIF with `--sarif-root` reads it.
+ * their bytes; only SARIF and GitHub annotations with `--sarif-root` read it
+ * (`cli/formats/repository-path.js`).
  */
 export const PROJECT_FILE = Symbol('astro-aeo.projectFile');
 

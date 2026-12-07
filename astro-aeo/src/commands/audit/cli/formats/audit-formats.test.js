@@ -154,7 +154,45 @@ describe('audit report formats', () => {
       expect(result(plain, 'source').locations[0].physicalLocation.artifactLocation).toEqual({ uri: './src%5Ccatalog.mjs', uriBaseId: 'AUDITROOT' });
       expect(renderAuditReport(located, 'sarif', {})).toBe(renderAuditReport(located, 'sarif'));
       expect(renderAuditReport(located, 'json', { sarifRoot: 'site/dist' })).toBe(renderAuditReport(located, 'json'));
+      expect(renderAuditReport(located, 'github', {})).toBe(renderAuditReport(located, 'github'));
       expect(renderAuditReport(located, 'json')).not.toContain('projectFile');
+    });
+  });
+
+  describe('github with sarifRoot', () => {
+    const located = createAuditReport({
+      toolVersion: '2.2.0',
+      target: { kind: 'dist', value: 'dist' },
+      findings: [
+        createFinding({ ruleId: 'orphan-md', severity: 'warning', message: 'built', file: '/about/index.html', location: { line: 2, column: 1 } }),
+        fromDiagnostic({ version: 1, code: 'catalog-load-failed', severity: 'error', message: 'source', sourcePath: './src\\catalog.mjs' }),
+        createFinding({ ruleId: 'schema.invalid-id', severity: 'error', message: 'page', url: '/page/' }),
+      ],
+    });
+    /** @param {string} [sarifRoot] */
+    const annotations = (sarifRoot) => {
+      const lines = renderAuditReport(located, 'github', sarifRoot === undefined ? {} : { sarifRoot }).split('\n');
+      /** @param {string} message */
+      return (message) => lines.find((line) => line.includes(`::${message}`));
+    };
+
+    it('names files from the repository root, as SARIF does', () => {
+      const line = annotations('site/dist');
+      expect(line('built')).toBe('::warning file=site/dist/about/index.html,title=orphan-md,line=2,col=1::built');
+      expect(line('source')).toBe('::error file=site/src/catalog.mjs,title=catalog-load-failed::source');
+      expect(line('page')).toBe('::error title=schema.invalid-id::page (/page/)');
+    });
+
+    it('drops the file of a source outside the repository, and keeps it in the message', () => {
+      const line = annotations('');
+      expect(line('built')).toBe('::warning file=about/index.html,title=orphan-md,line=2,col=1::built');
+      expect(line('source')).toBe('::error title=catalog-load-failed::source (./src\\catalog.mjs)');
+    });
+
+    it('keeps build-relative paths without sarifRoot', () => {
+      const line = annotations();
+      expect(line('built')).toBe('::warning file=about/index.html,title=orphan-md,line=2,col=1::built');
+      expect(line('source')).toBe('::error file=./src\\catalog.mjs,title=catalog-load-failed::source');
     });
   });
 
