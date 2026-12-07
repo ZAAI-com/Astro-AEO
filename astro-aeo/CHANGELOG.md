@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 2.3.0
+
+Not released yet. The notes for this release are added as its changes land.
+
 ## 2.2.0
 
 Benchmark regression explanation: the release benchmark still compares against the published 1.6.0
