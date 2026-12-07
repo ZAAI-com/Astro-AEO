@@ -127,7 +127,7 @@ below means a step of [`release/release-check.mjs`](../release/release-check.mjs
 | Script | What it does | Called by |
 | --- | --- | --- |
 | `check-migration-docs.mjs` | Fails unless the README's "Migrating to 2.0" section names every removed 1.0 key in `LEGACY_MOVES` and its canonical path | release:check, quick and full |
-| `check-example-links.mjs` | Fails unless every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to this working tree (`astro-aeo/`) in `pnpm-lock.yaml` and in its `node_modules`, not to a registry copy | release:check, quick and full; `examples/examples.test.js` |
+| `check-example-links.mjs` | Fails unless every example (a folder under `examples/` whose `package.json` git tracks and the checkout has, the starter's rule) is a workspace member whose plain `astro-aeo` range resolves to this working tree (`astro-aeo/`) in `pnpm-lock.yaml` and in its `node_modules`, not to a registry copy | release:check, quick and full; `examples/examples.test.js` |
 | `check-runtime-version.mjs` | `checkRuntimeVersion`: the installed Deno or Bun must equal its exact pin in the repository's `kit/config/.tool-versions` | Imported by `src/request/serving/adapter-runtime.adapters.test.js` |
 | `test-node-server-compat.mjs` | Builds the Node adapter fixture and checks a real Node server under a base path, for one trailing-slash mode or all three (`--trailing-matrix`) | `pnpm run test:compat:node`; `pnpm run test:trailing` (release:check full); `X1-Node-Compat.yml` |
 

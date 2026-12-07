@@ -1,4 +1,8 @@
 // @ts-check
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { checkExampleLinks, readRepositoryFacts } from './check-example-links.mjs';
 
@@ -70,6 +74,38 @@ describe('checkExampleLinks', () => {
   test('fails when a folder has no manifest or no astro-aeo dependency', () => {
     expect(check([example({ manifest: null })])).toEqual(['examples/blog has no package.json, so it cannot be a workspace member']);
     expect(check([example({ manifest: { dependencies: { astro: '^7.4.13' } } })])).toEqual(['examples/blog does not depend on astro-aeo']);
+  });
+});
+
+describe('readRepositoryFacts', () => {
+  test('counts only folders whose package.json git tracks and the checkout has', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'astro-aeo-example-links-'));
+    try {
+      /** @param {string} path @param {string} text */
+      const put = (path, text) => {
+        mkdirSync(dirname(join(repo, path)), { recursive: true });
+        writeFileSync(join(repo, path), text);
+      };
+      const manifest = (/** @type {string} */ name) => JSON.stringify({ name, dependencies: { 'astro-aeo': '^2.0.0' } });
+      put('astro-aeo/package.json', JSON.stringify({ name: 'astro-aeo', version: '2.0.0' }));
+      put('pnpm-lock.yaml', `importers:\n  examples/blog:\n    dependencies:\n      astro-aeo:\n        specifier: ^2.0.0\n        version: ${LINK}\n`);
+      put('examples/blog/package.json', manifest('blog'));
+      put('examples/gone/package.json', manifest('gone'));
+      execFileSync('git', ['init', '--quiet'], { cwd: repo });
+      execFileSync('git', ['add', '--', 'examples/blog/package.json', 'examples/gone/package.json'], { cwd: repo });
+      // Deleted from the checkout but not yet from git.
+      rmSync(join(repo, 'examples', 'gone'), { recursive: true });
+      // Left behind by a branch without that example: ignored output, and an untracked manifest.
+      put('examples/stray/dist/index.html', '<p>old</p>');
+      put('examples/stray/node_modules/astro/package.json', '{}');
+      put('examples/untracked/package.json', manifest('untracked'));
+
+      const facts = readRepositoryFacts(repo, join(repo, 'astro-aeo'));
+      expect(facts.examples.map((entry) => entry.path)).toEqual(['examples/blog']);
+      expect(checkExampleLinks(facts)).toEqual([`examples/blog/node_modules/astro-aeo is not installed, not astro-aeo; run pnpm install`]);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
   });
 });
 
