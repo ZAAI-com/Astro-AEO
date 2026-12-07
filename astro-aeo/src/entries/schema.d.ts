@@ -216,3 +216,12 @@ export declare function createFAQPage(input: SchemaBuilderInput<FAQPageEntity>):
 export declare function createHowTo(input: SchemaBuilderInput<HowToEntity>): SchemaEntity<HowToEntity>;
 export declare function createEvent(input: SchemaBuilderInput<EventEntity>): SchemaEntity<EventEntity>;
 export declare function createLocalBusiness(input: SchemaBuilderInput<LocalBusinessEntity>): SchemaEntity<LocalBusinessEntity>;
+
+/** Every schema-dts leaf keyed by its type name, computed once so a call only indexes it. */
+type SchemaTypeMap = { [Leaf in SchemaThing as Leaf['@type']]: Leaf };
+
+/**
+ * Build an entity of any Schema.org type, typed like the named builders: the input takes only the
+ * properties schema-dts defines for `type`, and the builder owns `@type`.
+ */
+export declare function createThing<Name extends keyof SchemaTypeMap>(type: Name, input: SchemaBuilderInput<SchemaTypeMap[Name]>): SchemaEntity<SchemaTypeMap[Name]>;

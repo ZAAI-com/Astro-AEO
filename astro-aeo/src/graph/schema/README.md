@@ -33,8 +33,19 @@ const jsonLd = serializeGraph(result.graph, { siteUrl: 'https://example.com/' })
 The package exports builders for `WebSite`, `WebPage`, `Person`, `Organization`, `Article`,
 `BlogPosting`, `TechArticle`, `BreadcrumbList`, `ImageObject`, `VideoObject`, `Product`,
 `SoftwareApplication`, `Service`, `Offer`, `FAQPage`, `HowTo`, `Event`, and `LocalBusiness`, plus
-`createEntity`, `createGraph`, `createId`, `ref`, `connect`, `mergeGraph`, `deduplicateGraph`,
-`validateGraph`, and `serializeGraph`.
+`createThing`, `createEntity`, `createGraph`, `createId`, `ref`, `connect`, `mergeGraph`,
+`deduplicateGraph`, `validateGraph`, and `serializeGraph`.
+
+`createThing(type, input)` builds an entity of any Schema.org type that `schema-dts` knows, such
+as `createThing('Brand', { name: 'Example' })`. It behaves like the named builders, which are
+`createThing` with a fixed type: the input must be a plain object, the builder owns `@type`, and
+`@context` is rejected. In TypeScript, `type` offers completion and rejects a name that is no
+Schema.org type, and the input accepts only the properties `schema-dts` defines for that type.
+`type` is one type name; an array throws a `TypeError`.
+
+`createEntity(entity)` validates structure only: a plain object with a non-empty `@type`, JSON
+values, safe IDs and no `@context`. It checks no property against the type, in TypeScript or at
+run time, so it is the unchecked way to write any entity, a `@type` array included.
 
 User-authored IDs win. Equal-ID objects merge recursively, arrays deduplicate in semantic order,
 and scalar conflicts error unless `first` or `last` is explicitly selected. Same-document
@@ -155,6 +166,14 @@ readiness deductions and severity gates. Editorial advice is always score-neutra
 - Service, generic ItemList, HowTo, BreadcrumbList, Organization, and Speakable/WebPage have no
   Google profile implemented by this checker. This describes package coverage, not a claim that
   Google has no feature documentation for every such type.
+- The typed builders, `createThing` and the typed entity components accept only the properties
+  Schema.org defines for the type (through `schema-dts`), so a property that only other types
+  define fails the type check. For example, Schema.org defines `brand` for `Organization`,
+  `Person`, `Product` and `Service`, not for `SoftwareApplication`, so
+  `createThing('SoftwareApplication', { brand })` and `SoftwareApplicationJsonLd` reject it. Either
+  move the property to a type that defines it (for example `brand` on the publisher
+  `Organization`), or write the entity with `createEntity`, which checks no property (for example
+  with a `@type` array such as `['SoftwareApplication', 'Product']`).
 
 Explicit component requests for unsupported types produce one informational explanation. Whole-site
 audits skip those types, while still checking supported entities nested within them. Both FAQPage
@@ -204,7 +223,7 @@ see [the semantic README](../semantic/README.md#working-on-this-code).
 | `src/entries/schema.d.ts` | Hand-written declarations for `astro-aeo/schema`. |
 | `constants.js` | Constants of the graph API: the Schema.org context, graph version, graph roles, provenance sources, forbidden keys, dangerous URL schemes and the URL-valued property tables. |
 | `json.js` | JSON helpers: guarded cloning, sorting, deep equality, JSON pointers, and the safe-URL, reserved-keyword and `@id` assertions. Holds the feature's only import from another feature. |
-| `entity.js` | `SchemaGraphError`, `createId`, `createEntity`, `ref`, `connect` and the typed builders (`createArticle`, `createProduct`, and so on). |
+| `entity.js` | `SchemaGraphError`, `createId`, `createEntity`, `ref`, `connect`, `createThing` and the typed builders (`createArticle`, `createProduct`, and so on). The builders and `createThing` share the private `buildEntity`; `createThing` first checks that its type is one non-empty name. |
 | `merge.js` | `createGraph`, `mergeGraph` and `deduplicateGraph`: entry normalization, deduplication under a conflict policy, provenance and type normalization. |
 | `validate.js` | `validateGraph` and `serializeGraph`: URL and reference normalization, singleton roles, document identity and findings. |
 | `serialize-jsonld.js` | `serializeJsonLd`: `JSON.stringify` plus escaping of `<`, U+2028 and U+2029, so the result is safe inside an inline `<script>`. |

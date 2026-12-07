@@ -20,6 +20,7 @@ import {
   createProduct,
   createService,
   createSoftwareApplication,
+  createThing,
   createVideoObject,
   createWebPage,
   createWebSite,
@@ -109,6 +110,25 @@ describe('schema entity builders', () => {
     });
     expect(() => createPerson({ '@type': 'Organization' })).toThrow(/owns @type/);
     expect(() => createPerson({ '@context': 'https://schema.org' })).toThrow(/must not contain/);
+  });
+
+  test('createThing builds any schema.org type under the builder rules', () => {
+    const input = { name: 'Example', sameAs: ['https://example.com/brand'] };
+    const brand = createThing('Brand', input);
+    input.sameAs.push('https://example.com/changed');
+
+    expect(brand).toEqual({ '@type': 'Brand', name: 'Example', sameAs: ['https://example.com/brand'] });
+    expect(createThing('Person', { name: 'Ada' })).toEqual(createPerson({ name: 'Ada' }));
+    expect(() => createThing('Brand', { '@type': 'Organization' })).toThrow('Brand builder owns @type');
+    expect(() => createThing('Brand', { '@context': 'https://schema.org' })).toThrow('Brand builder input must not contain @context');
+    expect(() => createThing('Brand', [])).toThrow('Brand builder input must be a plain object');
+    expect(() => createThing('Brand', { name: Number.NaN })).toThrow(/Non-finite/);
+  });
+
+  test('createThing takes exactly one non-empty type name', () => {
+    for (const type of ['', '  ', ['SoftwareApplication', 'Product'], undefined, 42]) {
+      expect(() => createThing(type, { name: 'Example' })).toThrow(new TypeError('createThing type must be one non-empty Schema.org type name'));
+    }
   });
 
   test('createEntity accepts arbitrary schema.org types and validates JSON data', () => {
@@ -355,7 +375,7 @@ describe('graph validation and serialization', () => {
   });
 
   test('unsafe URLs, object cycles, and prototype keys fail closed', () => {
-    const unsafe = validateGraph(createThing({ url: 'javascript:alert(1)' }));
+    const unsafe = validateGraph(thingEntity({ url: 'javascript:alert(1)' }));
     expect(unsafe).toMatchObject({ valid: false });
     expect(unsafe.findings).toContainEqual(expect.objectContaining({ code: 'schema.unsafe-url' }));
 
@@ -523,7 +543,7 @@ describe('graph validation and serialization', () => {
   test('serialization is deterministic, XSS-safe, and excludes graph metadata', () => {
     const graph = createGraph([
       {
-        entity: createThing({
+        entity: thingEntity({
           '@id': createId('https://example.com/#thing'),
           name: 'Name',
           description: '</script>&\u2028\u2029',
@@ -546,6 +566,6 @@ describe('graph validation and serialization', () => {
   });
 });
 
-function createThing(input) {
+function thingEntity(input) {
   return createEntity({ '@type': 'Thing', ...input });
 }

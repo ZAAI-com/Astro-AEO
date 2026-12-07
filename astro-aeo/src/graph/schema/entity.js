@@ -228,6 +228,19 @@ export function createLocalBusiness(input) {
 }
 
 /**
+ * Build an entity of any Schema.org type. The named builders are this function with a fixed type.
+ * @param {unknown} type
+ * @param {unknown} input
+ * @returns {ReturnType<typeof createEntity>}
+ */
+export function createThing(type, input) {
+  if (typeof type !== 'string' || type.trim() === '') {
+    throw new TypeError('createThing type must be one non-empty Schema.org type name');
+  }
+  return buildEntity(type, input);
+}
+
+/**
  * @param {string} type
  * @param {unknown} input
  * @returns {Record<string, any>}

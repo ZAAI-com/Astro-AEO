@@ -100,6 +100,7 @@ import {
   createProduct,
   createService,
   createSoftwareApplication,
+  createThing,
   createVideoObject,
   createWebPage,
   createWebSite,
@@ -873,6 +874,27 @@ export const p0Entities: SchemaEntity[] = [
   createEvent({ name: 'Event' }),
   createLocalBusiness({ name: 'Business' }),
 ];
+
+// createThing types any Schema.org type the way the named builders type theirs.
+export const schemaBrand = createThing('Brand', { name: 'Example', logo: 'https://example.com/logo.png' });
+export const schemaBrandName: SchemaEntity['name'] = schemaBrand.name;
+export const thingEntities: SchemaEntity[] = [
+  schemaBrand,
+  createThing('SoftwareApplication', { name: 'App', applicationCategory: 'BusinessApplication' }),
+  createThing('Organization', { name: 'Publisher', brand: { '@type': 'Brand', name: 'Example' } }),
+];
+// @ts-expect-error Brand defines no applicationCategory.
+createThing('Brand', { name: 'Example', applicationCategory: 'BusinessApplication' });
+// @ts-expect-error SoftwareApplication defines no brand.
+createThing('SoftwareApplication', { name: 'App', brand: { '@type': 'Brand', name: 'Example' } });
+// @ts-expect-error createThing owns @type.
+createThing('Brand', { '@type': 'Organization', name: 'Example' });
+// @ts-expect-error createThing owns no @context either.
+createThing('Brand', { '@context': 'https://schema.org', name: 'Example' });
+// @ts-expect-error Spaceship is no Schema.org type.
+createThing('Spaceship', { name: 'Example' });
+// @ts-expect-error A named builder checks its properties too.
+createPerson({ name: 'Ada', applicationCategory: 'BusinessApplication' });
 
 export const frozenPluginValue: ImmutablePluginValue<PluginEnvelope> = {
   count: 1,
