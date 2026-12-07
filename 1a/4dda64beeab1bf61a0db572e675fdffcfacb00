@@ -1,0 +1,23 @@
+astro-aeo/fixtures/consumers/types-consumer/consumer.ts
+  s_c54a7fa4deace4::t_fd30cc8b4a9239 519-524
+astro-aeo/src/entries/components.d.ts
+  s_c54a7fa4deace4::t_a808e04638378b 15-17,19,33,38,43,51,59,64,190,232-235
+astro-aeo/src/graph/schema/README.md
+  s_c54a7fa4deace4::t_0b1ab71e1706e3 151-155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1a4dda64beeab1bf61a0db572e675fdffcfacb00",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
