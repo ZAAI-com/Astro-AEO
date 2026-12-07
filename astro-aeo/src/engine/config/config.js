@@ -290,9 +290,11 @@ const CONFIG_SHAPE = {
 };
 
 /**
- * Sections `resolveConfig` reads with `?? {}` and no validator checks, so any
- * value that is not an object silently means their defaults. The other object
- * sections are rejected by their validators.
+ * Sections whose value, when it is not an object, means their defaults:
+ * `resolveConfig` reads them with `?? {}`, and the validators of `schema` and
+ * `validation` read any value that is not an object as an omitted section.
+ * `warnUnknownKeys` warns about such a value unless it is `null`. The other
+ * object sections are rejected by their validators.
  */
 const DEFAULTED_SECTIONS = new Set([
   'pages',

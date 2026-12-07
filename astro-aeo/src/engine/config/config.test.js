@@ -638,6 +638,8 @@ describe('resolveConfig', () => {
     const warnings = [];
     const logger = { warn: (/** @type {string} */ m) => warnings.push(m) };
     expect(resolveConfig(/** @type {any} */ ({ corpus: { runtime: null, urlMap: null }, site: { profile: null } }), logger)).toEqual(resolveConfig());
+    expect(resolveConfig(/** @type {any} */ ({ schema: null, validation: null }), logger)).toEqual(resolveConfig());
+    expect(resolveConfig(/** @type {any} */ ({ schema: { corpus: null } }), logger)).toEqual(resolveConfig());
     expect(() => resolveConfig(/** @type {any} */ ({ corpus: { small: true } }), logger)).toThrow(AeoConfigError);
     expect(warnings).toEqual([]);
   });

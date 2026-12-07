@@ -190,7 +190,7 @@ configuration path through `AeoConfigError`. A module option (`corpus.tokenizer.
 
 | File | Role |
 | --- | --- |
-| `config.js` | `resolveConfig`: rejects removed 1.0 keys, warns about unknown keys through the `CONFIG_SHAPE` table and about unchecked sections that are not objects (`DEFAULTED_SECTIONS`), applies defaults and calls the section validators. Also exports `DEFAULT_SECTIONS` and re-exports `assertExactPathname` and `resolveSiteMeta` (which lives in `src/content/page/site-meta.js`). |
+| `config.js` | `resolveConfig`: rejects removed 1.0 keys, warns about unknown keys through the `CONFIG_SHAPE` table and about defaulted sections that are not objects (`DEFAULTED_SECTIONS`), applies defaults and calls the section validators. Also exports `DEFAULT_SECTIONS` and re-exports `assertExactPathname` and `resolveSiteMeta` (which lives in `src/content/page/site-meta.js`). |
 | `config-removed.js` | The `LEGACY_MOVES` table of 1.0 keys removed in 2.0, `assertNoRemovedKeys`, `liftLegacy` and `printMigration` (the paste-ready replacement block). |
 | `config-features.js` | `validateScalarOptions` (boolean and enum checks that run before defaults can hide bad input) and the resolvers for `markdown.cacheControl`, `corpus.versions`, `corpus.rag` and `analytics`. |
 | `config-profile.js` | Resolves `site.profile.origins`: per-origin overrides that inherit the shared profile values but never its `enabled` flag. |
@@ -226,10 +226,10 @@ re-exported here. Enforced by `testing/checks/architecture.test.js` (rules and a
 - `CONFIG_SHAPE` in `config.js` lists every known key. An unknown key is warned about and ignored,
   not rejected; a key set to `undefined` is treated exactly like an absent key, both for warnings
   and for defaults. Subtrees marked `PASSTHROUGH` (for example `site.organization`,
-  `metadata.defaults`, `corpus.tokenizer.options`) are not checked key by key. A section that no
-  validator checks (`DEFAULTED_SECTIONS` in `config.js`, for example `corpus.runtime`) but that is
-  set to a value other than an object or `null` is warned about in the same pass and resolves to
-  its defaults; the other sections reject such a value.
+  `metadata.defaults`, `corpus.tokenizer.options`) are not checked key by key. A section listed in
+  `DEFAULTED_SECTIONS` in `config.js` (for example `corpus.runtime`, `schema` or `validation`)
+  resolves to its defaults when it is not an object: `null` silently, like an omitted section, and
+  any other value with a warning in the same pass. The other sections reject such a value.
 - A few values that build today but cannot work warn once in `resolveConfig` instead of throwing,
   because a minor release must not fail a configuration that builds:
   `discovery.sitemap.alias.outputFilename` that is not a bare filename (the alias writer refuses
