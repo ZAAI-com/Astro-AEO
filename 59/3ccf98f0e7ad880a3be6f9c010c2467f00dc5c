@@ -1,19 +1,32 @@
 .changeset/powerbeat-feedback.md
   s_c54a7fa4deace4::t_fb7c616cf3c68b 9
+  s_c54a7fa4deace4::t_7285c97d70caf8 9
 astro-aeo/src/commands/cli/astro-aeo.js
   s_c54a7fa4deace4::t_eceddee7becc10 71
+  s_c54a7fa4deace4::t_91630f3e8eb26c 71
 astro-aeo/src/commands/doctor/README.md
   s_c54a7fa4deace4::t_cbcdcf8cb35292 27-34,44-52,160,182-184
+  s_6e417685d83f35::t_1db713af6a104e 160
+  s_c54a7fa4deace4::t_18c9d161c203e4 44-52,182-184
+  s_c54a7fa4deace4::t_7b07bc94c35f2f 27-34
 astro-aeo/src/commands/doctor/doctor.js
   s_c54a7fa4deace4::t_a5de5f25077014 11,66,75-76,98,159-161,165,168,170-178,180,186-188,192-195,197-198,202,206,209-211,215-225
+  s_c54a7fa4deace4::t_35c8f0a6ba92ed 11,66,75-76,98,159-161,165,168,170-178,180,186-188,192-195,197-198,202,206,209-211,215-225
 astro-aeo/src/commands/doctor/doctor.test.js
   s_c54a7fa4deace4::t_4c656a152052ee 103-179,496
+  s_c54a7fa4deace4::t_eaadb6f990f7e5 103-170,177
+  s_c54a7fa4deace4::t_552444293d06d3 171-176,178-179,496
 astro-aeo/src/commands/doctor/fix/fix.js
   s_c54a7fa4deace4::t_a76422d43ec793 15-19,39-43,83
+  s_c54a7fa4deace4::t_21d057a46a13e1 15-19,39-43,83
 astro-aeo/src/commands/doctor/fix/fix.test.js
   s_c54a7fa4deace4::t_3c447eb22363b6 59-68,75-78,211-221
+  s_9adb0045239326::t_c47bfcfc5357b6 59-68,75-78,211-221
 astro-aeo/src/commands/doctor/fix/headers.js
   s_c54a7fa4deace4::t_cc89d81ae49d93 10-11,31-35,43-63,65-75
+  s_6e417685d83f35::t_be0385cf438265 33-34,56-63
+  s_9adb0045239326::t_5d823b457f5557 31-32,35,43-55,65-75
+  s_c54a7fa4deace4::t_b5d56f2ddb2c6c 10-11
 ---
 {
   "schema_version": "authorship/3.0.0",
@@ -21,6 +34,22 @@ astro-aeo/src/commands/doctor/fix/headers.js
   "base_commit_sha": "593ccf98f0e7ad880a3be6f9c010c2467f00dc5c",
   "prompts": {},
   "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_9adb0045239326": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6bf9be72-4cc4-4dec-92ca-f9bef6d8d2ff",
+        "model": "claude-fable-5-1"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
     "s_c54a7fa4deace4": {
       "agent_id": {
         "tool": "claude",
