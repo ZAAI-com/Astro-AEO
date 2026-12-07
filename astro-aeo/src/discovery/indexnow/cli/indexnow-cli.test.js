@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -26,6 +26,43 @@ describe('indexnow CLI dispatch', () => {
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('0 submitted, 0 pending');
     expect(result.stderr).toBe('');
+  });
+
+  test('--json prints one object and --summary-output writes Markdown, with the same exit status', () => {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-cli-'));
+    roots.push(root);
+    const queue = join(root, 'pending-v1.json');
+    writePrivateFile(queue, serializeIndexNowQueue({ version: 1, origins: [] }));
+    const run = (/** @type {string[]} */ flags) => spawnSync(process.execPath, [CLI_BIN, 'indexnow', 'submit', queue, ...flags], { cwd: root, encoding: 'utf8', env: {} });
+    const json = run(['--json']);
+    expect(json.status).toBe(0);
+    expect(json.stderr).toBe('');
+    expect(JSON.parse(json.stdout)).toEqual({ version: 1, submitted: 0, pending: 0, strictFailure: false, warnings: [] });
+    const summary = run(['--summary-output', 'out/summary.md']);
+    expect(summary.status).toBe(0);
+    expect(summary.stdout).toBe('astro-aeo indexnow submit: 0 submitted, 0 pending\n');
+    expect(readFileSync(join(root, 'out', 'summary.md'), 'utf8')).toBe('# Astro-AEO IndexNow submission\n\n0 URL(s) submitted, 0 pending: completed.\n');
+  });
+
+  test('an invocation error with --json exits 2 with nothing on stdout', () => {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-cli-'));
+    roots.push(root);
+    const queue = join(root, 'pending-v1.json');
+    writePrivateFile(queue, serializeIndexNowQueue({ version: 1, origins: [] }));
+    const run = (/** @type {string[]} */ flags) => spawnSync(process.execPath, [CLI_BIN, 'indexnow', 'submit', ...flags], { cwd: root, encoding: 'utf8', env: {} });
+    for (const flags of [
+      [queue, '--json', '--bogus'],
+      [join(root, 'missing.json'), '--json'],
+      [queue, '--json', '--summary-output', queue],
+    ]) {
+      const result = run(flags);
+      expect(result.status, flags.join(' ')).toBe(2);
+      expect(result.stdout).toBe('');
+      expect(result.stderr).toMatch(/^astro-aeo: /u);
+    }
+    // The refused summary did not replace the queue.
+    expect(readFileSync(queue, 'utf8')).toBe(serializeIndexNowQueue({ version: 1, origins: [] }));
+    expect(existsSync(join(root, 'missing.json'))).toBe(false);
   });
 
   test('uses exit 2 for invalid invocation', () => {

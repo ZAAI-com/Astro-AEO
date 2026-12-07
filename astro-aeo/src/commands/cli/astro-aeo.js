@@ -8,6 +8,7 @@ import { runReport, ReportInvocationError } from '../reports/run-report.js';
 import { prepareIndexNow } from '../../discovery/indexnow/cli/indexnow-prepare.js';
 import { submitIndexNow } from '../../discovery/indexnow/cli/indexnow-submit.js';
 import { IndexNowInvocationError } from '../../discovery/indexnow/cli/indexnow-io.js';
+import { formatSubmitJson, resolveSummaryOutput, writeSubmitSummary } from '../../discovery/indexnow/cli/indexnow-output.js';
 import { AuditInvocationError, runAudit } from '../audit/cli/audit.js';
 import { DoctorInvocationError, runDoctor } from '../doctor/doctor.js';
 import { FixRefusal, runFix } from '../doctor/fix/fix.js';
@@ -81,6 +82,10 @@ Options for "fix":
 Options for "indexnow prepare":
   --source <mode> Read sanitized cache input (default) or explicitly load config
   --input <file>  Alternate prepare input; valid only with --source cache
+
+Options for "indexnow submit":
+  --json                  Print one machine-readable JSON object instead of the summary line
+  --summary-output <file> Also write a Markdown summary, for example to $GITHUB_STEP_SUMMARY
 `;
 
 await main();
@@ -187,12 +192,23 @@ async function runIndexNow(args) {
       process.exit(0);
     }
     if (action === 'submit') {
-      const parsed = parseArgs({ args: args.slice(1), allowPositionals: true, options: {} });
+      const parsed = parseArgs({
+        args: args.slice(1),
+        allowPositionals: true,
+        options: {
+          json: { type: 'boolean', default: false },
+          'summary-output': { type: 'string' },
+        },
+      });
       if (parsed.positionals.length > 1) throw new IndexNowInvocationError('indexnow submit accepts at most one queueFile');
       const queueFile = resolve(parsed.positionals[0] ?? join('.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'));
+      // Checked before anything is submitted, so a bad path is an invocation error.
+      const summaryFile = parsed.values['summary-output'] === undefined ? undefined : resolveSummaryOutput(parsed.values['summary-output'], { cwd: process.cwd(), queueFile });
       const result = await submitIndexNow(queueFile);
-      for (const warning of result.warnings) process.stderr.write(`astro-aeo: warning: ${warning}\n`);
-      process.stdout.write(`astro-aeo indexnow submit: ${result.submitted} submitted, ${result.pending} pending\n`);
+      const summaryWarning = summaryFile ? writeSubmitSummary(summaryFile, result) : undefined;
+      const warnings = summaryWarning ? [...result.warnings, summaryWarning] : result.warnings;
+      for (const warning of warnings) process.stderr.write(`astro-aeo: warning: ${warning}\n`);
+      process.stdout.write(parsed.values.json ? formatSubmitJson({ ...result, warnings }) : `astro-aeo indexnow submit: ${result.submitted} submitted, ${result.pending} pending\n`);
       process.exit(result.strictFailure ? 1 : 0);
     }
     throw new IndexNowInvocationError('indexnow requires "prepare" or "submit"');

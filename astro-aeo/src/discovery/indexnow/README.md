@@ -115,11 +115,44 @@ file must sit at `/<key>.txt`.
 - name: Notify IndexNow (best effort)
   continue-on-error: true
   timeout-minutes: 3
-  run: npx astro-aeo indexnow submit
+  run: npx astro-aeo indexnow submit --summary-output "$GITHUB_STEP_SUMMARY"
 ```
 
 Remote failures already exit 0 unless `strict` is set; an invalid queue, credential or key file
-exits 2, and `continue-on-error` keeps either from failing the release.
+exits 2, and `continue-on-error` keeps either from failing the release. Because such a step looks
+green either way, `--summary-output <file>` writes a short Markdown summary (URLs submitted, URLs
+still pending, the outcome and every warning) for the run's page; like `audit --summary-output`, it
+replaces the file through a temporary file renamed into place. It may not name the queue, its
+journal or a file in `.astro/aeo-cache/indexnow/`, which is an invocation error before anything is
+sent. A summary that cannot be written adds a warning and leaves the exit status alone, because the
+submission has already happened.
+
+### `indexnow submit --json`
+
+`--json` replaces the summary line on stdout with exactly one JSON object. Its fields are a stable
+contract: a change that breaks them raises `version`.
+
+```json
+{
+  "version": 1,
+  "submitted": 12,
+  "pending": 0,
+  "strictFailure": false,
+  "warnings": []
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `version` | `1`. |
+| `submitted` | URL operations (additions, changes and removals) IndexNow accepted in this run. |
+| `pending` | URL operations still in the queue afterwards, for the next run. |
+| `strictFailure` | `true` when a remote failure hit an origin with `strict` enabled; the exit status is then `1`. |
+| `warnings` | The warnings of the run, as strings, in order. They still go to stderr as well. |
+
+The exit status is the same with and without `--json`. An invocation error (exit 2) prints its message to stderr and nothing to stdout, as
+`doctor --json` and `audit --format json` do. Neither output, nor the summary file, ever contains a
+key, a key-derived path or a POST body.
 
 ## Working on this code
 
@@ -134,6 +167,7 @@ rules.
 | `build/indexnow.js` | Build-side helpers: the private paths under `.astro/aeo-cache/indexnow/`, the private directory, the notification lock, reading private state, `collectIndexNowFingerprints`, eligible origins, and the public state path `/.well-known/astro-aeo-indexnow-v1.json`. Build time and CLI. |
 | `cli/indexnow-prepare.js` | `prepareIndexNow`, behind `astro-aeo indexnow prepare`: recomputes the pending queue from cached prepare input or from the project configuration, without resolving any key. |
 | `cli/indexnow-submit.js` | `submitIndexNow`, behind `astro-aeo indexnow submit`: resolves the key, verifies the key file, posts batches through `createSafeHttpsTransport`, and journals progress so an interrupted run can recover. |
+| `cli/indexnow-output.js` | The `indexnow submit --json` object, the `--summary-output` Markdown, and the checked, atomic write of the summary file. The bin entry formats with it. |
 | `cli/indexnow-io.js` | Private-state file I/O for the CLI (`readJsonFile`, the atomic `writePrivateFile`) and the error classes `IndexNowInvocationError` and `IndexNowRemoteError`. |
 
 ### Allowed imports
@@ -151,7 +185,8 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 - A build prepares notification state and never submits it. Only `submitIndexNow` resolves key
   material, and `parseKeySource` accepts only an `env` or a `file` source, never a literal key.
 - No key, secret-derived path or POST body is logged, persisted or used in a file name.
-  `submitIndexNow` returns a result the CLI maps to an exit code without formatting any of them.
+  `submitIndexNow` returns a result the CLI maps to an exit code without formatting any of them;
+  `--json` and `--summary-output` render only its counts, strict flag and warnings.
 - Private state lives in `.astro/aeo-cache/indexnow/` (directory mode `0700`). Reads accept only
   regular, non-symlink files whose directory chain stays canonically inside the project root.
   Writes are atomic, through a sibling temporary file.
@@ -180,7 +215,8 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 | `cli/indexnow-io.test.js` | `unit` | Private state I/O refusing symlinked files and ancestors. |
 | `cli/indexnow-prepare.test.js` | `unit` | `prepareIndexNow`, including the warning for a deployed state that acknowledges nothing. |
 | `cli/indexnow-submit.test.js` | `unit` | `submitIndexNow` and the safe HTTPS transport, with injected DNS and request functions. |
-| `cli/indexnow-cli.test.js` | `unit` | Dispatch through the real bin entry (`CLI_BIN` from `testing/paths.js`). |
+| `cli/indexnow-output.test.js` | `unit` | The `--json` object and summary, the refused summary paths, the atomic write, and outputs free of keys and POST bodies. |
+| `cli/indexnow-cli.test.js` | `unit` | Dispatch through the real bin entry (`CLI_BIN` from `testing/paths.js`), including `submit --json`, `--summary-output` and exit 2 with `--json`. |
 
 None uses a shared fixture: the tests that touch the file system create temporary folders.
 
