@@ -1,0 +1,33 @@
+astro-aeo/ops/lib/commands.test.js
+  s_d01e31b710271e::t_bb4097ccea6d57 80-81,124-129
+astro-aeo/src/base/cache/diagnostics.test.js
+  s_d01e31b710271e::t_56d5126dba7fe4 1-2,8-14,137-152
+astro-aeo/src/base/output/build/artifacts.test.js
+  s_c54a7fa4deace4::t_ac1dcce943919d 742-758
+astro-aeo/src/engine/integration/build-stages/plugin-artifacts.test.js
+  s_c54a7fa4deace4::t_172fce016e565a 73-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "33b8994693360e233d7e78514a3f25342e6eb798",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_d01e31b710271e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f1740617-6c59-4d73-bf2b-ce3f266adcef",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
