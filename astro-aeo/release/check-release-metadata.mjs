@@ -18,6 +18,26 @@ export function isPublishableVersion(version) {
   return typeof version === 'string' && PUBLISHABLE_VERSION.test(version);
 }
 
+/**
+ * The release metadata errors that need no file system: the version is publishable SemVer,
+ * the changelog has its exact heading, and a tag, when given, equals the version.
+ * @param {{ version?: unknown }} pkg The parsed `package.json`.
+ * @param {string} changelog The text of `CHANGELOG.md`.
+ * @param {string | undefined} tag
+ */
+export function metadataErrors(pkg, changelog, tag) {
+  const errors = [];
+  if (!isPublishableVersion(pkg.version)) {
+    errors.push(`package.json version is not a publishable SemVer: ${JSON.stringify(pkg.version)}`);
+  } else if (!new RegExp(`^## ${pkg.version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm').test(changelog)) {
+    errors.push(`CHANGELOG.md has no exact "## ${pkg.version}" heading`);
+  }
+  if (tag && tag !== pkg.version) {
+    errors.push(`release tag ${JSON.stringify(tag)} does not match package version ${JSON.stringify(pkg.version)}`);
+  }
+  return errors;
+}
+
 if (isEntryPoint(import.meta.url)) await main();
 
 async function main() {
@@ -30,17 +50,8 @@ async function main() {
   const environmentTag = process.env.GITHUB_REF_TYPE === 'tag' ? process.env.GITHUB_REF_NAME : undefined;
   const tag = explicitTag ?? environmentTag;
 
-  const errors = [];
-  if (!isPublishableVersion(pkg.version)) {
-    errors.push(`package.json version is not a publishable SemVer: ${JSON.stringify(pkg.version)}`);
-  }
-  if (!new RegExp(`^## ${pkg.version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm').test(changelog)) {
-    errors.push(`CHANGELOG.md has no exact "## ${pkg.version}" heading`);
-  }
+  const errors = metadataErrors(pkg, changelog, tag);
   if (requireTag && !tag) errors.push('release metadata check requires a numeric version tag');
-  if (tag && tag !== pkg.version) {
-    errors.push(`release tag ${JSON.stringify(tag)} does not match package version ${JSON.stringify(pkg.version)}`);
-  }
 
   const changesetDir = resolve(REPO_ROOT, '.changeset');
   // Only a missing folder means no pending changesets; any other read error must stop the check.

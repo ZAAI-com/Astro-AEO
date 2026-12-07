@@ -62,19 +62,29 @@ export function compareBenchmarkReports(current, baseline, explainedBy = []) {
 /**
  * Name the measurements a complete run records but this report lacks. `run.mjs --require-complete`
  * fails on them, and the baseline updater refuses such a report, because the comparison silently
- * skips any metric the baseline does not have.
+ * skips any metric the baseline does not have. Every value must be a finite number: the package
+ * sizes, each bundle's sizes and its integration deltas (which need the bundle's baseline build)
+ * and, unless `sizesOnly`, the request p95 overhead and the Worker startup time.
  * @param {Record<string, any>} report
  * @param {{ sizesOnly?: boolean }} [options] `sizesOnly` asks for the package sizes and both bundles only
  * @returns {string[]}
  */
 export function missingBenchmarkMeasurements(report, options = {}) {
   const missing = [];
-  if (options.sizesOnly && !(Number.isFinite(report.package?.packedBytes) && Number.isFinite(report.package?.unpackedBytes))) {
+  if (!(Number.isFinite(report.package?.packedBytes) && Number.isFinite(report.package?.unpackedBytes))) {
     missing.push('package sizes were not recorded');
   }
-  if (!options.sizesOnly && !report.requests) missing.push('request benchmarks were not recorded');
-  if (!report.bundles?.node) missing.push('Node bundle sizes were not recorded');
-  if (!report.bundles?.cloudflare) missing.push('Cloudflare bundle sizes were not recorded');
+  if (!options.sizesOnly && !Number.isFinite(report.requests?.p95OverheadMs)) missing.push('request benchmarks were not recorded');
+  for (const [key, label] of [
+    ['node', 'Node'],
+    ['cloudflare', 'Cloudflare'],
+  ]) {
+    const bundle = report.bundles?.[key];
+    if (!(Number.isFinite(bundle?.rawBytes) && Number.isFinite(bundle?.gzipBytes))) missing.push(`${label} bundle sizes were not recorded`);
+    else if (!(Number.isFinite(bundle.deltaRawBytes) && Number.isFinite(bundle.deltaGzipBytes))) {
+      missing.push(`${label} integration deltas were not recorded (pass --${key}-baseline-bundle)`);
+    }
+  }
   if (!options.sizesOnly && !Number.isFinite(report.cloudflareStartupMs)) {
     missing.push('Cloudflare Worker startup active time was not recorded');
   }

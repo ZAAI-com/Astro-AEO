@@ -85,6 +85,8 @@ describe('npmCommand', () => {
     // Another npm earlier on PATH (a version manager shim), and a Node with no npm beside it.
     await file(join(root, 'manager', 'npm'));
     await file(join(root, 'manager', 'npm.cmd'));
+    // A Windows shim that a shell would run before the npm.cmd beside node.exe.
+    await file(join(root, 'shim', 'npm.exe'));
     await file(join(root, 'bare', 'bin', 'node'));
     await mkdir(join(root, 'empty'));
   });
@@ -117,6 +119,11 @@ describe('npmCommand', () => {
     ]) {
       expect(npmCommand(['view'], context)).toEqual(['npm', ['view']]);
     }
+  });
+
+  test('keeps npm from PATH when an earlier PATH folder holds npm.exe (Windows layout)', () => {
+    const execPath = join(root, 'windows', 'node.exe');
+    expect(npmCommand(['pack'], { env: { Path: [join(root, 'shim'), join(root, 'windows')].join(';') }, execPath, platform: 'win32' })).toEqual(['npm', ['pack']]);
   });
 
   test.skipIf(process.platform === 'win32')('runs the same npm version as npm from PATH on this machine', () => {

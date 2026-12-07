@@ -214,7 +214,8 @@ edits, so a warm cache could serve Markdown extracted by older code. The setup w
 `fixtures` three levels deep and `examples/` one level deep and deletes only
 `.astro/aeo-cache/processing-v1`, keeping the ownership and IndexNow ledgers beside it. It does
 not descend into `node_modules`, `dist`, `src`, `public`, `seed`, dot-folders or symbolic
-links. `testing/checks/clear-caches.test.js` covers it.
+links, and removes nothing when a start folder is missing, a file or a symbolic link.
+`testing/checks/clear-caches.test.js` covers it.
 
 ## Fixtures and frozen files
 

@@ -37,8 +37,9 @@ To inspect built adapter artifacts, pass `--node-bundle` or `--cloudflare-bundle
 file or directory. Source maps are excluded. Add `--node-baseline-bundle` or
 `--cloudflare-baseline-bundle` for the equivalent build without Astro-AEO; the report then records
 raw and gzip deltas. A custom runner may pass locally profiled active startup time as
-`--cloudflare-startup-ms`. `--require-complete` fails when requests, either build output, or that
-Worker startup measurement is absent.
+`--cloudflare-startup-ms`. `--require-complete` fails when the package sizes, the request p95
+overhead, either build output with its sizes and deltas (so both baseline bundles), or that Worker
+startup measurement is absent.
 
 The release check builds minimal Node and Cloudflare fixtures without Astro-AEO, then compares them
 with the equivalent adapter fixtures. This keeps the reported delta separate from Astro and adapter
@@ -111,8 +112,10 @@ pnpm run benchmark:baseline .astro/aeo-benchmarks/1.4-reference.json \
 ```
 
 The updater refuses reports without a runner class, with a failed safety ceiling, or without a
-measurement a baseline needs: the request metrics, both bundles and the Cloudflare Worker startup
-time (with `--sizes-only`, the package sizes and both bundles). It names what is missing. These are
+measurement a baseline needs: the package sizes, the request p95 overhead, both bundles with their
+sizes and integration deltas, and the Cloudflare Worker startup time (with `--sizes-only`, the
+package sizes and both bundles with their deltas). Each must be a finite number. It names what is
+missing. These are
 the measurements `run.mjs --require-complete` requires (`missingBenchmarkMeasurements` in
 `comparison.mjs`), because the comparison silently skips any metric the baseline lacks, so a
 baseline from a run without a request origin or adapter bundles would stop later runs comparing

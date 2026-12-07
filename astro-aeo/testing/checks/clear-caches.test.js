@@ -53,6 +53,28 @@ describe('processing cache cleanup', () => {
     expect(clearProcessingCachesBelow(join(root, 'missing'), 3)).toEqual([]);
   });
 
+  test('treats a start that is a file or a symbolic link as nothing to clear', (context) => {
+    const outside = mkdtempSync(join(tmpdir(), 'astro-aeo-clear-caches-outside-'));
+    const walked = mkdtempSync(join(tmpdir(), 'astro-aeo-clear-caches-start-'));
+    try {
+      writeFileSync(join(walked, 'file'), 'not a folder\n');
+      expect(clearProcessingCachesBelow(join(walked, 'file'), 3)).toEqual([]);
+      seed(processing(outside));
+      seed(processing(join(outside, 'project')));
+      try {
+        symlinkSync(outside, join(walked, 'linked'), 'dir');
+      } catch {
+        context.skip('this platform cannot create symbolic links');
+      }
+      expect(clearProcessingCachesBelow(join(walked, 'linked'), 3)).toEqual([]);
+      expect(existsSync(join(processing(outside), 'entry.json'))).toBe(true);
+      expect(existsSync(join(processing(join(outside, 'project')), 'entry.json'))).toBe(true);
+    } finally {
+      rmSync(walked, { recursive: true, force: true });
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
   test('skips a project whose .astro or aeo-cache is a symbolic link outside the walk', (context) => {
     const outside = mkdtempSync(join(tmpdir(), 'astro-aeo-clear-caches-outside-'));
     const walked = mkdtempSync(join(tmpdir(), 'astro-aeo-clear-caches-linked-'));

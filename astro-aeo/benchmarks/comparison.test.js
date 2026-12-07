@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareBenchmarkReports, findBenchmarkRegressionExplanations, hasBenchmarkRegressionExplanation } from './comparison.mjs';
+import { compareBenchmarkReports, findBenchmarkRegressionExplanations, hasBenchmarkRegressionExplanation, missingBenchmarkMeasurements } from './comparison.mjs';
 
 const baselineEnvironment = {
   node: 'v24.0.0',
@@ -58,6 +58,36 @@ describe('benchmark regression comparison', () => {
         }),
       ]),
     );
+  });
+});
+
+describe('missingBenchmarkMeasurements', () => {
+  // The shape run.mjs records when run-release-benchmark.mjs passes both bundles and both baselines.
+  const bundle = { path: '/tmp/dist', files: 3, rawBytes: 1000, gzipBytes: 400, baseline: { path: '/tmp/base', files: 2, rawBytes: 800, gzipBytes: 320 }, deltaRawBytes: 200, deltaGzipBytes: 80 };
+  const releaseRun = {
+    package: { packedBytes: 500000, unpackedBytes: 1900000, files: 230 },
+    requests: { firstResponseMs: 3, p95OverheadMs: 1, conditionalStatus: 304 },
+    bundles: { node: bundle, cloudflare: bundle },
+    cloudflareStartupMs: 12,
+  };
+
+  it('finds nothing missing in a release run, in either mode', () => {
+    expect(missingBenchmarkMeasurements(releaseRun)).toEqual([]);
+    expect(missingBenchmarkMeasurements(releaseRun, { sizesOnly: true })).toEqual([]);
+  });
+
+  it('rejects empty containers and non-finite values', () => {
+    const empty = { requests: {}, bundles: { node: {}, cloudflare: { rawBytes: 1000, gzipBytes: Number.NaN } }, cloudflareStartupMs: 5 };
+    expect(missingBenchmarkMeasurements(empty)).toEqual(['package sizes were not recorded', 'request benchmarks were not recorded', 'Node bundle sizes were not recorded', 'Cloudflare bundle sizes were not recorded']);
+    expect(missingBenchmarkMeasurements({ ...releaseRun, package: { packedBytes: 1 }, cloudflareStartupMs: null })).toEqual(['package sizes were not recorded', 'Cloudflare Worker startup active time was not recorded']);
+  });
+
+  it('requires the integration deltas, which need the baseline bundles, in both modes', () => {
+    const { deltaRawBytes: _raw, ...withoutRawDelta } = bundle;
+    const report = { ...releaseRun, bundles: { node: withoutRawDelta, cloudflare: { ...bundle, deltaGzipBytes: undefined } } };
+    const expected = ['Node integration deltas were not recorded (pass --node-baseline-bundle)', 'Cloudflare integration deltas were not recorded (pass --cloudflare-baseline-bundle)'];
+    expect(missingBenchmarkMeasurements(report)).toEqual(expected);
+    expect(missingBenchmarkMeasurements({ ...report, requests: null, cloudflareStartupMs: null }, { sizesOnly: true })).toEqual(expected);
   });
 });
 

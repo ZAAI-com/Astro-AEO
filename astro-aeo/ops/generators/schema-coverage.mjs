@@ -2,7 +2,8 @@
 // The coverage half of `check-schema.mjs`: walks a resolved configuration against a
 // configuration schema, through nested objects, the `oneOf` branch the value selects, array
 // `items` and an object-valued `additionalProperties`. Free-form objects (no `properties` and
-// no object `additionalProperties`) have nothing to compare and are skipped.
+// no object `additionalProperties`) have nothing to compare and are skipped. A key outside
+// `properties` is missing unless `additionalProperties` is an object or `true`.
 
 /**
  * Reports every resolved option the schema does not declare.
@@ -33,7 +34,8 @@ export function assertResolvedSurface(value, schema, path, errors) {
     if (dotted === 'discovery.robots.sitemapPolicy') continue;
     const childSchema = properties && Object.hasOwn(properties, key) ? properties[key] : additional;
     if (!childSchema) {
-      errors.push(`resolved option ${dotted} is missing`);
+      // `additionalProperties: true` declares the extra keys free-form; an absent one stays strict.
+      if (schema.additionalProperties !== true) errors.push(`resolved option ${dotted} is missing`);
       continue;
     }
     assertResolvedSurface(child, childSchema, dotted, errors);
