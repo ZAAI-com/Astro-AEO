@@ -70,7 +70,8 @@ describe('emitPluginArtifacts', () => {
     expect(written).toEqual([]);
   });
 
-  test('leaves a build-only claim to the artifact writer, which checks its content type itself', async () => {
+  // The writer rejects that content type itself (artifacts.test.js, "rejects a plugin representation whose content type has no slash").
+  test('forwards a build-only claim unchanged to the artifact writer', async () => {
     const { written, diagnostics } = await emit(await dispatcherFor('text'), false);
     expect(diagnostics).toEqual([]);
     expect(written).toEqual([expect.objectContaining({ route: '/feed.txt', representation: { body: 'feed', contentType: 'text' } })]);
