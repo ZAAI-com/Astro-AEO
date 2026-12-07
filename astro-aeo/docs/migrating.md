@@ -1,5 +1,37 @@
 # Migrating from earlier versions
 
+## Migrating to 2.0
+
+2.0 removes the 1.0 configuration keys that 1.x accepted with a deprecation warning, and raises the
+floors to Astro 6 and Node 22.22.1. A canonical configuration builds the same bytes on 2.0 as on
+1.6. The upgrade steps, the paste-ready replacement block and the table of removed keys are in
+[Migrating to 2.0](../../README.md#migrating-to-20) in the README.
+
+## Migrating to 1.6
+
+1.6 changes no configuration key, and its new features (request analytics, RAG exports, versioned
+corpora, Markdown `Cache-Control`) stay off until you configure them. Two output changes may show up
+in a diff: Markdown companions keep inactive ARIA tab panels as labelled sections, and the optional
+`llms-small.txt` and chunk files keep a heading with its first content block where the budget
+allows. See
+[1.6.0 in the changelog](../CHANGELOG.md#160).
+
+## Migrating to 1.5
+
+1.5 changes no configuration key; it adds one optional key, `pages.catalogs[].revalidate`. Three
+behaviors are worth knowing before you upgrade:
+
+- The first build extracts every page again and logs the processing cache reset once, because the
+  cache now records the extractor that produced it.
+- Markdown companions change on pages that use the affected markup: `aria-hidden` separators and
+  tree glyphs, icons inside `<dt>` terms, figures with several images, card listings inside
+  `<article>`, and code blocks, which now carry their language. On-demand Markdown and
+  `astro-aeo/extract` change the same way.
+- IndexNow resubmits each page whose Markdown changed, once.
+
+The full list is under "Behavior changes worth reading before upgrading" in
+[1.5.0 in the changelog](../CHANGELOG.md#150).
+
 ## Migrating to 1.4
 
 1.4 adds features and changes no configuration key. A project that uses none of them emits the same
