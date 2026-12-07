@@ -1,0 +1,48 @@
+astro-aeo/src/graph/schema/entity.js
+  s_c54a7fa4deace4::t_f66d0d1fd97c1a 267-289
+  s_c54a7fa4deace4::t_c2d1119c42566e 266
+astro-aeo/fixtures/consumers/types-consumer/consumer.ts
+  s_c54a7fa4deace4::t_42fee178be8fdd 141-142,144,500-522
+astro-aeo/fixtures/sites/schema-tools/node/src/pages/invalid-additional-types.astro
+  s_c54a7fa4deace4::t_5098f61b82099d 1-5
+astro-aeo/fixtures/sites/schema-tools/shared/Page.astro
+  s_c54a7fa4deace4::t_a786f9ae1b2282 43-46
+astro-aeo/src/entries/components.d.ts
+  s_c54a7fa4deace4::t_65c1af0871338c 2-3,12-44,49-52,57-60,62-65,187-188,230-231
+astro-aeo/src/graph/schema/README.md
+  s_c54a7fa4deace4::t_32de445be98414 100,102-105,107,109-110,120-150,229-231,282,288-290,312-314,318,336,339-340
+astro-aeo/src/graph/schema/components/ArticleJsonLd.astro
+  s_c54a7fa4deace4::t_8d2a7ebddc0cb3 3-4,12,15,23,33-44,47,49
+astro-aeo/src/graph/schema/components/EntityJsonLd.astro
+  s_c54a7fa4deace4::t_a1a459366ac287 5,9,14,17-20
+astro-aeo/src/graph/schema/components/ItemListJsonLd.astro
+  s_c54a7fa4deace4::t_530e9872ab4508 5,8
+astro-aeo/src/graph/schema/components/OrganizationJsonLd.astro
+  s_c54a7fa4deace4::t_ca5a1733c3fe8e 4-5,10-11,13-14,18-26,29,31
+astro-aeo/src/graph/schema/components/ProfilePageJsonLd.astro
+  s_c54a7fa4deace4::t_3ace8095a37462 5,8
+astro-aeo/src/graph/schema/components/schema-components.e2e.test.js
+  s_c54a7fa4deace4::t_0f2b9a5df06538 26-31
+astro-aeo/src/graph/schema/components/schema-components.ssr.test.js
+  s_c54a7fa4deace4::t_cd56168d52e22b 69-82
+astro-aeo/src/graph/schema/schema.test.js
+  s_c54a7fa4deace4::t_b9d23ab068b5a9 33,175-195
+astro-aeo/testing/contracts/schema-components.js
+  s_c54a7fa4deace4::t_209dcc4a8b47fa 28-31,49-55,57-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "301504bb7129622860367e87e54f2067aca66812",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
