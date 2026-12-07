@@ -189,6 +189,22 @@ describe('stageCorpusArtifacts', () => {
     expect(keyed).toHaveLength(result.artifacts.length + chunks.length);
   });
 
+  test('caches RAG records under rag-records-v2, so no record cached before splitting is reused', async () => {
+    const entries = new Map();
+    const stages = new Set();
+    const cache = {
+      key(stage, inputs) {
+        stages.add(stage);
+        return `${stage}:${canonicalStringify(inputs)}`;
+      },
+      get: (key) => entries.get(key),
+      put: (key, value) => entries.set(key, value),
+    };
+    await stageCorpusArtifacts([page('/en/guide', 'en')], resolveConfig({ corpus: { rag: { enabled: true } } }), environment({ cache, i18n: undefined }));
+    expect(stages.has('rag-records-v2')).toBe(true);
+    expect(stages.has('rag-records-v1')).toBe(false);
+  });
+
   // Astro honours i18n.domains only under SSR and rejects prerendered routes in
   // that mode, so every route is on demand and middleware owns the corpus. The
   // build still has to reserve the right ownership claims.

@@ -39,7 +39,7 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
     // nor stored. Published texts keep their cached counts.
     cachedCount: (tokenizer, text, options, count, hint) => (hint?.transient ? count() : cachedStage(env.cache, 'tokenization-v1', { tokenizer, text, options, module: config.corpus.tokenizer?.module }, count, (value) => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0)),
     cachedRag: (identity, produce) =>
-      cachedStage(env.cache, 'rag-records-v1', { identity, module: config.corpus.tokenizer?.module }, produce, (value) =>
+      cachedStage(env.cache, 'rag-records-v2', { identity, module: config.corpus.tokenizer?.module }, produce, (value) =>
         Boolean(value && typeof value === 'object' && Array.isArray(/** @type {any} */ (value).records) && /** @type {any} */ (value).records.every(isRagRecord) && Array.isArray(/** @type {any} */ (value).diagnostics)),
       ),
     cachedText: (identity, produce) => cachedStage(env.cache, 'artifact-text-v1', identity, produce, (value) => typeof value === 'string'),

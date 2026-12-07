@@ -36,7 +36,8 @@ splits full-corpus content at page, heading, paragraph, and fenced-code boundari
 indivisible and an oversized unit is emitted with a diagnostic rather than silently truncated.
 Consecutive headings stay with their first content block. A complete heading section moves to
 a fresh chunk when it fits there but not in the current chunk; trailing headings never form
-an orphan chunk. Small-corpus allocation uses the same indivisible units.
+an orphan chunk. Small-corpus allocation uses the same indivisible units. Only RAG records split
+an oversized table, list or fence (see [Private RAG records](rag/README.md#oversized-tables-lists-and-code)).
 
 Every decision against a chunk or small-corpus budget is taken on an exact count of the complete
 candidate text, for any counter. The built-in counter gets there fast: within one plan it resumes
@@ -193,7 +194,7 @@ modules. Build time: runs in Node inside the integration, never at request time.
 | `corpus-manifest.js` | Normalizes, sorts, hashes and serializes `CorpusManifestV1`. Edge-safe. |
 | `corpus-plan.js` | `allocateSmallCorpus` (the token-budgeted `llms-small.txt`) and `planSectionChunks`. Edge-safe. |
 | `corpus-blocks.js` | Scans Markdown into indivisible headings, paragraphs and fences, and spells section slugs and chunk paths. Edge-safe. |
-| `markdown-units.js` | Heading-aware indivisible units built from those blocks, shared by chunk and RAG planning. Edge-safe. |
+| `markdown-units.js` | Heading-aware indivisible units built from those blocks, shared by chunk and RAG planning. Each unit also carries its block kind and the number of headings in front of the block, which RAG uses to split an oversized table, list or fence. Edge-safe. |
 | `corpus-tokenizer.js` | The built-in `astro-aeo-approx@1` counter and its resuming per-plan form, custom tokenizer validation, the fixed probes and the tokenizer transaction `runCorpusPlanWithTokenizer`. Edge-safe. |
 | `corpus-topology.js` | Corpus path shapes: chunk topology, archive prefixes (`corpusPathname`), version order, cheap ownership checks (`isPotentialCorpusArtifactPath`) and the route patterns the integration injects (`corpusRoutePatterns`). Edge-safe. |
 | `render-llms-txt.js` | Section matching, eligibility, entry lines and the `llms.txt` and `llms-full.txt` renderers for one locale. Edge-safe. |

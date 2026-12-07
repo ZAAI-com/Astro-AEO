@@ -105,3 +105,79 @@ test('distinct routes sharing an authored canonical remain separate stable recor
   expect(pages[0].id).not.toBe(pages[1].id);
   expect(new Set(pages.map((record) => record.metadata.url)).size).toBe(1);
 });
+
+const tableHeader = '| Plan | Seats | Price | Includes |\n| ---- | ----- | ----- | -------- |';
+const tableRows = Array.from({ length: 40 }, (_, index) => `| Plan ${index + 1} | ${(index + 1) * 5} | ${(index + 1) * 9} | Email support and onboarding call |`);
+const table = `${tableHeader}\n${tableRows.join('\n')}`;
+const budget = { ...input, maxTokens: 512 };
+
+test('splits an oversized table into records of its own and leaves its neighbours byte for byte', async () => {
+  const markdown = `# Pricing\n\nIntro paragraph.\n\n## Plans\n\n${table}\n\n## After\n\nOutro paragraph.`;
+  const { records, diagnostics } = await planRagRecords([page('/pricing', { markdown }), page('/other')], budget);
+  const chunks = records.filter((record) => record.metadata.pathname === '/pricing' && record.kind === 'chunk');
+  expect(chunks.map((record) => record.text)).toEqual(['# Pricing\n\nIntro paragraph.', `## Plans\n\n${tableHeader}\n${tableRows.slice(0, 26).join('\n')}`, `(continued)\n\n${tableHeader}\n${tableRows.slice(26).join('\n')}`, '## After\n\nOutro paragraph.']);
+  expect(chunks.map((record) => record.headings)).toEqual([['# Pricing'], ['# Pricing', '## Plans'], ['# Pricing', '## Plans'], ['# Pricing', '## After']]);
+  expect(chunks.map((record) => record.chunkIndex)).toEqual([1, 2, 3, 4]);
+  expect(chunks.map((record) => record.id.slice(-11))).toEqual([':chunk:0001', ':chunk:0002', ':chunk:0003', ':chunk:0004']);
+  for (const record of chunks) {
+    expect(isRagRecord(record)).toBe(true);
+    expect(record.oversized).toBe(false);
+    expect(record.tokenCount).toBe(countApproximateTokens(record.text));
+    expect(record.tokenCount).toBeLessThanOrEqual(512);
+    expect(record.hash).toBe(await sha256Digest(record.text));
+  }
+  expect(diagnostics).toEqual([]);
+  // Unsplit, the table was chunk 2 whole: the records around it keep their text
+  // and hash, only the one after it moves (from 3 to 4). The page record holds
+  // the whole page whatever the budget.
+  const whole = await planRagRecords([page('/pricing', { markdown })], { ...budget, maxTokens: 10_000 });
+  expect(whole.records[0]).toEqual(records.find((record) => record.metadata.pathname === '/pricing' && record.kind === 'page'));
+  // A page without an oversized unit keeps every record.
+  expect(records.filter((record) => record.metadata.pathname === '/other')).toEqual((await planRagRecords([page('/other')], budget)).records);
+});
+
+test('keeps an oversized prose paragraph or costly header whole, and flags only a single row over budget', async () => {
+  const prose = 'A long paragraph. '.repeat(400).trim();
+  const proseRun = await planRagRecords([page('/prose', { markdown: `Before.\n\n${prose}\n\nAfter.` })], budget);
+  expect(proseRun.records.slice(1).map((record) => [record.text, record.oversized])).toEqual([
+    ['Before.', false],
+    [prose, true],
+    ['After.', false],
+  ]);
+  expect(proseRun.diagnostics).toEqual([expect.objectContaining({ code: 'rag-chunk-over-budget', message: 'An indivisible Markdown unit exceeds the RAG token budget and was retained whole.' })]);
+
+  const wide = `| ${Array.from({ length: 30 }, (_, index) => `Column ${index}`).join(' | ')} |\n|${' --- |'.repeat(30)}\n${Array.from({ length: 20 }, () => `|${' x |'.repeat(30)}`).join('\n')}`;
+  const wideRun = await planRagRecords([page('/wide', { markdown: wide })], { ...input, maxTokens: 200 });
+  expect(wideRun.records.slice(1).map((record) => [record.text, record.oversized])).toEqual([[wide, true]]);
+  expect(wideRun.diagnostics).toEqual([expect.objectContaining({ code: 'rag-chunk-over-budget', message: expect.stringMatching(/more than half the budget/) })]);
+
+  const long = `| Plan X | 1 | 1 | ${'Every feature listed in full. '.repeat(60)}|`;
+  const rowRun = await planRagRecords([page('/row', { markdown: `${tableHeader}\n${[...tableRows.slice(0, 20), long, ...tableRows.slice(20)].join('\n')}` })], budget);
+  const over = rowRun.records.filter((record) => record.oversized);
+  expect(over.map((record) => record.text)).toEqual([`(continued)\n\n${tableHeader}\n${long}`]);
+  expect(rowRun.records.slice(1).every((record) => record.oversized || record.tokenCount <= 512)).toBe(true);
+  expect(rowRun.diagnostics).toEqual([{ code: 'rag-chunk-over-budget', severity: 'warning', pathname: '/row', message: 'A single table row, list item or code line exceeds the RAG token budget and was retained whole.' }]);
+});
+
+test('splits oversized lists and fences, with continued pieces and a custom non-additive counter', async () => {
+  const items = Array.from({ length: 30 }, (_, index) => `${index + 1}. Step ${index + 1} runs one command and checks its output.`).join('\n');
+  const fence = `\`\`\`sh\n${Array.from({ length: 40 }, (_, index) => `echo "line ${index}"`).join('\n')}\n\`\`\``;
+  const { records } = await planRagRecords([page('/steps', { markdown: `## Steps\n\n${items}\n\n## Script\n\n${fence}` })], { ...input, maxTokens: 80 });
+  const chunks = records.slice(1);
+  expect(chunks[0].text.startsWith('## Steps\n\n1. Step 1 ')).toBe(true);
+  expect(chunks.filter((record) => record.text.startsWith('(continued)\n\n') && /^\d+\. Step/m.test(record.text)).length).toBeGreaterThan(0);
+  const script = chunks.filter((record) => record.headings.includes('## Script'));
+  expect(script[0].text.startsWith('## Script\n\n```sh\n')).toBe(true);
+  expect(script.slice(1).every((record) => record.text.startsWith('(continued)\n\n```sh\n') && record.text.endsWith('\n```'))).toBe(true);
+  expect(chunks.every((record) => !record.oversized && record.tokenCount <= 80)).toBe(true);
+
+  // Distinct words: a candidate is measured whole, never as a sum of rows.
+  const distinct = async (/** @type {string} */ text) => new Set(text.split(/\s+/)).size;
+  const repeated = Array.from({ length: 24 }, (_, index) => `- topic${index % 16} shared words here`).join('\n');
+  const custom = await planRagRecords([page('/custom', { markdown: repeated })], { ...input, maxTokens: 14, count: distinct });
+  expect(custom.records.slice(1).length).toBeGreaterThan(1);
+  for (const record of custom.records.slice(1)) {
+    expect(record.tokenCount).toBe(await distinct(record.text));
+    expect(record.tokenCount).toBeLessThanOrEqual(14);
+  }
+});

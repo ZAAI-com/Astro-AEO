@@ -334,3 +334,16 @@ test('isolation withholds the RAG file and its manifest without a skip finding',
   expect(plan.manifest).toBeUndefined();
   expect(plan.diagnostics.some((entry) => entry.code === 'rag-no-eligible-pages' || entry.code === 'corpus-manifest-no-eligible-pages')).toBe(false);
 });
+
+test('splits an oversized table identically at build and request time', async () => {
+  const header = '| Plan | Seats | Price | Includes |\n| ---- | ----- | ----- | -------- |';
+  const rows = Array.from({ length: 40 }, (_, index) => `| Plan ${index + 1} | ${(index + 1) * 5} | ${(index + 1) * 9} | Email support and onboarding call |`);
+  const request = input({ corpus: { rag: { enabled: true, publish: true } } }, [{ ...page(), markdown: `# Pricing\n\n${header}\n${rows.join('\n')}` }]);
+  const plan = await planCorpusArtifacts(request);
+  const chunks = plan.ragRecords.filter((record) => record.kind === 'chunk');
+  expect(chunks.length).toBeGreaterThan(1);
+  expect(chunks.slice(1).every((record) => record.text.startsWith(`(continued)\n\n${header}\n`))).toBe(true);
+  expect(chunks.every((record) => !record.oversized && record.tokenCount <= 512)).toBe(true);
+  expect(plan.diagnostics.filter((entry) => entry.code === 'rag-chunk-over-budget')).toEqual([]);
+  expect((await planCorpusArtifacts({ ...request, requestTime: true })).ragRecords).toEqual(plan.ragRecords);
+});

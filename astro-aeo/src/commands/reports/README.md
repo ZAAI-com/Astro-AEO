@@ -142,8 +142,9 @@ optional `--base /docs`. Without a manifest, locale/version/index eligibility ma
 unavailable. Missing companions and unestablished runtime inventory are disclosed.
 Companion reconstruction cannot recover private index directives or plugin drop decisions.
 Reconstruction exports available published text, not unavailable source, and may differ
-from private records in trailing newline/footer metadata. Whole fences and indivisible
-blocks remain intact; oversized chunks are disclosed. See [ingestion examples](../../content/corpus/rag/README.md#framework-mappings).
+from private records in trailing newline/footer metadata. Records are chunked as in the
+build: an oversized table, list or fence is split into pieces, other blocks remain intact, and a
+chunk still over the budget is disclosed. See [ingestion examples](../../content/corpus/rag/README.md#framework-mappings).
 
 ### Versioned contracts
 
