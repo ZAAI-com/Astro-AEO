@@ -1,0 +1,53 @@
+astro-aeo/fixtures/consumers/types-consumer/consumer.ts
+  s_c54a7fa4deace4::t_b20d430c7b7dc3 114,116-119,141-142,144,500-528,933-954
+astro-aeo/fixtures/sites/schema-tools/node/src/pages/invalid-additional-types.astro
+  s_c54a7fa4deace4::t_71ca6492167fca 1-5
+astro-aeo/fixtures/sites/schema-tools/shared/Page.astro
+  s_c54a7fa4deace4::t_36999b01c2e6b2 43-46
+astro-aeo/src/entries/components.d.ts
+  s_c54a7fa4deace4::t_51a486a59ddb9e 2-3,12-46,51-54,59-62,64-67,189-190,232-236
+astro-aeo/src/entries/schema.d.ts
+  s_c54a7fa4deace4::t_8f0011e5c32738 1,223-243,246-248,250
+astro-aeo/src/graph/schema/README.md
+  s_c54a7fa4deace4::t_0d840f5cd0c9d9 44-49,100,102-105,107,109-110,120-155,198-203,222-241,287,293-295,317-319,323,341,343-345
+astro-aeo/src/graph/schema/components/ArticleJsonLd.astro
+  s_c54a7fa4deace4::t_0571ceba9b2fe7 3-4,12,15,23,33-44,47,49
+astro-aeo/src/graph/schema/components/EntityJsonLd.astro
+  s_c54a7fa4deace4::t_6fc28519ecfb93 5,9,14,17-20
+astro-aeo/src/graph/schema/components/ItemListJsonLd.astro
+  s_c54a7fa4deace4::t_058e21a45e1313 5,8
+astro-aeo/src/graph/schema/components/OrganizationJsonLd.astro
+  s_c54a7fa4deace4::t_1e530578f468c5 4-5,10-11,13-14,18-26,29,31
+astro-aeo/src/graph/schema/components/ProfilePageJsonLd.astro
+  s_c54a7fa4deace4::t_f6c59801904ad9 5,8
+astro-aeo/src/graph/schema/components/schema-components.e2e.test.js
+  s_c54a7fa4deace4::t_6057e7dc3e9379 26-31
+astro-aeo/src/graph/schema/components/schema-components.ssr.test.js
+  s_c54a7fa4deace4::t_f8a4af1ef6f6d5 69-82
+astro-aeo/src/graph/schema/entity.js
+  s_c54a7fa4deace4::t_9920e3350e149f 232,238,246-269,271-291,296-299
+astro-aeo/src/graph/schema/schema-google.js
+  s_c54a7fa4deace4::t_c27e57cf2b2061 58-63,127,146,152,348-351,353-373,375-389,392-413,415-423,426-433,435,437-461,472,476,484
+astro-aeo/src/graph/schema/schema-google.test.js
+  s_c54a7fa4deace4::t_be5bc125f586a8 349-406
+astro-aeo/src/graph/schema/schema.test.js
+  s_c54a7fa4deace4::t_61546d9876df37 33,129-130,135-195
+astro-aeo/testing/contracts/schema-components.js
+  s_c54a7fa4deace4::t_a2a5ddb4199a72 28-31,49-55,57-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e4bf504c2bfa33f34716831e36e38e75c1238106",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
