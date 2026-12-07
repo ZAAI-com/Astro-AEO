@@ -1,5 +1,15 @@
 import { AUDIT_CATEGORIES, listRules } from '../../src/commands/audit/rules.js';
 
+/**
+ * Optional prose under a rule's heading, one paragraph per entry. A rule without
+ * an entry shows only its severity line.
+ * @type {Readonly<Record<string, string>>}
+ */
+const DESCRIPTIONS = Object.freeze({
+  'audit-loopback-site-allowed':
+    'Only with `astro-aeo audit --allow-loopback`, and only when the audited site origin is a loopback origin (`http://localhost:4322`, `http://127.0.0.1:4321`): a development build. The page scan then leaves out each finding of `schema.invalid-validation-url`, `schema.unsafe-url`, `schema.invalid-id`, `schema.invalid-reference` and `schema.relative-url-base-missing` whose only defect is that origin, and this one note reports how many it replaced. A loopback URL on another origin, and a value with any other defect (credentials, an unsafe scheme), still raises its error. Findings read from the build diagnostics manifest are never replaced: they carry no URL to check. Score neutral.',
+});
+
 /** Render `docs/rules.md`, the page every finding's `helpUrl` points into. */
 export function renderRuleDocs() {
   const lines = [
@@ -20,6 +30,7 @@ export function renderRuleDocs() {
     lines.push(`## Category: ${category}`, '');
     for (const rule of rules) {
       lines.push(`### ${rule.ruleId}`, '', `Severity: ${rule.severity}. Raised by: ${rule.applicability.join(', ')}.`, '');
+      if (DESCRIPTIONS[rule.ruleId]) lines.push(DESCRIPTIONS[rule.ruleId], '');
     }
   }
   return `${lines.join('\n').trimEnd()}\n`;

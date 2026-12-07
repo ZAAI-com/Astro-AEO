@@ -178,6 +178,27 @@ describe('audit CLI', () => {
     }
   });
 
+  test('--allow-loopback turns a loopback build from exit 1 into exit 0 with one note, locally and live', async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-loopback-cli-')));
+    roots.push(root);
+    const graph = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': 'http://localhost:4322/#webpage', url: 'http://localhost:4322/' };
+    const html = `<html lang="en"><head><title>Home</title><meta name="description" content="Home page"><script type="application/ld+json">${JSON.stringify(graph)}</script></head><body><main><h1>Home</h1></main></body></html>`;
+    writeFileSync(join(root, 'index.html'), html);
+    mkdirSync(join(root, '.well-known'));
+    writeFileSync(join(root, '.well-known', 'domain-profile.json'), JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: 'Site', url: 'http://localhost:4322' }));
+    const context = { version: '2.3.0', fetch: async () => new Response(html, { headers: { 'content-type': 'text/html' } }) };
+    for (const target of [root, 'http://localhost:4322/']) {
+      const plain = await runAudit([target, '--format', 'json'], context);
+      const allowed = await runAudit([target, '--format', 'json', '--allow-loopback'], context);
+      expect(plain.exitCode, target).toBe(1);
+      expect(allowed.exitCode, target).toBe(0);
+      const notes = JSON.parse(allowed.output).findings.filter((finding) => finding.ruleId === 'audit-loopback-site-allowed');
+      expect(notes, target).toHaveLength(1);
+    }
+    // On a site that is not loopback the flag is inert.
+    expect((await runAudit([VALID, '--format', 'json', '--allow-loopback'], context)).output).toBe((await runAudit([VALID, '--format', 'json'], context)).output);
+  });
+
   test('records the target relative to the working directory, never absolute', () => {
     const report = JSON.parse(audit([VALID, '--format', 'json'], PACKAGE_ROOT).stdout);
     expect(report.target).toEqual({ kind: 'dist', value: 'fixtures/prebuilt/dist-valid' });

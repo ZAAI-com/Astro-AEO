@@ -46,6 +46,7 @@ export async function runAudit(args, context) {
         heuristics: { type: 'boolean', default: false },
         'schema-target': { type: 'string', default: 'schema' },
         'sarif-root': { type: 'string' },
+        'allow-loopback': { type: 'boolean', default: false },
       },
     });
   } catch (error) {
@@ -88,6 +89,7 @@ export async function runAudit(args, context) {
         discoveryBase: values['discovery-base'],
         heuristics: values.heuristics,
         schemaTarget,
+        allowLoopback: values['allow-loopback'],
         maxPages: values['max-pages'] === 'unlimited' ? 'unlimited' : integer('--max-pages', values['max-pages'], LIVE_DEFAULTS.maxPages, 1, Number.MAX_SAFE_INTEGER),
         allowOrigins: values['allow-origin'] ?? [],
         timeout: integer('--timeout', values.timeout, LIVE_DEFAULTS.timeout, 1, 600_000),
@@ -107,7 +109,7 @@ export async function runAudit(args, context) {
       throw new AuditInvocationError(`build directory not found: ${target}`);
     }
     try {
-      result = auditDist(distDir, { base: values.base, heuristics: values.heuristics, schemaTarget });
+      result = auditDist(distDir, { base: values.base, heuristics: values.heuristics, schemaTarget, allowLoopback: values['allow-loopback'] });
     } catch (error) {
       if (error instanceof UnsafeAuditRootError) throw new AuditInvocationError(error.message);
       throw error;

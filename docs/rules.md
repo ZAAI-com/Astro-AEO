@@ -716,6 +716,12 @@ Severity: warning. Raised by: build.
 
 ## Category: structured-data
 
+### audit-loopback-site-allowed
+
+Severity: info. Raised by: offline, live.
+
+Only with `astro-aeo audit --allow-loopback`, and only when the audited site origin is a loopback origin (`http://localhost:4322`, `http://127.0.0.1:4321`): a development build. The page scan then leaves out each finding of `schema.invalid-validation-url`, `schema.unsafe-url`, `schema.invalid-id`, `schema.invalid-reference` and `schema.relative-url-base-missing` whose only defect is that origin, and this one note reports how many it replaced. A loopback URL on another origin, and a value with any other defect (credentials, an unsafe scheme), still raises its error. Findings read from the build diagnostics manifest are never replaced: they carry no URL to check. Score neutral.
+
 ### authored-jsonld-invalid
 
 Severity: warning. Raised by: build.

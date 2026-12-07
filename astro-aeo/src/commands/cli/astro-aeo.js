@@ -39,6 +39,8 @@ Options for "validate":
 Options for "audit":
   --heuristics                 Include score-neutral editorial advice
   --schema-target <target>     schema (default) or google: provider field checks
+  --allow-loopback             On a loopback site (localhost), replace schema URL errors
+                               caused only by that origin with one info note
   --format <name>   terminal (default), json, sarif, html, markdown, github, or junit
   --output <file>   Write the report to a file instead of standard output
   --fail-on <level> Exit 1 on findings at this level: error (default), warning, or none

@@ -290,6 +290,8 @@ const RULE_LIST = Object.freeze([
     ],
   ),
   ...rules('structured-data', 'warning', ['build'], ['authored-jsonld-invalid', 'authored-jsonld-malformed', 'managed-graph-canonical-missing', 'plugin-graph-validation', 'schema-map-anonymous-entity', 'schema.scalar-conflict-resolved']),
+  // Rules the 2.3 audit adds.
+  ...rules('structured-data', 'info', ['offline', 'live'], ['audit-loopback-site-allowed']),
 ]);
 
 /** @type {ReadonlyMap<string, AuditRule>} */

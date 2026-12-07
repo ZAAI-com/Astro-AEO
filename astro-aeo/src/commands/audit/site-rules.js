@@ -5,6 +5,7 @@ import { createFinding, fromGraphFinding } from './finding.js';
 import { auditEditorial } from './editorial.js';
 import { checkGoogleSchema } from '../../graph/schema/schema-google.js';
 import { documentUrlFor } from './facts.js';
+import { LOOPBACK_ONLY, causedOnlyByLoopback, loopbackSiteOrigin } from './loopback.js';
 
 /**
  * Site-wide rules over `PageFacts`. Every cross-page check goes through a map
@@ -35,15 +36,19 @@ const UNRESOLVED_REFERENCE = 'schema.unresolved-reference';
 
 /**
  * @param {readonly PageFacts[]} pages
- * @param {{ links?: LinkResolver; siteUrl?: string; heuristics?: boolean; schemaTarget?: 'schema' | 'google'; now?: Date; inventoryComplete?: boolean }} [options]
+ * @param {{ links?: LinkResolver; siteUrl?: string; heuristics?: boolean; schemaTarget?: 'schema' | 'google'; now?: Date; inventoryComplete?: boolean; allowLoopback?: boolean }} [options]
+ *   `allowLoopback` (`--allow-loopback`): when `siteUrl` is a loopback origin, schema findings
+ *   caused only by that origin carry `LOOPBACK_ONLY`; the caller passes the list through
+ *   `collapseLoopback` after its own deduplication.
  * @returns {Finding[]}
  */
 export function auditPages(pages, options = {}) {
   /** @type {Finding[]} */
   const findings = [];
   const now = options.now ?? new Date();
+  const loopback = options.allowLoopback ? loopbackSiteOrigin(options.siteUrl) : undefined;
   const graphs = new Map();
-  for (const page of pages) graphs.set(page, readPageGraph(page, options.siteUrl, findings));
+  for (const page of pages) graphs.set(page, readPageGraph(page, options.siteUrl, findings, loopback));
   const knownIds = new Set();
   for (const graph of graphs.values()) for (const entry of graph.entries) collectDefinitions(entry.entity, knownIds, true);
   const documents = new Set(pages.map((page) => documentIdentity(page.documentUrl ?? documentUrlFor(page.url, page.canonical, options.siteUrl))).filter(Boolean));
@@ -133,9 +138,13 @@ function auditMarkdown(page, findings) {
  * valid entity of the page, so a sibling in the same `@graph` or another script
  * resolves, while an `@id` defined on another page stays a legitimate reference.
  *
+ * With `loopback` (the site's loopback origin), a finding caused only by that
+ * origin is marked `LOOPBACK_ONLY`.
+ *
  * @param {PageFacts} page @param {string | undefined} siteUrl @param {Finding[]} findings
+ * @param {string} [loopback]
  */
-function readPageGraph(page, siteUrl, findings) {
+function readPageGraph(page, siteUrl, findings, loopback) {
   const canonical = page.documentUrl ?? documentUrlFor(page.url, page.canonical, siteUrl);
   const options = {
     ...(canonical ? { documentCanonical: canonical } : {}),
@@ -155,16 +164,15 @@ function readPageGraph(page, siteUrl, findings) {
       const { '@context': _context, ...withoutContext } = entity;
       const result = validateGraph(/** @type {any} */ ([withoutContext]), options);
       for (const graphFinding of result.findings.filter((item) => item.code !== UNRESOLVED_REFERENCE)) {
-        findings.push(
-          withScriptRegion(
-            page,
-            {
-              ...fromGraphFinding({ ...graphFinding, pathname: page.url }),
-              ...(page.file ? { file: page.file } : {}),
-            },
-            scriptIndex,
-          ),
+        const finding = withScriptRegion(
+          page,
+          {
+            ...fromGraphFinding({ ...graphFinding, pathname: page.url }),
+            ...(page.file ? { file: page.file } : {}),
+          },
+          scriptIndex,
         );
+        findings.push(loopback && causedOnlyByLoopback(graphFinding, withoutContext, canonical, loopback) ? Object.assign(finding, { [LOOPBACK_ONLY]: true }) : finding);
       }
       if (result.valid) {
         entries.push(...result.graph.entries);

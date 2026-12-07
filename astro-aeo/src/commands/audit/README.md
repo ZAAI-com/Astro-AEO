@@ -41,6 +41,7 @@ attributes are checked both offline and live, except on noindex pages.
 | `--allow-origin <origin>` | URL only, repeatable. Another origin the crawl may follow. |
 | `--timeout <ms>` | URL only. Per-request timeout, default `10000`. |
 | `--concurrency <n>` | URL only. Parallel requests from `1` to `32`, default `8`. |
+| `--allow-loopback` | Accept a development build whose site origin is a loopback origin. See [Loopback development builds](#loopback-development-builds). |
 
 Exit codes: `0` pass, `1` findings at or above `--fail-on`, `2` bad invocation or a target that cannot
 be reached. Scores never affect the exit code.
@@ -68,6 +69,22 @@ are omitted. SARIF file regions and GitHub annotations use paths relative to the
 unless `--sarif-root` is given (see [SARIF paths](#sarif-paths)). URL-only findings keep URL evidence and receive Action
 annotations/summary entries without a fictitious repository file. The composite Action creates
 SARIF, annotations, and its summary from one audit.
+
+### Loopback development builds
+
+A build made with `site: 'http://localhost:4322'` puts that origin into every JSON-LD URL and ID,
+and the schema graph validator rejects loopback hosts, so the audit reports an error for each of
+them and exits `1`. With `--allow-loopback`, and only when the audited site origin (from the build
+metadata, or the URL target) is a loopback origin, the page scan leaves out each finding of
+`schema.invalid-validation-url`, `schema.unsafe-url`, `schema.invalid-id`,
+`schema.invalid-reference` and `schema.relative-url-base-missing` whose only defect is that
+origin: the offending value is checked again with the origin's host swapped for a public one, and
+the finding is left out only if the value then passes. One info finding,
+`audit-loopback-site-allowed`, says how many it replaced; it deducts nothing, and the replaced
+findings count nowhere. A loopback URL on another origin, a value with a second defect
+(credentials, an unsafe scheme) and every finding read from the build diagnostics manifest (which
+carries no URL) keep their errors. On a site that is not loopback the flag changes nothing, and
+without it the output is unchanged. The composite Action passes the flag through its `args` input.
 
 ### SARIF paths
 
@@ -277,6 +294,7 @@ Paths are relative to this folder.
 | `report.js` | Builds and serializes the deterministic `AuditReportV1`, with a total order over findings. |
 | `local.js` | `auditDist`: the offline audit of a build directory. Runs `validateDist` and reads the private `.astro/aeo-cache` manifests when they exist. |
 | `live.js` | `auditLive`: the anonymous, bounded crawl of a deployed site. |
+| `loopback.js` | `--allow-loopback`: decides whether a schema finding is caused only by the site's loopback origin, and collapses the marked findings into one `audit-loopback-site-allowed` note after deduplication. |
 | `live-discovery.js` | The `--discovery` checks of a deployed site's advertised discovery and corpus artifacts. |
 | `build.js` | `recommendedAuditDiagnostics`: the offline rules a build can answer from its page model, as diagnostics for `validation.onBuild: 'recommended'`. Build time. |
 | `validate.js` | `validateDist` and `ValidateResult`: the frozen checks of `astro-aeo validate`. |
@@ -368,6 +386,7 @@ All audit tests run in the `unit` project.
 | `regions.test.js` | Source locations. |
 | `score.test.js`, `report.test.js` | Scoring, report order, byte-stable serialization and the wire schema keys. |
 | `local.test.js` | Offline audit over temporary builds and `fixtures/prebuilt/dist-broken`. |
+| `loopback.test.js` | `--allow-loopback` offline and live: the note, a foreign loopback URL, a second defect, a site that is not loopback, a manifest finding. |
 | `live.test.js`, `live-discovery.test.js` | Crawl against a local HTTP server or an injected `fetch`, and bounded discovery. |
 | `build.test.js` | Diagnostics for `validation.onBuild: 'recommended'`. |
 | `validate.test.js`, `validate-corpus.test.js` | The validator, over `fixtures/prebuilt/` and temporary corpora. |
