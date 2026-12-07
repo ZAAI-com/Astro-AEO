@@ -41,9 +41,14 @@ describe('action.yml', () => {
     expect(run).toMatch(/--summary-output "\$summary" "\$\{sarif_root\[@\]\}" \$AEO_ARGS\n/);
   });
 
-  test('uploads only a report that was written, wherever sarif-file points', () => {
-    expect(steps[0].run).toContain('/* | [A-Za-z]:[\\\\/]*) sarif=$AEO_SARIF ;;');
-    expect(steps[0].run).toContain('if [ -f "$sarif" ]; then echo "sarif-written=true" >> "$GITHUB_OUTPUT"; fi');
+  test('uploads only a report this run wrote, wherever sarif-file points', () => {
+    const run = steps[0].run;
+    expect(run).toContain('/* | [A-Za-z]:[\\\\/]*) sarif=$AEO_SARIF ;;');
+    // A report left from an earlier run is removed before the audit, so it is never uploaded.
+    const removal = run.indexOf('rm -f -- "$sarif"\n');
+    expect(removal).toBeGreaterThan(run.indexOf('sarif=$PWD/$AEO_SARIF ;;'));
+    expect(removal).toBeLessThan(run.indexOf('npx --no-install astro-aeo audit'));
+    expect(run.indexOf('if [ -f "$sarif" ]; then echo "sarif-written=true" >> "$GITHUB_OUTPUT"; fi')).toBeGreaterThan(run.indexOf('code=$?'));
     expect(steps[1].if).toContain("inputs.upload-sarif == 'true' && steps.audit.outputs.sarif-written == 'true'");
     expect(steps[1].if).not.toContain('hashFiles');
     expect(steps[1].with.sarif_file).toContain('steps.audit.outputs.sarif-file');

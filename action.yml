@@ -71,15 +71,17 @@ runs:
           ')
           if [ -n "$root" ]; then sarif_root=(--sarif-root "$root"); fi
         fi
-        # shellcheck disable=SC2086
-        npx --no-install astro-aeo audit "$AEO_TARGET" --format sarif --output "$AEO_SARIF" --fail-on "$AEO_FAIL_ON" --github-output "$annotations" --summary-output "$summary" "${sarif_root[@]}" $AEO_ARGS
-        code=$?
-        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
-        # An absolute sarif-file stays as given; the upload runs only when the report was written.
+        # An absolute sarif-file stays as given. A report left from an earlier run is removed first, so
+        # the upload runs only when this run wrote the report.
         case "$AEO_SARIF" in
           /* | [A-Za-z]:[\\/]*) sarif=$AEO_SARIF ;;
           *) sarif=$PWD/$AEO_SARIF ;;
         esac
+        rm -f -- "$sarif"
+        # shellcheck disable=SC2086
+        npx --no-install astro-aeo audit "$AEO_TARGET" --format sarif --output "$AEO_SARIF" --fail-on "$AEO_FAIL_ON" --github-output "$annotations" --summary-output "$summary" "${sarif_root[@]}" $AEO_ARGS
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
         echo "sarif-file=$sarif" >> "$GITHUB_OUTPUT"
         if [ -f "$sarif" ]; then echo "sarif-written=true" >> "$GITHUB_OUTPUT"; fi
         cat "$annotations"
