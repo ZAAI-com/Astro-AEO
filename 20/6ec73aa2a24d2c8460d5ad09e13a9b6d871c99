@@ -1,0 +1,39 @@
+.changeset/review-followups.md
+  s_47b73e40759603::t_3bf415a6e241bd 8
+astro-aeo/src/discovery/sitemap/README.md
+  s_47b73e40759603::t_e184c9a63c19c3 55,66,89-91
+astro-aeo/src/discovery/sitemap/build/sitemap-finalize.js
+  s_47b73e40759603::t_f475d2998ec8b6 8,64
+astro-aeo/src/discovery/sitemap/build/sitemap-finalize.test.js
+  s_47b73e40759603::t_0fddc8a2ee8046 156-170
+astro-aeo/src/discovery/sitemap/sitemap-alias-name.js
+  s_47b73e40759603::t_63f649d9f0587d 4,16-30
+astro-aeo/src/request/serving/owned-artifacts.js
+  s_6b0bd54f17a2c0::t_4a1b30e0bd0445 4,18,20
+astro-aeo/src/request/serving/owned-artifacts.test.js
+  s_47b73e40759603::t_891596853cf6c7 20-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "206ec73aa2a24d2c8460d5ad09e13a9b6d871c99",
+  "prompts": {},
+  "sessions": {
+    "s_47b73e40759603": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c1e4a52-3b8d-4f6a-9e21-5d0c8b7a6f13",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_6b0bd54f17a2c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "469f25ba-91c8-4e96-bf5c-685fe508d21e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
