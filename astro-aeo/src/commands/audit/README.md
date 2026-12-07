@@ -153,6 +153,19 @@ JSON-LD. Required Google fields produce warnings with the existing readiness ded
 and live URLs, with all report formats. Neither flag changes the integration's on-build audit or
 `validate`.
 
+Every audit also checks schema.org property domains (`schema.property-outside-domain`, a warning):
+a property on a JSON-LD node whose types do not define it, themselves or through a parent type,
+such as `brand` on a `SoftwareApplication`. The message names up to five types that declare the
+property. It reads every JSON-LD script of the rendered page, the integration's managed graph
+included, and checks each node with an `@type` at any depth when the script's `@context` is
+schema.org (`https://schema.org` or `http://schema.org`, with or without a trailing slash, as the
+context or as `@vocab`). It skips nodes with a type the vocabulary does not know, keys that start
+with `@` or contain `:`, terms an object context defines, the property a Role node qualifies, and
+`-input` and `-output` constraints on an Action. With several types, one defining type is enough.
+The vocabulary is generated from the installed `schema-dts`, so it matches what the typed builders
+accept, pending schema.org terms included. The build's `validation.onBuild: 'recommended'` does
+not run it: its page model carries no `@context`.
+
 Schema.org validity and Google support are distinct. `FAQPage` and `TechArticle` output remains
 available, but neither receives a current Google profile here. Explicit `eligibility="google"`
 requests explain this at `info` severity; site-wide Google checks skip unsupported types.
@@ -294,6 +307,8 @@ Paths are relative to this folder.
 | `report.js` | Builds and serializes the deterministic `AuditReportV1`, with a total order over findings. |
 | `local.js` | `auditDist`: the offline audit of a build directory. Runs `validateDist` and reads the private `.astro/aeo-cache` manifests when they exist. |
 | `live.js` | `auditLive`: the anonymous, bounded crawl of a deployed site. |
+| `vocabulary.js` | `propertiesOutsideDomain`: the `schema.property-outside-domain` check over one parsed JSON-LD script, reading the generated table. |
+| `schema-vocabulary.js` | Generated, never edited: every schema.org type `schema-dts` declares, with its parent types and its own properties (`node ops/generators/generate-schema-vocabulary.mjs`). |
 | `loopback.js` | `--allow-loopback`: decides whether a schema finding is caused only by the site's loopback origin, and collapses the marked findings into one `audit-loopback-site-allowed` note after deduplication. |
 | `live-discovery.js` | The `--discovery` checks of a deployed site's advertised discovery and corpus artifacts. |
 | `build.js` | `recommendedAuditDiagnostics`: the offline rules a build can answer from its page model, as diagnostics for `validation.onBuild: 'recommended'`. Build time. |
@@ -328,6 +343,10 @@ Enforced by `testing/checks/architecture.test.js`.
   when the registry lists a code no source mentions.
 - `docs/rules.md` is generated from the registry (`node ops/generators/generate-rule-docs.mjs`,
   run in `astro-aeo/`) and `rules.test.js` compares it byte for byte. Never edit it by hand.
+- `schema-vocabulary.js` is generated from the installed `schema-dts` and compared byte for byte
+  by `ops/generators/schema-vocabulary.test.js`; after a `schema-dts` upgrade, regenerate it with
+  `node ops/generators/generate-schema-vocabulary.mjs` in `astro-aeo/`. Only `vocabulary.js` reads
+  it, and the whole folder is in the Node zone, so it never enters a server build.
 - The order of `AUDIT_CATEGORIES` is part of the report contract.
 - `site-rules.js` runs over `PageFacts`, which `local.js` (a build directory), `live.js` (an
   anonymous, origin-allowlisted crawl) and `build.js` (`validation.onBuild: 'recommended'`) each
@@ -387,6 +406,7 @@ All audit tests run in the `unit` project.
 | `regions.test.js` | Source locations. |
 | `score.test.js`, `report.test.js` | Scoring, report order, byte-stable serialization and the wire schema keys. |
 | `local.test.js` | Offline audit over temporary builds and `fixtures/prebuilt/dist-broken`. |
+| `vocabulary.test.js` | `schema.property-outside-domain`: own, inherited and multiple-parent types, several types, nesting, contexts, Role and Action exceptions. The table's freshness is checked by `ops/generators/schema-vocabulary.test.js`. |
 | `loopback.test.js` | `--allow-loopback` offline and live: the note, a foreign loopback URL, a second defect, a site that is not loopback, a manifest finding. |
 | `live.test.js`, `live-discovery.test.js` | Crawl against a local HTTP server or an injected `fetch`, and bounded discovery. |
 | `build.test.js` | Diagnostics for `validation.onBuild: 'recommended'`. |

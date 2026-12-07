@@ -58,6 +58,8 @@ Run them from any directory.
 | `report-schemas.mjs` | Builds the report, page snapshot and processing trace schemas | Imported by `generate-schema.mjs`, `check-schema.mjs` |
 | `rule-docs.mjs` | `renderRuleDocs`: renders `docs/rules.md` from the audit rule registry | Imported by `generate-rule-docs.mjs`, `src/commands/audit/rules.test.js` (which fails when `docs/rules.md` is stale) |
 | `generate-rule-docs.mjs` | Writes `docs/rules.md` | By hand: `node ops/generators/generate-rule-docs.mjs` in `astro-aeo/` (the header of `docs/rules.md` spells the command from the repository root) |
+| `schema-vocabulary.mjs` | `renderSchemaVocabulary`: reads the installed `schema-dts` declarations with the TypeScript 5.5 compiler API (`typescript-floor`) and renders the schema.org type table of the audit rule `schema.property-outside-domain`, laid out exactly as Biome formats it | Imported by `generate-schema-vocabulary.mjs` and its colocated `schema-vocabulary.test.js` (which fails when the table is stale) |
+| `generate-schema-vocabulary.mjs` | Writes `src/commands/audit/schema-vocabulary.js` | By hand after a `schema-dts` upgrade: `node ops/generators/generate-schema-vocabulary.mjs` in `astro-aeo/` |
 
 | Command | Does |
 | --- | --- |

@@ -6,6 +6,7 @@ import { auditEditorial } from './editorial.js';
 import { checkGoogleSchema } from '../../graph/schema/schema-google.js';
 import { documentUrlFor } from './facts.js';
 import { LOOPBACK_ONLY, causedOnlyByLoopback, loopbackSiteOrigin } from './loopback.js';
+import { propertiesOutsideDomain } from './vocabulary.js';
 
 /**
  * Site-wide rules over `PageFacts`. Every cross-page check goes through a map
@@ -159,6 +160,11 @@ function readPageGraph(page, siteUrl, findings, loopback) {
     } catch {
       findings.push(withScriptRegion(page, at(page, 'authored-jsonld-malformed', 'error', 'A JSON-LD script is not valid JSON.'), scriptIndex));
       continue;
+    }
+    for (const outside of propertiesOutsideDomain(parsed)) {
+      const types = outside.types.join(', ');
+      const defined = outside.definedBy.length ? `; types that declare it include ${outside.definedBy.join(', ')}` : '; no schema.org type declares it';
+      findings.push(withScriptRegion(page, { ...at(page, 'schema.property-outside-domain', 'warning', `"${outside.property}" is not a property of ${types}${defined}`), evidence: outside.pointer }, scriptIndex));
     }
     for (const entity of graphEntities(parsed)) {
       const { '@context': _context, ...withoutContext } = entity;

@@ -806,6 +806,12 @@ Severity: error. Raised by: build.
 
 Severity: error. Raised by: build.
 
+### schema.property-outside-domain
+
+Severity: warning. Raised by: offline, live.
+
+A property on a schema.org node whose types do not define it, either themselves or through a parent type: `brand` on a `SoftwareApplication`, for example. The message names the property, the node's types and up to five types that declare the property. The audit reads every JSON-LD script of a built page, the managed graph included, and checks each node with an `@type` at any depth when the script's `@context` is schema.org (`https://schema.org` or `http://schema.org`, with or without a trailing slash, as the context or as `@vocab`). It skips a node with a type the vocabulary does not know, keys that start with `@` or contain `:`, terms the context defines, the property a Role node qualifies, and `-input` and `-output` constraints on an Action. With several types, a property one of them defines is fine. The vocabulary is generated from the installed `schema-dts` declarations, so it matches what the typed builders accept, pending schema.org terms included.
+
 ### schema.relative-url-base-missing
 
 Severity: error. Raised by: build.
