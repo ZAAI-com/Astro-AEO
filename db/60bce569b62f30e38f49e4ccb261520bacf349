@@ -1,0 +1,23 @@
+.changeset/review-followups.md
+  s_47b73e40759603::t_c202d65d0dc3d0 1-7
+astro-aeo/src/engine/config/config.js
+  s_47b73e40759603::t_ce8d195bbc985b 97
+astro-aeo/src/engine/config/config.test.js
+  s_47b73e40759603::t_39f1f22e3d1d2d 686-691
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "db60bce569b62f30e38f49e4ccb261520bacf349",
+  "prompts": {},
+  "sessions": {
+    "s_47b73e40759603": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c1e4a52-3b8d-4f6a-9e21-5d0c8b7a6f13",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
