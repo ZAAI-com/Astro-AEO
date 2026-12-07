@@ -1,0 +1,29 @@
+.changeset/review-fixes-request.md
+  s_9a7d60c9cc7bf5::t_654bb76a020359 1-7
+astro-aeo/src/request/analytics/README.md
+  s_8c6457bf79c4da::t_33a4c5d6d6b379 37-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "22bfb51e2d1ec2b0753a54e8bd340cd978991ba2",
+  "prompts": {},
+  "sessions": {
+    "s_8c6457bf79c4da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6514463c-74da-4e84-b7f0-c85487ce2a82",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_9a7d60c9cc7bf5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44580994-6f79-45e2-a073-b5af8b9749d1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
