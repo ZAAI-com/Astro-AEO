@@ -17,7 +17,9 @@ describe('published configuration schema', () => {
     const adapter = (value) => conforms({ analytics: { adapter: value } });
     expect(adapter({ type: 'webhook', url: 'https://hooks.example.test:8443/v1?team=a' })).toBe(true);
     expect(adapter({ type: 'opentelemetry', endpoint: 'https://[::1]:4318/v1/metrics' })).toBe(true);
-    for (const url of ['https://hooks.example.test:99999', 'https://user:secret@hooks.example.test', 'https://hooks.example.test/#x', 'http://hooks.example.test']) {
+    // Leading zeros in a port, as `new URL` accepts them.
+    for (const url of ['https://hooks.example.test:00080/v1', 'https://hooks.example.test:065535']) expect(adapter({ type: 'webhook', url }), url).toBe(true);
+    for (const url of ['https://hooks.example.test:99999', 'https://hooks.example.test:0065536', 'https://user:secret@hooks.example.test', 'https://hooks.example.test/#x', 'http://hooks.example.test']) {
       expect(adapter({ type: 'webhook', url }), url).toBe(false);
     }
     expect(adapter({ type: 'jsonl', path: '.astro/aeo-analytics/events-v1.jsonl' })).toBe(true);
