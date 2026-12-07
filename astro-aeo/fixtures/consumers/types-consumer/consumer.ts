@@ -111,7 +111,12 @@ import {
   validateGraph,
 } from 'astro-aeo/schema';
 import type {
+  MultiTypeEntity,
   Person,
+  SchemaEntity as SchemaEntityOf,
+  SchemaTypeName,
+  SchemaTypeNames,
+  ThingOf,
   WebPage,
 } from 'astro-aeo/schema';
 import type {
@@ -133,7 +138,10 @@ import type {
   FaqJsonLdProps,
   HowToJsonLdProps,
   OrganizationJsonLdProps,
+  ProductJsonLdProps,
+  SoftwareApplicationJsonLdProps,
   SpeakableJsonLdProps,
+  AdditionalSchemaTypes,
 } from 'astro-aeo/components';
 
 // The integration is callable with no arguments and yields an AstroIntegration.
@@ -489,6 +497,35 @@ ArticleJsonLd({ headline: 'Invalid', type: 'NewsArticle' });
 FaqJsonLd({ items: [], eligibility: 'bing' });
 // @ts-expect-error inLanguage is one language tag string.
 FaqJsonLd({ items: [], inLanguage: ['de-DE'] });
+// A one-entity component adds types after its own; naming the list in the props type widens entity.
+export const appAndProduct: SoftwareApplicationJsonLdProps<['Product']> = {
+  additionalTypes: ['Product'],
+  entity: { name: 'Powerbeat', operatingSystem: 'iOS', brand: { '@id': 'https://example.com/#organization' } },
+};
+SoftwareApplicationJsonLd(appAndProduct);
+export const appAndProductProps: SoftwareApplicationJsonLdProps = appAndProduct;
+export const extraTypes: AdditionalSchemaTypes = ['Product', 'Brand'];
+SoftwareApplicationJsonLd({ entity: { name: 'App' }, additionalTypes: ['Product'] });
+ProductJsonLd({ entity: { name: 'Tool' }, additionalTypes: [] });
+ArticleJsonLd({ headline: 'News', type: 'BlogPosting', additionalTypes: ['NewsArticle'] });
+export const orgAndBrand: OrganizationJsonLdProps = { name: 'Example', additionalTypes: ['Brand'] };
+export const productProps: ProductJsonLdProps = { entity: { name: 'Tool' } };
+// @ts-expect-error Neither SoftwareApplication nor Product defines notAProperty.
+export const appAndProductInvalid: SoftwareApplicationJsonLdProps<['Product']> = { additionalTypes: ['Product'], entity: { name: 'Powerbeat', notAProperty: 1 } };
+// @ts-expect-error The own type is not listed again.
+export const appTwice: SoftwareApplicationJsonLdProps<['SoftwareApplication']> = { additionalTypes: ['SoftwareApplication'], entity: { name: 'Powerbeat' } };
+// @ts-expect-error A further type is listed once.
+export const productTwice: SoftwareApplicationJsonLdProps<['Product', 'Product']> = { additionalTypes: ['Product', 'Product'], entity: { name: 'Powerbeat' } };
+// @ts-expect-error An unnamed list does not repeat the own type either.
+SoftwareApplicationJsonLd({ entity: { name: 'App' }, additionalTypes: ['SoftwareApplication'] });
+// @ts-expect-error An unnamed list does not repeat the own type either.
+ProductJsonLd({ entity: { name: 'Tool' }, additionalTypes: ['Brand', 'Product'] });
+// @ts-expect-error Organization is the component's own type.
+export const orgTwice: OrganizationJsonLdProps = { name: 'Example', additionalTypes: ['Organization', 'Brand'] };
+// @ts-expect-error Every further type is a Schema.org type.
+SoftwareApplicationJsonLd({ entity: { name: 'App' }, additionalTypes: ['Spaceship'] });
+// @ts-expect-error Without a named list, entity keeps the component's own type.
+SoftwareApplicationJsonLd({ entity: { name: 'App', brand: { '@id': '#brand' } }, additionalTypes: ['Product'] });
 export const head: AeoHeadProps = {
   title: 'Hello',
   description: 'A page.',
@@ -893,6 +930,28 @@ createThing('Brand', { '@type': 'Organization', name: 'Example' });
 createThing('Brand', { '@context': 'https://schema.org', name: 'Example' });
 // @ts-expect-error Spaceship is no Schema.org type.
 createThing('Spaceship', { name: 'Example' });
+// A list of two or more types takes a property any of them defines, and keeps the caller's order.
+export const powerbeat = createThing(['SoftwareApplication', 'Product'], {
+  name: 'Powerbeat',
+  operatingSystem: 'iOS',
+  brand: ref(createOrganization({ '@id': 'https://example.com/#organization', name: 'Example' })),
+});
+export const powerbeatTypes: readonly ['SoftwareApplication', 'Product'] = powerbeat['@type'];
+export const thingWithTypes: SchemaEntity = powerbeat;
+export const typeNames: SchemaTypeNames = ['LocalBusiness', 'Organization'];
+export const typeName: SchemaTypeName = 'Brand';
+export const businessAndOrganization: SchemaEntityOf<ThingOf<['LocalBusiness', 'Organization']>> = createThing(['LocalBusiness', 'Organization'], { name: 'Shop', brand: { '@type': 'Brand', name: 'Example' } });
+export const threeTypes: SchemaEntityOf<MultiTypeEntity<['SoftwareApplication', 'Product', 'CreativeWork']>> = createThing(['SoftwareApplication', 'Product', 'CreativeWork'], { name: 'Powerbeat', abstract: 'Training app' });
+// @ts-expect-error Neither SoftwareApplication nor Product defines notAProperty.
+createThing(['SoftwareApplication', 'Product'], { name: 'Powerbeat', notAProperty: 1 });
+// @ts-expect-error A list names one type at most once.
+createThing(['Product', 'Product'], { name: 'Powerbeat' });
+// @ts-expect-error A list of one name is no list of types; pass the name itself.
+createThing(['Product'], { name: 'Powerbeat' });
+// @ts-expect-error Every name in the list is a Schema.org type.
+createThing(['Product', 'Spaceship'], { name: 'Powerbeat' });
+// @ts-expect-error The builder owns @type for a list too.
+createThing(['SoftwareApplication', 'Product'], { '@type': 'Product', name: 'Powerbeat' });
 // @ts-expect-error A named builder checks its properties too.
 createPerson({ name: 'Ada', applicationCategory: 'BusinessApplication' });
 

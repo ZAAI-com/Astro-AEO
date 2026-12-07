@@ -229,11 +229,13 @@ export function createLocalBusiness(input) {
 
 /**
  * Build an entity of any Schema.org type. The named builders are this function with a fixed type.
+ * A list of two or more different names writes `@type` as that list, in the caller's order.
  * @param {unknown} type
  * @param {unknown} input
  * @returns {ReturnType<typeof createEntity>}
  */
 export function createThing(type, input) {
+  if (Array.isArray(type)) return buildEntity(typeList(type), input);
   if (typeof type !== 'string' || type.trim() === '') {
     throw new TypeError('createThing type must be one non-empty Schema.org type name');
   }
@@ -241,14 +243,60 @@ export function createThing(type, input) {
 }
 
 /**
+ * Copy and check a list of type names: two or more, each a non-empty string, none twice.
+ * @param {unknown[]} list
+ * @returns {string[]}
+ */
+function typeList(list) {
+  const types = Array.from(list);
+  if (types.length < 2) {
+    throw new TypeError('createThing type list must name two or more Schema.org types; pass one type as a string');
+  }
+  const seen = new Set();
+  for (const name of types) {
+    if (typeof name !== 'string' || name.trim() === '') {
+      throw new TypeError('createThing type list must hold only non-empty Schema.org type names');
+    }
+    if (seen.has(name)) throw new TypeError(`createThing type list names ${JSON.stringify(name)} more than once`);
+    seen.add(name);
+  }
+  return /** @type {string[]} */ (types);
+}
+
+/**
+ * The `@type` of a component's one entity: its own type alone, or, when `additionalTypes` names
+ * further types, a new list of its own type and then those names in the caller's order. Not part of
+ * the public API; the JSON-LD components use it for their `additionalTypes` prop.
  * @param {string} type
+ * @param {unknown} additionalTypes
+ * @returns {string | string[]}
+ */
+export function componentTypes(type, additionalTypes) {
+  if (additionalTypes === undefined || additionalTypes === null) return type;
+  if (!Array.isArray(additionalTypes)) throw new TypeError('additionalTypes must be a list of Schema.org type names');
+  if (additionalTypes.length === 0) return type;
+  const types = [type];
+  for (const name of additionalTypes) {
+    if (typeof name !== 'string' || name.trim() === '') {
+      throw new TypeError('additionalTypes must hold only non-empty Schema.org type names');
+    }
+    if (name === type) throw new TypeError(`additionalTypes repeats the component's own type ${JSON.stringify(name)}`);
+    if (types.includes(name)) throw new TypeError(`additionalTypes names ${JSON.stringify(name)} more than once`);
+    types.push(name);
+  }
+  return types;
+}
+
+/**
+ * @param {string | string[]} type
  * @param {unknown} input
  * @returns {Record<string, any>}
  */
 function buildEntity(type, input) {
-  if (!isPlainObject(input)) throw new TypeError(`${type} builder input must be a plain object`);
-  if (Object.hasOwn(input, '@type')) throw new TypeError(`${type} builder owns @type`);
-  if (Object.hasOwn(input, '@context')) throw new TypeError(`${type} builder input must not contain @context`);
+  const label = Array.isArray(type) ? type.join(', ') : type;
+  if (!isPlainObject(input)) throw new TypeError(`${label} builder input must be a plain object`);
+  if (Object.hasOwn(input, '@type')) throw new TypeError(`${label} builder owns @type`);
+  if (Object.hasOwn(input, '@context')) throw new TypeError(`${label} builder input must not contain @context`);
   return createEntity({ '@type': type, ...input });
 }
 

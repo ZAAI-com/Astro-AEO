@@ -30,6 +30,7 @@ import {
   serializeGraph,
   validateGraph,
 } from '../../entries/schema.js';
+import { componentTypes } from './entity.js';
 
 const pageId = 'https://example.com/docs/page#webpage';
 
@@ -125,10 +126,71 @@ describe('schema entity builders', () => {
     expect(() => createThing('Brand', { name: Number.NaN })).toThrow(/Non-finite/);
   });
 
-  test('createThing takes exactly one non-empty type name', () => {
-    for (const type of ['', '  ', ['SoftwareApplication', 'Product'], undefined, 42]) {
+  test('createThing takes one non-empty type name or a list', () => {
+    for (const type of ['', '  ', undefined, 42, { 0: 'Product', 1: 'Service', length: 2 }]) {
       expect(() => createThing(type, { name: 'Example' })).toThrow(new TypeError('createThing type must be one non-empty Schema.org type name'));
     }
+  });
+
+  test('createThing writes a list of types in the caller order', () => {
+    const types = ['SoftwareApplication', 'Product'];
+    const input = { name: 'Powerbeat', operatingSystem: 'iOS', brand: { '@id': 'https://example.com/#organization' } };
+    const app = createThing(types, input);
+    types.push('Service');
+
+    expect(app).toEqual({
+      '@type': ['SoftwareApplication', 'Product'],
+      name: 'Powerbeat',
+      operatingSystem: 'iOS',
+      brand: { '@id': 'https://example.com/#organization' },
+    });
+    expect(Object.keys(app)[0]).toBe('@type');
+    expect(createThing(['Product', 'SoftwareApplication'], { name: 'Powerbeat' })['@type']).toEqual(['Product', 'SoftwareApplication']);
+    expect(createThing(['SoftwareApplication', 'Product', 'CreativeWork'], { name: 'Powerbeat' })['@type']).toEqual(['SoftwareApplication', 'Product', 'CreativeWork']);
+  });
+
+  test('createThing allows a type together with its own parent', () => {
+    expect(createThing(['LocalBusiness', 'Organization'], { name: 'Shop' })).toEqual({ '@type': ['LocalBusiness', 'Organization'], name: 'Shop' });
+  });
+
+  test('createThing refuses a list that is too short, blank or repeats a name', () => {
+    for (const type of [[], ['Product']]) {
+      expect(() => createThing(type, { name: 'Example' })).toThrow(new TypeError('createThing type list must name two or more Schema.org types; pass one type as a string'));
+    }
+    for (const type of [
+      ['Product', ''],
+      ['Product', '  '],
+      ['Product', 42],
+      ['Product', undefined],
+      ['Product', ['Service']],
+    ]) {
+      expect(() => createThing(type, { name: 'Example' })).toThrow(new TypeError('createThing type list must hold only non-empty Schema.org type names'));
+    }
+    expect(() => createThing(['Product', 'Service', 'Product'], { name: 'Example' })).toThrow(new TypeError('createThing type list names "Product" more than once'));
+    expect(() => createThing(['SoftwareApplication', 'Product'], { '@type': 'Product' })).toThrow('SoftwareApplication, Product builder owns @type');
+    expect(() => createThing(['SoftwareApplication', 'Product'], { '@context': 'https://schema.org' })).toThrow('SoftwareApplication, Product builder input must not contain @context');
+    expect(() => createThing(['SoftwareApplication', 'Product'], null)).toThrow('SoftwareApplication, Product builder input must be a plain object');
+  });
+
+  test('componentTypes puts a component type before its additionalTypes in the caller order', () => {
+    const additionalTypes = ['Product', 'CreativeWork'];
+    const types = componentTypes('SoftwareApplication', additionalTypes);
+    additionalTypes.push('Service');
+
+    expect(types).toEqual(['SoftwareApplication', 'Product', 'CreativeWork']);
+    expect(componentTypes('LocalBusiness', ['Organization'])).toEqual(['LocalBusiness', 'Organization']);
+    for (const none of [undefined, null, []]) expect(componentTypes('Product', none)).toBe('Product');
+  });
+
+  test('componentTypes refuses a list that repeats a name or the component type', () => {
+    for (const value of ['Product', { 0: 'Product', length: 1 }, 1]) {
+      expect(() => componentTypes('SoftwareApplication', value)).toThrow(new TypeError('additionalTypes must be a list of Schema.org type names'));
+    }
+    for (const value of [[''], ['  '], [42], [undefined], [['Product']]]) {
+      expect(() => componentTypes('SoftwareApplication', value)).toThrow(new TypeError('additionalTypes must hold only non-empty Schema.org type names'));
+    }
+    expect(() => componentTypes('SoftwareApplication', ['Product', 'SoftwareApplication'])).toThrow(new TypeError('additionalTypes repeats the component\'s own type "SoftwareApplication"'));
+    expect(() => componentTypes('SoftwareApplication', ['Product', 'Service', 'Product'])).toThrow(new TypeError('additionalTypes names "Product" more than once'));
   });
 
   test('createEntity accepts arbitrary schema.org types and validates JSON data', () => {

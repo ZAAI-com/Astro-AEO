@@ -346,3 +346,61 @@ describe('Google checker failure containment and shapes', () => {
     expect(findings).toContainEqual(expect.objectContaining({ ruleId: 'google-schema-required', url: '/product' }));
   });
 });
+
+describe('Google checks for every type of a node', () => {
+  const app = { name: 'Powerbeat', operatingSystem: 'iOS', brand: { '@id': '#organization' } };
+  const software = 'https://developers.google.com/search/docs/appearance/structured-data/software-app';
+  const snippet = 'https://developers.google.com/search/docs/appearance/structured-data/product-snippet';
+  const finding = (required, message, documentation) => ({ ruleId: required ? 'google-schema-required' : 'google-schema-recommended', severity: required ? 'warning' : 'info', evidence: '/', documentation, message: `${message}. See ${documentation}` });
+  const applicationFindings = [
+    finding(true, 'SoftwareApplication: offers.price is missing or has an unsupported value shape', software),
+    finding(false, 'SoftwareApplication: applicationCategory is missing or has an unsupported value shape', software),
+    finding(true, 'SoftwareApplication: review or aggregateRating needs at least one supported entity', software),
+  ];
+  const productFindings = [
+    finding(false, 'Product: aggregateRating is missing or has an unsupported value shape', snippet),
+    finding(false, 'Product: offers is missing or has an unsupported value shape', snippet),
+    finding(false, 'Product: review is missing or has an unsupported value shape', snippet),
+    finding(true, 'Product: review or aggregateRating or offers needs at least one supported entity', snippet),
+  ];
+
+  it('gives a single-type node exactly the findings it had before', () => {
+    expect(checkGoogleSchema({ '@type': 'SoftwareApplication', ...app })).toEqual(applicationFindings);
+    expect(checkGoogleSchema({ '@type': 'Product', ...app })).toEqual(productFindings);
+    expect(checkGoogleSchema({ '@type': ['Thing', 'Product'], ...app })).toEqual(productFindings);
+  });
+  it('checks every profiled type of a node, in the order of its @type', () => {
+    const pair = checkGoogleSchema({ '@type': ['SoftwareApplication', 'Product'], ...app });
+    expect(pair).toEqual([...applicationFindings, ...productFindings]);
+    expect(pair).toContainEqual(expect.objectContaining({ ruleId: 'google-schema-required', message: expect.stringMatching(/^Product: review or aggregateRating or offers needs/) }));
+    expect(checkGoogleSchema({ '@type': ['Product', 'SoftwareApplication'], ...app })).toEqual([...productFindings, ...applicationFindings]);
+    expect(new Set(pair.map(({ ruleId, evidence, message }) => JSON.stringify([ruleId, evidence, message]))).size).toBe(pair.length);
+  });
+  it('checks a repeated type name once and raises no warning on a complete pair', () => {
+    expect(checkGoogleSchema({ '@type': ['Product', 'Product'], ...app })).toEqual(productFindings);
+    const complete = { ...app, applicationCategory: 'HealthApplication', offers: { '@type': 'Offer', price: 0 }, aggregateRating: { '@type': 'AggregateRating', ratingValue: 4, ratingCount: 3 }, review: { '@type': 'Review', author, reviewRating: { '@type': 'Rating', ratingValue: 5 } } };
+    expect(warnings({ '@type': ['SoftwareApplication', 'Product'], ...complete })).toEqual([]);
+  });
+  it('reports the second type in the audit while brand on the pair stays in its domain', () => {
+    const entity = { '@context': 'https://schema.org', '@type': ['SoftwareApplication', 'Product'], ...app };
+    const page = extractPageFacts(`<main><p>Powerbeat.</p></main><script type="application/ld+json">${JSON.stringify(entity)}</script>`, { url: '/', documentUrl: 'https://example.com/' });
+    const findings = auditPages([page], { siteUrl: 'https://example.com/', schemaTarget: 'google' });
+    const comparable = ({ ruleId, severity, message }) => ({ ruleId, severity, message });
+    expect(findings.filter((entry) => entry.ruleId.startsWith('google-')).map(comparable)).toEqual([...applicationFindings, ...productFindings].map(comparable));
+    expect(findings.some((entry) => entry.ruleId === 'schema.property-outside-domain')).toBe(false);
+  });
+  it('takes explicitType as a list', () => {
+    const entity = { '@type': ['Organization', 'Brand'], name: 'Entity' };
+    const unsupported = checkGoogleSchema(entity, { explicitType: ['Organization', 'Brand'] });
+    expect(unsupported).toEqual([expect.objectContaining({ ruleId: 'google-schema-unsupported', severity: 'info', message: expect.stringMatching(/^Organization, Brand: no Google profile is implemented by this checker\./) })]);
+    expect(checkGoogleSchema(entity, { explicitType: ['Organization'] })).toEqual(checkGoogleSchema(entity, { explicitType: 'Organization' }));
+    expect(checkGoogleSchema({ '@type': ['Thing', 'Product'], ...app }, { explicitType: ['Thing', 'Product'] })).toEqual(productFindings);
+    expect(checkGoogleSchema({ '@type': 'Thing', name: 'Entity' }, { explicitType: [] })).toEqual([]);
+  });
+  it('checks a reviewed root as written when any of its explicit types matches', () => {
+    const subject = { '@id': '#subject', '@type': ['Thing', 'Product'], name: 'Reviewed item' };
+    const graph = [{ ...review, itemReviewed: { '@id': '#subject' } }, subject];
+    expect(warnings(graph)).toEqual([]);
+    expect(warnings(graph, { explicitType: ['Thing', 'Product'] })).toContainEqual(expect.objectContaining({ message: expect.stringMatching(/^Product: review or aggregateRating or offers needs/) }));
+  });
+});

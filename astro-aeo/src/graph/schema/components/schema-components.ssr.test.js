@@ -66,3 +66,17 @@ test('rejects unsupported JavaScript Article types instead of emitting malformed
   }
   expect((await fetch(origin)).status).toBe(200);
 });
+test('rejects additionalTypes that repeat a name instead of emitting a doubled type', async () => {
+  for (const [query, message] of [
+    ['type=SoftwareApplication', 'TypeError: additionalTypes repeats the component\'s own type "SoftwareApplication"'],
+    ['type=Product&type=Product', 'TypeError: additionalTypes names "Product" more than once'],
+  ]) {
+    const before = logs.length;
+    const response = await fetch(`${origin}/invalid-additional-types?${query}`);
+    // Astro can discover the component error after it has sent streaming headers.
+    if (response.status === 500) expect(await response.text()).not.toContain('application/ld+json');
+    else await expect(response.text()).rejects.toThrow();
+    await expect.poll(() => logs.slice(before)).toContain(message);
+  }
+  expect((await fetch(`${origin}/invalid-additional-types?type=Product`)).status).toBe(200);
+});

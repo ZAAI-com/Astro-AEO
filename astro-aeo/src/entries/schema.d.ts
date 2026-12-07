@@ -1,4 +1,4 @@
-import type { Article, BlogPosting, BreadcrumbList, Event, FAQPage, Graph as SchemaOrgGraph, HowTo, ImageObject, JsonLdObject, LocalBusiness, Offer, Organization, Person, Product, Service, SoftwareApplication, TechArticle, Thing, VideoObject, WebPage, WebSite } from 'schema-dts';
+import type { Article, BlogPosting, BreadcrumbList, Event, FAQPage, Graph as SchemaOrgGraph, HowTo, ImageObject, JsonLdObject, LocalBusiness, MergeLeafTypes, Offer, Organization, Person, Product, Service, SoftwareApplication, TechArticle, Thing, VideoObject, WebPage, WebSite } from 'schema-dts';
 
 export type {
   Article,
@@ -220,8 +220,31 @@ export declare function createLocalBusiness(input: SchemaBuilderInput<LocalBusin
 /** Every schema-dts leaf keyed by its type name, computed once so a call only indexes it. */
 type SchemaTypeMap = { [Leaf in SchemaThing as Leaf['@type']]: Leaf };
 
+/** The name of a Schema.org type that schema-dts knows, such as `'Product'` or `'Brand'`. */
+export type SchemaTypeName = keyof SchemaTypeMap;
+
+/** A list of two or more different Schema.org type names, the `@type` of one entity with several types. */
+export type SchemaTypeNames = readonly [SchemaTypeName, SchemaTypeName, ...SchemaTypeName[]];
+
+/** True when a list names one type twice. */
+type HasRepeatedName<N extends readonly unknown[]> = N extends readonly [infer Head, ...infer Rest] ? (Head extends Rest[number] ? true : HasRepeatedName<Rest>) : false;
+
+type SchemaLeaves<N extends SchemaTypeNames> = { -readonly [K in keyof N]: SchemaTypeMap[N[K]] };
+
+/**
+ * The entity that carries every type of `N` at once: it takes a property any of them defines, and
+ * its `@type` is the list. A list that names one type twice, or whose names are not known
+ * literally (a plain `SchemaTypeNames`), resolves to `never`, so `createThing` rejects its input.
+ */
+export type MultiTypeEntity<N extends SchemaTypeNames> = HasRepeatedName<N> extends true ? never : SchemaLeaves<N> extends infer L extends readonly [{ '@type': string }, ...{ '@type': string }[]] ? MergeLeafTypes<L> : never;
+
+/** The entity type for one type name or for a list of two or more. */
+export type ThingOf<N> = N extends SchemaTypeNames ? MultiTypeEntity<N> : N extends SchemaTypeName ? SchemaTypeMap[N] : never;
+
 /**
  * Build an entity of any Schema.org type, typed like the named builders: the input takes only the
- * properties schema-dts defines for `type`, and the builder owns `@type`.
+ * properties schema-dts defines for `type`, and the builder owns `@type`. A list of two or more
+ * different names, such as `['SoftwareApplication', 'Product']`, writes `@type` as that list and
+ * takes a property any of the named types defines.
  */
-export declare function createThing<Name extends keyof SchemaTypeMap>(type: Name, input: SchemaBuilderInput<SchemaTypeMap[Name]>): SchemaEntity<SchemaTypeMap[Name]>;
+export declare function createThing<const Name extends SchemaTypeName | SchemaTypeNames>(type: Name, input: SchemaBuilderInput<ThingOf<Name>>): SchemaEntity<ThingOf<Name>>;

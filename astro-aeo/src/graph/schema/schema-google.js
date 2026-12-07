@@ -55,6 +55,12 @@ export function validSchemaDate(value) {
 }
 
 /** @typedef {{ ruleId: string; severity: 'warning' | 'info'; message: string; documentation?: string; evidence?: string }} GoogleFinding */
+/**
+ * `explicitType` names the type (or the types, in output order) a component writes: such a root node
+ * is checked even when another node reviews it, and a type list without any Google profile gets one
+ * `google-schema-unsupported` info.
+ * @typedef {{ documentUrl?: string; explicitType?: string | readonly string[] }} GoogleCheckOptions
+ */
 /** @param {unknown} value @returns {Record<string, any> | undefined} */
 function record(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value) ? /** @type {Record<string, any>} */ (value) : undefined;
@@ -118,7 +124,7 @@ function flattenEntities(input, visit) {
 
 /**
  * @param {unknown} input
- * @param {{ documentUrl?: string; explicitType?: string }} [options]
+ * @param {GoogleCheckOptions} [options]
  * @returns {GoogleFinding[]}
  */
 export function checkGoogleSchema(input, options = {}) {
@@ -137,12 +143,13 @@ export function checkGoogleSchema(input, options = {}) {
   }
 }
 
-/** @param {unknown} input @param {{ documentUrl?: string; explicitType?: string }} options @returns {GoogleFinding[]} */
+/** @param {unknown} input @param {GoogleCheckOptions} options @returns {GoogleFinding[]} */
 function googleFindings(input, options) {
   let work = 0;
   const budget = (depth = 0) => {
     if (++work > MAX_WORK || depth > MAX_DEPTH) throw new Error('Google schema traversal limit');
   };
+  const explicitTypes = [...new Set(values(options.explicitType).filter(text))];
   /** @type {GoogleFinding[]} */
   const findings = [];
   /** @type {Map<string, Record<string, any>>} */
@@ -338,115 +345,120 @@ function googleFindings(input, options) {
     budget(depth);
     if (checked.has(entity)) return;
     checked.add(entity);
-    const type = schemaTypes(entity).find((name) => Object.hasOwn(GOOGLE_PROFILES, name));
+    // Every type of the node that has a Google profile is checked, in the node's own order. Each
+    // finding names its type, so two profiles never raise the same finding, and a repeated name in a
+    // hand-written list is checked once.
+    const types = [...new Set(schemaTypes(entity).filter((name) => Object.hasOwn(GOOGLE_PROFILES, name)))];
     const roles = uses.get(entity);
-    const explicit = options.explicitType && roots.includes(entity) && schemaTypes(entity).includes(options.explicitType);
-    if (type && (explicit || !roles?.has('reviewed') || roles.has('independent'))) {
-      const current = GOOGLE_PROFILES[/** @type {keyof typeof GOOGLE_PROFILES} */ (type)];
-      const documentation = current.documentation;
-      const report = (/** @type {string} */ label, /** @type {string} */ field, /** @type {boolean} */ required, /** @type {string} */ reason, /** @type {string} */ reference) => emit(entity, label, field, required, reason, reference);
-      const conflict = (/** @type {Record<string, any>} */ target, /** @type {string} */ path, /** @type {boolean} */ required, /** @type {string} */ field = path) => {
-        if (!ambiguous(target, path)) return false;
-        report(type, field, required, CONFLICT_REASON, documentation);
-        return true;
-      };
-      const fields = (/** @type {Record<string, any>} */ target, /** @type {string} */ label, /** @type {string[]} */ names, /** @type {boolean} */ required, /** @type {string} */ reference) => {
-        for (const field of names) {
-          const found = read(target, field);
-          if (conflict(target, field, required)) continue;
-          const nestedConflict = found.some((value) => {
-            const related = resolve(value);
-            return related && ((field === 'license' && ambiguous(related, 'url')) || (field === 'image' && ambiguous(related, related.url !== undefined ? 'url' : 'contentUrl')));
-          });
-          if (nestedConflict) report(label, field, required, CONFLICT_REASON, reference);
-          else if (!found.length || !found.every((value) => valid(field, value))) report(label, field, required, 'is missing or has an unsupported value shape', reference);
-        }
-      };
-      fields(entity, type, [...current.required], true, documentation);
-      fields(entity, type, [...current.recommended], false, documentation);
-      if (['Article', 'BlogPosting', 'NewsArticle', 'Review'].includes(type)) {
-        for (const author of read(entity, 'author')) {
-          const resolved = resolve(author);
-          if (!resolved || !conflict(resolved, 'name', type === 'Review', 'author.name')) {
-            if (!text(resolved?.name)) report(type, 'author.name', type === 'Review', 'needs a named author', documentation);
-            else if (type === 'Review' && resolved && resolved.name.length >= 100) report(type, 'author.name', true, 'must contain fewer than 100 characters', documentation);
+    const explicit = explicitTypes.length > 0 && roots.includes(entity) && schemaTypes(entity).some((name) => explicitTypes.includes(name));
+    if (types.length > 0 && (explicit || !roles?.has('reviewed') || roles.has('independent'))) {
+      for (const type of types) {
+        const current = GOOGLE_PROFILES[/** @type {keyof typeof GOOGLE_PROFILES} */ (type)];
+        const documentation = current.documentation;
+        const report = (/** @type {string} */ label, /** @type {string} */ field, /** @type {boolean} */ required, /** @type {string} */ reason, /** @type {string} */ reference) => emit(entity, label, field, required, reason, reference);
+        const conflict = (/** @type {Record<string, any>} */ target, /** @type {string} */ path, /** @type {boolean} */ required, /** @type {string} */ field = path) => {
+          if (!ambiguous(target, path)) return false;
+          report(type, field, required, CONFLICT_REASON, documentation);
+          return true;
+        };
+        const fields = (/** @type {Record<string, any>} */ target, /** @type {string} */ label, /** @type {string[]} */ names, /** @type {boolean} */ required, /** @type {string} */ reference) => {
+          for (const field of names) {
+            const found = read(target, field);
+            if (conflict(target, field, required)) continue;
+            const nestedConflict = found.some((value) => {
+              const related = resolve(value);
+              return related && ((field === 'license' && ambiguous(related, 'url')) || (field === 'image' && ambiguous(related, related.url !== undefined ? 'url' : 'contentUrl')));
+            });
+            if (nestedConflict) report(label, field, required, CONFLICT_REASON, reference);
+            else if (!found.length || !found.every((value) => valid(field, value))) report(label, field, required, 'is missing or has an unsupported value shape', reference);
           }
-          if (type !== 'Review') {
-            const identified = resolved && ['url', 'sameAs'].some((field) => !ambiguous(resolved, field) && values(resolved[field]).some(url));
-            const conflicted = resolved && ['url', 'sameAs'].map((field) => conflict(resolved, field, false, 'author.url')).some(Boolean);
-            if (!identified && !conflicted) report(type, 'author.url', false, 'should identify the author with a URL or sameAs', documentation);
+        };
+        fields(entity, type, [...current.required], true, documentation);
+        fields(entity, type, [...current.recommended], false, documentation);
+        if (['Article', 'BlogPosting', 'NewsArticle', 'Review'].includes(type)) {
+          for (const author of read(entity, 'author')) {
+            const resolved = resolve(author);
+            if (!resolved || !conflict(resolved, 'name', type === 'Review', 'author.name')) {
+              if (!text(resolved?.name)) report(type, 'author.name', type === 'Review', 'needs a named author', documentation);
+              else if (type === 'Review' && resolved && resolved.name.length >= 100) report(type, 'author.name', true, 'must contain fewer than 100 characters', documentation);
+            }
+            if (type !== 'Review') {
+              const identified = resolved && ['url', 'sameAs'].some((field) => !ambiguous(resolved, field) && values(resolved[field]).some(url));
+              const conflicted = resolved && ['url', 'sameAs'].map((field) => conflict(resolved, field, false, 'author.url')).some(Boolean);
+              if (!identified && !conflicted) report(type, 'author.url', false, 'should identify the author with a URL or sameAs', documentation);
+            }
           }
         }
+        if (type === 'Product' || type === 'SoftwareApplication') {
+          const alternatives = type === 'Product' ? ['review', 'aggregateRating', 'offers'] : ['review', 'aggregateRating'];
+          const supported = alternatives.some((field) => !ambiguous(entity, field) && values(entity[field]).some((value) => valid(field, value)));
+          for (const field of alternatives) conflict(entity, field, !supported);
+          if (!supported && !alternatives.some((field) => ambiguous(entity, field))) report(type, alternatives.join(' or '), true, 'needs at least one supported entity', documentation);
+          if (values(entity.review).some((value) => !valid('review', value))) report(type, 'review', true, 'must be a Review', documentation);
+          for (const offer of read(entity, 'offers')) {
+            const resolved = resolve(offer);
+            const aggregate = schemaTypes(resolved).includes('AggregateOffer');
+            if (!schemaTypes(resolved).includes(aggregate ? 'AggregateOffer' : 'Offer') || (type === 'SoftwareApplication' && aggregate)) report(type, 'offers', true, 'must use a supported Offer type', documentation);
+            if (resolved && aggregate) fields(resolved, type, ['lowPrice', 'priceCurrency'], true, documentation);
+            if (resolved && !aggregate) {
+              const priceField = Object.hasOwn(resolved, 'price') || type !== 'Product' ? 'price' : 'priceSpecification.price';
+              const prices = read(resolved, priceField);
+              if (!conflict(resolved, priceField, true, 'offers.price') && (!prices.length || !prices.every((value) => numeric(value) && Number(value) >= 0))) report(type, 'offers.price', true, 'needs a non-negative price (Product also accepts priceSpecification.price)', documentation);
+              const nestedCurrency = read(resolved, 'priceSpecification.priceCurrency');
+              const currencyField = priceField === 'price' || !nestedCurrency.length ? 'priceCurrency' : 'priceSpecification.priceCurrency';
+              const currencies = read(resolved, currencyField);
+              if ((type === 'Product' || prices.some((value) => Number(value) > 0)) && !conflict(resolved, currencyField, false, 'offers.priceCurrency') && (!currencies.length || !currencies.every((value) => valid('priceCurrency', value))))
+                report(type, 'offers.priceCurrency', false, 'should use a currency code', documentation);
+            }
+            if (resolved) fields(resolved, type, aggregate ? ['highPrice', 'offerCount'] : type === 'Product' ? ['availability', 'priceValidUntil'] : [], false, documentation);
+          }
+          for (const rating of read(entity, 'aggregateRating')) {
+            const resolved = resolve(rating);
+            if (!schemaTypes(resolved).includes('AggregateRating')) report(type, 'aggregateRating', true, 'must be an AggregateRating', documentation);
+            if (resolved) {
+              fields(resolved, type, ['ratingValue'], true, documentation);
+              const counted = ['ratingCount', 'reviewCount'].some((field) => !ambiguous(resolved, field) && read(resolved, field).some((value) => numeric(value) && Number(value) > 0));
+              const countConflict = ['ratingCount', 'reviewCount'].map((field) => conflict(resolved, field, !counted, `aggregateRating.${field}`)).some(Boolean);
+              if (!counted && !countConflict) report(type, 'aggregateRating.ratingCount or reviewCount', true, 'needs a positive count', documentation);
+            }
+          }
+        }
+        if (type === 'Review') {
+          conflict(entity, 'itemReviewed', true);
+          conflict(entity, 'reviewRating', true);
+          const reviewed = resolve(entity.itemReviewed) ?? (parent && schemaTypes(parent).some((name) => REVIEW_TYPES.has(name)) ? parent : undefined) ?? reviewParents.get(entity);
+          if (!reviewed || !schemaTypes(reviewed).some((name) => REVIEW_TYPES.has(name))) report(type, 'itemReviewed', true, 'must identify a documented supported reviewed type, directly or through its parent', documentation);
+          else {
+            fields(reviewed, type, ['name'], true, documentation);
+            if (schemaTypes(reviewed).some((name) => name === 'Organization' || name === 'LocalBusiness')) report(type, 'itemReviewed', false, 'self-serving business reviews do not qualify; field checks cannot establish review independence', documentation);
+          }
+          if (!schemaTypes(resolve(entity.reviewRating)).some((name) => name === 'Rating' || name === 'AggregateRating')) report(type, 'reviewRating', true, 'must be a Rating', documentation);
+        }
+        if (type === 'Dataset' && !ambiguous(entity, 'description') && text(entity.description) && (entity.description.length < 50 || entity.description.length > 5000)) report(type, 'description', true, 'must contain between 50 and 5000 characters', documentation);
+        if (type === 'ProfilePage')
+          for (const main of read(entity, 'mainEntity')) {
+            const resolved = resolve(main);
+            if (resolved) {
+              const named = ['name', 'alternateName'].some((field) => !ambiguous(resolved, field) && text(resolved[field]));
+              const nameConflict = ['name', 'alternateName'].map((field) => conflict(resolved, field, !named, `mainEntity.${field}`)).some(Boolean);
+              if (!named && !nameConflict) report(type, 'mainEntity.name or alternateName', true, 'needs a name', documentation);
+              fields(resolved, type, ['identifier', 'image', 'description', 'sameAs'], false, documentation);
+            } else report(type, 'mainEntity.name or alternateName', true, 'needs a name', documentation);
+          }
+        if (type === 'LocalBusiness')
+          for (const address of read(entity, 'address')) {
+            const resolved = resolve(address);
+            if (resolved) fields(resolved, type, ['streetAddress', 'addressLocality', 'addressRegion', 'postalCode', 'addressCountry'], false, documentation);
+          }
+        if (type === 'LocalBusiness')
+          for (const geo of read(entity, 'geo')) {
+            const resolved = resolve(geo);
+            if (resolved) {
+              const geoConflict = ['latitude', 'longitude'].map((field) => conflict(resolved, field, true, `geo.${field}`)).some(Boolean);
+              if (!geoConflict && (!numeric(resolved.latitude) || Math.abs(Number(resolved.latitude)) > 90 || !numeric(resolved.longitude) || Math.abs(Number(resolved.longitude)) > 180)) report(type, 'geo.latitude and longitude', true, 'need valid coordinates when geo is provided', documentation);
+            }
+          }
       }
-      if (type === 'Product' || type === 'SoftwareApplication') {
-        const alternatives = type === 'Product' ? ['review', 'aggregateRating', 'offers'] : ['review', 'aggregateRating'];
-        const supported = alternatives.some((field) => !ambiguous(entity, field) && values(entity[field]).some((value) => valid(field, value)));
-        for (const field of alternatives) conflict(entity, field, !supported);
-        if (!supported && !alternatives.some((field) => ambiguous(entity, field))) report(type, alternatives.join(' or '), true, 'needs at least one supported entity', documentation);
-        if (values(entity.review).some((value) => !valid('review', value))) report(type, 'review', true, 'must be a Review', documentation);
-        for (const offer of read(entity, 'offers')) {
-          const resolved = resolve(offer);
-          const aggregate = schemaTypes(resolved).includes('AggregateOffer');
-          if (!schemaTypes(resolved).includes(aggregate ? 'AggregateOffer' : 'Offer') || (type === 'SoftwareApplication' && aggregate)) report(type, 'offers', true, 'must use a supported Offer type', documentation);
-          if (resolved && aggregate) fields(resolved, type, ['lowPrice', 'priceCurrency'], true, documentation);
-          if (resolved && !aggregate) {
-            const priceField = Object.hasOwn(resolved, 'price') || type !== 'Product' ? 'price' : 'priceSpecification.price';
-            const prices = read(resolved, priceField);
-            if (!conflict(resolved, priceField, true, 'offers.price') && (!prices.length || !prices.every((value) => numeric(value) && Number(value) >= 0))) report(type, 'offers.price', true, 'needs a non-negative price (Product also accepts priceSpecification.price)', documentation);
-            const nestedCurrency = read(resolved, 'priceSpecification.priceCurrency');
-            const currencyField = priceField === 'price' || !nestedCurrency.length ? 'priceCurrency' : 'priceSpecification.priceCurrency';
-            const currencies = read(resolved, currencyField);
-            if ((type === 'Product' || prices.some((value) => Number(value) > 0)) && !conflict(resolved, currencyField, false, 'offers.priceCurrency') && (!currencies.length || !currencies.every((value) => valid('priceCurrency', value))))
-              report(type, 'offers.priceCurrency', false, 'should use a currency code', documentation);
-          }
-          if (resolved) fields(resolved, type, aggregate ? ['highPrice', 'offerCount'] : type === 'Product' ? ['availability', 'priceValidUntil'] : [], false, documentation);
-        }
-        for (const rating of read(entity, 'aggregateRating')) {
-          const resolved = resolve(rating);
-          if (!schemaTypes(resolved).includes('AggregateRating')) report(type, 'aggregateRating', true, 'must be an AggregateRating', documentation);
-          if (resolved) {
-            fields(resolved, type, ['ratingValue'], true, documentation);
-            const counted = ['ratingCount', 'reviewCount'].some((field) => !ambiguous(resolved, field) && read(resolved, field).some((value) => numeric(value) && Number(value) > 0));
-            const countConflict = ['ratingCount', 'reviewCount'].map((field) => conflict(resolved, field, !counted, `aggregateRating.${field}`)).some(Boolean);
-            if (!counted && !countConflict) report(type, 'aggregateRating.ratingCount or reviewCount', true, 'needs a positive count', documentation);
-          }
-        }
-      }
-      if (type === 'Review') {
-        conflict(entity, 'itemReviewed', true);
-        conflict(entity, 'reviewRating', true);
-        const reviewed = resolve(entity.itemReviewed) ?? (parent && schemaTypes(parent).some((name) => REVIEW_TYPES.has(name)) ? parent : undefined) ?? reviewParents.get(entity);
-        if (!reviewed || !schemaTypes(reviewed).some((name) => REVIEW_TYPES.has(name))) report(type, 'itemReviewed', true, 'must identify a documented supported reviewed type, directly or through its parent', documentation);
-        else {
-          fields(reviewed, type, ['name'], true, documentation);
-          if (schemaTypes(reviewed).some((name) => name === 'Organization' || name === 'LocalBusiness')) report(type, 'itemReviewed', false, 'self-serving business reviews do not qualify; field checks cannot establish review independence', documentation);
-        }
-        if (!schemaTypes(resolve(entity.reviewRating)).some((name) => name === 'Rating' || name === 'AggregateRating')) report(type, 'reviewRating', true, 'must be a Rating', documentation);
-      }
-      if (type === 'Dataset' && !ambiguous(entity, 'description') && text(entity.description) && (entity.description.length < 50 || entity.description.length > 5000)) report(type, 'description', true, 'must contain between 50 and 5000 characters', documentation);
-      if (type === 'ProfilePage')
-        for (const main of read(entity, 'mainEntity')) {
-          const resolved = resolve(main);
-          if (resolved) {
-            const named = ['name', 'alternateName'].some((field) => !ambiguous(resolved, field) && text(resolved[field]));
-            const nameConflict = ['name', 'alternateName'].map((field) => conflict(resolved, field, !named, `mainEntity.${field}`)).some(Boolean);
-            if (!named && !nameConflict) report(type, 'mainEntity.name or alternateName', true, 'needs a name', documentation);
-            fields(resolved, type, ['identifier', 'image', 'description', 'sameAs'], false, documentation);
-          } else report(type, 'mainEntity.name or alternateName', true, 'needs a name', documentation);
-        }
-      if (type === 'LocalBusiness')
-        for (const address of read(entity, 'address')) {
-          const resolved = resolve(address);
-          if (resolved) fields(resolved, type, ['streetAddress', 'addressLocality', 'addressRegion', 'postalCode', 'addressCountry'], false, documentation);
-        }
-      if (type === 'LocalBusiness')
-        for (const geo of read(entity, 'geo')) {
-          const resolved = resolve(geo);
-          if (resolved) {
-            const geoConflict = ['latitude', 'longitude'].map((field) => conflict(resolved, field, true, `geo.${field}`)).some(Boolean);
-            if (!geoConflict && (!numeric(resolved.latitude) || Math.abs(Number(resolved.latitude)) > 90 || !numeric(resolved.longitude) || Math.abs(Number(resolved.longitude)) > 180)) report(type, 'geo.latitude and longitude', true, 'need valid coordinates when geo is provided', documentation);
-          }
-        }
     }
     for (const [field, nested] of Object.entries(entity)) {
       if (field === '@context') continue;
@@ -457,11 +469,11 @@ function googleFindings(input, options) {
     }
   };
   roots.forEach((entity) => check(entity, undefined));
-  if (options.explicitType && !Object.hasOwn(GOOGLE_PROFILES, options.explicitType)) {
+  if (explicitTypes.length > 0 && !explicitTypes.some((name) => Object.hasOwn(GOOGLE_PROFILES, name))) {
     findings.push({
       ruleId: 'google-schema-unsupported',
       severity: 'info',
-      message: `${options.explicitType}: no Google profile is implemented by this checker. Schema.org output is unchanged; checks do not guarantee rich results.`,
+      message: `${explicitTypes.join(', ')}: no Google profile is implemented by this checker. Schema.org output is unchanged; checks do not guarantee rich results.`,
       documentation: DOCUMENTATION,
       evidence: text(roots[0]?.['@id']) ? roots[0]['@id'] : (pointers.get(roots[0]) ?? '/'),
     });
@@ -469,7 +481,7 @@ function googleFindings(input, options) {
   return findings;
 }
 
-/** @param {unknown} entity @param {'schema' | 'google'} eligibility @param {{ documentUrl?: string; explicitType?: string }} [options] */
+/** @param {unknown} entity @param {'schema' | 'google'} eligibility @param {GoogleCheckOptions} [options] */
 export function warnGoogleSchema(entity, eligibility, options = {}) {
   if (eligibility !== 'google') return;
   const external = externalReferenceFields(entity);

@@ -23,4 +23,10 @@ describe('schema component static rendering', () => {
     expect(html).toContain('Technical');
     expect(html).toContain('FAQPage');
   });
+  test('Google checks cover every type an entity with additionalTypes carries', () => {
+    expect(output).toContain('warning: Product: review or aggregateRating or offers needs at least one supported entity');
+    expect(output).toContain('warning: SoftwareApplication: offers.price is missing');
+    expect(output).not.toContain('SoftwareApplication, Product: no Google profile');
+    expect(output).toContain('info: NewsArticle: datePublished is missing');
+  });
 });
