@@ -113,14 +113,23 @@ const HTML_BLOCKS = [
     null,
   ],
 ];
+/** A complete attribute of an HTML tag on one line (CommonMark): spaces or tabs, a name, and an
+ * optional value, unquoted or in single or double quotes. */
+const TAG_ATTRIBUTE = String.raw`[ \t]+[a-z_:][\w.:-]*(?:[ \t]*=[ \t]*(?:[^ \t"'=<>\x60]+|'[^']*'|"[^"]*"))?`;
+/** @type {[RegExp, null]} CommonMark HTML block type 7: a line holding one complete open or closing
+ * tag and then only spaces or tabs. It ends before a blank line and, unlike types 1 to 6, cannot
+ * interrupt a paragraph. Types 1 to 6 are tried first, so a tag name of type 1 reaches it only as
+ * `</pre>` or `<pre/>`, which micromark reads as type 7 too. */
+const HTML_BLOCK_7 = [new RegExp(String.raw`^(?:<[a-z][a-z\d-]*(?:${TAG_ATTRIBUTE})*[ \t]*\/?>|<\/[a-z][a-z\d-]*[ \t]*>)[ \t]*$`, 'i'), null];
 
 /** Sorted, non-overlapping `[start, end)` offsets of the code in a Markdown text, read line by
  * line as CommonMark does: fenced blocks (backticks or tildes, indented up to three spaces within
  * their list item or block quote, closed by a bare run of the same character at least as long, or
  * open to the end of their list item, block quote or document) and code spans (a backtick run up
  * to the next run of the same length in the same paragraph, across line breaks; a run after an
- * escaping backslash opens none). An HTML block (CommonMark types 1 to 6) ends a paragraph and
- * holds neither. An indented code block without a fence is not code here. Inside a block quote a
+ * escaping backslash opens none). An HTML block (CommonMark types 1 to 7, where type 7, a line
+ * holding only one complete tag, starts only where no paragraph is open) ends a paragraph and holds
+ * neither. An indented code block without a fence is not code here. Inside a block quote a
  * fence is masked line by line, after the quote markers.
  * @param {string} markdown @returns {Array<[number, number]>} */
 export function markdownCodeRanges(markdown) {
@@ -223,7 +232,10 @@ export function markdownCodeRanges(markdown) {
     const open = near ? FENCE_OPEN.exec(rest) : null;
     // A backtick fence's info string has no backtick: ```a``` on one line is a code span.
     const opensFence = open !== null && !(open[1][0] === '`' && open[2].includes('`'));
-    const block = near && !opensFence ? HTML_BLOCKS.find(([pattern]) => pattern.test(rest)) : undefined;
+    // Type 7 starts a block only where no paragraph is open: none was, or a new container
+    // on this line ended it. Otherwise its line is paragraph text, lazy or not.
+    const paragraphOpen = segmentStart >= 0 && !opened.length;
+    const block = near && !opensFence ? (HTML_BLOCKS.find(([pattern]) => pattern.test(rest)) ?? (!paragraphOpen && HTML_BLOCK_7[0].test(rest) ? HTML_BLOCK_7 : undefined)) : undefined;
     const heading = near && HEADING.test(rest);
     // A paragraph's lazy continuation line keeps the containers it does not repeat.
     if (opened.length || segmentStart < 0 || opensFence || block || heading) containers.length = matched;

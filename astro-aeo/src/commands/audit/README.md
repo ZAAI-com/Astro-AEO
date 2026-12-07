@@ -369,10 +369,12 @@ Enforced by `testing/checks/architecture.test.js`.
   ones running to the end of their list item, block quote or document; a line with fewer quote
   markers ends one, since a fence has no lazy continuation) and code spans of any backtick run,
   across line breaks within a paragraph. A backtick run after an odd number of backslashes opens no
-  code span (it can still close one), and an HTML block of CommonMark types 1 to 6 ends the
-  paragraph and holds no code, so no backticks pair across it. Inside a block quote a fence is
-  masked line by line after the quote markers, so masking blanks only code and every offset stays
-  in place. `markdown-html-residue` searches the same masked text as `markdownRegion`, so the
+  code span (it can still close one), and an HTML block of CommonMark types 1 to 7 ends the
+  paragraph and holds no code, so no backticks pair across it and no fence opens in it. Type 7, a
+  line holding only one complete open or closing tag (such as `<custom-el>` or `</span>`), starts
+  a block only where no paragraph is open, so a lazy continuation line is still paragraph text.
+  Inside a block quote a fence is masked line by line after the quote markers, so masking blanks
+  only code and every offset stays in place. `markdown-html-residue` searches the same masked text as `markdownRegion`, so the
   finding and its location always agree. Indented code blocks without a fence are not masked.
 - `live.js` sends no cookie, authorization or caller header, contacts only allowlisted origins,
   checks every redirect hop against that list, and queues each breadth-first level in sorted

@@ -104,6 +104,7 @@ describe('markdown-html-residue', () => {
   test.each([
     ['an HTML block that interrupts a paragraph between two backticks', `Use the \` key\n${code}\nPress \` again`],
     ['escaped backticks', `Type \\\` then ${code} then \\\` here.`],
+    ['a fence line inside an HTML block of one custom tag', `<custom-demo>\n\`\`\`html\n${code}\n\`\`\``],
   ])('reports HTML outside code next to %s', (_name, markdown) => {
     expect(residue(`${prose}\n\n${markdown}`)).toMatchObject([{ evidence: '<div' }]);
   });

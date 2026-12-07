@@ -82,6 +82,32 @@ describe('audited-byte source regions', () => {
     // A lazy continuation line keeps the block quote, so the HTML block on the next line is in it.
     expect(markdownRegion('> a\nb `x\n> <div>` c', /<div/i)).toMatchObject({ line: 3, column: 3 });
   });
+  // Each expectation matches micromark's reading of the same text.
+  it.each([
+    ['a fence line inside it', '<custom-el>\n```\n<div>real</div>\n```', 3, 1],
+    ['a backtick run inside it', '<x-tag>\nUse ` <div>real</div> `', 2, 7],
+    ['a closing tag', '</x-tag>\nUse ` <div>real</div> `', 2, 7],
+    ['quoted and unquoted attributes', `<a href="/x" title='t' data-x=y>\nUse \` <div>real</div> \``, 2, 7],
+    ['a self-closing tag between spaces', '  <x-y/>  \nUse ` <div>real</div> `', 2, 7],
+    ['a closing tag of a type 1 name', '</pre>\n```\n<div>real</div>', 3, 1],
+    ['indentation of three spaces', 'a\n\n   <x-tag>\n```\n<div>real</div>', 5, 1],
+    ['a block quote', '> <x-tag>\n> ```\n> <div>real</div>', 3, 3],
+    ['a list item', '- <x-tag>\n  ```\n  <div>real</div>', 3, 3],
+    ['a block quote that ends a paragraph', 'text\n> <x-tag>\n> ```\n> <div>real</div>', 4, 3],
+  ])('reads a line holding only one tag as an HTML block (type 7), with %s', (_name, markdown, line, column) => {
+    expect(markdownRegion(markdown, /<div/i)).toMatchObject({ line, column });
+  });
+  it.each([
+    ['a paragraph it cannot interrupt', 'text\n<custom-el>\n```\n<div>a</div>\n```\n\n<div>real</div>', 7, 1],
+    ['a blank line, which ends it', '<custom-el>\n\n```\n<div>a</div>\n```\n\n<div>real</div>', 7, 1],
+    ['text after the tag', '<b>bold</b>\nUse ` <div>a</div> `\n\n<div>real</div>', 4, 1],
+    ['an unclosed attribute value', '<a href="x\nUse ` <div>a</div> `\n\n<div>real</div>', 4, 1],
+    ['a backtick in an unquoted value', '<a b=`c`>\nUse ` <div>a</div> `\n\n<div>real</div>', 4, 1],
+    ['four spaces of indentation, which make it indented code', '    <x-tag>\n```\n<div>a</div>\n```\n\n<div>real</div>', 6, 1],
+    ['a lazy continuation line of a quoted paragraph', '> a\n<x-tag>\n`<div>` and <div>real</div>', 3, 13],
+  ])('still masks code next to a tag line with %s', (_name, markdown, line, column) => {
+    expect(markdownRegion(markdown, /<div/i)).toMatchObject({ line, column });
+  });
   it('masks a block-quoted fence line by line, after the quote markers', () => {
     const markdown = '> ```\n> <div>\n>\n> ```\nnext';
     expect(markdownCodeRanges(markdown)).toEqual([
