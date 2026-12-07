@@ -1,0 +1,33 @@
+astro-aeo/src/graph/schema/components/HowToJsonLd.astro
+  s_c54a7fa4deace4::t_edaefaabe49bdc 12,28
+astro-aeo/fixtures/consumers/types-consumer/consumer.ts
+  s_c54a7fa4deace4::t_605ad948c81765 447,453,489-490
+astro-aeo/src/graph/schema/components/FaqJsonLd.astro
+  s_c54a7fa4deace4::t_ae9cad3aa91cc1 19,36
+astro-aeo/src/entries/components.d.ts
+  s_c54a7fa4deace4::t_ae75236669b229 115,131
+astro-aeo/testing/contracts/schema-components.js
+  s_c54a7fa4deace4::t_f8c206e868ecf9 7-28,40-44
+astro-aeo/src/graph/schema/README.md
+  s_c54a7fa4deace4::t_df62bc970df304 81-82
+astro-aeo/fixtures/sites/schema-tools/shared/Page.astro
+  s_c54a7fa4deace4::t_2f21ecd7f02e81 33-34
+.changeset/powerbeat-feedback.md
+  s_c54a7fa4deace4::t_9c4c9c10a9cd29 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "eda32f46153ca0a4ba836c419bcce1af2ac01f29",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
