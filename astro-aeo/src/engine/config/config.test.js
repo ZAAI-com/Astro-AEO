@@ -236,6 +236,38 @@ describe('resolveConfig', () => {
     expect(c.corpus.tokenizer.options).not.toBe(tokenizerOptions);
   });
 
+  test('accepts { locale, path } section matches and keeps the other match forms unchecked', () => {
+    const fn = () => true;
+    const sections = [
+      { title: 'English', match: { locale: 'en' } },
+      { title: 'French blog', match: { locale: ['fr'], path: ['/blog/**', '/news/**'] } },
+      { title: 'Docs', match: { path: '/docs/**', locale: undefined } },
+      { title: 'Glob', match: '/x/**' },
+      { title: 'Globs', match: [] },
+      { title: 'RegExp', match: /^\/y/ },
+      { title: 'Fn', match: fn },
+    ];
+    const c = resolveConfig({ corpus: { index: { sections } } });
+    expect(c.corpus.index.sections).toEqual(sections);
+  });
+
+  test('rejects a malformed { locale, path } section match, naming its path', () => {
+    // `after` puts valid rules ahead of the bad one, so its index in the message moves.
+    const at =
+      (match, after = []) =>
+      () =>
+        resolveConfig({ corpus: { index: { sections: [...after, { title: 'Bad', match }] } } });
+    expect(at({ lang: 'en' })).toThrow(AeoConfigError);
+    expect(at({ lang: 'en' })).toThrow(/corpus\.index\.sections\[0\]\.match\.lang is not supported/);
+    expect(at({ locale: 'en', pathname: '/x' }, [{ title: 'Home', match: '/' }])).toThrow(/corpus\.index\.sections\[1\]\.match\.pathname is not supported/);
+    expect(at({})).toThrow(/corpus\.index\.sections\[0\]\.match must set locale, path or both/);
+    expect(at({ locale: undefined })).toThrow(/must set locale, path or both/);
+    for (const value of ['', [], [''], ['en', ''], ['en', 1], 1, null, true, { en: true }, /en/]) {
+      expect(at({ locale: value }), JSON.stringify(value)).toThrow(/corpus\.index\.sections\[0\]\.match\.locale must be a non-empty string or a non-empty array of non-empty strings/);
+      expect(at({ path: value }), JSON.stringify(value)).toThrow(/corpus\.index\.sections\[0\]\.match\.path must be a non-empty string/);
+    }
+  });
+
   test('rejects invalid corpus planning and locale options', () => {
     for (const value of [0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
       expect(() => resolveConfig({ corpus: { small: { maxTokens: value } } })).toThrow(/positive safe integer/);

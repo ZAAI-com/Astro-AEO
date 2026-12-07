@@ -6,9 +6,11 @@ drops, is not published at all, and the build reports it once as `rag-no-eligibl
 
 ## Sections
 
-`corpus.index.sections` groups pages in `llms.txt`. Each rule has a `title` and a `match` that is a glob string, an array of globs, a RegExp, or a predicate `(page) => boolean`. Rules are evaluated in order, first match wins. Empty sections are dropped. Pages matching no rule fall into `defaultSection`.
+`corpus.index.sections` groups pages in `llms.txt`. Each rule has a `title` and a `match` that is a glob string, an array of globs, a RegExp, a `{ locale, path }` object, or a predicate `(page) => boolean`. Rules are evaluated in order, first match wins. Empty sections are dropped. Pages matching no rule fall into `defaultSection`.
 
 On a multilingual site, path rules are evaluated against the locale-relative pathname: a page grouped under locale `de` and served at `/de/blog/post` is matched as `/blog/post`, so one rule such as `/blog/**` applies inside every locale. Write rules without the locale prefix. A predicate still receives the page with its full `pathname`, plus `page.locale`: the locale the page is grouped under, or `null` or absent without i18n.
+
+A `{ locale, path }` object holds when every key it gives holds, and needs at least one. `locale` is the locale the page is grouped under, compared exactly (a list means any of them), so a page without a locale never matches it. `path` is a glob or a list of globs, tested like a string rule against the locale-relative pathname. Any other key, an empty object, or an empty string or list is a configuration error. Prefer it to a predicate such as `(page) => page.locale === 'en'`: a function cannot cross into the server build, so it applies only in `astro build`, warns on every build, and is skipped in `astro dev` and at request time, where those pages fall through to the default section.
 
 ```js
 corpus: {
@@ -17,6 +19,8 @@ corpus: {
       { title: 'Home', match: '/' },
       { title: 'Guides', match: '/guides/**' },
       { title: 'Blog', match: /^\/\d{4}\/[^/]+$/ },
+      { title: 'French blog', match: { locale: 'fr', path: '/blog/**' } },
+      { title: 'English', match: { locale: 'en' } },
     ],
     defaultSection: 'Pages',
   },

@@ -36,6 +36,88 @@ describe('sectionFor', () => {
   });
 });
 
+describe('sectionFor with a { locale, path } match', () => {
+  const at = (pathname, locale) => page(pathname, locale === undefined ? {} : { locale });
+
+  test('locale only matches the page locale exactly', () => {
+    const rules = [{ title: 'English', match: { locale: 'en' } }];
+    expect(sectionFor(at('/about', 'en'), rules, 'Pages')).toBe('English');
+    expect(sectionFor(at('/en-gb/about', 'en-GB'), rules, 'Pages')).toBe('Pages');
+    expect(sectionFor(at('/fr/about', 'fr'), rules, 'Pages')).toBe('Pages');
+  });
+
+  test('a locale list matches any of its locales', () => {
+    const rules = [{ title: 'Romance', match: { locale: ['fr', 'es'] } }];
+    expect(sectionFor(at('/fr/x', 'fr'), rules, 'Pages')).toBe('Romance');
+    expect(sectionFor(at('/es/x', 'es'), rules, 'Pages')).toBe('Romance');
+    expect(sectionFor(at('/de/x', 'de'), rules, 'Pages')).toBe('Pages');
+  });
+
+  test('a null or absent page locale never matches a locale', () => {
+    const rules = [{ title: 'English', match: { locale: 'en' } }];
+    expect(sectionFor(at('/about', null), rules, 'Pages')).toBe('Pages');
+    expect(sectionFor(at('/about'), rules, 'Pages')).toBe('Pages');
+  });
+
+  test('path only behaves like the string form, globs and lists included', () => {
+    const rules = [
+      { title: 'Blog', match: { path: '/blog/**' } },
+      { title: 'Legal', match: { path: ['/terms', '/privacy'] } },
+    ];
+    expect(sectionFor(at('/blog'), rules, 'Pages')).toBe('Blog');
+    expect(sectionFor(at('/blog/post'), rules, 'Pages')).toBe('Blog');
+    expect(sectionFor(at('/privacy'), rules, 'Pages')).toBe('Legal');
+    expect(sectionFor(at('/about'), rules, 'Pages')).toBe('Pages');
+    expect(sectionFor(at('/blog/post', null), rules, 'Pages')).toBe('Blog');
+  });
+
+  test('locale and path must both hold, with path tested against the locale-relative pathname', () => {
+    const rules = [{ title: 'French blog', match: { locale: 'fr', path: '/blog/**' } }];
+    expect(sectionFor(at('/fr/blog/x', 'fr'), rules, 'Pages')).toBe('French blog');
+    expect(sectionFor(at('/fr/about', 'fr'), rules, 'Pages')).toBe('Pages');
+    expect(sectionFor(at('/blog/x', 'en'), rules, 'Pages')).toBe('Pages');
+    expect(sectionFor(at('/de/blog/x', 'de'), rules, 'Pages')).toBe('Pages');
+  });
+
+  test('list forms combine: any listed locale and any listed glob', () => {
+    const rules = [{ title: 'Docs', match: { locale: ['fr', 'de'], path: ['/docs/**', '/guides/**'] } }];
+    expect(sectionFor(at('/de/guides/start', 'de'), rules, 'Pages')).toBe('Docs');
+    expect(sectionFor(at('/fr/docs', 'fr'), rules, 'Pages')).toBe('Docs');
+    expect(sectionFor(at('/en/docs', 'en'), rules, 'Pages')).toBe('Pages');
+    expect(sectionFor(at('/fr/blog', 'fr'), rules, 'Pages')).toBe('Pages');
+  });
+
+  test('a match with no key, or only undefined keys, never matches', () => {
+    expect(sectionFor(at('/x', 'en'), [{ title: 'None', match: /** @type {any} */ ({}) }], 'Pages')).toBe('Pages');
+    expect(sectionFor(at('/x', 'en'), [{ title: 'None', match: { locale: undefined, path: undefined } }], 'Pages')).toBe('Pages');
+    expect(sectionFor(at('/x', 'en'), [{ title: 'English', match: { locale: 'en', path: undefined } }], 'Pages')).toBe('English');
+  });
+
+  test('a RegExp is still a pathname pattern, never the object form', () => {
+    const rules = [{ title: 'Posts', match: /^\/\d{4}\// }];
+    expect(sectionFor(at('/2026/x', 'en'), rules, 'Pages')).toBe('Posts');
+    expect(sectionFor(at('/en/2026/x', 'en'), rules, 'Pages')).toBe('Posts');
+    expect(sectionFor(at('/about', 'en'), rules, 'Pages')).toBe('Pages');
+  });
+
+  test('first match wins across mixed forms', () => {
+    const rules = [
+      { title: 'Home', match: '/' },
+      { title: 'French blog', match: { locale: 'fr', path: '/blog/**' } },
+      { title: 'Blog', match: ['/blog/**'] },
+      { title: 'Posts', match: /^\/\d{4}\// },
+      { title: 'English', match: { locale: 'en' } },
+      { title: 'Fn', match: () => true },
+    ];
+    expect(sectionFor(at('/fr', 'fr'), rules, 'Pages')).toBe('Home');
+    expect(sectionFor(at('/fr/blog/a', 'fr'), rules, 'Pages')).toBe('French blog');
+    expect(sectionFor(at('/en/blog/a', 'en'), rules, 'Pages')).toBe('Blog');
+    expect(sectionFor(at('/2026/a', 'en'), rules, 'Pages')).toBe('Posts');
+    expect(sectionFor(at('/en/about', 'en'), rules, 'Pages')).toBe('English');
+    expect(sectionFor(at('/fr/about', 'fr'), rules, 'Pages')).toBe('Fn');
+  });
+});
+
 describe('groupSections', () => {
   const sections = [
     { title: 'Home', match: '/' },

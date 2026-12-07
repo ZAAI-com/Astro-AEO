@@ -43,6 +43,16 @@ describe('published configuration schema', () => {
     expect(conforms({ pages: { catalogs: [{ module: '' }] } })).toBe(false);
   });
 
+  test('section matches accept a { locale, path } object like resolveConfig does', () => {
+    const match = (value) => conforms({ corpus: { index: { sections: [{ title: 'S', match: value }] } } });
+    for (const valid of ['/', ['/blog/**'], { locale: 'en' }, { locale: ['fr', 'de'] }, { path: '/blog/**' }, { locale: 'fr', path: ['/blog/**', '/news/**'] }]) {
+      expect(match(valid), JSON.stringify(valid)).toBe(true);
+    }
+    for (const invalid of [{}, { lang: 'en' }, { locale: 'en', pathname: '/x' }, { locale: '' }, { locale: [] }, { locale: [''] }, { path: 1 }, { path: [] }]) {
+      expect(match(invalid), JSON.stringify(invalid)).toBe(false);
+    }
+  });
+
   test('publishes development dynamic-route discovery modes', () => {
     const source = buildSchema().properties.pages.properties.devDynamicDiscovery;
     const publishedOption = published.properties.pages.properties.devDynamicDiscovery;
@@ -215,6 +225,7 @@ function matches(value, schema) {
   if (schema.type === 'object' || (isObject(value) && (schema.required || schema.properties))) {
     if (!isObject(value)) return false;
     if (schema.required?.some((key) => !(key in value))) return false;
+    if (schema.minProperties !== undefined && Object.keys(value).length < schema.minProperties) return false;
     for (const [key, child] of Object.entries(value)) {
       if (schema.properties?.[key]) {
         if (!matches(child, schema.properties[key])) return false;

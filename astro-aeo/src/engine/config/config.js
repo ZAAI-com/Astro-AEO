@@ -10,7 +10,7 @@ import { assertExactPathname } from '../../base/output/artifact-path.js';
 import { resolveAnalytics, resolveCacheControl, resolveCorpusRag, resolveCorpusVersions, validateScalarOptions } from './config-features.js';
 import { resolveProfileOrigins } from './config-profile.js';
 import { cloneConfigJson, resolveBoolean } from './primitives.js';
-import { resolveRuntimeMaxPages, validateCorpusChunkOptions, validateCorpusCompressionOptions, validateCorpusManifestOptions, validateCorpusSmallOptions, validateCorpusTokenizer } from './validate-corpus.js';
+import { resolveRuntimeMaxPages, validateCorpusChunkOptions, validateCorpusCompressionOptions, validateCorpusManifestOptions, validateCorpusSmallOptions, validateCorpusTokenizer, validateSectionMatches } from './validate-corpus.js';
 import { validateCacheOptions, validateI18nOptions, validateIndexNowOptions, validateRobotsOptions } from './validate-discovery.js';
 import { resolveDevDynamicDiscovery, validateCatalogs, validateExtractionSelectors, validateMetadataDefaults, validatePlugins, validateRenderers, validateReplacementPaths, validateSchemaOptions, validateValidationOptions } from './validate-options.js';
 
@@ -56,6 +56,7 @@ export function resolveConfig(rawConfig = {}, logger) {
   const markdown = userConfig.markdown ?? {};
   const extraction = markdown.extraction ?? {};
   const corpusIndex = userConfig.corpus?.index ?? {};
+  validateSectionMatches(corpusIndex.sections);
   const corpusFull = userConfig.corpus?.full ?? {};
   const corpusSmall = validateCorpusSmallOptions(userConfig.corpus?.small);
   const corpusChunks = validateCorpusChunkOptions(userConfig.corpus?.chunks);

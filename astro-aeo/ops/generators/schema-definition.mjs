@@ -51,14 +51,33 @@ const object = (properties, description) => ({
   additionalProperties: false,
 });
 
+const nonEmptyStringOrList = {
+  anyOf: [
+    { type: 'string', minLength: 1 },
+    { type: 'array', items: { type: 'string', minLength: 1 }, minItems: 1 },
+  ],
+};
+
 const sectionRule = {
   type: 'object',
   required: ['title', 'match'],
   properties: {
     title: { type: 'string', minLength: 1 },
     match: {
-      description: 'A pathname glob or list of globs. JavaScript configuration also accepts RegExp and predicate functions.',
-      anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' }, minItems: 1 }],
+      description: 'A pathname glob, a list of globs, or a { locale, path } object whose given keys must all hold (locale: the exact page locale or a list of them; path: a glob or list of globs). JavaScript configuration also accepts RegExp and predicate functions.',
+      anyOf: [
+        { type: 'string' },
+        { type: 'array', items: { type: 'string' }, minItems: 1 },
+        {
+          type: 'object',
+          properties: {
+            locale: { description: 'The locale the page is grouped under, compared exactly, or a list of locales (any match).', ...nonEmptyStringOrList },
+            path: { description: 'A glob or list of globs tested against the locale-relative pathname.', ...nonEmptyStringOrList },
+          },
+          additionalProperties: false,
+          minProperties: 1,
+        },
+      ],
     },
   },
   additionalProperties: false,

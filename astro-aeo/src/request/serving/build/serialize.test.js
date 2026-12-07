@@ -1,6 +1,7 @@
 import { test, expect, describe } from 'vitest';
 import { findNonSerializable, nonSerializableWarning, runtimeConfigProjection, toSource } from './serialize.js';
 import { resolveConfig } from '../../../engine/config/config.js';
+import { renderLlmsTxt } from '../../../content/corpus/render-llms-txt.js';
 
 /** Evaluate emitted source the way the virtual module's importer would. */
 const roundTrip = (value) => new Function(`return (${toSource(value)});`)();
@@ -95,6 +96,49 @@ describe('findNonSerializable', () => {
     expect(roundTrip(config).corpus.tokenizer).toEqual({ module: 'file:///tmp/tok.js' });
   });
 
+  test('a { locale, path } section match is serializable and round-trips as itself', () => {
+    const config = runtimeConfigProjection(
+      resolveConfig({
+        corpus: {
+          index: {
+            sections: [
+              { title: 'English', match: { locale: 'en' } },
+              { title: 'French blog', match: { locale: ['fr'], path: ['/blog/**'] } },
+            ],
+          },
+        },
+      }),
+    );
+    expect(findNonSerializable(config)).toEqual([]);
+    expect(roundTrip(config).corpus.index.sections).toEqual([
+      { title: 'English', match: { locale: 'en' } },
+      { title: 'French blog', match: { locale: ['fr'], path: ['/blog/**'] } },
+    ]);
+  });
+
+  test('the request-time copy groups llms.txt like the build for a { locale, path } match, unlike a function', () => {
+    const page = (pathname, locale) => ({ pathname, locale, url: `https://x.com${pathname}`, mdHref: `${pathname}.md`, title: pathname, description: '', markdown: '', aeoTokens: [] });
+    const pages = [page('/en/about', 'en'), page('/fr/blog/a', 'fr'), page('/fr/contact', 'fr')];
+    const site = { name: 'Site', description: '' };
+    const render = (sections) => {
+      const build = resolveConfig({ corpus: { index: { sections, defaultSection: 'Pages' } } });
+      const runtime = roundTrip(runtimeConfigProjection(build));
+      return { build: renderLlmsTxt(pages, build, site), runtime: renderLlmsTxt(pages, runtime, site) };
+    };
+
+    const object = render([
+      { title: 'English', match: { locale: 'en' } },
+      { title: 'French blog', match: { locale: 'fr', path: '/blog/**' } },
+    ]);
+    expect(object.build).toContain('## English');
+    expect(object.build).toContain('## French blog');
+    expect(object.runtime).toBe(object.build);
+
+    const fn = render([{ title: 'English', match: (p) => p.locale === 'en' }]);
+    expect(fn.build).toContain('## English');
+    expect(fn.runtime).not.toBe(fn.build);
+  });
+
   test('a class instance is reported, since only plain objects survive', () => {
     class Thing {}
     expect(findNonSerializable({ thing: new Thing() })).toEqual(['thing']);
@@ -106,6 +150,7 @@ describe('findNonSerializable', () => {
     expect(message).toContain('still apply during `astro build`');
     expect(message).toContain('skipped in `astro dev`');
     expect(message).toContain('falls through to the default');
+    expect(message).toContain('a glob, a regular expression or a `{ locale, path }` section match');
   });
 });
 

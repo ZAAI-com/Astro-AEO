@@ -52,7 +52,8 @@ aeo({
   corpus: {
     index: {                         // llms.txt
       enabled: true,
-      sections: [{ title: 'Home', match: '/' }],  // ordered, first match wins
+      sections: [{ title: 'Home', match: '/' }],  // ordered, first match wins; match: a glob, globs,
+                                     // a RegExp, { locale, path } or a function (build only)
       defaultSection: 'Pages',       // section for unmatched pages, or false to drop them
       includeDescriptions: true,
       showLastModified: false,
@@ -180,7 +181,9 @@ IP, query and referrer privacy settings accept only `'omit'`. Delivery headers u
 environment references such as `{ Authorization: { env: 'AEO_TOKEN', prefix: 'Bearer ' } }`,
 never build-time secret values. A `content-type` header is ignored with a warning: delivery always
 sends its own. Invalid booleans, enum values and new options report their
-configuration path through `AeoConfigError`. A module option (`corpus.tokenizer.module`,
+configuration path through `AeoConfigError`, and so does a `{ locale, path }` section match with an
+unknown key, no key, or a `locale` or `path` that is not a non-empty string or a non-empty list of
+them (`corpus.index.sections[0].match.lang is not supported`). A module option (`corpus.tokenizer.module`,
 `analytics.adapter.module`) accepts a relative or absolute path, a Windows drive or UNC path, a
 `file:` URL in any letter case, or a package specifier, and rejects any other scheme.
 
@@ -195,7 +198,7 @@ configuration path through `AeoConfigError`. A module option (`corpus.tokenizer.
 | `config-features.js` | `validateScalarOptions` (boolean and enum checks that run before defaults can hide bad input) and the resolvers for `markdown.cacheControl`, `corpus.versions`, `corpus.rag` and `analytics`. |
 | `config-profile.js` | Resolves `site.profile.origins`: per-origin overrides that inherit the shared profile values but never its `enabled` flag. |
 | `primitives.js` | Small validators the section files share: booleans, positive integers, string arrays, allowed keys, module references and JSON cloning. |
-| `validate-corpus.js` | Validators for `corpus.small`, `corpus.chunks`, `corpus.manifest`, `corpus.tokenizer`, `corpus.compression` and `corpus.runtime.maxPages`. |
+| `validate-corpus.js` | Validators for the `{ locale, path }` form of `corpus.index.sections[].match`, `corpus.small`, `corpus.chunks`, `corpus.manifest`, `corpus.tokenizer`, `corpus.compression` and `corpus.runtime.maxPages`. |
 | `validate-discovery.js` | Validators for `i18n`, `cache`, `discovery.robots` and `discovery.indexNow`. Uses `node:net` to reject non-public IndexNow hosts. |
 | `validate-options.js` | Validators for `pages.devDynamicDiscovery`, `pages.catalogs`, extraction selectors, `markdown.renderers`, `artifacts.replace`, `metadata.defaults`, `schema`, `validation` and `plugins`. |
 

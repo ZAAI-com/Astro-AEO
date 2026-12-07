@@ -67,6 +67,7 @@ import type {
   SchemaEntity,
   SchemaOptions,
   SchemaValidationResult,
+  SectionMatch,
   SectionPage,
   SectionRule,
   SiteOptions,
@@ -156,7 +157,11 @@ export const sections: SectionRule[] = [
   { title: 'Archive', match: /^\/20[0-9]{2}\// },
   { title: 'Detailed', match: (page: AeoPage) => page.description.length > 100 },
   { title: 'English', match: (page) => page.locale === 'en' },
+  { title: 'French blog', match: { locale: ['fr'], path: '/blog/**' } },
 ];
+export const localeMatch: SectionMatch = { locale: 'en' };
+// @ts-expect-error a match object takes only `locale` and `path`
+export const unknownMatchKey: SectionRule = { title: 'Bad', match: { lang: 'en' } };
 export const sectionPage: SectionPage = { ...({} as AeoPage), locale: null };
 
 export const rendererDescriptor: MarkdownRendererDescriptor = {
