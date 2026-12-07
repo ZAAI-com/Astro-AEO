@@ -84,9 +84,10 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
   validation still suppresses the line.
 - `emitSitemapAlias` never overwrites an existing target and never throws: every failure is a
   warning.
-- One alias name rule, `isPlainFilename`: a name the alias writer refuses (for example
-  `maps/sitemap.xml`) is never claimed as an owned path at request time, and `resolveConfig` warns
-  about it once.
+- One alias name rule, `isPlainFilename`: an `outputFilename` the alias writer refuses (for
+  example `maps/sitemap.xml` or `sitemap?.xml`) is never claimed as an owned path at request time,
+  and `resolveConfig` warns about it once. A `sourceFilename` the writer refuses is reported by the
+  build instead, by the writer or by the finalizer's missing-source warning.
 - `validateLocalSitemap` never fetches a reference. An index may traverse only regular,
   non-symlink files beneath the build output, on the configured origin.
 - `parseSitemapXml` is strict on purpose: an HTML-style parser repairs malformed XML and would make
