@@ -1,0 +1,27 @@
+astro-aeo/benchmarks/README.md
+  s_47b73e40759603::t_4a86a53bf6cd56 109-111,131-133,136-137,140-142,146,158-165,246
+astro-aeo/benchmarks/baselines/baseline-2.2.0.json
+  s_47b73e40759603::t_d5a2f894635c00 1-48
+astro-aeo/benchmarks/run.mjs
+  s_47b73e40759603::t_e8ea4fb1a2636f 22
+astro-aeo/benchmarks/update-benchmark-baseline.mjs
+  s_47b73e40759603::t_e315907b89f23e 20
+astro-aeo/release/README.md
+  s_47b73e40759603::t_0fda8a5043761f 213-214,226-227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2b07da9553b1a07e0d4fa02d5c8e81ee50108c8a",
+  "prompts": {},
+  "sessions": {
+    "s_47b73e40759603": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c1e4a52-3b8d-4f6a-9e21-5d0c8b7a6f13",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
