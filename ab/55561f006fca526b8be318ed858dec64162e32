@@ -1,0 +1,20 @@
+astro-aeo/docs/migrating.md
+  s_c54a7fa4deace4::t_3e4130b0028e3f 3-33
+  s_c54a7fa4deace4::t_618a230ff3a5ba 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ab55561f006fca526b8be318ed858dec64162e32",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
