@@ -62,10 +62,12 @@ export const EXPECTED_CHANGES = {};
 
 /**
  * Member-level declaration changes this release makes on purpose. The surface diff
- * sees exported names only, so these are listed by hand. Empty for 2.2.x.
+ * sees exported names only, so these are listed by hand.
  * @type {string[]}
  */
-export const MEMBER_LEVEL_NOTES = [];
+export const MEMBER_LEVEL_NOTES = [
+  'The component values of `./components` (14 JSON-LD components, `AeoHead`, `AeoPage`) drop the `AstroComponentFactory` render signature `(result, props, slots)`: each is one call over its props plus the factory metadata, still assignable to `AstroComponentFactory`, so `astro check` checks their props. `AeoPage` takes `AeoPageProps`, and the six `additionalTypes` entity components are generic.',
+];
 
 /**
  * @typedef {(path: string) => string | null} ReadText

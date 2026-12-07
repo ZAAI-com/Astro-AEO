@@ -129,7 +129,9 @@ import defuddleRenderer from 'astro-aeo/defuddle';
 import type { MdxRendererOptions } from 'astro-aeo/mdx';
 import type { DefuddleRendererOptions } from 'astro-aeo/defuddle';
 import { AeoHead, ArticleJsonLd, FaqJsonLd, ProductJsonLd, SoftwareApplicationJsonLd, ReviewJsonLd,
-  ItemListJsonLd, DatasetJsonLd, ProfilePageJsonLd, ServiceJsonLd, LocalBusinessJsonLd } from 'astro-aeo/components';
+  ItemListJsonLd, DatasetJsonLd, ProfilePageJsonLd, ServiceJsonLd, LocalBusinessJsonLd, HowToJsonLd,
+  BreadcrumbJsonLd, OrganizationJsonLd, SpeakableJsonLd, AeoPage as AeoPageComponent } from 'astro-aeo/components';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import type {
   AeoHeadProps,
   AeoPageProps,
@@ -524,8 +526,65 @@ ProductJsonLd({ entity: { name: 'Tool' }, additionalTypes: ['Brand', 'Product'] 
 export const orgTwice: OrganizationJsonLdProps = { name: 'Example', additionalTypes: ['Organization', 'Brand'] };
 // @ts-expect-error Every further type is a Schema.org type.
 SoftwareApplicationJsonLd({ entity: { name: 'App' }, additionalTypes: ['Spaceship'] });
-// @ts-expect-error Without a named list, entity keeps the component's own type.
+// An inline literal list widens entity too: the component infers it as a tuple, in a template as well.
 SoftwareApplicationJsonLd({ entity: { name: 'App', brand: { '@id': '#brand' } }, additionalTypes: ['Product'] });
+ProductJsonLd({ entity: { name: 'Tool', operatingSystem: 'iOS' }, additionalTypes: ['SoftwareApplication'] });
+LocalBusinessJsonLd({ entity: { name: 'Trattoria', servesCuisine: 'Italian' }, additionalTypes: ['Restaurant'] });
+// @ts-expect-error Without the list, entity keeps the component's own type.
+SoftwareApplicationJsonLd({ entity: { name: 'App', brand: { '@id': '#brand' } } });
+// @ts-expect-error A non-literal list keeps the component's own type.
+SoftwareApplicationJsonLd({ entity: { name: 'App', brand: { '@id': '#brand' } }, additionalTypes: extraTypes as AdditionalSchemaTypes<'SoftwareApplication'> });
+// @ts-expect-error An inline list names a further type once.
+SoftwareApplicationJsonLd({ entity: { name: 'App' }, additionalTypes: ['Product', 'Product'] });
+// @ts-expect-error Neither SoftwareApplication nor Product defines notAProperty.
+SoftwareApplicationJsonLd({ entity: { name: 'App', notAProperty: 1 }, additionalTypes: ['Product'] });
+
+// Every component has one call signature, which takes its props: `astro check` checks a template's
+// attributes against it. A signature taking `any` there (Astro's internal render call) would let
+// any props through, so a component must not accept a props object it does not declare.
+type AcceptsUndeclaredProps<Component> = Component extends (props: { notAProp: 1 }, ...rest: any[]) => any ? true : false;
+export const componentsCheckProps: false[] = [
+  false as AcceptsUndeclaredProps<typeof AeoHead>,
+  false as AcceptsUndeclaredProps<typeof AeoPageComponent>,
+  false as AcceptsUndeclaredProps<typeof ArticleJsonLd>,
+  false as AcceptsUndeclaredProps<typeof BreadcrumbJsonLd>,
+  false as AcceptsUndeclaredProps<typeof DatasetJsonLd>,
+  false as AcceptsUndeclaredProps<typeof FaqJsonLd>,
+  false as AcceptsUndeclaredProps<typeof HowToJsonLd>,
+  false as AcceptsUndeclaredProps<typeof ItemListJsonLd>,
+  false as AcceptsUndeclaredProps<typeof LocalBusinessJsonLd>,
+  false as AcceptsUndeclaredProps<typeof OrganizationJsonLd>,
+  false as AcceptsUndeclaredProps<typeof ProductJsonLd>,
+  false as AcceptsUndeclaredProps<typeof ProfilePageJsonLd>,
+  false as AcceptsUndeclaredProps<typeof ReviewJsonLd>,
+  false as AcceptsUndeclaredProps<typeof ServiceJsonLd>,
+  false as AcceptsUndeclaredProps<typeof SoftwareApplicationJsonLd>,
+  false as AcceptsUndeclaredProps<typeof SpeakableJsonLd>,
+];
+// @ts-expect-error The internal render call `(result, props, slots)` is not part of a component's type.
+ProductJsonLd({}, { entity: { name: 'Tool' } }, {});
+// A component is still an Astro component factory, for APIs that take one (the Container API).
+export const factories: AstroComponentFactory[] = [AeoHead, AeoPageComponent, ProductJsonLd, SoftwareApplicationJsonLd, FaqJsonLd];
+export const isFactory: boolean | undefined = AeoHead.isAstroComponentFactory;
+AeoPageComponent({ markdown: '# Hello', title: 'Hello' });
+BreadcrumbJsonLd({});
+HowToJsonLd({ name: 'Publish', steps: [{ name: 'Build', text: 'Run the build.' }] });
+OrganizationJsonLd({ name: 'Acme', additionalTypes: ['Brand'] });
+SpeakableJsonLd({ cssSelector: ['main'] });
+// @ts-expect-error A misspelled prop is refused.
+AeoHead({ title: 'Hello', canonicalUrl: 'https://example.com/' });
+// @ts-expect-error The removed singular author prop is refused on the component too.
+AeoHead({ author: 'Ada' });
+// @ts-expect-error AeoPage props are checked like every other component's.
+AeoPageComponent({ markdown: 1 });
+// @ts-expect-error A misspelled prop is refused.
+OrganizationJsonLd({ name: 'Acme', description: 'Not a prop' });
+// @ts-expect-error A misspelled prop is refused.
+BreadcrumbJsonLd({ include_home: false });
+// @ts-expect-error A mistyped prop is refused.
+SpeakableJsonLd({ cssSelector: 1 });
+// @ts-expect-error A mistyped prop is refused.
+HowToJsonLd({ name: 'Publish', steps: [], totalTime: 5 });
 export const head: AeoHeadProps = {
   title: 'Hello',
   description: 'A page.',
@@ -603,6 +662,8 @@ export const markerInput: AeoPageInput = {
   directives: { index: true, includeInLlms: true, includeInLlmsFull: false, generateMarkdown: true },
 };
 export const markerProps: AeoPageProps = defineAeoPage(markerInput);
+export const inferredMarkerProps: ComponentProps<typeof AeoPageComponent> = markerProps;
+AeoPageComponent(defineAeoPage(markerInput));
 export const source: PageSource = { kind: 'mdx', path: 'src/pages/blog/hello.mdx', body: '# Hello', hash: 'sha256:value' };
 export const descriptor: PageDescriptor = {
   pathname: '/blog/hello',

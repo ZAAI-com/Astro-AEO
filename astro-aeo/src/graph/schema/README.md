@@ -129,8 +129,11 @@ allowed. Without the prop, or with an empty list, the output is unchanged. `Item
 (one passed anyway is dropped). With `eligibility="google"`, every listed type that has a Google
 profile is checked (see below).
 
-In TypeScript, `entity` takes the properties of the component's own type. To give it the
-properties of the further types too, name the list as the props type's argument:
+`astro check` checks the props of every component in a `.astro` template, like the props of the
+project's own components: a misspelled prop, a missing required one or a value of the wrong type is
+an error. In TypeScript, `entity` takes the properties of the component's own type. A literal
+`additionalTypes` list gives it the properties of the further types too, whether it is written on
+the component or named as the props type's argument:
 
 ```astro
 ---
@@ -142,16 +145,16 @@ const app: SoftwareApplicationJsonLdProps<['Product']> = {
   entity: { name: 'Powerbeat', operatingSystem: 'iOS', brand: { '@id': 'https://example.com/#organization' } },
 };
 ---
+<SoftwareApplicationJsonLd additionalTypes={['Product']} entity={{ name: 'Powerbeat', brand: { '@id': 'https://example.com/#organization' } }} />
 <SoftwareApplicationJsonLd {...app} />
 ```
 
-`astro check` does not check the props of these components in a `.astro` template today, so a wrong
-prop written there directly is not reported; the typed props object above is checked.
+Without the list, `brand` on `SoftwareApplicationJsonLd` is an error. A list held in a variable of
+type `AdditionalSchemaTypes` (not a literal) keeps `entity` to the component's own type.
 
 The types refuse an unknown type name and, except on `ArticleJsonLd` (whose own type is the `type`
-prop), the component's own type in `additionalTypes`. A name repeated inside the list is a type
-error only in a list named as the props type's argument, as above; elsewhere it is caught when the
-page renders.
+prop), the component's own type in `additionalTypes`. A name repeated inside a literal list is a
+type error too; in any other list it is caught when the page renders.
 
 ```astro
 ---
@@ -295,7 +298,11 @@ see [the semantic README](../semantic/README.md#working-on-this-code).
 | `components/{Article,Breadcrumb,Faq,HowTo,Organization,Speakable}JsonLd.astro` | Six components that build their entity with a `create*` builder from `src/entries/schema.js`, warn through `warnGoogleSchema` and serialize with `serializeJsonLd`. `ArticleJsonLd` and `OrganizationJsonLd` switch to `createThing` with the list of `componentTypes` when `additionalTypes` is set. |
 
 The 14 public components are exported by `src/entries/components.js`, together with `AeoPage` and
-`AeoHead`; their prop types are in `src/entries/components.d.ts`. That barrel is a unit of its own
+`AeoHead`; their prop types are in `src/entries/components.d.ts`. Each is declared with one call
+signature that takes its props (the shape Astro gives a `.astro` file), never with Astro's
+`AstroComponentFactory` render signature, whose `any` arguments would let `astro check` accept any
+props; the type consumer pins this (`componentsCheckProps` in
+`fixtures/consumers/types-consumer/consumer.ts`). That barrel is a unit of its own
 in the architecture guard (`components`), not part of `schema`.
 
 ### Allowed imports
