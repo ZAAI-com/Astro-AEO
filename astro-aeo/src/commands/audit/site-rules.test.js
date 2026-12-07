@@ -52,6 +52,27 @@ describe('markdown-raw-html', () => {
   });
 });
 
+describe('companion word count', () => {
+  /** @param {string} markdown */
+  function wordFindings(markdown) {
+    const page = extractPageFacts('<html lang="en"><head><title>Example</title><meta name="description" content="Example"></head><body></body></html>', { url: 'https://example.test/', markdown });
+    return auditPages([page])
+      .filter((finding) => finding.ruleId === 'markdown-empty' || finding.ruleId === 'markdown-thin')
+      .map((finding) => `${finding.ruleId}: ${finding.message}`);
+  }
+
+  test('counts an ordered list marker no more than a bullet', () => {
+    expect(wordFindings('1. ```js\n   const a = 1;\n   ```')).toEqual(['markdown-empty: the Markdown companion is empty: https://example.test/']);
+    expect(wordFindings('- ```js\n  const a = 1;\n  ```')).toEqual(['markdown-empty: the Markdown companion is empty: https://example.test/']);
+    expect(wordFindings('# T\n\n1. one\n2. two')).toEqual(['markdown-thin: the Markdown companion has 3 words, fewer than 40: https://example.test/']);
+    expect(wordFindings('# T\n\n> 1) one\n>    2. two\n- 3. three')).toEqual(['markdown-thin: the Markdown companion has 4 words, fewer than 40: https://example.test/']);
+  });
+
+  test('still counts a number in prose', () => {
+    expect(wordFindings('# T\n\nUpdated in version 2.')).toEqual(['markdown-thin: the Markdown companion has 5 words, fewer than 40: https://example.test/']);
+  });
+});
+
 describe('markdown-html-residue', () => {
   function residue(markdown) {
     const page = extractPageFacts('<html lang="en"><head><title>Example</title><meta name="description" content="Example"></head><body></body></html>', {

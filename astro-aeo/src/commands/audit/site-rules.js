@@ -28,6 +28,8 @@ export const RAW_HTML_MARKUP_RATIO = 0.25;
 // Layout elements, and any tag still carrying presentation (classes, inline styles, data attributes).
 const RESIDUE = /<\/?(?:div|span|section|article|nav|header|footer|script|style|iframe|figure|figcaption|dl|dt|dd)\b|<[a-z][\w-]*\s[^>]*\b(?:class|style|data-[\w-]+)=/i;
 const HTML_TAG = /<\/?[a-z][a-z0-9-]*(?:\s[^<>]*?)?\s*\/?>/gi;
+// The list markers that open a line, after its indentation and block quote markers.
+const LIST_MARKERS = /^[ \t>]*(?:(?:[-+*]|\d{1,9}[.)])(?:[ \t]+|$))+/gm;
 // Resolve references against definitions from all observed pages.
 const UNRESOLVED_REFERENCE = 'schema.unresolved-reference';
 
@@ -90,9 +92,11 @@ function auditMetadata(page, findings) {
 function auditMarkdown(page, findings) {
   if (page.markdown === undefined) return;
   const prose = stripFences(page.markdown);
-  // Link and image destinations are not prose, and a word needs a letter or a digit.
+  // Link and image destinations are not prose, list markers are syntax (so `1.` counts no more
+  // than `-`), and a word needs a letter or a digit.
   const words = prose
     .replace(/\]\([^)\n]*\)/g, ']')
+    .replace(LIST_MARKERS, '')
     .split(/\s+/)
     .filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
   if (words === 0) {
