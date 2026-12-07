@@ -1,6 +1,8 @@
 // @ts-check
 import assert from 'node:assert/strict';
-import { link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { constants } from 'node:fs';
+import { link, mkdir, mkdtemp, open, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
@@ -158,6 +160,34 @@ describe('writeProject', () => {
     await link(join(outside, 'victim.txt'), join(target, 'README.md'));
     await assert.rejects(writeFileAt('README.md', join(target, 'README.md'), Buffer.from('x')), /README\.md: the file there is also linked from elsewhere/);
     assert.equal(await readFile(join(outside, 'victim.txt'), 'utf8'), 'safe');
+  });
+
+  // Without O_NONBLOCK the open waits for a reader. The timer bounds the wait: it opens the pipe
+  // for reading, which releases a waiting open (so the run never hangs), and fails the test.
+  test('refuses at the open a named pipe with no reader, without waiting for one', { skip: process.platform === 'win32' && 'Windows has no mkfifo' }, async (t) => {
+    const target = join(scratch, 'open-fifo');
+    await mkdir(target);
+    const fifo = join(target, 'README.md');
+    try {
+      execFileSync('mkfifo', [fifo], { stdio: 'ignore' });
+    } catch {
+      t.skip('mkfifo is not available');
+      return;
+    }
+    /** @type {import('node:fs/promises').FileHandle | undefined} */
+    let reader;
+    let waited = false;
+    const timer = setTimeout(async () => {
+      waited = true;
+      reader = await open(fifo, constants.O_RDONLY | constants.O_NONBLOCK);
+    }, 2000);
+    try {
+      await assert.rejects(writeFileAt('README.md', fifo, Buffer.from('x')), /README\.md: something other than a file is there/);
+    } finally {
+      clearTimeout(timer);
+      await reader?.close();
+    }
+    assert.equal(waited, false, 'the open waited for a reader');
   });
 
   test('replaces a shorter or longer file at the open, and creates a missing one', async () => {

@@ -131,16 +131,19 @@ export async function writeProject(target, files) {
  * handle must be a regular file that no other name links to before it is truncated and written,
  * so a link planted after `assertFileOrMissing` is refused and the file it leads to is untouched.
  * The truncation waits for that check, unlike `O_TRUNC`, so a refused hard link keeps its content.
+ * The open never blocks (`O_NONBLOCK`, where the platform has it): a named pipe with no
+ * reader fails it at once (`ENXIO`) instead of blocking until one appears, and one with a reader is
+ * refused by the check. A regular file ignores the flag.
  *
  * @param {string} path Template-relative, for the message.
  * @param {string} destination Absolute.
  * @param {Buffer} data
  */
 export async function writeFileAt(path, destination, data) {
-  const flags = constants.O_WRONLY | constants.O_CREAT | (constants.O_NOFOLLOW ?? 0);
+  const flags = constants.O_WRONLY | constants.O_CREAT | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);
   const handle = await open(destination, flags, 0o666).catch((error) => {
     const code = /** @type {NodeJS.ErrnoException} */ (error).code;
-    if (code === 'ELOOP' || code === 'EISDIR') throw new Error(`refusing to write ${path}: something other than a file is there`);
+    if (code === 'ELOOP' || code === 'EISDIR' || code === 'ENXIO') throw new Error(`refusing to write ${path}: something other than a file is there`);
     throw error;
   });
   try {
