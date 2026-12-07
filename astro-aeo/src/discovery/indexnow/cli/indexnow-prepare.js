@@ -6,6 +6,7 @@ import {
   INDEXNOW_ACK_FILENAME,
   INDEXNOW_PENDING_FILENAME,
   INDEXNOW_PREPARE_INPUT_FILENAME,
+  createIndexNowStateManifest,
   parseIndexNowAcknowledgment,
   parseIndexNowPrepareInput,
   parseIndexNowQueue,
@@ -103,8 +104,10 @@ async function prepareIndexNowLocked(distDir, options, source, root) {
     const stateUrl = new URL(input.statePathname, `${origin}/`).href;
     if (!hasPrivate && input.mode === 'public') {
       try {
-        const acknowledged = (fetchImpl ? await fetchPublicState(fetchImpl, stateUrl, origin) : await requestPublicState(/** @type {import('./indexnow-submit.js').IndexNowTransport} */ (transport), stateUrl, origin)).acknowledged.urls;
-        publicAcknowledgments.set(origin, acknowledged);
+        const deployed = fetchImpl ? await fetchPublicState(fetchImpl, stateUrl, origin) : await requestPublicState(/** @type {import('./indexnow-submit.js').IndexNowTransport} */ (transport), stateUrl, origin);
+        publicAcknowledgments.set(origin, deployed.acknowledged.urls);
+        const baseline = missingBaselineWarning(origin, deployed, scoped.current);
+        if (baseline) warnings.push(baseline);
       } catch (error) {
         warnings.push(`IndexNow could not use deployed state for ${origin}: ${errorMessage(error)}`);
       }
@@ -135,6 +138,24 @@ async function prepareIndexNowLocked(distDir, options, source, root) {
     warnings,
     distDir: outputRoot,
   };
+}
+
+/**
+ * A release built without the previous ledger publishes an empty acknowledged list, so
+ * the next release built the same way finds nothing acknowledged and queues every
+ * current URL again. Only called in public mode for an origin whose local ledger
+ * acknowledges nothing. The deployed file counts as an earlier release only when its current pages
+ * differ from this build's: after this build is deployed, the file is this build's own
+ * state, and a first release must not be told it lost a baseline it never had.
+ * @param {string} origin
+ * @param {ReturnType<typeof createIndexNowStateManifest>} deployed
+ * @param {import('../build/indexnow-state.js').UrlFingerprint[]} current every current URL of this build
+ */
+function missingBaselineWarning(origin, deployed, current) {
+  if (deployed.current.urls.length === 0 || deployed.acknowledged.urls.length > 0) return undefined;
+  const own = current.filter((item) => new URL(item.url).origin === origin);
+  if (createIndexNowStateManifest(origin, own, []).current.digest === deployed.current.digest) return undefined;
+  return `IndexNow found no acknowledged URLs for ${origin}, so every current URL is queued again: the local ledger has none, and the deployed state of an earlier release lists ${deployed.current.urls.length} page(s) but acknowledges none. Carry the ledger folder .astro/aeo-cache/indexnow/ from one release's "astro-aeo indexnow submit" to the next release's build.`;
 }
 
 /** @param {string} outputRoot @param {string} statePathname @param {string} base */

@@ -34,6 +34,93 @@ pending. Remote failures warn with exit 0 unless `strict` is enabled. `IndexNowI
 (malformed invocation, origins, credentials, key responses, lock failures, or scope violations)
 always exits 2. Keys, secret-derived paths, and POST bodies are never logged or persisted.
 
+## Releases from a clean checkout
+
+The list of URLs IndexNow has already accepted lives only in the private ledger
+`.astro/aeo-cache/indexnow/ack-v1.json`, which `submit` updates after each accepted batch. A build
+reads only that ledger, never the deployed state file, and the state file it publishes lists only
+what the ledger held at build time. A pipeline that builds every release from a clean checkout
+starts without the ledger, so in the default `public` mode every release queues every current URL
+and publishes an empty acknowledged list, and the next release finds nothing acknowledged either.
+`indexnow prepare` falls back to the deployed state file when the ledger has nothing for an origin,
+but that file acknowledges nothing in such a pipeline. When it lists pages from an earlier release
+and acknowledges none, `prepare` warns that every current URL is queued again. It cannot tell an
+earlier release whose pages were identical to this build's, so it stays silent then, and a plain
+build never warns because it never reads the deployed state.
+
+Carry the ledger folder from one release's `submit` to the next release's build. With GitHub
+Actions, restore `.astro/aeo-cache/indexnow/` with `actions/cache` before the build and save it
+after `submit`. A cache entry is immutable, so save under a new key on every run and restore the
+newest one through a key prefix. Restore and save must name the same paths. Leave out the lock
+file: a lock from another runner is never reclaimed, so a submit step cut off by its timeout would
+otherwise keep every later build's IndexNow state read-only.
+
+```yaml
+- uses: actions/cache/restore@v4
+  with:
+    path: |
+      .astro/aeo-cache/indexnow
+      !.astro/aeo-cache/indexnow/lock*
+    key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}
+    restore-keys: indexnow-
+
+# ... build, deploy, then submit (see "Release recipe") ...
+
+- uses: actions/cache/save@v4
+  if: always()
+  with:
+    path: |
+      .astro/aeo-cache/indexnow
+      !.astro/aeo-cache/indexnow/lock*
+    key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}
+```
+
+GitHub removes caches that go unused for a week, so the first release after a long pause queues
+every URL once. The folder holds no key, but it does list your URLs and their fingerprints; keep it
+in a cache scoped to the repository. If `submit` is cut off mid-run, it leaves a journal
+(`progress-v1.json`) behind. The next build then reports `indexnow-state-in-progress` and leaves
+IndexNow state as it was, and the `submit` after it recovers the journal, so releases advance
+again one release later.
+
+Without a cache, set `state: 'stateless'`. It says what such a pipeline really does: every release
+submits every current URL, removals are never notified, and no state file is published.
+
+## Release recipe
+
+Run `astro-aeo indexnow submit` once the deploy is live and verified, from the project folder, as a
+best-effort step: a short timeout and `continue-on-error: true`, so a slow or failing IndexNow
+endpoint never fails the release. IndexNow verifies a site by fetching the key file from the site
+itself, so the key is public by design. Point `key` at that public file and the step needs no
+secret:
+
+```js
+// astro.config.mjs
+aeo({
+  discovery: {
+    indexNow: {
+      enabled: true,
+      key: { source: 'file', path: 'public/indexnow-key.txt' },
+      keyLocation: '/indexnow-key.txt',
+    },
+  },
+});
+```
+
+`public/indexnow-key.txt` holds the key alone (8 to 128 letters, digits or hyphens) and is
+deployed at `/indexnow-key.txt`. A relative `path` resolves against the folder `submit` runs in,
+and only `submit` reads it; a build records the path, never the key. Without `keyLocation`, the key
+file must sit at `/<key>.txt`.
+
+```yaml
+- name: Notify IndexNow (best effort)
+  continue-on-error: true
+  timeout-minutes: 3
+  run: npx astro-aeo indexnow submit
+```
+
+Remote failures already exit 0 unless `strict` is set; an invalid queue, credential or key file
+exits 2, and `continue-on-error` keeps either from failing the release.
+
 ## Working on this code
 
 This is a sub-area of [discovery](../README.md#working-on-this-code): it follows the same import
@@ -88,10 +175,10 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 
 | Test | Project | Covers |
 | --- | --- | --- |
-| `build/indexnow-state.test.js` | `unit` | Deterministic state, queue preparation, and withheld removals on an incomplete inventory. |
+| `build/indexnow-state.test.js` | `unit` | Deterministic state, queue preparation, withheld removals on an incomplete inventory, and releases built with and without the previous ledger. |
 | `build/indexnow.test.js` | `unit` | Fingerprints, private ledgers failing closed, the deployed state path and the lock. |
 | `cli/indexnow-io.test.js` | `unit` | Private state I/O refusing symlinked files and ancestors. |
-| `cli/indexnow-prepare.test.js` | `unit` | `prepareIndexNow`. |
+| `cli/indexnow-prepare.test.js` | `unit` | `prepareIndexNow`, including the warning for a deployed state that acknowledges nothing. |
 | `cli/indexnow-submit.test.js` | `unit` | `submitIndexNow` and the safe HTTPS transport, with injected DNS and request functions. |
 | `cli/indexnow-cli.test.js` | `unit` | Dispatch through the real bin entry (`CLI_BIN` from `testing/paths.js`). |
 

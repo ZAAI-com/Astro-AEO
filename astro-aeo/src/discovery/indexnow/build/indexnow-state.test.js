@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { acknowledgeIndexNowOperations, createIndexNowStateManifest, fingerprintIndexNowPage, parseIndexNowPrepareInput, parseIndexNowQueue, parseIndexNowStateManifest, prepareIndexNowOrigin, serializeIndexNowStateManifest, sha256, validateRootPath } from './indexnow-state.js';
+import { acknowledgeIndexNowOperations, createIndexNowStateManifest, fingerprintIndexNowPage, parseIndexNowPrepareInput, parseIndexNowQueue, parseIndexNowStateManifest, prepareIndexNowOrigin, prepareIndexNowQueue, serializeIndexNowStateManifest, sha256, validateRootPath } from './indexnow-state.js';
 
 const fp = (value) => ({ url: `https://example.com/${value}`, fingerprint: sha256(value) });
 
@@ -147,6 +147,55 @@ describe('IndexNow deterministic state', () => {
       'https://example.com',
     );
     expect(result).toEqual([{ url: 'https://example.com/add', fingerprint: sha256('new') }, fp('keep')]);
+  });
+
+  test('public mode re-queues every URL on each release built without the previous ledger', () => {
+    const origin = 'https://example.com';
+    const urls = (/** @type {{ url: string }[]} */ items) => items.map((item) => item.url).sort();
+    /** @param {import('./indexnow-state.js').UrlFingerprint[]} current @returns {import('./indexnow-state.js').IndexNowPrepareInputV1} */
+    const release = (current) => ({
+      version: 1,
+      projectRoot: '/project',
+      mode: 'public',
+      submit: 'changed',
+      strict: false,
+      base: '',
+      statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+      key: { source: 'env' },
+      origins: [{ origin }],
+      current,
+    });
+
+    // Release 1, from a clean checkout: no ledger, so every URL is queued and the
+    // published state acknowledges nothing.
+    const first = prepareIndexNowQueue(release([fp('a'), fp('b'), fp('c')]));
+    expect(urls(first.queue.origins[0].operations)).toEqual(urls([fp('a'), fp('b'), fp('c')]));
+    expect(first.manifests[0].acknowledged.urls).toEqual([]);
+    expect(first.acknowledgment.origins).toEqual([]);
+
+    // A successful submit acknowledges the queue in the local ledger only.
+    const ledger = /** @type {import('./indexnow-state.js').IndexNowAcknowledgmentV1} */ ({
+      version: 1,
+      origins: [{ origin, acknowledged: acknowledgeIndexNowOperations([], first.queue.origins[0].operations, origin) }],
+    });
+
+    // Release 2 changes b, adds d and removes c.
+    const changed = { ...fp('b'), fingerprint: sha256('b-changed') };
+    const second = [fp('a'), changed, fp('d')];
+
+    // With the ledger restored, only the changes are queued and the state lists the acknowledgments.
+    const carried = prepareIndexNowQueue(release(second), { acknowledgment: ledger });
+    expect(carried.queue.origins[0].operations).toEqual([
+      { url: changed.url, operation: 'upsert', fingerprint: changed.fingerprint },
+      { url: 'https://example.com/c', operation: 'remove' },
+      { url: 'https://example.com/d', operation: 'upsert', fingerprint: sha256('d') },
+    ]);
+    expect(urls(carried.manifests[0].acknowledged.urls)).toEqual(urls([fp('a'), fp('b'), fp('c')]));
+
+    // Without the ledger, release 1's deployed state does not help: it acknowledges nothing.
+    const lost = prepareIndexNowQueue(release(second), { publicAcknowledgments: new Map([[origin, first.manifests[0].acknowledged.urls]]) });
+    expect(lost.queue.origins[0].operations).toEqual(second.map((item) => ({ ...item, operation: 'upsert' })).sort((x, y) => (x.url < y.url ? -1 : 1)));
+    expect(lost.manifests[0].acknowledged.urls).toEqual([]);
   });
 
   test('strictly parses secret-free input and queue records', () => {
