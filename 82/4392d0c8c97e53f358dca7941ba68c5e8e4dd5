@@ -1,0 +1,33 @@
+.changeset/powerbeat-feedback.md
+  s_054b2164ed10c7::t_02c7d702f01f79 20
+astro-aeo/release/compatibility-report.mjs
+  s_c54a7fa4deace4::t_ccfc9ec99c62fb 65,68-70
+astro-aeo/release/compatibility-report.test.js
+  s_c54a7fa4deace4::t_5c0b901542010a 205-206
+astro-aeo/src/content/page/README.md
+  s_c54a7fa4deace4::t_afef99cde3d55c 31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "824392d0c8c97e53f358dca7941ba68c5e8e4dd5",
+  "prompts": {},
+  "sessions": {
+    "s_054b2164ed10c7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "088ff39b-249f-4449-98ef-985f1e6bfcd7",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
