@@ -1,0 +1,28 @@
+astro-aeo/fixtures/consumers/types-consumer/consumer.ts
+  s_c54a7fa4deace4::t_45405b28ca7786 901-922
+  s_c54a7fa4deace4::t_d488532dddd909 114,116-119
+astro-aeo/src/entries/schema.d.ts
+  s_c54a7fa4deace4::t_0b23c2486c1a42 1,223-243,246-248,250
+astro-aeo/src/graph/schema/README.md
+  s_c54a7fa4deace4::t_454215d5cdf40c 44-49,180-192,242
+astro-aeo/src/graph/schema/entity.js
+  s_c54a7fa4deace4::t_c12073b93c730c 232,238,246-267,272-275
+astro-aeo/src/graph/schema/schema.test.js
+  s_c54a7fa4deace4::t_baa2e9856f7b74 128-129,134-173
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b961a307f35741e5a37688804ab46ab57c0f0c7a",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
