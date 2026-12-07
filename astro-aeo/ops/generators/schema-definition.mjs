@@ -603,7 +603,7 @@ const canonicalProperties = {
 export function buildSchema() {
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
-    $id: 'https://raw.githubusercontent.com/ZAAI-com/Astro-AEO/main/schema/astro-aeo.schema.json',
+    $id: 'https://raw.githubusercontent.com/ZAAI-com/Astro-AEO/main/astro-aeo/schema/astro-aeo.schema.json',
     title: 'Astro-AEO configuration',
     description: 'Configuration passed to the astro-aeo integration. The 1.0 aliases were removed in 2.0.',
     type: 'object',
