@@ -1,15 +1,18 @@
 astro-aeo/fixtures/consumers/types-consumer/consumer.ts
   s_c54a7fa4deace4::t_b20d430c7b7dc3 114,116-119,141-142,144,500-528,933-954
+  s_c54a7fa4deace4::t_fd30cc8b4a9239 519-524
 astro-aeo/fixtures/sites/schema-tools/node/src/pages/invalid-additional-types.astro
   s_c54a7fa4deace4::t_71ca6492167fca 1-5
 astro-aeo/fixtures/sites/schema-tools/shared/Page.astro
   s_c54a7fa4deace4::t_36999b01c2e6b2 43-46
 astro-aeo/src/entries/components.d.ts
   s_c54a7fa4deace4::t_51a486a59ddb9e 2-3,12-46,51-54,59-62,64-67,189-190,232-236
+  s_c54a7fa4deace4::t_a808e04638378b 15-17,19,33,38,43,51,59,64,190,232-235
 astro-aeo/src/entries/schema.d.ts
   s_c54a7fa4deace4::t_8f0011e5c32738 1,223-243,246-248,250
 astro-aeo/src/graph/schema/README.md
   s_c54a7fa4deace4::t_0d840f5cd0c9d9 44-49,100,102-105,107,109-110,120-155,198-203,222-241,287,293-295,317-319,323,341,343-345
+  s_c54a7fa4deace4::t_0b1ab71e1706e3 151-155
 astro-aeo/src/graph/schema/components/ArticleJsonLd.astro
   s_c54a7fa4deace4::t_0571ceba9b2fe7 3-4,12,15,23,33-44,47,49
 astro-aeo/src/graph/schema/components/EntityJsonLd.astro
