@@ -1,0 +1,29 @@
+astro-aeo/src/discovery/indexnow/cli/indexnow-output.js
+  s_c54a7fa4deace4::t_65735af8a5b554 1-83
+astro-aeo/src/commands/cli/README.md
+  s_c54a7fa4deace4::t_69e605007e90c8 68-73,103
+astro-aeo/src/commands/cli/astro-aeo.js
+  s_c54a7fa4deace4::t_e62bd2b6c7e0b6 11,87-90,197-204,207-208,210-213
+astro-aeo/src/discovery/indexnow/README.md
+  s_c54a7fa4deace4::t_568244745524e6 118,122-155,170,188-189,218-219
+astro-aeo/src/discovery/indexnow/cli/indexnow-cli.test.js
+  s_c54a7fa4deace4::t_5b7343c40e8320 1,31-67
+astro-aeo/src/discovery/indexnow/cli/indexnow-output.test.js
+  s_c54a7fa4deace4::t_f3386b6d973ee4 1-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ad1f5ebbc49de3bfea89bf3d55771d61aa45ad01",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
