@@ -1,0 +1,38 @@
+astro-aeo/src/content/corpus/rag/rag-plan.test.js
+  s_c54a7fa4deace4::t_c7a6bf80919853 311-330
+  s_c54a7fa4deace4::t_993c945dbf8589 9
+astro-aeo/ops/generators/rule-docs.mjs
+  s_c54a7fa4deace4::t_79a8080d2e295a 12
+astro-aeo/src/content/corpus/README.md
+  s_c54a7fa4deace4::t_96242df66ed980 68-75,191,274-277,281-283
+astro-aeo/src/content/corpus/corpus-plan-matrix.test.js
+  s_c54a7fa4deace4::t_046ebf9c1d5cf0 313-314,357-385
+astro-aeo/src/content/corpus/plan-helpers.js
+  s_c54a7fa4deace4::t_ced28fb4c65228 153-164,167-170,175,179
+astro-aeo/src/content/corpus/plan-manifest.js
+  s_c54a7fa4deace4::t_fed6f5b37e351b 8,16-18,25,30,33-34,55
+astro-aeo/src/content/corpus/rag/README.md
+  s_c54a7fa4deace4::t_fd01d6f3e75bd6 130,191
+astro-aeo/src/content/corpus/rag/rag-plan.js
+  s_c54a7fa4deace4::t_d39d55aa0d4587 87-89,98
+astro-aeo/src/content/corpus/versions/version-corpus.test.js
+  s_c54a7fa4deace4::t_8b186de91ec4cf 125-126
+docs/rules.md
+  s_c54a7fa4deace4::t_4277acd2b5be66 601
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e9e6e8213446f1bb50adbd6269a9e6838f48d37b",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
