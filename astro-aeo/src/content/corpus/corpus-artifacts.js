@@ -39,7 +39,7 @@ import { buildCorpusManifest } from './plan-manifest.js';
  *   deferRagHooks?: boolean;
  *   topologyLocaleCount?: number;
  *   artifactVersion?: { version: string; current: string };
- *   tokenContext?: { tokenizer: { name: string; version: string; approximate: boolean }; count: (text: string) => Promise<number> };
+ *   tokenContext?: { tokenizer: { name: string; version: string; approximate: boolean }; count: import('./corpus-tokenizer.js').CorpusCount };
  *   deferEmptyManifest?: boolean;
  *   pages: any[];
  *   config: import('../../entries/index.js').ResolvedAstroAeoConfig;

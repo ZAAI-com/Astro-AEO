@@ -34,7 +34,10 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
     tokenizer: env.tokenizer,
     tokenizerOptions: config.corpus.tokenizer?.options,
     tokenizerProbed: env.tokenizer != null,
-    cachedCount: (tokenizer, text, options, count) => cachedStage(env.cache, 'tokenization-v1', { tokenizer, text, options, module: config.corpus.tokenizer?.module }, count, (value) => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0),
+    // A transient count is an intermediate chunk decision of the built-in counter:
+    // cheap to recompute, so it is neither keyed (a hash of the whole candidate)
+    // nor stored. Published texts keep their cached counts.
+    cachedCount: (tokenizer, text, options, count, hint) => (hint?.transient ? count() : cachedStage(env.cache, 'tokenization-v1', { tokenizer, text, options, module: config.corpus.tokenizer?.module }, count, (value) => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0)),
     cachedRag: (identity, produce) =>
       cachedStage(env.cache, 'rag-records-v1', { identity, module: config.corpus.tokenizer?.module }, produce, (value) =>
         Boolean(value && typeof value === 'object' && Array.isArray(/** @type {any} */ (value).records) && /** @type {any} */ (value).records.every(isRagRecord) && Array.isArray(/** @type {any} */ (value).diagnostics)),

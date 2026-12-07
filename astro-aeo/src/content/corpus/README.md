@@ -38,6 +38,12 @@ Consecutive headings stay with their first content block. A complete heading sec
 a fresh chunk when it fits there but not in the current chunk; trailing headings never form
 an orphan chunk. Small-corpus allocation uses the same indivisible units.
 
+Every decision against a chunk or small-corpus budget is taken on an exact count of the complete
+candidate text, for any counter. The built-in counter gets there fast: within one plan it resumes
+each count from the longest prefix it shares with a recently counted text, which gives the same
+number as counting from the start (see `createApproximateTokenCounter`). A custom counter is
+called on every complete candidate.
+
 The built-in `astro-aeo-approx@1` counter is deterministic and explicitly approximate. A custom
 local tokenizer module must default-export API version 1 with stable `name`, `version`,
 `approximate`, and `count()` fields. It is probed twice. A load or preflight failure plans with the
@@ -176,7 +182,7 @@ modules. Build time: runs in Node inside the integration, never at request time.
 | `corpus-plan.js` | `allocateSmallCorpus` (the token-budgeted `llms-small.txt`) and `planSectionChunks`. Edge-safe. |
 | `corpus-blocks.js` | Scans Markdown into indivisible headings, paragraphs and fences, and spells section slugs and chunk paths. Edge-safe. |
 | `markdown-units.js` | Heading-aware indivisible units built from those blocks, shared by chunk and RAG planning. Edge-safe. |
-| `corpus-tokenizer.js` | The built-in `astro-aeo-approx@1` counter, custom tokenizer validation, the fixed probes and the tokenizer transaction `runCorpusPlanWithTokenizer`. Edge-safe. |
+| `corpus-tokenizer.js` | The built-in `astro-aeo-approx@1` counter and its resuming per-plan form, custom tokenizer validation, the fixed probes and the tokenizer transaction `runCorpusPlanWithTokenizer`. Edge-safe. |
 | `corpus-topology.js` | Corpus path shapes: chunk topology, archive prefixes (`corpusPathname`), version order, cheap ownership checks (`isPotentialCorpusArtifactPath`) and the route patterns the integration injects (`corpusRoutePatterns`). Edge-safe. |
 | `render-llms-txt.js` | Section matching, eligibility, entry lines and the `llms.txt` and `llms-full.txt` renderers for one locale. Edge-safe. |
 | `render-corpus.js` | The root language directory, grouped multi-locale corpora, sectioned corpora and chunk fragments. Edge-safe. |
@@ -223,6 +229,18 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 - `CORPUS_TOKENIZER_PROBES` are part of the tokenizer contract, so the build and the runtime
   preflight a module the same way. At runtime a module whose name, version or `approximate` flag
   differs from the preflight is replaced by the built-in counter.
+- A budget decision always counts the complete candidate text; no count is summed from parts or
+  estimated from a bound, so a custom counter need not be additive or monotone. For
+  `astro-aeo-approx@1` only, `runCorpusPlanWithTokenizer` hands the planner a counter that resumes
+  from a checkpoint of a shared prefix. The algorithm is a left-to-right scan whose whole state is
+  the running total and the open Latin run, so this is exact; checkpoints are never placed after a
+  high surrogate. `corpus-plan-equivalence.test.js` holds the 2.2.0 counter and chunk planner and
+  compares them with the current ones.
+- `planSectionChunks` marks its boundary decisions as transient counts and counts each published
+  chunk again in `finalize`. The build's `tokenization-v1` cache stores only counts that are not
+  transient, and it receives the hint only for the built-in counter: a custom counter may be slow,
+  so all of its counts stay cacheable. The hint never changes which texts are counted, or in what
+  order, so `corpus-plan-matrix.test.js` sees the same cache-hook calls.
 - The small corpus never summarizes or rewrites content. It allocates leading blocks round-robin
   and counts complete rendered candidates, so a custom counter does not need to be additive.
   Headings, paragraphs and fences stay whole; an unclosed fence takes the rest of the document.
@@ -249,6 +267,7 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 | `corpus-artifacts.test.js` | The planner: locale families, chunks, small corpora, the manifest, unresolved locales and tokenizer fallback disclosure. |
 | `corpus-plan-matrix.test.js` | Pins artifact order, diagnostics, token counts and cache-hook calls of the unversioned plan against file snapshots in `fixtures/corpus/plan-matrix`. |
 | `corpus-plan.test.js` | Small-corpus allocation and section chunks. |
+| `corpus-plan-equivalence.test.js` | The 2.2.0 counter and chunk planner against the current ones over generated corpora: every code unit, surrogate edges, budgets from 1 token, oversized units, a non-additive custom counter, and which counts are transient. |
 | `corpus-blocks.test.js`, `markdown-units.test.js` | Block scanning, slugs, chunk paths and indivisible units. |
 | `corpus-tokenizer.test.js` | The built-in counter, custom module validation and the rerun on failure. |
 | `corpus-manifest.test.js` | Manifest hashing, normalization and sorting. |
@@ -256,7 +275,7 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 | `render-llms-txt.test.js`, `llms-txt-sections.test.js`, `render-corpus.test.js` | The text renderers and section rules. |
 | `versions/version-pages.test.js`, `versions/version-corpus.test.js` | Version identity, reciprocal alternates and the per-version plan. |
 | `versions/version-corpus.e2e.test.js` | A real `astro build` of a temporary project under `.astro/version-topology-e2e-*`: locale and version corpora under a base. |
-| `build/emit-corpus.test.js` | Staging through the writer, gzip, ownership loss and cache invalidation. |
+| `build/emit-corpus.test.js` | Staging through the writer, gzip, ownership loss, cache invalidation, and that only published counts are cached. |
 | `build/preload-tokenizer.test.js`, `runtime/load-tokenizer.test.js` | Tokenizer specifier resolution and the memoized runtime fallback. |
 
 `src/engine/integration/golden-output.e2e.test.js` also compares the built `llms.txt` and `llms-full.txt` with

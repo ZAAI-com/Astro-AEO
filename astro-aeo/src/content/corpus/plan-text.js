@@ -34,7 +34,7 @@ import { pageId } from './plan-helpers.js';
  * @typedef {{
  *   artifacts: CorpusTextArtifact[];
  *   tokenizer: TokenizerIdentity;
- *   count: (text: string) => Promise<number>;
+ *   count: import('./corpus-tokenizer.js').CorpusCount;
  *   addText: ReturnType<typeof createTextAdder>;
  * }} PlanRun
  */

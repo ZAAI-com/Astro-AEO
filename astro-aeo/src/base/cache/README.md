@@ -5,7 +5,9 @@ transformation, graph, tokenization, and artifact entries under `.astro/aeo-cach
 Each stage keys its relevant content, configuration, producer, and declared extension versions.
 HTTP cache policy does not invalidate extraction. Tokenization keys the tokenizer identity,
 options, and normalized text; locale text and section chunks depend on their own participating
-pages, while global corpora depend on the full participating inventory.
+pages, while global corpora depend on the full participating inventory. The built-in counter's
+intermediate chunk candidates are not stored, only the counts of published texts: they are cheap
+to recount and would otherwise add one entry per Markdown unit.
 
 Only pure/versioned hook stages and non-inline pure/versioned renderers are reused. Undeclared
 hooks, inline renderers, and function-dependent stages run again without disabling unrelated

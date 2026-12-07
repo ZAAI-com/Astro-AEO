@@ -15,3 +15,4 @@ Structured data, RAG, IndexNow, audit and doctor improvements:
 - `astro-aeo audit --allow-loopback` accepts a development build whose site is a loopback origin such as `http://localhost:4322`. Schema findings caused only by that origin are replaced by one info note, so the audit can pass; other defects still fail.
 - Terminal and Markdown audit reports show the first five findings of each rule and one line counting the rest; `--format json` still lists every finding.
 - The audit warns when a JSON-LD node uses a property its schema.org type does not define, such as `brand` on `SoftwareApplication`, and names types that do. The new warning lowers audit scores and can fail a CI that runs `--fail-on warning`.
+- Chunk planning with the built-in counter is about 25 times faster on large corpora, with identical output. Intermediate chunk candidates are no longer written to the processing cache.

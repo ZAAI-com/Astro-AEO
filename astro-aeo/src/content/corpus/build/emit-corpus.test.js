@@ -167,6 +167,28 @@ describe('stageCorpusArtifacts', () => {
     expect(writes.filter((key) => key.startsWith('artifact-text-v1:'))).toHaveLength(1); // Full text only.
     expect(writes.some((key) => key.startsWith('tokenization-v1:'))).toBe(true);
   });
+  test('caches the count of every published chunk but no intermediate chunk candidate', async () => {
+    const entries = new Map();
+    /** @type {string[]} */
+    const keyed = [];
+    const cache = {
+      key(stage, inputs) {
+        if (stage === 'tokenization-v1') keyed.push(inputs.text);
+        return `${stage}:${canonicalStringify(inputs)}`;
+      },
+      get: (key) => entries.get(key),
+      put: (key, value) => entries.set(key, value),
+    };
+    const long = { ...page('/en/guide', 'en'), markdown: Array.from({ length: 30 }, (_, index) => `## Part ${index}\n\nParagraph ${index} of the guide, long enough to fill a chunk.`).join('\n\n') };
+    const config = resolveConfig({ corpus: { chunks: { enabled: true, maxTokensPerFile: 60 } } });
+    const result = await stageCorpusArtifacts([long], config, environment({ cache, i18n: undefined }));
+    const chunks = result.artifacts.filter((artifact) => artifact.kind === 'chunk');
+    expect(chunks.length).toBeGreaterThan(5);
+    for (const chunk of chunks) expect(keyed).toContain(chunk.contents);
+    // Only published texts are keyed: the artifacts of every family and each chunk once more from the planner.
+    expect(keyed).toHaveLength(result.artifacts.length + chunks.length);
+  });
+
   // Astro honours i18n.domains only under SSR and rejects prerendered routes in
   // that mode, so every route is on demand and middleware owns the corpus. The
   // build still has to reserve the right ownership claims.
