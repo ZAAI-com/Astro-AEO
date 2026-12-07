@@ -1,0 +1,44 @@
+astro-aeo/release/sync-package-readme.test.js
+  s_923ee7a990c48d::t_1f099e53c70b45 108,128-129
+astro-aeo/testing/checks/check-migration-docs.mjs
+  s_923ee7a990c48d::t_0c2e5c080beb20 7,14,37
+astro-aeo/testing/checks/docs-links.test.js
+  s_923ee7a990c48d::t_0c2e5c080beb20 195
+astro-aeo/release/check-changesets.test.js
+  s_923ee7a990c48d::t_1f099e53c70b45 37,40,212,216,247,275-276,278
+astro-aeo/src/README.md
+  s_923ee7a990c48d::t_f2d519255b9f5e 11
+astro-aeo/release/README.md
+  s_923ee7a990c48d::t_ded9ae3bf4a2cd 43-47,60-61,90,92,309,322
+astro-aeo/release/sync-package-readme.mjs
+  s_923ee7a990c48d::t_0c2e5c080beb20 21
+  s_923ee7a990c48d::t_6391468bf6c096 3,6-8
+astro-aeo/release/evidence/README.md
+  s_923ee7a990c48d::t_f2d519255b9f5e 14
+.claude/CLAUDE.md
+  s_923ee7a990c48d::t_e6811f1579c11f 4,25-26,39-41,127-128,130-132,202,216-217
+astro-aeo/src/engine/config/README.md
+  s_923ee7a990c48d::t_f2d519255b9f5e 224
+bundles/create-astro-aeo/README.md
+  s_923ee7a990c48d::t_f2d519255b9f5e 3,6
+.changeset/readme-at-root.md
+  s_923ee7a990c48d::t_0199c486d50765 1-5
+README.md
+  s_923ee7a990c48d::t_426f21cf5efe72 12,25-38,59,85,100,108-136,142,147,153,159-160,167,197,201,209,213,293-294,303-305
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9dac9b5cd5fe75ab8ac54c79e82d2e8b58df2236",
+  "prompts": {},
+  "sessions": {
+    "s_923ee7a990c48d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "19b576d3-bf9e-4119-b4e2-252eddc2f1e2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
