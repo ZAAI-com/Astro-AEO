@@ -95,25 +95,46 @@ export function maskMarkdownCode(markdown) {
 }
 
 const LIST_MARKER = /^([-+*]|\d{1,9}[.)])( +|$)/;
+const QUOTE_MARKER = /^ {0,3}> ?/;
 const FENCE_OPEN = /^(`{3,}|~{3,})(.*)$/;
 const FENCE_CLOSE = /^( *)(`{3,}|~{3,})[ \t]*$/;
 const HEADING = /^#{1,6}(?:[ \t]|$)/;
+/** @type {Array<[RegExp, RegExp | null]>} The CommonMark HTML blocks that may interrupt a paragraph
+ * (types 1 to 6): the start of the line, and what ends the block on that or a later line (type 6
+ * ends before a blank line). */
+const HTML_BLOCKS = [
+  [/^<(?:pre|script|style|textarea)(?:[ \t>]|$)/i, /<\/(?:pre|script|style|textarea)>/i],
+  [/^<!--/, /-->/],
+  [/^<\?/, /\?>/],
+  [/^<![a-z]/i, />/],
+  [/^<!\[CDATA\[/, /\]\]>/],
+  [
+    /^<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:[ \t>]|\/>|$)/i,
+    null,
+  ],
+];
 
 /** Sorted, non-overlapping `[start, end)` offsets of the code in a Markdown text, read line by
  * line as CommonMark does: fenced blocks (backticks or tildes, indented up to three spaces within
- * their list item, closed by a bare run of the same character at least as long, or open to the end
- * of the item or document) and code spans (a backtick run up to the next run of the same length in
- * the same paragraph, across line breaks). An indented code block without a fence is not code here.
+ * their list item or block quote, closed by a bare run of the same character at least as long, or
+ * open to the end of their list item, block quote or document) and code spans (a backtick run up
+ * to the next run of the same length in the same paragraph, across line breaks; a run after an
+ * escaping backslash opens none). An HTML block (CommonMark types 1 to 6) ends a paragraph and
+ * holds neither. An indented code block without a fence is not code here. Inside a block quote a
+ * fence is masked line by line, after the quote markers.
  * @param {string} markdown @returns {Array<[number, number]>} */
 export function markdownCodeRanges(markdown) {
   /** @type {Array<[number, number]>} */
   const ranges = [];
   /** @type {Array<[number, number]>} Paragraph-like runs of lines where code spans may sit. */
   const segments = [];
-  /** @type {number[]} Content columns of the open list items, innermost last. */
-  const items = [];
-  /** @type {{ char: string; length: number; base: number; start: number; end: number } | null} */
+  /** @type {Array<{ quote: boolean; column: number }>} The open block quotes and list items
+   * (with their content column), outermost first. */
+  const containers = [];
+  /** @type {{ char: string; length: number; depth: number; quoted: boolean; start: number; end: number } | null} */
   let fence = null;
+  /** @type {{ end: RegExp | null; depth: number } | null} */
+  let html = null;
   let segmentStart = -1,
     segmentEnd = -1;
   const closeSegment = () => {
@@ -126,66 +147,119 @@ export function markdownCodeRanges(markdown) {
     let end = newline < 0 ? markdown.length : newline;
     if (end > start && markdown[end - 1] === '\r') end--;
     const line = markdown.slice(start, end);
-    const indent = /^ */.exec(line)?.[0].length ?? 0;
-    const blank = /^[ \t]*$/.test(line);
     const lineStart = start;
     start = next;
+    const spaces = (/** @type {number} */ at) => /^ */.exec(line.slice(at))?.[0].length ?? 0;
+    // Continue the open containers: a quote needs its marker, a list item enough indentation (or
+    // a blank line). `base` is the content column of the innermost one that continues.
+    let pos = 0,
+      matched = 0,
+      base = 0;
+    for (const container of containers) {
+      if (container.quote) {
+        const marker = QUOTE_MARKER.exec(line.slice(pos));
+        if (!marker) break;
+        pos += marker[0].length;
+        base = pos;
+      } else {
+        const indent = spaces(pos);
+        if (pos + indent >= container.column) pos = container.column;
+        else if (pos + indent === line.length) pos = line.length;
+        else break;
+        base = container.column;
+      }
+      matched++;
+    }
+    const blank = /^[ \t]*$/.test(line.slice(pos));
     if (fence) {
-      // A fence ends with its list item: a non-blank line indented less than the item's content.
-      if (blank || indent >= fence.base) {
+      // A fence has no lazy continuation: it ends with its list item or block quote.
+      if (matched >= fence.depth) {
         fence.end = end;
-        const close = FENCE_CLOSE.exec(line);
-        if (close && close[2][0] === fence.char && close[2].length >= fence.length && close[1].length - fence.base <= 3) {
-          ranges.push([fence.start, end]);
+        if (fence.quoted && lineStart + pos < end) ranges.push([lineStart + pos, end]);
+        const close = FENCE_CLOSE.exec(line.slice(pos));
+        if (close && close[2][0] === fence.char && close[2].length >= fence.length && close[1].length <= 3) {
+          if (!fence.quoted) ranges.push([fence.start, end]);
           fence = null;
         }
         continue;
       }
-      ranges.push([fence.start, fence.end]);
+      if (!fence.quoted) ranges.push([fence.start, fence.end]);
       fence = null;
     }
+    if (html) {
+      if (matched >= html.depth && !(blank && !html.end)) {
+        if (html.end?.test(line.slice(pos))) html = null;
+        continue;
+      }
+      html = null;
+    }
     if (blank) {
+      containers.length = matched;
       closeSegment();
       continue;
     }
-    while (items.length && items[items.length - 1] > indent) items.pop();
-    let column = indent,
-      item = false;
-    for (let marker; column - (items[items.length - 1] ?? 0) <= 3 && (marker = LIST_MARKER.exec(line.slice(column))); ) {
-      const spaces = marker[2].length;
-      items.push(column + marker[1].length + (spaces === 0 || spaces > 4 ? 1 : spaces));
+    // New containers on this line, and the first column of its content.
+    /** @type {typeof containers} */
+    const opened = [];
+    let column = pos + spaces(pos);
+    while (column - base <= 3) {
+      const quote = /^> ?/.exec(line.slice(column));
+      const marker = quote ? null : LIST_MARKER.exec(line.slice(column));
+      if (quote) {
+        opened.push({ quote: true, column: 0 });
+        base = column + quote[0].length;
+        column = base + spaces(base);
+        continue;
+      }
+      if (!marker) break;
+      const gap = marker[2].length;
+      base = column + marker[1].length + (gap === 0 || gap > 4 ? 1 : gap);
+      opened.push({ quote: false, column: base });
       column += marker[0].length;
-      item = true;
-      if (!spaces) break;
+      if (!gap) break;
     }
-    const base = items[items.length - 1] ?? 0;
-    const open = column - base <= 3 ? FENCE_OPEN.exec(line.slice(column)) : null;
+    const rest = line.slice(column);
+    const near = column - base <= 3;
+    const open = near ? FENCE_OPEN.exec(rest) : null;
     // A backtick fence's info string has no backtick: ```a``` on one line is a code span.
-    if (open && !(open[1][0] === '`' && open[2].includes('`'))) {
+    const opensFence = open !== null && !(open[1][0] === '`' && open[2].includes('`'));
+    const block = near && !opensFence ? HTML_BLOCKS.find(([pattern]) => pattern.test(rest)) : undefined;
+    const heading = near && HEADING.test(rest);
+    // A paragraph's lazy continuation line keeps the containers it does not repeat.
+    if (opened.length || segmentStart < 0 || opensFence || block || heading) containers.length = matched;
+    containers.push(...opened);
+    if (open && opensFence) {
       closeSegment();
-      fence = { char: open[1][0], length: open[1].length, base, start: item ? lineStart + column : lineStart, end };
+      const quoted = containers.some((container) => container.quote);
+      fence = { char: open[1][0], length: open[1].length, depth: containers.length, quoted, start: opened.length ? lineStart + column : lineStart, end };
+      if (quoted) ranges.push([lineStart + column, end]);
+      continue;
+    }
+    if (block) {
+      closeSegment();
+      if (!block[1]?.test(rest)) html = { end: block[1], depth: containers.length };
       continue;
     }
     // Indented four or more without an open paragraph: an indented code block line. It is not
     // masked (see above), and a backtick run in it pairs only within the line, as before.
-    if (column - base >= 4 && segmentStart < 0) {
+    if (!near && segmentStart < 0) {
       segments.push([lineStart, end]);
       continue;
     }
-    const heading = HEADING.test(line.slice(column));
-    if (item || heading) closeSegment();
+    if (opened.length || heading) closeSegment();
     if (segmentStart < 0) segmentStart = lineStart;
     segmentEnd = end;
     if (heading) closeSegment();
   }
-  if (fence) ranges.push([fence.start, fence.end]);
+  if (fence && !fence.quoted) ranges.push([fence.start, fence.end]);
   closeSegment();
   for (const [start, end] of segments) codeSpans(markdown, start, end, ranges);
   return ranges.sort((a, b) => a[0] - b[0]);
 }
 
 /** Code spans between offsets: each backtick run closes at the next run of exactly its length, and
- * a run without one is literal text.
+ * a run without one is literal text. A backtick after an odd number of backslashes is escaped, so
+ * only the rest of its run may open a span; a closing run takes no escape (CommonMark).
  * @param {string} text @param {number} start @param {number} end @param {Array<[number, number]>} ranges */
 function codeSpans(text, start, end, ranges) {
   /** @type {Array<[number, number]>} */
@@ -210,14 +284,21 @@ function codeSpans(text, start, end, ranges) {
   /** @type {Map<number, number>} */
   const cursor = new Map();
   for (let index = 0; index < runs.length; index++) {
-    const [position, length] = runs[index];
-    const list = /** @type {number[]} */ (byLength.get(length));
+    let [position, length] = runs[index];
+    let backslashes = 0;
+    while (position - backslashes > start && text[position - backslashes - 1] === '\\') backslashes++;
+    if (backslashes % 2) {
+      position++;
+      length--;
+    }
+    const list = byLength.get(length);
+    if (!list) continue;
     let next = cursor.get(length) ?? 0;
     while (next < list.length && list[next] <= index) next++;
     cursor.set(length, next);
     if (next === list.length) continue;
     const closer = list[next];
-    ranges.push([position, runs[closer][0] + length]);
+    ranges.push([position, runs[closer][0] + runs[closer][1]]);
     index = closer;
   }
 }

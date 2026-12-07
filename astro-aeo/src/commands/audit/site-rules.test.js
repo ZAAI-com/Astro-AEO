@@ -72,13 +72,23 @@ describe('markdown-html-residue', () => {
     ['an unclosed fence, which runs to the end', `\`\`\`html\n${code}\n`],
     ['a fence whose inner line looks like an opener with an info string', `\`\`\`md\n\`\`\`js\n${code}\n\`\`\``],
     ['a code span of two backticks', `Use \`\`${code}\`\` here.`],
-    ['a code span that continues across a line break', `Use \`the markup\n${code}\` here.`],
+    ['a code span that continues across a line break', `Use \`the\nmarkup ${code}\` here.`],
+    ['a tilde fence in a block quote', `> ~~~html\n> ${code}\n> ~~~`],
+    ['an unclosed backtick fence in a block quote', `> \`\`\`html\n> ${code}\n\nAfter the quote.`],
+    ['a block-quoted fence closed by a longer run', `> \`\`\`html\n> ${code}\n> \`\`\`\`\``],
   ])('ignores HTML inside %s', (_name, markdown) => {
     expect(residue(`${prose}\n\n${markdown}`)).toEqual([]);
   });
 
+  test.each([
+    ['an HTML block that interrupts a paragraph between two backticks', `Use the \` key\n${code}\nPress \` again`],
+    ['escaped backticks', `Type \\\` then ${code} then \\\` here.`],
+  ])('reports HTML outside code next to %s', (_name, markdown) => {
+    expect(residue(`${prose}\n\n${markdown}`)).toMatchObject([{ evidence: '<div' }]);
+  });
+
   test('still reports residue outside code, at its line', () => {
-    const markdown = `${prose}\n\n1.  Step\n\n    \`\`\`html\n    ${code}\n    \`\`\`\n\nUse \`\`<span>\`\` or \`a\n<div>\`.\n\n<section class="hero">real</section>`;
+    const markdown = `${prose}\n\n1.  Step\n\n    \`\`\`html\n    ${code}\n    \`\`\`\n\nUse \`\`<span>\`\` or \`a\nb <div>\`.\n\n<section class="hero">real</section>`;
     expect(residue(markdown)).toMatchObject([{ evidence: '<section', file: '/index.md', locationSource: 'markdown', location: { line: 14, column: 1 } }]);
   });
 });

@@ -320,10 +320,15 @@ Enforced by `testing/checks/architecture.test.js`.
 - `regions.js` locations point only into audited bytes (rendered HTML or a Markdown companion),
   never into inferred Astro or MDX source.
 - The companion rules ignore Markdown code through `markdownCodeRanges` alone: fenced blocks
-  (indented up to three spaces within their list item, backticks or tildes, unclosed ones running
-  to the end) and code spans of any backtick run, across line breaks within a paragraph.
-  `markdown-html-residue` searches the same masked text as `markdownRegion`, so the finding and its
-  location always agree. Indented code blocks without a fence are not masked.
+  (indented up to three spaces within their list item or block quote, backticks or tildes, unclosed
+  ones running to the end of their list item, block quote or document; a line with fewer quote
+  markers ends one, since a fence has no lazy continuation) and code spans of any backtick run,
+  across line breaks within a paragraph. A backtick run after an odd number of backslashes opens no
+  code span (it can still close one), and an HTML block of CommonMark types 1 to 6 ends the
+  paragraph and holds no code, so no backticks pair across it. Inside a block quote a fence is
+  masked line by line after the quote markers, so masking blanks only code and every offset stays
+  in place. `markdown-html-residue` searches the same masked text as `markdownRegion`, so the
+  finding and its location always agree. Indented code blocks without a fence are not masked.
 - `live.js` sends no cookie, authorization or caller header, contacts only allowlisted origins,
   checks every redirect hop against that list, and queues each breadth-first level in sorted
   order, so which pages fit under the cap never depends on response timing.
