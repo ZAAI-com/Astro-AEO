@@ -1,0 +1,21 @@
+.changeset/powerbeat-feedback.md
+  s_c54a7fa4deace4::t_7f8ed16088b225 11
+astro-aeo/src/graph/semantic/README.md
+  s_c54a7fa4deace4::t_f89d754e3bfb28 40-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2c1fdacb52a77c9857e742423e0392ce92eef053",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
