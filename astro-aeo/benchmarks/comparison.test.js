@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { compareBenchmarkReports, findBenchmarkRegressionExplanations, hasBenchmarkRegressionExplanation, missingBenchmarkMeasurements } from './comparison.mjs';
+import { PACKAGE_ROOT } from '../testing/paths.js';
 
 const baselineEnvironment = {
   node: 'v24.0.0',
@@ -88,6 +91,37 @@ describe('missingBenchmarkMeasurements', () => {
     const expected = ['Node integration deltas were not recorded (pass --node-baseline-bundle)', 'Cloudflare integration deltas were not recorded (pass --cloudflare-baseline-bundle)'];
     expect(missingBenchmarkMeasurements(report)).toEqual(expected);
     expect(missingBenchmarkMeasurements({ ...report, requests: null, cloudflareStartupMs: null }, { sizesOnly: true })).toEqual(expected);
+  });
+});
+
+describe('metrics a baseline does not have', () => {
+  it('skips the 3 MB corpus planning metric when the baseline predates it', () => {
+    const baseline = report({ packedBytes: 100, parseMs: 10 });
+    const current = { ...report({ packedBytes: 100, parseMs: 10 }), corpusPlanning: { chunks: { medianMs: 2_500 } } };
+
+    const comparison = compareBenchmarkReports(current, baseline);
+
+    expect(comparison.environmentSensitive.comparable).toBe(true);
+    expect(comparison.environmentSensitive.metricsCompared).toBe(1);
+    expect(comparison.regressions).toEqual([]);
+  });
+
+  it('compares it once both sides record it', () => {
+    const baseline = { ...report({ packedBytes: 100, parseMs: 10 }), corpusPlanning: { chunks: { medianMs: 2_000 } } };
+    const current = { ...report({ packedBytes: 100, parseMs: 10 }), corpusPlanning: { chunks: { medianMs: 2_500 } } };
+
+    expect(compareBenchmarkReports(current, baseline).regressions).toEqual([expect.objectContaining({ metric: '3 MB corpus chunk planning median', changePercent: 25 })]);
+  });
+
+  it('compares a current report with the committed 2.2.0 baseline, which lacks the metric', () => {
+    const baseline = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'benchmarks', 'baselines', 'baseline-2.2.0.json'), 'utf8'));
+    expect(baseline.corpusPlanning).toBeUndefined();
+    const current = { ...structuredClone(baseline), corpusPlanning: { chunks: { medianMs: 2_500 } } };
+
+    const comparison = compareBenchmarkReports(current, baseline);
+
+    expect(comparison.portable.metricsCompared).toBeGreaterThan(0);
+    expect(comparison.regressions).toEqual([]);
   });
 });
 

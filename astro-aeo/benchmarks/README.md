@@ -74,6 +74,29 @@ framework code that both builds share.
 - Runtime corpus fan-out at most one render at a time, with 51 pages refused before rewriting.
 - Cloudflare output at most 51.2 MB raw and 2.4 MB gzip, with locally profiled Worker startup
   active time below 800 ms.
+- Planning the generated 3 MB corpus with `corpus.chunks` on at most 20,000 ms (median of three
+  plans after one warm-up). See below.
+
+### Corpus planning on a 3 MB corpus
+
+`corpus-fixture.mjs` generates a fixed documentation corpus: 360 pages and about 3 MB of Markdown
+with headings, paragraphs, lists, GFM tables and code fences in six sections, from a fixed seed.
+`corpus-planning.mjs` plans it with the small corpus, chunks at their default 100,000-token budget,
+the manifest and published RAG, with the built-in counter and no cache, and reports the median
+and maximum time with three deterministic numbers: the count calls, the characters handed to the
+counter, and the chunk files. `run.mjs` records it as `corpusPlanning`; it also runs alone, which
+binds no port and needs no build:
+
+```bash
+node benchmarks/corpus-planning.mjs --enforce
+```
+
+2.2.0 counted every growing chunk candidate from scratch and planned this corpus in 52 to 78 s
+on a loaded M-series laptop; 2.3.0 plans it in about 2.2 to 2.8 s there (1.6 GB handed to the
+counter in about 39,700 calls either way, about 50 MB of it actually scanned since 2.3.0). The
+20,000 ms ceiling leaves about seven times the 2.3.0 measurement for slower or busier runners and
+still fails the 2.2.0 algorithm. The median is also an environment-sensitive comparison metric;
+`baseline-2.2.0.json` predates it, so the comparison skips it until a baseline records it.
 
 The committed 1.4 baseline records package and Node/Cloudflare build output byte counts plus a
 complete reference measurement on the declared M2 Pro runner. The portable measurements always
@@ -220,7 +243,7 @@ Reference-runner relative timing and the 5% target remain unverified. See [relea
 
 ## Scripts
 
-Three more scripts live in this folder with the harness. Each takes its
+Four more scripts live in this folder with the harness. Each takes its
 roots from [`ops/lib/paths.mjs`](../ops/README.md#finding-the-roots). "release:check" means a step of
 [`release/release-check.mjs`](../release/release-check.mjs); the gate is described in the
 [release guide](../release/README.md#the-release-check).
@@ -230,6 +253,7 @@ roots from [`ops/lib/paths.mjs`](../ops/README.md#finding-the-roots). "release:c
 | `build-benchmark-baselines.mjs` | Builds the `node-baseline` and `cloudflare-baseline` fixtures, the adapter apps without Astro-AEO | release:check full |
 | `run-release-benchmark.mjs` | Rebuilds the Node and Cloudflare adapter fixtures, serves them, and runs the microbenchmark with requests, build output sizes and Worker startup, enforced and complete | release:check full, unless `--skip-performance` |
 | `update-benchmark-baseline.mjs` | Writes a committed baseline from a passing, complete benchmark report; needs the report and `--output`, never defaults | `pnpm run benchmark:baseline` |
+| `corpus-planning.mjs` | Times corpus planning on the corpus `corpus-fixture.mjs` generates; runs alone or from `run.mjs` | `run.mjs` |
 
 The commands that run the harness, from the repository root or inside `astro-aeo/`:
 

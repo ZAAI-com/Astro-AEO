@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { generateMarkdownCorpus } from './corpus-fixture.mjs';
+import { corpusPlanningFailures } from './corpus-planning.mjs';
+import { RELEASE_THRESHOLDS } from './thresholds.mjs';
+
+describe('3 MB corpus planning benchmark', () => {
+  it('generates the same documentation corpus every time', () => {
+    const first = generateMarkdownCorpus();
+    const second = generateMarkdownCorpus();
+    expect(second).toEqual(first);
+    expect(first.pages).toHaveLength(360);
+    expect(first.markdownBytes).toBeGreaterThan(2_900_000);
+    expect(first.markdownBytes).toBeLessThan(3_200_000);
+    const markdown = first.pages.map((page) => page.markdown).join('\n');
+    for (const feature of [/^## /m, /^### /m, /^- /m, /^\| --- \|/m, /^```(?:js|ts|bash|json)$/m]) expect(markdown).toMatch(feature);
+    expect(new Set(first.pages.map((page) => page.pathname.split('/')[1])).size).toBe(first.sections.length);
+  });
+
+  it('fails only a median above the ceiling', () => {
+    const limit = RELEASE_THRESHOLDS.corpusChunkPlanningMs;
+    expect(corpusPlanningFailures({ chunks: { medianMs: limit } }, RELEASE_THRESHOLDS)).toEqual([]);
+    expect(corpusPlanningFailures({ chunks: { medianMs: limit + 1 } }, RELEASE_THRESHOLDS)).toEqual([`3 MB corpus chunk planning median ${limit + 1} > ${limit} ms`]);
+  });
+});

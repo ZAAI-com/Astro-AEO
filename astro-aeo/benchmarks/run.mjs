@@ -9,6 +9,7 @@ import { DEFAULT_EXTRACTION, htmlToMarkdownWithDiagnostics } from '../src/conten
 import { resolveConfig } from '../src/engine/config/config.js';
 import { RuntimeCorpusLimitError, serveLlmsIndex } from '../src/request/serving/serve.js';
 import { RELEASE_THRESHOLDS } from './thresholds.mjs';
+import { benchmarkCorpusPlanning, corpusPlanningFailures } from './corpus-planning.mjs';
 import { compareBenchmarkReports, findBenchmarkRegressionExplanations, missingBenchmarkMeasurements } from './comparison.mjs';
 import { measurePairedRequestLatency, summarizeLatency } from './request-latency.mjs';
 import { npmCommand } from '../ops/lib/commands.mjs';
@@ -57,6 +58,7 @@ extraction['100000-rich'] = {
 const memory = await measureRetainedHeap(documents.get(100_000), 100);
 const packageSize = packageMetadata();
 const corpus = await benchmarkCorpus();
+const corpusPlanning = await benchmarkCorpusPlanning();
 const requests = args['request-origin']
   ? await benchmarkRequests(String(args['request-origin']), iterations, {
       htmlPath: String(args['html-path'] ?? '/about'),
@@ -85,6 +87,7 @@ const report = {
   extraction,
   memory,
   corpus,
+  corpusPlanning,
   requests,
   bundles,
   cloudflareStartupMs,
@@ -351,6 +354,7 @@ function evaluate(report, limits, options) {
   if (!report.corpus['51'].refused || report.corpus['51'].fetches !== 0) {
     failures.push('51-page corpus was not refused before rendering');
   }
+  failures.push(...corpusPlanningFailures(report.corpusPlanning, limits));
   if (report.requests?.p95OverheadMs > limits.requestP95OverheadMs) {
     failures.push(`Markdown request p95 overhead ${report.requests.p95OverheadMs} > ${limits.requestP95OverheadMs} ms`);
   }
