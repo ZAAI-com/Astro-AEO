@@ -52,7 +52,7 @@ rules.
 | File | Role |
 | --- | --- |
 | `sitemap-xml.js` | `parseSitemapXml`: a strict parser for the XML subset of the sitemap protocol (index or urlset, with hreflang alternates). Edge-safe; also used by the audit's live discovery. |
-| `sitemap-alias-name.js` | `isPlainFilename`: the alias name rule (a bare filename at the output root, without `?`, `#`, `%` or a control character). Shared by `emitSitemapAlias`, `isOwnedArtifactPath` in `src/request/serving/owned-artifacts.js` and the configuration warning in `src/engine/config/config.js`. Edge-safe. |
+| `sitemap-alias-name.js` | `isPlainFilename`: the alias name rule (a bare filename at the output root, without `?`, `#`, `%` or a control character). Shared by `emitSitemapAlias`, `isOwnedArtifactPath` in `src/request/serving/owned-artifacts.js` and the configuration warning in `src/engine/config/config.js`. `isSitemapAliasPathname`: whether a pathname, decoded or percent-encoded, names the alias; used by `isOwnedArtifactPath` and `finalizeSitemapOutputs`. Edge-safe. |
 | `build/sitemap-plan.js` | `resolveSitemapPlan` (whether to register `@astrojs/sitemap`, and whether a sitemap is expected), `resolveSitemapPolicy` (`includeSitemap` to `auto`, `always` or `never`), `sitemapPathExists` and `sitemapPathMatchesRoute`. Build time. |
 | `build/sitemap-finalize.js` | `finalizeSitemapOutputs`: after every sitemap integration has written, validates the source, emits the alias, decides whether a `Sitemap:` line is advertised and writes `robots.txt`. Build time. |
 | `build/sitemap-alias.js` | `emitSitemapAlias`: byte-copies the generated index to the alias name (default `/sitemap.xml`) through the artifact writer (owner `sitemapAlias`). Build time. |
@@ -63,7 +63,7 @@ rules.
 The sub-area has the import rules of `discovery`: it may import `cache`, `output` and `shared`.
 Its files are imported by `integration` (`hooks/config-setup.js`, `sitemap-finalizer.js`,
 `runtime-snapshot.js`), `config` (`resolveSitemapPolicy`, `isPlainFilename`), `serving`
-(`isPlainFilename`) and `audit`. `sitemap-xml.js` and `sitemap-alias-name.js` are edge-safe: they
+(`isSitemapAliasPathname`) and `audit`. `sitemap-xml.js` and `sitemap-alias-name.js` are edge-safe: they
 may not import `node:` modules or any Node-zone file. `build/` is in the Node zone.
 Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 [`architecture.config.js`](../../../testing/checks/architecture.config.js)).
@@ -86,7 +86,9 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
   warning.
 - One alias name rule, `isPlainFilename`: an `outputFilename` the alias writer refuses (for
   example `maps/sitemap.xml` or `sitemap?.xml`) is never claimed as an owned path at request time,
-  and `resolveConfig` warns about it once. A `sourceFilename` the writer refuses is reported by the
+  and `resolveConfig` warns about it once. A name the writer accepts is matched in both spellings a
+  pathname may hold, decoded (`/site map.xml`) or percent-encoded as a URL carries it
+  (`/site%20map.xml`), by the owned-path check and by the finalizer's `Sitemap:` decision. A `sourceFilename` the writer refuses is reported by the
   build instead, by the writer or by the finalizer's missing-source warning.
 - `validateLocalSitemap` never fetches a reference. An index may traverse only regular,
   non-symlink files beneath the build output, on the configured origin.

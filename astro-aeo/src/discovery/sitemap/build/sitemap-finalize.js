@@ -5,6 +5,7 @@ import { sitemapPathExists } from './sitemap-plan.js';
 import { createArtifactWriter } from '../../../base/output/build/artifacts.js';
 import { validateLocalSitemap } from './sitemap-validate.js';
 import { rootLlmsAvailable } from '../../render-robots-txt.js';
+import { isSitemapAliasPathname } from '../sitemap-alias-name.js';
 
 /**
  * Finalize sitemap-dependent outputs after every configured sitemap integration
@@ -60,7 +61,7 @@ export function finalizeSitemapOutputs(distDir, config, { siteUrl, base, sitemap
   }
 
   const advertisedPathExists = sitemapPathExists(distDir, config.discovery.robots.sitemapPath) && !activeWriter.isPlannedStaleDeletion?.(config.discovery.robots.sitemapPath);
-  const advertisedAliasClaimed = aliasEmitted && config.discovery.robots.sitemapPath === `/${config.discovery.sitemap.alias.outputFilename}`;
+  const advertisedAliasClaimed = aliasEmitted && isSitemapAliasPathname(config.discovery.robots.sitemapPath, config.discovery.sitemap.alias.outputFilename);
   const advertisedPathValid = advertisedPathExists ? validate(config.discovery.robots.sitemapPath) : false;
   // `always` can advertise a runtime sitemap for which no static file exists.
   // A local file is stronger evidence, however, and malformed local XML must
