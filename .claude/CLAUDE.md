@@ -34,7 +34,7 @@ Vitest config, the helpers tests share and the repository checks (`testing/check
 architecture guard), `fixtures/` the test sites and frozen expected output as plain data, and `ops/`
 the generators and shared helpers. There is no `test/` folder: a test sits beside the code it covers
 (see "Tests"). `astro-aeo/docs/` (always written in full) holds the pages about the whole package
-that no feature owns: the upgrade notes for 1.2 to 1.4, the AI setup prompt and the standards and
+that no feature owns: the upgrade notes for 1.2 to 2.0, the AI setup prompt and the standards and
 compatibility page. Only `src`, `schema`, `README.md` and `LICENSE` ship; the package's `README.md`
 and `LICENSE` are generated copies of the root `README.md` and `LICENSE`
 (`pnpm run readme:sync`). At the root: `README.md` (GitHub shows it on the repository's front

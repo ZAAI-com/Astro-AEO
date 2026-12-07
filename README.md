@@ -28,7 +28,7 @@ A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its
 - **[llms.txt and llms-full.txt](astro-aeo/src/content/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
 - **[Alternate link tags](astro-aeo/src/content/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
 - **[JSON-LD components](astro-aeo/src/graph/schema/README.md#json-ld-components)**: FAQ, how-to, breadcrumb, organization, speakable, article, product, software application, review, item list, dataset, profile page, service, and local business.
-- **[Semantic graph](astro-aeo/src/graph/schema/README.md)**: one deterministic, XSS-safe managed Schema.org graph on every eligible page, with typed builders and integrity validation.
+- **[Semantic graph](astro-aeo/src/graph/schema/README.md)**: one deterministic, XSS-safe managed Schema.org graph on every eligible page, with typed builders and integrity validation. `createThing` builds an entity of any Schema.org type, or of two types such as `['SoftwareApplication', 'Product']`, and TypeScript checks each property against them.
 - **[Complete head metadata](astro-aeo/src/graph/semantic/README.md)**: `AeoHead` owns canonical, robots, Open Graph, Twitter/X, locale, alternate, feed, pagination, author, and graph output without replacing unrelated authored tags.
 - **[robots.txt](astro-aeo/src/discovery/README.md)**: allow search and retrieval bots, block training crawlers, with automatic `Sitemap:` and `llms.txt` hints.
 - **[Sitemap](astro-aeo/src/discovery/sitemap/README.md)**: auto-wires the official [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/), verifies its build output before adding the `robots.txt` hint, and mirrors the index to a conventional `/sitemap.xml` when that target is free.
@@ -112,12 +112,12 @@ Each feature has its own page.
 | Where each part of the `.md` companions is documented | [Markdown companions](astro-aeo/src/content/markdown/README.md) |
 | `.md` companions on every host, and content negotiation | [Serving](astro-aeo/src/request/serving/README.md) |
 | `llms.txt`, `llms-full.txt`, sections, small corpora, chunks, manifests, versions, request-time corpora | [Corpus](astro-aeo/src/content/corpus/README.md) |
-| Private and published RAG records, LangChain and LlamaIndex mappings | [RAG records](astro-aeo/src/content/corpus/rag/README.md) |
+| Private and published RAG records, splitting of oversized tables, lists and code, LangChain and LlamaIndex mappings | [RAG records](astro-aeo/src/content/corpus/rag/README.md) |
 | `AeoHead`, canonical, social and graph metadata | [AeoHead and managed metadata](astro-aeo/src/graph/semantic/README.md) |
-| Schema graph API, schema corpus, JSON-LD components, Google profiles | [Schema](astro-aeo/src/graph/schema/README.md) |
+| Schema graph API, `createThing`, entities with two types (`additionalTypes`), schema corpus, JSON-LD components, Google profiles | [Schema](astro-aeo/src/graph/schema/README.md) |
 | `robots.txt`, domain profile, crawler registry | [Discovery](astro-aeo/src/discovery/README.md) |
 | Sitemap wiring and the `/sitemap.xml` alias | [Sitemap](astro-aeo/src/discovery/sitemap/README.md) |
-| IndexNow prepare and submit | [IndexNow](astro-aeo/src/discovery/indexnow/README.md) |
+| IndexNow prepare and submit, JSON output and CI summaries | [IndexNow](astro-aeo/src/discovery/indexnow/README.md) |
 | Plugins and their hooks | [Plugin API](astro-aeo/src/request/plugins/README.md) |
 | Privacy-first request analytics | [Analytics](astro-aeo/src/request/analytics/README.md) |
 | The incremental processing cache and private build evidence | [Processing cache](astro-aeo/src/base/cache/README.md) |
@@ -132,7 +132,7 @@ Each feature has its own page.
 | How build and request-time processing fit together | [How It Works](astro-aeo/src/engine/integration/README.md) |
 | AI-assisted installation | [Setup prompt](astro-aeo/docs/SETUP_PROMPT.md) |
 | Standards status, complementary tools, supported surfaces | [Standards and compatibility](astro-aeo/docs/STANDARDS_AND_COMPATIBILITY.md) |
-| Upgrade notes for 1.2, 1.3 and 1.4 | [Migrating from earlier versions](astro-aeo/docs/migrating.md) |
+| Upgrade notes from 1.2 to 2.0 | [Migrating from earlier versions](astro-aeo/docs/migrating.md) |
 | Development commands and test suites | [Development](astro-aeo/testing/README.md) |
 
 ## EmDash CMS
@@ -156,8 +156,11 @@ handler on the Cloudflare, Netlify or Vercel edge. The plugin and the handlers a
 
 `npx astro-aeo audit` checks a build directory or a deployed URL for broken links and anchors,
 duplicate metadata, companion quality, JSON-LD validity and hreflang, in seven report formats.
-Options, scores and content advice are in [Audit](astro-aeo/src/commands/audit/README.md); every
-rule is listed in [docs/rules.md](docs/rules.md).
+Terminal and Markdown reports show the first five findings of each rule and count the rest;
+`--format json` lists them all. `--allow-loopback` accepts a development build whose site is
+`http://localhost`, so its origin alone does not fail the audit. Options, scores and content advice
+are in [Audit](astro-aeo/src/commands/audit/README.md); every rule is listed in
+[docs/rules.md](docs/rules.md).
 
 ## Doctor and fix
 
@@ -211,7 +214,7 @@ copy for you ([create-astro-aeo](bundles/create-astro-aeo/README.md)).
 
 ## Upgrading
 
-Upgrade notes for 1.2, 1.3 and 1.4 are in [astro-aeo/docs/migrating.md](astro-aeo/docs/migrating.md).
+Upgrade notes for every release from 1.2 to 2.0 are in [astro-aeo/docs/migrating.md](astro-aeo/docs/migrating.md); the 2.0 notes are also below.
 
 <a id="migrating-from-10"></a>
 
