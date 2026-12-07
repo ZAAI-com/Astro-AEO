@@ -1,0 +1,41 @@
+astro-aeo/ops/generators/rule-docs.mjs
+  s_c54a7fa4deace4::t_c3685d06b9b933 3-12,33
+astro-aeo/src/commands/audit/README.md
+  s_c54a7fa4deace4::t_e5319de76c7c85 44,73-88,297,389
+astro-aeo/src/commands/audit/cli/audit-cli.test.js
+  s_c54a7fa4deace4::t_084401d35054b4 181-201
+astro-aeo/src/commands/audit/cli/audit.js
+  s_c54a7fa4deace4::t_410364ff041ea5 49,92,112
+astro-aeo/src/commands/audit/live.js
+  s_c54a7fa4deace4::t_6511f815df9648 9,45,145,168,170
+astro-aeo/src/commands/audit/local.js
+  s_c54a7fa4deace4::t_b248892c12e474 17,33,61,69,71
+astro-aeo/src/commands/audit/loopback.js
+  s_c54a7fa4deace4::t_cae948841a9f78 1-153
+astro-aeo/src/commands/audit/loopback.test.js
+  s_c54a7fa4deace4::t_d9f2755d665a92 1-140
+astro-aeo/src/commands/audit/rules.js
+  s_c54a7fa4deace4::t_2d69a59064502e 293-294
+astro-aeo/src/commands/audit/site-rules.js
+  s_c54a7fa4deace4::t_7d2e9baa8ef76c 8,39-42,49,51,141-143,145,147,167-173,175
+astro-aeo/src/commands/cli/astro-aeo.js
+  s_c54a7fa4deace4::t_c20107e109f645 42-43
+docs/rules.md
+  s_c54a7fa4deace4::t_5f8ae2c2f7f7f9 719-724
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1938aaa9eea326190fffe9e08d6e3b945ff68153",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
