@@ -27,8 +27,9 @@ export function resolveConfig(rawConfig = {}, logger) {
   warnUnknownKeys(/** @type {Record<string, unknown>} */ (rawConfig), CONFIG_SHAPE, logger);
 
   // A copy with `undefined` keys dropped at every depth, so an explicit
-  // `undefined` falls through to the default exactly as an absent key does.
-  const userConfig = /** @type {import('../../entries/index.js').AstroAeoConfig} */ (deepMerge({}, /** @type {Record<string, any>} */ (rawConfig)));
+  // `undefined` falls through to the default exactly as an absent key does, and
+  // with `null` sections dropped, so a `null` section resolves like an omitted one.
+  const userConfig = /** @type {import('../../entries/index.js').AstroAeoConfig} */ (dropNullSections(deepMerge({}, /** @type {Record<string, any>} */ (rawConfig)), CONFIG_SHAPE));
   validateScalarOptions(userConfig);
   validateExtractionSelectors(userConfig.markdown?.extraction);
   validateCatalogs(userConfig.pages?.catalogs);
@@ -72,7 +73,10 @@ export function resolveConfig(rawConfig = {}, logger) {
   const pages = userConfig.pages ?? {};
   const devDynamicDiscovery = resolveDevDynamicDiscovery(pages.devDynamicDiscovery);
 
-  const sitemapFilenameBase = sitemap.options?.filenameBase ?? 'sitemap';
+  // Forwarded to `@astrojs/sitemap`: a value that is not a plain object is warned about
+  // (`DEFAULTED_SECTIONS`) and means the defaults, like a section.
+  const sitemapOptions = isPlainObject(sitemap.options) ? sitemap.options : {};
+  const sitemapFilenameBase = sitemapOptions.filenameBase ?? 'sitemap';
   const sitemapMode = sitemap.mode ?? 'auto';
   const sitemapPolicy = sitemapMode === 'disabled' ? 'never' : resolveSitemapPolicy(robots.includeSitemap);
   // The alias writer refuses a name that is not a bare filename, but warns only in a build
@@ -169,7 +173,7 @@ export function resolveConfig(rawConfig = {}, logger) {
     discovery: {
       sitemap: {
         mode: sitemapMode,
-        options: sitemap.options ?? {},
+        options: sitemapOptions,
         alias: {
           enabled: alias.enabled ?? true,
           sourceFilename: alias.sourceFilename ?? `${sitemapFilenameBase}-index.xml`,
@@ -199,7 +203,7 @@ const PASSTHROUGH = Symbol('astro-aeo.passthrough');
 /**
  * @type {Record<string, any>}
  */
-const CONFIG_SHAPE = {
+export const CONFIG_SHAPE = {
   pages: {
     include: null,
     exclude: null,
@@ -293,8 +297,10 @@ const CONFIG_SHAPE = {
  * Sections whose value, when it is not an object, means their defaults:
  * `resolveConfig` reads them with `?? {}`, and the validators of `schema` and
  * `validation` read any value that is not an object as an omitted section.
- * `warnUnknownKeys` warns about such a value unless it is `null`. The other
- * object sections are rejected by their validators.
+ * `discovery.sitemap.options`, a passthrough, resolves to `{}` the same way.
+ * `warnUnknownKeys` warns about such a value unless it is `null`, which
+ * `dropNullSections` turns into an omitted section for every section. The
+ * other object sections reject a value that is not an object.
  */
 const DEFAULTED_SECTIONS = new Set([
   'pages',
@@ -315,7 +321,32 @@ const DEFAULTED_SECTIONS = new Set([
   'discovery',
   'discovery.sitemap',
   'discovery.sitemap.alias',
+  'discovery.sitemap.options',
 ]);
+
+/**
+ * A copy of `value` without the keys whose `CONFIG_SHAPE` entry is a section (an
+ * object, not a leaf and not `PASSTHROUGH`) and whose value is `null`, at every
+ * depth, so a `null` section resolves exactly like an omitted one. Leaves and
+ * passthrough values keep their own validation, `null` included.
+ *
+ * @param {Record<string, any>} value
+ * @param {Record<string, any>} shape
+ * @returns {Record<string, any>}
+ */
+function dropNullSections(value, shape) {
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const key of Object.keys(value)) {
+    const child = Object.hasOwn(shape, key) ? shape[key] : undefined;
+    const section = typeof child === 'object' && child !== null;
+    if (section && value[key] === null) continue;
+    const next = section && isPlainObject(value[key]) ? dropNullSections(value[key], child) : value[key];
+    // A data property, so a `__proto__` key stays an ordinary key.
+    Object.defineProperty(out, key, { value: next, enumerable: true, writable: true, configurable: true });
+  }
+  return out;
+}
 
 /**
  * @param {Record<string, unknown>} value

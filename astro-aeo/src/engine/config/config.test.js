@@ -1,6 +1,22 @@
 import { test, expect, describe } from 'vitest';
-import { resolveConfig, resolveSiteMeta } from './config.js';
+import { CONFIG_SHAPE, resolveConfig, resolveSiteMeta } from './config.js';
 import { AeoConfigError } from '../../base/shared/errors.js';
+import { setPath } from '../../base/shared/object-path.js';
+
+/**
+ * Every path of `CONFIG_SHAPE` whose entry is a section (an object, not a leaf or a passthrough).
+ *
+ * @param {Record<string, any>} shape
+ * @param {string} [prefix]
+ * @returns {string[]}
+ */
+function sectionPaths(shape, prefix = '') {
+  return Object.entries(shape).flatMap(([key, child]) => {
+    if (typeof child !== 'object' || child === null) return [];
+    const path = prefix ? `${prefix}.${key}` : key;
+    return [path, ...sectionPaths(child, path)];
+  });
+}
 
 describe('resolveConfig', () => {
   test('normalizes strict per-origin domain-profile overrides', () => {
@@ -642,6 +658,45 @@ describe('resolveConfig', () => {
     expect(resolveConfig(/** @type {any} */ ({ schema: { corpus: null } }), logger)).toEqual(resolveConfig());
     expect(() => resolveConfig(/** @type {any} */ ({ corpus: { small: true } }), logger)).toThrow(AeoConfigError);
     expect(warnings).toEqual([]);
+  });
+
+  test('every section set to null resolves exactly like an omitted one, without a warning', () => {
+    const paths = sectionPaths(CONFIG_SHAPE);
+    expect(paths).toEqual(expect.arrayContaining(['cache', 'analytics', 'analytics.adapter', 'i18n', 'corpus.rag', 'corpus.versions', 'discovery.robots.contentSignals', 'discovery.indexNow.key', 'schema', 'validation']));
+    expect(paths).toHaveLength(34);
+    const defaults = resolveConfig();
+    for (const path of paths) {
+      const warnings = [];
+      /** @type {Record<string, any>} */
+      const config = {};
+      setPath(config, path, null);
+      expect(resolveConfig(/** @type {any} */ (config), { warn: (m) => warnings.push(m) }), path).toEqual(defaults);
+      expect(warnings, path).toEqual([]);
+    }
+    // Beside a sibling value, too: only the null section falls back.
+    expect(resolveConfig({ corpus: { rag: /** @type {any} */ (null), small: { enabled: true } } }).corpus.small.enabled).toBe(true);
+  });
+
+  test('a null leaf or passthrough value keeps its own validation', () => {
+    expect(() => resolveConfig(/** @type {any} */ ({ plugins: null }))).toThrow('plugins must be an array');
+    expect(() => resolveConfig(/** @type {any} */ ({ site: { organization: null } }))).toThrow('site.organization must be');
+    expect(() => resolveConfig(/** @type {any} */ ({ corpus: { rag: { maxTokens: null } } }))).toThrow(AeoConfigError);
+  });
+
+  test('sitemap options that are not a plain object warn once and resolve to the defaults', () => {
+    for (const value of [42, 'sitemap', [], true]) {
+      const warnings = [];
+      const c = resolveConfig(/** @type {any} */ ({ discovery: { sitemap: { options: value } } }), { warn: (m) => warnings.push(m) });
+      expect(warnings).toEqual(['astro-aeo: config key "discovery.sitemap.options" is not an object (ignored, defaults apply)']);
+      expect(c).toEqual(resolveConfig());
+    }
+    const warnings = [];
+    const options = { filenameBase: 'maps', changefreq: 'weekly' };
+    const c = resolveConfig(/** @type {any} */ ({ discovery: { sitemap: { options } } }), { warn: (m) => warnings.push(m) });
+    expect(warnings).toEqual([]);
+    expect(c.discovery.sitemap.options).toBe(options);
+    expect(c.discovery.sitemap.alias.sourceFilename).toBe('maps-index.xml');
+    expect(resolveConfig(/** @type {any} */ ({ discovery: { sitemap: { options: null } } })).discovery.sitemap.options).toEqual({});
   });
 
   test('an unknown top-level key is not descended into', () => {

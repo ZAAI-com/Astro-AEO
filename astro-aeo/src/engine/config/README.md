@@ -226,10 +226,14 @@ re-exported here. Enforced by `testing/checks/architecture.test.js` (rules and a
 - `CONFIG_SHAPE` in `config.js` lists every known key. An unknown key is warned about and ignored,
   not rejected; a key set to `undefined` is treated exactly like an absent key, both for warnings
   and for defaults. Subtrees marked `PASSTHROUGH` (for example `site.organization`,
-  `metadata.defaults`, `corpus.tokenizer.options`) are not checked key by key. A section listed in
-  `DEFAULTED_SECTIONS` in `config.js` (for example `corpus.runtime`, `schema` or `validation`)
-  resolves to its defaults when it is not an object: `null` silently, like an omitted section, and
-  any other value with a warning in the same pass. The other sections reject such a value.
+  `metadata.defaults`, `corpus.tokenizer.options`) are not checked key by key. Any section (a key whose
+  `CONFIG_SHAPE` entry is an object, such as `cache`, `corpus.rag` or `discovery.indexNow.key`)
+  set to `null` resolves exactly like an omitted section, without a warning; a leaf or passthrough
+  key set to `null` keeps its own validation. A section listed in `DEFAULTED_SECTIONS` in
+  `config.js` (for example `corpus.runtime`, `schema` or `validation`) that is set to any other
+  value that is not an object is warned about in the same pass and resolves to its defaults, and so
+  is a `discovery.sitemap.options` that is not a plain object; the other sections reject such a
+  value.
 - A few values that build today but cannot work warn once in `resolveConfig` instead of throwing,
   because a minor release must not fail a configuration that builds:
   `discovery.sitemap.alias.outputFilename` that is not a bare filename (the alias writer refuses
