@@ -127,7 +127,7 @@ modules. Build time: runs in Node inside the integration, never at request time.
 | File | Role |
 | --- | --- |
 | `rag-records.js` | `planRagRecords` builds page and chunk records from published Markdown. Also the record checks (`isRagRecord`, `validateRagReplacement`), `isRagEligible` and `serializeRagRecords` (canonical JSONL). Edge-safe, used at build and request time. |
-| `rag-plan.js` | `finishRagPlan`: runs the `rag:record` hook on each record after the tokenizer transaction, withholds the export on isolation, then re-serializes and recounts the RAG artifacts, removes a file left with no record (merging its path into the one `rag-no-eligible-pages` finding) and updates the manifest hashes. Edge-safe. |
+| `rag-plan.js` | `finishRagPlan`: runs the `rag:record` hook on each record after the tokenizer transaction, withholds the export on isolation, then re-serializes and recounts the RAG artifacts, removes a file left with no record (merging its path into the one `rag-no-eligible-pages` finding) and updates the manifest hashes. A manifest whose canonical file it removed is dropped and joins the one `corpus-manifest-no-eligible-pages` finding; a dropped host manifest takes the archive manifests of versions with it, since the build cuts them from it. Edge-safe. |
 | `build/rag-store.js` | `stagePrivateRag`: stages the private `.astro/aeo-cache/rag-v1/` files (one JSONL per locale and version, plus `index-v1.json`) through the artifact writer. Build time. |
 
 The planner that calls these, the tokenizer and the Markdown units live one level up: see the
@@ -188,7 +188,7 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 | Test | Project | Covers |
 | --- | --- | --- |
 | `rag-records.test.js` | `unit` | Counts, hashes, stable identities, indivisible blocks and exclusions. |
-| `rag-plan.test.js` | `unit` | Hooks after one tokenizer transaction, replacements, drops, manifest updates, isolation without a skip finding, and the single finding for files skipped for no eligible page or for hook drops across locales and versions, at build and request time. |
+| `rag-plan.test.js` | `unit` | Hooks after one tokenizer transaction, replacements, drops, manifest updates, isolation without a skip finding, and the single finding for files skipped for no eligible page or for hook drops across locales and versions, at build and request time, and the manifests skipped when a hook empties their canonical RAG file, the archive manifests included when only the current version's file is emptied (checked through `stageCorpusArtifacts` too). |
 | `build/rag-store.test.js` | `unit` | `0600` modes, digest parity, partitioning, incompleteness, symlink safety, and no empty public file, gzip sibling, manifest entry or private file when no page is eligible or a hook drops every record, while another locale keeps its file. |
 | `rag.ssr.test.js` | `ssr` | Builds a temporary `@astrojs/node` project under `.astro/rag-ssr-*` and checks request-time locale and version RAG, `HEAD` and runtime hooks. |
 

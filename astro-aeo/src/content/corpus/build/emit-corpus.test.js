@@ -299,4 +299,25 @@ describe('stageCorpusArtifacts', () => {
     expect(env.writer.writes.filter(({ route }) => route.endsWith('rag.jsonl'))).toEqual([expect.objectContaining({ route: '/llms/rag.jsonl', owner: { kind: 'core', name: 'corpusRag' }, contents: '', runtime: true })]);
     expect(env.diagnostics.some(({ code }) => code === 'rag-no-eligible-pages')).toBe(false);
   });
+
+  // With the default `pages.respectNoindex`, an all-noindex site stages an empty inventory.
+  test('an all-noindex build writes no manifest or RAG file and reports one info for each', async () => {
+    const config = resolveConfig({ corpus: { manifest: { enabled: true }, rag: { enabled: true, publish: true } } });
+    const env = environment({ i18n: undefined });
+    const result = await stageCorpusArtifacts([], config, env);
+    expect(result.manifest).toBeUndefined();
+    // The root llms.txt and llms-full.txt keep their header, as before.
+    expect(env.writer.writes.map(({ route }) => route)).toEqual(['/llms.txt', '/llms-full.txt']);
+    expect(env.diagnostics.map(({ code, severity }) => `${code} ${severity}`)).toEqual(['rag-no-eligible-pages info', 'corpus-manifest-no-eligible-pages info']);
+    expect(env.diagnostics[1]).toMatchObject({ version: 1, details: { pathnames: ['/llms/manifest.json'] } });
+  });
+
+  // As for RAG, the request-time plan decides whether a runtime-owned manifest exists.
+  test('keeps a manifest path reserved for middleware without a skip finding', async () => {
+    const config = resolveConfig({ corpus: { manifest: { enabled: true } } });
+    const env = environment({ runtime: true, i18n: undefined });
+    await stageCorpusArtifacts([], config, env);
+    expect(env.writer.writes.filter(({ route }) => route.endsWith('manifest.json'))).toEqual([expect.objectContaining({ route: '/llms/manifest.json', owner: { kind: 'core', name: 'corpusManifest' }, contents: '', runtime: true })]);
+    expect(env.diagnostics).toEqual([]);
+  });
 });

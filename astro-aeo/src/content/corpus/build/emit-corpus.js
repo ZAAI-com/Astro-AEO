@@ -49,10 +49,12 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
   // The planner leaves out a public RAG file with no record. When middleware
   // owns the corpus, this build sees only prerendered pages and the request-time
   // plan decides, so the path stays reserved and the build reports nothing.
+  // The same holds for a manifest left out because no page is eligible.
   const skippedRag = plan.diagnostics.flatMap((diagnostic) => (diagnostic.code === 'rag-no-eligible-pages' ? /** @type {{ pathnames: string[] }} */ (diagnostic.details).pathnames : []));
+  const skippedManifests = plan.diagnostics.flatMap((diagnostic) => (diagnostic.code === 'corpus-manifest-no-eligible-pages' ? /** @type {{ pathnames: string[] }} */ (diagnostic.details).pathnames : []));
   env.diagnostics.push(
     ...plan.diagnostics
-      .filter((diagnostic) => !(env.runtime && diagnostic.code === 'rag-no-eligible-pages'))
+      .filter((diagnostic) => !(env.runtime && (diagnostic.code === 'rag-no-eligible-pages' || diagnostic.code === 'corpus-manifest-no-eligible-pages')))
       .map(
         (diagnostic) =>
           /** @type {import('../../../entries/index.js').Diagnostic} */ ({
@@ -101,6 +103,9 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
   if (env.runtime) {
     for (const pathname of skippedRag) {
       env.writer.write({ route: pathname, owner: { kind: 'core', name: 'corpusRag' }, contents: '', group: `astro-aeo/corpus:${pathname}`, contentType: 'application/x-ndjson; charset=utf-8', runtime: true });
+    }
+    for (const pathname of skippedManifests) {
+      env.writer.write({ route: pathname, owner: { kind: 'core', name: 'corpusManifest' }, contents: '', contentType: 'application/json; charset=utf-8', runtime: true });
     }
   }
 

@@ -1,6 +1,6 @@
 // @ts-check
 import { planCorpusArtifacts } from '../corpus-artifacts.js';
-import { localeGroups, ragNoEligiblePagesFinding } from '../plan-helpers.js';
+import { localeGroups, manifestNoEligiblePagesFinding, ragNoEligiblePagesFinding } from '../plan-helpers.js';
 import { corpusPathname, corpusVersions } from '../corpus-topology.js';
 import { normalizeVersionPages } from './version-pages.js';
 import { normalizeCorpusManifest, serializeCorpusManifest } from '../corpus-manifest.js';
@@ -43,6 +43,8 @@ export async function planVersionCorpus(input) {
       const ragRecords = [];
       /** @type {string[]} */
       const skippedRag = [];
+      /** @type {string[]} */
+      const skippedManifests = [];
       for (const version of labels) {
         const pages = byVersion.get(version) ?? [];
         if (pages.length === 0 && version !== versions.current) continue;
@@ -65,7 +67,10 @@ export async function planVersionCorpus(input) {
             skippedRag.push(map(pathname, segment === undefined ? null : decodeURIComponent(segment)));
           }
         }
-        diagnostics.push(...part.diagnostics.filter((diagnostic) => diagnostic.code !== 'corpus-tokenizer-fallback' && diagnostic.code !== 'rag-no-eligible-pages'));
+        // An archive with no eligible page has no scoped manifest. The current
+        // version's manifest is the aggregate, decided after the loop.
+        if (version !== versions.current && part.diagnostics.some((diagnostic) => diagnostic.code === 'corpus-manifest-no-eligible-pages')) skippedManifests.push(map('/llms/manifest.json', null));
+        diagnostics.push(...part.diagnostics.filter((diagnostic) => diagnostic.code !== 'corpus-tokenizer-fallback' && diagnostic.code !== 'rag-no-eligible-pages' && diagnostic.code !== 'corpus-manifest-no-eligible-pages'));
         const deployed = (/** @type {string} */ pathname, /** @type {string|null|undefined} */ locale) => {
           const base = input.base && input.base !== '/' ? input.base.replace(/\/$/, '') : '';
           return `${base}${map(base && pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : pathname, locale)}`;
@@ -82,7 +87,7 @@ export async function planVersionCorpus(input) {
         }
       }
       if (skippedRag.length) diagnostics.push(ragNoEligiblePagesFinding(skippedRag));
-      return { artifacts, manifests, diagnostics, ragRecords };
+      return { artifacts, manifests, diagnostics, ragRecords, skippedManifests };
     },
     { skipProbe: input.tokenizerProbed === true, cachedCount: input.cachedCount },
   );
@@ -97,9 +102,14 @@ export async function planVersionCorpus(input) {
   const manifest = parts.length
     ? normalizeCorpusManifest({ ...parts[0].manifest, versions: { current: versions.current, order: labels }, locales: parts.flatMap((part) => part.manifest.locales), pages: parts.flatMap((part) => part.manifest.pages), artifacts: parts.flatMap((part) => part.manifest.artifacts) })
     : undefined;
-  if (!manifest && input.config.corpus.manifest.enabled && !(input.deferEmptyManifest && !normalized.pages.some((page) => !page.corpusExcluded)) && planned.result.diagnostics.every((diagnostic) => diagnostic.code === 'rag-no-eligible-pages')) {
-    planned.result.diagnostics.push({ code: 'corpus-manifest-canonical-missing', severity: 'error', message: 'No canonical corpus artifact exists for the versioned inventory.' });
+  // Every version planned with the manifest on either produced one or reported
+  // why not, so no aggregate without an error means no version had an eligible
+  // page. One info covers the aggregate and every archive left without one.
+  const skippedManifests = [...planned.result.skippedManifests];
+  if (!manifest && input.config.corpus.manifest.enabled && !(input.deferEmptyManifest && !normalized.pages.some((page) => !page.corpusExcluded)) && !planned.result.diagnostics.some((diagnostic) => diagnostic.severity === 'error')) {
+    skippedManifests.unshift('/llms/manifest.json');
   }
+  if (skippedManifests.length) planned.result.diagnostics.push(manifestNoEligiblePagesFinding(skippedManifests));
   return {
     artifacts: planned.result.artifacts,
     ...(input.config.corpus.rag.enabled ? { ragRecords: planned.result.ragRecords } : {}),

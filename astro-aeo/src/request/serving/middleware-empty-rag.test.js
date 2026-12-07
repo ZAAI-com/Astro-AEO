@@ -5,7 +5,7 @@ vi.mock('./runtime-config.js', async () => {
   return {
     RUNTIME: {
       command: 'preview',
-      config: resolveConfig({ corpus: { rag: { enabled: true, publish: true } } }),
+      config: resolveConfig({ corpus: { rag: { enabled: true, publish: true }, manifest: { enabled: true } } }),
       site: { siteUrl: 'https://example.test', base: '', trailingSlash: 'ignore' },
       staticPaths: ['/', '/guide'],
       standaloneSources: {},
@@ -110,5 +110,25 @@ describe('request-time RAG file without records', () => {
     const kept = await request('/llms/rag.jsonl');
     expect(kept.next).not.toHaveBeenCalled();
     expect(kept.response.status).toBe(200);
+  });
+});
+
+describe('request-time manifest without an eligible page', () => {
+  test.each(['GET', 'HEAD'])('%s answers 404 like an unpublished RAG file', async (method) => {
+    const { response, next } = await request('/llms/manifest.json', method);
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.text()).toBe('');
+  });
+
+  test('an eligible page restores the manifest', async () => {
+    indexable.add('/guide');
+    const { response, next } = await request('/llms/manifest.json');
+    expect(next).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('application/json; charset=utf-8');
+    const manifest = JSON.parse(await response.text());
+    expect(manifest.pages.map((page) => page.id)).toEqual(['/guide']);
   });
 });

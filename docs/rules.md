@@ -594,6 +594,12 @@ Severity: error. Raised by: offline.
 
 Severity: error. Raised by: offline.
 
+### corpus-manifest-no-eligible-pages
+
+Severity: info. Raised by: build.
+
+With `corpus.manifest` on, the build wrote no `/llms/manifest.json` (or no archive manifest such as `/v1/llms/manifest.json`) because no page in its scope is eligible for the corpus: every page is `noindex`, opted out with `no-llms` or `no-llms-full`, or excluded from the corpus, as on a staging site. It is also raised when a `rag:record` hook drops every record of a RAG file the host manifest needs as a canonical artifact; the archive manifests of versions are cut from the host manifest and are left out with it. One finding lists every manifest left out, across versions. A request for the path answers `404`. Eligibility depends on the page alone: when indexable pages exist but no enabled corpus family produces a canonical artifact for them (Markdown companions off with only `llms.txt` on, for example), the build raises `corpus-manifest-canonical-missing` instead.
+
 ### corpus-manifest-origin-missing
 
 Severity: error. Raised by: build.

@@ -6,6 +6,7 @@ import { validateRagReplacement } from './rag-records.js';
 import { countApproximateTokens } from '../corpus-tokenizer.js';
 import { isPotentialCorpusArtifactPath, corpusRoutePatterns } from '../corpus-topology.js';
 import { sha256Digest } from '../../../base/shared/hash.js';
+import { stageCorpusArtifacts } from '../build/emit-corpus.js';
 
 const origin = 'https://example.test';
 const page = (locale = 'en', version) => ({
@@ -282,4 +283,54 @@ test('a hook that drops only some records keeps the file and raises no skip find
   expect(rag).toHaveLength(1);
   expect(rag[0].contents.trim().split('\n')).toHaveLength(1);
   expect(plan.diagnostics.some((entry) => entry.code === 'rag-no-eligible-pages')).toBe(false);
+});
+
+const ragOnly = (extra = {}) => ({ corpus: { index: { enabled: false }, full: { enabled: false }, rag: { enabled: true, publish: true }, manifest: { enabled: true }, ...extra } });
+
+test('a manifest whose canonical RAG file a hook emptied is skipped with one info, at build and request time', async () => {
+  const request = { ...input(ragOnly()), ragHook: dropWhere(() => true) };
+  for (const plan of [await planCorpusArtifacts(request), await planCorpusArtifacts({ ...request, requestTime: true })]) {
+    expect(plan.artifacts).toEqual([]);
+    expect(plan.manifest).toBeUndefined();
+    expect(plan.manifestText).toBeUndefined();
+    expect(plan.diagnostics.map((entry) => `${entry.code} ${entry.severity}`)).toEqual(['rag-no-eligible-pages info', 'corpus-manifest-no-eligible-pages info']);
+    expect(plan.diagnostics[1].details).toEqual({ pathnames: ['/llms/manifest.json'] });
+  }
+});
+
+test('hook drops merge every versioned manifest they empty into one info', async () => {
+  const request = { ...input(ragOnly({ versions: { current: 'v2', order: ['v1'] } }), [page('en'), page('en', 'v1')]), ragHook: dropWhere(() => true) };
+  const plan = await planCorpusArtifacts(request);
+  expect(plan.manifest).toBeUndefined();
+  expect(plan.manifests).toEqual([]);
+  const skipped = plan.diagnostics.filter((entry) => entry.code === 'corpus-manifest-no-eligible-pages');
+  expect(skipped).toEqual([expect.objectContaining({ severity: 'info', message: expect.stringMatching(/^2 corpus manifests were not written because/), details: { pathnames: ['/llms/manifest.json', '/v1/llms/manifest.json'] } })]);
+  expect(plan.diagnostics.filter((entry) => entry.severity === 'error')).toEqual([]);
+});
+
+// Archive manifests are cut from the host manifest, which needs the current version's RAG file:
+// they go with it, so build and request time agree, and the one info lists every path.
+test('a hook that empties only the current version drops the archive manifests too, at build and request time', async () => {
+  const pages = [page('en'), page('en', 'v1')];
+  const config = ragOnly({ versions: { current: 'v2', order: ['v1'] } });
+  const ragHook = dropWhere((record) => record.metadata.contentVersion === 'v2');
+  for (const plan of [await planCorpusArtifacts({ ...input(config, pages), ragHook }), await planCorpusArtifacts({ ...input(config, pages), ragHook, requestTime: true })]) {
+    expect(plan.artifacts.map((entry) => entry.pathname)).toEqual(['/v1/llms/rag.jsonl']);
+    expect(plan.manifest).toBeUndefined();
+    // Request time serves archive manifests from this list.
+    expect(plan.manifests).toEqual([]);
+    expect(plan.diagnostics.filter((entry) => entry.code === 'corpus-manifest-no-eligible-pages')).toEqual([expect.objectContaining({ severity: 'info', details: { pathnames: ['/llms/manifest.json', '/v1/llms/manifest.json'] } })]);
+  }
+  const writes = [];
+  const env = { siteUrl: origin, base: '/docs', siteMeta: { name: 'Docs', description: '' }, writer: { write: (/** @type {any} */ entry) => writes.push(entry.route) }, diagnostics: [], ragHook };
+  await stageCorpusArtifacts(pages, resolveConfig(config), env);
+  expect(writes).toEqual(['/v1/llms/rag.jsonl']);
+  expect(env.diagnostics.map((entry) => `${entry.code} ${entry.severity}`)).toEqual(['rag-no-eligible-pages info', 'corpus-manifest-no-eligible-pages info']);
+});
+
+test('isolation withholds the RAG file and its manifest without a skip finding', async () => {
+  const plan = await planCorpusArtifacts({ ...input(ragOnly()), ragHook: async (record) => ({ value: record, diagnostics: [], isolated: true }) });
+  expect(plan.artifacts).toEqual([]);
+  expect(plan.manifest).toBeUndefined();
+  expect(plan.diagnostics.some((entry) => entry.code === 'rag-no-eligible-pages' || entry.code === 'corpus-manifest-no-eligible-pages')).toBe(false);
 });
