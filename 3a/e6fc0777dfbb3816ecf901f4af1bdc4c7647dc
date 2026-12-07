@@ -1,33 +1,65 @@
 .changeset/powerbeat-feedback.md
   s_c54a7fa4deace4::t_138af06b702468 1-7
+  s_c54a7fa4deace4::t_781ef3e18f35d0 1-7
 astro-aeo/src/commands/audit/rules.js
   s_c54a7fa4deace4::t_7ee015f0ec7d17 100
+  s_c54a7fa4deace4::t_6bac8e6ab58783 100
 astro-aeo/src/content/corpus/README.md
   s_c54a7fa4deace4::t_6654cb0767fa37 3-5,240-243
+  s_c54a7fa4deace4::t_ce19e9c801ad1c 3-5
+  s_c54a7fa4deace4::t_b117cdd94e1690 240-243
 astro-aeo/src/content/corpus/build/emit-corpus.js
   s_c54a7fa4deace4::t_e5b04b0081378e 46-49,51-59,98-102
+  s_c54a7fa4deace4::t_6871da0b7d2e1f 46-49,51-53
+  s_c54a7fa4deace4::t_95ba4ac41f6205 98-102
+  s_c54a7fa4deace4::t_0ab4222952c7d7 54-59
 astro-aeo/src/content/corpus/build/emit-corpus.test.js
   s_c54a7fa4deace4::t_649527b34241c3 255-279
+  s_c54a7fa4deace4::t_312a12521a4a35 255-270,273,278-279
+  s_c54a7fa4deace4::t_1838f24bea9d88 271-272,274-277
 astro-aeo/src/content/corpus/plan-families.js
   s_c54a7fa4deace4::t_3368c9d716434b 15,313-321,330
+  s_c54a7fa4deace4::t_a95ad9f63458ca 313-321
+  s_c54a7fa4deace4::t_84a769fe3b8d80 15
+  s_c54a7fa4deace4::t_82754beb96987b 330
 astro-aeo/src/content/corpus/plan-helpers.js
   s_c54a7fa4deace4::t_999ccd7226a735 136-152
+  s_c54a7fa4deace4::t_8053d19839b4b9 136,140-145,147,149-152
+  s_c54a7fa4deace4::t_148974156696f8 148
+  s_c54a7fa4deace4::t_6f530952a7b618 137-139,146
 astro-aeo/src/content/corpus/rag/README.md
   s_c54a7fa4deace4::t_01409451236acc 15-23,130,175-182,191-192
+  s_c54a7fa4deace4::t_3bfedd858aa0f2 191-192
+  s_6e417685d83f35::t_7ed0a0d7f182f5 130
+  s_c54a7fa4deace4::t_ee43c30a6a3e68 15-23
+  s_c54a7fa4deace4::t_50f7fa6af606bd 175-182
 astro-aeo/src/content/corpus/rag/build/rag-store.test.js
   s_c54a7fa4deace4::t_06a0a83c85628d 2,14,156-259
+  s_c54a7fa4deace4::t_6dcafb89ce4dfa 2,14,156-259
 astro-aeo/src/content/corpus/rag/rag-plan.js
   s_c54a7fa4deace4::t_d1dddbc6b7f6b6 6,45-46,49-52,56-66
+  s_d762ce5afe426a::t_3a8863bb669e6f 66
+  s_c54a7fa4deace4::t_098df65d527f5c 6,45-46,49-52,56-65
 astro-aeo/src/content/corpus/rag/rag-plan.test.js
   s_c54a7fa4deace4::t_9a07407a2e3d4e 138-139,223-285
+  s_c54a7fa4deace4::t_d03557c625ff51 139,223-285
+  s_c54a7fa4deace4::t_2156ddd415fc9e 138
 astro-aeo/src/content/corpus/versions/version-corpus.js
   s_c54a7fa4deace4::t_cd69594307aca9 3,44-45,60-68,84,100
+  s_c54a7fa4deace4::t_7484604a49d6a5 44-45
+  s_c54a7fa4deace4::t_5136663648d351 3
+  s_c54a7fa4deace4::t_3dc869761e3c15 60-68
+  s_c54a7fa4deace4::t_8f97824229bc37 100
+  s_c54a7fa4deace4::t_1e71aa81fa4b59 84
 astro-aeo/src/request/serving/README.md
   s_c54a7fa4deace4::t_4f7bc60afc8d68 307
+  s_c54a7fa4deace4::t_bb2dc202121ae1 307
 astro-aeo/src/request/serving/middleware-empty-rag.test.js
   s_c54a7fa4deace4::t_e152ce59437021 1-114
+  s_c54a7fa4deace4::t_21e4ed48789925 1-114
 docs/rules.md
   s_c54a7fa4deace4::t_bc5773cc5bc871 697-700
+  s_c54a7fa4deace4::t_ca94b8f2f71e00 697-700
 ---
 {
   "schema_version": "authorship/3.0.0",
@@ -35,11 +67,27 @@ docs/rules.md
   "base_commit_sha": "3ae6fc0777dfbb3816ecf901f4af1bdc4c7647dc",
   "prompts": {},
   "sessions": {
+    "s_6e417685d83f35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d598f253-086e-41cb-9c46-d7f392e77347",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
     "s_c54a7fa4deace4": {
       "agent_id": {
         "tool": "claude",
         "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
         "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_d762ce5afe426a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a0fea3-85b1-7b50-b1ce-3852f1b4cc01",
+        "model": "gpt-6.1-sol"
       },
       "human_author": "Manuel <m@manuelgruber.com>"
     }
