@@ -444,11 +444,13 @@ export const profileOrigins: AstroAeoConfig = {
 // Component prop types are exported and structurally usable.
 export const faq: FaqJsonLdProps = { items: [{ question: 'Q?', answer: 'A.' }] };
 export const faqWithId: FaqJsonLdProps = { items: [{ question: 'Q?', answer: 'A.' }], id: '#faq' };
+export const faqInLanguage: FaqJsonLdProps = { items: [{ question: 'Q?', answer: 'A.' }], inLanguage: 'de-DE' };
 export const howTo: HowToJsonLdProps = {
   name: 'Bake bread',
   totalTime: 'PT5M',
   steps: [{ name: 'Mix', text: 'Mix the dough.' }],
 };
+export const howToInLanguage: HowToJsonLdProps = { name: 'Brot backen', steps: [{ name: 'Mischen', text: 'Den Teig mischen.' }], inLanguage: 'de-DE' };
 export const crumbs: BreadcrumbJsonLdProps = { includeHome: true, labels: { blog: 'Blog' } };
 export const org: OrganizationJsonLdProps = { name: 'Example', sameAs: ['https://example.com'] };
 export const speakable: SpeakableJsonLdProps = { cssSelector: ['main'] };
@@ -484,6 +486,8 @@ ArticleJsonLd({ headline: 'Invalid', author: { '@type': 'Product', name: 'Tool' 
 ArticleJsonLd({ headline: 'Invalid', type: 'NewsArticle' });
 // @ts-expect-error Eligibility selects one of two check targets.
 FaqJsonLd({ items: [], eligibility: 'bing' });
+// @ts-expect-error inLanguage is one language tag string.
+FaqJsonLd({ items: [], inLanguage: ['de-DE'] });
 export const head: AeoHeadProps = {
   title: 'Hello',
   description: 'A page.',

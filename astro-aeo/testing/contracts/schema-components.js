@@ -4,7 +4,28 @@ import { checkGoogleSchema } from '../../src/graph/schema/schema-google.js';
 export function verifySchemaComponents(html) {
   const bodies = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   const entities = bodies.map((body) => JSON.parse(body));
-  expect(entities.map((entity) => entity['@type'])).toEqual(['Article', 'BlogPosting', 'TechArticle', 'Product', 'SoftwareApplication', 'Review', 'ItemList', 'Dataset', 'ProfilePage', 'Service', 'LocalBusiness', 'FAQPage', 'HowTo', 'BreadcrumbList', 'Organization', 'WebPage', undefined, 'Article']);
+  expect(entities.map((entity) => entity['@type'])).toEqual([
+    'Article',
+    'BlogPosting',
+    'TechArticle',
+    'Product',
+    'SoftwareApplication',
+    'Review',
+    'ItemList',
+    'Dataset',
+    'ProfilePage',
+    'Service',
+    'LocalBusiness',
+    'FAQPage',
+    'HowTo',
+    'BreadcrumbList',
+    'Organization',
+    'WebPage',
+    undefined,
+    'Article',
+    'FAQPage',
+    'HowTo',
+  ]);
   expect(bodies[0]).toBe('{"@context":"https://schema.org","@type":"Article","headline":"Legacy","image":"https://example.com/cover.jpg","mainEntityOfPage":"https://example.com/","author":{"@type":"Person","name":"Ada","url":"https://example.com/ada"}}');
   expect(entities[1]).toMatchObject({ publisher: { '@type': 'Organization', name: 'Publisher' }, author: [{ '@type': 'Organization', name: 'Editors' }, { '@id': '#ada' }], image: ['https://example.com/cover.jpg'], keywords: ['astro', 'schema'], inLanguage: 'de-DE' });
   expect(entities[2].author).toEqual({ '@type': 'Person', name: 'Field Notes' });
@@ -16,6 +37,11 @@ export function verifySchemaComponents(html) {
   expect(entities[3]).not.toHaveProperty('@id');
   expect(html).toContain('Input unchanged');
   expect(entities[17]).not.toHaveProperty('author');
+  // inLanguage is omitted by default and appended only when the prop is set.
+  expect(bodies[11]).toBe('{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why?","acceptedAnswer":{"@type":"Answer","text":"Because."}}]}');
+  expect(bodies[12]).toBe('{"@context":"https://schema.org","@type":"HowTo","name":"Publish","step":[{"@type":"HowToStep","position":1,"name":"Build","text":"Run the build."}]}');
+  expect(bodies[18]).toBe('{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Warum?","acceptedAnswer":{"@type":"Answer","text":"Darum."}}],"inLanguage":"de-DE"}');
+  expect(bodies[19]).toBe('{"@context":"https://schema.org","@type":"HowTo","name":"Veröffentlichen","step":[{"@type":"HowToStep","position":1,"name":"Bauen","text":"Den Build starten."}],"inLanguage":"de-DE"}');
   const findings = checkGoogleSchema(entities, { documentUrl: 'https://example.com/' });
   expect(findings.filter((finding) => finding.severity === 'warning')).toEqual([]);
   expect(findings).toContainEqual(expect.objectContaining({ ruleId: 'google-schema-recommended', severity: 'info' }));

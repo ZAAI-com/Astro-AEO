@@ -30,6 +30,8 @@ const before = JSON.stringify(entity);
     <SpeakableJsonLd eligibility="google" />
     <script type="application/ld+json" set:html={serializeJsonLd({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Product', '@id': '#product', name: 'Reviewed tool', offers: { '@type': 'Offer', price: 10 } }, { '@type': 'Person', '@id': '#ada', name: 'Ada' }] })} />
     <ArticleJsonLd headline="Empty authors" author={[]} />
+    <FaqJsonLd items={[{ question: 'Warum?', answer: 'Darum.' }]} inLanguage="de-DE" />
+    <HowToJsonLd name="Veröffentlichen" steps={[{ name: 'Bauen', text: 'Den Build starten.' }]} inLanguage="de-DE" />
     <ProductJsonLd eligibility="google" />
     <SoftwareApplicationJsonLd eligibility="google" />
     <ReviewJsonLd eligibility="google" />

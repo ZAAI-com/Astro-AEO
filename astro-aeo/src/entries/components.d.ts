@@ -112,6 +112,7 @@ export interface FaqJsonLdProps extends SchemaEligibilityProps {
    * parse, or that resolves to the page URL itself, is omitted. Default: none.
    */
   id?: string;
+  inLanguage?: string;
 }
 export declare const FaqJsonLd: AstroComponentWithProps<FaqJsonLdProps>;
 
@@ -127,6 +128,7 @@ export interface HowToJsonLdProps extends SchemaEligibilityProps {
   /** ISO 8601 duration, e.g. "PT5M". */
   totalTime?: string;
   steps: HowToStep[];
+  inLanguage?: string;
 }
 export declare const HowToJsonLd: AstroComponentWithProps<HowToJsonLdProps>;
 
