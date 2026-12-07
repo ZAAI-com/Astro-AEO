@@ -1,0 +1,37 @@
+.changeset/powerbeat-feedback.md
+  s_c54a7fa4deace4::t_e23fccc559e8a1 16
+astro-aeo/src/base/cache/README.md
+  s_c54a7fa4deace4::t_679c95d49358a5 8-10
+astro-aeo/src/content/corpus/README.md
+  s_c54a7fa4deace4::t_443547efeeaadf 41-46,185,232-243,270,278
+astro-aeo/src/content/corpus/build/emit-corpus.js
+  s_c54a7fa4deace4::t_e745e0e25804b0 37-40
+astro-aeo/src/content/corpus/build/emit-corpus.test.js
+  s_c54a7fa4deace4::t_644053c91567bb 170-191
+astro-aeo/src/content/corpus/corpus-artifacts.js
+  s_c54a7fa4deace4::t_5ea600c3e93de8 42
+astro-aeo/src/content/corpus/corpus-plan-equivalence.test.js
+  s_c54a7fa4deace4::t_dee50aff71f29a 1-288
+astro-aeo/src/content/corpus/corpus-plan.js
+  s_c54a7fa4deace4::t_a8141a45f2c118 166-168,174,217-218,237,257
+astro-aeo/src/content/corpus/corpus-tokenizer.js
+  s_c54a7fa4deace4::t_e01a1074f3955b 12-25,56-57,60-70,72-159,163-164,166-210,212,214-237,239,345,389,393-396,399-404
+astro-aeo/src/content/corpus/plan-text.js
+  s_c54a7fa4deace4::t_2d077f6da381f6 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "99f1953a159fbcb3b81611144653894fcc37476a",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
