@@ -1,0 +1,23 @@
+astro-aeo/release/README.md
+  s_47b73e40759603::t_9126b3cd5b19b6 60-63
+astro-aeo/release/check-changesets.mjs
+  s_47b73e40759603::t_4fd1a5d1bdc6cd 6,15-17,59,116-118,120,124-144
+astro-aeo/release/check-changesets.test.js
+  s_47b73e40759603::t_7de495b3f90f62 10,215-216,219-228,301-319
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b32915bdcf9349f3f4b66672f5261bddcdff0130",
+  "prompts": {},
+  "sessions": {
+    "s_47b73e40759603": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c1e4a52-3b8d-4f6a-9e21-5d0c8b7a6f13",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
