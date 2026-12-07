@@ -1,11 +1,18 @@
 astro-aeo/src/discovery/indexnow/README.md
   s_c54a7fa4deace4::t_2e497818e11743 37-123,178,181
+  s_c54a7fa4deace4::t_51e1d1b2632b1b 122-123,178,181
+  s_c54a7fa4deace4::t_18d96e800248d0 37-121
 astro-aeo/src/discovery/indexnow/build/indexnow-state.test.js
   s_c54a7fa4deace4::t_746919c2eeeaaa 2,152-200
+  s_c54a7fa4deace4::t_d2ee3626f1db5e 2,152-200
 astro-aeo/src/discovery/indexnow/cli/indexnow-prepare.js
   s_c54a7fa4deace4::t_ec21aa71226fb3 9,107-110,143-160
+  s_c54a7fa4deace4::t_72df99b33efe8f 9,107-110,143-160
 astro-aeo/src/discovery/indexnow/cli/indexnow-prepare.test.js
   s_c54a7fa4deace4::t_cb5b36605a56a5 507-586
+  s_c54a7fa4deace4::t_569c4381da14bd 507-586
+.changeset/powerbeat-feedback.md
+  s_c54a7fa4deace4::t_1571a3dddc1dad 10
 ---
 {
   "schema_version": "authorship/3.0.0",
