@@ -1,5 +1,6 @@
 // @ts-check
 import { place, printable } from '../../../cli/formatting.js';
+import { FULL_LIST_HINT, collapseFindings } from './collapse.js';
 
 const MARKS = Object.freeze({ error: 'x', warning: '!', info: 'i' });
 
@@ -8,7 +9,12 @@ export function renderTerminal(report) {
   /** @type {string[]} */
   const lines = [];
   let category = '';
-  for (const finding of report.findings) {
+  for (const entry of collapseFindings(report.findings)) {
+    if (!('finding' in entry)) {
+      lines.push(printable(`  ... and ${entry.hidden} more [${entry.ruleId}] (${FULL_LIST_HINT})`));
+      continue;
+    }
+    const { finding } = entry;
     if (finding.category !== category) {
       category = finding.category;
       if (lines.length > 0) lines.push('');

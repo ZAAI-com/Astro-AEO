@@ -28,7 +28,7 @@ attributes are checked both offline and live, except on noindex pages.
 
 | Option | Meaning |
 |---|---|
-| `--format <name>` | `terminal` (default), `json`, `sarif`, `html`, `markdown`, `github`, or `junit`. All seven render the same report. |
+| `--format <name>` | `terminal` (default), `json`, `sarif`, `html`, `markdown`, `github`, or `junit`. All seven render the same report. `terminal` and `markdown` (also what `--summary-output` writes) show the first 5 findings of each rule ID within its category, then one line such as `... and 168 more [rule-id] (full list: --format json)`; the totals stay complete. `json`, `sarif`, `html`, `junit` and `github` (annotations, each tied to a file line) list every finding. |
 | `--output <file>` | Write the report to a file (temporary file, then rename) and print nothing to standard output. |
 | `--fail-on <level>` | `error` (default), `warning`, or `none`. A `junit` report fails exactly these findings' cases; the others pass with their message in `<system-out>`. |
 | `--github-output <file>` / `--summary-output <file>` | Export annotations and Markdown from the same audit, without another crawl. |
@@ -302,12 +302,13 @@ Paths are relative to this folder.
 | `cli/audit.js` | `runAudit`: parses the `astro-aeo audit` flags, runs a local or live audit, renders and writes the outputs, and returns the exit status. |
 | `cli/validate-report.js` | The frozen human and JSON output of `astro-aeo validate`. |
 | `cli/formats/audit-formats.js` | The format table and dispatcher. |
-| `cli/formats/terminal.js` | Terminal format. |
+| `cli/formats/terminal.js` | Terminal format, with repeated findings collapsed per rule. |
+| `cli/formats/collapse.js` | `collapseFindings`: the first `SHOWN_PER_RULE` (5) findings of each rule ID per category, then one entry counting the rest. Used by the terminal and Markdown formats only. |
 | `cli/formats/github.js` | GitHub Actions annotations, with paths from the build root, or from the repository root under `--sarif-root`. |
 | `cli/formats/repository-path.js` | `repositoryPath`: a finding's file from the repository root, shared by `sarif.js` and `github.js`. |
 | `cli/formats/sarif.js` | SARIF 2.1.0, with paths from the build root, or from the repository root under `--sarif-root`. |
 | `cli/formats/html.js` | A self-contained HTML page with no script and a hash-based CSP. |
-| `cli/formats/markdown.js` | Markdown summary. |
+| `cli/formats/markdown.js` | Markdown summary (also `--summary-output`), with repeated findings collapsed per rule. |
 | `cli/formats/junit.js` | JUnit XML, one suite per category. |
 
 ### Allowed imports
@@ -391,7 +392,7 @@ All audit tests run in the `unit` project.
 | `build.test.js` | Diagnostics for `validation.onBuild: 'recommended'`. |
 | `validate.test.js`, `validate-corpus.test.js` | The validator, over `fixtures/prebuilt/` and temporary corpora. |
 | `cli/audit-cli.test.js` | `audit` and `validate` through the bin (`CLI_BIN`), over `prebuilt/dist-valid` and `prebuilt/dist-broken`. |
-| `cli/formats/audit-formats.test.js` | Every output format. |
+| `cli/formats/audit-formats.test.js` | Every output format, and which ones collapse repeated findings. |
 | `cli/validate-report.test.js` | The frozen validator text. |
 
 `fixtures/prebuilt/dist-valid`, `dist-broken` and `dist-nollms` are frozen inputs:
