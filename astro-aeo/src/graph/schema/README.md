@@ -176,6 +176,13 @@ Despite its name, this prop only selects field checks: it never certifies eligib
 JSON-LD, throws for a Google finding, or suppresses output. A component can resolve references only
 within its own entity; use the audit to resolve references across the page's final scripts.
 
+The components ship no CSS: none has a `<style>` block or imports a stylesheet, so where you place
+the `astro-aeo/components` import does not add a stylesheet to the page. On Astro 7.4 a minimal
+site built the same stylesheet order in `astro build` and `astro dev` with the import first, last
+or between the layout and the page's own components. If moving the import changes your stylesheet
+order, the cause is in the order Astro gives the page's other styled imports, not in these
+components.
+
 ## Google structured-data profile scope
 
 Profiles were checked against Google's official documentation on **September 30, 2026**. They are
