@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test } from 'vitest';
 import { serializeIndexNowQueue } from '../build/indexnow-state.js';
 import { writePrivateFile } from './indexnow-io.js';
+import { formatFailedSubmitSummary } from './indexnow-output.js';
 import { CLI_BIN } from '../../../../testing/paths.js';
 
 const roots = [];
@@ -63,6 +64,27 @@ describe('indexnow CLI dispatch', () => {
     // The refused summary did not replace the queue.
     expect(readFileSync(queue, 'utf8')).toBe(serializeIndexNowQueue({ version: 1, origins: [] }));
     expect(existsSync(join(root, 'missing.json'))).toBe(false);
+  });
+
+  test('--summary-output still writes a summary when submit stops with exit 2', () => {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-cli-'));
+    roots.push(root);
+    const queue = join(root, 'pending-v1.json');
+    writePrivateFile(queue, '{bad');
+    for (const flags of [
+      ['--summary-output', 'out/summary.md'],
+      ['--json', '--summary-output', 'out/summary.md'],
+    ]) {
+      rmSync(join(root, 'out'), { recursive: true, force: true });
+      const result = spawnSync(process.execPath, [CLI_BIN, 'indexnow', 'submit', queue, ...flags], { cwd: root, encoding: 'utf8', env: {} });
+      expect(result.status, flags.join(' ')).toBe(2);
+      expect(result.stdout).toBe('');
+      expect(result.stderr).toBe(`astro-aeo: cannot parse ${queue} as JSON\n`);
+      // The path goes through the summary's Markdown escaping; the exact bytes are pinned in indexnow-output.test.js.
+      expect(readFileSync(join(root, 'out', 'summary.md'), 'utf8')).toBe(formatFailedSubmitSummary(`cannot parse ${queue} as JSON`, []));
+    }
+    // The queue is left as it was.
+    expect(readFileSync(queue, 'utf8')).toBe('{bad');
   });
 
   test('uses exit 2 for invalid invocation', () => {

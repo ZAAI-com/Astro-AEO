@@ -8,7 +8,7 @@ import { runReport, ReportInvocationError } from '../reports/run-report.js';
 import { prepareIndexNow } from '../../discovery/indexnow/cli/indexnow-prepare.js';
 import { submitIndexNow } from '../../discovery/indexnow/cli/indexnow-submit.js';
 import { IndexNowInvocationError } from '../../discovery/indexnow/cli/indexnow-io.js';
-import { formatSubmitJson, resolveSummaryOutput, writeSubmitSummary } from '../../discovery/indexnow/cli/indexnow-output.js';
+import { formatSubmitJson, resolveSummaryOutput, writeFailedSubmitSummary, writeSubmitSummary } from '../../discovery/indexnow/cli/indexnow-output.js';
 import { AuditInvocationError, runAudit } from '../audit/cli/audit.js';
 import { DoctorInvocationError, runDoctor } from '../doctor/doctor.js';
 import { FixRefusal, runFix } from '../doctor/fix/fix.js';
@@ -206,7 +206,13 @@ async function runIndexNow(args) {
       const queueFile = resolve(parsed.positionals[0] ?? join('.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'));
       // Checked before anything is submitted, so a bad path is an invocation error.
       const summaryFile = parsed.values['summary-output'] === undefined ? undefined : resolveSummaryOutput(parsed.values['summary-output'], { cwd: process.cwd(), queueFile });
-      const result = await submitIndexNow(queueFile);
+      let result;
+      try {
+        result = await submitIndexNow(queueFile);
+      } catch (error) {
+        // A step that continues on error looks green, so the summary still says why it stopped.
+        throw summaryFile ? writeFailedSubmitSummary(summaryFile, error) : error;
+      }
       const summaryWarning = summaryFile ? writeSubmitSummary(summaryFile, result) : undefined;
       const warnings = summaryWarning ? [...result.warnings, summaryWarning] : result.warnings;
       for (const warning of warnings) process.stderr.write(`astro-aeo: warning: ${warning}\n`);

@@ -38,7 +38,7 @@ ship. The growth is accepted for what it carries.
 - IndexNow:
 
   - `astro-aeo indexnow prepare` warns when every URL is queued again because the previous release's acknowledgments were not carried over, and the IndexNow README explains how to carry them in CI with a cache.
-  - `astro-aeo indexnow submit` accepts `--json` (one versioned object) and `--summary-output <file>` (a Markdown summary for CI step summaries). Exit codes and the default output are unchanged.
+  - `astro-aeo indexnow submit` accepts `--json` (one versioned object) and `--summary-output <file>` (a Markdown summary for CI step summaries, also written when the run stops with an error and exits 2, so a step that continues on error still shows why). Exit codes and the default output are unchanged.
 
 - Doctor and documentation:
 

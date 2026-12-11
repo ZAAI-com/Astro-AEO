@@ -124,8 +124,11 @@ green either way, `--summary-output <file>` writes a short Markdown summary (URL
 still pending, the outcome and every warning) for the run's page; like `audit --summary-output`, it
 replaces the file through a temporary file renamed into place. It may not name the queue, its
 journal or a file in `.astro/aeo-cache/indexnow/`, which is an invocation error before anything is
-sent. A summary that cannot be written adds a warning and leaves the exit status alone, because the
-submission has already happened.
+sent. A run that stops with exit 2 after the path is accepted still writes the summary: it says the
+submission stopped with an error, gives the message stderr shows and lists the warnings, with no
+counts, since origins before the error may already be submitted. An error found before the path
+(an unknown option, a refused path) writes nothing. A summary that cannot be written adds a warning
+and leaves the exit status alone, because the submission has already run.
 
 ### `indexnow submit --json`
 
@@ -150,9 +153,10 @@ contract: a change that breaks them raises `version`.
 | `strictFailure` | `true` when a remote failure hit an origin with `strict` enabled; the exit status is then `1`. |
 | `warnings` | The warnings of the run, as strings, in order. They still go to stderr as well. |
 
-The exit status is the same with and without `--json`. An invocation error (exit 2) prints its message to stderr and nothing to stdout, as
-`doctor --json` and `audit --format json` do. Neither output, nor the summary file, ever contains a
-key, a key-derived path or a POST body.
+The exit status is the same with and without `--json`. An invocation error (exit 2) prints its
+message to stderr and nothing to stdout, as `doctor --json` and `audit --format json` do; a
+`--summary-output` file is still written as described above. Neither output, nor the summary file,
+ever contains a key, a key-derived path or a POST body.
 
 ## Working on this code
 
@@ -167,7 +171,7 @@ rules.
 | `build/indexnow.js` | Build-side helpers: the private paths under `.astro/aeo-cache/indexnow/`, the private directory, the notification lock, reading private state, `collectIndexNowFingerprints`, eligible origins, and the public state path `/.well-known/astro-aeo-indexnow-v1.json`. Build time and CLI. |
 | `cli/indexnow-prepare.js` | `prepareIndexNow`, behind `astro-aeo indexnow prepare`: recomputes the pending queue from cached prepare input or from the project configuration, without resolving any key. |
 | `cli/indexnow-submit.js` | `submitIndexNow`, behind `astro-aeo indexnow submit`: resolves the key, verifies the key file, posts batches through `createSafeHttpsTransport`, and journals progress so an interrupted run can recover. |
-| `cli/indexnow-output.js` | The `indexnow submit --json` object, the `--summary-output` Markdown, and the checked, atomic write of the summary file. The bin entry formats with it. |
+| `cli/indexnow-output.js` | The `indexnow submit --json` object, the `--summary-output` Markdown (also for a run that stopped with exit 2), and the checked, atomic write of the summary file. The bin entry formats with it. |
 | `cli/indexnow-io.js` | Private-state file I/O for the CLI (`readJsonFile`, the atomic `writePrivateFile`) and the error classes `IndexNowInvocationError` and `IndexNowRemoteError`. |
 
 ### Allowed imports
@@ -215,8 +219,8 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 | `cli/indexnow-io.test.js` | `unit` | Private state I/O refusing symlinked files and ancestors. |
 | `cli/indexnow-prepare.test.js` | `unit` | `prepareIndexNow`, including the warning for a deployed state that acknowledges nothing. |
 | `cli/indexnow-submit.test.js` | `unit` | `submitIndexNow` and the safe HTTPS transport, with injected DNS and request functions. |
-| `cli/indexnow-output.test.js` | `unit` | The `--json` object and summary, the refused summary paths, the atomic write, and outputs free of keys and POST bodies. |
-| `cli/indexnow-cli.test.js` | `unit` | Dispatch through the real bin entry (`CLI_BIN` from `testing/paths.js`), including `submit --json`, `--summary-output` and exit 2 with `--json`. |
+| `cli/indexnow-output.test.js` | `unit` | The `--json` object and summary, the failure summary, the refused summary paths, the atomic write, and outputs free of keys and POST bodies. |
+| `cli/indexnow-cli.test.js` | `unit` | Dispatch through the real bin entry (`CLI_BIN` from `testing/paths.js`), including `submit --json`, `--summary-output`, exit 2 with `--json`, and the summary an exit 2 still writes. |
 
 None uses a shared fixture: the tests that touch the file system create temporary folders.
 

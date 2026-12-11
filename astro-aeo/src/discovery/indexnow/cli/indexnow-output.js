@@ -1,6 +1,6 @@
 // @ts-check
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { IndexNowInvocationError, errorMessage, writePrivateFile } from './indexnow-io.js';
+import { IndexNowInvocationError, attachWarnings, errorMessage, writePrivateFile } from './indexnow-io.js';
 
 /** The version of the `indexnow submit --json` object. A breaking change to its fields raises it. */
 export const INDEXNOW_SUBMIT_JSON_VERSION = 1;
@@ -38,9 +38,24 @@ function inline(value) {
  */
 export function formatSubmitSummary(result) {
   const outcome = result.strictFailure ? 'failed (strict)' : result.warnings.length > 0 ? 'completed with warnings' : 'completed';
-  const lines = ['# Astro-AEO IndexNow submission', '', `${result.submitted} URL(s) submitted, ${result.pending} pending: ${outcome}.`, ''];
-  if (result.warnings.length > 0) {
-    lines.push('Warnings:', '', ...result.warnings.map((warning) => `- ${inline(warning)}`), '');
+  return summary(`${result.submitted} URL(s) submitted, ${result.pending} pending: ${outcome}.`, result.warnings);
+}
+
+/**
+ * The summary of a run that stopped with an error (exit 2). It gives no counts: an error can
+ * follow origins that were already submitted. The message is the one stderr shows, and
+ * `submitIndexNow` keeps keys and secret-derived paths out of it.
+ * @param {string} message @param {readonly string[]} warnings
+ */
+export function formatFailedSubmitSummary(message, warnings) {
+  return summary(`Submission stopped with an error (exit 2): ${inline(message)}`, warnings);
+}
+
+/** @param {string} outcome a Markdown-safe line @param {readonly string[]} warnings */
+function summary(outcome, warnings) {
+  const lines = ['# Astro-AEO IndexNow submission', '', outcome, ''];
+  if (warnings.length > 0) {
+    lines.push('Warnings:', '', ...warnings.map((warning) => `- ${inline(warning)}`), '');
   }
   return lines.join('\n');
 }
@@ -74,8 +89,28 @@ export function resolveSummaryOutput(value, context) {
  * @returns {string | undefined} a warning when the file could not be written
  */
 export function writeSubmitSummary(file, result) {
+  return writeSummary(file, formatSubmitSummary(result));
+}
+
+/**
+ * Write the summary of a run that stopped with an error, so a step that continues on error
+ * still shows why. The error's warnings are listed; a summary that cannot be written adds one
+ * more to the error, which keeps its exit status.
+ * @param {string} file
+ * @param {unknown} error what `submitIndexNow` threw
+ * @returns {unknown} the error to rethrow
+ */
+export function writeFailedSubmitSummary(file, error) {
+  const warnings = /** @type {{ warnings?: unknown } | null | undefined} */ (error)?.warnings;
+  const listed = Array.isArray(warnings) ? warnings.map(String) : [];
+  const warning = writeSummary(file, formatFailedSubmitSummary(errorMessage(error), listed));
+  return warning ? attachWarnings(error, [warning]) : error;
+}
+
+/** @param {string} file @param {string} text @returns {string | undefined} */
+function writeSummary(file, text) {
   try {
-    writePrivateFile(file, formatSubmitSummary(result));
+    writePrivateFile(file, text);
     return undefined;
   } catch (error) {
     return `IndexNow could not write the --summary-output file: ${errorMessage(error)}`;

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test } from 'vitest';
 import { serializeIndexNowQueue, sha256 } from '../build/indexnow-state.js';
 import { IndexNowInvocationError, writePrivateFile } from './indexnow-io.js';
-import { INDEXNOW_SUBMIT_JSON_VERSION, formatSubmitJson, formatSubmitSummary, resolveSummaryOutput, writeSubmitSummary } from './indexnow-output.js';
+import { INDEXNOW_SUBMIT_JSON_VERSION, formatFailedSubmitSummary, formatSubmitJson, formatSubmitSummary, resolveSummaryOutput, writeFailedSubmitSummary, writeSubmitSummary } from './indexnow-output.js';
 import { INDEXNOW_ENDPOINT, submitIndexNow } from './indexnow-submit.js';
 
 const roots = [];
@@ -60,6 +60,29 @@ describe('indexnow submit outputs', () => {
     expect(writeSubmitSummary(join(root, 'taken'), result)).toMatch(/^IndexNow could not write the --summary-output file: /u);
   });
 
+  test('the summary of a run that stopped with an error gives the message, the warnings and no counts', () => {
+    expect(formatFailedSubmitSummary('cannot parse /tmp/q.json as JSON', [])).toBe('# Astro-AEO IndexNow submission\n\nSubmission stopped with an error (exit 2): cannot parse /tmp/q.json as JSON\n');
+    expect(formatFailedSubmitSummary('bad <b>*queue*</b>\n# x', ['lock | left'])).toBe('# Astro-AEO IndexNow submission\n\nSubmission stopped with an error (exit 2): bad \\<b\\>\\*queue\\*\\</b\\> \\# x\n\nWarnings:\n\n- lock \\| left\n');
+  });
+
+  test('writes the failure summary, and a failure to write it becomes a warning on the error', () => {
+    const root = temporaryRoot();
+    const file = join(root, 'out', 'summary.md');
+    const error = Object.assign(new IndexNowInvocationError('invalid IndexNow queue'), { warnings: ['lock left'] });
+    expect(writeFailedSubmitSummary(file, error)).toBe(error);
+    expect(readFileSync(file, 'utf8')).toBe(formatFailedSubmitSummary('invalid IndexNow queue', ['lock left']));
+    expect(error.warnings).toEqual(['lock left']);
+    mkdirSync(join(root, 'taken'));
+    const unwritable = new IndexNowInvocationError('invalid IndexNow queue');
+    const rethrown = /** @type {Error & { warnings?: string[] }} */ (writeFailedSubmitSummary(join(root, 'taken'), unwritable));
+    expect(rethrown).toBe(unwritable);
+    expect(rethrown.warnings).toEqual([expect.stringMatching(/^IndexNow could not write the --summary-output file: /u)]);
+    // A thrown value that is not an Error still keeps the warning.
+    const wrapped = /** @type {Error & { warnings?: string[] }} */ (writeFailedSubmitSummary(join(root, 'taken'), 'plain'));
+    expect(wrapped.message).toBe('plain');
+    expect(wrapped.warnings).toHaveLength(1);
+  });
+
   test('neither output carries the key, a key-derived path or a POST body', async () => {
     const root = temporaryRoot();
     const KEY = 'secret-Key-4567';
@@ -108,5 +131,44 @@ describe('indexnow submit outputs', () => {
       expect(output).not.toContain('urlList');
     }
     expect(JSON.parse(outputs[0]).warnings).toEqual(['IndexNow submission failed for https://example.com: HTTP 403']);
+  });
+
+  test('the failure summary of a key that does not verify carries neither the key nor its path', async () => {
+    const root = temporaryRoot();
+    const KEY = 'secret-Key-4567';
+    writePrivateFile(join(root, 'key.txt'), `${KEY}\n`);
+    const queuePath = join(root, 'pending-v1.json');
+    writePrivateFile(
+      queuePath,
+      serializeIndexNowQueue({
+        version: 1,
+        origins: [
+          {
+            origin: 'https://example.com',
+            mode: 'private',
+            strict: false,
+            targetDigest: sha256('target'),
+            key: { source: 'file', path: 'key.txt' },
+            operations: [{ url: 'https://example.com/private-page', operation: 'upsert', fingerprint: sha256('a') }],
+          },
+        ],
+      }),
+    );
+    const error = await submitIndexNow(queuePath, {
+      projectRoot: root,
+      env: {},
+      sleep: async () => {},
+      transport: {
+        async request(url) {
+          return { status: 200, headers: {}, body: 'another-key-0000', url };
+        },
+      },
+    }).catch((/** @type {unknown} */ thrown) => thrown);
+    expect(error).toBeInstanceOf(IndexNowInvocationError);
+    const file = join(root, 'summary.md');
+    writeFailedSubmitSummary(file, error);
+    const summary = readFileSync(file, 'utf8');
+    expect(summary).toContain('Submission stopped with an error (exit 2): IndexNow key verification failed for https://example.com');
+    for (const secret of [KEY, `${KEY}.txt`, 'key.txt']) expect(summary).not.toContain(secret);
   });
 });
