@@ -1,0 +1,39 @@
+astro-aeo/src/discovery/indexnow/cli/indexnow-output.test.js
+  s_eef9205c0e7060::t_312a79614119c1 7
+  s_eef9205c0e7060::t_002b186b4557d6 65
+  s_eef9205c0e7060::t_0c5d8e29f6e648 135-173
+  s_eef9205c0e7060::t_e4e74a9d52d3af 63-64,66-85
+astro-aeo/src/commands/cli/astro-aeo.js
+  s_eef9205c0e7060::t_1f54e91bebe062 209-215
+  s_eef9205c0e7060::t_2a9b8fa1066b00 11
+astro-aeo/CHANGELOG.md
+  s_eef9205c0e7060::t_eec9b29ad8807d 41
+astro-aeo/src/discovery/indexnow/cli/indexnow-output.js
+  s_eef9205c0e7060::t_e7b9e8f6df07cb 92-100,102-106,108-111,113
+  s_eef9205c0e7060::t_88f1725b643689 101,107
+  s_eef9205c0e7060::t_d274a185cf40a1 41-58
+  s_eef9205c0e7060::t_b87ca50dc9ec42 3
+astro-aeo/src/discovery/indexnow/README.md
+  s_eef9205c0e7060::t_eec9b29ad8807d 127-130
+  s_eef9205c0e7060::t_5c4fff9e78e1ac 131,156-159,174,222-223
+astro-aeo/src/discovery/indexnow/cli/indexnow-cli.test.js
+  s_eef9205c0e7060::t_002b186b4557d6 74-77
+  s_eef9205c0e7060::t_56d86d93589b79 8,83-84
+  s_eef9205c0e7060::t_12c562e8e2d0da 69-73,78-82,85-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c39b621ad3a59657705c15f42115e4919fef1ea8",
+  "prompts": {},
+  "sessions": {
+    "s_eef9205c0e7060": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a0a724e9-0b19-43a9-8572-6c69345e31ab",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
