@@ -161,7 +161,9 @@ included, and checks each node with an `@type` at any depth when the script's `@
 schema.org (`https://schema.org` or `http://schema.org`, with or without a trailing slash, as the
 context or as `@vocab`). It skips nodes with a type the vocabulary does not know, keys that start
 with `@` or contain `:`, terms an object context defines, the property a Role node qualifies, and
-`-input` and `-output` constraints on an Action. With several types, one defining type is enough.
+`-input` and `-output` constraints on an Action whose base property the Action or the node holding
+it defines (`query-input` on a `SearchAction`, `mathExpression-input` on a `SolveMathAction` under a
+`MathSolver`). With several types, one defining type is enough.
 The vocabulary is generated from the installed `schema-dts`, so it matches what the typed builders
 accept, pending schema.org terms included. The build's `validation.onBuild: 'recommended'` does
 not run it: its page model carries no `@context`.

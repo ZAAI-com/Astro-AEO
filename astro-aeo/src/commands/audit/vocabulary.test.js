@@ -61,6 +61,19 @@ describe('schema.property-outside-domain', () => {
     expect(propertiesOutsideDomain({ ...search, potentialAction: { '@type': 'SearchAction', 'brand-input': 'x' } }).map((item) => item.property)).toEqual(['brand-input']);
   });
 
+  it('allows a constraint on the property of the node holding the Action, as in Google math solver markup', () => {
+    const action = (/** @type {Record<string, unknown>} */ extra) => ({ '@type': 'SolveMathAction', target: 'https://example.com/solve?q={math_expression_string}', eduQuestionType: 'Polynomial Equation', ...extra });
+    const solver = (/** @type {unknown} */ type, /** @type {Record<string, unknown>} */ extra) => ({ '@context': 'https://schema.org', '@type': type, name: 'Solver', potentialAction: [action(extra)] });
+    expect(findings([solver(['MathSolver', 'LearningResource'], { 'mathExpression-input': 'required name=math_expression_string' })])).toEqual([]);
+    // Neither the Action nor its holder defines brand.
+    expect(propertiesOutsideDomain(solver('MathSolver', { 'brand-input': 'x' })).map((item) => item.pointer)).toEqual(['/potentialAction/0/brand-input']);
+    // A holder that is not checked (a type the vocabulary does not know) lends nothing.
+    expect(propertiesOutsideDomain(solver(['MathSolver', 'MadeUpType'], { 'mathExpression-input': 'x' })).map((item) => item.property)).toEqual(['mathExpression-input']);
+    // Only the direct holder counts, not a node further up.
+    const nested = { '@context': 'https://schema.org', '@type': 'MathSolver', name: 'Solver', subjectOf: { '@type': 'WebPage', potentialAction: action({ 'mathExpression-input': 'x' }) } };
+    expect(propertiesOutsideDomain(nested).map((item) => item.pointer)).toEqual(['/subjectOf/potentialAction/mathExpression-input']);
+  });
+
   it('stops at a nesting depth instead of exhausting the stack', () => {
     const deep = JSON.parse(`{"@context":"https://schema.org","@type":"Thing","subjectOf":${'{"@type":"Thing","subjectOf":'.repeat(3000)}{"@type":"Thing","brand":1}${'}'.repeat(3000)}}`);
     expect(propertiesOutsideDomain(deep)).toEqual([]);

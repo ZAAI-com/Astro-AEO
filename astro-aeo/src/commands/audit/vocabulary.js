@@ -92,19 +92,20 @@ export function schemaOrgContext(context) {
 export function propertiesOutsideDomain(script) {
   /** @type {{ property: string; types: string[]; pointer: string; definedBy: string[] }[]} */
   const out = [];
-  visit(script, '', undefined, undefined, 0);
+  visit(script, '', undefined, undefined, [], 0);
   return out;
 
   /**
    * @param {unknown} value @param {string} pointer
    * @param {Set<string> | undefined} terms the schema.org context in force, or undefined
    * @param {string | undefined} under the property this value is the object of
+   * @param {readonly string[]} holder the types of the checked node `under` belongs to, or none
    * @param {number} depth
    */
-  function visit(value, pointer, terms, under, depth) {
+  function visit(value, pointer, terms, under, holder, depth) {
     if (depth > MAX_DEPTH) return;
     if (Array.isArray(value)) {
-      value.forEach((item, index) => visit(item, `${pointer}/${index}`, terms, under, depth + 1));
+      value.forEach((item, index) => visit(item, `${pointer}/${index}`, terms, under, holder, depth + 1));
       return;
     }
     if (!value || typeof value !== 'object') return;
@@ -116,24 +117,28 @@ export function propertiesOutsideDomain(script) {
     const action = checked && types.some((type) => lineage(type).has('Action'));
     for (const [key, child] of Object.entries(node)) {
       const childPointer = `${pointer}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`;
-      if (checked && !key.startsWith('@') && !key.includes(':') && !context.has(key) && !allowed(key, types, role, action, under)) {
+      if (checked && !key.startsWith('@') && !key.includes(':') && !context.has(key) && !allowed(key, types, role, action, under, holder)) {
         out.push({ property: key, types, pointer: childPointer, definedBy: typesDeclaring(key).slice(0, NAMED_TYPES) });
       }
-      // `@graph` and other keywords pass their subject on; a property becomes the next subject.
-      visit(child, childPointer, context, key.startsWith('@') ? under : key, depth + 1);
+      // `@graph` and other keywords pass their subject on; a property becomes the next subject,
+      // and only a checked node lends its types to the Action constraints below it.
+      if (key.startsWith('@')) visit(child, childPointer, context, under, holder, depth + 1);
+      else visit(child, childPointer, context, key, checked ? types : [], depth + 1);
     }
   }
 }
 
 /**
  * @param {string} key @param {readonly string[]} types @param {boolean} role @param {boolean} action
- * @param {string | undefined} under
+ * @param {string | undefined} under @param {readonly string[]} holder
  */
-function allowed(key, types, role, action, under) {
+function allowed(key, types, role, action, under, holder) {
   if (definesProperty(types, key)) return true;
   // A Role node repeats the property it qualifies (`"member": { "@type": "OrganizationRole", "member": ... }`).
   if (role && key === under) return true;
-  // Action constraints: `query-input`, `object-output` (schema-dts `WithActionConstraints`).
+  // Action constraints: `query-input`, `object-output` (schema-dts `WithActionConstraints`). The
+  // property may also be the holder's: Google's math solver puts `mathExpression-input` on a
+  // `SolveMathAction` under a `MathSolver`, which defines `mathExpression`.
   const constraint = /^(.+)-(?:input|output)$/.exec(key);
-  return action && constraint !== null && definesProperty(types, constraint[1]);
+  return action && constraint !== null && (definesProperty(types, constraint[1]) || definesProperty(holder, constraint[1]));
 }
