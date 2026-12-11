@@ -169,18 +169,18 @@ function isSetextUnderline(line) {
 }
 
 /** @param {string} line */
-function isListItem(line) {
+export function isListItem(line) {
   return /^ {0,3}(?:[-+*]|\d{1,9}[.)])(?:[ \t]+|$)/.test(line);
 }
 
 /** @param {string} line */
-function openingFence(line) {
+export function openingFence(line) {
   const match = /^ {0,3}(`{3,}|~{3,})/.exec(line);
   return match ? { marker: match[1][0], length: match[1].length } : null;
 }
 
 /** @param {string} line @param {{ marker: string; length: number }} fence */
-function closesFence(line, fence) {
+export function closesFence(line, fence) {
   const escaped = fence.marker === '`' ? '`' : '~';
   return new RegExp(`^ {0,3}${escaped}{${fence.length},}[ \\t]*$`).test(line);
 }

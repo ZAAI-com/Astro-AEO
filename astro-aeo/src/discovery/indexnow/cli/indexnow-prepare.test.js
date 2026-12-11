@@ -504,3 +504,83 @@ describe('indexnow prepare', () => {
     expect(result.operations).toBe(1);
   });
 });
+
+describe('indexnow prepare without a carried ledger', () => {
+  const ORIGIN = 'https://example.com';
+  const BASELINE = /found no acknowledged URLs for https:\/\/example\.com, so every current URL is queued again/u;
+
+  /**
+   * A project whose cached prepare input lists `current`, with an optional local ledger.
+   * @param {{ mode?: 'public'|'private'|'stateless'; current: any[]; ledger?: any[] }} options
+   */
+  function release({ mode = 'public', current, ledger }) {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-baseline-'));
+    roots.push(root);
+    const cache = join(root, '.astro', 'aeo-cache', 'indexnow');
+    writePrivateFile(
+      join(cache, 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode,
+        submit: mode === 'stateless' ? 'all' : 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env' },
+        origins: [{ origin: ORIGIN }],
+        current,
+      }),
+    );
+    if (ledger) writePrivateFile(join(cache, 'ack-v1.json'), JSON.stringify({ version: 1, origins: [{ origin: ORIGIN, acknowledged: ledger }] }));
+    return root;
+  }
+
+  /** @param {unknown} state */
+  const serve = (state) => async () => new Response(JSON.stringify(state), { status: 200 });
+
+  test('warns when the deployed state of an earlier release acknowledges nothing', async () => {
+    const root = release({ current: [fp('a'), fp('b')] });
+    const earlier = createIndexNowStateManifest(ORIGIN, [fp('a'), fp('old')], []);
+    const result = await prepareIndexNow(join(root, 'dist'), { projectRoot: root, fetch: serve(earlier) });
+    expect(result.operations).toBe(2);
+    expect(result.warnings).toEqual([expect.stringMatching(BASELINE)]);
+    expect(result.warnings[0]).toContain('lists 2 page(s) but acknowledges none');
+    expect(result.warnings[0]).toContain('.astro/aeo-cache/indexnow/');
+  });
+
+  test('stays silent on a first release', async () => {
+    // Before the first deploy there is no deployed state at all.
+    const before = release({ current: [fp('a')] });
+    const missing = await prepareIndexNow(join(before, 'dist'), { projectRoot: before, fetch: async () => new Response('', { status: 404 }) });
+    expect(missing.warnings).toEqual([expect.stringMatching(/could not use deployed state/u)]);
+    // After the first deploy the deployed file is this build's own state.
+    const after = release({ current: [fp('a')] });
+    const own = createIndexNowStateManifest(ORIGIN, [fp('a')], []);
+    expect((await prepareIndexNow(join(after, 'dist'), { projectRoot: after, fetch: serve(own) })).warnings).toEqual([]);
+    // A deployed state that lists no page has nothing to lose either.
+    const empty = release({ current: [fp('a')] });
+    expect((await prepareIndexNow(join(empty, 'dist'), { projectRoot: empty, fetch: serve(createIndexNowStateManifest(ORIGIN, [], [])) })).warnings).toEqual([]);
+  });
+
+  test('stays silent when a ledger exists or the deployed state acknowledges pages', async () => {
+    const carried = release({ current: [fp('a'), fp('b')], ledger: [fp('a')] });
+    const unused = async () => {
+      throw new Error('a carried ledger needs no deployed state');
+    };
+    const result = await prepareIndexNow(join(carried, 'dist'), { projectRoot: carried, fetch: unused });
+    expect(result.warnings).toEqual([]);
+    expect(result.operations).toBe(1);
+    const acknowledged = release({ current: [fp('a'), fp('b')] });
+    const deployed = createIndexNowStateManifest(ORIGIN, [fp('a'), fp('old')], [fp('a')]);
+    expect((await prepareIndexNow(join(acknowledged, 'dist'), { projectRoot: acknowledged, fetch: serve(deployed) })).warnings).toEqual([]);
+  });
+
+  test.each(['private', 'stateless'])('stays silent in %s mode', async (mode) => {
+    const root = release({ mode: /** @type {'private'|'stateless'} */ (mode), current: [fp('a'), fp('b')] });
+    const earlier = createIndexNowStateManifest(ORIGIN, [fp('a'), fp('old')], []);
+    const result = await prepareIndexNow(join(root, 'dist'), { projectRoot: root, fetch: serve(earlier) });
+    expect(result.warnings).toEqual([]);
+    expect(result.operations).toBe(2);
+  });
+});

@@ -1,6 +1,22 @@
 import { test, expect, describe } from 'vitest';
-import { resolveConfig, resolveSiteMeta } from './config.js';
+import { CONFIG_SHAPE, resolveConfig, resolveSiteMeta } from './config.js';
 import { AeoConfigError } from '../../base/shared/errors.js';
+import { setPath } from '../../base/shared/object-path.js';
+
+/**
+ * Every path of `CONFIG_SHAPE` whose entry is a section (an object, not a leaf or a passthrough).
+ *
+ * @param {Record<string, any>} shape
+ * @param {string} [prefix]
+ * @returns {string[]}
+ */
+function sectionPaths(shape, prefix = '') {
+  return Object.entries(shape).flatMap(([key, child]) => {
+    if (typeof child !== 'object' || child === null) return [];
+    const path = prefix ? `${prefix}.${key}` : key;
+    return [path, ...sectionPaths(child, path)];
+  });
+}
 
 describe('resolveConfig', () => {
   test('normalizes strict per-origin domain-profile overrides', () => {
@@ -218,6 +234,38 @@ describe('resolveConfig', () => {
       cache: { enabled: false },
     });
     expect(c.corpus.tokenizer.options).not.toBe(tokenizerOptions);
+  });
+
+  test('accepts { locale, path } section matches and keeps the other match forms unchecked', () => {
+    const fn = () => true;
+    const sections = [
+      { title: 'English', match: { locale: 'en' } },
+      { title: 'French blog', match: { locale: ['fr'], path: ['/blog/**', '/news/**'] } },
+      { title: 'Docs', match: { path: '/docs/**', locale: undefined } },
+      { title: 'Glob', match: '/x/**' },
+      { title: 'Globs', match: [] },
+      { title: 'RegExp', match: /^\/y/ },
+      { title: 'Fn', match: fn },
+    ];
+    const c = resolveConfig({ corpus: { index: { sections } } });
+    expect(c.corpus.index.sections).toEqual(sections);
+  });
+
+  test('rejects a malformed { locale, path } section match, naming its path', () => {
+    // `after` puts valid rules ahead of the bad one, so its index in the message moves.
+    const at =
+      (match, after = []) =>
+      () =>
+        resolveConfig({ corpus: { index: { sections: [...after, { title: 'Bad', match }] } } });
+    expect(at({ lang: 'en' })).toThrow(AeoConfigError);
+    expect(at({ lang: 'en' })).toThrow(/corpus\.index\.sections\[0\]\.match\.lang is not supported/);
+    expect(at({ locale: 'en', pathname: '/x' }, [{ title: 'Home', match: '/' }])).toThrow(/corpus\.index\.sections\[1\]\.match\.pathname is not supported/);
+    expect(at({})).toThrow(/corpus\.index\.sections\[0\]\.match must set locale, path or both/);
+    expect(at({ locale: undefined })).toThrow(/must set locale, path or both/);
+    for (const value of ['', [], [''], ['en', ''], ['en', 1], 1, null, true, { en: true }, /en/]) {
+      expect(at({ locale: value }), JSON.stringify(value)).toThrow(/corpus\.index\.sections\[0\]\.match\.locale must be a non-empty string or a non-empty array of non-empty strings/);
+      expect(at({ path: value }), JSON.stringify(value)).toThrow(/corpus\.index\.sections\[0\]\.match\.path must be a non-empty string/);
+    }
   });
 
   test('rejects invalid corpus planning and locale options', () => {
@@ -534,7 +582,7 @@ describe('resolveConfig', () => {
     expect(resolveConfig({ discovery: { sitemap: { options: { filenameBase: 'sm' } }, robots: { sitemapPath: '/x.xml' } } }).discovery.robots.sitemapPath).toBe('/x.xml');
   });
 
-  test('a sitemap alias name with a path separator warns once that the alias will not be written', () => {
+  test('a sitemap alias name with a path separator or a URL character warns once that the alias will not be written', () => {
     const ALIAS_WARNING = 'astro-aeo: config key "discovery.sitemap.alias.outputFilename" is not a bare filename (the sitemap alias will not be written)';
     /** @param {any} config */
     const warningsFor = (config) => {
@@ -542,7 +590,7 @@ describe('resolveConfig', () => {
       const resolved = resolveConfig(config, { warn: (m) => warnings.push(m) });
       return { warnings, resolved };
     };
-    for (const outputFilename of ['maps/sitemap.xml', '/sitemap.xml', 'maps\\sitemap.xml', '..']) {
+    for (const outputFilename of ['maps/sitemap.xml', '/sitemap.xml', 'maps\\sitemap.xml', '..', 'sitemap?.xml', 'site#map.xml', 'a%2Fb.xml', 'tab\tname.xml', 'del\u007f.xml']) {
       const { warnings, resolved } = warningsFor({ discovery: { sitemap: { alias: { outputFilename } } } });
       expect(warnings).toEqual([ALIAS_WARNING]);
       // A warning, not an error: the name still resolves as configured.
@@ -638,8 +686,55 @@ describe('resolveConfig', () => {
     const warnings = [];
     const logger = { warn: (/** @type {string} */ m) => warnings.push(m) };
     expect(resolveConfig(/** @type {any} */ ({ corpus: { runtime: null, urlMap: null }, site: { profile: null } }), logger)).toEqual(resolveConfig());
+    expect(resolveConfig(/** @type {any} */ ({ schema: null, validation: null }), logger)).toEqual(resolveConfig());
+    expect(resolveConfig(/** @type {any} */ ({ schema: { corpus: null } }), logger)).toEqual(resolveConfig());
     expect(() => resolveConfig(/** @type {any} */ ({ corpus: { small: true } }), logger)).toThrow(AeoConfigError);
     expect(warnings).toEqual([]);
+  });
+
+  test('every section set to null resolves exactly like an omitted one, without a warning', () => {
+    const paths = sectionPaths(CONFIG_SHAPE);
+    expect(paths).toEqual(expect.arrayContaining(['cache', 'analytics', 'analytics.adapter', 'i18n', 'corpus.rag', 'corpus.versions', 'discovery.robots.contentSignals', 'discovery.indexNow.key', 'schema', 'validation']));
+    expect(paths).toHaveLength(34);
+    const defaults = resolveConfig();
+    for (const path of paths) {
+      const warnings = [];
+      /** @type {Record<string, any>} */
+      const config = {};
+      setPath(config, path, null);
+      expect(resolveConfig(/** @type {any} */ (config), { warn: (m) => warnings.push(m) }), path).toEqual(defaults);
+      expect(warnings, path).toEqual([]);
+    }
+    // Beside a sibling value, too: only the null section falls back.
+    expect(resolveConfig({ corpus: { rag: /** @type {any} */ (null), small: { enabled: true } } }).corpus.small.enabled).toBe(true);
+  });
+
+  test('a null leaf or passthrough value keeps its own validation', () => {
+    expect(() => resolveConfig(/** @type {any} */ ({ plugins: null }))).toThrow('plugins must be an array');
+    expect(() => resolveConfig(/** @type {any} */ ({ site: { organization: null } }))).toThrow('site.organization must be');
+    expect(() => resolveConfig(/** @type {any} */ ({ corpus: { rag: { maxTokens: null } } }))).toThrow(AeoConfigError);
+  });
+
+  test('a null default locale resolves like an omitted one', () => {
+    const c = resolveConfig(/** @type {any} */ ({ site: { defaultLocale: null } }));
+    expect(c.site.defaultLocale).toBeUndefined();
+    expect(c).toEqual(resolveConfig());
+  });
+
+  test('sitemap options that are not a plain object warn once and resolve to the defaults', () => {
+    for (const value of [42, 'sitemap', [], true]) {
+      const warnings = [];
+      const c = resolveConfig(/** @type {any} */ ({ discovery: { sitemap: { options: value } } }), { warn: (m) => warnings.push(m) });
+      expect(warnings).toEqual(['astro-aeo: config key "discovery.sitemap.options" is not an object (ignored, defaults apply)']);
+      expect(c).toEqual(resolveConfig());
+    }
+    const warnings = [];
+    const options = { filenameBase: 'maps', changefreq: 'weekly' };
+    const c = resolveConfig(/** @type {any} */ ({ discovery: { sitemap: { options } } }), { warn: (m) => warnings.push(m) });
+    expect(warnings).toEqual([]);
+    expect(c.discovery.sitemap.options).toBe(options);
+    expect(c.discovery.sitemap.alias.sourceFilename).toBe('maps-index.xml');
+    expect(resolveConfig(/** @type {any} */ ({ discovery: { sitemap: { options: null } } })).discovery.sitemap.options).toEqual({});
   });
 
   test('an unknown top-level key is not descended into', () => {

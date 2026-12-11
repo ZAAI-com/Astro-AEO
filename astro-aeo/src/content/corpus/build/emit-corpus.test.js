@@ -167,6 +167,44 @@ describe('stageCorpusArtifacts', () => {
     expect(writes.filter((key) => key.startsWith('artifact-text-v1:'))).toHaveLength(1); // Full text only.
     expect(writes.some((key) => key.startsWith('tokenization-v1:'))).toBe(true);
   });
+  test('caches the count of every published chunk but no intermediate chunk candidate', async () => {
+    const entries = new Map();
+    /** @type {string[]} */
+    const keyed = [];
+    const cache = {
+      key(stage, inputs) {
+        if (stage === 'tokenization-v1') keyed.push(inputs.text);
+        return `${stage}:${canonicalStringify(inputs)}`;
+      },
+      get: (key) => entries.get(key),
+      put: (key, value) => entries.set(key, value),
+    };
+    const long = { ...page('/en/guide', 'en'), markdown: Array.from({ length: 30 }, (_, index) => `## Part ${index}\n\nParagraph ${index} of the guide, long enough to fill a chunk.`).join('\n\n') };
+    const config = resolveConfig({ corpus: { chunks: { enabled: true, maxTokensPerFile: 60 } } });
+    const result = await stageCorpusArtifacts([long], config, environment({ cache, i18n: undefined }));
+    const chunks = result.artifacts.filter((artifact) => artifact.kind === 'chunk');
+    expect(chunks.length).toBeGreaterThan(5);
+    for (const chunk of chunks) expect(keyed).toContain(chunk.contents);
+    // Only published texts are keyed: the artifacts of every family and each chunk once more from the planner.
+    expect(keyed).toHaveLength(result.artifacts.length + chunks.length);
+  });
+
+  test('caches RAG records under rag-records-v2, so no record cached before splitting is reused', async () => {
+    const entries = new Map();
+    const stages = new Set();
+    const cache = {
+      key(stage, inputs) {
+        stages.add(stage);
+        return `${stage}:${canonicalStringify(inputs)}`;
+      },
+      get: (key) => entries.get(key),
+      put: (key, value) => entries.set(key, value),
+    };
+    await stageCorpusArtifacts([page('/en/guide', 'en')], resolveConfig({ corpus: { rag: { enabled: true } } }), environment({ cache, i18n: undefined }));
+    expect(stages.has('rag-records-v2')).toBe(true);
+    expect(stages.has('rag-records-v1')).toBe(false);
+  });
+
   // Astro honours i18n.domains only under SSR and rejects prerendered routes in
   // that mode, so every route is on demand and middleware owns the corpus. The
   // build still has to reserve the right ownership claims.
@@ -251,5 +289,51 @@ describe('stageCorpusArtifacts', () => {
     expect(env.writer.writes.map(({ route }) => route)).not.toContain('/llms/manifest.json');
     expect(result.manifest).toBeUndefined();
     expect(env.diagnostics.filter(({ code }) => code === 'corpus-manifest-skipped')).toHaveLength(1);
+  });
+
+  // A runtime-owned build sees only prerendered pages; the request-time plan decides
+  // whether a RAG file has records, so the build keeps the path reserved and stays quiet.
+  test('keeps an empty RAG path reserved for middleware without a skip finding', async () => {
+    const hidden = { ...page('/en/guide', 'en'), aeoTokens: ['noindex'] };
+    const config = resolveConfig({ corpus: { rag: { enabled: true, publish: true } } });
+    const env = environment({ runtime: true, i18n: undefined });
+    await stageCorpusArtifacts([hidden], config, env);
+    expect(env.writer.writes.filter(({ route }) => route.endsWith('rag.jsonl'))).toEqual([expect.objectContaining({ route: '/llms/rag.jsonl', owner: { kind: 'core', name: 'corpusRag' }, runtime: true })]);
+    expect(env.diagnostics.some(({ code }) => code === 'rag-no-eligible-pages')).toBe(false);
+
+    const staticEnv = environment({ i18n: undefined });
+    await stageCorpusArtifacts([hidden], config, staticEnv);
+    expect(staticEnv.writer.writes.some(({ route }) => route.includes('rag'))).toBe(false);
+    expect(staticEnv.diagnostics.filter(({ code }) => code === 'rag-no-eligible-pages')).toHaveLength(1);
+  });
+
+  test('keeps a RAG path reserved for middleware when a rag:record hook drops every record', async () => {
+    const config = resolveConfig({ corpus: { rag: { enabled: true, publish: true } } });
+    const ragHook = async (record) => ({ value: record, diagnostics: [], isolated: false, dropped: true });
+    const env = environment({ runtime: true, i18n: undefined, ragHook });
+    await stageCorpusArtifacts([page('/en/guide', 'en')], config, env);
+    expect(env.writer.writes.filter(({ route }) => route.endsWith('rag.jsonl'))).toEqual([expect.objectContaining({ route: '/llms/rag.jsonl', owner: { kind: 'core', name: 'corpusRag' }, contents: '', runtime: true })]);
+    expect(env.diagnostics.some(({ code }) => code === 'rag-no-eligible-pages')).toBe(false);
+  });
+
+  // With the default `pages.respectNoindex`, an all-noindex site stages an empty inventory.
+  test('an all-noindex build writes no manifest or RAG file and reports one info for each', async () => {
+    const config = resolveConfig({ corpus: { manifest: { enabled: true }, rag: { enabled: true, publish: true } } });
+    const env = environment({ i18n: undefined });
+    const result = await stageCorpusArtifacts([], config, env);
+    expect(result.manifest).toBeUndefined();
+    // The root llms.txt and llms-full.txt keep their header, as before.
+    expect(env.writer.writes.map(({ route }) => route)).toEqual(['/llms.txt', '/llms-full.txt']);
+    expect(env.diagnostics.map(({ code, severity }) => `${code} ${severity}`)).toEqual(['rag-no-eligible-pages info', 'corpus-manifest-no-eligible-pages info']);
+    expect(env.diagnostics[1]).toMatchObject({ version: 1, details: { pathnames: ['/llms/manifest.json'] } });
+  });
+
+  // As for RAG, the request-time plan decides whether a runtime-owned manifest exists.
+  test('keeps a manifest path reserved for middleware without a skip finding', async () => {
+    const config = resolveConfig({ corpus: { manifest: { enabled: true } } });
+    const env = environment({ runtime: true, i18n: undefined });
+    await stageCorpusArtifacts([], config, env);
+    expect(env.writer.writes.filter(({ route }) => route.endsWith('manifest.json'))).toEqual([expect.objectContaining({ route: '/llms/manifest.json', owner: { kind: 'core', name: 'corpusManifest' }, contents: '', runtime: true })]);
+    expect(env.diagnostics).toEqual([]);
   });
 });

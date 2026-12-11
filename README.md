@@ -9,7 +9,7 @@ crawler policies, and domain identity metadata with no external services or clie
 
 It is the Astro sibling of [Jekyll-AEO](https://github.com/ZAAI-com/Jekyll-AEO).
 
-> **New in 1.5: [EmDash CMS](../astro-aeo/src/platforms/emdash/README.md) support.** Running a site on
+> **New in 1.5: [EmDash CMS](astro-aeo/src/platforms/emdash/README.md) support.** Running a site on
 > [EmDash](https://emdashcms.com/)? Add `emdashAeo()` and every published post, page, and project
 > gets a Markdown copy and a place in `llms.txt`, updated within seconds of publishing. It works
 > with the Blog, Marketing, Portfolio, and Starter templates, on Node and Cloudflare.
@@ -22,20 +22,20 @@ A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its
 
 ## Features
 
-- **EmDash CMS**: `emdashAeo()` lists every published EmDash entry at its public URL and keeps `llms.txt` current as editors publish, on Node and Cloudflare. See [EmDash CMS](../astro-aeo/src/platforms/emdash/README.md).
-- **Starlight**: `starlightAeo()` adds Astro-AEO to a Starlight docs site as a plugin. See [Starlight](../astro-aeo/src/platforms/starlight/README.md).
-- **[.md companion pages](../astro-aeo/src/request/serving/README.md)**: a clean Markdown copy of every page, preserving authored Markdown when available and otherwise extracting from rendered HTML.
-- **[llms.txt and llms-full.txt](../astro-aeo/src/content/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
-- **[Alternate link tags](../astro-aeo/src/content/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
-- **[JSON-LD components](../astro-aeo/src/graph/schema/README.md#json-ld-components)**: FAQ, how-to, breadcrumb, organization, speakable, article, product, software application, review, item list, dataset, profile page, service, and local business.
-- **[Semantic graph](../astro-aeo/src/graph/schema/README.md)**: one deterministic, XSS-safe managed Schema.org graph on every eligible page, with typed builders and integrity validation.
-- **[Complete head metadata](../astro-aeo/src/graph/semantic/README.md)**: `AeoHead` owns canonical, robots, Open Graph, Twitter/X, locale, alternate, feed, pagination, author, and graph output without replacing unrelated authored tags.
-- **[robots.txt](../astro-aeo/src/discovery/README.md)**: allow search and retrieval bots, block training crawlers, with automatic `Sitemap:` and `llms.txt` hints.
-- **[Sitemap](../astro-aeo/src/discovery/sitemap/README.md)**: auto-wires the official [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/), verifies its build output before adding the `robots.txt` hint, and mirrors the index to a conventional `/sitemap.xml` when that target is free.
-- **[domain-profile.json](../astro-aeo/src/discovery/README.md#profile-email)**: a `/.well-known/domain-profile.json` identity file for authoritative answers about your site.
-- **[Validator CLI](../astro-aeo/src/commands/cli/README.md)**: `npx astro-aeo validate` checks your build for common AEO mistakes.
-- **[Dev-server preview](../astro-aeo/src/request/serving/README.md)**: `llms.txt`, `robots.txt`, and `.md` companions are served live in `astro dev`.
-- **[Git last-modified](../astro-aeo/src/engine/integration/README.md)**: freshness dates from git history or `article:modified_time`, with zero config.
+- **EmDash CMS**: `emdashAeo()` lists every published EmDash entry at its public URL and keeps `llms.txt` current as editors publish, on Node and Cloudflare. See [EmDash CMS](astro-aeo/src/platforms/emdash/README.md).
+- **Starlight**: `starlightAeo()` adds Astro-AEO to a Starlight docs site as a plugin. See [Starlight](astro-aeo/src/platforms/starlight/README.md).
+- **[.md companion pages](astro-aeo/src/request/serving/README.md)**: a clean Markdown copy of every page, preserving authored Markdown when available and otherwise extracting from rendered HTML.
+- **[llms.txt and llms-full.txt](astro-aeo/src/content/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
+- **[Alternate link tags](astro-aeo/src/content/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
+- **[JSON-LD components](astro-aeo/src/graph/schema/README.md#json-ld-components)**: FAQ, how-to, breadcrumb, organization, speakable, article, product, software application, review, item list, dataset, profile page, service, and local business.
+- **[Semantic graph](astro-aeo/src/graph/schema/README.md)**: one deterministic, XSS-safe managed Schema.org graph on every eligible page, with typed builders and integrity validation. `createThing` builds an entity of any Schema.org type, or of two types such as `['SoftwareApplication', 'Product']`, and TypeScript checks each property against them.
+- **[Complete head metadata](astro-aeo/src/graph/semantic/README.md)**: `AeoHead` owns canonical, robots, Open Graph, Twitter/X, locale, alternate, feed, pagination, author, and graph output without replacing unrelated authored tags.
+- **[robots.txt](astro-aeo/src/discovery/README.md)**: allow search and retrieval bots, block training crawlers, with automatic `Sitemap:` and `llms.txt` hints.
+- **[Sitemap](astro-aeo/src/discovery/sitemap/README.md)**: auto-wires the official [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/), verifies its build output before adding the `robots.txt` hint, and mirrors the index to a conventional `/sitemap.xml` when that target is free.
+- **[domain-profile.json](astro-aeo/src/discovery/README.md#profile-email)**: a `/.well-known/domain-profile.json` identity file for authoritative answers about your site.
+- **[Validator CLI](astro-aeo/src/commands/cli/README.md)**: `npx astro-aeo validate` checks your build for common AEO mistakes.
+- **[Dev-server preview](astro-aeo/src/request/serving/README.md)**: `llms.txt`, `robots.txt`, and `.md` companions are served live in `astro dev`.
+- **[Git last-modified](astro-aeo/src/engine/integration/README.md)**: freshness dates from git history or `article:modified_time`, with zero config.
 
 ## Installation
 
@@ -56,7 +56,7 @@ pnpm add "github:ZAAI-com/Astro-AEO#path:/astro-aeo"
 
 npm, yarn and Bun cannot install a package from a folder inside a git repository, so use the registry with them.
 
-Prefer an AI-assisted install? Paste [`docs/SETUP_PROMPT.md`](../astro-aeo/docs/SETUP_PROMPT.md) into Claude Code, Cursor, or a similar assistant pointed at your Astro project and it will install and configure Astro-AEO for you. It detects Starlight and EmDash sites and sets them up with `starlightAeo()` or `emdashAeo()`.
+Prefer an AI-assisted install? Paste [`docs/SETUP_PROMPT.md`](astro-aeo/docs/SETUP_PROMPT.md) into Claude Code, Cursor, or a similar assistant pointed at your Astro project and it will install and configure Astro-AEO for you. It detects Starlight and EmDash sites and sets them up with `starlightAeo()` or `emdashAeo()`.
 
 ## Quick Start
 
@@ -82,7 +82,7 @@ site root, an alternate link tag, a managed Schema.org graph on each eligible pa
 canonical URL, and a sitemap (via the auto-wired `@astrojs/sitemap`). Enable `discovery.robots`,
 `site.profile`, `corpus.urlMap`, and the experimental `schema.corpus` outputs when you want them.
 
-Using EmDash or Starlight? Use [`emdashAeo()`](../astro-aeo/src/platforms/emdash/README.md) or [`starlightAeo()`](../astro-aeo/src/platforms/starlight/README.md)
+Using EmDash or Starlight? Use [`emdashAeo()`](astro-aeo/src/platforms/emdash/README.md) or [`starlightAeo()`](astro-aeo/src/platforms/starlight/README.md)
 instead of `aeo()`; each registers Astro-AEO with the right defaults for that framework.
 
 ## Configuration
@@ -97,7 +97,7 @@ aeo({
 });
 ```
 
-The [configuration reference](../astro-aeo/src/engine/config/README.md) lists every option with its default.
+The [configuration reference](astro-aeo/src/engine/config/README.md) lists every option with its default.
 
 ## Documentation
 
@@ -105,66 +105,69 @@ Each feature has its own page.
 
 | Topic | Page |
 |---|---|
-| Every option and its default | [Configuration reference](../astro-aeo/src/engine/config/README.md) |
-| Per-page options, authored sources, dynamic routes, catalogs, content and CMS helpers | [Pages](../astro-aeo/src/content/page/README.md) |
-| Which part of a rendered page becomes Markdown | [Extraction](../astro-aeo/src/content/extract/README.md) |
-| Custom renderers and the MDX and Defuddle adapters | [Markdown renderers](../astro-aeo/src/content/renderers/README.md) |
-| Where each part of the `.md` companions is documented | [Markdown companions](../astro-aeo/src/content/markdown/README.md) |
-| `.md` companions on every host, and content negotiation | [Serving](../astro-aeo/src/request/serving/README.md) |
-| `llms.txt`, `llms-full.txt`, sections, small corpora, chunks, manifests, versions, request-time corpora | [Corpus](../astro-aeo/src/content/corpus/README.md) |
-| Private and published RAG records, LangChain and LlamaIndex mappings | [RAG records](../astro-aeo/src/content/corpus/rag/README.md) |
-| `AeoHead`, canonical, social and graph metadata | [AeoHead and managed metadata](../astro-aeo/src/graph/semantic/README.md) |
-| Schema graph API, schema corpus, JSON-LD components, Google profiles | [Schema](../astro-aeo/src/graph/schema/README.md) |
-| `robots.txt`, domain profile, crawler registry | [Discovery](../astro-aeo/src/discovery/README.md) |
-| Sitemap wiring and the `/sitemap.xml` alias | [Sitemap](../astro-aeo/src/discovery/sitemap/README.md) |
-| IndexNow prepare and submit | [IndexNow](../astro-aeo/src/discovery/indexnow/README.md) |
-| Plugins and their hooks | [Plugin API](../astro-aeo/src/request/plugins/README.md) |
-| Privacy-first request analytics | [Analytics](../astro-aeo/src/request/analytics/README.md) |
-| The incremental processing cache and private build evidence | [Processing cache](../astro-aeo/src/base/cache/README.md) |
-| Negotiation on static Cloudflare, Netlify and Vercel sites | [Static edge negotiation](../astro-aeo/src/request/edge/README.md) |
-| Starlight docs sites | [Starlight plugin](../astro-aeo/src/platforms/starlight/README.md) |
-| EmDash CMS sites | [EmDash CMS integration](../astro-aeo/src/platforms/emdash/README.md) |
-| `astro-aeo validate` | [Validator CLI](../astro-aeo/src/commands/cli/README.md) |
-| `astro-aeo audit`, publishing advice, content optimization | [Audit](../astro-aeo/src/commands/audit/README.md) |
-| Every audit rule ID | [Audit rules](rules.md) |
-| `astro-aeo doctor` and `astro-aeo fix` | [Doctor and fix](../astro-aeo/src/commands/doctor/README.md) |
-| `astro-aeo report` | [Read-only data reports](../astro-aeo/src/commands/reports/README.md) |
-| How build and request-time processing fit together | [How It Works](../astro-aeo/src/engine/integration/README.md) |
-| AI-assisted installation | [Setup prompt](../astro-aeo/docs/SETUP_PROMPT.md) |
-| Standards status, complementary tools, supported surfaces | [Standards and compatibility](../astro-aeo/docs/STANDARDS_AND_COMPATIBILITY.md) |
-| Upgrade notes for 1.2, 1.3 and 1.4 | [Migrating from earlier versions](../astro-aeo/docs/migrating.md) |
-| Development commands and test suites | [Development](../astro-aeo/testing/README.md) |
+| Every option and its default | [Configuration reference](astro-aeo/src/engine/config/README.md) |
+| Per-page options, authored sources, dynamic routes, catalogs, content and CMS helpers | [Pages](astro-aeo/src/content/page/README.md) |
+| Which part of a rendered page becomes Markdown | [Extraction](astro-aeo/src/content/extract/README.md) |
+| Custom renderers and the MDX and Defuddle adapters | [Markdown renderers](astro-aeo/src/content/renderers/README.md) |
+| Where each part of the `.md` companions is documented | [Markdown companions](astro-aeo/src/content/markdown/README.md) |
+| `.md` companions on every host, and content negotiation | [Serving](astro-aeo/src/request/serving/README.md) |
+| `llms.txt`, `llms-full.txt`, sections, small corpora, chunks, manifests, versions, request-time corpora | [Corpus](astro-aeo/src/content/corpus/README.md) |
+| Private and published RAG records, splitting of oversized tables, lists and code, LangChain and LlamaIndex mappings | [RAG records](astro-aeo/src/content/corpus/rag/README.md) |
+| `AeoHead`, canonical, social and graph metadata | [AeoHead and managed metadata](astro-aeo/src/graph/semantic/README.md) |
+| Schema graph API, `createThing`, entities with two types (`additionalTypes`), schema corpus, JSON-LD components, Google profiles | [Schema](astro-aeo/src/graph/schema/README.md) |
+| `robots.txt`, domain profile, crawler registry | [Discovery](astro-aeo/src/discovery/README.md) |
+| Sitemap wiring and the `/sitemap.xml` alias | [Sitemap](astro-aeo/src/discovery/sitemap/README.md) |
+| IndexNow prepare and submit, JSON output and CI summaries | [IndexNow](astro-aeo/src/discovery/indexnow/README.md) |
+| Plugins and their hooks | [Plugin API](astro-aeo/src/request/plugins/README.md) |
+| Privacy-first request analytics | [Analytics](astro-aeo/src/request/analytics/README.md) |
+| The incremental processing cache and private build evidence | [Processing cache](astro-aeo/src/base/cache/README.md) |
+| Negotiation on static Cloudflare, Netlify and Vercel sites | [Static edge negotiation](astro-aeo/src/request/edge/README.md) |
+| Starlight docs sites | [Starlight plugin](astro-aeo/src/platforms/starlight/README.md) |
+| EmDash CMS sites | [EmDash CMS integration](astro-aeo/src/platforms/emdash/README.md) |
+| `astro-aeo validate` | [Validator CLI](astro-aeo/src/commands/cli/README.md) |
+| `astro-aeo audit`, publishing advice, content optimization | [Audit](astro-aeo/src/commands/audit/README.md) |
+| Every audit rule ID | [Audit rules](docs/rules.md) |
+| `astro-aeo doctor` and `astro-aeo fix` | [Doctor and fix](astro-aeo/src/commands/doctor/README.md) |
+| `astro-aeo report` | [Read-only data reports](astro-aeo/src/commands/reports/README.md) |
+| How build and request-time processing fit together | [How It Works](astro-aeo/src/engine/integration/README.md) |
+| AI-assisted installation | [Setup prompt](astro-aeo/docs/SETUP_PROMPT.md) |
+| Standards status, complementary tools, supported surfaces | [Standards and compatibility](astro-aeo/docs/STANDARDS_AND_COMPATIBILITY.md) |
+| Upgrade notes from 1.2 to 2.0 | [Migrating from earlier versions](astro-aeo/docs/migrating.md) |
+| Development commands and test suites | [Development](astro-aeo/testing/README.md) |
 
 ## EmDash CMS
 
 `emdashAeo()` brings Astro-AEO to an [EmDash](https://emdashcms.com/) site: every published entry
 gets a Markdown copy and a place in `llms.txt` within seconds of publishing, on Node and Cloudflare.
-Setup, defaults and per-template notes are in [EmDash CMS integration](../astro-aeo/src/platforms/emdash/README.md).
+Setup, defaults and per-template notes are in [EmDash CMS integration](astro-aeo/src/platforms/emdash/README.md).
 
 ## Starlight
 
 `starlightAeo()` adds Astro-AEO to a Starlight docs site as a plugin, and each docs page publishes
-its authored Markdown. Options and versioned docs are in [Starlight plugin](../astro-aeo/src/platforms/starlight/README.md).
+its authored Markdown. Options and versioned docs are in [Starlight plugin](astro-aeo/src/platforms/starlight/README.md).
 
 ## Static edge negotiation
 
 A site with no adapter can still answer `Accept: text/markdown` at a page's own URL through a small
 handler on the Cloudflare, Netlify or Vercel edge. The plugin and the handlers are described in
-[Static edge negotiation](../astro-aeo/src/request/edge/README.md).
+[Static edge negotiation](astro-aeo/src/request/edge/README.md).
 
 ## Audit
 
 `npx astro-aeo audit` checks a build directory or a deployed URL for broken links and anchors,
 duplicate metadata, companion quality, JSON-LD validity and hreflang, in seven report formats.
-Options, scores and content advice are in [Audit](../astro-aeo/src/commands/audit/README.md); every
-rule is listed in [docs/rules.md](rules.md).
+Terminal and Markdown reports show the first five findings of each rule and count the rest;
+`--format json` lists them all. `--allow-loopback` accepts a development build whose site is
+`http://localhost`, so its origin alone does not fail the audit. Options, scores and content advice
+are in [Audit](astro-aeo/src/commands/audit/README.md); every rule is listed in
+[docs/rules.md](docs/rules.md).
 
 ## Doctor and fix
 
 `npx astro-aeo doctor` reports what your project is set up to deploy and, with `--url`, what the
 deployment really does. `npx astro-aeo fix` makes a static host serve `.md` files as Markdown by
 editing one file. Both are described in
-[Doctor and fix](../astro-aeo/src/commands/doctor/README.md).
+[Doctor and fix](astro-aeo/src/commands/doctor/README.md).
 
 ## GitHub Action
 
@@ -187,18 +190,19 @@ are uploaded even when they fail the job. Set `upload-sarif: 'false'` where the 
 `security-events: write`, such as a pull request from a fork. Other inputs: `working-directory`,
 `sarif-file`, and `args` for extra `audit` flags.
 
-Code scanning reads SARIF file paths from the repository root. When `target` is a folder inside the
-repository and your project has `astro-aeo` 2.2.0 or later, the action passes that folder's path
-from the repository root as `--sarif-root`, so `working-directory: site` with `target: dist` reports
-`site/dist/blog/index.html`, and a source file named by a build diagnostic as `site/src/...`. A URL
-target has no files, and an older `astro-aeo` gets the earlier, build-relative paths. Code scanning
-can only show a file that is in the commit: build output is usually git-ignored, so those alerts
-name the right path but have no file to open. See
-[SARIF paths](../astro-aeo/src/commands/audit/README.md#sarif-paths).
+Code scanning reads SARIF file paths from the repository root, and GitHub reads annotation paths the
+same way. When `target` is a folder inside the repository and your project has `astro-aeo` 2.2.0
+or later, the action passes that folder's path from the repository root as `--sarif-root`, so
+`working-directory: site` with `target: dist` reports `site/dist/blog/index.html`, and a source
+file named by a build diagnostic as `site/src/...`. With `astro-aeo` 2.3.0 or later the pull
+request annotations use the same paths. A URL target has no files, and an older `astro-aeo` gets
+the earlier, build-relative paths. Code scanning can only show a file that is in the commit: build
+output is usually git-ignored, so those alerts name the right path but have no file to open. See
+[SARIF paths](astro-aeo/src/commands/audit/README.md#sarif-paths).
 
 ## Examples
 
-[`examples/`](../examples/) holds small, complete projects: marketing, blog, Starlight, SaaS, commerce,
+[`examples/`](examples/) holds small, complete projects: marketing, blog, Starlight, SaaS, commerce,
 local business, i18n, and SSR, plus six for EmDash: one per EmDash template (`emdash-blog`,
 `emdash-marketing`, `emdash-portfolio`, `emdash-starter`), a site that mixes them (`emdash`), and
 the same mix on Cloudflare (`emdash-cloudflare`). Each builds on its own and passes
@@ -206,11 +210,11 @@ the same mix on Cloudflare (`emdash-cloudflare`). Each builds on its own and pas
 
 To start a project from an example, copy its folder: it installs `astro-aeo` from npm like any other
 project. In a clone of this repository, `pnpm run create -- ../my-site --template blog` makes that
-copy for you ([create-astro-aeo](../bundles/create-astro-aeo/README.md)).
+copy for you ([create-astro-aeo](bundles/create-astro-aeo/README.md)).
 
 ## Upgrading
 
-Upgrade notes for 1.2, 1.3 and 1.4 are in [astro-aeo/docs/migrating.md](../astro-aeo/docs/migrating.md).
+Upgrade notes for every release from 1.2 to 2.0 are in [astro-aeo/docs/migrating.md](astro-aeo/docs/migrating.md); the 2.0 notes are also below.
 
 <a id="migrating-from-10"></a>
 
@@ -290,8 +294,8 @@ Kept: the flat `AeoPageRecord` fields (`url`, `mdHref`, `title`, `description`, 
 
 ## Contributing
 
-See [.github/CONTRIBUTING.md](../.github/CONTRIBUTING.md) for the workflow and
-[astro-aeo/testing/README.md](../astro-aeo/testing/README.md) for the development commands
+See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) for the workflow and
+[astro-aeo/testing/README.md](astro-aeo/testing/README.md) for the development commands
 and test suites.
 
 ## License
@@ -300,8 +304,8 @@ MIT (c) 2026 Manuel Gruber (ZAAI). Built and maintained by [ZAAI](https://zaai.c
 
 ### Compatibility and measurement evidence
 
-See [standards and supported surfaces](../astro-aeo/docs/STANDARDS_AND_COMPATIBILITY.md),
-[benchmark methodology](../astro-aeo/benchmarks/README.md), and the
-[1.6.0 decision ledger](../astro-aeo/release/evidence/1.6.0-decisions.md).
+See [standards and supported surfaces](astro-aeo/docs/STANDARDS_AND_COMPATIBILITY.md),
+[benchmark methodology](astro-aeo/benchmarks/README.md), and the
+[1.6.0 decision ledger](astro-aeo/release/evidence/1.6.0-decisions.md).
 Release checks include tarball and commit-pinned Git installs plus TypeScript and JS/JSDoc consumers.
 Local provider contracts do not certify deployed behavior.

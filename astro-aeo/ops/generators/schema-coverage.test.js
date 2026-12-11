@@ -70,6 +70,15 @@ describe('schema coverage', () => {
     expect(surface({ ...resolved, origins: { 'https://example.com': { name: 'Example', logo: 'x' } } }, fakeSchema())).toEqual(['resolved option origins.https://example.com.logo is missing']);
   });
 
+  test('accepts extra keys beside properties only when additionalProperties is true', () => {
+    const schema = fakeSchema();
+    schema.properties.sections.items.additionalProperties = true;
+    const sections = [{ title: 'Home', match: '/', setup: 'x' }];
+    expect(surface({ ...resolved, sections }, schema)).toEqual([]);
+    delete schema.properties.sections.items.additionalProperties;
+    expect(surface({ ...resolved, sections }, schema)).toEqual(['resolved option sections[0].setup is missing']);
+  });
+
   test('reports a value that selects no oneOf branch, and still skips free-form objects', () => {
     expect(surface({ ...resolved, adapter: { type: 'webhook' } }, fakeSchema())).toEqual(['resolved option adapter matches no oneOf branch by its const properties']);
     expect(surface({ ...resolved, options: {}, origins: {} }, fakeSchema())).toEqual([]);

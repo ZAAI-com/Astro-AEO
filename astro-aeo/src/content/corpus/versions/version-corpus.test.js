@@ -105,6 +105,38 @@ test('an empty build-time version inventory can defer manifests to live collecti
   const plan = await planCorpusArtifacts(input('both', { pages: [], deferEmptyManifest: true }));
   expect(plan.diagnostics).toEqual([]);
   expect(plan.manifest).toBeUndefined();
+  // A static plan of the same inventory has no eligible page: it reports the skipped manifest.
   const staticPlan = await planCorpusArtifacts(input('both', { pages: [] }));
-  expect(staticPlan.diagnostics).toContainEqual(expect.objectContaining({ code: 'corpus-manifest-canonical-missing', severity: 'error' }));
+  expect(staticPlan.manifest).toBeUndefined();
+  expect(staticPlan.diagnostics).toEqual([expect.objectContaining({ code: 'corpus-manifest-no-eligible-pages', severity: 'info', details: { pathnames: ['/llms/manifest.json'] } })]);
+});
+
+const optedOut = (entry) => ({ ...entry, aeoTokens: ['no-llms', 'no-llms-full'], directives: { ...entry.directives, includeInLlms: false, includeInLlmsFull: false } });
+
+test.each(['auto', 'global', 'locale', 'both'])('%s: manifests without an eligible page are skipped in one info across versions', async (mode) => {
+  const everyPage = input(mode).pages;
+  const none = await planCorpusArtifacts(input(mode, { pages: everyPage.map(optedOut) }));
+  expect(none.manifest).toBeUndefined();
+  expect(none.manifests).toEqual([]);
+  expect(none.diagnostics).toEqual([
+    {
+      code: 'corpus-manifest-no-eligible-pages',
+      severity: 'info',
+      message:
+        '2 corpus manifests were not written because no page in their scope is eligible for the corpus (noindex, no-llms, no-llms-full or excluded from the corpus), or because a rag:record hook dropped every record of a RAG file that the host manifest needs as a canonical artifact (archive manifests of versions are cut from it).',
+      details: { pathnames: ['/llms/manifest.json', '/v1/llms/manifest.json'] },
+    },
+  ]);
+
+  // An archive without an eligible page loses only its own manifest; the aggregate stays.
+  const archive = await planCorpusArtifacts(input(mode, { pages: everyPage.map((entry) => (entry.version ? optedOut(entry) : entry)) }));
+  expect(archive.manifest.pages.every((record) => record.version === 'v2')).toBe(true);
+  expect(archive.manifests).toEqual([]);
+  expect(archive.diagnostics).toEqual([expect.objectContaining({ code: 'corpus-manifest-no-eligible-pages', severity: 'info', details: { pathnames: ['/v1/llms/manifest.json'] } })]);
+
+  // The aggregate also holds the current version, so a current version without one is no skip.
+  const current = await planCorpusArtifacts(input(mode, { pages: everyPage.map((entry) => (entry.version ? entry : optedOut(entry))) }));
+  expect(current.manifest.pages.every((record) => record.version === 'v1')).toBe(true);
+  expect(current.manifests.map((record) => record.pathname)).toEqual(['/v1/llms/manifest.json']);
+  expect(current.diagnostics).toEqual([]);
 });

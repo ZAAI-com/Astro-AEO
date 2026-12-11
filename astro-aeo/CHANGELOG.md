@@ -2,6 +2,76 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 2.3.0
+
+Benchmark regression explanation: against 2.2.0 the package tarball grows by about 55 kB packed
+(600,148 to 655,120 bytes, 9.2 percent) and 183 kB unpacked (2,209,673 to 2,392,407 bytes, 8.3
+percent), with seven more files. About 21 kB packed is the schema.org vocabulary table of the new
+property-domain audit rule, which only the audit loads, so it never enters a server or edge build.
+The rest is the code of the features and fixes listed below (typed multi-type entities, RAG block
+splitting, locale and path section rules, the IndexNow JSON output) and the README updates that
+ship. The growth is accepted for what it carries.
+
+### Minor Changes
+
+- Structured data:
+
+  - `FaqJsonLd` and `HowToJsonLd` accept an optional `inLanguage` prop. It is emitted only when set, so existing output is unchanged.
+  - New `createThing(type, input)` in `astro-aeo/schema` builds an entity of any Schema.org type, and in TypeScript it checks each property against that type, which `createEntity` never does.
+  - `createThing` now accepts a list of two or more types, such as `createThing(['SoftwareApplication', 'Product'], input)`. The components that write one entity (ProductJsonLd, SoftwareApplicationJsonLd, ReviewJsonLd, DatasetJsonLd, ServiceJsonLd, LocalBusinessJsonLd, OrganizationJsonLd, ArticleJsonLd) take a new `additionalTypes` prop that writes further types after their own. With `eligibility="google"` and in `astro-aeo audit --schema-target google`, every type of a node that has a Google profile is now checked, so JSON-LD with a hand-written type list such as `["SoftwareApplication", "Product"]` may get new findings for its second type, and these can fail a CI that runs `--fail-on warning`.
+  - `astro check` now checks the props of every component in `astro-aeo/components`. A site that passes a misspelled or wrongly typed prop gets an `astro check` error after upgrading; builds and output are unchanged. An inline literal `additionalTypes` list such as `['Product']` now also lets `entity` take that type's properties.
+
+- RAG and corpus:
+
+  - A RAG file with no record is no longer published as an empty file, whether no page in its scope is eligible or a `rag:record` hook dropped every record. The build reports one info diagnostic, `rag-no-eligible-pages`, listing the skipped paths, and request time answers 404 for them.
+  - Chunk planning with the built-in counter is about 25 times faster on large corpora, with identical output. Intermediate chunk candidates are no longer written to the processing cache.
+  - With `corpus.manifest` on, a site where no page is eligible for the corpus (every page noindex, opted out with no-llms or no-llms-full, or excluded) no longer fails the build: no manifest is written, one `corpus-manifest-no-eligible-pages` info is reported, and the manifest path answers 404. Indexable pages that the configuration leaves without a canonical artifact still fail with `corpus-manifest-canonical-missing`.
+  - RAG records now split a table, list or code fence that alone exceeds `corpus.rag.maxTokens`: tables between rows with the header repeated, lists between top-level items with their numbers kept, and fences between lines with the opening and closing fence lines repeated. Each piece is its own record, and every piece after the first starts with the line `(continued)`. Only pages with such a block get different records (that block's text and hashes, and the ordinals and IDs of the chunks after it); every other page keeps its records byte for byte. Prose stays whole, `rag-chunk-over-budget` now flags only what cannot be split, and the `astro-aeo report` warning reads "Oversized Markdown units that could not be split were retained whole." The processing cache stage moves to `rag-records-v2`, so records cached by 2.2.0 are recomputed.
+  - An `llms.txt` section rule can now match pages by locale, by path, or both, without a function: `{ title: 'English', match: { locale: 'en' } }`, or `{ locale: 'fr', path: '/blog/**' }` for the French blog. Each key also takes a list. Until now, grouping by locale needed a predicate such as `(page) => page.locale === 'en'`, which cannot reach the server build: every build warned about it, and `astro dev` and request-time `llms.txt` put those pages in the default section instead. The new form works the same in `astro build`, in `astro dev` and at request time, and needs no warning. A match object with an unknown key, no key, or an empty value fails the configuration with its path, such as `corpus.index.sections[0].match`.
+
+- Audit:
+
+  - `astro-aeo audit --allow-loopback` accepts a development build whose site is a loopback origin such as `http://localhost:4322`. Schema findings caused only by that origin are replaced by one info note, so the audit can pass; other defects still fail.
+  - Terminal and Markdown audit reports show the first five findings of each rule and one line counting the rest; `--format json` still lists every finding.
+  - The audit warns when a JSON-LD node uses a property its schema.org type does not define, such as `brand` on `SoftwareApplication`, and names types that do. The new warning lowers audit scores and can fail a CI that runs `--fail-on warning`.
+
+- IndexNow:
+
+  - `astro-aeo indexnow prepare` warns when every URL is queued again because the previous release's acknowledgments were not carried over, and the IndexNow README explains how to carry them in CI with a cache.
+  - `astro-aeo indexnow submit` accepts `--json` (one versioned object) and `--summary-output <file>` (a Markdown summary for CI step summaries, also written when the run stops with an error and exits 2, so a step that continues on error still shows why). Exit codes and the default output are unchanged.
+
+- Doctor and documentation:
+
+  - `astro-aeo doctor` now checks the Markdown content type in `public/_headers` when no provider file is in the project, and accepts `--provider <name>` to name the host. A hand-written `_headers` rule for `/*.md` that already sets `text/markdown; charset=utf-8` now counts as correct: `doctor` reports it as serving Markdown and `fix` reports nothing to change.
+  - The `AeoHead` README no longer calls `author` a 1.x alias: the prop was removed in 2.0, and a leftover value is ignored with the `aeo-head-author-removed` warning.
+  - The JSON-LD components README states that the components ship no CSS, so the position of the `astro-aeo/components` import adds no stylesheet to a page.
+
+- Stricter or more lenient configuration:
+
+  - Any configuration section set to `null` now means that section's defaults, exactly like leaving it out, and logs no warning. Sixteen sections, such as `cache`, `analytics`, `i18n`, `corpus.rag`, `discovery.robots` and `discovery.indexNow`, used to stop the build with "must be an object" or a field error instead, which made a pattern like `cache: production ? { enabled: true } : null` fail. A single option (not a section) set to `null` is checked as before.
+  - A `discovery.sitemap.options` that is not a plain object, such as `options: 42`, now logs a configuration warning and is ignored, so `@astrojs/sitemap` gets its defaults. It used to be forwarded as it was, and `@astrojs/sitemap` then failed the build.
+  - A `discovery.sitemap.alias.outputFilename` that contains `?`, `#`, `%` or a control character, such as `sitemap?.xml`, now logs the configuration warning that the sitemap alias will not be written, and the build no longer writes it. Such a file could not be requested under its own name (`/sitemap?.xml` asks for `/sitemap` with a query), so the alias silently did not work.
+
+- The project README is at the repository root again (it was in `docs/`), so the GitHub Action can be listed on the GitHub Marketplace, which requires a README there. The README inside the package is unchanged.
+
+### Patch Changes
+
+- Bug fixes:
+
+  - `astro-aeo audit` now reads code inside a block quote in a Markdown companion: a fenced block in a quote (backticks or tildes, closed by a longer run, or left open until the quote ends) no longer causes a false `markdown-html-residue` warning for the example markup it shows. The check also no longer misses real layout HTML in two cases: a backtick on each side of an HTML block line (such as `<div class="layout">` right after a paragraph line), and two escaped backticks (`` \` ``, which Turndown writes for a literal backtick) around inline markup. Hand-written or third-party companions notice this; only the audit's findings change, not the build output.
+  - `astro-aeo audit` no longer counts the numbers of an ordered list (`1.`, `2)`) as words of a Markdown companion, so ordered and bullet lists count alike. A companion holding only a numbered list item with a code block is now reported as `markdown-empty`, as its bullet version already was, and the word count in a `markdown-thin` warning drops by one for each numbered item. A number in a sentence, such as "version 2.", still counts.
+  - `astro-aeo audit --github-output` (and `--format github`) now takes `--sarif-root` too, and with it names each annotation's file from the repository root, exactly as the SARIF report does: for a project in `site/` building to `dist`, a build file is annotated as `site/dist/about/index.html` and a build diagnostic's source file as `site/src/catalog.mjs`, where they used to be `about/index.html` and `src/catalog.mjs`, which GitHub could not attach to a file. The GitHub Action already passes both options, so its pull request annotations for a project in a subfolder now point at the right files. Without `--sarif-root` the annotations are unchanged.
+  - `schema: null` and `validation: null` now mean the defaults of those sections, as the configuration reference says, instead of stopping the build with a raw `TypeError` (`Cannot read properties of null`).
+  - The `$id` of the published audit report schema (`astro-aeo/audit-report.schema.json`) and analytics event schema (`astro-aeo/analytics-event.schema.json`) now points at the schema's address in the repository (`https://raw.githubusercontent.com/ZAAI-com/Astro-AEO/main/astro-aeo/schema/...`). It named a path that no longer exists since 2.1.0 moved the package into the `astro-aeo/` folder, so an editor or validator that fetched the schema by its `$id` got a 404. A validator that looks these schemas up by their old `$id` needs the new one.
+  - The published configuration schema (`astro-aeo/schema.json`), RAG record schema (`astro-aeo/rag-record.schema.json`) and RAG report schema (`astro-aeo/rag-report.schema.json`) now accept a URL port written with leading zeros, such as `https://example.com:00080/`, as the URL parser and the configuration itself do. A validator that used these schemas alone rejected a zero-padded port of five or more digits.
+  - Four statements in the feature READMEs shipped in the package are now accurate: `astro-aeo indexnow prepare --source config` filters origins by the current configuration only when the loaded Astro config has a usable `site` (otherwise it keeps the cached eligibility); the diagnostics manifest's refusal of a symlinked `.astro` or `aeo-cache` folder is a check at the time of the write, not a guarantee against a process that swaps the folder at the same moment; the Markdown alternate link is added only to pages with HTML that has a `<head>`; and only a bad sitemap alias `outputFilename` gets the configuration warning, while a bad `sourceFilename` is reported by the build. Behavior is unchanged.
+  - The analytics README no longer says that the OpenTelemetry sink's OTLP endpoint receives contiguous delta points. The intervals are contiguous when generated, but events are posted concurrently, so points with the same attributes can arrive out of order, and a failed post leaves a gap. The README now says so, notes that a collector that needs ordered delta points can drop a late one, and points to a meter-backed sink for ordered, batched export. Behavior is unchanged.
+  - A plugin diagnostic whose `severity` is a getter that returns a different value on each read could pass validation as `warning` and then be recorded with an invalid severity, so the diagnostic was later dropped without a word. Each diagnostic's `code`, `message` and `severity` are now read once, and the diagnostic keeps the value that was checked. Only plugins that return such changing objects notice.
+  - The GitHub Action now removes a file already at `sarif-file` before it runs the audit. Before, when the audit failed before writing its report (a configuration error, or `npx` failing to start it), a report left from an earlier run (committed, cached, on a self-hosted runner's workspace, or from a second run of the action in one job) was uploaded to code scanning as if it were new. Now only a report written by this run is uploaded; the job still fails with the audit's exit status.
+  - `site.defaultLocale: null` now resolves exactly like an omitted key: the resolved configuration holds `undefined`, as its type says, instead of `null`. Generated output was already the same either way; only code that reads the resolved configuration, such as a plugin, notices.
+  - A sitemap alias `outputFilename` with a space or a non-ASCII character, such as `site map.xml` or `plan-du-site-é.xml`, is now recognized in the percent-encoded spelling a URL carries (`/site%20map.xml`), as it already was in its plain spelling. A catalog page that names that path in URL spelling is now excluded at build time with the warning `catalog-owned-artifact-excluded`, as request-time corpora already excluded it, and a `discovery.robots.sitemapPath` written as `/site%20map.xml` now gets its `Sitemap:` line in `robots.txt` instead of losing it. Names without such characters, like the default `sitemap.xml`, behave as before.
+  - `astro-aeo audit` now reads a Markdown companion line that holds only one complete HTML tag, such as `<custom-el>` or `</span>`, as the start of an HTML block, as CommonMark does (where no paragraph is open), up to the next blank line. Backticks and fence lines inside that block are no longer taken for code, so layout HTML after them is now reported by `markdown-html-residue` instead of being skipped, and backticks no longer pair across such a block.
+
 ## 2.2.0
 
 Benchmark regression explanation: the release benchmark still compares against the published 1.6.0

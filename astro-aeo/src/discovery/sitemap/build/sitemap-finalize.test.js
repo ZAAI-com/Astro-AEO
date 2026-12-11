@@ -153,6 +153,21 @@ describe('finalizeSitemapOutputs', () => {
     expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).not.toContain('Sitemap:');
   });
 
+  test('an advertised path names a staged alias in either spelling', () => {
+    for (const sitemapPath of ['/site%20map.xml', '/site map.xml']) {
+      rmSync(join(dir, 'site map.xml'), { force: true });
+      rmSync(join(dir, 'robots.txt'), { force: true });
+      writeFileSync(join(dir, 'sitemap-index.xml'), VALID_SITEMAP);
+      const writer = createArtifactWriter({ distDir, logger, deferred: true, projectRoot: dir, diagnostics: [], failOn: 'error' });
+      const result = finalize({ discovery: { robots: { enabled: true, sitemapPath }, sitemap: { alias: { outputFilename: 'site map.xml' } } } }, { sitemapExpected: true, writer });
+
+      expect(result, sitemapPath).toEqual({ aliasEmitted: true, sitemapAdvertised: true });
+      writer.commit();
+      expect(readFileSync(join(dir, 'site map.xml'), 'utf8')).toBe(VALID_SITEMAP);
+      expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toContain('Sitemap: https://example.com/site');
+    }
+  });
+
   test('manual sitemap sources are aliased without an official integration', () => {
     writeFileSync(join(dir, 'sitemap-index.xml'), VALID_SITEMAP);
     const result = finalize();

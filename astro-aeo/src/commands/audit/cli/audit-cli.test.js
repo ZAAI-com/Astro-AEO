@@ -178,6 +178,27 @@ describe('audit CLI', () => {
     }
   });
 
+  test('--allow-loopback turns a loopback build from exit 1 into exit 0 with one note, locally and live', async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-loopback-cli-')));
+    roots.push(root);
+    const graph = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': 'http://localhost:4322/#webpage', url: 'http://localhost:4322/' };
+    const html = `<html lang="en"><head><title>Home</title><meta name="description" content="Home page"><script type="application/ld+json">${JSON.stringify(graph)}</script></head><body><main><h1>Home</h1></main></body></html>`;
+    writeFileSync(join(root, 'index.html'), html);
+    mkdirSync(join(root, '.well-known'));
+    writeFileSync(join(root, '.well-known', 'domain-profile.json'), JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: 'Site', url: 'http://localhost:4322' }));
+    const context = { version: '2.3.0', fetch: async () => new Response(html, { headers: { 'content-type': 'text/html' } }) };
+    for (const target of [root, 'http://localhost:4322/']) {
+      const plain = await runAudit([target, '--format', 'json'], context);
+      const allowed = await runAudit([target, '--format', 'json', '--allow-loopback'], context);
+      expect(plain.exitCode, target).toBe(1);
+      expect(allowed.exitCode, target).toBe(0);
+      const notes = JSON.parse(allowed.output).findings.filter((finding) => finding.ruleId === 'audit-loopback-site-allowed');
+      expect(notes, target).toHaveLength(1);
+    }
+    // On a site that is not loopback the flag is inert.
+    expect((await runAudit([VALID, '--format', 'json', '--allow-loopback'], context)).output).toBe((await runAudit([VALID, '--format', 'json'], context)).output);
+  });
+
   test('records the target relative to the working directory, never absolute', () => {
     const report = JSON.parse(audit([VALID, '--format', 'json'], PACKAGE_ROOT).stdout);
     expect(report.target).toEqual({ kind: 'dist', value: 'fixtures/prebuilt/dist-valid' });
@@ -269,9 +290,39 @@ describe('audit --sarif-root', () => {
     expect(uris(run)).toContainEqual({ uri: 'src/catalog.mjs', uriBaseId: 'AUDITROOT' });
   });
 
+  test('writes GitHub annotations from the repository root, as SARIF does', async () => {
+    const root = repository();
+    await runAudit(['site/dist', '--format', 'sarif', '--output', 'aeo.sarif', '--github-output', 'annotations.txt', '--sarif-root', 'site/dist'], { cwd: root, version: '2.2.0' });
+    const annotations = readFileSync(join(root, 'annotations.txt'), 'utf8');
+    expect(annotations).toContain('::warning file=site/src/catalog.mjs,title=catalog-load-failed::catalog');
+    expect(annotations).toContain('::warning file=site/dist/index.html,title=description-missing::');
+    const files = [...annotations.matchAll(/ file=([^,]*),/g)].map((match) => match[1]);
+    expect(files.length).toBeGreaterThan(2);
+    expect(files.every((file) => file === 'site/src/catalog.mjs' || file.startsWith('site/dist/'))).toBe(true);
+    // The annotations name the same files as the SARIF report.
+    const sarifFiles = new Set(uris(JSON.parse(readFileSync(join(root, 'aeo.sarif'), 'utf8')).runs[0]).map((/** @type {any} */ location) => decodeURI(location.uri)));
+    expect(new Set(files)).toEqual(sarifFiles);
+  });
+
+  test('accepts the root with --format github, and with --github-output beside any format', async () => {
+    const root = repository();
+    const { output } = await runAudit(['site/dist', '--format', 'github', '--sarif-root', 'site/dist'], { cwd: root, version: '2.2.0' });
+    expect(output).toContain('file=site/src/catalog.mjs,');
+    await runAudit(['site/dist', '--format', 'json', '--github-output', 'annotations.txt', '--sarif-root', 'site/dist'], { cwd: root, version: '2.2.0' });
+    expect(readFileSync(join(root, 'annotations.txt'), 'utf8')).toBe(output);
+  });
+
+  test('leaves the default annotation paths relative to the build root', async () => {
+    const root = repository();
+    await runAudit(['site/dist', '--format', 'sarif', '--output', 'aeo.sarif', '--github-output', 'annotations.txt'], { cwd: root, version: '2.2.0' });
+    const annotations = readFileSync(join(root, 'annotations.txt'), 'utf8');
+    expect(annotations).toContain('::warning file=src/catalog.mjs,title=catalog-load-failed::catalog');
+    expect(annotations).toContain('::warning file=index.html,title=description-missing::');
+  });
+
   test.each([
-    ['a non-SARIF format', [BROKEN, '--format', 'json', '--sarif-root', 'dist'], '--sarif-root applies only to --format sarif'],
-    ['the default format', [BROKEN, '--sarif-root', 'dist'], '--sarif-root applies only to --format sarif'],
+    ['a format other than SARIF or GitHub', [BROKEN, '--format', 'json', '--sarif-root', 'dist'], '--sarif-root applies only to --format sarif or github, or with --github-output'],
+    ['the default format', [BROKEN, '--sarif-root', 'dist'], '--sarif-root applies only to --format sarif or github, or with --github-output'],
     ['a URL target', ['https://example.com/', '--format', 'sarif', '--sarif-root', 'dist'], '--sarif-root applies to a build directory, not a URL'],
     ...['', '/abs/dist', '\\\\server\\share', 'C:\\site\\dist', 'c:dist', 'file:///dist', '../dist', 'site/../dist', 'site/..', 'dist\n'].map((value) => [
       `the root ${JSON.stringify(value)}`,

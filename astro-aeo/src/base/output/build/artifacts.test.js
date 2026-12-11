@@ -739,6 +739,23 @@ describe('deferred ownership and transaction', () => {
     expect(existsSync(join(dir, 'safe.txt'))).toBe(false);
   });
 
+  // emitPluginArtifacts forwards a build-only plugin claim unchanged; this writer is what rejects it.
+  test('rejects a plugin representation whose content type has no slash', () => {
+    const diagnostics = [];
+    const writer = deferredWriter({ diagnostics });
+    expect(
+      writer.write({
+        pathname: '/feed.txt',
+        owner: { kind: 'plugin', name: 'feed' },
+        representation: { body: 'feed', contentType: 'text' },
+      }),
+    ).toBe(false);
+
+    expect(diagnostics.map((finding) => finding.code)).toEqual(['artifact-invalid-representation']);
+    expect(() => writer.commit()).toThrow(/1 blocking diagnostic/);
+    expect(existsSync(join(dir, 'feed.txt'))).toBe(false);
+  });
+
   test('duplicate generated claims are order-independent errors and emit neither', () => {
     const diagnostics = [];
     const path = join(dir, 'same.txt');

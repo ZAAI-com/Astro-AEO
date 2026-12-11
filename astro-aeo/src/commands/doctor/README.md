@@ -24,6 +24,14 @@ several Render static services (`--service`), a malformed document or markers, a
 `.md` paths, a symbolic link (including in the project directory), or a path outside the project. For nginx, Apache, Node, Cloudflare Workers
 and Deno it prints a snippet and edits nothing: `astro-aeo fix --provider nginx`.
 
+A hand-written `_headers` rule needs no block when it already does the job: a rule for exactly
+`/*.md` sets `Content-Type: text/markdown; charset=utf-8` (header name and value compared without
+regard to case or surrounding spaces), and no rule for a `.md` path sets another type. `fix` then
+reports nothing to do and leaves the file alone, and doctor reports it as serving Markdown. Any
+other hand-written rule for `.md` paths (another type, the type on a narrower path such as
+`/docs/*.md` only, or a `/*.md` rule without a type) is a competing rule: `fix` refuses and doctor
+reports `conflicting`.
+
 `doctor` reads the facts the last build recorded and the same provider files, and reports each check as:
 
 | Status | Meaning |
@@ -32,6 +40,15 @@ and Deno it prints a snippet and edits nothing: `astro-aeo fix --provider nginx`
 | `unverified` | the local files look right, which proves nothing about what is deployed |
 | `missing` | nothing provides it; the hint says what to run |
 | `conflicting` | something contradicts it, locally or in the deployment |
+
+The Markdown MIME check reads the file `fix` would edit, found the same way: from the provider files
+in the project folder, or from `--provider <name>` (the names `fix` accepts), which wins over
+detection. When no provider file is found but the public directory holds a `_headers` file (a
+Wrangler configuration kept outside the project, say), doctor reads that file with the same rule
+check as Cloudflare Pages and Netlify, which share its format, and lists it as `evidence`. `fix`
+keeps its own detection and edits a bare `_headers` file only with `--provider cloudflare` or
+`--provider netlify`, because a `_headers` file alone does not say which host deploys it. With a
+snippet host (`--provider nginx` and the others), the check stays `unverified`.
 
 `--url <page>` probes one deployed page anonymously with a fixed number of requests: the companion's
 content type, every case of the Accept contract the middleware and edge handlers are tested against,
@@ -140,7 +157,7 @@ Paths are relative to this folder.
 | `doctor.js` | `runDoctor`: the `astro-aeo doctor` command. Reads the facts of the last build and the provider files, runs the local checks, probes one deployed page with `--url`, prints manual advice with `--print`, and renders text or JSON. |
 | `fix/fix.js` | `runFix`: the `astro-aeo fix` command. Detects the provider from project files (`detectProviders`), picks the one file to edit, runs its editor, and with `--write` writes it after a backup. |
 | `fix/fix-shared.js` | `MARKDOWN_MIME`, `FixRefusal` and the `FixResult` type shared by the editors. |
-| `fix/headers.js` | Editor for a `_headers` file (Cloudflare Pages, Netlify): maintains one marked block. |
+| `fix/headers.js` | Editor for a `_headers` file (Cloudflare Pages, Netlify): maintains one marked block, or leaves alone a hand-written `/*.md` rule that already sets the Markdown type. |
 | `fix/vercel-json.js` | Editor for `vercel.json`: adds or corrects one `headers` rule. |
 | `fix/render-yaml.js` | Editor for `render.yaml`: adds the root and nested `.md` header rules to one static service through the `yaml` document API. |
 | `fix/snippets.js` | Snippets printed for hosts that are never edited: nginx, Apache, Node, Cloudflare Workers and Deno. |
@@ -162,7 +179,9 @@ the edge manifest reader from `src/request/edge/runtime/handler.js`, the ownersh
 - Doctor never evaluates the project's Astro configuration. Its hints for removed 1.0 keys are
   text matches on names no canonical option reuses.
 - The Markdown MIME check calls the same editors as `fix` (`fixHeadersFile`, `fixVercelJson`,
-  `fixRenderYaml`), so the two commands cannot disagree.
+  `fixRenderYaml`), so the two commands cannot disagree. It shares `detectProviders`, `targetFor`
+  and `PROVIDER_NAMES` with `fix`; only doctor falls back to a bare `<public-dir>/_headers`, and
+  its hint then names the `--provider` that `fix` needs.
 - The probe is anonymous and bounded: an `http:` or `https:` URL without credentials, a fixed set of
   requests to that origin, `credentials: 'omit'`, no redirect followed, and a timeout per request.
   Its negotiation check uses `ACCEPT_CONTRACT` (`src/base/shared/http/accept-contract.js`), the

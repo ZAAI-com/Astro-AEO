@@ -3,6 +3,7 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { isDeepStrictEqual } from 'node:util';
 import { pnpmCommand } from '../ops/lib/commands.mjs';
 import { isEntryPoint } from '../ops/lib/entry.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
@@ -10,6 +11,9 @@ import { SOURCES } from './sync-package-readme.mjs';
 
 /** Repository files outside the package whose copies ship (`pnpm run readme:sync` writes them). */
 const SYNCED_SOURCES = /** @type {string[]} */ (Object.values(SOURCES));
+
+/** Manifest keys whose changes alone never ship: every other key, a new one included, counts. */
+const MAINTENANCE_MANIFEST_KEYS = new Set(['version', 'devDependencies', 'scripts']);
 
 /**
  * @typedef {{ status: number | null, stdout?: string, stderr?: string }} SpawnResult
@@ -52,7 +56,7 @@ export async function checkChangesets({ since, repoRoot = REPO_ROOT, packageRoot
     if (status.status === 0) {
       const plan = JSON.parse(await readFile(planPath, 'utf8'));
       const releasesPackage = plan.releases.some((/** @type {{ name: string, type: string }} */ release) => release.name === currentPackage.name && release.type !== 'none');
-      const shipped = releasesPackage ? [] : shippedChanges({ since, repoRoot, packageRoot, files: currentPackage.files });
+      const shipped = releasesPackage ? [] : shippedChanges({ since, repoRoot, packageRoot, currentPackage });
       if (shipped.length === 0) return { ok: true, message: `Changeset coverage is valid since ${since}.`, details };
       const version = await consumed();
       if (version) return { ok: true, message: consumedMessage(version, since), details };
@@ -109,14 +113,35 @@ export function shipsFrom(path, { packageDirectory, files }) {
 
 /**
  * Shipped files changed since where HEAD diverged from `since`, working tree included, as
- * Changesets itself compares them.
- * @param {{ since: string, repoRoot: string, packageRoot: string, files: unknown }} options
+ * Changesets itself compares them. The package's `package.json` is not packed by `files` but
+ * counts when a top-level key outside `MAINTENANCE_MANIFEST_KEYS` differs from the base manifest.
+ * @param {{ since: string, repoRoot: string, packageRoot: string, currentPackage: any }} options
  */
-function shippedChanges({ since, repoRoot, packageRoot, files }) {
+function shippedChanges({ since, repoRoot, packageRoot, currentPackage }) {
   const base = git(['merge-base', since, 'HEAD'], repoRoot, `Could not find where HEAD diverged from ${since}. Fetch the base branch before checking changesets.`).trim();
   const changed = git(['diff', '--name-only', '--no-relative', base], repoRoot, `Could not list the files changed since ${base}.`).split('\n').filter(Boolean);
   const packageDirectory = relative(repoRoot, packageRoot).split(sep).join('/');
-  return changed.filter((path) => shipsFrom(path, { packageDirectory, files }));
+  const files = currentPackage.files;
+  const shipped = changed.filter((path) => shipsFrom(path, { packageDirectory, files }));
+  const manifestPath = packageDirectory ? `${packageDirectory}/package.json` : 'package.json';
+  if (changed.includes(manifestPath)) {
+    const baseDirectory = basePackageDirectory({ since: base, repoRoot, packageRoot, name: currentPackage.name });
+    const basePackage = JSON.parse(gitShow(`${base}:${baseDirectory}package.json`, repoRoot));
+    const keys = shippedManifestKeys(basePackage, currentPackage);
+    if (keys.length > 0) shipped.push(`${manifestPath} (${keys.join(', ')})`);
+  }
+  return shipped;
+}
+
+/**
+ * The top-level manifest keys that differ between `base` and `current` (added, removed or
+ * changed), leaving out `MAINTENANCE_MANIFEST_KEYS`.
+ * @param {Record<string, unknown>} base
+ * @param {Record<string, unknown>} current
+ */
+export function shippedManifestKeys(base, current) {
+  const keys = new Set([...Object.keys(base), ...Object.keys(current)]);
+  return [...keys].filter((key) => !MAINTENANCE_MANIFEST_KEYS.has(key) && !isDeepStrictEqual(base[key], current[key]));
 }
 
 /**

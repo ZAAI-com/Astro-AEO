@@ -28,6 +28,7 @@ import { AeoPage } from 'astro-aeo/components';
 import { getEntry, render } from 'astro:content';
 
 const post = await getEntry('blog', Astro.params.slug);
+if (!post) return Astro.redirect('/404');
 const aeoPage = defineAeoPage({ source: post });
 const { Content } = await render(post);
 ---
@@ -40,7 +41,9 @@ content-collection entry, or accepts explicit authored Markdown/MDX, source kind
 Schema.org entities, and directive hints. Every field is optional; supplying none is the same as
 not using it at all, and extraction runs as usual. The `body` of an `.mdx` entry is never used as
 Markdown, because it holds imports and JSX: a registered `astro-aeo/mdx` renderer converts it, and
-without one the page's rendered HTML is extracted.
+without one the page's rendered HTML is extracted. `<AeoPage>` takes the result as its props
+(`AeoPageProps`), and `astro check` checks them, whether spread from `defineAeoPage` or written
+on the component directly.
 
 The marker the component emits is internal. It is written only when Astro-AEO is
 the one rendering the page (the build's prerender pass, or a request for the `.md`),

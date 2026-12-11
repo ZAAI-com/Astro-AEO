@@ -67,6 +67,7 @@ import type {
   SchemaEntity,
   SchemaOptions,
   SchemaValidationResult,
+  SectionMatch,
   SectionPage,
   SectionRule,
   SiteOptions,
@@ -100,6 +101,7 @@ import {
   createProduct,
   createService,
   createSoftwareApplication,
+  createThing,
   createVideoObject,
   createWebPage,
   createWebSite,
@@ -110,7 +112,12 @@ import {
   validateGraph,
 } from 'astro-aeo/schema';
 import type {
+  MultiTypeEntity,
   Person,
+  SchemaEntity as SchemaEntityOf,
+  SchemaTypeName,
+  SchemaTypeNames,
+  ThingOf,
   WebPage,
 } from 'astro-aeo/schema';
 import type {
@@ -123,7 +130,9 @@ import defuddleRenderer from 'astro-aeo/defuddle';
 import type { MdxRendererOptions } from 'astro-aeo/mdx';
 import type { DefuddleRendererOptions } from 'astro-aeo/defuddle';
 import { AeoHead, ArticleJsonLd, FaqJsonLd, ProductJsonLd, SoftwareApplicationJsonLd, ReviewJsonLd,
-  ItemListJsonLd, DatasetJsonLd, ProfilePageJsonLd, ServiceJsonLd, LocalBusinessJsonLd } from 'astro-aeo/components';
+  ItemListJsonLd, DatasetJsonLd, ProfilePageJsonLd, ServiceJsonLd, LocalBusinessJsonLd, HowToJsonLd,
+  BreadcrumbJsonLd, OrganizationJsonLd, SpeakableJsonLd, AeoPage as AeoPageComponent } from 'astro-aeo/components';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import type {
   AeoHeadProps,
   AeoPageProps,
@@ -132,7 +141,10 @@ import type {
   FaqJsonLdProps,
   HowToJsonLdProps,
   OrganizationJsonLdProps,
+  ProductJsonLdProps,
+  SoftwareApplicationJsonLdProps,
   SpeakableJsonLdProps,
+  AdditionalSchemaTypes,
 } from 'astro-aeo/components';
 
 // The integration is callable with no arguments and yields an AstroIntegration.
@@ -145,7 +157,11 @@ export const sections: SectionRule[] = [
   { title: 'Archive', match: /^\/20[0-9]{2}\// },
   { title: 'Detailed', match: (page: AeoPage) => page.description.length > 100 },
   { title: 'English', match: (page) => page.locale === 'en' },
+  { title: 'French blog', match: { locale: ['fr'], path: '/blog/**' } },
 ];
+export const localeMatch: SectionMatch = { locale: 'en' };
+// @ts-expect-error a match object takes only `locale` and `path`
+export const unknownMatchKey: SectionRule = { title: 'Bad', match: { lang: 'en' } };
 export const sectionPage: SectionPage = { ...({} as AeoPage), locale: null };
 
 export const rendererDescriptor: MarkdownRendererDescriptor = {
@@ -444,11 +460,13 @@ export const profileOrigins: AstroAeoConfig = {
 // Component prop types are exported and structurally usable.
 export const faq: FaqJsonLdProps = { items: [{ question: 'Q?', answer: 'A.' }] };
 export const faqWithId: FaqJsonLdProps = { items: [{ question: 'Q?', answer: 'A.' }], id: '#faq' };
+export const faqInLanguage: FaqJsonLdProps = { items: [{ question: 'Q?', answer: 'A.' }], inLanguage: 'de-DE' };
 export const howTo: HowToJsonLdProps = {
   name: 'Bake bread',
   totalTime: 'PT5M',
   steps: [{ name: 'Mix', text: 'Mix the dough.' }],
 };
+export const howToInLanguage: HowToJsonLdProps = { name: 'Brot backen', steps: [{ name: 'Mischen', text: 'Den Teig mischen.' }], inLanguage: 'de-DE' };
 export const crumbs: BreadcrumbJsonLdProps = { includeHome: true, labels: { blog: 'Blog' } };
 export const org: OrganizationJsonLdProps = { name: 'Example', sameAs: ['https://example.com'] };
 export const speakable: SpeakableJsonLdProps = { cssSelector: ['main'] };
@@ -484,6 +502,94 @@ ArticleJsonLd({ headline: 'Invalid', author: { '@type': 'Product', name: 'Tool' 
 ArticleJsonLd({ headline: 'Invalid', type: 'NewsArticle' });
 // @ts-expect-error Eligibility selects one of two check targets.
 FaqJsonLd({ items: [], eligibility: 'bing' });
+// @ts-expect-error inLanguage is one language tag string.
+FaqJsonLd({ items: [], inLanguage: ['de-DE'] });
+// A one-entity component adds types after its own; naming the list in the props type widens entity.
+export const appAndProduct: SoftwareApplicationJsonLdProps<['Product']> = {
+  additionalTypes: ['Product'],
+  entity: { name: 'Powerbeat', operatingSystem: 'iOS', brand: { '@id': 'https://example.com/#organization' } },
+};
+SoftwareApplicationJsonLd(appAndProduct);
+export const appAndProductProps: SoftwareApplicationJsonLdProps = appAndProduct;
+export const extraTypes: AdditionalSchemaTypes = ['Product', 'Brand'];
+SoftwareApplicationJsonLd({ entity: { name: 'App' }, additionalTypes: ['Product'] });
+ProductJsonLd({ entity: { name: 'Tool' }, additionalTypes: [] });
+ArticleJsonLd({ headline: 'News', type: 'BlogPosting', additionalTypes: ['NewsArticle'] });
+export const orgAndBrand: OrganizationJsonLdProps = { name: 'Example', additionalTypes: ['Brand'] };
+export const productProps: ProductJsonLdProps = { entity: { name: 'Tool' } };
+// @ts-expect-error Neither SoftwareApplication nor Product defines notAProperty.
+export const appAndProductInvalid: SoftwareApplicationJsonLdProps<['Product']> = { additionalTypes: ['Product'], entity: { name: 'Powerbeat', notAProperty: 1 } };
+// @ts-expect-error The own type is not listed again.
+export const appTwice: SoftwareApplicationJsonLdProps<['SoftwareApplication']> = { additionalTypes: ['SoftwareApplication'], entity: { name: 'Powerbeat' } };
+// @ts-expect-error A further type is listed once.
+export const productTwice: SoftwareApplicationJsonLdProps<['Product', 'Product']> = { additionalTypes: ['Product', 'Product'], entity: { name: 'Powerbeat' } };
+// @ts-expect-error An unnamed list does not repeat the own type either.
+SoftwareApplicationJsonLd({ entity: { name: 'App' }, additionalTypes: ['SoftwareApplication'] });
+// @ts-expect-error An unnamed list does not repeat the own type either.
+ProductJsonLd({ entity: { name: 'Tool' }, additionalTypes: ['Brand', 'Product'] });
+// @ts-expect-error Organization is the component's own type.
+export const orgTwice: OrganizationJsonLdProps = { name: 'Example', additionalTypes: ['Organization', 'Brand'] };
+// @ts-expect-error Every further type is a Schema.org type.
+SoftwareApplicationJsonLd({ entity: { name: 'App' }, additionalTypes: ['Spaceship'] });
+// An inline literal list widens entity too: the component infers it as a tuple, in a template as well.
+SoftwareApplicationJsonLd({ entity: { name: 'App', brand: { '@id': '#brand' } }, additionalTypes: ['Product'] });
+ProductJsonLd({ entity: { name: 'Tool', operatingSystem: 'iOS' }, additionalTypes: ['SoftwareApplication'] });
+LocalBusinessJsonLd({ entity: { name: 'Trattoria', servesCuisine: 'Italian' }, additionalTypes: ['Restaurant'] });
+// @ts-expect-error Without the list, entity keeps the component's own type.
+SoftwareApplicationJsonLd({ entity: { name: 'App', brand: { '@id': '#brand' } } });
+// @ts-expect-error A non-literal list keeps the component's own type.
+SoftwareApplicationJsonLd({ entity: { name: 'App', brand: { '@id': '#brand' } }, additionalTypes: extraTypes as AdditionalSchemaTypes<'SoftwareApplication'> });
+// @ts-expect-error An inline list names a further type once.
+SoftwareApplicationJsonLd({ entity: { name: 'App' }, additionalTypes: ['Product', 'Product'] });
+// @ts-expect-error Neither SoftwareApplication nor Product defines notAProperty.
+SoftwareApplicationJsonLd({ entity: { name: 'App', notAProperty: 1 }, additionalTypes: ['Product'] });
+
+// Every component has one call signature, which takes its props: `astro check` checks a template's
+// attributes against it. A signature taking `any` there (Astro's internal render call) would let
+// any props through, so a component must not accept a props object it does not declare.
+type AcceptsUndeclaredProps<Component> = Component extends (props: { notAProp: 1 }, ...rest: any[]) => any ? true : false;
+export const componentsCheckProps: false[] = [
+  false as AcceptsUndeclaredProps<typeof AeoHead>,
+  false as AcceptsUndeclaredProps<typeof AeoPageComponent>,
+  false as AcceptsUndeclaredProps<typeof ArticleJsonLd>,
+  false as AcceptsUndeclaredProps<typeof BreadcrumbJsonLd>,
+  false as AcceptsUndeclaredProps<typeof DatasetJsonLd>,
+  false as AcceptsUndeclaredProps<typeof FaqJsonLd>,
+  false as AcceptsUndeclaredProps<typeof HowToJsonLd>,
+  false as AcceptsUndeclaredProps<typeof ItemListJsonLd>,
+  false as AcceptsUndeclaredProps<typeof LocalBusinessJsonLd>,
+  false as AcceptsUndeclaredProps<typeof OrganizationJsonLd>,
+  false as AcceptsUndeclaredProps<typeof ProductJsonLd>,
+  false as AcceptsUndeclaredProps<typeof ProfilePageJsonLd>,
+  false as AcceptsUndeclaredProps<typeof ReviewJsonLd>,
+  false as AcceptsUndeclaredProps<typeof ServiceJsonLd>,
+  false as AcceptsUndeclaredProps<typeof SoftwareApplicationJsonLd>,
+  false as AcceptsUndeclaredProps<typeof SpeakableJsonLd>,
+];
+// @ts-expect-error The internal render call `(result, props, slots)` is not part of a component's type.
+ProductJsonLd({}, { entity: { name: 'Tool' } }, {});
+// A component is still an Astro component factory, for APIs that take one (the Container API).
+export const factories: AstroComponentFactory[] = [AeoHead, AeoPageComponent, ProductJsonLd, SoftwareApplicationJsonLd, FaqJsonLd];
+export const isFactory: boolean | undefined = AeoHead.isAstroComponentFactory;
+AeoPageComponent({ markdown: '# Hello', title: 'Hello' });
+BreadcrumbJsonLd({});
+HowToJsonLd({ name: 'Publish', steps: [{ name: 'Build', text: 'Run the build.' }] });
+OrganizationJsonLd({ name: 'Acme', additionalTypes: ['Brand'] });
+SpeakableJsonLd({ cssSelector: ['main'] });
+// @ts-expect-error A misspelled prop is refused.
+AeoHead({ title: 'Hello', canonicalUrl: 'https://example.com/' });
+// @ts-expect-error The removed singular author prop is refused on the component too.
+AeoHead({ author: 'Ada' });
+// @ts-expect-error AeoPage props are checked like every other component's.
+AeoPageComponent({ markdown: 1 });
+// @ts-expect-error A misspelled prop is refused.
+OrganizationJsonLd({ name: 'Acme', description: 'Not a prop' });
+// @ts-expect-error A misspelled prop is refused.
+BreadcrumbJsonLd({ include_home: false });
+// @ts-expect-error A mistyped prop is refused.
+SpeakableJsonLd({ cssSelector: 1 });
+// @ts-expect-error A mistyped prop is refused.
+HowToJsonLd({ name: 'Publish', steps: [], totalTime: 5 });
 export const head: AeoHeadProps = {
   title: 'Hello',
   description: 'A page.',
@@ -561,6 +667,8 @@ export const markerInput: AeoPageInput = {
   directives: { index: true, includeInLlms: true, includeInLlmsFull: false, generateMarkdown: true },
 };
 export const markerProps: AeoPageProps = defineAeoPage(markerInput);
+export const inferredMarkerProps: ComponentProps<typeof AeoPageComponent> = markerProps;
+AeoPageComponent(defineAeoPage(markerInput));
 export const source: PageSource = { kind: 'mdx', path: 'src/pages/blog/hello.mdx', body: '# Hello', hash: 'sha256:value' };
 export const descriptor: PageDescriptor = {
   pathname: '/blog/hello',
@@ -869,6 +977,49 @@ export const p0Entities: SchemaEntity[] = [
   createEvent({ name: 'Event' }),
   createLocalBusiness({ name: 'Business' }),
 ];
+
+// createThing types any Schema.org type the way the named builders type theirs.
+export const schemaBrand = createThing('Brand', { name: 'Example', logo: 'https://example.com/logo.png' });
+export const schemaBrandName: SchemaEntity['name'] = schemaBrand.name;
+export const thingEntities: SchemaEntity[] = [
+  schemaBrand,
+  createThing('SoftwareApplication', { name: 'App', applicationCategory: 'BusinessApplication' }),
+  createThing('Organization', { name: 'Publisher', brand: { '@type': 'Brand', name: 'Example' } }),
+];
+// @ts-expect-error Brand defines no applicationCategory.
+createThing('Brand', { name: 'Example', applicationCategory: 'BusinessApplication' });
+// @ts-expect-error SoftwareApplication defines no brand.
+createThing('SoftwareApplication', { name: 'App', brand: { '@type': 'Brand', name: 'Example' } });
+// @ts-expect-error createThing owns @type.
+createThing('Brand', { '@type': 'Organization', name: 'Example' });
+// @ts-expect-error createThing owns no @context either.
+createThing('Brand', { '@context': 'https://schema.org', name: 'Example' });
+// @ts-expect-error Spaceship is no Schema.org type.
+createThing('Spaceship', { name: 'Example' });
+// A list of two or more types takes a property any of them defines, and keeps the caller's order.
+export const powerbeat = createThing(['SoftwareApplication', 'Product'], {
+  name: 'Powerbeat',
+  operatingSystem: 'iOS',
+  brand: ref(createOrganization({ '@id': 'https://example.com/#organization', name: 'Example' })),
+});
+export const powerbeatTypes: readonly ['SoftwareApplication', 'Product'] = powerbeat['@type'];
+export const thingWithTypes: SchemaEntity = powerbeat;
+export const typeNames: SchemaTypeNames = ['LocalBusiness', 'Organization'];
+export const typeName: SchemaTypeName = 'Brand';
+export const businessAndOrganization: SchemaEntityOf<ThingOf<['LocalBusiness', 'Organization']>> = createThing(['LocalBusiness', 'Organization'], { name: 'Shop', brand: { '@type': 'Brand', name: 'Example' } });
+export const threeTypes: SchemaEntityOf<MultiTypeEntity<['SoftwareApplication', 'Product', 'CreativeWork']>> = createThing(['SoftwareApplication', 'Product', 'CreativeWork'], { name: 'Powerbeat', abstract: 'Training app' });
+// @ts-expect-error Neither SoftwareApplication nor Product defines notAProperty.
+createThing(['SoftwareApplication', 'Product'], { name: 'Powerbeat', notAProperty: 1 });
+// @ts-expect-error A list names one type at most once.
+createThing(['Product', 'Product'], { name: 'Powerbeat' });
+// @ts-expect-error A list of one name is no list of types; pass the name itself.
+createThing(['Product'], { name: 'Powerbeat' });
+// @ts-expect-error Every name in the list is a Schema.org type.
+createThing(['Product', 'Spaceship'], { name: 'Powerbeat' });
+// @ts-expect-error The builder owns @type for a list too.
+createThing(['SoftwareApplication', 'Product'], { '@type': 'Product', name: 'Powerbeat' });
+// @ts-expect-error A named builder checks its properties too.
+createPerson({ name: 'Ada', applicationCategory: 'BusinessApplication' });
 
 export const frozenPluginValue: ImmutablePluginValue<PluginEnvelope> = {
   count: 1,

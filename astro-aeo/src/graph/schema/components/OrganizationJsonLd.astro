@@ -1,30 +1,34 @@
 ---
 import { serializeJsonLd } from '../serialize-jsonld.js';
 import { warnGoogleSchema } from '../schema-google.js';
-import { createOrganization } from '../../../entries/schema.js';
+import { createOrganization, createThing } from '../../../entries/schema.js';
+import { componentTypes } from '../entity.js';
 
 type Props = import('../../../entries/components.js').OrganizationJsonLdProps;
 
 /**
- * Organization JSON-LD. Typically placed once, on the homepage.
+ * Organization JSON-LD. Typically placed once, on the homepage. `additionalTypes` adds types after
+ * `Organization`.
  */
-const { name, url, logo, sameAs, contactEmail } = Astro.props;
+const { name, url, logo, sameAs, contactEmail, additionalTypes } = Astro.props;
+const types = componentTypes('Organization', additionalTypes);
 
 const resolvedUrl = url || (Astro.site ? Astro.site.toString() : undefined);
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  ...createOrganization({
-    ...(name !== undefined && { name }),
-    ...(resolvedUrl && { url: resolvedUrl }),
-    ...(logo && { logo }),
-    ...(Array.isArray(sameAs) && sameAs.length > 0 && { sameAs }),
-    ...(contactEmail && {
-      contactPoint: { '@type': 'ContactPoint', email: contactEmail, contactType: 'customer support' },
-    }),
+const input = {
+  ...(name !== undefined && { name }),
+  ...(resolvedUrl && { url: resolvedUrl }),
+  ...(logo && { logo }),
+  ...(Array.isArray(sameAs) && sameAs.length > 0 && { sameAs }),
+  ...(contactEmail && {
+    contactPoint: { '@type': 'ContactPoint', email: contactEmail, contactType: 'customer support' },
   }),
 };
-if (name) warnGoogleSchema(jsonLd, Astro.props.eligibility ?? 'schema', { documentUrl: Astro.url.href, explicitType: 'Organization' });
+const jsonLd = {
+  '@context': 'https://schema.org',
+  ...(typeof types === 'string' ? createOrganization(input) : createThing(types, input)),
+};
+if (name) warnGoogleSchema(jsonLd, Astro.props.eligibility ?? 'schema', { documentUrl: Astro.url.href, explicitType: types });
 ---
 
 {name && <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}

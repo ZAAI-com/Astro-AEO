@@ -17,8 +17,26 @@ describe('isOwnedArtifactPath', () => {
     }
   });
 
+  test('claims a sitemap alias name in the spelling a request carries', () => {
+    for (const [outputFilename, encoded] of [
+      ['site map.xml', '/site%20map.xml'],
+      ['plan-du-site-é.xml', '/plan-du-site-%C3%A9.xml'],
+      ['sitemap.xml', '/sitemap.xml'],
+    ]) {
+      const config = resolveConfig({ discovery: { sitemap: { alias: { outputFilename } } } });
+      expect(new URL(`/${outputFilename}`, 'https://example.com').pathname).toBe(encoded);
+      expect(isOwnedArtifactPath(encoded, config), encoded).toBe(true);
+      expect(isOwnedArtifactPath(`/${outputFilename}`, config), outputFilename).toBe(true);
+    }
+    // Lowercase escapes decode to the same name; a doubly encoded one names another file.
+    const config = resolveConfig({ discovery: { sitemap: { alias: { outputFilename: 'plan-du-site-é.xml' } } } });
+    expect(isOwnedArtifactPath('/plan-du-site-%c3%a9.xml', config)).toBe(true);
+    expect(isOwnedArtifactPath('/plan-du-site-%25C3%25A9.xml', config)).toBe(false);
+    expect(isOwnedArtifactPath('/sitemap.xml', config)).toBe(false);
+  });
+
   test('does not claim a sitemap alias name that the alias writer refuses', () => {
-    for (const outputFilename of ['index/sitemap.xml', '/sitemap.xml', 'index\\sitemap.xml']) {
+    for (const outputFilename of ['index/sitemap.xml', '/sitemap.xml', 'index\\sitemap.xml', 'sitemap?.xml', 'site#map.xml', 'site%20map.xml']) {
       const config = resolveConfig({ discovery: { sitemap: { alias: { outputFilename } } } });
       expect(isOwnedArtifactPath(`/${outputFilename.replace(/^\/+/, '')}`, config), outputFilename).toBe(false);
       expect(isOwnedArtifactPath('/sitemap.xml', config), outputFilename).toBe(false);

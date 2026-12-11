@@ -5,7 +5,9 @@ transformation, graph, tokenization, and artifact entries under `.astro/aeo-cach
 Each stage keys its relevant content, configuration, producer, and declared extension versions.
 HTTP cache policy does not invalidate extraction. Tokenization keys the tokenizer identity,
 options, and normalized text; locale text and section chunks depend on their own participating
-pages, while global corpora depend on the full participating inventory.
+pages, while global corpora depend on the full participating inventory. The built-in counter's
+intermediate chunk candidates are not stored, only the counts of published texts: they are cheap
+to recount and would otherwise add one entry per Markdown unit.
 
 Only pure/versioned hook stages and non-inline pure/versioned renderers are reused. Undeclared
 hooks, inline renderers, and function-dependent stages run again without disabling unrelated
@@ -73,8 +75,10 @@ server or edge function) may import it, not even the pure `stage-cache.js`. Enfo
   rename) by `writeDiagnosticsManifest`, which `src/engine/integration/build-done.js` calls.
   Both stay inside the project: the writer through `confineTo`, and `writeDiagnosticsManifest`
   throws, before it creates any folder, when `.astro` or `.astro/aeo-cache` is a symbolic link or
-  not a directory (the build then fails as the writer's commit would), and creates its uniquely
-  named temporary file with `O_EXCL` and `O_NOFOLLOW`.
+  not a directory at the time of the write (the build then fails as the writer's commit would),
+  and creates its uniquely named temporary file with `O_EXCL` and `O_NOFOLLOW`. The folder check
+  is a check, not an atomic guarantee against a concurrent process that swaps a folder for a link
+  between the check and the write.
 - `deployment-v1.json` (mode `0600`, staged by `src/engine/integration/build-stages/writer.js`)
   holds output mode, adapter name, base, build format, trailing slash, negotiation mode, edge
   provider and an ownership digest. Names and modes only, never a path or an environment value.

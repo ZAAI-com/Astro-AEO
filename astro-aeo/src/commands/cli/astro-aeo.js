@@ -8,6 +8,7 @@ import { runReport, ReportInvocationError } from '../reports/run-report.js';
 import { prepareIndexNow } from '../../discovery/indexnow/cli/indexnow-prepare.js';
 import { submitIndexNow } from '../../discovery/indexnow/cli/indexnow-submit.js';
 import { IndexNowInvocationError } from '../../discovery/indexnow/cli/indexnow-io.js';
+import { formatSubmitJson, resolveSummaryOutput, writeFailedSubmitSummary, writeSubmitSummary } from '../../discovery/indexnow/cli/indexnow-output.js';
 import { AuditInvocationError, runAudit } from '../audit/cli/audit.js';
 import { DoctorInvocationError, runDoctor } from '../doctor/doctor.js';
 import { FixRefusal, runFix } from '../doctor/fix/fix.js';
@@ -38,6 +39,8 @@ Options for "validate":
 Options for "audit":
   --heuristics                 Include score-neutral editorial advice
   --schema-target <target>     schema (default) or google: provider field checks
+  --allow-loopback             On a loopback site (localhost), replace schema URL errors
+                               caused only by that origin with one info note
   --format <name>   terminal (default), json, sarif, html, markdown, github, or junit
   --output <file>   Write the report to a file instead of standard output
   --fail-on <level> Exit 1 on findings at this level: error (default), warning, or none
@@ -47,7 +50,7 @@ Options for "audit":
   --discovery-base <path> URL only: deployment base for --discovery
   --github-output <file> Write annotations from the same audit
   --summary-output <file> Write Markdown summary from the same audit
-  --sarif-root <path> SARIF only: the build directory's path from the repository root
+  --sarif-root <path> SARIF and GitHub annotations: the build directory's path from the repository root
   --max-pages <n>   URL only: page cap, or "unlimited" (default: 500)
   --allow-origin <origin>
                     URL only, repeatable: another origin the crawl may follow
@@ -68,6 +71,7 @@ Options for "doctor":
   --url <page>      Also probe one deployed page. Without it, local files prove nothing deployed
   --dist <dir>      Build output directory (default: dist)
   --public-dir <d>  Public directory (default: public)
+  --provider <name> Check this host's file instead of detecting one (the names "fix" accepts)
   --print           Print evidence-based manual advice without executing or writing config
   --json            Print a machine-readable report
 
@@ -80,6 +84,10 @@ Options for "fix":
 Options for "indexnow prepare":
   --source <mode> Read sanitized cache input (default) or explicitly load config
   --input <file>  Alternate prepare input; valid only with --source cache
+
+Options for "indexnow submit":
+  --json                  Print one machine-readable JSON object instead of the summary line
+  --summary-output <file> Also write a Markdown summary, for example to $GITHUB_STEP_SUMMARY
 `;
 
 await main();
@@ -186,12 +194,29 @@ async function runIndexNow(args) {
       process.exit(0);
     }
     if (action === 'submit') {
-      const parsed = parseArgs({ args: args.slice(1), allowPositionals: true, options: {} });
+      const parsed = parseArgs({
+        args: args.slice(1),
+        allowPositionals: true,
+        options: {
+          json: { type: 'boolean', default: false },
+          'summary-output': { type: 'string' },
+        },
+      });
       if (parsed.positionals.length > 1) throw new IndexNowInvocationError('indexnow submit accepts at most one queueFile');
       const queueFile = resolve(parsed.positionals[0] ?? join('.astro', 'aeo-cache', 'indexnow', 'pending-v1.json'));
-      const result = await submitIndexNow(queueFile);
-      for (const warning of result.warnings) process.stderr.write(`astro-aeo: warning: ${warning}\n`);
-      process.stdout.write(`astro-aeo indexnow submit: ${result.submitted} submitted, ${result.pending} pending\n`);
+      // Checked before anything is submitted, so a bad path is an invocation error.
+      const summaryFile = parsed.values['summary-output'] === undefined ? undefined : resolveSummaryOutput(parsed.values['summary-output'], { cwd: process.cwd(), queueFile });
+      let result;
+      try {
+        result = await submitIndexNow(queueFile);
+      } catch (error) {
+        // A step that continues on error looks green, so the summary still says why it stopped.
+        throw summaryFile ? writeFailedSubmitSummary(summaryFile, error) : error;
+      }
+      const summaryWarning = summaryFile ? writeSubmitSummary(summaryFile, result) : undefined;
+      const warnings = summaryWarning ? [...result.warnings, summaryWarning] : result.warnings;
+      for (const warning of warnings) process.stderr.write(`astro-aeo: warning: ${warning}\n`);
+      process.stdout.write(parsed.values.json ? formatSubmitJson({ ...result, warnings }) : `astro-aeo indexnow submit: ${result.submitted} submitted, ${result.pending} pending\n`);
       process.exit(result.strictFailure ? 1 : 0);
     }
     throw new IndexNowInvocationError('indexnow requires "prepare" or "submit"');

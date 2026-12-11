@@ -5,7 +5,7 @@ const object = (properties) => ({ type: 'object', additionalProperties: false, r
 export function buildAnalyticsEventSchema() {
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
-    $id: 'https://raw.githubusercontent.com/ZAAI-com/Astro-AEO/main/schema/analytics-event-v1.schema.json',
+    $id: 'https://raw.githubusercontent.com/ZAAI-com/Astro-AEO/main/astro-aeo/schema/analytics-event-v1.schema.json',
     title: 'Astro-AEO request observation, version 1',
     ...object({
       version: { const: 1 },

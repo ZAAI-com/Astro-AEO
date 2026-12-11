@@ -76,6 +76,18 @@ describe('update-benchmark-baseline', () => {
     expect(result.stderr).toContain('Refusing to record an incomplete benchmark: Cloudflare bundle sizes were not recorded');
   });
 
+  test('refuses empty or non-numeric measurements, and bundles without their integration deltas', async () => {
+    const { deltaRawBytes: _raw, deltaGzipBytes: _gzip, ...withoutDeltas } = completeReport().bundles.node;
+    const report = { ...completeReport(), package: { packedBytes: '500000', unpackedBytes: 1900000 }, requests: {}, bundles: { node: withoutDeltas, cloudflare: {} } };
+    const result = await update('empty-containers', report);
+    expect(result.status).not.toBe(0);
+    expect(result.written).toBe(false);
+    expect(result.stderr).toContain('Refusing to record an incomplete benchmark: package sizes were not recorded; request benchmarks were not recorded; Node integration deltas were not recorded (pass --node-baseline-bundle); Cloudflare bundle sizes were not recorded');
+    const sizesOnly = await update('sizes-without-deltas', { ...completeReport(), bundles: { ...completeReport().bundles, node: withoutDeltas } }, ['--sizes-only']);
+    expect(sizesOnly.status).not.toBe(0);
+    expect(sizesOnly.stderr).toContain('Refusing to record an incomplete benchmark (--sizes-only): Node integration deltas were not recorded (pass --node-baseline-bundle)');
+  });
+
   test('--sizes-only needs the package sizes and both bundles, not the timings', async () => {
     const timingsMissing = await update('sizes', { ...completeReport(), requests: null, cloudflareStartupMs: null }, ['--sizes-only']);
     expect(timingsMissing.status).toBe(0);

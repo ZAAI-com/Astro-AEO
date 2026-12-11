@@ -77,7 +77,8 @@ describe('npmCommand', () => {
     // macOS and Linux installers: bin/npm links to lib/node_modules/npm/bin/npm-cli.js.
     await file(join(root, 'unix', 'bin', 'node'));
     await file(join(root, 'unix', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js'));
-    await symlink(join('..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js'), join(root, 'unix', 'bin', 'npm'));
+    // Windows may refuse to create a link (EPERM), and only the tests skipped there read it.
+    if (process.platform !== 'win32') await symlink(join('..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js'), join(root, 'unix', 'bin', 'npm'));
     // Windows installer: npm.cmd and node_modules/npm beside node.exe.
     await file(join(root, 'windows', 'node.exe'));
     await file(join(root, 'windows', 'node_modules', 'npm', 'bin', 'npm-cli.js'));
@@ -85,6 +86,8 @@ describe('npmCommand', () => {
     // Another npm earlier on PATH (a version manager shim), and a Node with no npm beside it.
     await file(join(root, 'manager', 'npm'));
     await file(join(root, 'manager', 'npm.cmd'));
+    // A Windows shim that a shell would run before the npm.cmd beside node.exe.
+    await file(join(root, 'shim', 'npm.exe'));
     await file(join(root, 'bare', 'bin', 'node'));
     await mkdir(join(root, 'empty'));
   });
@@ -113,10 +116,20 @@ describe('npmCommand', () => {
       { ...unix, env: { PATH: join(root, 'empty') } },
       { ...unix, env: {} },
       { execPath: join(root, 'bare', 'bin', 'node'), platform: /** @type {NodeJS.Platform} */ ('linux'), env: { PATH: join(root, 'unix', 'bin') } },
-      { execPath: join(root, 'windows', 'node.exe'), platform: /** @type {NodeJS.Platform} */ ('win32'), env: { Path: [join(root, 'manager'), join(root, 'windows')].join(';') } },
     ]) {
       expect(npmCommand(['view'], context)).toEqual(['npm', ['view']]);
     }
+  });
+
+  // The platform is injected and the PATH uses ';', so these run on every host, Windows included.
+  test('keeps npm from PATH when an earlier PATH folder holds another npm.cmd (Windows layout)', () => {
+    const execPath = join(root, 'windows', 'node.exe');
+    expect(npmCommand(['view'], { env: { Path: [join(root, 'manager'), join(root, 'windows')].join(';') }, execPath, platform: 'win32' })).toEqual(['npm', ['view']]);
+  });
+
+  test('keeps npm from PATH when an earlier PATH folder holds npm.exe (Windows layout)', () => {
+    const execPath = join(root, 'windows', 'node.exe');
+    expect(npmCommand(['pack'], { env: { Path: [join(root, 'shim'), join(root, 'windows')].join(';') }, execPath, platform: 'win32' })).toEqual(['npm', ['pack']]);
   });
 
   test.skipIf(process.platform === 'win32')('runs the same npm version as npm from PATH on this machine', () => {

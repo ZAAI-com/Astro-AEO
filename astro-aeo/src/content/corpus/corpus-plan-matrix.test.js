@@ -307,21 +307,40 @@ describe('unversioned corpus plan edges', () => {
     ]);
   });
 
-  test('reports a manifest when no family produced an artifact', async () => {
-    // Locale families plan one set per host-local locale, so no page means no artifact.
-    const plan = await planCorpusArtifacts({ ...matrixInput('locale', ['en'], {}), pages: [] });
-    expect(plan.artifacts).toEqual([]);
-    expect(plan.manifest).toBeUndefined();
-    expect(plan.diagnostics).toEqual([
-      {
-        code: 'corpus-manifest-canonical-missing',
-        severity: 'error',
-        message: 'The enabled corpus families produced no canonical artifact.',
-      },
-    ]);
+  const NO_ELIGIBLE_MANIFEST = {
+    code: 'corpus-manifest-no-eligible-pages',
+    severity: 'info',
+    message:
+      '1 corpus manifest was not written because no page in its scope is eligible for the corpus (noindex, no-llms, no-llms-full or excluded from the corpus), or because a rag:record hook dropped every record of a RAG file that the host manifest needs as a canonical artifact (archive manifests of versions are cut from it).',
+    details: { pathnames: ['/llms/manifest.json'] },
+  };
+
+  // With the default `pages.respectNoindex`, a noindex page never reaches the planner, so an
+  // all-noindex site plans an empty inventory. Opted-out pages reach it and are not eligible.
+  const optedOut = (/** @type {any} */ entry) => ({ ...entry, aeoTokens: ['no-llms', 'no-llms-full'], directives: { ...entry.directives, includeInLlms: false, includeInLlmsFull: false } });
+  describe.each(MODES)('without an eligible page (%s)', (mode) => {
+    test.each([
+      ['every page noindex', () => []],
+      ['every page opted out', (/** @type {any[]} */ pages) => pages.map(optedOut)],
+    ])('%s: no manifest, one info and no error', async (_name, pagesOf) => {
+      const request = matrixInput(mode, ['en', 'fr'], {});
+      const plan = await planCorpusArtifacts({ ...request, pages: pagesOf(request.pages) });
+      expect(plan.manifest).toBeUndefined();
+      expect(plan.manifestText).toBeUndefined();
+      expect(plan.diagnostics).toEqual([NO_ELIGIBLE_MANIFEST]);
+
+      const withRag = matrixInput(mode, ['en', 'fr'], { rag: { enabled: true, publish: true } });
+      const ragPlan = await planCorpusArtifacts({ ...withRag, pages: pagesOf(withRag.pages) });
+      expect(ragPlan.manifest).toBeUndefined();
+      expect(ragPlan.artifacts.some((artifact) => artifact.kind === 'rag')).toBe(false);
+      // Locale families plan one RAG file per host-local locale, and there is none to skip.
+      const skippedRag = mode === 'locale' ? [] : ['rag-no-eligible-pages info'];
+      expect(ragPlan.diagnostics.map((diagnostic) => `${diagnostic.code} ${diagnostic.severity}`)).toEqual([...skippedRag, 'corpus-manifest-no-eligible-pages info']);
+    });
   });
 
   test('reports a manifest when an active locale has no canonical artifact', async () => {
+    // Eligible pages without a canonical artifact are a misconfiguration: the error stays.
     // A topology narrower than this host's locales puts both on the legacy root,
     // which claims only the first locale.
     const plan = await planCorpusArtifacts({ ...matrixInput('global', ['en', 'fr'], {}), topologyLocaleCount: 1 });
@@ -334,5 +353,34 @@ describe('unversioned corpus plan edges', () => {
         message: 'No canonical corpus artifact exists for every active locale.',
       },
     ]);
+  });
+
+  // Eligibility is a page-level fact. Indexable pages that a configuration choice keeps out of
+  // every enabled family are eligible, so a manifest without a canonical artifact stays an error.
+  test.each([
+    ['no companion and only llms.txt on', { markdown: { enabled: false }, corpus: { full: { enabled: false } } }],
+    ['llms.txt off and llms-full.txt in index mode without a homepage', { corpus: { index: { enabled: false }, full: { mode: 'index' } } }],
+  ])('eligible pages that no enabled family covers keep the error (%s)', async (_name, options) => {
+    const pages = localePages('en').filter((entry) => entry.pathname !== '/en/');
+    const plan = await planCorpusArtifacts({ ...matrixInput('global', ['en'], {}), pages, config: resolveConfig({ ...options, corpus: { ...options.corpus, manifest: { enabled: true } } }) });
+    expect(plan.manifest).toBeUndefined();
+    expect(plan.diagnostics).toEqual([
+      {
+        code: 'corpus-manifest-canonical-missing',
+        severity: 'error',
+        message: 'No canonical corpus artifact exists for every active locale.',
+      },
+    ]);
+  });
+
+  // The page-level check only adds to an empty scope: pages an enabled family still lists keep
+  // their manifest, though they fail it (here every page is opted out of llms-full.txt alone).
+  test('pages listed by an enabled family keep the manifest though none passes the page-level check', async () => {
+    const request = matrixInput('global', ['en'], {});
+    const pages = request.pages.map((entry) => ({ ...entry, aeoTokens: ['no-llms-full'] }));
+    const plan = await planCorpusArtifacts({ ...request, pages });
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.manifest.locales.map((/** @type {any} */ locale) => locale.canonicalArtifact)).toEqual(['/docs/llms.txt']);
+    expect(plan.manifest.pages.map((/** @type {any} */ record) => record.id)).toEqual(['/en/', '/en/guide']);
   });
 });

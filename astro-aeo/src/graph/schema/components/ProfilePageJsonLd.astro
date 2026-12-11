@@ -2,6 +2,7 @@
 import EntityJsonLd from './EntityJsonLd.astro';
 
 type Props = import('../../../entries/components.js').ProfilePageJsonLdProps;
+// A list or page wrapper takes no additionalTypes: one passed anyway is dropped, not written.
 ---
 
-<EntityJsonLd {...Astro.props} type="ProfilePage" />
+<EntityJsonLd {...Astro.props} additionalTypes={undefined} type="ProfilePage" />

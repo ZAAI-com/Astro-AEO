@@ -17,7 +17,9 @@ describe('published configuration schema', () => {
     const adapter = (value) => conforms({ analytics: { adapter: value } });
     expect(adapter({ type: 'webhook', url: 'https://hooks.example.test:8443/v1?team=a' })).toBe(true);
     expect(adapter({ type: 'opentelemetry', endpoint: 'https://[::1]:4318/v1/metrics' })).toBe(true);
-    for (const url of ['https://hooks.example.test:99999', 'https://user:secret@hooks.example.test', 'https://hooks.example.test/#x', 'http://hooks.example.test']) {
+    // Leading zeros in a port, as `new URL` accepts them.
+    for (const url of ['https://hooks.example.test:00080/v1', 'https://hooks.example.test:065535']) expect(adapter({ type: 'webhook', url }), url).toBe(true);
+    for (const url of ['https://hooks.example.test:99999', 'https://hooks.example.test:0065536', 'https://user:secret@hooks.example.test', 'https://hooks.example.test/#x', 'http://hooks.example.test']) {
       expect(adapter({ type: 'webhook', url }), url).toBe(false);
     }
     expect(adapter({ type: 'jsonl', path: '.astro/aeo-analytics/events-v1.jsonl' })).toBe(true);
@@ -39,6 +41,16 @@ describe('published configuration schema', () => {
     expect(conforms({ pages: { catalogs: [{ module: './catalog.js' }] } })).toBe(true);
     expect(conforms({ pages: { catalogs: [{}] } })).toBe(false);
     expect(conforms({ pages: { catalogs: [{ module: '' }] } })).toBe(false);
+  });
+
+  test('section matches accept a { locale, path } object like resolveConfig does', () => {
+    const match = (value) => conforms({ corpus: { index: { sections: [{ title: 'S', match: value }] } } });
+    for (const valid of ['/', ['/blog/**'], { locale: 'en' }, { locale: ['fr', 'de'] }, { path: '/blog/**' }, { locale: 'fr', path: ['/blog/**', '/news/**'] }]) {
+      expect(match(valid), JSON.stringify(valid)).toBe(true);
+    }
+    for (const invalid of [{}, { lang: 'en' }, { locale: 'en', pathname: '/x' }, { locale: '' }, { locale: [] }, { locale: [''] }, { path: 1 }, { path: [] }]) {
+      expect(match(invalid), JSON.stringify(invalid)).toBe(false);
+    }
   });
 
   test('publishes development dynamic-route discovery modes', () => {
@@ -213,6 +225,7 @@ function matches(value, schema) {
   if (schema.type === 'object' || (isObject(value) && (schema.required || schema.properties))) {
     if (!isObject(value)) return false;
     if (schema.required?.some((key) => !(key in value))) return false;
+    if (schema.minProperties !== undefined && Object.keys(value).length < schema.minProperties) return false;
     for (const [key, child] of Object.entries(value)) {
       if (schema.properties?.[key]) {
         if (!matches(child, schema.properties[key])) return false;

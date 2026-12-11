@@ -1,6 +1,7 @@
 // @ts-check
 import { inspectRootPathname } from '../../../base/shared/match.js';
 import { planMarkdownUnits } from '../markdown-units.js';
+import { splitOversizedUnit } from './split-units.js';
 import { canonicalJson, sha256Digest } from '../../../base/shared/hash.js';
 import { compareCodeUnits } from '../../../base/shared/compare.js';
 import { normalizePublishedText } from '../corpus-tokenizer.js';
@@ -73,12 +74,27 @@ export async function planRagRecords(pages, input) {
     /** @type {string[]} */
     let chunkHeadings = [];
     const joined = (/** @type {typeof units} */ items) => items.map((unit) => unit.text).join('\n\n');
-    const flush = async () => {
+    /** @param {string} [message] */
+    const flush = async (message = OVER_BUDGET.indivisible) => {
       if (!pending.length) return;
       const value = joined(pending);
       const oversized = (await input.count(value)) > input.maxTokens;
       records.push(await record('chunk', value, ++chunkIndex, [...new Set(chunkHeadings)], oversized));
-      if (oversized) diagnostics.push({ code: 'rag-chunk-over-budget', severity: 'warning', pathname: page.pathname, message: 'An indivisible Markdown unit exceeds the RAG token budget and was retained whole.' });
+      if (oversized) diagnostics.push({ code: 'rag-chunk-over-budget', severity: 'warning', pathname: page.pathname, message });
+      pending = [];
+      chunkHeadings = [];
+    };
+    /** Each piece of a split unit is its own record. Every piece carries the
+     * heading path in front of the unit; its leading headings go with the
+     * first piece and its trailing headings with the last.
+     * @param {string[]} pieces @param {typeof units[number]} unit @param {string[]} path */
+    const emitPieces = async (pieces, unit, path) => {
+      for (const [index, piece] of pieces.entries()) {
+        const headings = [...path, ...(index === 0 ? unit.headings.slice(0, unit.leading) : []), ...(index === pieces.length - 1 ? unit.headings.slice(unit.leading) : [])];
+        const oversized = (await input.count(piece)) > input.maxTokens;
+        records.push(await record('chunk', piece, ++chunkIndex, [...new Set(headings)], oversized));
+        if (oversized) diagnostics.push({ code: 'rag-chunk-over-budget', severity: 'warning', pathname: page.pathname, message: OVER_BUDGET.piece });
+      }
       pending = [];
       chunkHeadings = [];
     };
@@ -91,19 +107,46 @@ export async function planRagRecords(pages, input) {
         if ((await input.count(joined(section))) <= input.maxTokens && (await input.count(joined([...pending, ...section]))) > input.maxTokens) await flush();
       }
       if (pending.length && (await input.count(joined([...pending, unit]))) > input.maxTokens) await flush();
-      for (const heading of unit.headings) {
-        const level = /^ {0,3}(#{1,6})(?:[ \t]|$)/.exec(heading)?.[1].length ?? (/\n {0,3}=+/.test(heading) ? 1 : 2);
-        activeHeadings = activeHeadings.filter((entry) => entry.level < level);
-        activeHeadings.push({ level, text: heading });
-      }
+      const outer = activeHeadings;
+      activeHeadings = withHeadings(activeHeadings, unit.headings);
       if (!pending.length) chunkHeadings = activeHeadings.map((entry) => entry.text);
       chunkHeadings.push(...unit.headings);
       pending.push(unit);
-      if ((await input.count(joined(pending))) > input.maxTokens) await flush();
+      if ((await input.count(joined(pending))) > input.maxTokens) {
+        // A unit over the budget on its own: split a table, list or fence
+        // into records of its own, so the records around it keep their text.
+        const split = pending.length === 1 ? await splitOversizedUnit(unit, input) : null;
+        if (split?.pieces)
+          await emitPieces(
+            split.pieces,
+            unit,
+            withHeadings(outer, unit.headings.slice(0, unit.leading)).map((entry) => entry.text),
+          );
+        else await flush(split?.reason === 'header' ? OVER_BUDGET.header : OVER_BUDGET.indivisible);
+      }
     }
     await flush();
   }
   return { records, diagnostics };
+}
+
+const OVER_BUDGET = {
+  indivisible: 'An indivisible Markdown unit exceeds the RAG token budget and was retained whole.',
+  header: 'A table or code fence exceeds the RAG token budget and was retained whole, because its header or fence lines would cost more than half the budget in every piece.',
+  piece: 'A single table row, list item or code line exceeds the RAG token budget and was retained whole.',
+};
+
+/** The heading path after `headings`: each heading replaces the entries at
+ * its level and below.
+ * @param {ReadonlyArray<{ level: number; text: string }>} active @param {readonly string[]} headings */
+function withHeadings(active, headings) {
+  let path = [...active];
+  for (const heading of headings) {
+    const level = /^ {0,3}(#{1,6})(?:[ \t]|$)/.exec(heading)?.[1].length ?? (/\n {0,3}=+/.test(heading) ? 1 : 2);
+    path = path.filter((entry) => entry.level < level);
+    path.push({ level, text: heading });
+  }
+  return path;
 }
 
 /** Replacements may enrich flat metadata; identity, text and measurements are

@@ -28,11 +28,11 @@ attributes are checked both offline and live, except on noindex pages.
 
 | Option | Meaning |
 |---|---|
-| `--format <name>` | `terminal` (default), `json`, `sarif`, `html`, `markdown`, `github`, or `junit`. All seven render the same report. |
+| `--format <name>` | `terminal` (default), `json`, `sarif`, `html`, `markdown`, `github`, or `junit`. All seven render the same report. `terminal` and `markdown` (also what `--summary-output` writes) show the first 5 findings of each rule ID within its category, then one line such as `... and 168 more [rule-id] (full list: --format json)`; the totals stay complete. `json`, `sarif`, `html`, `junit` and `github` (annotations, each tied to a file line) list every finding. |
 | `--output <file>` | Write the report to a file (temporary file, then rename) and print nothing to standard output. |
 | `--fail-on <level>` | `error` (default), `warning`, or `none`. A `junit` report fails exactly these findings' cases; the others pass with their message in `<system-out>`. |
 | `--github-output <file>` / `--summary-output <file>` | Export annotations and Markdown from the same audit, without another crawl. |
-| `--sarif-root <path>` | SARIF and build directory only. The build directory's path from the repository root (`.` for the root itself), so GitHub code scanning finds the files. See [SARIF paths](#sarif-paths). |
+| `--sarif-root <path>` | Build directory only, with `--format sarif`, `--format github` or `--github-output`. The build directory's path from the repository root (`.` for the root itself), so GitHub code scanning and annotations find the files. See [SARIF paths](#sarif-paths). |
 | `--discovery` | URL only. Opt in to bounded discovery, sitemap, and manifest/content checks. |
 | `--discovery-base <path>` | URL only, requires `--discovery`. Deployment base (default `/`). |
 | `--no-score` | Omit scores and per-finding deductions. |
@@ -41,6 +41,7 @@ attributes are checked both offline and live, except on noindex pages.
 | `--allow-origin <origin>` | URL only, repeatable. Another origin the crawl may follow. |
 | `--timeout <ms>` | URL only. Per-request timeout, default `10000`. |
 | `--concurrency <n>` | URL only. Parallel requests from `1` to `32`, default `8`. |
+| `--allow-loopback` | Accept a development build whose site origin is a loopback origin. See [Loopback development builds](#loopback-development-builds). |
 
 Exit codes: `0` pass, `1` findings at or above `--fail-on`, `2` bad invocation or a target that cannot
 be reached. Scores never affect the exit code.
@@ -64,10 +65,26 @@ existing readiness-v1 reports; severity, not readiness, controls failure.
 
 Audit source regions refer to the **audited rendered HTML or companion Markdown**, never guessed
 Astro/MDX source lines. Columns are one-based UTF-16, with exclusive end columns. Ambiguous locations
-are omitted. SARIF file regions use paths relative to the audited build root unless `--sarif-root` is
-given (see [SARIF paths](#sarif-paths)). URL-only findings keep URL evidence and receive Action
+are omitted. SARIF file regions and GitHub annotations use paths relative to the audited build root
+unless `--sarif-root` is given (see [SARIF paths](#sarif-paths)). URL-only findings keep URL evidence and receive Action
 annotations/summary entries without a fictitious repository file. The composite Action creates
 SARIF, annotations, and its summary from one audit.
+
+### Loopback development builds
+
+A build made with `site: 'http://localhost:4322'` puts that origin into every JSON-LD URL and ID,
+and the schema graph validator rejects loopback hosts, so the audit reports an error for each of
+them and exits `1`. With `--allow-loopback`, and only when the audited site origin (from the build
+metadata, or the URL target) is a loopback origin, the page scan leaves out each finding of
+`schema.invalid-validation-url`, `schema.unsafe-url`, `schema.invalid-id`,
+`schema.invalid-reference` and `schema.relative-url-base-missing` whose only defect is that
+origin: the offending value is checked again with the origin's host swapped for a public one, and
+the finding is left out only if the value then passes. One info finding,
+`audit-loopback-site-allowed`, says how many it replaced; it deducts nothing, and the replaced
+findings count nowhere. A loopback URL on another origin, a value with a second defect
+(credentials, an unsafe scheme) and every finding read from the build diagnostics manifest (which
+carries no URL) keep their errors. On a site that is not loopback the flag changes nothing, and
+without it the output is unchanged. The composite Action passes the flag through its `args` input.
 
 ### SARIF paths
 
@@ -90,13 +107,19 @@ npx astro-aeo audit dist --format sarif --output aeo.sarif --sarif-root site/dis
   keeps its path in the result's `properties.file`.
 - Separators are `/`, a trailing `/` is ignored, and `#`, `?` and spaces are percent-encoded. An
   absolute path, a drive, a URL or a `..` segment is a usage error (exit `2`), and so is the option
-  with another format or a URL target.
+  with a URL target or with a format other than `sarif` or `github` (unless `--github-output` is
+  given).
+- GitHub annotations (`--format github` and `--github-output`) read their `file` from the repository
+  root too, so the option writes the same paths there: `file=site/dist/blog/index.html` and
+  `file=site/src/catalog.mjs`. A source file outside the repository gets no `file`, and its path is
+  added to the message. Without the option, annotations keep their build-relative paths.
 
 The limit: code scanning can only show a file that is in the commit. Build output is usually
 git-ignored, so a finding in `dist/` still names a path the repository does not have; the option
 makes that path correct, not present. Findings on committed files (a source file from a build
 diagnostic, or build output you commit) resolve to the real file. GitHub's documentation does not
-say how it shows an alert whose file is missing. The composite Action passes `--sarif-root` for you.
+say how it shows an alert whose file is missing. The composite Action passes `--sarif-root` for you,
+so with `astro-aeo` 2.3.0 or later its annotations name the same paths as its SARIF report.
 
 Cross-page JSON-LD references use definitions in all observed pages; unvisited live targets stay
 unknown. Exact duplicate visible main content is warned only for substantial, indexable pages within
@@ -129,6 +152,21 @@ JSON-LD. Required Google fields produce warnings with the existing readiness ded
 `--fail-on` behavior; recommendations remain informational. Both flags work for build directories
 and live URLs, with all report formats. Neither flag changes the integration's on-build audit or
 `validate`.
+
+Every audit also checks schema.org property domains (`schema.property-outside-domain`, a warning):
+a property on a JSON-LD node whose types do not define it, themselves or through a parent type,
+such as `brand` on a `SoftwareApplication`. The message names up to five types that declare the
+property. It reads every JSON-LD script of the rendered page, the integration's managed graph
+included, and checks each node with an `@type` at any depth when the script's `@context` is
+schema.org (`https://schema.org` or `http://schema.org`, with or without a trailing slash, as the
+context or as `@vocab`). It skips nodes with a type the vocabulary does not know, keys that start
+with `@` or contain `:`, terms an object context defines, the property a Role node qualifies, and
+`-input` and `-output` constraints on an Action whose base property the Action or the node holding
+it defines (`query-input` on a `SearchAction`, `mathExpression-input` on a `SolveMathAction` under a
+`MathSolver`). With several types, one defining type is enough.
+The vocabulary is generated from the installed `schema-dts`, so it matches what the typed builders
+accept, pending schema.org terms included. The build's `validation.onBuild: 'recommended'` does
+not run it: its page model carries no `@context`.
 
 Schema.org validity and Google support are distinct. `FAQPage` and `TechArticle` output remains
 available, but neither receives a current Google profile here. Explicit `eligibility="google"`
@@ -271,6 +309,9 @@ Paths are relative to this folder.
 | `report.js` | Builds and serializes the deterministic `AuditReportV1`, with a total order over findings. |
 | `local.js` | `auditDist`: the offline audit of a build directory. Runs `validateDist` and reads the private `.astro/aeo-cache` manifests when they exist. |
 | `live.js` | `auditLive`: the anonymous, bounded crawl of a deployed site. |
+| `vocabulary.js` | `propertiesOutsideDomain`: the `schema.property-outside-domain` check over one parsed JSON-LD script, reading the generated table. |
+| `schema-vocabulary.js` | Generated, never edited: every schema.org type `schema-dts` declares, with its parent types and its own properties (`node ops/generators/generate-schema-vocabulary.mjs`). |
+| `loopback.js` | `--allow-loopback`: decides whether a schema finding is caused only by the site's loopback origin, and collapses the marked findings into one `audit-loopback-site-allowed` note after deduplication. |
 | `live-discovery.js` | The `--discovery` checks of a deployed site's advertised discovery and corpus artifacts. |
 | `build.js` | `recommendedAuditDiagnostics`: the offline rules a build can answer from its page model, as diagnostics for `validation.onBuild: 'recommended'`. Build time. |
 | `validate.js` | `validateDist` and `ValidateResult`: the frozen checks of `astro-aeo validate`. |
@@ -278,11 +319,13 @@ Paths are relative to this folder.
 | `cli/audit.js` | `runAudit`: parses the `astro-aeo audit` flags, runs a local or live audit, renders and writes the outputs, and returns the exit status. |
 | `cli/validate-report.js` | The frozen human and JSON output of `astro-aeo validate`. |
 | `cli/formats/audit-formats.js` | The format table and dispatcher. |
-| `cli/formats/terminal.js` | Terminal format. |
-| `cli/formats/github.js` | GitHub Actions annotations. |
+| `cli/formats/terminal.js` | Terminal format, with repeated findings collapsed per rule. |
+| `cli/formats/collapse.js` | `collapseFindings`: the first `SHOWN_PER_RULE` (5) findings of each rule ID per category, then one entry counting the rest. Used by the terminal and Markdown formats only. |
+| `cli/formats/github.js` | GitHub Actions annotations, with paths from the build root, or from the repository root under `--sarif-root`. |
+| `cli/formats/repository-path.js` | `repositoryPath`: a finding's file from the repository root, shared by `sarif.js` and `github.js`. |
 | `cli/formats/sarif.js` | SARIF 2.1.0, with paths from the build root, or from the repository root under `--sarif-root`. |
 | `cli/formats/html.js` | A self-contained HTML page with no script and a hash-based CSP. |
-| `cli/formats/markdown.js` | Markdown summary. |
+| `cli/formats/markdown.js` | Markdown summary (also `--summary-output`), with repeated findings collapsed per rule. |
 | `cli/formats/junit.js` | JUnit XML, one suite per category. |
 
 ### Allowed imports
@@ -302,6 +345,10 @@ Enforced by `testing/checks/architecture.test.js`.
   when the registry lists a code no source mentions.
 - `docs/rules.md` is generated from the registry (`node ops/generators/generate-rule-docs.mjs`,
   run in `astro-aeo/`) and `rules.test.js` compares it byte for byte. Never edit it by hand.
+- `schema-vocabulary.js` is generated from the installed `schema-dts` and compared byte for byte
+  by `ops/generators/schema-vocabulary.test.js`; after a `schema-dts` upgrade, regenerate it with
+  `node ops/generators/generate-schema-vocabulary.mjs` in `astro-aeo/`. Only `vocabulary.js` reads
+  it, and the whole folder is in the Node zone, so it never enters a server build.
 - The order of `AUDIT_CATEGORIES` is part of the report contract.
 - `site-rules.js` runs over `PageFacts`, which `local.js` (a build directory), `live.js` (an
   anonymous, origin-allowlisted crawl) and `build.js` (`validation.onBuild: 'recommended'`) each
@@ -320,10 +367,17 @@ Enforced by `testing/checks/architecture.test.js`.
 - `regions.js` locations point only into audited bytes (rendered HTML or a Markdown companion),
   never into inferred Astro or MDX source.
 - The companion rules ignore Markdown code through `markdownCodeRanges` alone: fenced blocks
-  (indented up to three spaces within their list item, backticks or tildes, unclosed ones running
-  to the end) and code spans of any backtick run, across line breaks within a paragraph.
-  `markdown-html-residue` searches the same masked text as `markdownRegion`, so the finding and its
-  location always agree. Indented code blocks without a fence are not masked.
+  (indented up to three spaces within their list item or block quote, backticks or tildes, unclosed
+  ones running to the end of their list item, block quote or document; a line with fewer quote
+  markers ends one, since a fence has no lazy continuation) and code spans of any backtick run,
+  across line breaks within a paragraph. A backtick run after an odd number of backslashes opens no
+  code span (it can still close one), and an HTML block of CommonMark types 1 to 7 ends the
+  paragraph and holds no code, so no backticks pair across it and no fence opens in it. Type 7, a
+  line holding only one complete open or closing tag (such as `<custom-el>` or `</span>`), starts
+  a block only where no paragraph is open, so a lazy continuation line is still paragraph text.
+  Inside a block quote a fence is masked line by line after the quote markers, so masking blanks
+  only code and every offset stays in place. `markdown-html-residue` searches the same masked text as `markdownRegion`, so the
+  finding and its location always agree. Indented code blocks without a fence are not masked.
 - `live.js` sends no cookie, authorization or caller header, contacts only allowlisted origins,
   checks every redirect hop against that list, and queues each breadth-first level in sorted
   order, so which pages fit under the cap never depends on response timing.
@@ -332,9 +386,10 @@ Enforced by `testing/checks/architecture.test.js`.
   an unvisited page target stays unknown rather than missing.
 - `--github-output` and `--summary-output` render the same report object as the main output: one
   audit observation feeds every export.
-- SARIF without `--sarif-root` keeps its bytes (`AUDITROOT`, build-root paths). The `PROJECT_FILE`
-  symbol never reaches JSON; only SARIF with `--sarif-root` reads it, to place a source file under
-  the project root.
+- SARIF and GitHub annotations without `--sarif-root` keep their bytes (`AUDITROOT`, build-root
+  paths). With it, both take every path from `repositoryPath` (`cli/formats/repository-path.js`),
+  so they name the same files. The `PROJECT_FILE` symbol never reaches JSON; only that helper reads
+  it, to place a source file under the project root.
 - `local.js` refuses a build root reached through a symbolic link (`UnsafeAuditRootError`), and
   never reports an absolute path or a source body from the private manifests.
 - Audit HTML gets its Content-Security-Policy from `src/commands/cli/csp.js`, with exact hashes and
@@ -355,11 +410,13 @@ All audit tests run in the `unit` project.
 | `regions.test.js` | Source locations. |
 | `score.test.js`, `report.test.js` | Scoring, report order, byte-stable serialization and the wire schema keys. |
 | `local.test.js` | Offline audit over temporary builds and `fixtures/prebuilt/dist-broken`. |
+| `vocabulary.test.js` | `schema.property-outside-domain`: own, inherited and multiple-parent types, several types, nesting, contexts, Role and Action exceptions. The table's freshness is checked by `ops/generators/schema-vocabulary.test.js`. |
+| `loopback.test.js` | `--allow-loopback` offline and live: the note, a foreign loopback URL, a second defect, a site that is not loopback, a manifest finding. |
 | `live.test.js`, `live-discovery.test.js` | Crawl against a local HTTP server or an injected `fetch`, and bounded discovery. |
 | `build.test.js` | Diagnostics for `validation.onBuild: 'recommended'`. |
 | `validate.test.js`, `validate-corpus.test.js` | The validator, over `fixtures/prebuilt/` and temporary corpora. |
 | `cli/audit-cli.test.js` | `audit` and `validate` through the bin (`CLI_BIN`), over `prebuilt/dist-valid` and `prebuilt/dist-broken`. |
-| `cli/formats/audit-formats.test.js` | Every output format. |
+| `cli/formats/audit-formats.test.js` | Every output format, and which ones collapse repeated findings. |
 | `cli/validate-report.test.js` | The frozen validator text. |
 
 `fixtures/prebuilt/dist-valid`, `dist-broken` and `dist-nollms` are frozen inputs:

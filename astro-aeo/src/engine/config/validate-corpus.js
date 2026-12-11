@@ -1,9 +1,44 @@
 // @ts-check
-// Validators for the `corpus` section: small, chunks, manifest, tokenizer, compression and
-// the runtime page limit.
+// Validators for the `corpus` section: section match objects, small, chunks, manifest,
+// tokenizer, compression and the runtime page limit.
 import { isPlainObject } from '../../base/shared/object-path.js';
 import { AeoConfigError } from '../../base/shared/errors.js';
 import { assertOptionObject, cloneConfigJson, isModuleReference, isRemoteModuleString, resolveBoolean, resolvePositiveSafeInteger } from './primitives.js';
+
+const SECTION_MATCH_KEYS = ['locale', 'path'];
+
+/**
+ * Checks the `{ locale, path }` form of `corpus.index.sections[i].match`. Only a plain object
+ * is checked: strings, arrays, regular expressions and functions pass unchanged, as before.
+ * A key set to `undefined` counts as absent, like everywhere else in the configuration.
+ *
+ * @param {unknown} sections
+ */
+export function validateSectionMatches(sections) {
+  if (!Array.isArray(sections)) return;
+  sections.forEach((rule, index) => {
+    if (!isPlainObject(rule) || !isPlainObject(rule.match)) return;
+    const label = `corpus.index.sections[${index}].match`;
+    const keys = Object.keys(rule.match).filter((key) => rule.match[key] !== undefined);
+    const unknown = keys.find((key) => !SECTION_MATCH_KEYS.includes(key));
+    if (unknown !== undefined) {
+      throw new AeoConfigError(`astro-aeo: ${label}.${unknown} is not supported; a match object takes only locale and path.`);
+    }
+    if (keys.length === 0) {
+      throw new AeoConfigError(`astro-aeo: ${label} must set locale, path or both.`);
+    }
+    for (const key of keys) {
+      const value = rule.match[key];
+      const valid = isNonEmptyString(value) || (Array.isArray(value) && value.length > 0 && value.every(isNonEmptyString));
+      if (!valid) throw new AeoConfigError(`astro-aeo: ${label}.${key} must be a non-empty string or a non-empty array of non-empty strings.`);
+    }
+  });
+}
+
+/** @param {unknown} value @returns {value is string} */
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.length > 0;
+}
 
 /**
  * @param {import('../../entries/index.js').CorpusSmallOptions | undefined} input

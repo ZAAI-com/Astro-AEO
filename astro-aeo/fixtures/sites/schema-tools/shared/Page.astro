@@ -30,6 +30,8 @@ const before = JSON.stringify(entity);
     <SpeakableJsonLd eligibility="google" />
     <script type="application/ld+json" set:html={serializeJsonLd({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Product', '@id': '#product', name: 'Reviewed tool', offers: { '@type': 'Offer', price: 10 } }, { '@type': 'Person', '@id': '#ada', name: 'Ada' }] })} />
     <ArticleJsonLd headline="Empty authors" author={[]} />
+    <FaqJsonLd items={[{ question: 'Warum?', answer: 'Darum.' }]} inLanguage="de-DE" />
+    <HowToJsonLd name="Veröffentlichen" steps={[{ name: 'Bauen', text: 'Den Build starten.' }]} inLanguage="de-DE" />
     <ProductJsonLd eligibility="google" />
     <SoftwareApplicationJsonLd eligibility="google" />
     <ReviewJsonLd eligibility="google" />
@@ -38,6 +40,10 @@ const before = JSON.stringify(entity);
     <ProfilePageJsonLd eligibility="google" />
     <ServiceJsonLd eligibility="google" />
     <LocalBusinessJsonLd eligibility="google" />
+    <SoftwareApplicationJsonLd additionalTypes={['Product']} entity={{ name: 'Powerbeat', operatingSystem: 'iOS', brand: { '@type': 'Brand', name: 'Powerbeat' }, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' }, aggregateRating: { '@type': 'AggregateRating', ratingValue: 4, ratingCount: 3 } }} eligibility="google" />
+    <SoftwareApplicationJsonLd additionalTypes={['Product']} entity={{ name: 'Powerbeat Lite', brand: { '@type': 'Brand', name: 'Powerbeat' } }} eligibility="google" />
+    <OrganizationJsonLd name="Powerbeat" additionalTypes={['Brand']} />
+    <ArticleJsonLd headline="Release notes" type="BlogPosting" additionalTypes={['NewsArticle']} author="Ada" eligibility="google" />
   </head>
   <body><main><h1>Schema tools</h1><p>Publishing components.</p><p id="immutable">{before === JSON.stringify(entity) ? 'Input unchanged' : 'Input mutated'}</p></main></body>
 </html>

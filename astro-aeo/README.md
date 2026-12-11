@@ -28,7 +28,7 @@ A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its
 - **[llms.txt and llms-full.txt](src/content/corpus/README.md)**: a site index and a full-content file following the [llmstxt.org](https://llmstxt.org/) spec.
 - **[Alternate link tags](src/content/markdown/README.md)**: `<link rel="alternate" type="text/markdown">` injected into every page so crawlers can find the Markdown.
 - **[JSON-LD components](src/graph/schema/README.md#json-ld-components)**: FAQ, how-to, breadcrumb, organization, speakable, article, product, software application, review, item list, dataset, profile page, service, and local business.
-- **[Semantic graph](src/graph/schema/README.md)**: one deterministic, XSS-safe managed Schema.org graph on every eligible page, with typed builders and integrity validation.
+- **[Semantic graph](src/graph/schema/README.md)**: one deterministic, XSS-safe managed Schema.org graph on every eligible page, with typed builders and integrity validation. `createThing` builds an entity of any Schema.org type, or of two types such as `['SoftwareApplication', 'Product']`, and TypeScript checks each property against them.
 - **[Complete head metadata](src/graph/semantic/README.md)**: `AeoHead` owns canonical, robots, Open Graph, Twitter/X, locale, alternate, feed, pagination, author, and graph output without replacing unrelated authored tags.
 - **[robots.txt](src/discovery/README.md)**: allow search and retrieval bots, block training crawlers, with automatic `Sitemap:` and `llms.txt` hints.
 - **[Sitemap](src/discovery/sitemap/README.md)**: auto-wires the official [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/), verifies its build output before adding the `robots.txt` hint, and mirrors the index to a conventional `/sitemap.xml` when that target is free.
@@ -112,12 +112,12 @@ Each feature has its own page.
 | Where each part of the `.md` companions is documented | [Markdown companions](src/content/markdown/README.md) |
 | `.md` companions on every host, and content negotiation | [Serving](src/request/serving/README.md) |
 | `llms.txt`, `llms-full.txt`, sections, small corpora, chunks, manifests, versions, request-time corpora | [Corpus](src/content/corpus/README.md) |
-| Private and published RAG records, LangChain and LlamaIndex mappings | [RAG records](src/content/corpus/rag/README.md) |
+| Private and published RAG records, splitting of oversized tables, lists and code, LangChain and LlamaIndex mappings | [RAG records](src/content/corpus/rag/README.md) |
 | `AeoHead`, canonical, social and graph metadata | [AeoHead and managed metadata](src/graph/semantic/README.md) |
-| Schema graph API, schema corpus, JSON-LD components, Google profiles | [Schema](src/graph/schema/README.md) |
+| Schema graph API, `createThing`, entities with two types (`additionalTypes`), schema corpus, JSON-LD components, Google profiles | [Schema](src/graph/schema/README.md) |
 | `robots.txt`, domain profile, crawler registry | [Discovery](src/discovery/README.md) |
 | Sitemap wiring and the `/sitemap.xml` alias | [Sitemap](src/discovery/sitemap/README.md) |
-| IndexNow prepare and submit | [IndexNow](src/discovery/indexnow/README.md) |
+| IndexNow prepare and submit, JSON output and CI summaries | [IndexNow](src/discovery/indexnow/README.md) |
 | Plugins and their hooks | [Plugin API](src/request/plugins/README.md) |
 | Privacy-first request analytics | [Analytics](src/request/analytics/README.md) |
 | The incremental processing cache and private build evidence | [Processing cache](src/base/cache/README.md) |
@@ -132,7 +132,7 @@ Each feature has its own page.
 | How build and request-time processing fit together | [How It Works](src/engine/integration/README.md) |
 | AI-assisted installation | [Setup prompt](docs/SETUP_PROMPT.md) |
 | Standards status, complementary tools, supported surfaces | [Standards and compatibility](docs/STANDARDS_AND_COMPATIBILITY.md) |
-| Upgrade notes for 1.2, 1.3 and 1.4 | [Migrating from earlier versions](docs/migrating.md) |
+| Upgrade notes from 1.2 to 2.0 | [Migrating from earlier versions](docs/migrating.md) |
 | Development commands and test suites | [Development](testing/README.md) |
 
 ## EmDash CMS
@@ -156,8 +156,11 @@ handler on the Cloudflare, Netlify or Vercel edge. The plugin and the handlers a
 
 `npx astro-aeo audit` checks a build directory or a deployed URL for broken links and anchors,
 duplicate metadata, companion quality, JSON-LD validity and hreflang, in seven report formats.
-Options, scores and content advice are in [Audit](src/commands/audit/README.md); every
-rule is listed in [docs/rules.md](../docs/rules.md).
+Terminal and Markdown reports show the first five findings of each rule and count the rest;
+`--format json` lists them all. `--allow-loopback` accepts a development build whose site is
+`http://localhost`, so its origin alone does not fail the audit. Options, scores and content advice
+are in [Audit](src/commands/audit/README.md); every rule is listed in
+[docs/rules.md](../docs/rules.md).
 
 ## Doctor and fix
 
@@ -187,13 +190,14 @@ are uploaded even when they fail the job. Set `upload-sarif: 'false'` where the 
 `security-events: write`, such as a pull request from a fork. Other inputs: `working-directory`,
 `sarif-file`, and `args` for extra `audit` flags.
 
-Code scanning reads SARIF file paths from the repository root. When `target` is a folder inside the
-repository and your project has `astro-aeo` 2.2.0 or later, the action passes that folder's path
-from the repository root as `--sarif-root`, so `working-directory: site` with `target: dist` reports
-`site/dist/blog/index.html`, and a source file named by a build diagnostic as `site/src/...`. A URL
-target has no files, and an older `astro-aeo` gets the earlier, build-relative paths. Code scanning
-can only show a file that is in the commit: build output is usually git-ignored, so those alerts
-name the right path but have no file to open. See
+Code scanning reads SARIF file paths from the repository root, and GitHub reads annotation paths the
+same way. When `target` is a folder inside the repository and your project has `astro-aeo` 2.2.0
+or later, the action passes that folder's path from the repository root as `--sarif-root`, so
+`working-directory: site` with `target: dist` reports `site/dist/blog/index.html`, and a source
+file named by a build diagnostic as `site/src/...`. With `astro-aeo` 2.3.0 or later the pull
+request annotations use the same paths. A URL target has no files, and an older `astro-aeo` gets
+the earlier, build-relative paths. Code scanning can only show a file that is in the commit: build
+output is usually git-ignored, so those alerts name the right path but have no file to open. See
 [SARIF paths](src/commands/audit/README.md#sarif-paths).
 
 ## Examples
@@ -210,7 +214,7 @@ copy for you ([create-astro-aeo](../bundles/create-astro-aeo/README.md)).
 
 ## Upgrading
 
-Upgrade notes for 1.2, 1.3 and 1.4 are in [astro-aeo/docs/migrating.md](docs/migrating.md).
+Upgrade notes for every release from 1.2 to 2.0 are in [astro-aeo/docs/migrating.md](docs/migrating.md); the 2.0 notes are also below.
 
 <a id="migrating-from-10"></a>
 

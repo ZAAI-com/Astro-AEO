@@ -46,6 +46,7 @@ export async function runAudit(args, context) {
         heuristics: { type: 'boolean', default: false },
         'schema-target': { type: 'string', default: 'schema' },
         'sarif-root': { type: 'string' },
+        'allow-loopback': { type: 'boolean', default: false },
       },
     });
   } catch (error) {
@@ -69,7 +70,10 @@ export async function runAudit(args, context) {
   }
   const target = positionals[0] ?? 'dist';
   const live = /^https?:\/\//i.test(target);
-  if (values['sarif-root'] !== undefined && format !== 'sarif') throw new AuditInvocationError('--sarif-root applies only to --format sarif');
+  // GitHub reads SARIF and annotation paths alike from the repository root.
+  if (values['sarif-root'] !== undefined && format !== 'sarif' && format !== 'github' && values['github-output'] === undefined) {
+    throw new AuditInvocationError('--sarif-root applies only to --format sarif or github, or with --github-output');
+  }
   if (values['sarif-root'] !== undefined && live) throw new AuditInvocationError('--sarif-root applies to a build directory, not a URL');
   const sarifRoot = values['sarif-root'] === undefined ? undefined : repositoryPath(values['sarif-root']);
   /** @type {ReturnType<typeof auditDist> & { scope?: import('../../../entries/index.js').AuditCrawlScope }} */
@@ -85,6 +89,7 @@ export async function runAudit(args, context) {
         discoveryBase: values['discovery-base'],
         heuristics: values.heuristics,
         schemaTarget,
+        allowLoopback: values['allow-loopback'],
         maxPages: values['max-pages'] === 'unlimited' ? 'unlimited' : integer('--max-pages', values['max-pages'], LIVE_DEFAULTS.maxPages, 1, Number.MAX_SAFE_INTEGER),
         allowOrigins: values['allow-origin'] ?? [],
         timeout: integer('--timeout', values.timeout, LIVE_DEFAULTS.timeout, 1, 600_000),
@@ -104,7 +109,7 @@ export async function runAudit(args, context) {
       throw new AuditInvocationError(`build directory not found: ${target}`);
     }
     try {
-      result = auditDist(distDir, { base: values.base, heuristics: values.heuristics, schemaTarget });
+      result = auditDist(distDir, { base: values.base, heuristics: values.heuristics, schemaTarget, allowLoopback: values['allow-loopback'] });
     } catch (error) {
       if (error instanceof UnsafeAuditRootError) throw new AuditInvocationError(error.message);
       throw error;
@@ -127,7 +132,7 @@ export async function runAudit(args, context) {
   // Each extra format renders only when its export is requested.
   const exports = [
     { file: values.output, text: () => output },
-    { file: values['github-output'], text: () => renderAuditReport(report, 'github', { failOn }) },
+    { file: values['github-output'], text: () => renderAuditReport(report, 'github', { failOn, ...(sarifRoot !== undefined ? { sarifRoot } : {}) }) },
     { file: values['summary-output'], text: () => renderAuditReport(report, 'markdown', { failOn }) },
   ].filter((entry) => entry.file);
   const destinations = exports.map((entry) => resolve(cwd, /** @type {string} */ (entry.file)));

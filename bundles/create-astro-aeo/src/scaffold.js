@@ -1,5 +1,6 @@
 // @ts-check
-import { lstat, mkdir, readdir, realpath, stat, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { lstat, mkdir, open, readdir, realpath, stat } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 /** The name a project gets when its folder name has nothing usable in it. */
@@ -83,7 +84,12 @@ export function assertSafePath(path) {
  * file's folder): the nearest folder on its way that exists must be a folder inside `target`
  * after symbolic links, and anything but a file at its place (a symbolic link included), or a
  * file that is also linked from elsewhere (a hard link), is never written through. So a refusal
- * leaves the folder as it was, and nothing outside it changes even with `--force`.
+ * leaves the folder as it was, and nothing outside it changes even with `--force`. Each file is
+ * then written through `writeFileAt`, whose open does not follow a link at the file's own name.
+ *
+ * The containment is checked, not atomic against a concurrent writer: Node has no `openat`, so a
+ * process that replaces a folder on the way with a symbolic link between the last check and the
+ * open can still redirect a write. Such a process can already write in the target folder.
  *
  * @param {string} target Absolute path.
  * @param {import('./templates.js').TemplateFile[]} files
@@ -115,7 +121,39 @@ export async function writeProject(target, files) {
       throw new Error(`refusing to write ${path}: its folder leads outside ${target}`);
     }
     await assertFileOrMissing(path, destination);
-    await writeFile(destination, data);
+    await writeFileAt(path, destination, data);
+  }
+}
+
+/**
+ * Writes `data` to `destination` through one handle. The open creates a missing file and does
+ * not follow a symbolic link at `destination` itself (`O_NOFOLLOW`, which Windows lacks), and the
+ * handle must be a regular file that no other name links to before it is truncated and written,
+ * so a link planted after `assertFileOrMissing` is refused and the file it leads to is untouched.
+ * The truncation waits for that check, unlike `O_TRUNC`, so a refused hard link keeps its content.
+ * The open never blocks (`O_NONBLOCK`, where the platform has it): a named pipe with no
+ * reader fails it at once (`ENXIO`) instead of blocking until one appears, and one with a reader is
+ * refused by the check. A regular file ignores the flag.
+ *
+ * @param {string} path Template-relative, for the message.
+ * @param {string} destination Absolute.
+ * @param {Buffer} data
+ */
+export async function writeFileAt(path, destination, data) {
+  const flags = constants.O_WRONLY | constants.O_CREAT | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);
+  const handle = await open(destination, flags, 0o666).catch((error) => {
+    const code = /** @type {NodeJS.ErrnoException} */ (error).code;
+    if (code === 'ELOOP' || code === 'EISDIR' || code === 'ENXIO') throw new Error(`refusing to write ${path}: something other than a file is there`);
+    throw error;
+  });
+  try {
+    const opened = await handle.stat();
+    if (!opened.isFile()) throw new Error(`refusing to write ${path}: something other than a file is there`);
+    if (opened.nlink !== 1) throw new Error(`refusing to write ${path}: the file there is also linked from elsewhere`);
+    await handle.truncate(0);
+    await handle.writeFile(data);
+  } finally {
+    await handle.close();
   }
 }
 

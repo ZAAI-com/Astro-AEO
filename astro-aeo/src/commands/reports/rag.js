@@ -164,7 +164,7 @@ export async function ragReport(root, options) {
     tokenizer: BUILTIN_TOKENIZER_IDENTITY,
     count: async (text) => countApproximateTokens(text),
   });
-  if (plan.diagnostics.length) warnings.push('Oversized indivisible Markdown units were retained whole.');
+  if (plan.diagnostics.length) warnings.push('Oversized Markdown units that could not be split were retained whole.');
   return {
     version: 1,
     type: 'rag',

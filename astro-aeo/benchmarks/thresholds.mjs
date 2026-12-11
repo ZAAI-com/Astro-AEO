@@ -72,4 +72,11 @@ export const RELEASE_THRESHOLDS = Object.freeze({
   cloudflareRawBytes: Math.floor(64 * 1024 * 1024 * 0.8),
   cloudflareGzipBytes: Math.floor(3 * 1024 * 1024 * 0.8),
   cloudflareStartupMs: 800,
+  // Planning the generated 3 MB, 360-page corpus with `corpus.chunks` on (median of
+  // three plans, `corpus-planning.mjs`). 2.2.0 counted every growing chunk candidate
+  // from scratch and took 52 to 78 s on an M-series laptop under load; 2.3.0 resumes
+  // the built-in counter from a shared prefix and took 2.2 to 2.8 s in the same
+  // conditions (load average near 30). The ceiling leaves about seven times that
+  // for slower or busier runners and still fails the 2.2.0 algorithm by more than half.
+  corpusChunkPlanningMs: 20_000,
 });

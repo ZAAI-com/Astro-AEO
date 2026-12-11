@@ -1,9 +1,9 @@
 # create-astro-aeo
 
-A repository tool that starts a new Astro project with [Astro-AEO](../../docs/README.md) already set
+A repository tool that starts a new Astro project with [Astro-AEO](../../README.md) already set
 up, from one of the example projects in [`examples/`](../../examples/README.md). It is private and
 never published: it runs from a clone of the repository, where it reads the examples. Without a
-clone, copy an example folder instead (the repository [README](../../docs/README.md#examples)
+clone, copy an example folder instead (the repository [README](../../README.md#examples)
 explains how).
 
 From the root of a clone, after `pnpm install`:
@@ -84,7 +84,10 @@ nothing is installed unless `--install` is given.
 2. Copies the files git tracks in the example into the folder, its `.gitignore` included (never
    `node_modules`, `dist` or other build output), and never writes outside it: every file is
    checked before the first is written, so a refusal (a symbolic link in the folder that leads
-   outside it, say) leaves the folder as it was.
+   outside it, say) leaves the folder as it was. Each file is opened without following a link at
+   its own name and must be a file no other name links to. The containment is checked, not atomic
+   against a concurrent writer: Node cannot open a file relative to a checked folder, so another
+   process that swaps a folder for a link while the starter runs could still redirect a write.
 3. Sets the `name` in `package.json` and pins its `astro-aeo` dependency to
    `^<version in astro-aeo/package.json>`. Relative Markdown links that leave the example (to a sibling
    example, say) become GitHub URLs, because the copy has no siblings. The rest of the example stays

@@ -52,7 +52,8 @@ aeo({
   corpus: {
     index: {                         // llms.txt
       enabled: true,
-      sections: [{ title: 'Home', match: '/' }],  // ordered, first match wins
+      sections: [{ title: 'Home', match: '/' }],  // ordered, first match wins; match: a glob, globs,
+                                     // a RegExp, { locale, path } or a function (build only)
       defaultSection: 'Pages',       // section for unmatched pages, or false to drop them
       includeDescriptions: true,
       showLastModified: false,
@@ -97,7 +98,7 @@ aeo({
       alias: {
         enabled: true,               // mirror the generated index when /sitemap.xml is free
         sourceFilename: 'sitemap-index.xml',  // defaults to the @astrojs/sitemap filenameBase output
-        outputFilename: 'sitemap.xml',        // bare filename written at the build root; one with a '/' warns and is not written
+        outputFilename: 'sitemap.xml',        // bare filename written at the build root; one with '/', '?', '#' or '%' warns and is not written
       },
     },
 
@@ -180,7 +181,9 @@ IP, query and referrer privacy settings accept only `'omit'`. Delivery headers u
 environment references such as `{ Authorization: { env: 'AEO_TOKEN', prefix: 'Bearer ' } }`,
 never build-time secret values. A `content-type` header is ignored with a warning: delivery always
 sends its own. Invalid booleans, enum values and new options report their
-configuration path through `AeoConfigError`. A module option (`corpus.tokenizer.module`,
+configuration path through `AeoConfigError`, and so does a `{ locale, path }` section match with an
+unknown key, no key, or a `locale` or `path` that is not a non-empty string or a non-empty list of
+them (`corpus.index.sections[0].match.lang is not supported`). A module option (`corpus.tokenizer.module`,
 `analytics.adapter.module`) accepts a relative or absolute path, a Windows drive or UNC path, a
 `file:` URL in any letter case, or a package specifier, and rejects any other scheme.
 
@@ -190,12 +193,12 @@ configuration path through `AeoConfigError`. A module option (`corpus.tokenizer.
 
 | File | Role |
 | --- | --- |
-| `config.js` | `resolveConfig`: rejects removed 1.0 keys, warns about unknown keys through the `CONFIG_SHAPE` table and about unchecked sections that are not objects (`DEFAULTED_SECTIONS`), applies defaults and calls the section validators. Also exports `DEFAULT_SECTIONS` and re-exports `assertExactPathname` and `resolveSiteMeta` (which lives in `src/content/page/site-meta.js`). |
+| `config.js` | `resolveConfig`: rejects removed 1.0 keys, warns about unknown keys through the `CONFIG_SHAPE` table and about defaulted sections that are not objects (`DEFAULTED_SECTIONS`), applies defaults and calls the section validators. Also exports `DEFAULT_SECTIONS` and re-exports `assertExactPathname` and `resolveSiteMeta` (which lives in `src/content/page/site-meta.js`). |
 | `config-removed.js` | The `LEGACY_MOVES` table of 1.0 keys removed in 2.0, `assertNoRemovedKeys`, `liftLegacy` and `printMigration` (the paste-ready replacement block). |
 | `config-features.js` | `validateScalarOptions` (boolean and enum checks that run before defaults can hide bad input) and the resolvers for `markdown.cacheControl`, `corpus.versions`, `corpus.rag` and `analytics`. |
 | `config-profile.js` | Resolves `site.profile.origins`: per-origin overrides that inherit the shared profile values but never its `enabled` flag. |
 | `primitives.js` | Small validators the section files share: booleans, positive integers, string arrays, allowed keys, module references and JSON cloning. |
-| `validate-corpus.js` | Validators for `corpus.small`, `corpus.chunks`, `corpus.manifest`, `corpus.tokenizer`, `corpus.compression` and `corpus.runtime.maxPages`. |
+| `validate-corpus.js` | Validators for the `{ locale, path }` form of `corpus.index.sections[].match`, `corpus.small`, `corpus.chunks`, `corpus.manifest`, `corpus.tokenizer`, `corpus.compression` and `corpus.runtime.maxPages`. |
 | `validate-discovery.js` | Validators for `i18n`, `cache`, `discovery.robots` and `discovery.indexNow`. Uses `node:net` to reject non-public IndexNow hosts. |
 | `validate-options.js` | Validators for `pages.devDynamicDiscovery`, `pages.catalogs`, extraction selectors, `markdown.renderers`, `artifacts.replace`, `metadata.defaults`, `schema`, `validation` and `plugins`. |
 
@@ -221,19 +224,24 @@ re-exported here. Enforced by `testing/checks/architecture.test.js` (rules and a
 - `LEGACY_MOVES` records the 1.0 keys removed in 2.0 and does not grow. A future rename needs its
   own deprecation cycle and major release. The migration-doc check
   (`testing/checks/check-migration-docs.mjs`) fails when the "Migrating to 2.0" table in the
-  repository's `docs/README.md` misses a move.
+  repository's root `README.md` misses a move.
 - Generators read canonical paths only. Nothing outside this folder reads a 1.0 spelling.
 - `CONFIG_SHAPE` in `config.js` lists every known key. An unknown key is warned about and ignored,
   not rejected; a key set to `undefined` is treated exactly like an absent key, both for warnings
   and for defaults. Subtrees marked `PASSTHROUGH` (for example `site.organization`,
-  `metadata.defaults`, `corpus.tokenizer.options`) are not checked key by key. A section that no
-  validator checks (`DEFAULTED_SECTIONS` in `config.js`, for example `corpus.runtime`) but that is
-  set to a value other than an object or `null` is warned about in the same pass and resolves to
-  its defaults; the other sections reject such a value.
+  `metadata.defaults`, `corpus.tokenizer.options`) are not checked key by key. Any section (a key whose
+  `CONFIG_SHAPE` entry is an object, such as `cache`, `corpus.rag` or `discovery.indexNow.key`)
+  set to `null` resolves exactly like an omitted section, without a warning; a leaf or passthrough
+  key set to `null` keeps its own validation. A section listed in `DEFAULTED_SECTIONS` in
+  `config.js` (for example `corpus.runtime`, `schema` or `validation`) that is set to any other
+  value that is not an object is warned about in the same pass and resolves to its defaults, and so
+  is a `discovery.sitemap.options` that is not a plain object; the other sections reject such a
+  value.
 - A few values that build today but cannot work warn once in `resolveConfig` instead of throwing,
   because a minor release must not fail a configuration that builds:
-  `discovery.sitemap.alias.outputFilename` that is not a bare filename (the alias writer refuses
-  it, so the alias is not written and its path is not claimed), and, with the schema corpus
+  `discovery.sitemap.alias.outputFilename` that is not a bare filename, or that holds `?`, `#`, `%`
+  or a control character (the alias writer refuses it, so the alias is not written and its path is
+  not claimed), and, with the schema corpus
   enabled, a `schema.corpus.graphPath` or `mapPath` ending in `.gz` (the file holds plain JSON-LD
   or XML, and the request handler never serves a `.gz` path).
 - Invalid values throw `AeoConfigError` (from `src/base/shared/errors.js`) with the configuration

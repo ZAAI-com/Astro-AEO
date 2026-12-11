@@ -1,5 +1,6 @@
 // @ts-check
-import { PROJECT_FILE, validLocation } from '../../finding.js';
+import { validLocation } from '../../finding.js';
+import { repositoryPath } from './repository-path.js';
 
 const LEVELS = Object.freeze({ error: 'error', warning: 'warning', info: 'note' });
 
@@ -89,23 +90,4 @@ export function renderSarif(report, options = {}) {
     ],
   };
   return `${JSON.stringify(sarif, null, 2)}\n`;
-}
-
-/**
- * The finding's file from the repository root, or `undefined` when it lies
- * outside the repository (a source file when the build root is the repository
- * root). `sarifRoot` is already normalized: no `.`, `..` or empty segment.
- *
- * @param {import('../../../../entries/index.js').Finding} finding
- * @param {string} sarifRoot
- */
-function repositoryPath(finding, sarifRoot) {
-  const file = /** @type {string} */ (finding.file);
-  const projectFile = /** @type {any} */ (finding)[PROJECT_FILE] === true;
-  // A source path may come from Windows; a build file name keeps any backslash.
-  const segments = (projectFile ? file.replaceAll('\\', '/') : file).split('/').filter((segment) => segment !== '' && segment !== '.');
-  if (segments.length === 0 || segments.includes('..')) return undefined;
-  const root = sarifRoot === '' ? [] : sarifRoot.split('/');
-  if (projectFile && root.length === 0) return undefined;
-  return [...(projectFile ? root.slice(0, -1) : root), ...segments].join('/');
 }

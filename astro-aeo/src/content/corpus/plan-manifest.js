@@ -5,7 +5,7 @@ import { createCorpusManifest } from './corpus-manifest.js';
 import { corpusPageIdentity } from '../page/page-identity.js';
 import { renderMarkdownDocument } from '../markdown/markdown-doc.js';
 import { withBase } from '../../base/shared/base-path.js';
-import { finding, manifestSections, selectCanonicalArtifact } from './plan-helpers.js';
+import { finding, hasCorpusEligiblePage, manifestNoEligiblePagesFinding, manifestSections, selectCanonicalArtifact } from './plan-helpers.js';
 
 /** @typedef {import('./plan-text.js').CorpusScope} CorpusScope */
 /** @typedef {import('./plan-text.js').PlanDiagnostics} PlanDiagnostics */
@@ -13,17 +13,26 @@ import { finding, manifestSections, selectCanonicalArtifact } from './plan-helpe
 /**
  * Build the manifest when `corpus.manifest` is enabled. A missing origin or
  * canonical artifact pushes an error onto `diagnostics` and yields no manifest.
+ * A scope with no eligible page (a page-level fact, whatever the configuration)
+ * has nothing to describe: it yields no manifest and one
+ * `corpus-manifest-no-eligible-pages` info instead of the error.
  * @param {CorpusScope} scope
  * @param {{ result: { artifacts: import('./corpus-artifacts.js').CorpusTextArtifact[]; pageTokenCounts: Map<string, number> }; tokenizer: import('./plan-text.js').TokenizerIdentity }} planned
  * @param {'preflight'|'count'|undefined} tokenizerFallback
  * @param {PlanDiagnostics} diagnostics
  */
 export async function buildCorpusManifest(scope, planned, tokenizerFallback, diagnostics) {
-  const { input, origin, mode, locales, topologyLocaleCount, hasCompanion } = scope;
+  const { input, origin, mode, locales, participatingPages, topologyLocaleCount, hasCompanion } = scope;
   let manifest;
   if (input.config.corpus.manifest.enabled) {
     if (!origin) {
       diagnostics.push(finding('corpus-manifest-origin-missing', 'error', 'A corpus manifest requires a stable site origin.'));
+    } else if (locales.length === 0 && !hasCorpusEligiblePage(participatingPages)) {
+      // Every page is noindex, opted out or excluded: no canonical artifact can
+      // exist, and that is not a misconfiguration (a noindex staging site).
+      // Eligible pages that the enabled families leave out are one, so the
+      // check reads the pages, not the families: the error below stays.
+      diagnostics.push(manifestNoEligiblePagesFinding(['/llms/manifest.json']));
     } else if (planned.result.artifacts.length === 0) {
       diagnostics.push(finding('corpus-manifest-canonical-missing', 'error', 'The enabled corpus families produced no canonical artifact.'));
     } else {

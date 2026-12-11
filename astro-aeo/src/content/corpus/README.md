@@ -1,12 +1,16 @@
 # Corpus: llms.txt, chunks and manifests
 
-RAG records (`corpus.rag`) are documented in [Private RAG records](rag/README.md).
+RAG records (`corpus.rag`) are documented in [Private RAG records](rag/README.md). A public
+`rag.jsonl` file whose scope has no eligible page, or whose every record a `rag:record` hook
+drops, is not published at all, and the build reports it once as `rag-no-eligible-pages`.
 
 ## Sections
 
-`corpus.index.sections` groups pages in `llms.txt`. Each rule has a `title` and a `match` that is a glob string, an array of globs, a RegExp, or a predicate `(page) => boolean`. Rules are evaluated in order, first match wins. Empty sections are dropped. Pages matching no rule fall into `defaultSection`.
+`corpus.index.sections` groups pages in `llms.txt`. Each rule has a `title` and a `match` that is a glob string, an array of globs, a RegExp, a `{ locale, path }` object, or a predicate `(page) => boolean`. Rules are evaluated in order, first match wins. Empty sections are dropped. Pages matching no rule fall into `defaultSection`.
 
 On a multilingual site, path rules are evaluated against the locale-relative pathname: a page grouped under locale `de` and served at `/de/blog/post` is matched as `/blog/post`, so one rule such as `/blog/**` applies inside every locale. Write rules without the locale prefix. A predicate still receives the page with its full `pathname`, plus `page.locale`: the locale the page is grouped under, or `null` or absent without i18n.
+
+A `{ locale, path }` object holds when every key it gives holds, and needs at least one. `locale` is the locale the page is grouped under, compared exactly (a list means any of them), so a page without a locale never matches it. `path` is a glob or a list of globs, tested like a string rule against the locale-relative pathname. Any other key, an empty object, or an empty string or list is a configuration error. Prefer it to a predicate such as `(page) => page.locale === 'en'`: a function cannot cross into the server build, so it applies only in `astro build`, warns on every build, and is skipped in `astro dev` and at request time, where those pages fall through to the default section.
 
 ```js
 corpus: {
@@ -15,6 +19,8 @@ corpus: {
       { title: 'Home', match: '/' },
       { title: 'Guides', match: '/guides/**' },
       { title: 'Blog', match: /^\/\d{4}\/[^/]+$/ },
+      { title: 'French blog', match: { locale: 'fr', path: '/blog/**' } },
+      { title: 'English', match: { locale: 'en' } },
     ],
     defaultSection: 'Pages',
   },
@@ -34,7 +40,14 @@ splits full-corpus content at page, heading, paragraph, and fenced-code boundari
 indivisible and an oversized unit is emitted with a diagnostic rather than silently truncated.
 Consecutive headings stay with their first content block. A complete heading section moves to
 a fresh chunk when it fits there but not in the current chunk; trailing headings never form
-an orphan chunk. Small-corpus allocation uses the same indivisible units.
+an orphan chunk. Small-corpus allocation uses the same indivisible units. Only RAG records split
+an oversized table, list or fence (see [Private RAG records](rag/README.md#oversized-tables-lists-and-code)).
+
+Every decision against a chunk or small-corpus budget is taken on an exact count of the complete
+candidate text, for any counter. The built-in counter gets there fast: within one plan it resumes
+each count from the longest prefix it shares with a recently counted text, which gives the same
+number as counting from the start (see `createApproximateTokenCounter`). A custom counter is
+called on every complete candidate.
 
 The built-in `astro-aeo-approx@1` counter is deterministic and explicitly approximate. A custom
 local tokenizer module must default-export API version 1 with stable `name`, `version`,
@@ -53,6 +66,18 @@ or `generateMarkdown: false`) keep a page record with `markdownUrl`, `tokenCount
 `corpus.compression.gzip` adds deterministic level-9 siblings for text corpus artifacts. Runtime
 middleware serves every logical artifact except precompressed gzip and relies on provider transport
 compression.
+
+A manifest whose scope holds no eligible page (every page `noindex`, opted out with `no-llms` or
+`no-llms-full`, or excluded from the corpus, as on a staging site) has nothing to describe, so it
+is not written, and a request for its path answers `404`. The same holds when a `rag:record` hook
+drops every record of a RAG file the host manifest needs as a canonical artifact; the archive
+manifests of versions (`/v1/llms/manifest.json`) are cut from the host manifest and are left out
+with it. A static build reports the skipped manifests once, in one
+`corpus-manifest-no-eligible-pages` finding (severity `info`) that lists their paths across
+versions; the build does not fail. Eligibility is a page-level fact: indexable pages that the
+configuration keeps out of every enabled family (Markdown companions off with only `llms.txt` on,
+for example) are eligible, so a manifest without a canonical artifact for them still fails the
+build with `corpus-manifest-canonical-missing`.
 
 ## Page versions
 
@@ -168,18 +193,18 @@ modules. Build time: runs in Node inside the integration, never at request time.
 | `corpus-artifacts.js` | `planCorpusArtifacts`: the planner entry. Plans every logical (uncompressed) corpus artifact, the manifest and RAG records as strings, versioned or not, and restarts with the built-in tokenizer when a custom count fails. Edge-safe, used at build and request time. |
 | `plan-text.js` | The text adder of one plan attempt and the plan scope and run objects every stage receives. Edge-safe. |
 | `plan-families.js` | The stages of one plan attempt, in call order: `llms.txt` and `llms-full.txt`, small corpora, chunks, locale aliases, companion token counts and the RAG family. Edge-safe. |
-| `plan-helpers.js` | Locale groups, section and page shapes, canonical artifact selection, deployed hrefs and planner diagnostics. Edge-safe. |
-| `plan-manifest.js` | Builds the host-local manifest of an unversioned plan from its artifacts and token counts. Edge-safe. |
+| `plan-helpers.js` | Locale groups, section and page shapes, canonical artifact selection, deployed hrefs and planner diagnostics, among them the `rag-no-eligible-pages` and `corpus-manifest-no-eligible-pages` findings and `hasCorpusEligiblePage`, the page-level check that decides between that info and the manifest errors. Edge-safe. |
+| `plan-manifest.js` | Builds the host-local manifest of an unversioned plan from its artifacts and token counts, or reports why there is none: an error for a missing origin or canonical artifact, an info when no page is eligible. Edge-safe. |
 | `corpus-manifest.js` | Normalizes, sorts, hashes and serializes `CorpusManifestV1`. Edge-safe. |
 | `corpus-plan.js` | `allocateSmallCorpus` (the token-budgeted `llms-small.txt`) and `planSectionChunks`. Edge-safe. |
 | `corpus-blocks.js` | Scans Markdown into indivisible headings, paragraphs and fences, and spells section slugs and chunk paths. Edge-safe. |
-| `markdown-units.js` | Heading-aware indivisible units built from those blocks, shared by chunk and RAG planning. Edge-safe. |
-| `corpus-tokenizer.js` | The built-in `astro-aeo-approx@1` counter, custom tokenizer validation, the fixed probes and the tokenizer transaction `runCorpusPlanWithTokenizer`. Edge-safe. |
+| `markdown-units.js` | Heading-aware indivisible units built from those blocks, shared by chunk and RAG planning. Each unit also carries its block kind and the number of headings in front of the block, which RAG uses to split an oversized table, list or fence. Edge-safe. |
+| `corpus-tokenizer.js` | The built-in `astro-aeo-approx@1` counter and its resuming per-plan form, custom tokenizer validation, the fixed probes and the tokenizer transaction `runCorpusPlanWithTokenizer`. Edge-safe. |
 | `corpus-topology.js` | Corpus path shapes: chunk topology, archive prefixes (`corpusPathname`), version order, cheap ownership checks (`isPotentialCorpusArtifactPath`) and the route patterns the integration injects (`corpusRoutePatterns`). Edge-safe. |
 | `render-llms-txt.js` | Section matching, eligibility, entry lines and the `llms.txt` and `llms-full.txt` renderers for one locale. Edge-safe. |
 | `render-corpus.js` | The root language directory, grouped multi-locale corpora, sectioned corpora and chunk fragments. Edge-safe. |
 | `versions/version-pages.js` | Version identity of a page and reciprocal version alternates within a locale. Edge-safe. |
-| `versions/version-corpus.js` | `planVersionCorpus`: partitions one plan by version inside a single tokenizer transaction. Edge-safe. |
+| `versions/version-corpus.js` | `planVersionCorpus`: partitions one plan by version inside a single tokenizer transaction, and merges the skip findings of its versions into one each. Edge-safe. |
 | `build/emit-corpus.js` | `stageCorpusArtifacts`: writes the plan through the artifact writer, adds deterministic gzip siblings and their manifest records. Build time. |
 | `build/preload-tokenizer.js` | Preflights a configured tokenizer module in `astro:config:done` and hands the virtual module what it needs to import it at runtime. Converts Windows drive and UNC paths to file URLs like the renderer resolver. Build time. |
 | `runtime/load-tokenizer.js` | Loads and checks the configured tokenizer once per server graph at request time, falling back to `astro-aeo-approx@1`. Edge-safe. |
@@ -221,6 +246,18 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 - `CORPUS_TOKENIZER_PROBES` are part of the tokenizer contract, so the build and the runtime
   preflight a module the same way. At runtime a module whose name, version or `approximate` flag
   differs from the preflight is replaced by the built-in counter.
+- A budget decision always counts the complete candidate text; no count is summed from parts or
+  estimated from a bound, so a custom counter need not be additive or monotone. For
+  `astro-aeo-approx@1` only, `runCorpusPlanWithTokenizer` hands the planner a counter that resumes
+  from a checkpoint of a shared prefix. The algorithm is a left-to-right scan whose whole state is
+  the running total and the open Latin run, so this is exact; checkpoints are never placed after a
+  high surrogate. `corpus-plan-equivalence.test.js` holds the 2.2.0 counter and chunk planner and
+  compares them with the current ones.
+- `planSectionChunks` marks its boundary decisions as transient counts and counts each published
+  chunk again in `finalize`. The build's `tokenization-v1` cache stores only counts that are not
+  transient, and it receives the hint only for the built-in counter: a custom counter may be slow,
+  so all of its counts stay cacheable. The hint never changes which texts are counted, or in what
+  order, so `corpus-plan-matrix.test.js` sees the same cache-hook calls.
 - The small corpus never summarizes or rewrites content. It allocates leading blocks round-robin
   and counts complete rendered candidates, so a custom counter does not need to be additive.
   Headings, paragraphs and fences stay whole; an unclosed fence takes the rest of the document.
@@ -235,22 +272,40 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 - The renderers in `render-llms-txt.js` and `render-corpus.js` never depend on a filesystem path,
   because they also run at request time.
 - Manifest normalization clones its input; caller-owned arrays are never mutated.
+- A public RAG file with no record is never planned (or, when hooks drop every record, removed
+  after them), so no artifact, gzip sibling or manifest entry names it and the middleware answers its path like any absent corpus path. Its one
+  `rag-no-eligible-pages` finding is merged across versions (see the
+  [RAG README](rag/README.md#invariants)).
+- A manifest is written only when its scope has an eligible page. With no page that an enabled
+  family lists (`locales` is empty in `plan-manifest.js`) and none that passes the page-level
+  check (`hasCorpusEligiblePage` in `plan-helpers.js`, which never reads the configuration), the
+  plan holds no manifest and one `corpus-manifest-no-eligible-pages`
+  info instead of `corpus-manifest-canonical-missing`, so a `noindex` staging site builds with
+  the default `validation.failOn`. `versions/version-corpus.js` merges the paths of the aggregate and of every
+  archive into that one finding, and `finishRagPlan` (`rag/rag-plan.js`) adds a manifest whose
+  canonical RAG file a hook emptied; when that is the host manifest, every archive manifest goes
+  with it, because `build/emit-corpus.js` cuts each archive from the host manifest, so build and
+  request time agree. Isolation withholds the manifest without it. A request-time
+  plan with the info is no failure, so the middleware answers the manifest path `404` like any
+  absent corpus path, and `build/emit-corpus.js` reserves the path without a finding when the
+  middleware owns the corpus. Eligible pages without a canonical artifact keep the error.
 
 ### Tests
 
 | Test | Covers |
 | --- | --- |
 | `corpus-artifacts.test.js` | The planner: locale families, chunks, small corpora, the manifest, unresolved locales and tokenizer fallback disclosure. |
-| `corpus-plan-matrix.test.js` | Pins artifact order, diagnostics, token counts and cache-hook calls of the unversioned plan against file snapshots in `fixtures/corpus/plan-matrix`. |
+| `corpus-plan-matrix.test.js` | Pins artifact order, diagnostics, token counts and cache-hook calls of the unversioned plan against file snapshots in `fixtures/corpus/plan-matrix`, and the manifest errors and the skip info of its edges in every mode. |
 | `corpus-plan.test.js` | Small-corpus allocation and section chunks. |
+| `corpus-plan-equivalence.test.js` | The 2.2.0 counter and chunk planner against the current ones over generated corpora: every code unit, surrogate edges, budgets from 1 token, oversized units, a non-additive custom counter, and which counts are transient. |
 | `corpus-blocks.test.js`, `markdown-units.test.js` | Block scanning, slugs, chunk paths and indivisible units. |
 | `corpus-tokenizer.test.js` | The built-in counter, custom module validation and the rerun on failure. |
 | `corpus-manifest.test.js` | Manifest hashing, normalization and sorting. |
 | `corpus-topology.test.js` | Archive prefixes and which families may claim archive paths. |
 | `render-llms-txt.test.js`, `llms-txt-sections.test.js`, `render-corpus.test.js` | The text renderers and section rules. |
-| `versions/version-pages.test.js`, `versions/version-corpus.test.js` | Version identity, reciprocal alternates and the per-version plan. |
+| `versions/version-pages.test.js`, `versions/version-corpus.test.js` | Version identity, reciprocal alternates, the per-version plan and manifests skipped across versions. |
 | `versions/version-corpus.e2e.test.js` | A real `astro build` of a temporary project under `.astro/version-topology-e2e-*`: locale and version corpora under a base. |
-| `build/emit-corpus.test.js` | Staging through the writer, gzip, ownership loss and cache invalidation. |
+| `build/emit-corpus.test.js` | Staging through the writer, gzip, ownership loss, cache invalidation, that only published counts are cached, and skipped RAG files and manifests (reported by a static build, reserved for middleware). |
 | `build/preload-tokenizer.test.js`, `runtime/load-tokenizer.test.js` | Tokenizer specifier resolution and the memoized runtime fallback. |
 
 `src/engine/integration/golden-output.e2e.test.js` also compares the built `llms.txt` and `llms-full.txt` with

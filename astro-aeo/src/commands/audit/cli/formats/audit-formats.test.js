@@ -46,6 +46,51 @@ describe('audit report formats', () => {
     expect(lines[0]).toContain('second::error::forged line (/a,b:c.md:3:2)');
   });
 
+  describe('collapsing repeated findings', () => {
+    /** @param {string} ruleId @param {number} count */
+    const many = (ruleId, count) => Array.from({ length: count }, (_, index) => createFinding({ ruleId, severity: 'warning', message: `case ${String(index).padStart(2, '0')}`, url: `/p${String(index).padStart(2, '0')}/` }));
+    const crowded = createAuditReport({
+      toolVersion: '2.3.0',
+      target: { kind: 'dist', value: 'dist' },
+      pagesChecked: 20,
+      findings: [...many('title-duplicate', 12), ...many('description-duplicate', 5), ...many('markdown-thin', 6)],
+    });
+
+    it('terminal shows five findings per rule, then one line with the rest and where to find them', () => {
+      const output = renderAuditReport(crowded, 'terminal');
+      expect(output.match(/\[title-duplicate\] case/g)).toHaveLength(5);
+      expect(output).toContain('  ... and 7 more [title-duplicate] (full list: --format json)\n');
+      expect(output.match(/\[description-duplicate\] case/g)).toHaveLength(5);
+      expect(output).not.toContain('more [description-duplicate]');
+      expect(output).toContain('... and 1 more [markdown-thin]');
+      // The more line follows the fifth shown finding of its rule, inside its category.
+      const lines = output.split('\n');
+      const more = lines.indexOf('  ... and 7 more [title-duplicate] (full list: --format json)');
+      expect(lines[more - 1]).toContain('[title-duplicate] case 04');
+      expect(lines.indexOf('metadata')).toBeLessThan(more);
+      expect(lines.indexOf('markdown')).toBeGreaterThan(more);
+      expect(output).toContain('astro-aeo audit: 0 error(s), 23 warning(s), 0 note(s) across 20 page(s) in dist');
+    });
+
+    it('markdown collapses the same way and keeps the table shape', () => {
+      const rows = renderAuditReport(crowded, 'markdown')
+        .split('\n')
+        .filter((line) => line.startsWith('| warning |') || line.startsWith('|  |'));
+      expect(rows).toHaveLength(5 + 1 + 5 + 5 + 1);
+      expect(rows).toContain('|  | title-duplicate |  | ... and 7 more (full list: --format json) |');
+      expect(rows.every((row) => row.split('|').length === 6)).toBe(true);
+    });
+
+    it('json, sarif, junit, html and github stay complete', () => {
+      expect(JSON.parse(renderAuditReport(crowded, 'json')).findings).toHaveLength(23);
+      expect(JSON.parse(renderAuditReport(crowded, 'sarif')).runs[0].results).toHaveLength(23);
+      expect(renderAuditReport(crowded, 'junit').match(/<testcase /g)).toHaveLength(23);
+      expect(renderAuditReport(crowded, 'github').match(/^::warning /gm)).toHaveLength(23);
+      expect(renderAuditReport(crowded, 'html').match(/case 11/g)).toHaveLength(1);
+      for (const format of /** @type {const} */ (['json', 'sarif', 'junit', 'github', 'html'])) expect(renderAuditReport(crowded, format)).not.toContain('more [');
+    });
+  });
+
   it('json round-trips the report', () => {
     expect(JSON.parse(renderAuditReport(report, 'json'))).toEqual(report);
   });
@@ -154,7 +199,45 @@ describe('audit report formats', () => {
       expect(result(plain, 'source').locations[0].physicalLocation.artifactLocation).toEqual({ uri: './src%5Ccatalog.mjs', uriBaseId: 'AUDITROOT' });
       expect(renderAuditReport(located, 'sarif', {})).toBe(renderAuditReport(located, 'sarif'));
       expect(renderAuditReport(located, 'json', { sarifRoot: 'site/dist' })).toBe(renderAuditReport(located, 'json'));
+      expect(renderAuditReport(located, 'github', {})).toBe(renderAuditReport(located, 'github'));
       expect(renderAuditReport(located, 'json')).not.toContain('projectFile');
+    });
+  });
+
+  describe('github with sarifRoot', () => {
+    const located = createAuditReport({
+      toolVersion: '2.2.0',
+      target: { kind: 'dist', value: 'dist' },
+      findings: [
+        createFinding({ ruleId: 'orphan-md', severity: 'warning', message: 'built', file: '/about/index.html', location: { line: 2, column: 1 } }),
+        fromDiagnostic({ version: 1, code: 'catalog-load-failed', severity: 'error', message: 'source', sourcePath: './src\\catalog.mjs' }),
+        createFinding({ ruleId: 'schema.invalid-id', severity: 'error', message: 'page', url: '/page/' }),
+      ],
+    });
+    /** @param {string} [sarifRoot] */
+    const annotations = (sarifRoot) => {
+      const lines = renderAuditReport(located, 'github', sarifRoot === undefined ? {} : { sarifRoot }).split('\n');
+      /** @param {string} message */
+      return (message) => lines.find((line) => line.includes(`::${message}`));
+    };
+
+    it('names files from the repository root, as SARIF does', () => {
+      const line = annotations('site/dist');
+      expect(line('built')).toBe('::warning file=site/dist/about/index.html,title=orphan-md,line=2,col=1::built');
+      expect(line('source')).toBe('::error file=site/src/catalog.mjs,title=catalog-load-failed::source');
+      expect(line('page')).toBe('::error title=schema.invalid-id::page (/page/)');
+    });
+
+    it('drops the file of a source outside the repository, and keeps it in the message', () => {
+      const line = annotations('');
+      expect(line('built')).toBe('::warning file=about/index.html,title=orphan-md,line=2,col=1::built');
+      expect(line('source')).toBe('::error title=catalog-load-failed::source (./src\\catalog.mjs)');
+    });
+
+    it('keeps build-relative paths without sarifRoot', () => {
+      const line = annotations();
+      expect(line('built')).toBe('::warning file=about/index.html,title=orphan-md,line=2,col=1::built');
+      expect(line('source')).toBe('::error file=./src\\catalog.mjs,title=catalog-load-failed::source');
     });
   });
 

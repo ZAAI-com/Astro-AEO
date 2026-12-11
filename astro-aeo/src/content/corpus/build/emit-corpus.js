@@ -34,23 +34,34 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
     tokenizer: env.tokenizer,
     tokenizerOptions: config.corpus.tokenizer?.options,
     tokenizerProbed: env.tokenizer != null,
-    cachedCount: (tokenizer, text, options, count) => cachedStage(env.cache, 'tokenization-v1', { tokenizer, text, options, module: config.corpus.tokenizer?.module }, count, (value) => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0),
+    // A transient count is an intermediate chunk decision of the built-in counter:
+    // cheap to recompute, so it is neither keyed (a hash of the whole candidate)
+    // nor stored. Published texts keep their cached counts.
+    cachedCount: (tokenizer, text, options, count, hint) => (hint?.transient ? count() : cachedStage(env.cache, 'tokenization-v1', { tokenizer, text, options, module: config.corpus.tokenizer?.module }, count, (value) => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0)),
     cachedRag: (identity, produce) =>
-      cachedStage(env.cache, 'rag-records-v1', { identity, module: config.corpus.tokenizer?.module }, produce, (value) =>
+      cachedStage(env.cache, 'rag-records-v2', { identity, module: config.corpus.tokenizer?.module }, produce, (value) =>
         Boolean(value && typeof value === 'object' && Array.isArray(/** @type {any} */ (value).records) && /** @type {any} */ (value).records.every(isRagRecord) && Array.isArray(/** @type {any} */ (value).diagnostics)),
       ),
     cachedText: (identity, produce) => cachedStage(env.cache, 'artifact-text-v1', identity, produce, (value) => typeof value === 'string'),
     cachedChunks: (identity, produce) =>
       cachedStage(env.cache, 'artifact-chunks-v2', { identity, module: config.corpus.tokenizer?.module }, produce, (value) => Boolean(value && typeof value === 'object' && Array.isArray(/** @type {any} */ (value).chunks) && Array.isArray(/** @type {any} */ (value).diagnostics))),
   });
+  // The planner leaves out a public RAG file with no record. When middleware
+  // owns the corpus, this build sees only prerendered pages and the request-time
+  // plan decides, so the path stays reserved and the build reports nothing.
+  // The same holds for a manifest left out because no page is eligible.
+  const skippedRag = plan.diagnostics.flatMap((diagnostic) => (diagnostic.code === 'rag-no-eligible-pages' ? /** @type {{ pathnames: string[] }} */ (diagnostic.details).pathnames : []));
+  const skippedManifests = plan.diagnostics.flatMap((diagnostic) => (diagnostic.code === 'corpus-manifest-no-eligible-pages' ? /** @type {{ pathnames: string[] }} */ (diagnostic.details).pathnames : []));
   env.diagnostics.push(
-    ...plan.diagnostics.map(
-      (diagnostic) =>
-        /** @type {import('../../../entries/index.js').Diagnostic} */ ({
-          version: /** @type {const} */ (1),
-          ...diagnostic,
-        }),
-    ),
+    ...plan.diagnostics
+      .filter((diagnostic) => !(env.runtime && (diagnostic.code === 'rag-no-eligible-pages' || diagnostic.code === 'corpus-manifest-no-eligible-pages')))
+      .map(
+        (diagnostic) =>
+          /** @type {import('../../../entries/index.js').Diagnostic} */ ({
+            version: /** @type {const} */ (1),
+            ...diagnostic,
+          }),
+      ),
   );
 
   /** @type {Array<Omit<import('../corpus-artifacts.js').CorpusTextArtifact, 'contents'> & { contents: string | Uint8Array; encoding: 'identity'|'gzip' }>} */
@@ -88,6 +99,14 @@ export async function stageCorpusArtifacts(inputPages, config, env) {
       ...(artifact.encoding === 'gzip' ? { contentType: 'application/gzip' } : artifact.kind === 'rag' ? { contentType: 'application/x-ndjson; charset=utf-8' } : {}),
       ...(env.runtime ? { runtime: true } : {}),
     });
+  }
+  if (env.runtime) {
+    for (const pathname of skippedRag) {
+      env.writer.write({ route: pathname, owner: { kind: 'core', name: 'corpusRag' }, contents: '', group: `astro-aeo/corpus:${pathname}`, contentType: 'application/x-ndjson; charset=utf-8', runtime: true });
+    }
+    for (const pathname of skippedManifests) {
+      env.writer.write({ route: pathname, owner: { kind: 'core', name: 'corpusManifest' }, contents: '', contentType: 'application/json; charset=utf-8', runtime: true });
+    }
   }
 
   /**

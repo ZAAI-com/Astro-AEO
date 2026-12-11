@@ -8,7 +8,7 @@ files `package.json` exports that belong in no feature folder; its root holds on
 folders has its own README for the detail of that feature; [Features](#features) lists them. Testing
 and releasing have their own pages: the [test README](../testing/README.md) and the
 [release guide](../release/README.md). User documentation starts at the repository
-[README](../../docs/README.md).
+[README](../../README.md).
 
 The layout is data in [`testing/checks/architecture.config.js`](../testing/checks/architecture.config.js),
 and [`testing/checks/architecture.test.js`](../testing/checks/architecture.test.js) enforces its zone,

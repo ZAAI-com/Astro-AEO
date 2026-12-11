@@ -65,6 +65,12 @@ imported only by `astro-aeo.js` and by files inside that same folder. Enforced b
   `EXPECTED_REMOVALS` does not list.
 - Exit status: `0` pass, `1` findings or failed checks, `2` usage, input or unexpected errors. An
   unexpected `audit` failure exits `2`, never `1`, because it is not a finding.
+- Machine-readable output (`validate --json`, `doctor --json`, `audit --format json`,
+  `indexnow submit --json`) is the only thing on stdout. An invocation error (exit `2`) prints its
+  message to stderr and nothing to stdout. `--summary-output` (`audit`, `indexnow submit`) writes
+  Markdown through a temporary file renamed into place. The `indexnow submit` flags are parsed here;
+  their output is formatted by `src/discovery/indexnow/cli/indexnow-output.js`, because the bin
+  may not import the `cli` unit (`io.js`).
 - `failsGate` is the only definition of `--fail-on`. The audit exit status and the JUnit report
   both use it, so they cannot disagree.
 - Report text bound for a terminal, a log or markup goes through `printable` (`escapeXml` calls it
@@ -94,7 +100,7 @@ the `unit` project.
 | `src/commands/reports/cli.test.js` | `--help` and `report` through the bin. |
 | `src/commands/audit/cli/audit-cli.test.js` | `audit` and `validate` through the bin. |
 | `src/commands/doctor/doctor.test.js` | `doctor` and `fix` through the bin. |
-| `src/discovery/indexnow/cli/indexnow-cli.test.js` | `indexnow` through the bin: an empty `submit` and invalid invocations. |
+| `src/discovery/indexnow/cli/indexnow-cli.test.js` | `indexnow` through the bin: an empty `submit`, `submit --json` and `--summary-output`, and invalid invocations. |
 | `src/commands/reports/reports.test.js` | `io.js` limits, symlink refusals, atomic `0600` exports and URL baselines; `csp.js` on report and audit HTML. |
 | `src/commands/audit/cli/formats/audit-formats.test.js` | `formatting.js` through every audit format. |
 | `release/compatibility-report.test.js` | Reading the commands from the `Usage:` block. |

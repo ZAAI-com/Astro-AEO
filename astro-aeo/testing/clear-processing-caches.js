@@ -21,7 +21,8 @@ const SKIPPED = new Set(['node_modules', 'dist', 'src', 'public', 'seed']);
  * to `maxDepth` levels below it, and nothing else. Dot-folders, symbolic links and
  * the folders in `SKIPPED` are not descended into, and a project whose `.astro` or
  * `.astro/aeo-cache` is a symbolic link is skipped, so nothing outside the walked tree
- * is removed. A missing `start` is not an error.
+ * is removed. A `start` that is missing, a file or a symbolic link is not walked and is not
+ * an error: nothing is removed.
  *
  * @param {string} start
  * @param {number} maxDepth
@@ -30,6 +31,8 @@ const SKIPPED = new Set(['node_modules', 'dist', 'src', 'public', 'seed']);
 export function clearProcessingCachesBelow(start, maxDepth) {
   /** @type {string[]} */
   const removed = [];
+  // lstat, so a linked start (which would lead the walk outside) counts as not a directory.
+  if (!lstatSync(start, { throwIfNoEntry: false })?.isDirectory()) return removed;
   /**
    * @param {string} directory
    * @param {number} depth
@@ -51,7 +54,7 @@ export function clearProcessingCachesBelow(start, maxDepth) {
       visit(join(directory, entry.name), depth + 1);
     }
   };
-  if (existsSync(start)) visit(start, 0);
+  visit(start, 0);
   return removed;
 }
 

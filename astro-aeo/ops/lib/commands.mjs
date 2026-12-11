@@ -46,8 +46,10 @@ export function pnpmCommand(args, env = process.env) {
  * JavaScript entry `npm-cli.js`, run with `process.execPath`) when the `npm` that PATH finds
  * first is that same npm, else `npm` from PATH as before. The bundled entry is looked for in
  * `<node dir>/node_modules/npm` (Windows) and `<node dir>/../lib/node_modules/npm` (macOS and
- * Linux). PATH's `npm` counts as the same when it is `npm.cmd` beside `node.exe` on Windows, or a
- * link to that entry elsewhere, so a version manager or Homebrew's layout keeps the PATH lookup.
+ * Linux). On Windows each PATH folder is searched for `npm.com`, `npm.exe`, `npm.bat` and `npm.cmd`
+ * in that order, as a shell would. PATH's first `npm` counts as the same when it is `npm.cmd` beside
+ * `node.exe` on Windows, or a link to that entry elsewhere, so a version manager or Homebrew's layout
+ * keeps the PATH lookup.
  *
  * @param {string[]} args Arguments for npm.
  * @param {{ env?: NodeJS.ProcessEnv, execPath?: string, platform?: NodeJS.Platform }} [context] Defaults to the running process.
@@ -58,17 +60,18 @@ export function npmCommand(args, { env = process.env, execPath = process.execPat
   const nodeDirectory = dirname(execPath);
   const entry = [join(nodeDirectory, 'node_modules', 'npm', 'bin', 'npm-cli.js'), join(nodeDirectory, '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')].find((candidate) => existsSync(candidate));
   if (!entry) return ['npm', args];
-  const name = windows ? 'npm.cmd' : 'npm';
+  const names = windows ? ['npm.com', 'npm.exe', 'npm.bat', 'npm.cmd'] : ['npm'];
   const onPath = (env.PATH ?? env.Path ?? '')
     .split(windows ? ';' : ':')
     .filter(Boolean)
-    .map((directory) => join(directory, name))
+    .flatMap((directory) => names.map((name) => join(directory, name)))
     .find((candidate) => existsSync(candidate));
   if (!onPath) return ['npm', args];
   const real = /** @param {string} path */ (path) => {
     const resolved = realpathSync(path);
     return windows ? resolved.toLowerCase() : resolved;
   };
-  const same = real(onPath) === real(entry) || (windows && real(dirname(onPath)) === real(nodeDirectory));
+  // An npm.exe or another shim that PATH finds first is not the bundled npm, even beside node.exe.
+  const same = windows ? win32.basename(onPath).toLowerCase() === 'npm.cmd' && real(dirname(onPath)) === real(nodeDirectory) : real(onPath) === real(entry);
   return same ? [execPath, [entry, ...args]] : ['npm', args];
 }

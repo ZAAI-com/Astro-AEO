@@ -51,14 +51,33 @@ const object = (properties, description) => ({
   additionalProperties: false,
 });
 
+const nonEmptyStringOrList = {
+  anyOf: [
+    { type: 'string', minLength: 1 },
+    { type: 'array', items: { type: 'string', minLength: 1 }, minItems: 1 },
+  ],
+};
+
 const sectionRule = {
   type: 'object',
   required: ['title', 'match'],
   properties: {
     title: { type: 'string', minLength: 1 },
     match: {
-      description: 'A pathname glob or list of globs. JavaScript configuration also accepts RegExp and predicate functions.',
-      anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' }, minItems: 1 }],
+      description: 'A pathname glob, a list of globs, or a { locale, path } object whose given keys must all hold (locale: the exact page locale or a list of them; path: a glob or list of globs). JavaScript configuration also accepts RegExp and predicate functions.',
+      anyOf: [
+        { type: 'string' },
+        { type: 'array', items: { type: 'string' }, minItems: 1 },
+        {
+          type: 'object',
+          properties: {
+            locale: { description: 'The locale the page is grouped under, compared exactly, or a list of locales (any match).', ...nonEmptyStringOrList },
+            path: { description: 'A glob or list of globs tested against the locale-relative pathname.', ...nonEmptyStringOrList },
+          },
+          additionalProperties: false,
+          minProperties: 1,
+        },
+      ],
     },
   },
   additionalProperties: false,
@@ -297,8 +316,14 @@ const analyticsAdapter = (type, properties = {}, required = []) => ({
   ...object({ type: { const: type }, ...properties }, `${type} analytics delivery.`),
   required: ['type', ...required],
 });
-/** A URL host (a bracketed IPv6 address or a name with no credentials) and an optional port the URL parser accepts (0 to 65535). Also used by `rag-schema.mjs`. */
-export const URL_HOST_PORT_PATTERN = '(?:\\[[^\\]\\s/?#@]+\\]|[^/?#@\\s:\\[\\]]+)(?::(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d{2}|6[0-4]\\d{3}|[1-5]\\d{4}|\\d{1,4})?)?';
+/**
+ * The shape of a URL host and an optional port: a bracketed host or a name with no
+ * credentials, then a port the URL parser accepts (0 to 65535, leading zeros allowed). A shape
+ * check, not a URL validator: the run time parses every URL with `new URL`, and a validator that
+ * applies the schemas' `format: 'uri'` also rejects a malformed bracketed host such as `[foo]`.
+ * Also used by `rag-schema.mjs`.
+ */
+export const URL_HOST_PORT_PATTERN = '(?:\\[[^\\]\\s/?#@]+\\]|[^/?#@\\s:\\[\\]]+)(?::0*(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d{2}|6[0-4]\\d{3}|[1-5]\\d{4}|[1-9]\\d{0,3})?)?';
 // Mirrors resolveAdapter: HTTPS, no credentials, no fragment, and a port the URL parser accepts.
 const analyticsUrl = { type: 'string', format: 'uri', pattern: `^[Hh][Tt][Tt][Pp][Ss]://${URL_HOST_PORT_PATTERN}(?:[/?][^#\\s]*)?$` };
 
@@ -603,7 +628,7 @@ const canonicalProperties = {
 export function buildSchema() {
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
-    $id: 'https://raw.githubusercontent.com/ZAAI-com/Astro-AEO/main/schema/astro-aeo.schema.json',
+    $id: 'https://raw.githubusercontent.com/ZAAI-com/Astro-AEO/main/astro-aeo/schema/astro-aeo.schema.json',
     title: 'Astro-AEO configuration',
     description: 'Configuration passed to the astro-aeo integration. The 1.0 aliases were removed in 2.0.',
     type: 'object',

@@ -7,7 +7,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { PACKAGE_ROOT, REPO_ROOT } from '../testing/paths.js';
-import { checkChangesets, shipsFrom } from './check-changesets.mjs';
+import { checkChangesets, shippedManifestKeys, shipsFrom } from './check-changesets.mjs';
 
 const packageJson = JSON.parse(await readFile(resolve(PACKAGE_ROOT, 'package.json'), 'utf8'));
 const writtenConfig = JSON.parse(await readFile(resolve(REPO_ROOT, '.changeset', 'config.json'), 'utf8'));
@@ -34,10 +34,10 @@ const SHIPPED = inPackage(['package.json', 'README.md', 'LICENSE', 'src/entries/
 const COLOCATED_TESTS = inPackage(['src/engine/config/config.test.js', 'cli/audit.test.js', 'components/index.test.ts']);
 const UNSHIPPED = [
   ...inPackage(['release/release-check.mjs', 'fixtures/sites/demo/package.json', 'testing/adapter-helpers.js', 'benchmarks/run.mjs', 'release/evidence/2.0.1-semantic-validation.md', 'docs/migrating.md', 'CHANGELOG.md', 'src/README.md', 'src/base/output/README.md', 'src/base/shared/README.md']),
-  // Repository files outside every member. docs/README.md and the root LICENSE reach the
+  // Repository files outside every member. The root README.md and LICENSE reach the
   // tarball only through the package's synced copies, which are shipped files above.
   'package.json',
-  'docs/README.md',
+  'README.md',
   'LICENSE',
   '.claude/CLAUDE.md',
   'docs/rules.md',
@@ -209,12 +209,22 @@ describe('shipped files', () => {
   test('are the files package.json packs and the sources of its synced copies', () => {
     const packed = SHIPPED.filter((path) => path !== `${PACKAGE_DIR}/package.json`);
     expect(packed.filter((path) => !shipsFrom(path, options))).toEqual([]);
-    expect(['docs/README.md', 'LICENSE'].every((path) => shipsFrom(path, options))).toBe(true);
+    expect(['README.md', 'LICENSE'].every((path) => shipsFrom(path, options))).toBe(true);
   });
 
-  test('exclude colocated tests, maintainer notes, tooling, the manifest and other repository files', () => {
-    const others = [...COLOCATED_TESTS, ...UNSHIPPED.filter((path) => path !== 'docs/README.md' && path !== 'LICENSE'), ...STARTER, `${PACKAGE_DIR}/package.json`, `${PACKAGE_DIR}/src/tsconfig.json`];
+  test('exclude colocated tests, maintainer notes, tooling and other repository files', () => {
+    const others = [...COLOCATED_TESTS, ...UNSHIPPED.filter((path) => path !== 'README.md' && path !== 'LICENSE'), ...STARTER, `${PACKAGE_DIR}/src/tsconfig.json`];
     expect(others.filter((path) => shipsFrom(path, options))).toEqual([]);
+  });
+
+  // `files` does not pack the manifest, so check-changesets compares it with the base instead.
+  test('count a manifest key unless it is version, devDependencies or scripts', () => {
+    const base = { name: 'astro-aeo', version: '1.0.0', dependencies: { yaml: '^2.0.0' }, scripts: { test: 'vitest' } };
+    expect(shippedManifestKeys(base, { ...base, version: '1.0.1', scripts: {}, devDependencies: { vitest: '^4.0.0' } })).toEqual([]);
+    expect(shippedManifestKeys(base, { ...base, dependencies: { yaml: '^2.1.0' } })).toEqual(['dependencies']);
+    expect(shippedManifestKeys(base, { ...base, sideEffects: false })).toEqual(['sideEffects']);
+    const { dependencies, ...withoutDependencies } = base;
+    expect(shippedManifestKeys(base, withoutDependencies)).toEqual(['dependencies']);
   });
 });
 
@@ -244,7 +254,7 @@ describe('check-changesets', () => {
         'pnpm-workspace.yaml': `packages:\n  - '${PACKAGE_DIR}'\n`,
         '.changeset/config.json': `${JSON.stringify(writtenConfig, null, 2)}\n`,
         '.changeset/README.md': 'Changesets\n',
-        'docs/README.md': 'base\n',
+        'README.md': 'base\n',
         LICENSE: 'base\n',
         [`${PACKAGE_DIR}/package.json`]: `${JSON.stringify({ name: 'astro-aeo', version: '1.0.0', files: packageJson.files })}\n`,
         [`${PACKAGE_DIR}/CHANGELOG.md`]: '# astro-aeo\n\n## 1.0.0\n\nFirst.\n',
@@ -272,10 +282,10 @@ describe('check-changesets', () => {
     );
   });
 
-  test('fails when only docs/README.md changed, whose synced copy ships, without a changeset', async () => {
-    const result = await check({ 'docs/README.md': 'edited\n' });
+  test('fails when only the root README.md changed, whose synced copy ships, without a changeset', async () => {
+    const result = await check({ 'README.md': 'edited\n' });
     expect(result.ok).toBe(false);
-    expect(result.message).toContain('Shipped files changed since HEAD (docs/README.md), but no changeset was added since then, so none releases astro-aeo.');
+    expect(result.message).toContain('Shipped files changed since HEAD (README.md), but no changeset was added since then, so none releases astro-aeo.');
   });
 
   test('passes when a shipped file changed and a changeset releases astro-aeo', async () => {
@@ -285,6 +295,25 @@ describe('check-changesets', () => {
 
   test('passes when only a test changed and an empty changeset was added', async () => {
     const result = await check({ [`${PACKAGE_DIR}/src/engine/config/config.test.js`]: 'edited\n', '.changeset/tests.md': EMPTY });
+    expect(result).toMatchObject({ ok: true, message: 'Changeset coverage is valid since HEAD.' });
+  });
+
+  /** @param {Record<string, unknown>} fields The manifest's fields beside the base ones. */
+  const manifest = (fields) => `${JSON.stringify({ name: 'astro-aeo', version: '1.0.0', files: packageJson.files, ...fields })}\n`;
+
+  test('fails when a dependency changed and only an empty changeset was added', async () => {
+    const result = await check({ [`${PACKAGE_DIR}/package.json`]: manifest({ dependencies: { yaml: '^2.8.0' } }), '.changeset/docs.md': EMPTY });
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain(`Shipped files changed since HEAD (${PACKAGE_DIR}/package.json (dependencies)), but the changesets added since then are empty (.changeset/docs.md)`);
+  });
+
+  test('passes when only the manifest version changed and an empty changeset was added', async () => {
+    const result = await check({ [`${PACKAGE_DIR}/package.json`]: manifest({ version: '1.0.1' }), '.changeset/docs.md': EMPTY });
+    expect(result).toMatchObject({ ok: true, message: 'Changeset coverage is valid since HEAD.' });
+  });
+
+  test('passes when only manifest scripts and devDependencies changed and an empty changeset was added', async () => {
+    const result = await check({ [`${PACKAGE_DIR}/package.json`]: manifest({ scripts: { test: 'vitest' }, devDependencies: { vitest: '^4.0.0' } }), '.changeset/tooling.md': EMPTY });
     expect(result).toMatchObject({ ok: true, message: 'Changeset coverage is valid since HEAD.' });
   });
 

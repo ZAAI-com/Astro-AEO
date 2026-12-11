@@ -37,8 +37,9 @@ To inspect built adapter artifacts, pass `--node-bundle` or `--cloudflare-bundle
 file or directory. Source maps are excluded. Add `--node-baseline-bundle` or
 `--cloudflare-baseline-bundle` for the equivalent build without Astro-AEO; the report then records
 raw and gzip deltas. A custom runner may pass locally profiled active startup time as
-`--cloudflare-startup-ms`. `--require-complete` fails when requests, either build output, or that
-Worker startup measurement is absent.
+`--cloudflare-startup-ms`. `--require-complete` fails when the package sizes, the request p95
+overhead, either build output with its sizes and deltas (so both baseline bundles), or that Worker
+startup measurement is absent.
 
 The release check builds minimal Node and Cloudflare fixtures without Astro-AEO, then compares them
 with the equivalent adapter fixtures. This keeps the reported delta separate from Astro and adapter
@@ -73,6 +74,29 @@ framework code that both builds share.
 - Runtime corpus fan-out at most one render at a time, with 51 pages refused before rewriting.
 - Cloudflare output at most 51.2 MB raw and 2.4 MB gzip, with locally profiled Worker startup
   active time below 800 ms.
+- Planning the generated 3 MB corpus with `corpus.chunks` on at most 20,000 ms (median of three
+  plans after one warm-up). See below.
+
+### Corpus planning on a 3 MB corpus
+
+`corpus-fixture.mjs` generates a fixed documentation corpus: 360 pages and about 3 MB of Markdown
+with headings, paragraphs, lists, GFM tables and code fences in six sections, from a fixed seed.
+`corpus-planning.mjs` plans it with the small corpus, chunks at their default 100,000-token budget,
+the manifest and published RAG, with the built-in counter and no cache, and reports the median
+and maximum time with three deterministic numbers: the count calls, the characters handed to the
+counter, and the chunk files. `run.mjs` records it as `corpusPlanning`; it also runs alone, which
+binds no port and needs no build:
+
+```bash
+node benchmarks/corpus-planning.mjs --enforce
+```
+
+2.2.0 counted every growing chunk candidate from scratch and planned this corpus in 52 to 78 s
+on a loaded M-series laptop; 2.3.0 plans it in about 2.2 to 2.8 s there (1.6 GB handed to the
+counter in about 39,700 calls either way, about 50 MB of it actually scanned since 2.3.0). The
+20,000 ms ceiling leaves about seven times the 2.3.0 measurement for slower or busier runners and
+still fails the 2.2.0 algorithm. The median is also an environment-sensitive comparison metric;
+`baseline-2.2.0.json` predates it, so the comparison skips it until a baseline records it.
 
 The committed 1.4 baseline records package and Node/Cloudflare build output byte counts plus a
 complete reference measurement on the declared M2 Pro runner. The portable measurements always
@@ -105,14 +129,16 @@ complete passing report on the declared reference runner, then update the baseli
 ASTRO_AEO_BENCHMARK_RUNNER=astro-aeo-m2-pro-reference \
   node benchmarks/run-release-benchmark.mjs \
   --baseline none \
-  --output .astro/aeo-benchmarks/1.4-reference.json
-pnpm run benchmark:baseline .astro/aeo-benchmarks/1.4-reference.json \
-  --output benchmarks/baselines/baseline-1.6.0.json
+  --output .astro/aeo-benchmarks/2.2.0-reference.json
+pnpm run benchmark:baseline .astro/aeo-benchmarks/2.2.0-reference.json \
+  --output benchmarks/baselines/baseline-2.2.0.json
 ```
 
 The updater refuses reports without a runner class, with a failed safety ceiling, or without a
-measurement a baseline needs: the request metrics, both bundles and the Cloudflare Worker startup
-time (with `--sizes-only`, the package sizes and both bundles). It names what is missing. These are
+measurement a baseline needs: the package sizes, the request p95 overhead, both bundles with their
+sizes and integration deltas, and the Cloudflare Worker startup time (with `--sizes-only`, the
+package sizes and both bundles with their deltas). Each must be a finite number. It names what is
+missing. These are
 the measurements `run.mjs --require-complete` requires (`missingBenchmarkMeasurements` in
 `comparison.mjs`), because the comparison silently skips any metric the baseline lacks, so a
 baseline from a run without a request origin or adapter bundles would stop later runs comparing
@@ -125,19 +151,22 @@ local workloads prevent a repeatable timing result. It enforces the same absolut
 not claim a reference-runner timing comparison, and does not replace final semantic sign-off.
 
 A shared machine can measure the deterministic sizes but not the timings. Pass `--sizes-only` to
-record just the package and build output byte counts:
+record just the package and build output byte counts. These are the commands that recorded
+`baseline-2.2.0.json`, from a clean checkout whose package bytes equal the published tarball
+(`build-benchmark-baselines.mjs` builds the integration-free fixtures the deltas need):
 
 ```bash
-ASTRO_AEO_BENCHMARK_RUNNER=portable-size-only \
+node benchmarks/build-benchmark-baselines.mjs
+ASTRO_AEO_BENCHMARK_RUNNER=astro-aeo-local-sizes \
   node benchmarks/run-release-benchmark.mjs \
   --baseline none \
-  --output .astro/aeo-benchmarks/1.4-reference.json
-node benchmarks/update-benchmark-baseline.mjs .astro/aeo-benchmarks/1.4-reference.json \
-  --output benchmarks/baselines/baseline-1.6.0.json --sizes-only
+  --output .astro/aeo-benchmarks/2.2.0-reference.json
+node benchmarks/update-benchmark-baseline.mjs .astro/aeo-benchmarks/2.2.0-reference.json \
+  --output benchmarks/baselines/baseline-2.2.0.json --sizes-only
 ```
 
 The updater has no default report or destination: it writes only the file `--output <path>` names,
-as it did for `baseline-1.6.0.json`, so it cannot overwrite a historical baseline by accident.
+as it did for `baseline-2.2.0.json`, so it cannot overwrite a historical baseline by accident.
 The complete run still has to pass every absolute ceiling, so a size-only
 reference is a full measurement with the environment-sensitive samples withheld rather than a
 partial one. Keep the machine idle: unrelated builds or test runs inflate the conversion p95
@@ -149,9 +178,14 @@ conversion-cache hit.
 
 ## 1.6 project and incremental evidence
 
-Both release benchmarks compare against the published `1.6.0` release. The default
-microbenchmark comparison uses `baseline-1.6.0.json`, a size-only reference measured from a clean
-`1.6.0` checkout whose package bytes equal the published tarball. 1.6.0 itself was compared
+The project benchmark compares against the published `1.6.0` release. The default
+microbenchmark comparison uses `baseline-2.2.0.json`, a size-only reference measured on 2026-12-07
+from a clean checkout whose package bytes equal the published `2.2.0` tarball (600,148 packed and
+2,209,673 unpacked bytes, 331 files); a portable size more than 10 percent above it needs an
+explanation. Releases 1.6.0 to 2.2.0 were compared with `baseline-1.6.0.json`, a size-only
+reference measured the same way from the `1.6.0` tarball, which stays as a historical record. The
+Cloudflare build output embeds the absolute path it was built in, so a run from a folder whose path
+has another length differs from the baseline by a few hundred bytes. 1.6.0 itself was compared
 against `baseline-postfix-29729bb.json`, a reconstructed post-fix snapshot rather than a published
 1.5.4 release, which stays as a historical record. That package already exceeded the prior
 1,530,000-byte unpacked ceiling by 283 bytes. Do not label a diagnostic overage run a passing release gate.
@@ -209,7 +243,7 @@ Reference-runner relative timing and the 5% target remain unverified. See [relea
 
 ## Scripts
 
-Three more scripts live in this folder with the harness. Each takes its
+Four more scripts live in this folder with the harness. Each takes its
 roots from [`ops/lib/paths.mjs`](../ops/README.md#finding-the-roots). "release:check" means a step of
 [`release/release-check.mjs`](../release/release-check.mjs); the gate is described in the
 [release guide](../release/README.md#the-release-check).
@@ -219,6 +253,7 @@ roots from [`ops/lib/paths.mjs`](../ops/README.md#finding-the-roots). "release:c
 | `build-benchmark-baselines.mjs` | Builds the `node-baseline` and `cloudflare-baseline` fixtures, the adapter apps without Astro-AEO | release:check full |
 | `run-release-benchmark.mjs` | Rebuilds the Node and Cloudflare adapter fixtures, serves them, and runs the microbenchmark with requests, build output sizes and Worker startup, enforced and complete | release:check full, unless `--skip-performance` |
 | `update-benchmark-baseline.mjs` | Writes a committed baseline from a passing, complete benchmark report; needs the report and `--output`, never defaults | `pnpm run benchmark:baseline` |
+| `corpus-planning.mjs` | Times corpus planning on the corpus `corpus-fixture.mjs` generates; runs alone or from `run.mjs` | `run.mjs` |
 
 The commands that run the harness, from the repository root or inside `astro-aeo/`:
 
@@ -232,5 +267,5 @@ The commands that run the harness, from the repository root or inside `astro-aeo
 
 | Folder | Holds |
 | --- | --- |
-| `baselines/` | Committed reference measurements that a run compares against. `run.mjs` uses `baseline-1.6.0.json` unless `--baseline` names another file or `none`. `baseline-1.4.json` and `baseline-postfix-29729bb.json` are the historical references described above. Only `pnpm run benchmark:baseline` writes here, and only to the file `--output` names. |
+| `baselines/` | Committed reference measurements that a run compares against. `run.mjs` uses `baseline-2.2.0.json` unless `--baseline` names another file or `none`. `baseline-1.6.0.json`, `baseline-1.4.json` and `baseline-postfix-29729bb.json` are the historical references described above. Only `pnpm run benchmark:baseline` writes here, and only to the file `--output` names. |
 | `results/` | Reports recorded for earlier releases and kept as evidence: `1.6.0-local.json`, `1.6.0-projects.json` and `2.0.0-projects.json`. No run writes here by default. Release records written while this folder was `kit/benchmarks/` or `ops/benchmarks/` still name these files at those old paths. |

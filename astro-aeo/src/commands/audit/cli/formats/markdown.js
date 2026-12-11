@@ -1,5 +1,6 @@
 // @ts-check
 import { place, printable } from '../../../cli/formatting.js';
+import { FULL_LIST_HINT, collapseFindings } from './collapse.js';
 
 /** Escape what would otherwise become Markdown or HTML inside a table cell. @param {string} value */
 function cell(value) {
@@ -19,7 +20,12 @@ export function renderMarkdown(report) {
   }
   if (report.findings.length > 0) {
     lines.push('| Severity | Rule | Where | Message |', '|---|---|---|---|');
-    for (const finding of report.findings) {
+    for (const entry of collapseFindings(report.findings)) {
+      if (!('finding' in entry)) {
+        lines.push(`|  | ${cell(entry.ruleId)} |  | ${cell(`... and ${entry.hidden} more (${FULL_LIST_HINT})`)} |`);
+        continue;
+      }
+      const { finding } = entry;
       // Only the registry's own https help links become links, as in the HTML format.
       const rule = finding.helpUrl?.startsWith('https://') ? `[${cell(finding.ruleId)}](${finding.helpUrl})` : cell(finding.ruleId);
       lines.push(`| ${finding.severity} | ${rule} | ${cell(place(finding))} | ${cell(finding.message)} |`);

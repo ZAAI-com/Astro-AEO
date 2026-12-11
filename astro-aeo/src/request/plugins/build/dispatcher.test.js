@@ -199,6 +199,39 @@ describe('plugin dispatcher', () => {
     expect(laterRan).toBe(false);
   });
 
+  test('reads each diagnostic field once, so a getter cannot change severity after validation', async () => {
+    let reads = 0;
+    const dispatcher = await createPluginDispatcher({
+      command: 'build',
+      plugins: [
+        {
+          name: 'changing',
+          apiVersion: 1,
+          setup(api) {
+            api.on('page:metadata', () => ({
+              action: 'keep',
+              diagnostics: [
+                {
+                  code: 'changing-severity',
+                  message: 'm',
+                  // 'warning' for the first two reads, then a value no diagnostic may carry.
+                  get severity() {
+                    reads++;
+                    return reads <= 2 ? 'warning' : 'bogus';
+                  },
+                },
+              ],
+            }));
+          },
+        },
+      ],
+    });
+    const result = await dispatcher.run('page:metadata', { title: 'original' }, { pathname: '/one' });
+    expect(result.isolated).toBe(false);
+    expect(result.diagnostics).toEqual([expect.objectContaining({ code: 'changing-severity', severity: 'warning', pathname: '/one' })]);
+    expect(reads).toBe(1);
+  });
+
   test('retains diagnostic context without retaining plugin-authored message payloads', async () => {
     const dispatcher = await createPluginDispatcher({
       command: 'build',

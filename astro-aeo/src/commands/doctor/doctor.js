@@ -8,7 +8,7 @@ import { fileEtag, isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, o
 import { extractPageFacts } from '../audit/facts.js';
 import { EDGE_MANIFEST_PATHNAME, readEdgeManifest } from '../../request/edge/runtime/handler.js';
 import { ACCEPT_CONTRACT } from '../../base/shared/http/accept-contract.js';
-import { FixRefusal, detectProviders } from './fix/fix.js';
+import { FixRefusal, PROVIDER_NAMES, detectProviders, targetFor } from './fix/fix.js';
 import { fixHeadersFile } from './fix/headers.js';
 import { fixRenderYaml } from './fix/render-yaml.js';
 import { fixVercelJson } from './fix/vercel-json.js';
@@ -63,6 +63,7 @@ export async function runDoctor(args, context = {}) {
         url: { type: 'string' },
         dist: { type: 'string', default: 'dist' },
         'public-dir': { type: 'string', default: 'public' },
+        provider: { type: 'string' },
         json: { type: 'boolean', default: false },
         print: { type: 'boolean', default: false },
       },
@@ -71,6 +72,8 @@ export async function runDoctor(args, context = {}) {
     throw new DoctorInvocationError(error instanceof Error ? error.message : String(error));
   }
   if (parsed.positionals.length > 1) throw new DoctorInvocationError('doctor accepts at most one projectDir');
+  const provider = parsed.values.provider;
+  if (provider !== undefined && !PROVIDER_NAMES.includes(provider)) throw new DoctorInvocationError(`--provider must be one of ${PROVIDER_NAMES.join(', ')}`);
   const requested = resolve(context.cwd ?? process.cwd(), parsed.positionals[0] ?? '.');
   if (!existsSync(requested) || !statSync(requested).isDirectory()) {
     throw new DoctorInvocationError(`project directory not found: ${parsed.positionals[0]}`);
@@ -92,7 +95,7 @@ export async function runDoctor(args, context = {}) {
     facts
       ? { id: 'build-facts', status: 'unverified', message: `last local build: ${facts.output} output, ${facts.adapter ?? 'no adapter'}, negotiation ${facts.negotiation}` }
       : { id: 'build-facts', status: 'missing', message: 'no build facts found', hint: 'run `astro build` with astro-aeo 1.4 or newer, then run doctor again' },
-    await mimeCheck(projectDir, parsed.values['public-dir'] ?? 'public', linkedParent),
+    await mimeCheck(projectDir, parsed.values['public-dir'] ?? 'public', linkedParent, provider),
     negotiationCheck(projectDir, distDir, facts),
     ...providerEvidence(projectDir, facts),
     ...ownershipChecks(projectDir, distDir, facts, typedDist),
@@ -153,44 +156,73 @@ function linkedBelow(root, target) {
 
 /**
  * Would `astro-aeo fix` change anything? The same editors answer, so the two
- * commands cannot disagree.
+ * commands cannot disagree. A given provider wins over detection. Without one,
+ * and without any provider file, a `_headers` file in the public directory is
+ * read as the Cloudflare Pages and Netlify format it is written in.
  *
  * @param {string} projectDir @param {string} publicDir
  * @param {boolean} [linkedParent] the typed project path passes through a symbolic link
+ * @param {string} [requested] the `--provider` name, already validated
  * @returns {Promise<DoctorCheck>}
  */
-async function mimeCheck(projectDir, publicDir, linkedParent = false) {
+async function mimeCheck(projectDir, publicDir, linkedParent = false, requested = undefined) {
   const id = 'markdown-mime';
-  const providers = detectProviders(projectDir);
-  const targets = new Set(providers.map((provider) => (provider === 'vercel' ? 'vercel.json' : provider === 'render' ? 'render.yaml' : join(publicDir, '_headers'))));
+  if (requested !== undefined && Object.hasOwn(SNIPPETS, requested)) {
+    return { id, status: 'unverified', message: `${requested} is configured by hand, so how .md files are served is unknown`, hint: `pass --url to check the deployment, or see \`astro-aeo fix --provider ${requested}\`` };
+  }
+  const providers = requested !== undefined ? [/** @type {(typeof import('./fix/fix.js').EDITABLE)[number]} */ (requested)] : detectProviders(projectDir);
+  const targets = new Set(providers.map((provider) => targetFor(provider, publicDir)));
+  const headers = join(publicDir, '_headers');
+  // Only Cloudflare Pages and Netlify read `_headers`, and both read the same format.
+  const headersOnly = targets.size === 0 && isPresent(join(projectDir, headers));
+  if (headersOnly) targets.add(headers);
   if (targets.size === 0) {
-    return { id, status: 'unverified', message: 'no provider configuration found, so how .md files are served is unknown', hint: 'pass --url to check the deployment, or see `astro-aeo fix --provider nginx|apache|node|workers|deno`' };
+    return { id, status: 'unverified', message: 'no provider configuration found, so how .md files are served is unknown', hint: 'pass --url to check the deployment or --provider to name your host, or see `astro-aeo fix --provider nginx|apache|node|workers|deno`' };
   }
   if (targets.size > 1) {
     return { id, status: 'conflicting', message: `several providers are configured (${providers.join(', ')})`, hint: 'run `astro-aeo fix --provider <name>` for the one you deploy to' };
   }
   const target = [...targets][0];
+  const shown = target.split(sep).join('/');
+  /** @type {DoctorEvidence[]} */
+  const evidence = headersOnly ? [{ source: shown, confidence: 'medium', detail: 'no provider file was found; _headers is the Cloudflare Pages and Netlify headers format' }] : [];
   const path = join(projectDir, target);
   const text = readLocalText(projectDir, path);
   if (!isSafeOutputPath(projectDir, path) || (existsSync(path) && text === null)) {
-    return { id, status: 'conflicting', message: 'the provider configuration is unreadable, too large, outside the project or reached through a symbolic link' };
+    return { id, status: 'conflicting', message: 'the provider configuration is unreadable, too large, outside the project or reached through a symbolic link', ...(evidence.length ? { evidence } : {}) };
   }
+  if (target === 'render.yaml' && text === null) {
+    return { id, status: 'missing', message: 'render.yaml does not exist', hint: 'create the static site service first, then run `astro-aeo fix --provider render --write`' };
+  }
+  // fix finds no provider from `_headers` alone, so the command names one (both edit this file).
+  const fixCommand = `\`astro-aeo fix${requested !== undefined ? ` --provider ${requested}` : headersOnly ? ' --provider cloudflare' : ''} --write\`${headersOnly ? ' (or --provider netlify, which edits the same file)' : ''}`;
   try {
     const result = target === 'vercel.json' ? fixVercelJson(text ?? '') : target === 'render.yaml' ? await fixRenderYaml(text ?? '') : fixHeadersFile(text ?? '');
     return result.status === 'unchanged'
-      ? { id, status: 'unverified', message: `${target} serves .md as text/markdown`, hint: 'local configuration only; pass --url to verify the deployment' }
+      ? { id, status: 'unverified', message: `${shown} serves .md as text/markdown`, hint: 'local configuration only; pass --url to verify the deployment', ...(evidence.length ? { evidence } : {}) }
       : {
           id,
           status: 'missing',
-          message: `${target} does not set the Markdown content type`,
+          message: `${shown} does not set the Markdown content type`,
           hint: linkedParent
             ? // fix refuses a typed path through a link; its working directory is the real path.
-              'run `astro-aeo fix --write` from inside the project directory (fix refuses project paths through a symbolic link)'
-            : 'run `astro-aeo fix --write`',
+              `run ${fixCommand} from inside the project directory (fix refuses project paths through a symbolic link)`
+            : `run ${fixCommand}`,
+          ...(evidence.length ? { evidence } : {}),
         };
   } catch (error) {
     if (!(error instanceof FixRefusal)) throw error;
-    return { id, status: 'conflicting', message: error.message };
+    return { id, status: 'conflicting', message: error.message, ...(evidence.length ? { evidence } : {}) };
+  }
+}
+
+/** Does anything, a link included, sit at `path`? @param {string} path */
+function isPresent(path) {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
   }
 }
 

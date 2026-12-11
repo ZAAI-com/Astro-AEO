@@ -1,6 +1,7 @@
 // @ts-check
 import { pageMarkdown } from '../markdown/page-markdown.js';
 import { matchPath } from '../../base/shared/match.js';
+import { isPlainObject } from '../../base/shared/object.js';
 import { isoDate } from '../markdown/markdown-doc.js';
 
 /**
@@ -45,6 +46,29 @@ function localeRelativePathname(page) {
 }
 
 /**
+ * Whether a page satisfies a `{ locale, path }` section match: every given key
+ * must hold, and a match with no key never holds. `locale` compares exactly
+ * with the page's locale (a list means any of them), so a page without a
+ * locale never matches it. `path` is tested like a string rule, against the
+ * locale-relative pathname. A key set to `undefined` counts as absent, as the
+ * runtime configuration drops it.
+ *
+ * @param {LlmsPage} page
+ * @param {string} relative the locale-relative pathname
+ * @param {import('../../entries/index.js').SectionMatch} match
+ * @returns {boolean}
+ */
+function matchesSectionObject(page, relative, match) {
+  const { locale, path } = match;
+  if (locale === undefined && path === undefined) return false;
+  if (locale !== undefined) {
+    const locales = Array.isArray(locale) ? locale : [locale];
+    if (typeof page.locale !== 'string' || !locales.includes(page.locale)) return false;
+  }
+  return path === undefined || matchPath(relative, path);
+}
+
+/**
  * Assign a page to the first matching section rule, or the default section.
  * Path rules are evaluated against the locale-relative pathname.
  * @param {LlmsPage} page
@@ -55,9 +79,14 @@ function localeRelativePathname(page) {
 export function sectionFor(page, sections, defaultSection) {
   const relative = localeRelativePathname(page);
   for (const rule of sections) {
-    if (typeof rule.match === 'function') {
-      if (rule.match(page)) return rule.title;
-    } else if (rule.match !== undefined && matchPath(relative, rule.match)) {
+    const { match } = rule;
+    if (typeof match === 'function') {
+      if (match(page)) return rule.title;
+    } else if (isPlainObject(match)) {
+      // Only an object literal (or a null-prototype object) is the `{ locale, path }`
+      // form: a RegExp has its own prototype and goes to `matchPath` below.
+      if (matchesSectionObject(page, relative, /** @type {import('../../entries/index.js').SectionMatch} */ (match))) return rule.title;
+    } else if (match !== undefined && matchPath(relative, /** @type {string | string[] | RegExp} */ (match))) {
       return rule.title;
     }
   }

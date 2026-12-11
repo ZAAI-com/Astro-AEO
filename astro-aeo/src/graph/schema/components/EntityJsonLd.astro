@@ -2,19 +2,22 @@
 import { createEntity } from '../../../entries/schema.js';
 import { serializeJsonLd } from '../serialize-jsonld.js';
 import { warnGoogleSchema } from '../schema-google.js';
+import { componentTypes } from '../entity.js';
 
 /**
  * Internal body shared by the typed entity components. Each public component fixes `type`; the
- * caller's `entity` supplies every other field.
+ * caller's `entity` supplies every other field, and `additionalTypes` adds types after `type`.
  */
 interface Props {
   type: string;
   entity?: Record<string, unknown>;
+  additionalTypes?: readonly string[];
   eligibility?: 'schema' | 'google';
 }
-const { type, entity, eligibility = 'schema' } = Astro.props;
-const jsonLd = { '@context': 'https://schema.org', ...createEntity({ ...entity, '@type': type }) };
-if (entity) warnGoogleSchema(jsonLd, eligibility, { documentUrl: Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.href, explicitType: type });
+const { type, entity, additionalTypes, eligibility = 'schema' } = Astro.props;
+const types = componentTypes(type, additionalTypes);
+const jsonLd = { '@context': 'https://schema.org', ...createEntity({ ...entity, '@type': types }) };
+if (entity) warnGoogleSchema(jsonLd, eligibility, { documentUrl: Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.href, explicitType: types });
 ---
 
 {entity && <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}

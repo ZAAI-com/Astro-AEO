@@ -9,7 +9,8 @@ otherwise Markdown extracted from the rendered HTML. The `markdown` options are 
 - [Markdown renderers and optional adapters](../renderers/README.md)
 - [Giving a page its own source](../page/README.md#giving-a-page-its-own-source)
 
-Unless `markdown.alternateLink` is `'never'`, each eligible page also links to its companion with
+Unless `markdown.alternateLink` is `'never'`, each eligible page with HTML (built, or rendered on
+demand through the middleware) that has a `<head>` also links to its companion with
 `<link rel="alternate" type="text/markdown">`; the option (`'auto'`, `'always'` or `'never'`) is in
 the [configuration reference](../../engine/config/README.md).
 
