@@ -1,0 +1,28 @@
+astro-aeo/src/commands/audit/README.md
+  s_eef9205c0e7060::t_4d1fd25dd6d731 164-166
+astro-aeo/src/commands/audit/vocabulary.test.js
+  s_eef9205c0e7060::t_a457ae771865b0 64-76
+astro-aeo/ops/generators/rule-docs.mjs
+  s_eef9205c0e7060::t_4d1fd25dd6d731 14
+docs/rules.md
+  s_eef9205c0e7060::t_4d1fd25dd6d731 819
+astro-aeo/src/commands/audit/vocabulary.js
+  s_eef9205c0e7060::t_8c5467ff66dab4 95,102,105,108
+  s_eef9205c0e7060::t_b898ef49de6996 120,123-126,133,135,139-141,143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6f24554dce9b53867ca77b3e081cecdc65e94b73",
+  "prompts": {},
+  "sessions": {
+    "s_eef9205c0e7060": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a0a724e9-0b19-43a9-8572-6c69345e31ab",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
