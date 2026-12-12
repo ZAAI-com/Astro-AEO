@@ -174,7 +174,7 @@ async function mimeCheck(projectDir, publicDir, linkedParent = false, requested 
   const targets = new Set(providers.map((provider) => targetFor(provider, publicDir)));
   const headers = join(publicDir, '_headers');
   // Only Cloudflare Pages and Netlify read `_headers`, and both read the same format.
-  const headersOnly = targets.size === 0 && isPresent(join(projectDir, headers));
+  const headersOnly = targets.size === 0 && isPresent(resolve(projectDir, headers));
   if (headersOnly) targets.add(headers);
   if (targets.size === 0) {
     return { id, status: 'unverified', message: 'no provider configuration found, so how .md files are served is unknown', hint: 'pass --url to check the deployment or --provider to name your host, or see `astro-aeo fix --provider nginx|apache|node|workers|deno`' };
@@ -186,7 +186,8 @@ async function mimeCheck(projectDir, publicDir, linkedParent = false, requested 
   const shown = target.split(sep).join('/');
   /** @type {DoctorEvidence[]} */
   const evidence = headersOnly ? [{ source: shown, confidence: 'medium', detail: 'no provider file was found; _headers is the Cloudflare Pages and Netlify headers format' }] : [];
-  const path = join(projectDir, target);
+  // Resolved as fix resolves it, so an absolute --public-dir names the same file in both.
+  const path = resolve(projectDir, target);
   const text = readLocalText(projectDir, path);
   if (!isSafeOutputPath(projectDir, path) || (existsSync(path) && text === null)) {
     return { id, status: 'conflicting', message: 'the provider configuration is unreadable, too large, outside the project or reached through a symbolic link', ...(evidence.length ? { evidence } : {}) };

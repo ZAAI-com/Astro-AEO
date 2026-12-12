@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, sep } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
   SchemaGraphError,
@@ -31,6 +33,7 @@ import {
   validateGraph,
 } from '../../entries/schema.js';
 import { componentTypes } from './entity.js';
+import { PACKAGE_ROOT } from '../../../testing/paths.js';
 
 const pageId = 'https://example.com/docs/page#webpage';
 
@@ -130,6 +133,9 @@ describe('schema entity builders', () => {
     for (const type of ['', '  ', undefined, 42, { 0: 'Product', 1: 'Service', length: 2 }]) {
       expect(() => createThing(type, { name: 'Example' })).toThrow(new TypeError('createThing type must be one non-empty Schema.org type name'));
     }
+    for (const type of [' Brand ', 'Brand ', '\tBrand', 'Brand\n']) {
+      expect(() => createThing(type, { name: 'Example' })).toThrow(new TypeError(`createThing type ${JSON.stringify(type)} starts or ends with whitespace`));
+    }
   });
 
   test('createThing writes a list of types in the caller order', () => {
@@ -167,6 +173,8 @@ describe('schema entity builders', () => {
       expect(() => createThing(type, { name: 'Example' })).toThrow(new TypeError('createThing type list must hold only non-empty Schema.org type names'));
     }
     expect(() => createThing(['Product', 'Service', 'Product'], { name: 'Example' })).toThrow(new TypeError('createThing type list names "Product" more than once'));
+    expect(() => createThing(['Product', ' Brand '], { name: 'Example' })).toThrow(new TypeError('createThing type list name " Brand " starts or ends with whitespace'));
+    expect(() => createThing(['Product', 'Product '], { name: 'Example' })).toThrow(new TypeError('createThing type list name "Product " starts or ends with whitespace'));
     expect(() => createThing(['SoftwareApplication', 'Product'], { '@type': 'Product' })).toThrow('SoftwareApplication, Product builder owns @type');
     expect(() => createThing(['SoftwareApplication', 'Product'], { '@context': 'https://schema.org' })).toThrow('SoftwareApplication, Product builder input must not contain @context');
     expect(() => createThing(['SoftwareApplication', 'Product'], null)).toThrow('SoftwareApplication, Product builder input must be a plain object');
@@ -191,6 +199,9 @@ describe('schema entity builders', () => {
     }
     expect(() => componentTypes('SoftwareApplication', ['Product', 'SoftwareApplication'])).toThrow(new TypeError('additionalTypes repeats the component\'s own type "SoftwareApplication"'));
     expect(() => componentTypes('SoftwareApplication', ['Product', 'Service', 'Product'])).toThrow(new TypeError('additionalTypes names "Product" more than once'));
+    for (const name of [' Product', 'Product ', ' SoftwareApplication ']) {
+      expect(() => componentTypes('SoftwareApplication', [name])).toThrow(new TypeError(`additionalTypes name ${JSON.stringify(name)} starts or ends with whitespace`));
+    }
   });
 
   test('createEntity accepts arbitrary schema.org types and validates JSON data', () => {
@@ -625,6 +636,25 @@ describe('graph validation and serialization', () => {
     expect(serialized).not.toContain('provenance');
     expect(serialized).not.toContain('secret-plugin');
     expect(serialized).not.toContain('private-source-name');
+  });
+});
+
+describe('astro-aeo/components', () => {
+  test('ship no CSS: no .astro file under src/ has a <style> block, a stylesheet link or a stylesheet import', () => {
+    const src = join(PACKAGE_ROOT, 'src');
+    const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
+      .filter((name) => name.endsWith('.astro'))
+      .map((name) => name.split(sep).join('/'));
+    const exported = [...readFileSync(join(src, 'entries', 'components.js'), 'utf8').matchAll(/from '\.\.\/([^']+\.astro)'/gu)].map((match) => match[1]);
+    // The 14 JSON-LD components, AeoHead and AeoPage are all among the files checked.
+    expect(exported).toHaveLength(16);
+    expect(files).toEqual(expect.arrayContaining(exported));
+    for (const name of files) {
+      const text = readFileSync(join(src, name), 'utf8');
+      expect(text, name).not.toMatch(/<style[\s>]/iu);
+      expect(text, name).not.toMatch(/rel=["']?stylesheet/iu);
+      expect(text, name).not.toMatch(/\bimport\b[^;'"]*['"][^'"]+\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:\?[^'"]*)?['"]/u);
+    }
   });
 });
 

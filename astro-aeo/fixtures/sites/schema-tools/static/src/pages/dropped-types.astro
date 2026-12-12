@@ -1,0 +1,12 @@
+---
+import { ItemListJsonLd, ProfilePageJsonLd } from 'astro-aeo/components';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Dropped additional types</title>
+    <ProfilePageJsonLd additionalTypes={['AboutPage']} entity={{ mainEntity: { '@type': 'Person', name: 'Ada' } }} />
+    <ItemListJsonLd additionalTypes={['BreadcrumbList']} entity={{ itemListElement: [{ '@type': 'ListItem', position: 1, name: 'First' }] }} />
+  </head>
+  <body><main><h1>Dropped additional types</h1></main></body>
+</html>

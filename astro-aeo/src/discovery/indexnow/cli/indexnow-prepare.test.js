@@ -563,6 +563,14 @@ describe('indexnow prepare without a carried ledger', () => {
     expect((await prepareIndexNow(join(empty, 'dist'), { projectRoot: empty, fetch: serve(createIndexNowStateManifest(ORIGIN, [], [])) })).warnings).toEqual([]);
   });
 
+  test('stays silent when this build has no page for the origin, since nothing is queued', async () => {
+    const root = release({ current: [] });
+    const earlier = createIndexNowStateManifest(ORIGIN, [fp('a'), fp('old')], []);
+    const result = await prepareIndexNow(join(root, 'dist'), { projectRoot: root, fetch: serve(earlier) });
+    expect(result.operations).toBe(0);
+    expect(result.warnings).toEqual([]);
+  });
+
   test('stays silent when a ledger exists or the deployed state acknowledges pages', async () => {
     const carried = release({ current: [fp('a'), fp('b')], ledger: [fp('a')] });
     const unused = async () => {

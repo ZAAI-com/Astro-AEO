@@ -146,7 +146,8 @@ async function prepareIndexNowLocked(distDir, options, source, root) {
  * current URL again. Only called in public mode for an origin whose local ledger
  * acknowledges nothing. The deployed file counts as an earlier release only when its current pages
  * differ from this build's: after this build is deployed, the file is this build's own
- * state, and a first release must not be told it lost a baseline it never had.
+ * state, and a first release must not be told it lost a baseline it never had. A build with
+ * no page for the origin queues nothing, so it is not warned either.
  * @param {string} origin
  * @param {ReturnType<typeof createIndexNowStateManifest>} deployed
  * @param {import('../build/indexnow-state.js').UrlFingerprint[]} current every current URL of this build
@@ -154,7 +155,7 @@ async function prepareIndexNowLocked(distDir, options, source, root) {
 function missingBaselineWarning(origin, deployed, current) {
   if (deployed.current.urls.length === 0 || deployed.acknowledged.urls.length > 0) return undefined;
   const own = current.filter((item) => new URL(item.url).origin === origin);
-  if (createIndexNowStateManifest(origin, own, []).current.digest === deployed.current.digest) return undefined;
+  if (own.length === 0 || createIndexNowStateManifest(origin, own, []).current.digest === deployed.current.digest) return undefined;
   return `IndexNow found no acknowledged URLs for ${origin}, so every current URL is queued again: the local ledger has none, and the deployed state of an earlier release lists ${deployed.current.urls.length} page(s) but acknowledges none. Carry the ledger folder .astro/aeo-cache/indexnow/ from one release's "astro-aeo indexnow submit" to the next release's build.`;
 }
 

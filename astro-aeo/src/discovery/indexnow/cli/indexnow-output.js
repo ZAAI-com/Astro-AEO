@@ -1,5 +1,6 @@
 // @ts-check
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { realpathSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { IndexNowInvocationError, attachWarnings, errorMessage, writePrivateFile } from './indexnow-io.js';
 
 /** The version of the `indexnow submit --json` object. A breaking change to its fields raises it. */
@@ -63,20 +64,49 @@ function summary(outcome, warnings) {
 /**
  * Resolve `--summary-output` before anything is submitted. The file may not be the
  * queue, the journal `submit` keeps beside it, or anything in the private state
- * folder, so a summary can never replace a queue, a ledger or a journal.
+ * folder, so a summary can never replace a queue, a ledger or a journal. The paths
+ * are compared where they land, so a linked folder on the way cannot hide one.
  * @param {string} value
  * @param {{ cwd: string; queueFile: string }} context
  */
 export function resolveSummaryOutput(value, context) {
   if (value.trim() === '' || value.includes('\0')) throw new IndexNowInvocationError('--summary-output needs a file path');
   const target = resolve(context.cwd, value);
+  const landing = landsAt(target);
   const queue = resolve(context.queueFile);
-  const state = relative(join(resolve(context.cwd), '.astro', 'aeo-cache', 'indexnow'), target);
+  const state = relative(canonical(join(resolve(context.cwd), '.astro', 'aeo-cache', 'indexnow')).toLowerCase(), landing);
   const inState = state === '' || (state !== '..' && !state.startsWith(`..${sep}`) && !isAbsolute(state));
-  if (inState || [queue, join(dirname(queue), 'progress-v1.json')].some((path) => path.toLowerCase() === target.toLowerCase())) {
+  if (inState || [queue, join(dirname(queue), 'progress-v1.json')].some((path) => landsAt(path) === landing)) {
     throw new IndexNowInvocationError('--summary-output must not name the IndexNow queue or a file in the IndexNow state folder');
   }
   return target;
+}
+
+/**
+ * Where a write to `file` lands, in lower case for comparing: its folder canonical, then its own
+ * name as given. The name is not followed, because the write renames over a link there.
+ * @param {string} file an absolute path
+ */
+function landsAt(file) {
+  return join(canonical(dirname(file)), basename(file)).toLowerCase();
+}
+
+/**
+ * An absolute path with the links in its existing part followed: the deepest existing ancestor
+ * resolved (in its on-disk letter case where the platform reports it), then the rest as given.
+ * @param {string} path
+ */
+function canonical(path) {
+  /** @type {string[]} */
+  const rest = [];
+  for (let current = path; ; current = dirname(current)) {
+    try {
+      return join(realpathSync.native(current), ...rest);
+    } catch {
+      if (dirname(current) === current) return path;
+      rest.unshift(basename(current));
+    }
+  }
 }
 
 /**

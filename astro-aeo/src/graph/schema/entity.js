@@ -239,11 +239,13 @@ export function createThing(type, input) {
   if (typeof type !== 'string' || type.trim() === '') {
     throw new TypeError('createThing type must be one non-empty Schema.org type name');
   }
+  if (padded(type)) throw new TypeError(`createThing type ${JSON.stringify(type)} starts or ends with whitespace`);
   return buildEntity(type, input);
 }
 
 /**
- * Copy and check a list of type names: two or more, each a non-empty string, none twice.
+ * Copy and check a list of type names: two or more, each a non-empty string without surrounding
+ * whitespace, none twice.
  * @param {unknown[]} list
  * @returns {string[]}
  */
@@ -257,6 +259,7 @@ function typeList(list) {
     if (typeof name !== 'string' || name.trim() === '') {
       throw new TypeError('createThing type list must hold only non-empty Schema.org type names');
     }
+    if (padded(name)) throw new TypeError(`createThing type list name ${JSON.stringify(name)} starts or ends with whitespace`);
     if (seen.has(name)) throw new TypeError(`createThing type list names ${JSON.stringify(name)} more than once`);
     seen.add(name);
   }
@@ -280,11 +283,21 @@ export function componentTypes(type, additionalTypes) {
     if (typeof name !== 'string' || name.trim() === '') {
       throw new TypeError('additionalTypes must hold only non-empty Schema.org type names');
     }
+    if (padded(name)) throw new TypeError(`additionalTypes name ${JSON.stringify(name)} starts or ends with whitespace`);
     if (name === type) throw new TypeError(`additionalTypes repeats the component's own type ${JSON.stringify(name)}`);
     if (types.includes(name)) throw new TypeError(`additionalTypes names ${JSON.stringify(name)} more than once`);
     types.push(name);
   }
   return types;
+}
+
+/**
+ * A type name with whitespace around it, such as `' Brand '`, is no Schema.org type, and writing
+ * it trimmed would hide the caller's mistake, so the builders refuse it.
+ * @param {string} name
+ */
+function padded(name) {
+  return name !== name.trim();
 }
 
 /**

@@ -62,3 +62,15 @@ export function verifySchemaComponents(html) {
   ]);
   expect(findings).toContainEqual(expect.objectContaining({ ruleId: 'google-schema-recommended', severity: 'info' }));
 }
+
+/**
+ * The page `dropped-types` of the schema-tools fixtures: `ProfilePageJsonLd` and
+ * `ItemListJsonLd` take no `additionalTypes`, so one passed anyway is dropped and each
+ * writes its own type alone. Kept off the index page, whose bytes are the input recorded
+ * for the external validators.
+ * @param {string} html
+ */
+export function verifyDroppedAdditionalTypes(html) {
+  const bodies = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+  expect(bodies).toEqual(['{"@context":"https://schema.org","mainEntity":{"@type":"Person","name":"Ada"},"@type":"ProfilePage"}', '{"@context":"https://schema.org","itemListElement":[{"@type":"ListItem","position":1,"name":"First"}],"@type":"ItemList"}']);
+}

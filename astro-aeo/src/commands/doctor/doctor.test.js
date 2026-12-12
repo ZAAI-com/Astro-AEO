@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { serializeDeploymentFacts } from '../../base/cache/deployment-facts.js';
 import { outputRootId, representationMetadata } from '../../base/output/build/ownership.js';
@@ -135,6 +135,18 @@ describe('doctor --provider and a _headers file without a provider file', () => 
     mkdirSync(join(linked, 'public'));
     symlinkSync(join(outside, 'headers'), join(linked, 'public/_headers'));
     expect(mime((await runDoctor([linked])).checks)?.status).toBe('conflicting');
+  });
+
+  test('reads the file fix edits for an absolute --public-dir, inside or outside the project', async () => {
+    const managed = '# astro-aeo:start markdown-mime\n/*.md\n  Content-Type: text/markdown; charset=utf-8\n# astro-aeo:end markdown-mime\n';
+    const root = project({ 'static/_headers': managed, 'netlify.toml': '' });
+    const inside = join(root, 'static');
+    const shown = join(inside, '_headers').split(sep).join('/');
+    expect(mime((await runDoctor([root, '--public-dir', inside])).checks)).toMatchObject({ status: 'unverified', message: `${shown} serves .md as text/markdown` });
+    expect((await runFix([root, '--public-dir', inside])).output).toContain('already serves .md as text/markdown');
+    const outside = project({ 'static/_headers': managed });
+    expect(mime((await runDoctor([root, '--public-dir', join(outside, 'static')])).checks)).toMatchObject({ status: 'conflicting', message: expect.stringContaining('outside the project') });
+    await expect(runFix([root, '--public-dir', join(outside, 'static')])).rejects.toThrow(/outside the project/);
   });
 
   test('a hand-written .md rule passes when it sets the Markdown type, bare or with a provider file', async () => {

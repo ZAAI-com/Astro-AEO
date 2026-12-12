@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -47,6 +47,29 @@ describe('indexnow submit outputs', () => {
     expect(() => resolveSummaryOutput('queue.json', { cwd, queueFile: custom })).toThrow(/must not name the IndexNow queue/u);
     expect(() => resolveSummaryOutput('progress-v1.json', { cwd, queueFile: custom })).toThrow(IndexNowInvocationError);
     expect(resolveSummaryOutput('other.md', { cwd, queueFile: custom })).toBe(join(cwd, 'other.md'));
+  });
+
+  test('--summary-output may not reach the queue, its journal or private state through a linked folder', () => {
+    const cwd = temporaryRoot();
+    const state = join(cwd, '.astro', 'aeo-cache', 'indexnow');
+    mkdirSync(state, { recursive: true });
+    symlinkSync(state, join(cwd, 'reports'));
+    const queueFile = join(state, 'pending-v1.json');
+    for (const value of ['reports/summary.md', 'reports/pending-v1.json', 'reports/ack-v1.json', 'reports/new/summary.md', '.ASTRO/aeo-cache/indexnow/summary.md']) {
+      expect(() => resolveSummaryOutput(value, { cwd, queueFile }), value).toThrow(/must not name the IndexNow queue/u);
+    }
+    const queues = join(cwd, 'queues');
+    mkdirSync(queues);
+    symlinkSync(queues, join(cwd, 'linked-queues'));
+    const custom = join(queues, 'queue.json');
+    for (const value of ['linked-queues/queue.json', 'linked-queues/progress-v1.json']) {
+      expect(() => resolveSummaryOutput(value, { cwd, queueFile: custom }), value).toThrow(/must not name the IndexNow queue/u);
+    }
+    // A linked folder that leads anywhere else is fine, and the path is kept as typed.
+    mkdirSync(join(cwd, 'out'));
+    symlinkSync(join(cwd, 'out'), join(cwd, 'linked-out'));
+    expect(resolveSummaryOutput('linked-out/summary.md', { cwd, queueFile })).toBe(join(cwd, 'linked-out', 'summary.md'));
+    expect(resolveSummaryOutput('linked-queues/summary.md', { cwd, queueFile: custom })).toBe(join(cwd, 'linked-queues', 'summary.md'));
   });
 
   test('writes the summary through a renamed temporary file and reports a failure as a warning', () => {

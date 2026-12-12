@@ -98,7 +98,7 @@ aeo({
       alias: {
         enabled: true,               // mirror the generated index when /sitemap.xml is free
         sourceFilename: 'sitemap-index.xml',  // defaults to the @astrojs/sitemap filenameBase output
-        outputFilename: 'sitemap.xml',        // bare filename written at the build root; one with '/', '?', '#' or '%' warns and is not written
+        outputFilename: 'sitemap.xml',        // bare filename written at the build root; '', '.', '..' or one with '/', '\\', '?', '#', '%' or a control character warns and is not written
       },
     },
 

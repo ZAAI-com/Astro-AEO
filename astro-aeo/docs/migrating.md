@@ -9,11 +9,13 @@ floors to Astro 6 and Node 22.22.1. A canonical configuration builds the same by
 
 ## Migrating to 1.6
 
-1.6 changes no configuration key, and its new features (request analytics, RAG exports, versioned
-corpora, Markdown `Cache-Control`) stay off until you configure them. Two output changes may show up
-in a diff: Markdown companions keep inactive ARIA tab panels as labelled sections, and the optional
-`llms-small.txt` and chunk files keep a heading with its first content block where the budget
-allows. See
+1.6 changes no existing configuration key. It adds optional keys, and the features behind them stay
+off until you configure them: `analytics` (request analytics), `corpus.rag` (RAG exports),
+`corpus.versions` (versioned corpora), `markdown.cacheControl` (Markdown `Cache-Control`) and
+`site.profile.origins` (per-origin domain profile overrides). The Starlight plugin adds `versions`,
+`links.versions` and `links.source`. Two output changes may show up in a diff: Markdown companions
+keep inactive ARIA tab panels as labelled sections, and the optional `llms-small.txt` and chunk
+files keep a heading with its first content block where the budget allows. See
 [1.6.0 in the changelog](../CHANGELOG.md#160).
 
 ## Migrating to 1.5

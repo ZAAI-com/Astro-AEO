@@ -45,8 +45,9 @@ and publishes an empty acknowledged list, and the next release finds nothing ack
 `indexnow prepare` falls back to the deployed state file when the ledger has nothing for an origin,
 but that file acknowledges nothing in such a pipeline. When it lists pages from an earlier release
 and acknowledges none, `prepare` warns that every current URL is queued again. It cannot tell an
-earlier release whose pages were identical to this build's, so it stays silent then, and a plain
-build never warns because it never reads the deployed state.
+earlier release whose pages were identical to this build's, so it stays silent then. It is silent
+too when this build has no page for the origin, since nothing is queued, and a plain build never
+warns because it never reads the deployed state.
 
 Carry the ledger folder from one release's `submit` to the next release's build. With GitHub
 Actions, restore `.astro/aeo-cache/indexnow/` with `actions/cache` before the build and save it
@@ -123,12 +124,13 @@ exits 2, and `continue-on-error` keeps either from failing the release. Because 
 green either way, `--summary-output <file>` writes a short Markdown summary (URLs submitted, URLs
 still pending, the outcome and every warning) for the run's page; like `audit --summary-output`, it
 replaces the file through a temporary file renamed into place. It may not name the queue, its
-journal or a file in `.astro/aeo-cache/indexnow/`, which is an invocation error before anything is
-sent. A run that stops with exit 2 after the path is accepted still writes the summary: it says the
-submission stopped with an error, gives the message stderr shows and lists the warnings, with no
-counts, since origins before the error may already be submitted. An error found before the path
-(an unknown option, a refused path) writes nothing. A summary that cannot be written adds a warning
-and leaves the exit status alone, because the submission has already run.
+journal or a file in `.astro/aeo-cache/indexnow/`, directly or through a linked folder, which is an
+invocation error before anything is sent. A run that stops with exit 2 after the path is accepted
+still writes the summary: it says the submission stopped with an error, gives the message stderr
+shows and lists the warnings, with no counts, since origins before the error may already be
+submitted. An error found before the path (an unknown option, a refused path) writes nothing. A
+summary that cannot be written adds a warning and leaves the exit status alone, because the
+submission has already run.
 
 ### `indexnow submit --json`
 

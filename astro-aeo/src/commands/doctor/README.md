@@ -29,8 +29,8 @@ A hand-written `_headers` rule needs no block when it already does the job: a ru
 regard to case or surrounding spaces), and no rule for a `.md` path sets another type. `fix` then
 reports nothing to do and leaves the file alone, and doctor reports it as serving Markdown. Any
 other hand-written rule for `.md` paths (another type, the type on a narrower path such as
-`/docs/*.md` only, or a `/*.md` rule without a type) is a competing rule: `fix` refuses and doctor
-reports `conflicting`.
+`/docs/*.md` only, or a `/*.md` rule without a type when no other `/*.md` rule sets it) is a
+competing rule: `fix` refuses and doctor reports `conflicting`.
 
 `doctor` reads the facts the last build recorded and the same provider files, and reports each check as:
 
@@ -43,7 +43,8 @@ reports `conflicting`.
 
 The Markdown MIME check reads the file `fix` would edit, found the same way: from the provider files
 in the project folder, or from `--provider <name>` (the names `fix` accepts), which wins over
-detection. When no provider file is found but the public directory holds a `_headers` file (a
+detection. Both resolve a relative `--public-dir` against the project folder and take an absolute
+one as given, which must still lie inside the project. When no provider file is found but the public directory holds a `_headers` file (a
 Wrangler configuration kept outside the project, say), doctor reads that file with the same rule
 check as Cloudflare Pages and Netlify, which share its format, and lists it as `evidence`. `fix`
 keeps its own detection and edits a bare `_headers` file only with `--provider cloudflare` or

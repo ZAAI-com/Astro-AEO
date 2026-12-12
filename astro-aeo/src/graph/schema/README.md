@@ -45,8 +45,8 @@ Schema.org type, and the input accepts only the properties `schema-dts` defines 
 `['SoftwareApplication', 'Product']`: the entity then carries every listed type, its `@type` is
 the list in the caller's order, and the input accepts a property any of the listed types defines.
 A type may be listed with its own parent (`['LocalBusiness', 'Organization']`). A list of fewer
-than two names, a blank or non-string name, or a name listed twice throws a `TypeError`, and
-TypeScript rejects a short list and a repeated name too.
+than two names, a blank or non-string name, a name with whitespace around it (`' Brand '`), or a
+name listed twice throws a `TypeError`, and TypeScript rejects a short list and a repeated name too.
 
 `createEntity(entity)` validates structure only: a plain object with a non-empty `@type`, JSON
 values, safe IDs and no `@context`. It checks no property against the type, in TypeScript or at
@@ -122,9 +122,9 @@ The components that write one entity of their own type (`ProductJsonLd`,
 `LocalBusinessJsonLd`, `OrganizationJsonLd` and `ArticleJsonLd`) also take `additionalTypes`, a list
 of further Schema.org type names. The entity's `@type` is then the component's own type followed by
 that list, in the caller's order, so `additionalTypes={['Product']}` on `SoftwareApplicationJsonLd`
-writes `"@type": ["SoftwareApplication", "Product"]`. A list that names a type twice, or names the
-component's own type, throws a `TypeError` when the page renders; a type with its own parent is
-allowed. Without the prop, or with an empty list, the output is unchanged. `ItemListJsonLd`,
+writes `"@type": ["SoftwareApplication", "Product"]`. A list that names a type twice, names the
+component's own type, or holds a blank name or one with whitespace around it, throws a `TypeError`
+when the page renders; a type with its own parent is allowed. Without the prop, or with an empty list, the output is unchanged. `ItemListJsonLd`,
 `ProfilePageJsonLd` and the components that build a list or page wrapper take no `additionalTypes`
 (one passed anyway is dropped). With `eligibility="google"`, every listed type that has a Google
 profile is checked (see below).
@@ -177,11 +177,11 @@ JSON-LD, throws for a Google finding, or suppresses output. A component can reso
 within its own entity; use the audit to resolve references across the page's final scripts.
 
 The components ship no CSS: none has a `<style>` block or imports a stylesheet, so where you place
-the `astro-aeo/components` import does not add a stylesheet to the page. On Astro 7.4 a minimal
-site built the same stylesheet order in `astro build` and `astro dev` with the import first, last
-or between the layout and the page's own components. If moving the import changes your stylesheet
-order, the cause is in the order Astro gives the page's other styled imports, not in these
-components.
+the `astro-aeo/components` import does not add a stylesheet to the page. In a check by hand on
+Astro 7.4.13 (a minimal site outside this repository, not a test), `astro build` and `astro dev`
+gave the same stylesheet order with the import first, last or between the layout and the page's own
+components. If moving the import changes your stylesheet order, the cause is in the order Astro
+gives the page's other styled imports, not in these components.
 
 ## Google structured-data profile scope
 
@@ -294,7 +294,7 @@ see [the semantic README](../semantic/README.md#working-on-this-code).
 | `src/entries/schema.d.ts` | Hand-written declarations for `astro-aeo/schema`. |
 | `constants.js` | Constants of the graph API: the Schema.org context, graph version, graph roles, provenance sources, forbidden keys, dangerous URL schemes and the URL-valued property tables. |
 | `json.js` | JSON helpers: guarded cloning, sorting, deep equality, JSON pointers, and the safe-URL, reserved-keyword and `@id` assertions. Holds the feature's only import from another feature. |
-| `entity.js` | `SchemaGraphError`, `createId`, `createEntity`, `ref`, `connect`, `createThing` and the typed builders (`createArticle`, `createProduct`, and so on). The builders and `createThing` share the private `buildEntity`; `createThing` first checks that its type is one non-empty name or a list of two or more different non-empty names, which it copies. Also `componentTypes`, which the components import by path (it is not part of `astro-aeo/schema`): it turns a component's own type and its `additionalTypes` prop into `@type`, refusing a repeated name. |
+| `entity.js` | `SchemaGraphError`, `createId`, `createEntity`, `ref`, `connect`, `createThing` and the typed builders (`createArticle`, `createProduct`, and so on). The builders and `createThing` share the private `buildEntity`; `createThing` first checks that its type is one non-empty name or a list of two or more different non-empty names, which it copies; a name with whitespace around it is refused. Also `componentTypes`, which the components import by path (it is not part of `astro-aeo/schema`): it turns a component's own type and its `additionalTypes` prop into `@type`, refusing a blank, padded or repeated name. |
 | `merge.js` | `createGraph`, `mergeGraph` and `deduplicateGraph`: entry normalization, deduplication under a conflict policy, provenance and type normalization. |
 | `validate.js` | `validateGraph` and `serializeGraph`: URL and reference normalization, singleton roles, document identity and findings. |
 | `serialize-jsonld.js` | `serializeJsonLd`: `JSON.stringify` plus escaping of `<`, U+2028 and U+2029, so the result is safe inside an inline `<script>`. |
@@ -352,10 +352,10 @@ Node-zone file. Enforced by `testing/checks/architecture.test.js` (rules and all
 
 | Test | Project | Covers |
 | --- | --- | --- |
-| `schema.test.js` | `unit` | The graph API through `src/entries/schema.js`: builders, IDs and references, merging and ownership, validation and serialization; `componentTypes` by path. |
+| `schema.test.js` | `unit` | The graph API through `src/entries/schema.js`: builders, IDs and references, merging and ownership, validation and serialization; `componentTypes` by path; and that no `.astro` file under `src/` (every component `astro-aeo/components` exports among them) has a `<style>` block, a stylesheet link or a stylesheet import. |
 | `entity-id.test.js` | `unit` | `resolveEntityId`. |
 | `schema-google.test.js` | `unit` | Google profiles and warnings (every profiled type of a node with several types), and the `google-*` findings the audit produces through `auditPages` only for a Google schema target. |
-| `components/schema-components.e2e.test.js` | `unit` | Runs `astro build` on `fixtures/sites/schema-tools/static` and checks every component's output against `testing/contracts/schema-components.js`, entities with `additionalTypes` and their Google checks included. |
+| `components/schema-components.e2e.test.js` | `unit` | Runs `astro build` on `fixtures/sites/schema-tools/static` and checks every component's output against `testing/contracts/schema-components.js`, entities with `additionalTypes` and their Google checks included, and the `additionalTypes` that `ItemListJsonLd` and `ProfilePageJsonLd` drop. |
 | `components/schema-components.ssr.test.js` | `ssr` | The same contract on pages rendered on demand by `fixtures/sites/schema-tools/node`, plus the run-time rejection of an unknown `ArticleJsonLd` type and of `additionalTypes` that repeat a name. |
 | `src/engine/integration/golden-1.2.e2e.test.js` | `unit` | The serialized output of the six components that existed in 1.2, frozen in `fixtures/golden/golden-1.2/expected.json`. |
 

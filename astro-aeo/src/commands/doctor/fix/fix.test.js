@@ -62,6 +62,7 @@ describe('_headers', () => {
     ['a header name and value in another case', '/*.md\n  content-TYPE:   Text/Markdown; Charset=UTF-8  \n'],
     ['other headers and .md rules that set no type', `/*.md\n  X-Robots-Tag: noindex\n  Content-Type: ${MIME}\n\n/docs/*.md\n  Cache-Control: max-age=60\n`],
     ['a narrower rule with the same type', `/*.md\n  Content-Type: ${MIME}\n/docs/*.md\n  Content-Type: ${MIME}\n`],
+    ['a /*.md rule without a type next to one that sets it', `/*.md\n  X-Robots-Tag: noindex\n\n/*.md\n  Content-Type: ${MIME}\n`],
   ])('leaves a hand-written rule that already serves Markdown unchanged: %s', (_label, text) => {
     expect(fixHeadersFile(text)).toEqual({ status: 'unchanged', text });
   });
