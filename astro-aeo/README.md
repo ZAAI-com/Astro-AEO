@@ -156,8 +156,8 @@ handler on the Cloudflare, Netlify or Vercel edge. The plugin and the handlers a
 
 `npx astro-aeo audit` checks a build directory or a deployed URL for broken links and anchors,
 duplicate metadata, companion quality, JSON-LD validity and hreflang, in seven report formats.
-Terminal and Markdown reports show the first five findings of each rule and count the rest;
-`--format json` lists them all. `--allow-loopback` accepts a development build whose site is
+Terminal and Markdown reports show the first five findings of each rule and severity and count
+the rest; `--format json` lists them all. `--allow-loopback` accepts a development build whose site is
 `http://localhost`, so its origin alone does not fail the audit. Options, scores and content advice
 are in [Audit](src/commands/audit/README.md); every rule is listed in
 [docs/rules.md](../docs/rules.md).
