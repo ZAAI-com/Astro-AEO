@@ -159,6 +159,25 @@ test('keeps an oversized prose paragraph or costly header whole, and flags only 
   expect(rowRun.diagnostics).toEqual([{ code: 'rag-chunk-over-budget', severity: 'warning', pathname: '/row', message: 'A single table row, list item or code line exceeds the RAG token budget and was retained whole.' }]);
 });
 
+test('keeps a table whole when its heading alone pushes the first piece over the budget', async () => {
+  const markdown = `## ${'Pricing details for every plan we sell '.repeat(12).trim()}\n\n${table}`;
+  const { records, diagnostics } = await planRagRecords([page('/long-heading', { markdown })], { ...input, maxTokens: 160 });
+  expect(records.slice(1).map((record) => [record.text, record.oversized])).toEqual([[markdown, true]]);
+  expect(diagnostics).toEqual([{ code: 'rag-chunk-over-budget', severity: 'warning', pathname: '/long-heading', message: 'A table, list or code fence exceeds the RAG token budget and was retained whole, because the headings attached to it would push its first or last piece over the budget.' }]);
+});
+
+test('the first piece lists every heading its text holds, like the unsplit chunk', async () => {
+  // `## Yearly` replaces `## Monthly` in the heading path, but the first piece holds both.
+  const markdown = `# Pricing\n\n## Monthly\n\n## Yearly\n\n${table}`;
+  const whole = await planRagRecords([page('/plans', { markdown })], { ...budget, maxTokens: 10_000 });
+  expect(whole.records.slice(1).map((record) => record.headings)).toEqual([['# Pricing', '## Yearly', '## Monthly']]);
+  const split = await planRagRecords([page('/plans', { markdown })], budget);
+  expect(split.records.slice(1).map((record) => [record.text.slice(0, 40), record.headings])).toEqual([
+    ['# Pricing\n\n## Monthly\n\n## Yearly\n\n| Plan', ['# Pricing', '## Yearly', '## Monthly']],
+    ['(continued)\n\n| Plan | Seats | Price | In', ['# Pricing', '## Yearly']],
+  ]);
+});
+
 test('splits oversized lists and fences, with continued pieces and a custom non-additive counter', async () => {
   const items = Array.from({ length: 30 }, (_, index) => `${index + 1}. Step ${index + 1} runs one command and checks its output.`).join('\n');
   const fence = `\`\`\`sh\n${Array.from({ length: 40 }, (_, index) => `echo "line ${index}"`).join('\n')}\n\`\`\``;

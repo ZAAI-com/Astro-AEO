@@ -77,7 +77,11 @@ with it. A static build reports the skipped manifests once, in one
 versions; the build does not fail. Eligibility is a page-level fact: indexable pages that the
 configuration keeps out of every enabled family (Markdown companions off with only `llms.txt` on,
 for example) are eligible, so a manifest without a canonical artifact for them still fails the
-build with `corpus-manifest-canonical-missing`.
+build with `corpus-manifest-canonical-missing`. The reverse holds too: a page that an enabled
+family lists keeps the manifest. With the default `pages.respectNoindex` a `noindex` page never
+reaches the corpus, but a page kept with `index: false` (an authored directive, or `noindex` with
+`pages.respectNoindex: false`) is still listed by `llms.txt` and `llms-full.txt`, which do not
+read that directive, so the manifest describes it; only RAG leaves it out.
 
 ## Page versions
 
@@ -282,13 +286,14 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
   plan holds no manifest and one `corpus-manifest-no-eligible-pages`
   info instead of `corpus-manifest-canonical-missing`, so a `noindex` staging site builds with
   the default `validation.failOn`. `versions/version-corpus.js` merges the paths of the aggregate and of every
-  archive into that one finding, and `finishRagPlan` (`rag/rag-plan.js`) adds a manifest whose
-  canonical RAG file a hook emptied; when that is the host manifest, every archive manifest goes
-  with it, because `build/emit-corpus.js` cuts each archive from the host manifest, so build and
-  request time agree. Isolation withholds the manifest without it. A request-time
-  plan with the info is no failure, so the middleware answers the manifest path `404` like any
-  absent corpus path, and `build/emit-corpus.js` reserves the path without a finding when the
-  middleware owns the corpus. Eligible pages without a canonical artifact keep the error.
+  archive into that one finding, and `finishRagPlan` (`rag/rag-plan.js`) drops a manifest whose
+  canonical RAG file a hook emptied and adds its path to that finding; when that is the host
+  manifest, every archive manifest goes with it, because `build/emit-corpus.js` cuts each
+  archive from the host manifest, so build and request time agree. Isolation withholds the
+  manifest without it. A request-time plan with the info is no failure, so the middleware
+  answers the manifest path `404` like any absent corpus path, and `build/emit-corpus.js`
+  reserves the path without a finding when the middleware owns the corpus. Eligible pages
+  without a canonical artifact keep the error.
 
 ### Tests
 

@@ -98,6 +98,24 @@ describe('splitOversizedUnit', () => {
     expect((await split(fence, 260)).pieces?.length).toBeGreaterThan(1);
   });
 
+  test('keeps a unit whole when its headings alone push the first or last piece over the budget', async () => {
+    const heading = `## ${'Pricing details for every plan we sell '.repeat(12).trim()}`;
+    // One row fits with the header and the marker, but not beside the heading as well.
+    expect(countApproximateTokens(`${continued}${header}\n${rows[0]}`)).toBeLessThanOrEqual(160);
+    expect(countApproximateTokens(`${heading}\n\n${header}\n${rows[0]}`)).toBeGreaterThan(160);
+    expect(await split(`${heading}\n\n${table}`, 160)).toEqual({ pieces: null, reason: 'headings' });
+    expect(await split(`${table}\n\n${heading}`, 160)).toEqual({ pieces: null, reason: 'headings' });
+    // A shorter heading leaves room for a row: the table splits and every piece fits.
+    const shorter = `## ${'Pricing details for every plan we sell '.repeat(10).trim()}`;
+    const { pieces } = await split(`${shorter}\n\n${table}`, 160);
+    expect(pieces?.[0].startsWith(`${shorter}\n\n${header}\n${rows[0]}`)).toBe(true);
+    for (const piece of pieces ?? []) expect(countApproximateTokens(piece)).toBeLessThanOrEqual(160);
+    // A first row over the budget on its own still splits, and only its piece is over.
+    const long = `| Plan X | 1 | 1 | ${'Every feature listed in full. '.repeat(60)}|`;
+    const first = await split(`## Pricing\n\n${header}\n${long}\n${rows.join('\n')}`);
+    expect((first.pieces ?? []).filter((piece) => countApproximateTokens(piece) > 512)).toEqual([`## Pricing\n\n${header}\n${long}`]);
+  });
+
   test('leaves only a piece holding one row over the budget oversized', async () => {
     const long = `| Plan X | 1 | 1 | ${'Every feature listed in full. '.repeat(60)}|`;
     const mixed = [...rows.slice(0, 20), long, ...rows.slice(20)];
@@ -116,11 +134,15 @@ describe('splitOversizedUnit', () => {
     };
     const items = Array.from({ length: 24 }, (_, index) => `- topic${index % 16} shared words here`);
     expect(await distinct(items.join('\n'))).toBeGreaterThan(14);
+    seen.length = 0;
     const { pieces } = await split(items.join('\n'), 14, distinct);
+    // Only what the splitter measured, before the checks below measure anything.
+    const measured = [...seen];
     expect(pieces?.length).toBeGreaterThan(1);
     for (const piece of pieces ?? []) {
+      // A piece of two or more items is a candidate the splitter measured whole.
+      if (piece.split('\n').filter((line) => line.startsWith('- ')).length > 1) expect(measured).toContain(piece);
       expect(await distinct(piece)).toBeLessThanOrEqual(14);
-      if (piece.split('\n').length > 2) expect(seen).toContain(piece);
     }
     expect(pieces?.slice(1).every((piece) => piece.startsWith(continued))).toBe(true);
   });

@@ -10,7 +10,7 @@ const LIST_ITEM = /^( {0,3})([-+*]|\d{1,9}[.)])(?:[ \t]+|$)/;
 /**
  * @typedef {{ text: string; headings: string[]; kind: 'heading' | 'paragraph' | 'fence'; leading: number }} SplitUnit
  * @typedef {{ items: string[]; repeated: string | null; render: (items: string[]) => string }} BlockShape
- * @typedef {{ pieces: string[] } | { pieces: null; reason: 'indivisible' | 'header' }} SplitResult
+ * @typedef {{ pieces: string[] } | { pieces: null; reason: 'indivisible' | 'header' | 'headings' }} SplitResult
  */
 
 /**
@@ -26,7 +26,9 @@ const LIST_ITEM = /^( {0,3})([-+*]|\d{1,9}[.)])(?:[ \t]+|$)/;
  * a custom counter need not be additive. A piece over the budget is therefore
  * a single row, item or code line. A table or fence whose repeated part alone
  * (marker included) costs more than half the budget stays whole (`header`), as
- * does a unit with fewer than two rows, items or lines (`indivisible`).
+ * does a unit with fewer than two rows, items or lines (`indivisible`) and a
+ * unit whose first or last piece would exceed the budget only through the
+ * headings it carries (`headings`), since no cut can make that piece fit.
  * The caller passes only a unit whose own text exceeds `maxTokens`.
  * @param {SplitUnit} unit
  * @param {{ maxTokens: number; count: (text: string) => Promise<number> }} input
@@ -37,22 +39,37 @@ export async function splitOversizedUnit(unit, input) {
   const shape = blockShape(unit.kind, block);
   if (!shape || shape.items.length < 2) return { pieces: null, reason: 'indivisible' };
   if (shape.repeated !== null && (await input.count(`${CONTINUED_MARKER}\n\n${shape.repeated}`)) > input.maxTokens / 2) return { pieces: null, reason: 'header' };
-  /** @param {string[]} items @param {boolean} first @param {boolean} last */
-  const render = (items, first, last) => [first ? lead : CONTINUED_MARKER, shape.render(items), last ? trail : ''].filter(Boolean).join('\n\n');
-  /** @type {string[]} */
-  const pieces = [];
+  /** @param {string[]} items @param {boolean} first @param {boolean} last @param {boolean} [headings] */
+  const render = (items, first, last, headings = true) => [first ? (headings ? lead : '') : CONTINUED_MARKER, shape.render(items), last && headings ? trail : ''].filter(Boolean).join('\n\n');
+  /** @type {string[][]} */
+  const groups = [];
   let current = [shape.items[0]];
   for (let index = 1; index < shape.items.length; index++) {
     const candidate = [...current, shape.items[index]];
-    if ((await input.count(render(candidate, pieces.length === 0, index === shape.items.length - 1))) <= input.maxTokens) {
+    if ((await input.count(render(candidate, groups.length === 0, index === shape.items.length - 1))) <= input.maxTokens) {
       current = candidate;
       continue;
     }
-    pieces.push(render(current, pieces.length === 0, false));
+    groups.push(current);
     current = [shape.items[index]];
   }
-  pieces.push(render(current, pieces.length === 0, true));
-  return pieces.length < 2 ? { pieces: null, reason: 'indivisible' } : { pieces };
+  groups.push(current);
+  if (groups.length < 2) return { pieces: null, reason: 'indivisible' };
+  const pieces = groups.map((items, index) => render(items, index === 0, index === groups.length - 1));
+  // Every piece of two or more rows, items or lines was measured within the
+  // budget above; a piece of one was not. The first piece carries the leading
+  // headings and the last the trailing ones: when they alone push a piece of
+  // one over the budget, no cut can make it fit, so the unit stays whole
+  // rather than be flagged as a single row, item or line over the budget.
+  /** @param {number} index */
+  const overByHeadings = async (index) => {
+    const first = index === 0;
+    const last = index === groups.length - 1;
+    if (groups[index].length > 1 || !(first ? lead : trail) || (await input.count(pieces[index])) <= input.maxTokens) return false;
+    return (await input.count(render(groups[index], first, last, false))) <= input.maxTokens;
+  };
+  if ((await overByHeadings(0)) || (await overByHeadings(groups.length - 1))) return { pieces: null, reason: 'headings' };
+  return { pieces };
 }
 
 /** The unit's text is its leading headings, its block and its trailing

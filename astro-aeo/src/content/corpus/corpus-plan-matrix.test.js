@@ -374,10 +374,15 @@ describe('unversioned corpus plan edges', () => {
   });
 
   // The page-level check only adds to an empty scope: pages an enabled family still lists keep
-  // their manifest, though they fail it (here every page is opted out of llms-full.txt alone).
-  test('pages listed by an enabled family keep the manifest though none passes the page-level check', async () => {
+  // their manifest, though they fail it. `llms.txt` lists a page opted out of llms-full.txt alone,
+  // and a page kept with `index: false` (an authored directive, or noindex with
+  // `pages.respectNoindex: false`): only RAG reads that directive.
+  test.each([
+    ['every page opted out of llms-full.txt alone', (/** @type {any} */ entry) => ({ ...entry, aeoTokens: ['no-llms-full'] })],
+    ['every page index: false', (/** @type {any} */ entry) => ({ ...entry, directives: { ...entry.directives, index: false } })],
+  ])('pages listed by an enabled family keep the manifest though none passes the page-level check (%s)', async (_name, change) => {
     const request = matrixInput('global', ['en'], {});
-    const pages = request.pages.map((entry) => ({ ...entry, aeoTokens: ['no-llms-full'] }));
+    const pages = request.pages.map(change);
     const plan = await planCorpusArtifacts({ ...request, pages });
     expect(plan.diagnostics).toEqual([]);
     expect(plan.manifest.locales.map((/** @type {any} */ locale) => locale.canonicalArtifact)).toEqual(['/docs/llms.txt']);

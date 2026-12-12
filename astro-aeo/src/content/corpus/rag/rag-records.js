@@ -84,9 +84,13 @@ export async function planRagRecords(pages, input) {
       pending = [];
       chunkHeadings = [];
     };
-    /** Each piece of a split unit is its own record. Every piece carries the
-     * heading path in front of the unit; its leading headings go with the
-     * first piece and its trailing headings with the last.
+    /** Each piece of a split unit is its own record. Every piece lists `path`,
+     * the heading path down to the block (the unit's leading headings applied,
+     * so every piece names the block's own heading). The first piece also lists
+     * every leading heading, since its text holds them all and the path keeps
+     * one heading per level (`## A` then `## B` keeps only `## B`); the last
+     * piece also lists the trailing headings its text ends with. So, like an
+     * unsplit chunk, a piece lists every heading its text holds.
      * @param {string[]} pieces @param {typeof units[number]} unit @param {string[]} path */
     const emitPieces = async (pieces, unit, path) => {
       for (const [index, piece] of pieces.entries()) {
@@ -122,7 +126,7 @@ export async function planRagRecords(pages, input) {
             unit,
             withHeadings(outer, unit.headings.slice(0, unit.leading)).map((entry) => entry.text),
           );
-        else await flush(split?.reason === 'header' ? OVER_BUDGET.header : OVER_BUDGET.indivisible);
+        else await flush(OVER_BUDGET[split?.reason ?? 'indivisible']);
       }
     }
     await flush();
@@ -134,6 +138,7 @@ const OVER_BUDGET = {
   indivisible: 'An indivisible Markdown unit exceeds the RAG token budget and was retained whole.',
   header: 'A table or code fence exceeds the RAG token budget and was retained whole, because its header or fence lines would cost more than half the budget in every piece.',
   piece: 'A single table row, list item or code line exceeds the RAG token budget and was retained whole.',
+  headings: 'A table, list or code fence exceeds the RAG token budget and was retained whole, because the headings attached to it would push its first or last piece over the budget.',
 };
 
 /** The heading path after `headings`: each heading replaces the entries at

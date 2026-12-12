@@ -256,6 +256,9 @@ test('a file whose every record a hook drops is skipped like one with no eligibl
     expect(skipped).toHaveLength(1);
     expect(skipped[0].message).toBe('6 public RAG files were not published because each would hold no record: no page in its scope is eligible (noindex, no-llms, no-llms-full or excluded from the corpus), or a rag:record hook dropped every record.');
     expect(skipped[0].details.pathnames.sort()).toEqual(['/en/llms/rag.jsonl', '/en/v1/llms/rag.jsonl', '/fr/llms/rag.jsonl', '/fr/v1/llms/rag.jsonl', '/llms/rag.jsonl', '/v1/llms/rag.jsonl']);
+    // The manifests stay: their canonical artifacts are the llms.txt files, not the emptied RAG files.
+    expect(plan.manifest.locales.every((locale) => locale.canonicalArtifact.endsWith('/llms.txt'))).toBe(true);
+    expect(plan.manifests.map((scoped) => scoped.pathname)).toEqual(['/v1/llms/manifest.json']);
     const listed = [plan.manifest, ...plan.manifests.map((scoped) => scoped.manifest)].flatMap((manifest) => manifest.artifacts.filter((entry) => entry.kind === 'rag'));
     expect(listed).toEqual([]);
   }

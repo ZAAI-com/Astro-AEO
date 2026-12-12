@@ -28,8 +28,8 @@ live-corpus compatibility and completeness limits. Their private build index dec
 Records expose stable page/chunk IDs, published text, actual tokenizer counts, approximation and
 fallback identity, content/page hashes, headings, oversized status and flat metadata. The chunk
 budget counts complete candidate text, including non-additive custom counters. Headings stay with
-their first block. A table, list or code fence that alone exceeds `maxTokens` is split into
-records of its own (see [Oversized tables, lists and code](#oversized-tables-lists-and-code));
+their first block. A table, list or code fence that alone exceeds `maxTokens` is split, where it
+can be, into records of its own (see [Oversized tables, lists and code](#oversized-tables-lists-and-code));
 prose and any other unit over the budget stay whole, `oversized`, with `rag-chunk-over-budget`. Page records are complete and not subject to the chunk budget. RAG respects
 indexing, corpus and locale-fallback exclusions, but does not inherit `full.mode` truncation.
 
@@ -68,11 +68,13 @@ added.
 
 `oversized: true` and `rag-chunk-over-budget` remain for what cannot be split: a piece that is a
 single row, item or code line over the budget, a prose paragraph or heading (there is no safe place
-to cut prose), a block with a single row, item or code line, and a table or fence whose repeated
-part (the marker plus the header and delimiter rows, or the marker plus the two fence lines) alone
-costs more than half of `maxTokens`, since most of every piece would be that repeat. Such a block
-stays whole as one record. Page records and the chunk files of `corpus.chunks` are never split
-this way.
+to cut prose), a block with a single row, item or code line, a table or fence whose repeated part
+(the marker plus the header and delimiter rows, or the marker plus the two fence lines) alone
+costs more than half of `maxTokens`, since most of every piece would be that repeat, and a block
+whose first or last piece would exceed the budget only because of the headings it carries (those
+in front of the block, or those ending the page after it), since no cut makes that piece fit.
+Such a block stays whole as one record. Page records and the chunk files of `corpus.chunks` are
+never split this way.
 
 ## RAG ingestion
 
@@ -87,8 +89,9 @@ The records contain full-page and chunk text. Select only `kind: 'chunk'` for or
 ingestion, or only `kind: 'page'` if your application will do its own chunking. Embedding both
 kinds duplicates content. An oversized table, list or fence arrives in pieces, each after the
 first starting with `(continued)`; a chunk still flagged `oversized` (prose, a single row, item or
-code line, or a block whose repeated header is too costly) exceeds the budget, so decide explicitly
-how your model handles it. `tokenizer.approximate` distinguishes approximate counts from a configured counter, and
+code line, or a block whose repeated header or attached headings are too costly) exceeds the
+budget, so decide explicitly how your model handles it. `tokenizer.approximate` distinguishes
+approximate counts from a configured counter, and
 `tokenizerFallback.reason` discloses a configured counter's failure. Counts refer to the exact
 record text, not a model prompt with extra instructions or metadata.
 
@@ -160,7 +163,7 @@ modules. Build time: runs in Node inside the integration, never at request time.
 | File | Role |
 | --- | --- |
 | `rag-records.js` | `planRagRecords` builds page and chunk records from published Markdown. Also the record checks (`isRagRecord`, `validateRagReplacement`), `isRagEligible` and `serializeRagRecords` (canonical JSONL). Edge-safe, used at build and request time. |
-| `split-units.js` | `splitOversizedUnit`: cuts a unit that alone exceeds the budget into pieces, a table between rows (header repeated), a list between top-level items and a fence between lines (fence lines repeated), each later piece opening with `(continued)`; prose stays whole. Edge-safe. |
+| `split-units.js` | `splitOversizedUnit`: cuts a unit that alone exceeds the budget into pieces, a table between rows (header repeated), a list between top-level items and a fence between lines (fence lines repeated), each later piece opening with `(continued)`; prose stays whole, and so does a unit whose repeated part or headings leave no room for a piece. Edge-safe. |
 | `rag-plan.js` | `finishRagPlan`: runs the `rag:record` hook on each record after the tokenizer transaction, withholds the export on isolation, then re-serializes and recounts the RAG artifacts, removes a file left with no record (merging its path into the one `rag-no-eligible-pages` finding) and updates the manifest hashes. A manifest whose canonical file it removed is dropped and joins the one `corpus-manifest-no-eligible-pages` finding; a dropped host manifest takes the archive manifests of versions with it, since the build cuts them from it. Edge-safe. |
 | `build/rag-store.js` | `stagePrivateRag`: stages the private `.astro/aeo-cache/rag-v1/` files (one JSONL per locale and version, plus `index-v1.json`) through the artifact writer. Build time. |
 
@@ -225,8 +228,8 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
 
 | Test | Project | Covers |
 | --- | --- | --- |
-| `rag-records.test.js` | `unit` | Counts, hashes, stable identities, indivisible blocks and exclusions; split tables, lists and fences as records of their own with unchanged neighbours, numbering and IDs after them, the three over-budget messages and a non-additive counter. |
-| `split-units.test.js` | `unit` | Table, bullet, numbered and nested lists, fences (closed and unclosed), prose and single-row blocks kept whole, the half-budget limit, a single row over budget and a non-additive counter. |
+| `rag-records.test.js` | `unit` | Counts, hashes, stable identities, indivisible blocks and exclusions; split tables, lists and fences as records of their own with unchanged neighbours, numbering and IDs after them, the headings of the first piece, the four over-budget messages and a non-additive counter. |
+| `split-units.test.js` | `unit` | Table, bullet, numbered and nested lists, fences (closed and unclosed), prose and single-row blocks kept whole, the half-budget limit, headings that push the first or last piece over the budget, a single row over budget and a non-additive counter measured on complete candidates. |
 | `rag-plan.test.js` | `unit` | Hooks after one tokenizer transaction, replacements, drops, manifest updates, isolation without a skip finding, and the single finding for files skipped for no eligible page or for hook drops across locales and versions, at build and request time, and the manifests skipped when a hook empties their canonical RAG file, the archive manifests included when only the current version's file is emptied (checked through `stageCorpusArtifacts` too). |
 | `build/rag-store.test.js` | `unit` | `0600` modes, digest parity, partitioning, incompleteness, symlink safety, and no empty public file, gzip sibling, manifest entry or private file when no page is eligible or a hook drops every record, while another locale keeps its file. |
 | `rag.ssr.test.js` | `ssr` | Builds a temporary `@astrojs/node` project under `.astro/rag-ssr-*` and checks request-time locale and version RAG, `HEAD` and runtime hooks. |

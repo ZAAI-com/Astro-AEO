@@ -143,8 +143,10 @@ unavailable. Missing companions and unestablished runtime inventory are disclose
 Companion reconstruction cannot recover private index directives or plugin drop decisions.
 Reconstruction exports available published text, not unavailable source, and may differ
 from private records in trailing newline/footer metadata. Records are chunked as in the
-build: an oversized table, list or fence is split into pieces, other blocks remain intact, and a
-chunk still over the budget is disclosed. See [ingestion examples](../../content/corpus/rag/README.md#framework-mappings).
+build: an oversized table, list or fence is split into pieces when it can be (see
+[oversized tables, lists and code](../../content/corpus/rag/README.md#oversized-tables-lists-and-code)
+for the blocks kept whole), other blocks remain intact, and a chunk still over the budget is
+disclosed. See [ingestion examples](../../content/corpus/rag/README.md#framework-mappings).
 
 ### Versioned contracts
 

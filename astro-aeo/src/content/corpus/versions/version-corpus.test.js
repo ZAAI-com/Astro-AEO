@@ -130,13 +130,13 @@ test.each(['auto', 'global', 'locale', 'both'])('%s: manifests without an eligib
 
   // An archive without an eligible page loses only its own manifest; the aggregate stays.
   const archive = await planCorpusArtifacts(input(mode, { pages: everyPage.map((entry) => (entry.version ? optedOut(entry) : entry)) }));
-  expect(archive.manifest.pages.every((record) => record.version === 'v2')).toBe(true);
+  expect(archive.manifest.pages.map((record) => `${record.id} ${record.version}`)).toEqual(['/en/guide v2', '/fr/guide v2']);
   expect(archive.manifests).toEqual([]);
   expect(archive.diagnostics).toEqual([expect.objectContaining({ code: 'corpus-manifest-no-eligible-pages', severity: 'info', details: { pathnames: ['/v1/llms/manifest.json'] } })]);
 
   // The aggregate also holds the current version, so a current version without one is no skip.
   const current = await planCorpusArtifacts(input(mode, { pages: everyPage.map((entry) => (entry.version ? entry : optedOut(entry))) }));
-  expect(current.manifest.pages.every((record) => record.version === 'v1')).toBe(true);
+  expect(current.manifest.pages.map((record) => `${record.id} ${record.version}`)).toEqual(['/en/v1/guide v1', '/fr/v1/guide v1']);
   expect(current.manifests.map((record) => record.pathname)).toEqual(['/v1/llms/manifest.json']);
   expect(current.diagnostics).toEqual([]);
 });
