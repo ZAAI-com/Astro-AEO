@@ -1,0 +1,18 @@
+astro-aeo/fixtures/sites/schema-tools/static/src/pages/dropped-types.astro
+  h_a8c9574cd6b407 1-12
+astro-aeo/src/graph/schema/components/schema-components.e2e.test.js
+  h_a8c9574cd6b407 6,20
+astro-aeo/testing/contracts/schema-components.js
+  h_a8c9574cd6b407 65-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "947a75f8eb67648a5b846ecc9132b874289e1b24",
+  "prompts": {},
+  "humans": {
+    "h_a8c9574cd6b407": {
+      "author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
