@@ -95,8 +95,10 @@ node benchmarks/corpus-planning.mjs --enforce
 on a loaded M-series laptop; 2.3.0 plans it in about 2.2 to 2.8 s there (1.6 GB handed to the
 counter in about 39,700 calls either way, about 50 MB of it actually scanned since 2.3.0). The
 20,000 ms ceiling leaves about seven times the 2.3.0 measurement for slower or busier runners and
-still fails the 2.2.0 algorithm. The median is also an environment-sensitive comparison metric;
-`baseline-2.2.0.json` predates it, so the comparison skips it until a baseline records it.
+still fails the 2.2.0 algorithm. The median is also an environment-sensitive comparison metric:
+the size-only `baseline-2.2.0.json` omits it like every timing, so the comparison skips it until a
+complete baseline from a controlled runner records it (the updater writes it into one).
+`--samples` takes a positive integer; anything else fails before planning.
 
 The committed 1.4 baseline records package and Node/Cloudflare build output byte counts plus a
 complete reference measurement on the declared M2 Pro runner. The portable measurements always
@@ -136,9 +138,9 @@ pnpm run benchmark:baseline .astro/aeo-benchmarks/2.2.0-reference.json \
 
 The updater refuses reports without a runner class, with a failed safety ceiling, or without a
 measurement a baseline needs: the package sizes, the request p95 overhead, both bundles with their
-sizes and integration deltas, and the Cloudflare Worker startup time (with `--sizes-only`, the
-package sizes and both bundles with their deltas). Each must be a finite number. It names what is
-missing. These are
+sizes and integration deltas, the Cloudflare Worker startup time, and the 3 MB corpus planning
+median (with `--sizes-only`, the package sizes and both bundles with their deltas). Each must be a
+finite number. It names what is missing. These are
 the measurements `run.mjs --require-complete` requires (`missingBenchmarkMeasurements` in
 `comparison.mjs`), because the comparison silently skips any metric the baseline lacks, so a
 baseline from a run without a request origin or adapter bundles would stop later runs comparing

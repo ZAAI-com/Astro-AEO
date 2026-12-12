@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateMarkdownCorpus } from './corpus-fixture.mjs';
-import { corpusPlanningFailures } from './corpus-planning.mjs';
+import { benchmarkCorpusPlanning, corpusPlanningFailures } from './corpus-planning.mjs';
 import { RELEASE_THRESHOLDS } from './thresholds.mjs';
 
 describe('3 MB corpus planning benchmark', () => {
@@ -13,7 +13,14 @@ describe('3 MB corpus planning benchmark', () => {
     expect(first.markdownBytes).toBeLessThan(3_200_000);
     const markdown = first.pages.map((page) => page.markdown).join('\n');
     for (const feature of [/^## /m, /^### /m, /^- /m, /^\| --- \|/m, /^```(?:js|ts|bash|json)$/m]) expect(markdown).toMatch(feature);
-    expect(new Set(first.pages.map((page) => page.pathname.split('/')[1])).size).toBe(first.sections.length);
+    // Every configured section is exercised: the page prefixes are exactly the sections' matches.
+    expect(new Set(first.pages.map((page) => page.pathname.split('/')[1]))).toEqual(new Set(first.sections.map((section) => section.match.split('/')[1])));
+  });
+
+  it('refuses a sample count that would time nothing', async () => {
+    for (const samples of [0, -1, 1.5, Number.NaN]) {
+      await expect(benchmarkCorpusPlanning({ samples })).rejects.toThrow(`Expected a positive integer number of samples, received ${samples}`);
+    }
   });
 
   it('fails only a median above the ceiling', () => {

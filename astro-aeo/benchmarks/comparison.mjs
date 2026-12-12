@@ -27,7 +27,8 @@ for (const count of ['1', '10', '50', '51']) {
   ENVIRONMENT_SENSITIVE_METRICS.push([`corpus.${count}.durationMs`, `${count}-route corpus duration`]);
 }
 // Added in 2.3.0: baselines recorded before it lack the metric, and `compareMetrics`
-// skips a metric either side lacks.
+// skips a metric either side lacks. A full baseline records it from 2.3.0 on; a size-only
+// one omits it like every timing.
 ENVIRONMENT_SENSITIVE_METRICS.push(['corpusPlanning.chunks.medianMs', '3 MB corpus chunk planning median']);
 
 /**
@@ -67,7 +68,8 @@ export function compareBenchmarkReports(current, baseline, explainedBy = []) {
  * fails on them, and the baseline updater refuses such a report, because the comparison silently
  * skips any metric the baseline does not have. Every value must be a finite number: the package
  * sizes, each bundle's sizes and its integration deltas (which need the bundle's baseline build)
- * and, unless `sizesOnly`, the request p95 overhead and the Worker startup time.
+ * and, unless `sizesOnly`, the request p95 overhead, the Worker startup time and the 3 MB corpus
+ * planning median (which `run.mjs` always measures, so only a report from an older run lacks it).
  * @param {Record<string, any>} report
  * @param {{ sizesOnly?: boolean }} [options] `sizesOnly` asks for the package sizes and both bundles only
  * @returns {string[]}
@@ -90,6 +92,9 @@ export function missingBenchmarkMeasurements(report, options = {}) {
   }
   if (!options.sizesOnly && !Number.isFinite(report.cloudflareStartupMs)) {
     missing.push('Cloudflare Worker startup active time was not recorded');
+  }
+  if (!options.sizesOnly && !Number.isFinite(report.corpusPlanning?.chunks?.medianMs)) {
+    missing.push('3 MB corpus planning was not recorded');
   }
   return missing;
 }

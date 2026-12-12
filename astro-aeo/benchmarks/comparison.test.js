@@ -72,6 +72,7 @@ describe('missingBenchmarkMeasurements', () => {
     requests: { firstResponseMs: 3, p95OverheadMs: 1, conditionalStatus: 304 },
     bundles: { node: bundle, cloudflare: bundle },
     cloudflareStartupMs: 12,
+    corpusPlanning: { pages: 360, markdownBytes: 3000000, chunks: { samples: 3, medianMs: 2500, maxMs: 2600 } },
   };
 
   it('finds nothing missing in a release run, in either mode', () => {
@@ -81,8 +82,15 @@ describe('missingBenchmarkMeasurements', () => {
 
   it('rejects empty containers and non-finite values', () => {
     const empty = { requests: {}, bundles: { node: {}, cloudflare: { rawBytes: 1000, gzipBytes: Number.NaN } }, cloudflareStartupMs: 5 };
-    expect(missingBenchmarkMeasurements(empty)).toEqual(['package sizes were not recorded', 'request benchmarks were not recorded', 'Node bundle sizes were not recorded', 'Cloudflare bundle sizes were not recorded']);
+    expect(missingBenchmarkMeasurements(empty)).toEqual(['package sizes were not recorded', 'request benchmarks were not recorded', 'Node bundle sizes were not recorded', 'Cloudflare bundle sizes were not recorded', '3 MB corpus planning was not recorded']);
     expect(missingBenchmarkMeasurements({ ...releaseRun, package: { packedBytes: 1 }, cloudflareStartupMs: null })).toEqual(['package sizes were not recorded', 'Cloudflare Worker startup active time was not recorded']);
+  });
+
+  it('requires the corpus planning median, a timing, only outside sizesOnly', () => {
+    for (const corpusPlanning of [undefined, { chunks: {} }, { chunks: { medianMs: Number.NaN } }]) {
+      expect(missingBenchmarkMeasurements({ ...releaseRun, corpusPlanning })).toEqual(['3 MB corpus planning was not recorded']);
+      expect(missingBenchmarkMeasurements({ ...releaseRun, corpusPlanning }, { sizesOnly: true })).toEqual([]);
+    }
   });
 
   it('requires the integration deltas, which need the baseline bundles, in both modes', () => {

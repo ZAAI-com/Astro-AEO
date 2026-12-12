@@ -193,9 +193,12 @@ describe('writeProject', () => {
   test('replaces a shorter or longer file at the open, and creates a missing one', async () => {
     const target = join(scratch, 'open-plain');
     await mkdir(target);
+    await writeFile(join(target, 'short.txt'), 'old');
+    await writeFileAt('short.txt', join(target, 'short.txt'), Buffer.from('new longer content'));
     await writeFile(join(target, 'long.txt'), 'a much longer old content');
     await writeFileAt('long.txt', join(target, 'long.txt'), Buffer.from('new'));
     await writeFileAt('new.txt', join(target, 'new.txt'), Buffer.from('fresh'));
+    assert.equal(await readFile(join(target, 'short.txt'), 'utf8'), 'new longer content');
     assert.equal(await readFile(join(target, 'long.txt'), 'utf8'), 'new');
     assert.equal(await readFile(join(target, 'new.txt'), 'utf8'), 'fresh');
   });

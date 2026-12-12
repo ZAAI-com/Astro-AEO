@@ -48,8 +48,9 @@ export function pnpmCommand(args, env = process.env) {
  * `<node dir>/node_modules/npm` (Windows) and `<node dir>/../lib/node_modules/npm` (macOS and
  * Linux). On Windows each PATH folder is searched for `npm.com`, `npm.exe`, `npm.bat` and `npm.cmd`
  * in that order, as a shell would. PATH's first `npm` counts as the same when it is `npm.cmd` beside
- * `node.exe` on Windows, or a link to that entry elsewhere, so a version manager or Homebrew's layout
- * keeps the PATH lookup.
+ * `node.exe` on Windows, or a link to that entry on macOS and Linux, so a version manager or
+ * Homebrew's layout keeps the PATH lookup. Windows has no link case: `npm.cmd` is a batch script,
+ * so a link from it to `npm-cli.js` would not run as npm.
  *
  * @param {string[]} args Arguments for npm.
  * @param {{ env?: NodeJS.ProcessEnv, execPath?: string, platform?: NodeJS.Platform }} [context] Defaults to the running process.

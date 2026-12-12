@@ -312,6 +312,13 @@ describe('check-changesets', () => {
     expect(result).toMatchObject({ ok: true, message: 'Changeset coverage is valid since HEAD.' });
   });
 
+  // The base manifest is found by its place, not by the current name, so a rename is reported.
+  test('fails when the package name changed and only an empty changeset was added', async () => {
+    const result = await check({ [`${PACKAGE_DIR}/package.json`]: manifest({ name: 'astro-aeo-renamed' }), '.changeset/docs.md': EMPTY });
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain(`Shipped files changed since HEAD (${PACKAGE_DIR}/package.json (name)), but the changesets added since then are empty (.changeset/docs.md), so none releases astro-aeo-renamed.`);
+  });
+
   test('passes when only manifest scripts and devDependencies changed and an empty changeset was added', async () => {
     const result = await check({ [`${PACKAGE_DIR}/package.json`]: manifest({ scripts: { test: 'vitest' }, devDependencies: { vitest: '^4.0.0' } }), '.changeset/tooling.md': EMPTY });
     expect(result).toMatchObject({ ok: true, message: 'Changeset coverage is valid since HEAD.' });

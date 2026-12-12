@@ -63,6 +63,7 @@ const baseline = sizesOnly
       extraction: report.extraction,
       memory: report.memory,
       corpus: report.corpus,
+      corpusPlanning: report.corpusPlanning,
       requests,
       bundles,
       cloudflareStartupMs: report.cloudflareStartupMs,

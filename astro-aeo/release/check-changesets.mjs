@@ -179,15 +179,17 @@ function git(args, cwd, failure) {
 
 /**
  * The package's folder at the base reference, as a Git path prefix: where the working tree
- * has it, or the repository root (`''`) for a base from before the package moved into
- * astro-aeo/.
+ * has it, whatever the manifest there is named (so a renamed package reports `name` as a
+ * changed key), or the repository root (`''`) for a base from before the package moved into
+ * astro-aeo/, when the manifest there is the package's.
  * @param {{ since: string, repoRoot: string, packageRoot: string, name: string }} options
  */
 function basePackageDirectory({ since, repoRoot, packageRoot, name }) {
   const current = relative(repoRoot, packageRoot).split(sep).join('/');
-  for (const prefix of current ? [`${current}/`, ''] : ['']) {
+  const prefixes = current ? [`${current}/`, ''] : [''];
+  for (const [index, prefix] of prefixes.entries()) {
     const result = spawnSync('git', ['show', `${since}:${prefix}package.json`], { cwd: repoRoot, encoding: 'utf8' });
-    if (result.status === 0 && JSON.parse(result.stdout).name === name) return prefix;
+    if (result.status === 0 && (index === 0 || JSON.parse(result.stdout).name === name)) return prefix;
   }
   throw new Error(`Could not find the ${name} package.json at ${since}. Fetch the base branch before checking changesets.`);
 }

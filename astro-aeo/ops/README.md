@@ -8,7 +8,7 @@ the packed package. Paths below are relative to `astro-aeo/`.
 
 | Folder | Holds |
 | --- | --- |
-| `generators/` | The scripts that write `schema/*.json` and `docs/rules.md`, and the check that they are fresh |
+| `generators/` | The scripts that write `schema/*.json`, `docs/rules.md` and the audit's `src/commands/audit/schema-vocabulary.js`, and the checks that they are fresh |
 | `lib/` | The helpers the tools import: the roots, entry-point detection, import closures and process trees |
 
 The rest of the maintainer tooling is sorted by job, one folder each at the package top:

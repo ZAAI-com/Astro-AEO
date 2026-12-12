@@ -12,9 +12,11 @@ import { RELEASE_THRESHOLDS } from './thresholds.mjs';
  * with `corpus.chunks` on at its default budget and the built-in counter, as a
  * build plans it. One warm-up plan, then `samples` timed plans. The counts are
  * deterministic and say how much text the planner hands to the counter.
+ * `samples` must be a positive integer: with none, the median would be missing and pass the ceiling.
  * @param {{ samples?: number }} [options]
  */
 export async function benchmarkCorpusPlanning({ samples = 3 } = {}) {
+  if (!Number.isInteger(samples) || samples < 1) throw new RangeError(`Expected a positive integer number of samples, received ${samples}`);
   const corpus = generateMarkdownCorpus();
   const config = resolveConfig({
     corpus: {

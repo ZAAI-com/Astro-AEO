@@ -85,11 +85,13 @@ export function assertSafePath(path) {
  * after symbolic links, and anything but a file at its place (a symbolic link included), or a
  * file that is also linked from elsewhere (a hard link), is never written through. So a refusal
  * leaves the folder as it was, and nothing outside it changes even with `--force`. Each file is
- * then written through `writeFileAt`, whose open does not follow a link at the file's own name.
+ * then written through `writeFileAt`, whose open does not follow a link at the file's own name
+ * where the platform has `O_NOFOLLOW`; on Windows the check just before the open is the guard.
  *
  * The containment is checked, not atomic against a concurrent writer: Node has no `openat`, so a
  * process that replaces a folder on the way with a symbolic link between the last check and the
- * open can still redirect a write. Such a process can already write in the target folder.
+ * open can still redirect a write, and on Windows so can one that plants a link at the file's own
+ * name there. Such a process can already write in the target folder.
  *
  * @param {string} target Absolute path.
  * @param {import('./templates.js').TemplateFile[]} files
@@ -127,9 +129,11 @@ export async function writeProject(target, files) {
 
 /**
  * Writes `data` to `destination` through one handle. The open creates a missing file and does
- * not follow a symbolic link at `destination` itself (`O_NOFOLLOW`, which Windows lacks), and the
- * handle must be a regular file that no other name links to before it is truncated and written,
- * so a link planted after `assertFileOrMissing` is refused and the file it leads to is untouched.
+ * not follow a symbolic link at `destination` itself (`O_NOFOLLOW`), and the handle must be a
+ * regular file that no other name links to before it is truncated and written, so a link planted
+ * after `assertFileOrMissing` is refused and the file it leads to is untouched. Windows lacks
+ * `O_NOFOLLOW` and Node offers no other open that refuses a link there, so on Windows the open
+ * follows such a link and only `assertFileOrMissing`, just before it, refuses one.
  * The truncation waits for that check, unlike `O_TRUNC`, so a refused hard link keeps its content.
  * The open never blocks (`O_NONBLOCK`, where the platform has it): a named pipe with no
  * reader fails it at once (`ENXIO`) instead of blocking until one appears, and one with a reader is

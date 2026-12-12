@@ -30,6 +30,7 @@ function completeReport() {
     extraction: {},
     memory: { retainedBytes: 1000 },
     corpus: {},
+    corpusPlanning: { pages: 360, markdownBytes: 3000000, chunks: { samples: 3, medianMs: 2500, maxMs: 2600 } },
     requests: { p95OverheadMs: 1, conditionalStatus: 304, rawSamplesMs: [1, 2, 3] },
     bundles: { node: bundle, cloudflare: bundle },
     cloudflareStartupMs: 12,
@@ -58,15 +59,17 @@ describe('update-benchmark-baseline', () => {
     const baseline = JSON.parse(await readFile(result.output, 'utf8'));
     expect(baseline.requests).toEqual({ p95OverheadMs: 1, conditionalStatus: 304 });
     expect(baseline.cloudflareStartupMs).toBe(12);
+    // Recorded, so a later run on the same runner compares its corpus planning median with it.
+    expect(baseline.corpusPlanning.chunks.medianMs).toBe(2500);
     expect(baseline.bundles.node.path).toBeUndefined();
   });
 
-  test('refuses a report without request metrics, bundles or Worker startup, naming each', async () => {
-    const report = { ...completeReport(), requests: null, bundles: { node: null, cloudflare: null }, cloudflareStartupMs: null };
+  test('refuses a report without request metrics, bundles, Worker startup or corpus planning, naming each', async () => {
+    const report = { ...completeReport(), requests: null, bundles: { node: null, cloudflare: null }, cloudflareStartupMs: null, corpusPlanning: undefined };
     const result = await update('incomplete', report);
     expect(result.status).not.toBe(0);
     expect(result.written).toBe(false);
-    expect(result.stderr).toContain('Refusing to record an incomplete benchmark: request benchmarks were not recorded; Node bundle sizes were not recorded; Cloudflare bundle sizes were not recorded; Cloudflare Worker startup active time was not recorded');
+    expect(result.stderr).toContain('Refusing to record an incomplete benchmark: request benchmarks were not recorded; Node bundle sizes were not recorded; Cloudflare bundle sizes were not recorded; Cloudflare Worker startup active time was not recorded; 3 MB corpus planning was not recorded');
   });
 
   test('refuses a report missing only one of them', async () => {
@@ -89,11 +92,13 @@ describe('update-benchmark-baseline', () => {
   });
 
   test('--sizes-only needs the package sizes and both bundles, not the timings', async () => {
-    const timingsMissing = await update('sizes', { ...completeReport(), requests: null, cloudflareStartupMs: null }, ['--sizes-only']);
+    const timingsMissing = await update('sizes', { ...completeReport(), requests: null, cloudflareStartupMs: null, corpusPlanning: undefined }, ['--sizes-only']);
     expect(timingsMissing.status).toBe(0);
     const baseline = JSON.parse(await readFile(timingsMissing.output, 'utf8'));
     expect(baseline.package.packedBytes).toBe(500000);
     expect(baseline.requests).toBeUndefined();
+    const timed = await update('sizes-timed', completeReport(), ['--sizes-only']);
+    expect(JSON.parse(await readFile(timed.output, 'utf8')).corpusPlanning).toBeUndefined();
 
     const sizesMissing = await update('sizes-incomplete', { ...completeReport(), package: undefined, bundles: { node: completeReport().bundles.node, cloudflare: null } }, ['--sizes-only']);
     expect(sizesMissing.status).not.toBe(0);
