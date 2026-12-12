@@ -1,0 +1,51 @@
+astro-aeo/ops/lib/commands.mjs
+  s_c54a7fa4deace4::t_50ee864a3497a2 51-53
+action.yml
+  s_c54a7fa4deace4::t_a12fd3596323e9 75-76,81-92
+astro-aeo/benchmarks/README.md
+  s_c54a7fa4deace4::t_7178a75dae95d2 98-101,141-143
+astro-aeo/benchmarks/comparison.mjs
+  s_c54a7fa4deace4::t_02c42765820d79 30-31,71-72,96-98
+astro-aeo/benchmarks/comparison.test.js
+  s_c54a7fa4deace4::t_93aea23fff1297 75,85,89-95
+astro-aeo/benchmarks/corpus-planning.mjs
+  s_c54a7fa4deace4::t_2fe1c928dfc722 15,19
+astro-aeo/benchmarks/corpus-planning.test.js
+  s_c54a7fa4deace4::t_e54f063076e337 3,16-23
+astro-aeo/benchmarks/update-benchmark-baseline.mjs
+  s_c54a7fa4deace4::t_999b6be8ce0447 66
+astro-aeo/benchmarks/update-benchmark-baseline.test.js
+  s_c54a7fa4deace4::t_4c07482b3d66f6 33,62-63,67-68,72,95,100-101
+astro-aeo/ops/README.md
+  s_c54a7fa4deace4::t_9820b91116fa55 11
+astro-aeo/release/README.md
+  s_c54a7fa4deace4::t_9d2c7aaff4cc96 62-64
+astro-aeo/release/check-changesets.mjs
+  s_c54a7fa4deace4::t_492d5a1c1cde48 182-184,189-190,192
+astro-aeo/release/check-changesets.test.js
+  s_c54a7fa4deace4::t_9d975c5d84bbdb 315-321
+astro-aeo/testing/checks/action.test.js
+  s_c54a7fa4deace4::t_8160500b038178 2-4,6,48-63,69-160
+bundles/create-astro-aeo/README.md
+  s_c54a7fa4deace4::t_cfc7e36eb69f64 88-92
+bundles/create-astro-aeo/src/scaffold.js
+  s_c54a7fa4deace4::t_3db28161815230 88-89,93-94,132-136
+bundles/create-astro-aeo/src/scaffold.test.js
+  s_c54a7fa4deace4::t_2edcf15678a3bf 196-197,201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "788251126897423d161fc24186a3e7971abf5d99",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
