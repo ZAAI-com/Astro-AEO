@@ -1,0 +1,21 @@
+README.md
+  s_c54a7fa4deace4::t_cc8fcbf451f93c 181
+astro-aeo/README.md
+  s_c54a7fa4deace4::t_10e1c4cc4d65a1 181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b511b79e63447f0c02ae8bde287aa3e9db62bff1",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "unknown"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
