@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { extractPageFacts } from './facts.js';
 import { auditPages } from './site-rules.js';
-import { definesProperty, isKnownType, propertiesOutsideDomain, schemaOrgContext, typesDeclaring } from './vocabulary.js';
+import { applyContext, definesProperty, isKnownType, propertiesOutsideDomain, typesDeclaring } from './vocabulary.js';
 
 /** @param {unknown[]} scripts */
 function findings(scripts) {
@@ -82,8 +82,50 @@ describe('schema.property-outside-domain', () => {
   });
 
   it('reads the context forms the rule accepts', () => {
-    for (const context of ['https://schema.org', 'https://schema.org/', 'http://schema.org', 'http://schema.org/', { '@vocab': 'https://schema.org/' }]) expect(schemaOrgContext(context)).toBeDefined();
-    for (const context of ['https://schema.org/Thing', 'https://www.schema.org', ['https://schema.org'], { '@vocab': 'https://example.org/' }, undefined]) expect(schemaOrgContext(context)).toBeUndefined();
+    const none = applyContext(undefined, null);
+    for (const context of ['https://schema.org', 'https://schema.org/', 'http://schema.org', 'http://schema.org/', { '@vocab': 'https://schema.org/' }, ['https://schema.org'], ['https://schema.org', { '@language': 'en' }]]) expect(applyContext(none, context)?.schema).toBe(true);
+    for (const context of [{ '@vocab': 'https://example.org/' }, ['https://schema.org', { '@vocab': null }], { '@language': 'en' }]) expect(applyContext(none, context)?.schema).toBe(false);
+    // A remote context it cannot read, or an import, hides its terms: unknown until a null resets it.
+    for (const context of ['https://schema.org/Thing', 'https://www.schema.org', 'https://example.org/context.jsonld', ['https://schema.org', 'https://example.org/context.jsonld'], [['https://schema.org']], { '@import': 'https://example.org/context.jsonld', '@vocab': 'https://schema.org/' }, 1])
+      expect(applyContext(none, context)).toBeUndefined();
+    expect(applyContext(undefined, 'https://schema.org')).toBeUndefined();
+    expect(applyContext(undefined, [null, 'https://schema.org'])?.schema).toBe(true);
+  });
+
+  it('reads an array @context, as JSON-LD allows', () => {
+    expect(findings([app('SoftwareApplication', { '@context': ['https://schema.org', { '@language': 'en' }] })]).map((finding) => finding.evidence)).toEqual(['/brand']);
+    // Terms any entry defines keep their own meaning, whatever the order.
+    for (const context of [
+      [{ custom: 'https://example.org/custom' }, 'https://schema.org'],
+      ['https://schema.org', { custom: 'https://example.org/custom' }],
+    ]) {
+      expect(propertiesOutsideDomain({ '@context': context, '@type': 'Thing', custom: 1, brand: 'x' }).map((item) => item.property)).toEqual(['brand']);
+    }
+  });
+
+  it('keeps the outer context in force under a nested @context, as JSON-LD does', () => {
+    const outer = { '@vocab': 'https://schema.org/', custom: 'https://example.org/custom' };
+    const nested = (/** @type {unknown} */ context) => ({ '@context': outer, '@type': 'Thing', subjectOf: { '@context': context, '@type': 'CreativeWork', custom: 1, brand: 'x' } });
+    // The outer term stays defined, and schema.org stays the vocabulary, under each of these.
+    for (const context of ['https://schema.org', { '@vocab': 'https://schema.org/' }, { '@language': 'en' }, [{ other: 'https://example.org/other' }]]) {
+      expect(propertiesOutsideDomain(nested(context)).map((item) => item.pointer)).toEqual(['/subjectOf/brand']);
+    }
+    // A nested context can also take its subtree out: null resets, and @vocab can move or clear.
+    for (const context of [null, { '@vocab': null }, { '@vocab': 'https://example.org/' }, 'https://example.org/context.jsonld']) expect(propertiesOutsideDomain(nested(context))).toEqual([]);
+    // A term defined as null is dropped by JSON-LD, so it is not a schema.org property either.
+    expect(propertiesOutsideDomain(nested({ brand: null }))).toEqual([]);
+    // A context in force without schema.org lends its terms to a nested one that adds it.
+    const late = { '@context': { custom: 'https://example.org/custom' }, '@type': 'Thing', brand: 'x', subjectOf: { '@context': 'https://schema.org', '@type': 'CreativeWork', custom: 1, brand: 'x' } };
+    expect(propertiesOutsideDomain(late).map((item) => item.pointer)).toEqual(['/subjectOf/brand']);
+  });
+
+  it('extends a context without copying the terms it already holds', () => {
+    // Hostile markup can nest many small contexts under a large one: each links to the outer one.
+    const outer = applyContext(applyContext(undefined, null), ['https://schema.org', Object.fromEntries(Array.from({ length: 1000 }, (_, index) => [`term${index}`, `https://example.org/${index}`]))]);
+    const inner = applyContext(outer, [{ local: 'https://example.org/local' }, { second: 'https://example.org/second' }]);
+    expect(inner?.outer).toBe(outer);
+    expect([...(inner?.terms ?? [])]).toEqual(['local', 'second']);
+    expect(propertiesOutsideDomain({ '@context': ['https://schema.org', { term1: 'https://example.org/1' }], '@type': 'Thing', subjectOf: { '@context': { local: 'https://example.org/local' }, '@type': 'Thing', term1: 1, local: 1 } })).toEqual([]);
   });
 
   it('knows schema.org types only, with sorted declaring types', () => {

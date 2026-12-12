@@ -59,13 +59,13 @@ describe('audit report formats', () => {
     it('terminal shows five findings per rule, then one line with the rest and where to find them', () => {
       const output = renderAuditReport(crowded, 'terminal');
       expect(output.match(/\[title-duplicate\] case/g)).toHaveLength(5);
-      expect(output).toContain('  ... and 7 more [title-duplicate] (full list: --format json)\n');
+      expect(output).toContain('  ... and 7 more warning(s) [title-duplicate] (full list: --format json)\n');
       expect(output.match(/\[description-duplicate\] case/g)).toHaveLength(5);
-      expect(output).not.toContain('more [description-duplicate]');
-      expect(output).toContain('... and 1 more [markdown-thin]');
+      expect(output).not.toContain('[description-duplicate] (full list');
+      expect(output).toContain('... and 1 more warning(s) [markdown-thin]');
       // The more line follows the fifth shown finding of its rule, inside its category.
       const lines = output.split('\n');
-      const more = lines.indexOf('  ... and 7 more [title-duplicate] (full list: --format json)');
+      const more = lines.indexOf('  ... and 7 more warning(s) [title-duplicate] (full list: --format json)');
       expect(lines[more - 1]).toContain('[title-duplicate] case 04');
       expect(lines.indexOf('metadata')).toBeLessThan(more);
       expect(lines.indexOf('markdown')).toBeGreaterThan(more);
@@ -75,10 +75,25 @@ describe('audit report formats', () => {
     it('markdown collapses the same way and keeps the table shape', () => {
       const rows = renderAuditReport(crowded, 'markdown')
         .split('\n')
-        .filter((line) => line.startsWith('| warning |') || line.startsWith('|  |'));
+        .filter((line) => line.startsWith('| warning |'));
       expect(rows).toHaveLength(5 + 1 + 5 + 5 + 1);
-      expect(rows).toContain('|  | title-duplicate |  | ... and 7 more (full list: --format json) |');
+      expect(rows).toContain('| warning | title-duplicate |  | ... and 7 more (full list: --format json) |');
       expect(rows.every((row) => row.split('|').length === 6)).toBe(true);
+    });
+
+    it('collapses each severity of a rule apart, so hidden findings never hide a severity', () => {
+      /** @param {'error' | 'warning'} severity @param {number} count */
+      const of = (severity, count) => Array.from({ length: count }, (_, index) => createFinding({ ruleId: 'title-duplicate', severity, message: `${severity} ${index}`, url: `/${severity}${index}/` }));
+      const mixed = createAuditReport({ toolVersion: '2.3.0', target: { kind: 'dist', value: 'dist' }, findings: [...of('warning', 7), ...of('error', 6)] });
+      const lines = renderAuditReport(mixed, 'terminal').split('\n');
+      const errorsHidden = lines.indexOf('  ... and 1 more error(s) [title-duplicate] (full list: --format json)');
+      const warningsHidden = lines.indexOf('  ... and 2 more warning(s) [title-duplicate] (full list: --format json)');
+      expect(lines.slice(errorsHidden - 5, errorsHidden).every((line) => line.startsWith('  x [title-duplicate] error'))).toBe(true);
+      expect(lines.slice(warningsHidden - 5, warningsHidden).every((line) => line.startsWith('  ! [title-duplicate] warning'))).toBe(true);
+      expect(errorsHidden).toBeLessThan(warningsHidden);
+      const rows = renderAuditReport(mixed, 'markdown').split('\n');
+      expect(rows).toContain('| error | title-duplicate |  | ... and 1 more (full list: --format json) |');
+      expect(rows).toContain('| warning | title-duplicate |  | ... and 2 more (full list: --format json) |');
     });
 
     it('json, sarif, junit, html and github stay complete', () => {
@@ -86,8 +101,10 @@ describe('audit report formats', () => {
       expect(JSON.parse(renderAuditReport(crowded, 'sarif')).runs[0].results).toHaveLength(23);
       expect(renderAuditReport(crowded, 'junit').match(/<testcase /g)).toHaveLength(23);
       expect(renderAuditReport(crowded, 'github').match(/^::warning /gm)).toHaveLength(23);
-      expect(renderAuditReport(crowded, 'html').match(/case 11/g)).toHaveLength(1);
-      for (const format of /** @type {const} */ (['json', 'sarif', 'junit', 'github', 'html'])) expect(renderAuditReport(crowded, format)).not.toContain('more [');
+      const html = renderAuditReport(crowded, 'html');
+      expect(html.match(/<tr class="warning">/g)).toHaveLength(23);
+      for (const finding of crowded.findings) expect(html).toContain(`<td>${finding.url}</td><td>${finding.message}</td>`);
+      for (const format of /** @type {const} */ (['json', 'sarif', 'junit', 'github', 'html'])) expect(renderAuditReport(crowded, format)).not.toContain('(full list');
     });
   });
 

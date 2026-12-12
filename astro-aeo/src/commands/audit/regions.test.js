@@ -62,6 +62,9 @@ describe('audited-byte source regions', () => {
     ['fences closed by a line with fewer quote markers', '> > ```html\n> > <div>a</div>\n> ```\n<div>real</div>', 4],
     ['fences in a list item in a block quote', '> 1.  Step\n>\n>     ```html\n>     <div>a</div>\n>     ```\n\n<div>real</div>', 7],
     ['fences in a block quote in a list item', '-   a\n\n    > ```html\n    > <div>a</div>\n    > ```\n\n<div>real</div>', 7],
+    ['fences after a tab that follows the quote marker', '>\t~~~html\n>\t<div>a</div>\n>\t~~~\n\n<div>real</div>', 5],
+    ['fences after a tab on a continued block quote', '> intro\n>\t```\n>\t<div>a</div>\n>\t````\n\n<div>real</div>', 6],
+    ['an unclosed fence after a tab, ended by its block quote', '>\t```html\n>\t<div>a</div>\n\n<div>real</div>', 4],
   ])('masks %s before locating residue', (_name, markdown, line) => {
     expect(markdownRegion(markdown, /<div/i)).toMatchObject({ line, column: 1 });
   });

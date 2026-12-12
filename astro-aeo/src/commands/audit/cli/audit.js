@@ -70,8 +70,9 @@ export async function runAudit(args, context) {
   }
   const target = positionals[0] ?? 'dist';
   const live = /^https?:\/\//i.test(target);
-  // GitHub reads SARIF and annotation paths alike from the repository root.
-  if (values['sarif-root'] !== undefined && format !== 'sarif' && format !== 'github' && values['github-output'] === undefined) {
+  // GitHub reads SARIF and annotation paths alike from the repository root. An empty
+  // --github-output writes nothing (as the exports below skip it), so it does not count.
+  if (values['sarif-root'] !== undefined && format !== 'sarif' && format !== 'github' && !values['github-output']) {
     throw new AuditInvocationError('--sarif-root applies only to --format sarif or github, or with --github-output');
   }
   if (values['sarif-root'] !== undefined && live) throw new AuditInvocationError('--sarif-root applies to a build directory, not a URL');

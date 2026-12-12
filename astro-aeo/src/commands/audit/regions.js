@@ -95,7 +95,9 @@ export function maskMarkdownCode(markdown) {
 }
 
 const LIST_MARKER = /^([-+*]|\d{1,9}[.)])( +|$)/;
-const QUOTE_MARKER = /^ {0,3}> ?/;
+// A block quote marker and its optional space, which may be a tab. CommonMark counts the rest of a
+// tab's width as indentation; here the whole tab is the marker's space, so a fence after it opens.
+const QUOTE_MARKER = /^ {0,3}>[ \t]?/;
 const FENCE_OPEN = /^(`{3,}|~{3,})(.*)$/;
 const FENCE_CLOSE = /^( *)(`{3,}|~{3,})[ \t]*$/;
 const HEADING = /^#{1,6}(?:[ \t]|$)/;
@@ -212,7 +214,7 @@ export function markdownCodeRanges(markdown) {
     const opened = [];
     let column = pos + spaces(pos);
     while (column - base <= 3) {
-      const quote = /^> ?/.exec(line.slice(column));
+      const quote = /^>[ \t]?/.exec(line.slice(column));
       const marker = quote ? null : LIST_MARKER.exec(line.slice(column));
       if (quote) {
         opened.push({ quote: true, column: 0 });

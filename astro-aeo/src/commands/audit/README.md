@@ -28,7 +28,7 @@ attributes are checked both offline and live, except on noindex pages.
 
 | Option | Meaning |
 |---|---|
-| `--format <name>` | `terminal` (default), `json`, `sarif`, `html`, `markdown`, `github`, or `junit`. All seven render the same report. `terminal` and `markdown` (also what `--summary-output` writes) show the first 5 findings of each rule ID within its category, then one line such as `... and 168 more [rule-id] (full list: --format json)`; the totals stay complete. `json`, `sarif`, `html`, `junit` and `github` (annotations, each tied to a file line) list every finding. |
+| `--format <name>` | `terminal` (default), `json`, `sarif`, `html`, `markdown`, `github`, or `junit`. All seven render the same report. `terminal` and `markdown` (also what `--summary-output` writes) show the first 5 findings of each rule ID and severity within its category, then one line such as `... and 168 more warning(s) [rule-id] (full list: --format json)`; the totals stay complete. Errors sort before warnings, so a rule's errors always show before its warnings. `json`, `sarif`, `html`, `junit` and `github` list every finding; `github` writes one annotation per finding, with a file and line where the finding has them. |
 | `--output <file>` | Write the report to a file (temporary file, then rename) and print nothing to standard output. |
 | `--fail-on <level>` | `error` (default), `warning`, or `none`. A `junit` report fails exactly these findings' cases; the others pass with their message in `<system-out>`. |
 | `--github-output <file>` / `--summary-output <file>` | Export annotations and Markdown from the same audit, without another crawl. |
@@ -157,10 +157,14 @@ Every audit also checks schema.org property domains (`schema.property-outside-do
 a property on a JSON-LD node whose types do not define it, themselves or through a parent type,
 such as `brand` on a `SoftwareApplication`. The message names up to five types that declare the
 property. It reads every JSON-LD script of the rendered page, the integration's managed graph
-included, and checks each node with an `@type` at any depth when the script's `@context` is
-schema.org (`https://schema.org` or `http://schema.org`, with or without a trailing slash, as the
-context or as `@vocab`). It skips nodes with a type the vocabulary does not know, keys that start
-with `@` or contain `:`, terms an object context defines, the property a Role node qualifies, and
+included, and checks each node with an `@type` at any depth when the `@context` in force makes
+schema.org the vocabulary: `https://schema.org` or `http://schema.org`, with or without a trailing
+slash, as the context, as `@vocab` or as an entry of a context array. As in JSON-LD, a nested
+`@context` extends the one in force (its terms and any `@vocab` it sets apply below it) and `null`
+resets it. Any other remote context, or an `@import`, takes what it covers out of the check, since
+the audit cannot see the terms it defines. It skips nodes with a type the vocabulary does not
+know, keys that start with `@` or contain `:`, terms a context in force defines, the property a
+Role node qualifies, and
 `-input` and `-output` constraints on an Action whose base property the Action or the node holding
 it defines (`query-input` on a `SearchAction`, `mathExpression-input` on a `SolveMathAction` under a
 `MathSolver`). With several types, one defining type is enough.
@@ -319,13 +323,13 @@ Paths are relative to this folder.
 | `cli/audit.js` | `runAudit`: parses the `astro-aeo audit` flags, runs a local or live audit, renders and writes the outputs, and returns the exit status. |
 | `cli/validate-report.js` | The frozen human and JSON output of `astro-aeo validate`. |
 | `cli/formats/audit-formats.js` | The format table and dispatcher. |
-| `cli/formats/terminal.js` | Terminal format, with repeated findings collapsed per rule. |
-| `cli/formats/collapse.js` | `collapseFindings`: the first `SHOWN_PER_RULE` (5) findings of each rule ID per category, then one entry counting the rest. Used by the terminal and Markdown formats only. |
+| `cli/formats/terminal.js` | Terminal format, with repeated findings collapsed per rule and severity. |
+| `cli/formats/collapse.js` | `collapseFindings`: the first `SHOWN_PER_RULE` (5) findings of each rule ID and severity per category, then one entry counting the rest, which all have that severity. Used by the terminal and Markdown formats only. |
 | `cli/formats/github.js` | GitHub Actions annotations, with paths from the build root, or from the repository root under `--sarif-root`. |
 | `cli/formats/repository-path.js` | `repositoryPath`: a finding's file from the repository root, shared by `sarif.js` and `github.js`. |
 | `cli/formats/sarif.js` | SARIF 2.1.0, with paths from the build root, or from the repository root under `--sarif-root`. |
 | `cli/formats/html.js` | A self-contained HTML page with no script and a hash-based CSP. |
-| `cli/formats/markdown.js` | Markdown summary (also `--summary-output`), with repeated findings collapsed per rule. |
+| `cli/formats/markdown.js` | Markdown summary (also `--summary-output`), with repeated findings collapsed per rule and severity. |
 | `cli/formats/junit.js` | JUnit XML, one suite per category. |
 
 ### Allowed imports
@@ -375,7 +379,7 @@ Enforced by `testing/checks/architecture.test.js`.
   paragraph and holds no code, so no backticks pair across it and no fence opens in it. Type 7, a
   line holding only one complete open or closing tag (such as `<custom-el>` or `</span>`), starts
   a block only where no paragraph is open, so a lazy continuation line is still paragraph text.
-  Inside a block quote a fence is masked line by line after the quote markers, so masking blanks
+  Inside a block quote (a marker's optional space may be a tab) a fence is masked line by line after the quote markers, so masking blanks
   only code and every offset stays in place. `markdown-html-residue` searches the same masked text as `markdownRegion`, so the
   finding and its location always agree. Indented code blocks without a fence are not masked.
 - `live.js` sends no cookie, authorization or caller header, contacts only allowlisted origins,
@@ -410,8 +414,8 @@ All audit tests run in the `unit` project.
 | `regions.test.js` | Source locations. |
 | `score.test.js`, `report.test.js` | Scoring, report order, byte-stable serialization and the wire schema keys. |
 | `local.test.js` | Offline audit over temporary builds and `fixtures/prebuilt/dist-broken`. |
-| `vocabulary.test.js` | `schema.property-outside-domain`: own, inherited and multiple-parent types, several types, nesting, contexts, Role and Action exceptions. The table's freshness is checked by `ops/generators/schema-vocabulary.test.js`. |
-| `loopback.test.js` | `--allow-loopback` offline and live: the note, a foreign loopback URL, a second defect, a site that is not loopback, a manifest finding. |
+| `vocabulary.test.js` | `schema.property-outside-domain`: own, inherited and multiple-parent types, several types, nesting, contexts (arrays, nested contexts, `null`, unreadable remote contexts), Role and Action exceptions. The table's freshness is checked by `ops/generators/schema-vocabulary.test.js`. |
+| `loopback.test.js` | `--allow-loopback` offline and live: the note, a foreign loopback URL (also when a replaced finding repeats its error word for word), a second defect, a site that is not loopback, a manifest finding. |
 | `live.test.js`, `live-discovery.test.js` | Crawl against a local HTTP server or an injected `fetch`, and bounded discovery. |
 | `build.test.js` | Diagnostics for `validation.onBuild: 'recommended'`. |
 | `validate.test.js`, `validate-corpus.test.js` | The validator, over `fixtures/prebuilt/` and temporary corpora. |

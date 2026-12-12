@@ -14,7 +14,7 @@ import { createFinding, fromDiagnostic, fromLegacyFinding } from './finding.js';
 import { auditApplicability } from './applicability.js';
 import { auditPages } from './site-rules.js';
 import { normalizeBase } from '../../base/shared/base-path.js';
-import { collapseLoopback, loopbackSiteOrigin } from './loopback.js';
+import { LOOPBACK_ONLY, collapseLoopback, loopbackSiteOrigin } from './loopback.js';
 
 /**
  * @typedef {import('./facts.js').PageFacts} PageFacts
@@ -259,11 +259,13 @@ function manifestFindings(projectRoot) {
   return findings;
 }
 
-/** Drop exact repeats: the manifests can restate what the dist already shows. */
-function unique(/** @type {Finding[]} */ findings) {
+/** Drop exact repeats: the manifests can restate what the dist already shows. A finding that
+ * `--allow-loopback` replaces never stands in for one it keeps, so the marker is in the key.
+ * @param {Finding[]} findings */
+function unique(findings) {
   const seen = new Set();
   return findings.filter((finding) => {
-    const key = JSON.stringify([finding.ruleId, finding.url, finding.file, finding.evidence, finding.message]);
+    const key = JSON.stringify([finding.ruleId, finding.url, finding.file, finding.evidence, finding.message, /** @type {any} */ (finding)[LOOPBACK_ONLY] === true]);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

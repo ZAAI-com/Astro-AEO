@@ -323,6 +323,7 @@ describe('audit --sarif-root', () => {
   test.each([
     ['a format other than SARIF or GitHub', [BROKEN, '--format', 'json', '--sarif-root', 'dist'], '--sarif-root applies only to --format sarif or github, or with --github-output'],
     ['the default format', [BROKEN, '--sarif-root', 'dist'], '--sarif-root applies only to --format sarif or github, or with --github-output'],
+    ['an empty --github-output, which writes nothing', [BROKEN, '--github-output', '', '--sarif-root', 'dist'], '--sarif-root applies only to --format sarif or github, or with --github-output'],
     ['a URL target', ['https://example.com/', '--format', 'sarif', '--sarif-root', 'dist'], '--sarif-root applies to a build directory, not a URL'],
     ...['', '/abs/dist', '\\\\server\\share', 'C:\\site\\dist', 'c:dist', 'file:///dist', '../dist', 'site/../dist', 'site/..', 'dist\n'].map((value) => [
       `the root ${JSON.stringify(value)}`,

@@ -94,6 +94,16 @@ describe('--allow-loopback', () => {
     expect(findings.some((finding) => finding.ruleId === 'audit-loopback-site-allowed')).toBe(true);
   });
 
+  it('keeps the error when a finding it replaces repeats it word for word on the same page', () => {
+    // Same rule, page, pointer and message: only the first script's URL is on the site origin.
+    const scripts = [`${ORIGIN}/a`, 'http://localhost:9999/b'].map((url) => ({ '@context': 'https://schema.org', '@type': 'WebPage', url }));
+    for (const order of [scripts, [...scripts].reverse()]) {
+      const findings = auditDist(site(ORIGIN, order), { allowLoopback: true }).findings;
+      expect(findings.filter((finding) => finding.ruleId === 'schema.unsafe-url')).toEqual([expect.objectContaining({ severity: 'error', evidence: '/url' })]);
+      expect(findings.find((finding) => finding.ruleId === 'audit-loopback-site-allowed')?.message).toContain('replaced 2 page-scan finding(s)');
+    }
+  });
+
   it('keeps the error for a URL on the site origin that has a second defect', () => {
     const graph = ownGraph(ORIGIN);
     graph['@graph'][1].image = 'http://user:secret@localhost:4322/cover.png';

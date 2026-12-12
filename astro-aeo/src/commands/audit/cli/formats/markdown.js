@@ -22,7 +22,7 @@ export function renderMarkdown(report) {
     lines.push('| Severity | Rule | Where | Message |', '|---|---|---|---|');
     for (const entry of collapseFindings(report.findings)) {
       if (!('finding' in entry)) {
-        lines.push(`|  | ${cell(entry.ruleId)} |  | ${cell(`... and ${entry.hidden} more (${FULL_LIST_HINT})`)} |`);
+        lines.push(`| ${entry.severity} | ${cell(entry.ruleId)} |  | ${cell(`... and ${entry.hidden} more (${FULL_LIST_HINT})`)} |`);
         continue;
       }
       const { finding } = entry;
