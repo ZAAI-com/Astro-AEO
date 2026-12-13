@@ -4,8 +4,8 @@ All notable changes to this project are documented here. This project follows [S
 
 ## 2.3.0
 
-Benchmark regression explanation: against 2.2.0 the package tarball grows by about 56 kB packed
-(600,148 to 655,973 bytes, 9.3 percent) and 186 kB unpacked (2,209,673 to 2,395,448 bytes, 8.4
+Benchmark regression explanation: against 2.2.0 the package tarball grows by about 59 kB packed
+(600,148 to 658,839 bytes, 9.8 percent) and 195 kB unpacked (2,209,673 to 2,404,652 bytes, 8.8
 percent), with seven more files. About 21 kB packed is the schema.org vocabulary table of the new
 property-domain audit rule, which only the audit loads, so it never enters a server or edge build.
 The rest is the code of the features and fixes listed below (typed multi-type entities, RAG block
