@@ -83,7 +83,7 @@ const RULE_LIST = Object.freeze([
   ...rules('structured-data', 'info', ['offline', 'live'], ['google-schema-recommended', 'google-schema-unsupported']),
   ...rules('markdown', 'info', ['build'], ['authored-source-fallback']),
   ...rules('build', 'warning', ['build'], ['catalog-invalid-version']),
-  // Rules the 1.4 audit adds. Everything below them predates it.
+  // Rules the 1.4 audit adds. Below them: older codes, and codes 1.5 to 2.2 added beside related ones.
   ...rules('links', 'error', ['offline', 'live'], ['link-internal-broken']),
   ...rules('links', 'warning', ['offline', 'live'], ['link-anchor-missing']),
   ...rules('metadata', 'warning', ['build', 'offline', 'live'], ['content-duplicate', 'canonical-duplicate', 'description-duplicate', 'description-missing', 'title-duplicate']),
@@ -290,6 +290,10 @@ const RULE_LIST = Object.freeze([
     ],
   ),
   ...rules('structured-data', 'warning', ['build'], ['authored-jsonld-invalid', 'authored-jsonld-malformed', 'managed-graph-canonical-missing', 'plugin-graph-validation', 'schema-map-anonymous-entity', 'schema.scalar-conflict-resolved']),
+  // Rules 2.3 adds: two corpus build notes and two audit rules.
+  ...rules('corpus', 'info', ['build'], ['corpus-manifest-no-eligible-pages', 'rag-no-eligible-pages']),
+  ...rules('structured-data', 'info', ['offline', 'live'], ['audit-loopback-site-allowed']),
+  ...rules('structured-data', 'warning', ['offline', 'live'], ['schema.property-outside-domain']),
 ]);
 
 /** @type {ReadonlyMap<string, AuditRule>} */

@@ -40,19 +40,20 @@ export function sanitizeDiagnostics(input, plugin, stage, pathname) {
     if (!Array.isArray(input)) return null;
     for (const diagnostic of input) {
       if (!diagnostic || typeof diagnostic !== 'object') return null;
-      const item = /** @type {any} */ (diagnostic);
-      if (typeof item.code !== 'string' || !item.code.trim() || typeof item.message !== 'string' || !item.message.trim() || (item.severity !== undefined && !['info', 'warning', 'error'].includes(item.severity))) {
+      // Each field is read once, so a getter cannot pass validation and then return another value.
+      const { code, message, severity } = /** @type {any} */ (diagnostic);
+      if (typeof code !== 'string' || !code.trim() || typeof message !== 'string' || !message.trim() || (severity !== undefined && !['info', 'warning', 'error'].includes(severity))) {
         return null;
       }
       diagnostics.push({
         version: /** @type {const} */ (1),
-        code: safeToken(item.code) || 'plugin-diagnostic',
-        severity: item.severity ?? 'warning',
+        code: safeToken(code) || 'plugin-diagnostic',
+        severity: severity ?? 'warning',
         // A plugin-authored message is an arbitrary payload and can echo source
         // bodies, entity values, markers, or credentials. Preserve the useful
         // machine code and trusted lifecycle context, but never persist that
         // free-form value in Astro-AEO diagnostics.
-        message: safeDiagnosticMessage(plugin, stage, item.code),
+        message: safeDiagnosticMessage(plugin, stage, code),
         ...(pathname ? { pathname } : {}),
         details: { plugin, stage },
       });

@@ -541,6 +541,18 @@ export interface SectionPage extends AeoPage {
 }
 
 /**
+ * A section match by locale, path or both, for example `{ locale: 'en' }` or
+ * `{ locale: 'fr', path: '/blog/**' }`. Every given key must hold, and at least
+ * one is required. Unlike a predicate, it reaches `astro dev` and request time.
+ */
+export interface SectionMatch {
+  /** The locale the page is grouped under, compared exactly; a list means any of them. A page without a locale never matches. */
+  locale?: string | string[];
+  /** A glob or list of globs tested against the locale-relative pathname, like a string `match`. */
+  path?: string | string[];
+}
+
+/**
  * A single llms.txt section. Pages are evaluated against `match` in array
  * order, first match wins. Empty sections are omitted from the output.
  */
@@ -552,9 +564,11 @@ export interface SectionRule {
    * - a glob string ("/", "/blog/**", "/20[0-9][0-9]/*")
    * - an array of glob strings (any match)
    * - a RegExp tested against the pathname
-   * - a predicate receiving the page, including its `locale`
+   * - a `{ locale, path }` object (`SectionMatch`): all given keys must hold
+   * - a predicate receiving the page, including its `locale` (build only:
+   *   skipped in `astro dev` and at request time)
    */
-  match: string | string[] | RegExp | ((page: SectionPage) => boolean);
+  match: string | string[] | RegExp | SectionMatch | ((page: SectionPage) => boolean);
 }
 
 export type EntityType = 'Organization' | 'Person' | 'Blog' | 'NGO' | 'Community' | 'Project' | 'CreativeWork' | 'SoftwareApplication' | 'Thing';

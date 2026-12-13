@@ -105,8 +105,7 @@ describe('copies in a scratch repository', () => {
   const root = mkdtempSync(join(tmpdir(), 'astro-aeo-readme-sync-'));
   const packageRoot = join(root, FOLDER);
   mkdirSync(packageRoot, { recursive: true });
-  mkdirSync(join(root, 'docs'));
-  writeFileSync(join(root, 'docs', 'README.md'), '# Title\n\n[a](a.md) [b](../astro-aeo/b.md) [c](../LICENSE)\n');
+  writeFileSync(join(root, 'README.md'), '# Title\n\n[a](docs/a.md) [b](astro-aeo/b.md) [c](LICENSE)\n');
   writeFileSync(join(root, 'LICENSE'), 'MIT\n');
   afterAll(() => rmSync(root, { recursive: true, force: true }));
 
@@ -126,8 +125,8 @@ describe('copies in a scratch repository', () => {
 });
 
 describe('this repository', () => {
-  test('the README comes from docs/ and LICENSE from the root', () => {
-    expect(SOURCES).toEqual({ 'README.md': 'docs/README.md', LICENSE: 'LICENSE' });
+  test('the README and LICENSE come from the repository root', () => {
+    expect(SOURCES).toEqual({ 'README.md': 'README.md', LICENSE: 'LICENSE' });
   });
 
   test('the committed package README and LICENSE match their sources', () => {

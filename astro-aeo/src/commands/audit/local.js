@@ -14,6 +14,7 @@ import { createFinding, fromDiagnostic, fromLegacyFinding } from './finding.js';
 import { auditApplicability } from './applicability.js';
 import { auditPages } from './site-rules.js';
 import { normalizeBase } from '../../base/shared/base-path.js';
+import { LOOPBACK_ONLY, collapseLoopback, loopbackSiteOrigin } from './loopback.js';
 
 /**
  * @typedef {import('./facts.js').PageFacts} PageFacts
@@ -29,7 +30,7 @@ export class UnsafeAuditRootError extends Error {}
  * already sanitized, and nothing here reports an absolute path or a source body.
  *
  * @param {string} distDir
- * @param {{ base?: string; projectRoot?: string; siteUrl?: string; heuristics?: boolean; schemaTarget?: 'schema' | 'google'; now?: Date }} [options]
+ * @param {{ base?: string; projectRoot?: string; siteUrl?: string; heuristics?: boolean; schemaTarget?: 'schema' | 'google'; now?: Date; allowLoopback?: boolean }} [options]
  * @returns {{ findings: Finding[]; pagesChecked: number; languageCount: number; applicability: import('../../entries/index.js').AuditApplicability[] }}
  */
 export function auditDist(distDir, options = {}) {
@@ -57,6 +58,7 @@ export function auditDist(distDir, options = {}) {
       heuristics: options.heuristics,
       schemaTarget: options.schemaTarget,
       now: options.now,
+      allowLoopback: options.allowLoopback,
       links: createResolver(root, base, pages, origin),
       ...(origin ? { siteUrl: origin + base + '/' } : {}),
     }),
@@ -64,8 +66,9 @@ export function auditDist(distDir, options = {}) {
   findings.push(...manifestFindings(projectRoot), ...privateEvidence);
 
   const languages = new Set(pages.map((page) => page.language?.toLowerCase().split('-')[0]).filter(Boolean));
+  const loopback = options.allowLoopback ? loopbackSiteOrigin(origin) : undefined;
   return {
-    findings: unique(findings),
+    findings: loopback ? collapseLoopback(unique(findings), loopback) : unique(findings),
     pagesChecked: pages.length,
     languageCount: languages.size,
     applicability: auditApplicability(pages, { mode: 'offline', inventoryComplete, discoveryObserved: true, corpusObserved: existsSync(join(root, 'llms/manifest.json')), buildEvidenceObserved: ownership !== null && matchesOutputRootId(ownership.outputRootId, root) }),
@@ -256,11 +259,13 @@ function manifestFindings(projectRoot) {
   return findings;
 }
 
-/** Drop exact repeats: the manifests can restate what the dist already shows. */
-function unique(/** @type {Finding[]} */ findings) {
+/** Drop exact repeats: the manifests can restate what the dist already shows. A finding that
+ * `--allow-loopback` replaces never stands in for one it keeps, so the marker is in the key.
+ * @param {Finding[]} findings */
+function unique(findings) {
   const seen = new Set();
   return findings.filter((finding) => {
-    const key = JSON.stringify([finding.ruleId, finding.url, finding.file, finding.evidence, finding.message]);
+    const key = JSON.stringify([finding.ruleId, finding.url, finding.file, finding.evidence, finding.message, /** @type {any} */ (finding)[LOOPBACK_ONLY] === true]);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

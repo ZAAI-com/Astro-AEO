@@ -16,9 +16,12 @@ import { join } from 'node:path';
  * page record: source and rendered content must never enter this manifest.
  *
  * Like the build's writer for its `confineTo` writes, it refuses (throws) when
- * `.astro` or `.astro/aeo-cache` is a symbolic link or not a directory, so the
- * manifest cannot be written outside the project. The temporary file has a
- * unique name and is created exclusively without following a link.
+ * `.astro` or `.astro/aeo-cache` is a symbolic link or not a directory at the
+ * time of the write. That is a check, not an atomic guarantee: a concurrent
+ * process that swaps either folder for a link after the check can still
+ * redirect the write (Node has no descriptor-relative open or rename). The
+ * temporary file has a unique name and is created exclusively without
+ * following a link.
  *
  * @param {string} projectRoot
  * @param {import('../../content/page/page-model.js').BuildPage[]} pages

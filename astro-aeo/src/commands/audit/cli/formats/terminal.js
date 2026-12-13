@@ -1,14 +1,22 @@
 // @ts-check
 import { place, printable } from '../../../cli/formatting.js';
+import { FULL_LIST_HINT, collapseFindings } from './collapse.js';
 
 const MARKS = Object.freeze({ error: 'x', warning: '!', info: 'i' });
+/** The summary line's words, for the line that counts hidden findings. */
+const NOUNS = Object.freeze({ error: 'error(s)', warning: 'warning(s)', info: 'note(s)' });
 
 /** @param {import('../../../../entries/index.js').AuditReportV1} report */
 export function renderTerminal(report) {
   /** @type {string[]} */
   const lines = [];
   let category = '';
-  for (const finding of report.findings) {
+  for (const entry of collapseFindings(report.findings)) {
+    if (!('finding' in entry)) {
+      lines.push(printable(`  ... and ${entry.hidden} more ${NOUNS[entry.severity]} [${entry.ruleId}] (${FULL_LIST_HINT})`));
+      continue;
+    }
+    const { finding } = entry;
     if (finding.category !== category) {
       category = finding.category;
       if (lines.length > 0) lines.push('');

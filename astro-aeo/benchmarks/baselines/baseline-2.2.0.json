@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "recordedAt": "2026-12-07",
+  "environment": {
+    "node": "v24.23.0",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "cpus": 10,
+    "ci": false,
+    "runnerClass": "astro-aeo-local-sizes"
+  },
+  "package": {
+    "packedBytes": 600148,
+    "unpackedBytes": 2209673,
+    "files": 331
+  },
+  "bundles": {
+    "node": {
+      "files": 33,
+      "rawBytes": 1817088,
+      "gzipBytes": 437140,
+      "deltaRawBytes": 554383,
+      "deltaGzipBytes": 135171,
+      "baseline": {
+        "files": 30,
+        "rawBytes": 1262705,
+        "gzipBytes": 301969
+      }
+    },
+    "cloudflare": {
+      "files": 32,
+      "rawBytes": 2194453,
+      "gzipBytes": 529997,
+      "deltaRawBytes": 1612766,
+      "deltaGzipBytes": 370278,
+      "baseline": {
+        "files": 28,
+        "rawBytes": 581687,
+        "gzipBytes": 159719
+      }
+    }
+  },
+  "notes": [
+    "The package and bundle byte counts are deterministic build outputs measured by a complete release run.",
+    "Timing, memory, corpus, and Worker-startup samples are omitted because this machine is not a controlled runner.",
+    "Portable regressions over 10 percent always require an explanation; the absolute ceilings stay enforced by every complete release run."
+  ]
+}

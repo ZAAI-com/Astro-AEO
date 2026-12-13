@@ -12,7 +12,7 @@ import { corpusPageIdentity } from '../page/page-identity.js';
 import { renderMarkdownDocument } from '../markdown/markdown-doc.js';
 import { renderGroupedLlmsFullTxt, renderGroupedLlmsTxt, renderLanguageDirectory } from './render-corpus.js';
 import { groupSections, renderLlmsFullTxt, renderLlmsTxt, selectFullTxtPages } from './render-llms-txt.js';
-import { addPlannerDiagnostics, fullSections, localeOriginHref, pageId, planPage, planSections } from './plan-helpers.js';
+import { addPlannerDiagnostics, fullSections, localeOriginHref, pageId, planPage, planSections, ragNoEligiblePagesFinding } from './plan-helpers.js';
 
 /** @typedef {import('./plan-text.js').CorpusScope} CorpusScope */
 /** @typedef {import('./plan-text.js').PlanRun} PlanRun */
@@ -310,7 +310,15 @@ export async function planRagFamily(scope, run, diagnostics) {
   if (rag) {
     diagnostics.push(...rag.diagnostics);
     if (input.config.corpus.rag.publish) {
-      const addRag = async (/** @type {string} */ pathname, /** @type {string|null} */ locale, /** @type {import('../../entries/index.js').RagRecordV1[]} */ records) => addText(pathname, 'rag', locale, null, null, serializeRagRecords(records));
+      /** @type {string[]} */
+      const skipped = [];
+      // A file with no record is not planned at all: no artifact, no gzip
+      // sibling, no manifest entry, and a request for it answers 404 like any
+      // other corpus path the plan does not hold. One finding names them all.
+      const addRag = async (/** @type {string} */ pathname, /** @type {string|null} */ locale, /** @type {import('../../entries/index.js').RagRecordV1[]} */ records) => {
+        if (records.length === 0) skipped.push(pathname);
+        else await addText(pathname, 'rag', locale, null, null, serializeRagRecords(records));
+      };
       if (mode === 'global' || mode === 'both' || (mode === 'auto' && topologyLocaleCount <= 1)) await addRag('/llms/rag.jsonl', topologyLocaleCount <= 1 ? (locales[0]?.locale ?? null) : null, rag.records);
       if (mode === 'locale' || mode === 'both' || (mode === 'auto' && topologyLocaleCount > 1))
         for (const locale of locales)
@@ -319,6 +327,7 @@ export async function planRagFamily(scope, run, diagnostics) {
             locale.locale,
             rag.records.filter((record) => record.metadata.locale === locale.locale),
           );
+      if (skipped.length) diagnostics.push(ragNoEligiblePagesFinding(skipped));
     }
   }
   return rag;

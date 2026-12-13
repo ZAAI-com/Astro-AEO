@@ -16,7 +16,7 @@ type Props = import('../../../entries/components.js').FaqJsonLdProps;
  * the page URL itself (such as `""` or `"./"`), is omitted.
  * @typedef {{ question: string; answer: string }} FaqItem
  */
-const { items = [], id } = Astro.props;
+const { items = [], id, inLanguage } = Astro.props;
 
 const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const entityId = resolveEntityId(id, pageUrl);
@@ -33,6 +33,7 @@ const jsonLd = {
         ...(item.answer !== undefined && { text: item.answer }),
       },
     })),
+    ...(inLanguage && { inLanguage }),
   }),
 };
 if (items.length > 0) warnGoogleSchema(jsonLd, Astro.props.eligibility ?? 'schema', { documentUrl: Astro.url.href, explicitType: 'FAQPage' });

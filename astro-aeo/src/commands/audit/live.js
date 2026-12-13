@@ -6,6 +6,7 @@ import { createFinding } from './finding.js';
 import { auditApplicability } from './applicability.js';
 import { auditLiveDiscovery } from './live-discovery.js';
 import { auditPages } from './site-rules.js';
+import { collapseLoopback, loopbackSiteOrigin } from './loopback.js';
 
 /**
  * @typedef {import('./facts.js').PageFacts} PageFacts
@@ -41,6 +42,7 @@ export class AuditTargetError extends Error {}
  *   now?: Date;
  *   discovery?: boolean;
  *   discoveryBase?: string;
+ *   allowLoopback?: boolean;
  * }} [options]
  * @returns {Promise<{ findings: Finding[]; pagesChecked: number; languageCount: number; scope: AuditCrawlScope; applicability: import('../../entries/index.js').AuditApplicability[] }>}
  */
@@ -140,6 +142,7 @@ export async function auditLive(startUrl, options = {}) {
       heuristics: options.heuristics,
       schemaTarget: options.schemaTarget,
       now: options.now,
+      allowLoopback: options.allowLoopback,
       siteUrl: start.origin,
       links: {
         resolve(from, href) {
@@ -162,8 +165,9 @@ export async function auditLive(startUrl, options = {}) {
   const discovery = options.discovery ? await auditLiveDiscovery(start.origin, options.discoveryBase ?? '/', request, pages) : undefined;
   if (discovery) findings.push(...discovery.findings);
   const languages = new Set(pages.map((page) => page.language?.toLowerCase().split('-')[0]).filter(Boolean));
+  const loopback = options.allowLoopback ? loopbackSiteOrigin(start.origin) : undefined;
   return {
-    findings,
+    findings: loopback ? collapseLoopback(findings, loopback) : findings,
     pagesChecked: pages.length,
     languageCount: languages.size,
     applicability: auditApplicability(pages, { mode: 'live', inventoryComplete: false, discoveryObserved: !!discovery, corpusObserved: discovery?.corpusObserved }),

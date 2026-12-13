@@ -31,7 +31,7 @@ export function isAuditFormat(format) {
  * @param {AuditReportV1} report
  * @param {keyof typeof AUDIT_FORMATS} format
  * @param {AuditRenderOptions} [options] Only `junit` reads `failOn`; pass the CLI's gate. Only
- *   `sarif` reads `sarifRoot`, the build root's normalized path from the repository root.
+ *   `sarif` and `github` read `sarifRoot`, the build root's normalized path from the repository root.
  */
 export function renderAuditReport(report, format, options = {}) {
   /** @type {(report: AuditReportV1, options: AuditRenderOptions) => string} */

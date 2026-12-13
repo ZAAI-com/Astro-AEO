@@ -202,7 +202,8 @@ describe('comparison', () => {
     expect(DEFAULT_BASE).toBe('2.2.0');
     expect(EXPECTED_REMOVALS).toEqual({});
     expect(EXPECTED_CHANGES).toEqual({});
-    expect(MEMBER_LEVEL_NOTES).toEqual([]);
+    expect(MEMBER_LEVEL_NOTES).toHaveLength(1);
+    expect(MEMBER_LEVEL_NOTES[0]).toContain('`./components`');
     // Every export and bin target of the current package.json exists, so an empty table
     // does not hide a target that points nowhere.
     const pkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'));

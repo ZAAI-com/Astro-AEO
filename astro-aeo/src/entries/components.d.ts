@@ -1,46 +1,96 @@
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
-import type { GraphInput, SchemaBuilderInput, ExactSchemaType, EntityReference } from './schema.js';
-import type { Product, SoftwareApplication, Review, ItemList, Dataset, ProfilePage, Service, LocalBusiness, Organization, ImageObject } from 'schema-dts';
+import type { GraphInput, SchemaBuilderInput, ExactSchemaType, EntityReference, MultiTypeEntity, SchemaTypeName, SchemaTypeNames } from './schema.js';
+import type { Product, SoftwareApplication, Review, ItemList, Dataset, ProfilePage, Service, LocalBusiness, Organization, ImageObject, JsonLdObject } from 'schema-dts';
 
-type AstroComponentWithProps<Props> = AstroComponentFactory & ((props: Props) => any);
+/**
+ * Astro's metadata on a compiled component, without its internal render signature
+ * `(result, props, slots)`: a component type that kept that signature would let `astro check`
+ * accept any props, because the signature takes `any` where the props go.
+ */
+type AstroComponentMetadata = Pick<AstroComponentFactory, 'isAstroComponentFactory' | 'moduleId' | 'propagation'>;
+
+/**
+ * A component whose props `astro check` checks: the call shape Astro gives a `.astro` file's own
+ * default export, plus Astro's component metadata. It is still assignable to `AstroComponentFactory`.
+ */
+type AstroComponentWithProps<Props> = ((props: Props) => any) & AstroComponentMetadata;
 
 /** Selects checks only, not a guarantee of Google eligibility. Default: schema. */
 export type SchemaEligibility = 'schema' | 'google';
 export interface SchemaEligibilityProps {
   eligibility?: SchemaEligibility;
 }
-export interface ProductJsonLdProps extends SchemaEligibilityProps {
-  entity: SchemaBuilderInput<ExactSchemaType<Product, 'Product'>>;
+
+/**
+ * Further Schema.org type names for a component's one entity, written after the component's own
+ * type in `@type`, in this order. A name may not repeat, nor repeat the component's own type: `Own`
+ * keeps that type out of the list, and a repeat inside the list is a type error when the list is
+ * literal, written inline on the component or named as the props' type argument (any other list
+ * throws a TypeError when the page renders).
+ */
+export type AdditionalSchemaTypes<Own extends SchemaTypeName = never> = readonly Exclude<SchemaTypeName, Own>[];
+
+/**
+ * The `entity` input of a component whose own type is `Own` (the schema-dts leaf `Leaf`) and whose
+ * further types are `Extra`. A literal list such as `['Product']` widens it to the properties any of
+ * the types defines, and to `never` when a name repeats; any other list keeps the own type alone.
+ */
+type AdditionalTypesEntity<Own extends SchemaTypeName, Leaf extends JsonLdObject, Extra extends AdditionalSchemaTypes> = Extra extends readonly [SchemaTypeName, ...SchemaTypeName[]]
+  ? number extends Extra['length']
+    ? SchemaBuilderInput<Leaf>
+    : readonly [Own, ...Extra] extends infer Names extends SchemaTypeNames
+      ? SchemaBuilderInput<MultiTypeEntity<Names>>
+      : never
+  : SchemaBuilderInput<Leaf>;
+export interface ProductJsonLdProps<Extra extends AdditionalSchemaTypes<'Product'> = AdditionalSchemaTypes<'Product'>> extends SchemaEligibilityProps {
+  entity: AdditionalTypesEntity<'Product', ExactSchemaType<Product, 'Product'>, Extra>;
+  /** Further types after `Product`, in this order. A literal list, inline on the component or named as the type argument of `ProductJsonLdProps`, widens `entity` to their properties. */
+  additionalTypes?: Extra;
 }
-export interface SoftwareApplicationJsonLdProps extends SchemaEligibilityProps {
-  entity: SchemaBuilderInput<ExactSchemaType<SoftwareApplication, 'SoftwareApplication'>>;
+export interface SoftwareApplicationJsonLdProps<Extra extends AdditionalSchemaTypes<'SoftwareApplication'> = AdditionalSchemaTypes<'SoftwareApplication'>> extends SchemaEligibilityProps {
+  entity: AdditionalTypesEntity<'SoftwareApplication', ExactSchemaType<SoftwareApplication, 'SoftwareApplication'>, Extra>;
+  /** Further types after `SoftwareApplication`, in this order. A literal list, inline on the component or named as the type argument of `SoftwareApplicationJsonLdProps`, widens `entity` to their properties. */
+  additionalTypes?: Extra;
 }
-export interface ReviewJsonLdProps extends SchemaEligibilityProps {
-  entity: SchemaBuilderInput<ExactSchemaType<Review, 'Review'>>;
+export interface ReviewJsonLdProps<Extra extends AdditionalSchemaTypes<'Review'> = AdditionalSchemaTypes<'Review'>> extends SchemaEligibilityProps {
+  entity: AdditionalTypesEntity<'Review', ExactSchemaType<Review, 'Review'>, Extra>;
+  /** Further types after `Review`, in this order. A literal list, inline on the component or named as the type argument of `ReviewJsonLdProps`, widens `entity` to their properties. */
+  additionalTypes?: Extra;
 }
 export interface ItemListJsonLdProps extends SchemaEligibilityProps {
   entity: SchemaBuilderInput<ExactSchemaType<ItemList, 'ItemList'>>;
 }
-export interface DatasetJsonLdProps extends SchemaEligibilityProps {
-  entity: SchemaBuilderInput<ExactSchemaType<Dataset, 'Dataset'>>;
+export interface DatasetJsonLdProps<Extra extends AdditionalSchemaTypes<'Dataset'> = AdditionalSchemaTypes<'Dataset'>> extends SchemaEligibilityProps {
+  entity: AdditionalTypesEntity<'Dataset', ExactSchemaType<Dataset, 'Dataset'>, Extra>;
+  /** Further types after `Dataset`, in this order. A literal list, inline on the component or named as the type argument of `DatasetJsonLdProps`, widens `entity` to their properties. */
+  additionalTypes?: Extra;
 }
 export interface ProfilePageJsonLdProps extends SchemaEligibilityProps {
   entity: SchemaBuilderInput<ExactSchemaType<ProfilePage, 'ProfilePage'>>;
 }
-export interface ServiceJsonLdProps extends SchemaEligibilityProps {
-  entity: SchemaBuilderInput<ExactSchemaType<Service, 'Service'>>;
+export interface ServiceJsonLdProps<Extra extends AdditionalSchemaTypes<'Service'> = AdditionalSchemaTypes<'Service'>> extends SchemaEligibilityProps {
+  entity: AdditionalTypesEntity<'Service', ExactSchemaType<Service, 'Service'>, Extra>;
+  /** Further types after `Service`, in this order. A literal list, inline on the component or named as the type argument of `ServiceJsonLdProps`, widens `entity` to their properties. */
+  additionalTypes?: Extra;
 }
-export interface LocalBusinessJsonLdProps extends SchemaEligibilityProps {
-  entity: SchemaBuilderInput<ExactSchemaType<LocalBusiness, 'LocalBusiness'>>;
+export interface LocalBusinessJsonLdProps<Extra extends AdditionalSchemaTypes<'LocalBusiness'> = AdditionalSchemaTypes<'LocalBusiness'>> extends SchemaEligibilityProps {
+  entity: AdditionalTypesEntity<'LocalBusiness', ExactSchemaType<LocalBusiness, 'LocalBusiness'>, Extra>;
+  /** Further types after `LocalBusiness`, in this order. A literal list, inline on the component or named as the type argument of `LocalBusinessJsonLdProps`, widens `entity` to their properties. */
+  additionalTypes?: Extra;
 }
-export declare const ProductJsonLd: AstroComponentWithProps<ProductJsonLdProps>;
-export declare const SoftwareApplicationJsonLd: AstroComponentWithProps<SoftwareApplicationJsonLdProps>;
-export declare const ReviewJsonLd: AstroComponentWithProps<ReviewJsonLdProps>;
+/*
+ * The components below infer `additionalTypes` as a literal list (the `const` type parameter), so
+ * `<SoftwareApplicationJsonLd additionalTypes={['Product']} entity={{ name, brand }} />` passes
+ * `astro check` and the same `brand` without the list fails.
+ */
+export declare const ProductJsonLd: (<const Extra extends AdditionalSchemaTypes<'Product'> = AdditionalSchemaTypes<'Product'>>(props: ProductJsonLdProps<Extra>) => any) & AstroComponentMetadata;
+export declare const SoftwareApplicationJsonLd: (<const Extra extends AdditionalSchemaTypes<'SoftwareApplication'> = AdditionalSchemaTypes<'SoftwareApplication'>>(props: SoftwareApplicationJsonLdProps<Extra>) => any) & AstroComponentMetadata;
+export declare const ReviewJsonLd: (<const Extra extends AdditionalSchemaTypes<'Review'> = AdditionalSchemaTypes<'Review'>>(props: ReviewJsonLdProps<Extra>) => any) & AstroComponentMetadata;
 export declare const ItemListJsonLd: AstroComponentWithProps<ItemListJsonLdProps>;
-export declare const DatasetJsonLd: AstroComponentWithProps<DatasetJsonLdProps>;
+export declare const DatasetJsonLd: (<const Extra extends AdditionalSchemaTypes<'Dataset'> = AdditionalSchemaTypes<'Dataset'>>(props: DatasetJsonLdProps<Extra>) => any) & AstroComponentMetadata;
 export declare const ProfilePageJsonLd: AstroComponentWithProps<ProfilePageJsonLdProps>;
-export declare const ServiceJsonLd: AstroComponentWithProps<ServiceJsonLdProps>;
-export declare const LocalBusinessJsonLd: AstroComponentWithProps<LocalBusinessJsonLdProps>;
+export declare const ServiceJsonLd: (<const Extra extends AdditionalSchemaTypes<'Service'> = AdditionalSchemaTypes<'Service'>>(props: ServiceJsonLdProps<Extra>) => any) & AstroComponentMetadata;
+export declare const LocalBusinessJsonLd: (<const Extra extends AdditionalSchemaTypes<'LocalBusiness'> = AdditionalSchemaTypes<'LocalBusiness'>>(props: LocalBusinessJsonLdProps<Extra>) => any) & AstroComponentMetadata;
 
 export type AeoHeadUrl = string | URL;
 
@@ -112,6 +162,7 @@ export interface FaqJsonLdProps extends SchemaEligibilityProps {
    * parse, or that resolves to the page URL itself, is omitted. Default: none.
    */
   id?: string;
+  inLanguage?: string;
 }
 export declare const FaqJsonLd: AstroComponentWithProps<FaqJsonLdProps>;
 
@@ -127,6 +178,7 @@ export interface HowToJsonLdProps extends SchemaEligibilityProps {
   /** ISO 8601 duration, e.g. "PT5M". */
   totalTime?: string;
   steps: HowToStep[];
+  inLanguage?: string;
 }
 export declare const HowToJsonLd: AstroComponentWithProps<HowToJsonLdProps>;
 
@@ -151,6 +203,8 @@ export interface OrganizationJsonLdProps extends SchemaEligibilityProps {
   logo?: string;
   sameAs?: string[];
   contactEmail?: string;
+  /** Further types after `Organization`, such as `['Brand']`. */
+  additionalTypes?: AdditionalSchemaTypes<'Organization'>;
 }
 export declare const OrganizationJsonLd: AstroComponentWithProps<OrganizationJsonLdProps>;
 
@@ -192,6 +246,11 @@ export interface ArticleJsonLdProps extends SchemaEligibilityProps {
   inLanguage?: string;
   description?: string;
   url?: string;
+  /**
+   * Further types after `type`, such as `['NewsArticle']`. Naming `type` itself again is not a type
+   * error, because `type` varies: it throws a TypeError when the page renders.
+   */
+  additionalTypes?: AdditionalSchemaTypes;
 }
 export declare const ArticleJsonLd: AstroComponentWithProps<ArticleJsonLdProps>;
 
@@ -231,4 +290,4 @@ export interface AeoPageProps {
     generateMarkdown: boolean;
   }>;
 }
-export declare const AeoPage: AstroComponentFactory;
+export declare const AeoPage: AstroComponentWithProps<AeoPageProps>;

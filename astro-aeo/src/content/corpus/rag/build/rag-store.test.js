@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest';
-import { mkdtempSync, mkdirSync, readFileSync, lstatSync, rmSync, symlinkSync, writeFileSync, utimesSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, lstatSync, rmSync, symlinkSync, writeFileSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -11,6 +11,7 @@ import { createPageSnapshot, evidenceHash } from '../../../../base/cache/evidenc
 import { validateCorpusArtifacts } from '../../../../commands/audit/validate-corpus.js';
 import { renderMarkdownDocument } from '../../../markdown/markdown-doc.js';
 import { resolveConfig } from '../../../../engine/config/config.js';
+import { buildPage } from '../../../page/page-model.js';
 
 const roots = [];
 afterEach(() => roots.splice(0).forEach((root) => rmSync(root, { recursive: true, force: true })));
@@ -151,4 +152,108 @@ test('warm RAG record and tokenization caches reuse narrow identities independen
   const second = await stageCorpusArtifacts([modified], config, env(writer(), { cache: stageCache }));
   expect(counts.miss).toBeGreaterThan(before);
   expect(second.ragRecords[0].text).toContain('Edited');
+});
+
+const NOINDEX_HTML = (title) => `<!doctype html><html lang="en"><head><title>${title}</title><meta name="robots" content="noindex"></head><body><main><h1>${title}</h1><p>Hidden text.</p></main></body></html>`;
+
+// `pages.respectNoindex` (the default) drops a noindex page before the corpus, so the
+// planner sees no page; without it the page arrives and `isRagEligible` refuses it.
+test.each([true, false])('an all-noindex build (respectNoindex %s) publishes no empty RAG file anywhere', async (respectNoindex) => {
+  const { root, writer } = project();
+  const noindexConfig = resolveConfig({ pages: { respectNoindex }, corpus: { rag: { enabled: true, publish: true }, compression: { gzip: true } } });
+  const site = { siteUrl: 'https://example.test', base: '', trailingSlash: 'ignore' };
+  const pages = [];
+  for (const pathname of ['/', '/guide']) {
+    const built = await buildPage({ pathname, html: NOINDEX_HTML(pathname), config: noindexConfig, site });
+    if ('page' in built) pages.push(built.page);
+  }
+  expect(pages).toHaveLength(respectNoindex ? 0 : 2);
+  const w = writer();
+  const environment = env(w);
+  const corpus = await stageCorpusArtifacts(pages, noindexConfig, environment);
+  stagePrivateRag({ projectRoot: root, writer: w, records: corpus.ragRecords, inventoryComplete: true, buildTimeIncomplete: false, buildDigest: () => evidenceHash('build') });
+  w.commit();
+  expect(corpus.ragRecords).toEqual([]);
+  expect(corpus.artifacts.some((artifact) => artifact.kind === 'rag')).toBe(false);
+  expect(existsSync(join(root, 'dist/llms/rag.jsonl'))).toBe(false);
+  expect(existsSync(join(root, 'dist/llms/rag.jsonl.gz'))).toBe(false);
+  expect(existsSync(join(root, 'dist/llms.txt'))).toBe(true);
+  expect(w.resolve().manifestEntries.some((entry) => entry.pathname.includes('rag'))).toBe(false);
+  expect(JSON.parse(readFileSync(join(root, '.astro/aeo-cache/rag-v1/index-v1.json'), 'utf8')).files).toEqual([]);
+  expect(environment.diagnostics.filter((diagnostic) => diagnostic.code === 'rag-no-eligible-pages')).toEqual([
+    {
+      version: 1,
+      code: 'rag-no-eligible-pages',
+      severity: 'info',
+      message: '1 public RAG file was not published because it would hold no record: no page in its scope is eligible (noindex, no-llms, no-llms-full or excluded from the corpus), or a rag:record hook dropped every record.',
+      details: { pathnames: ['/llms/rag.jsonl'] },
+    },
+  ]);
+});
+
+test('a locale with records keeps its RAG file while an empty locale is skipped everywhere', async () => {
+  const { root, writer } = project();
+  const localeConfig = resolveConfig({ i18n: { indexes: 'locale' }, corpus: { rag: { enabled: true, publish: true }, manifest: { enabled: true }, compression: { gzip: true } } });
+  const hidden = { ...page('fr'), aeoTokens: ['noindex'], directives: { ...page('fr').directives, index: false } };
+  const w = writer();
+  const environment = env(w);
+  const corpus = await stageCorpusArtifacts([page('en'), hidden], localeConfig, environment);
+  stagePrivateRag({ projectRoot: root, writer: w, records: corpus.ragRecords, inventoryComplete: true, buildTimeIncomplete: false, buildDigest: () => evidenceHash('build') });
+  w.commit();
+  const english = readFileSync(join(root, 'dist/en/llms/rag.jsonl'), 'utf8');
+  expect(english).toContain('"locale":"en"');
+  expect(gunzipSync(readFileSync(join(root, 'dist/en/llms/rag.jsonl.gz'))).toString()).toBe(english);
+  expect(existsSync(join(root, 'dist/fr/llms.txt'))).toBe(true);
+  expect(existsSync(join(root, 'dist/fr/llms/rag.jsonl'))).toBe(false);
+  expect(existsSync(join(root, 'dist/fr/llms/rag.jsonl.gz'))).toBe(false);
+  const manifest = JSON.parse(readFileSync(join(root, 'dist/llms/manifest.json'), 'utf8'));
+  expect(manifest.artifacts.filter((entry) => entry.kind === 'rag').map((entry) => entry.pathname)).toEqual(['/en/llms/rag.jsonl', '/en/llms/rag.jsonl.gz']);
+  expect(
+    w
+      .resolve()
+      .manifestEntries.filter((entry) => entry.pathname.includes('rag'))
+      .map((entry) => entry.pathname),
+  ).toEqual(['/en/llms/rag.jsonl', '/en/llms/rag.jsonl.gz']);
+  const index = JSON.parse(readFileSync(join(root, '.astro/aeo-cache/rag-v1/index-v1.json'), 'utf8'));
+  expect(index.files.map((file) => file.locale)).toEqual(['en']);
+  expect(environment.diagnostics.filter((diagnostic) => diagnostic.code === 'rag-no-eligible-pages').map((diagnostic) => diagnostic.details)).toEqual([{ pathnames: ['/fr/llms/rag.jsonl'] }]);
+  expect(environment.diagnostics.filter((diagnostic) => diagnostic.severity === 'error')).toEqual([]);
+});
+
+test('a build whose rag:record hook drops every record publishes no RAG file, gzip sibling or manifest entry', async () => {
+  const { root, writer } = project();
+  const localeConfig = resolveConfig({ i18n: { indexes: 'both' }, corpus: { rag: { enabled: true, publish: true }, manifest: { enabled: true }, compression: { gzip: true } } });
+  const w = writer();
+  const environment = env(w, { ragHook: async (record) => ({ value: record, diagnostics: [], isolated: false, dropped: true }) });
+  const corpus = await stageCorpusArtifacts([page('en'), page('fr')], localeConfig, environment);
+  stagePrivateRag({ projectRoot: root, writer: w, records: corpus.ragRecords, inventoryComplete: true, buildTimeIncomplete: false, buildDigest: () => evidenceHash('build') });
+  w.commit();
+  expect(corpus.ragRecords).toEqual([]);
+  for (const pathname of ['llms/rag.jsonl', 'en/llms/rag.jsonl', 'fr/llms/rag.jsonl']) {
+    expect(existsSync(join(root, 'dist', pathname))).toBe(false);
+    expect(existsSync(join(root, 'dist', `${pathname}.gz`))).toBe(false);
+  }
+  expect(existsSync(join(root, 'dist/en/llms.txt'))).toBe(true);
+  const manifest = JSON.parse(readFileSync(join(root, 'dist/llms/manifest.json'), 'utf8'));
+  expect(manifest.artifacts.some((entry) => entry.kind === 'rag')).toBe(false);
+  expect(w.resolve().manifestEntries.some((entry) => entry.pathname.includes('rag'))).toBe(false);
+  const skipped = environment.diagnostics.filter((diagnostic) => diagnostic.code === 'rag-no-eligible-pages');
+  expect(skipped).toHaveLength(1);
+  expect(skipped[0].details).toEqual({ pathnames: ['/llms/rag.jsonl', '/en/llms/rag.jsonl', '/fr/llms/rag.jsonl'] });
+});
+
+test('a hook that drops one locale keeps the other locale file and its gzip sibling', async () => {
+  const { root, writer } = project();
+  const localeConfig = resolveConfig({ i18n: { indexes: 'locale' }, corpus: { rag: { enabled: true, publish: true }, manifest: { enabled: true }, compression: { gzip: true } } });
+  const w = writer();
+  const environment = env(w, { ragHook: async (record) => ({ value: record, diagnostics: [], isolated: false, dropped: record.metadata.locale === 'fr' }) });
+  await stageCorpusArtifacts([page('en'), page('fr')], localeConfig, environment);
+  w.commit();
+  const english = readFileSync(join(root, 'dist/en/llms/rag.jsonl'), 'utf8');
+  expect(gunzipSync(readFileSync(join(root, 'dist/en/llms/rag.jsonl.gz'))).toString()).toBe(english);
+  expect(existsSync(join(root, 'dist/fr/llms/rag.jsonl'))).toBe(false);
+  expect(existsSync(join(root, 'dist/fr/llms/rag.jsonl.gz'))).toBe(false);
+  const manifest = JSON.parse(readFileSync(join(root, 'dist/llms/manifest.json'), 'utf8'));
+  expect(manifest.artifacts.filter((entry) => entry.kind === 'rag').map((entry) => entry.pathname)).toEqual(['/en/llms/rag.jsonl', '/en/llms/rag.jsonl.gz']);
+  expect(environment.diagnostics.filter((diagnostic) => diagnostic.code === 'rag-no-eligible-pages').map((diagnostic) => diagnostic.details)).toEqual([{ pathnames: ['/fr/llms/rag.jsonl'] }]);
 });

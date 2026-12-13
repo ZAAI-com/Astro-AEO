@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { PACKAGE_ROOT } from '../testing/paths.js';
-import { isPublishableVersion } from './check-release-metadata.mjs';
+import { isPublishableVersion, metadataErrors } from './check-release-metadata.mjs';
 
 describe('isPublishableVersion', () => {
   test('accepts SemVer 2.0.0 releases and prereleases', () => {
@@ -22,6 +22,25 @@ describe('isPublishableVersion', () => {
     for (const version of ['1.2.3+build', '1.2.3-alpha+build.1', '1.2.3-', '1.2.3-alpha..1', '1.2.3-alpha.', '1.2', '1.2.3.4', 'v1.2.3', ' 1.2.3', '1.2.3\n', '1.2.3-al_pha', '', undefined, 123]) {
       expect(isPublishableVersion(version), JSON.stringify(version)).toBe(false);
     }
+  });
+});
+
+describe('metadataErrors', () => {
+  const changelog = '# astro-aeo\n\n## 1.2.3\n\nNotes.\n';
+
+  test('accepts a publishable version with its exact changelog heading and a matching tag', () => {
+    expect(metadataErrors({ version: '1.2.3' }, changelog, undefined)).toEqual([]);
+    expect(metadataErrors({ version: '1.2.3' }, changelog, '1.2.3')).toEqual([]);
+  });
+
+  test('reports a missing changelog heading and a tag that differs from the version', () => {
+    expect(metadataErrors({ version: '1.2.4' }, changelog, 'v1.2.4')).toEqual(['CHANGELOG.md has no exact "## 1.2.4" heading', 'release tag "v1.2.4" does not match package version "1.2.4"']);
+  });
+
+  test('reports a non-string or missing version as one collected error, not a TypeError', () => {
+    expect(metadataErrors({ version: 1.2 }, changelog, undefined)).toEqual(['package.json version is not a publishable SemVer: 1.2']);
+    expect(metadataErrors({}, changelog, undefined)).toEqual(['package.json version is not a publishable SemVer: undefined']);
+    expect(metadataErrors({ version: 'v1.2.3' }, '## v1.2.3\n', undefined)).toEqual(['package.json version is not a publishable SemVer: "v1.2.3"']);
   });
 });
 

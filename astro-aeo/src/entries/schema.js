@@ -30,4 +30,5 @@ export {
   createHowTo,
   createEvent,
   createLocalBusiness,
+  createThing,
 } from '../graph/schema/entity.js';

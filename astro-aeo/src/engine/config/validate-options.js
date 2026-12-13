@@ -108,10 +108,12 @@ export function validateMetadataDefaults(defaults) {
 }
 
 /**
- * @param {import('../../entries/index.js').SchemaOptions | undefined} input
+ * @param {import('../../entries/index.js').SchemaOptions | null | undefined} input
  * @returns {Required<import('../../entries/index.js').SchemaOptions> & { corpus: Required<import('../../entries/index.js').SchemaCorpusOptions> }}
  */
-export function validateSchemaOptions(input = {}) {
+export function validateSchemaOptions(input) {
+  // `null` means the defaults, like an omitted section.
+  input ??= {};
   const infer = input.infer ?? ['website', 'webpage', 'breadcrumbs'];
   if (!Array.isArray(infer) || infer.some((value) => !['website', 'webpage', 'breadcrumbs'].includes(value))) {
     throw new AeoConfigError('astro-aeo: schema.infer must contain only "website", "webpage", and "breadcrumbs".');
@@ -139,10 +141,12 @@ export function validateSchemaOptions(input = {}) {
 }
 
 /**
- * @param {import('../../entries/index.js').ValidationOptions | undefined} input
+ * @param {import('../../entries/index.js').ValidationOptions | null | undefined} input
  * @returns {Required<import('../../entries/index.js').ValidationOptions>}
  */
-export function validateValidationOptions(input = {}) {
+export function validateValidationOptions(input) {
+  // `null` means the defaults, like an omitted section.
+  input ??= {};
   const onBuild = input.onBuild ?? 'artifacts';
   const failOn = input.failOn ?? 'error';
   if (!['artifacts', 'recommended', 'off'].includes(onBuild)) {

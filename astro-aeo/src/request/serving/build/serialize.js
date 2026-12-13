@@ -83,6 +83,6 @@ export function nonSerializableWarning(paths) {
   return (
     `astro-aeo: these options cannot be used at request time because they are functions: ${paths.join(', ')}. ` +
     'They still apply during `astro build`, but are skipped in `astro dev` and at request time, ' +
-    'so a page they would have matched falls through to the default. Use a glob or a regular expression to apply them everywhere.'
+    'so a page they would have matched falls through to the default. Use a glob, a regular expression or a `{ locale, path }` section match to apply them everywhere.'
   );
 }

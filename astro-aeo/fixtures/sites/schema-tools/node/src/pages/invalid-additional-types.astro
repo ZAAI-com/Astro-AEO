@@ -1,0 +1,5 @@
+---
+import { SoftwareApplicationJsonLd } from 'astro-aeo/components';
+const additionalTypes = Astro.url.searchParams.getAll('type') as ['Product'];
+---
+<SoftwareApplicationJsonLd entity={{ name: 'Powerbeat' }} additionalTypes={additionalTypes} />

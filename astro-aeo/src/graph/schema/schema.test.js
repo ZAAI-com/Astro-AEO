@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, sep } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
   SchemaGraphError,
@@ -20,6 +22,7 @@ import {
   createProduct,
   createService,
   createSoftwareApplication,
+  createThing,
   createVideoObject,
   createWebPage,
   createWebSite,
@@ -29,6 +32,8 @@ import {
   serializeGraph,
   validateGraph,
 } from '../../entries/schema.js';
+import { componentTypes } from './entity.js';
+import { PACKAGE_ROOT } from '../../../testing/paths.js';
 
 const pageId = 'https://example.com/docs/page#webpage';
 
@@ -109,6 +114,94 @@ describe('schema entity builders', () => {
     });
     expect(() => createPerson({ '@type': 'Organization' })).toThrow(/owns @type/);
     expect(() => createPerson({ '@context': 'https://schema.org' })).toThrow(/must not contain/);
+  });
+
+  test('createThing builds any schema.org type under the builder rules', () => {
+    const input = { name: 'Example', sameAs: ['https://example.com/brand'] };
+    const brand = createThing('Brand', input);
+    input.sameAs.push('https://example.com/changed');
+
+    expect(brand).toEqual({ '@type': 'Brand', name: 'Example', sameAs: ['https://example.com/brand'] });
+    expect(createThing('Person', { name: 'Ada' })).toEqual(createPerson({ name: 'Ada' }));
+    expect(() => createThing('Brand', { '@type': 'Organization' })).toThrow('Brand builder owns @type');
+    expect(() => createThing('Brand', { '@context': 'https://schema.org' })).toThrow('Brand builder input must not contain @context');
+    expect(() => createThing('Brand', [])).toThrow('Brand builder input must be a plain object');
+    expect(() => createThing('Brand', { name: Number.NaN })).toThrow(/Non-finite/);
+  });
+
+  test('createThing takes one non-empty type name or a list', () => {
+    for (const type of ['', '  ', undefined, 42, { 0: 'Product', 1: 'Service', length: 2 }]) {
+      expect(() => createThing(type, { name: 'Example' })).toThrow(new TypeError('createThing type must be one non-empty Schema.org type name'));
+    }
+    for (const type of [' Brand ', 'Brand ', '\tBrand', 'Brand\n']) {
+      expect(() => createThing(type, { name: 'Example' })).toThrow(new TypeError(`createThing type ${JSON.stringify(type)} starts or ends with whitespace`));
+    }
+  });
+
+  test('createThing writes a list of types in the caller order', () => {
+    const types = ['SoftwareApplication', 'Product'];
+    const input = { name: 'Powerbeat', operatingSystem: 'iOS', brand: { '@id': 'https://example.com/#organization' } };
+    const app = createThing(types, input);
+    types.push('Service');
+
+    expect(app).toEqual({
+      '@type': ['SoftwareApplication', 'Product'],
+      name: 'Powerbeat',
+      operatingSystem: 'iOS',
+      brand: { '@id': 'https://example.com/#organization' },
+    });
+    expect(Object.keys(app)[0]).toBe('@type');
+    expect(createThing(['Product', 'SoftwareApplication'], { name: 'Powerbeat' })['@type']).toEqual(['Product', 'SoftwareApplication']);
+    expect(createThing(['SoftwareApplication', 'Product', 'CreativeWork'], { name: 'Powerbeat' })['@type']).toEqual(['SoftwareApplication', 'Product', 'CreativeWork']);
+  });
+
+  test('createThing allows a type together with its own parent', () => {
+    expect(createThing(['LocalBusiness', 'Organization'], { name: 'Shop' })).toEqual({ '@type': ['LocalBusiness', 'Organization'], name: 'Shop' });
+  });
+
+  test('createThing refuses a list that is too short, blank or repeats a name', () => {
+    for (const type of [[], ['Product']]) {
+      expect(() => createThing(type, { name: 'Example' })).toThrow(new TypeError('createThing type list must name two or more Schema.org types; pass one type as a string'));
+    }
+    for (const type of [
+      ['Product', ''],
+      ['Product', '  '],
+      ['Product', 42],
+      ['Product', undefined],
+      ['Product', ['Service']],
+    ]) {
+      expect(() => createThing(type, { name: 'Example' })).toThrow(new TypeError('createThing type list must hold only non-empty Schema.org type names'));
+    }
+    expect(() => createThing(['Product', 'Service', 'Product'], { name: 'Example' })).toThrow(new TypeError('createThing type list names "Product" more than once'));
+    expect(() => createThing(['Product', ' Brand '], { name: 'Example' })).toThrow(new TypeError('createThing type list name " Brand " starts or ends with whitespace'));
+    expect(() => createThing(['Product', 'Product '], { name: 'Example' })).toThrow(new TypeError('createThing type list name "Product " starts or ends with whitespace'));
+    expect(() => createThing(['SoftwareApplication', 'Product'], { '@type': 'Product' })).toThrow('SoftwareApplication, Product builder owns @type');
+    expect(() => createThing(['SoftwareApplication', 'Product'], { '@context': 'https://schema.org' })).toThrow('SoftwareApplication, Product builder input must not contain @context');
+    expect(() => createThing(['SoftwareApplication', 'Product'], null)).toThrow('SoftwareApplication, Product builder input must be a plain object');
+  });
+
+  test('componentTypes puts a component type before its additionalTypes in the caller order', () => {
+    const additionalTypes = ['Product', 'CreativeWork'];
+    const types = componentTypes('SoftwareApplication', additionalTypes);
+    additionalTypes.push('Service');
+
+    expect(types).toEqual(['SoftwareApplication', 'Product', 'CreativeWork']);
+    expect(componentTypes('LocalBusiness', ['Organization'])).toEqual(['LocalBusiness', 'Organization']);
+    for (const none of [undefined, null, []]) expect(componentTypes('Product', none)).toBe('Product');
+  });
+
+  test('componentTypes refuses a list that repeats a name or the component type', () => {
+    for (const value of ['Product', { 0: 'Product', length: 1 }, 1]) {
+      expect(() => componentTypes('SoftwareApplication', value)).toThrow(new TypeError('additionalTypes must be a list of Schema.org type names'));
+    }
+    for (const value of [[''], ['  '], [42], [undefined], [['Product']]]) {
+      expect(() => componentTypes('SoftwareApplication', value)).toThrow(new TypeError('additionalTypes must hold only non-empty Schema.org type names'));
+    }
+    expect(() => componentTypes('SoftwareApplication', ['Product', 'SoftwareApplication'])).toThrow(new TypeError('additionalTypes repeats the component\'s own type "SoftwareApplication"'));
+    expect(() => componentTypes('SoftwareApplication', ['Product', 'Service', 'Product'])).toThrow(new TypeError('additionalTypes names "Product" more than once'));
+    for (const name of [' Product', 'Product ', ' SoftwareApplication ']) {
+      expect(() => componentTypes('SoftwareApplication', [name])).toThrow(new TypeError(`additionalTypes name ${JSON.stringify(name)} starts or ends with whitespace`));
+    }
   });
 
   test('createEntity accepts arbitrary schema.org types and validates JSON data', () => {
@@ -355,7 +448,7 @@ describe('graph validation and serialization', () => {
   });
 
   test('unsafe URLs, object cycles, and prototype keys fail closed', () => {
-    const unsafe = validateGraph(createThing({ url: 'javascript:alert(1)' }));
+    const unsafe = validateGraph(thingEntity({ url: 'javascript:alert(1)' }));
     expect(unsafe).toMatchObject({ valid: false });
     expect(unsafe.findings).toContainEqual(expect.objectContaining({ code: 'schema.unsafe-url' }));
 
@@ -523,7 +616,7 @@ describe('graph validation and serialization', () => {
   test('serialization is deterministic, XSS-safe, and excludes graph metadata', () => {
     const graph = createGraph([
       {
-        entity: createThing({
+        entity: thingEntity({
           '@id': createId('https://example.com/#thing'),
           name: 'Name',
           description: '</script>&\u2028\u2029',
@@ -546,6 +639,25 @@ describe('graph validation and serialization', () => {
   });
 });
 
-function createThing(input) {
+describe('astro-aeo/components', () => {
+  test('ship no CSS: no .astro file under src/ has a <style> block, a stylesheet link or a stylesheet import', () => {
+    const src = join(PACKAGE_ROOT, 'src');
+    const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
+      .filter((name) => name.endsWith('.astro'))
+      .map((name) => name.split(sep).join('/'));
+    const exported = [...readFileSync(join(src, 'entries', 'components.js'), 'utf8').matchAll(/from '\.\.\/([^']+\.astro)'/gu)].map((match) => match[1]);
+    // The 14 JSON-LD components, AeoHead and AeoPage are all among the files checked.
+    expect(exported).toHaveLength(16);
+    expect(files).toEqual(expect.arrayContaining(exported));
+    for (const name of files) {
+      const text = readFileSync(join(src, name), 'utf8');
+      expect(text, name).not.toMatch(/<style[\s>]/iu);
+      expect(text, name).not.toMatch(/\brel\s*=\s*(?:["'][^"']*\bstylesheet\b[^"']*["']|stylesheet\b)/iu);
+      expect(text, name).not.toMatch(/\bimport\b[^;'"]*['"][^'"]+\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:\?[^'"]*)?['"]/u);
+    }
+  });
+});
+
+function thingEntity(input) {
   return createEntity({ '@type': 'Thing', ...input });
 }

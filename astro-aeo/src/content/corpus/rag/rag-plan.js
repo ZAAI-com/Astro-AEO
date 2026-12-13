@@ -3,6 +3,7 @@ import { BUILTIN_CORPUS_TOKENIZER, countCorpusTokens, validateCorpusTokenizerMod
 import { serializeRagRecords } from './rag-records.js';
 import { normalizeCorpusManifest, serializeCorpusManifest } from '../corpus-manifest.js';
 import { sha256Digest } from '../../../base/shared/hash.js';
+import { manifestNoEligiblePagesFinding, ragNoEligiblePagesFinding } from '../plan-helpers.js';
 
 /** @typedef {(record: import('../../../entries/index.js').RagRecordV1) => Promise<{value: import('../../../entries/index.js').RagRecordV1; diagnostics: import('../../../entries/index.js').Diagnostic[]; isolated: boolean; dropped?: boolean}>} RagHook */
 
@@ -41,10 +42,27 @@ export async function finishRagPlan(plan, input) {
     plan.artifacts = plan.artifacts.filter((artifact) => artifact.kind !== 'rag');
   } else {
     plan.ragRecords = records;
+    /** @type {string[]} */
+    const emptied = [];
     for (const artifact of plan.artifacts.filter((artifact) => artifact.kind === 'rag')) {
       const contents = serializeRagRecords(records.filter((record) => (artifact.version === undefined || record.metadata.contentVersion === artifact.version) && (artifact.locale === null || record.metadata.locale === artifact.locale)));
+      if (contents === '') {
+        emptied.push(artifact.pathname);
+        continue;
+      }
       if (contents !== artifact.contents) artifact.tokenCount = await count(contents);
       artifact.contents = contents;
+    }
+    // A file whose every record a hook dropped is skipped like a file the planner
+    // found no record for: removed here, so no manifest lists it, and reported in
+    // the same single finding.
+    if (emptied.length) {
+      plan.artifacts = plan.artifacts.filter((artifact) => !(artifact.kind === 'rag' && emptied.includes(artifact.pathname)));
+      const index = plan.diagnostics.findIndex((diagnostic) => diagnostic.code === 'rag-no-eligible-pages');
+      const earlier = index === -1 ? [] : /** @type {{ pathnames: string[] }} */ (plan.diagnostics[index].details).pathnames;
+      const finding = ragNoEligiblePagesFinding([...earlier, ...emptied]);
+      if (index === -1) plan.diagnostics.push(finding);
+      else plan.diagnostics[index] = finding;
     }
   }
   // RAG hooks cannot alter measured text. Artifact JSONL hashes do change with
@@ -64,14 +82,30 @@ export async function finishRagPlan(plan, input) {
     if (manifest.locales.some((/** @type {any} */ locale) => !artifacts.some((entry) => entry.pathname === locale.canonicalArtifact))) return undefined;
     return normalizeCorpusManifest({ ...manifest, artifacts });
   };
+  // Outside isolation, only a file emptied by hook drops can take a canonical
+  // artifact away, so a manifest lost here had no record left to describe.
+  // An archive manifest is cut from the host manifest when the build writes it,
+  // so a host manifest lost here takes every archive with it: request time then
+  // serves none either, and the one info lists them all.
+  /** @type {string[]} */
+  const unwritten = [];
   if (plan.manifest) {
     plan.manifest = await update(plan.manifest);
     plan.manifestText = plan.manifest ? serializeCorpusManifest(plan.manifest) : undefined;
+    if (!plan.manifest) unwritten.push('/llms/manifest.json');
   }
   for (const scoped of plan.manifests ?? []) {
-    scoped.manifest = await update(scoped.manifest);
+    scoped.manifest = plan.manifest ? await update(scoped.manifest) : undefined;
     scoped.contents = scoped.manifest ? serializeCorpusManifest(scoped.manifest) : '';
+    if (!scoped.manifest) unwritten.push(scoped.pathname);
   }
   plan.manifests = plan.manifests?.filter((scoped) => scoped.manifest);
+  if (unwritten.length && !isolated) {
+    const index = plan.diagnostics.findIndex((diagnostic) => diagnostic.code === 'corpus-manifest-no-eligible-pages');
+    const earlier = index === -1 ? [] : /** @type {{ pathnames: string[] }} */ (plan.diagnostics[index].details).pathnames;
+    const finding = manifestNoEligiblePagesFinding([...earlier, ...unwritten]);
+    if (index === -1) plan.diagnostics.push(finding);
+    else plan.diagnostics[index] = finding;
+  }
   return plan;
 }

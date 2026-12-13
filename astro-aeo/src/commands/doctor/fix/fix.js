@@ -12,7 +12,11 @@ import { fixVercelJson } from './vercel-json.js';
 
 export { FixRefusal };
 
-const EDITABLE = /** @type {const} */ (['cloudflare', 'netlify', 'vercel', 'render']);
+/** Providers whose configuration file `fix` edits (and `doctor` reads). */
+export const EDITABLE = /** @type {const} */ (['cloudflare', 'netlify', 'vercel', 'render']);
+
+/** Every name `--provider` accepts: the editable providers, then the snippet hosts. */
+export const PROVIDER_NAMES = Object.freeze([...EDITABLE, ...Object.keys(SNIPPETS)]);
 
 /**
  * Which provider configuration a project carries, from files alone.
@@ -32,8 +36,11 @@ export function detectProviders(projectDir) {
   );
 }
 
-/** @param {typeof EDITABLE[number]} provider @param {string} publicDir */
-function targetFor(provider, publicDir) {
+/**
+ * The one file that sets the Markdown content type for a provider, relative to the project.
+ * @param {typeof EDITABLE[number]} provider @param {string} publicDir
+ */
+export function targetFor(provider, publicDir) {
   if (provider === 'vercel') return 'vercel.json';
   if (provider === 'render') return 'render.yaml';
   return join(publicDir, '_headers');
@@ -73,7 +80,7 @@ export async function runFix(args, context = {}) {
     return { changed: false, written: false, output: `astro-aeo fix: ${requested} is not edited automatically. Add this yourself:\n\n${SNIPPETS[/** @type {keyof typeof SNIPPETS} */ (requested)]}` };
   }
   if (requested !== undefined && !EDITABLE.includes(/** @type {any} */ (requested))) {
-    throw new FixRefusal(`--provider must be one of ${[...EDITABLE, ...Object.keys(SNIPPETS)].join(', ')}`);
+    throw new FixRefusal(`--provider must be one of ${PROVIDER_NAMES.join(', ')}`);
   }
   const detected = detectProviders(projectDir);
   const publicDir = parsed.values['public-dir'] ?? 'public';

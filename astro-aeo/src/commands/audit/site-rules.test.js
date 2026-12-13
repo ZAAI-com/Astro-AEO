@@ -52,6 +52,27 @@ describe('markdown-raw-html', () => {
   });
 });
 
+describe('companion word count', () => {
+  /** @param {string} markdown */
+  function wordFindings(markdown) {
+    const page = extractPageFacts('<html lang="en"><head><title>Example</title><meta name="description" content="Example"></head><body></body></html>', { url: 'https://example.test/', markdown });
+    return auditPages([page])
+      .filter((finding) => finding.ruleId === 'markdown-empty' || finding.ruleId === 'markdown-thin')
+      .map((finding) => `${finding.ruleId}: ${finding.message}`);
+  }
+
+  test('counts an ordered list marker no more than a bullet', () => {
+    expect(wordFindings('1. ```js\n   const a = 1;\n   ```')).toEqual(['markdown-empty: the Markdown companion is empty: https://example.test/']);
+    expect(wordFindings('- ```js\n  const a = 1;\n  ```')).toEqual(['markdown-empty: the Markdown companion is empty: https://example.test/']);
+    expect(wordFindings('# T\n\n1. one\n2. two')).toEqual(['markdown-thin: the Markdown companion has 3 words, fewer than 40: https://example.test/']);
+    expect(wordFindings('# T\n\n> 1) one\n>    2. two\n- 3. three')).toEqual(['markdown-thin: the Markdown companion has 4 words, fewer than 40: https://example.test/']);
+  });
+
+  test('still counts a number in prose', () => {
+    expect(wordFindings('# T\n\nUpdated in version 2.')).toEqual(['markdown-thin: the Markdown companion has 5 words, fewer than 40: https://example.test/']);
+  });
+});
+
 describe('markdown-html-residue', () => {
   function residue(markdown) {
     const page = extractPageFacts('<html lang="en"><head><title>Example</title><meta name="description" content="Example"></head><body></body></html>', {
@@ -72,13 +93,24 @@ describe('markdown-html-residue', () => {
     ['an unclosed fence, which runs to the end', `\`\`\`html\n${code}\n`],
     ['a fence whose inner line looks like an opener with an info string', `\`\`\`md\n\`\`\`js\n${code}\n\`\`\``],
     ['a code span of two backticks', `Use \`\`${code}\`\` here.`],
-    ['a code span that continues across a line break', `Use \`the markup\n${code}\` here.`],
+    ['a code span that continues across a line break', `Use \`the\nmarkup ${code}\` here.`],
+    ['a tilde fence in a block quote', `> ~~~html\n> ${code}\n> ~~~`],
+    ['an unclosed backtick fence in a block quote', `> \`\`\`html\n> ${code}\n\nAfter the quote.`],
+    ['a block-quoted fence closed by a longer run', `> \`\`\`html\n> ${code}\n> \`\`\`\`\``],
   ])('ignores HTML inside %s', (_name, markdown) => {
     expect(residue(`${prose}\n\n${markdown}`)).toEqual([]);
   });
 
+  test.each([
+    ['an HTML block that interrupts a paragraph between two backticks', `Use the \` key\n${code}\nPress \` again`],
+    ['escaped backticks', `Type \\\` then ${code} then \\\` here.`],
+    ['a fence line inside an HTML block of one custom tag', `<custom-demo>\n\`\`\`html\n${code}\n\`\`\``],
+  ])('reports HTML outside code next to %s', (_name, markdown) => {
+    expect(residue(`${prose}\n\n${markdown}`)).toMatchObject([{ evidence: '<div' }]);
+  });
+
   test('still reports residue outside code, at its line', () => {
-    const markdown = `${prose}\n\n1.  Step\n\n    \`\`\`html\n    ${code}\n    \`\`\`\n\nUse \`\`<span>\`\` or \`a\n<div>\`.\n\n<section class="hero">real</section>`;
+    const markdown = `${prose}\n\n1.  Step\n\n    \`\`\`html\n    ${code}\n    \`\`\`\n\nUse \`\`<span>\`\` or \`a\nb <div>\`.\n\n<section class="hero">real</section>`;
     expect(residue(markdown)).toMatchObject([{ evidence: '<section', file: '/index.md', locationSource: 'markdown', location: { line: 14, column: 1 } }]);
   });
 });

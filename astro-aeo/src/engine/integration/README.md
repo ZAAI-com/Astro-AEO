@@ -46,7 +46,7 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 | `content-routes.js` | `declareContentRoutes` and `contentRoutesFor`: route patterns an ecosystem integration declares as content (Starlight declares `/[...slug]`), keyed by the integration object. |
 | `route-paths.js` | Path helpers: runtime pathnames of `public/` files, normalization, canonical runtime paths. |
 | `allowed-domains.js` | Finds the configured origins that the Node adapter's `security.allowedDomains` does not allow, and words the warning. |
-| `indexnow-provider.js` | The config-mode IndexNow prepare input, which `astro-aeo indexnow prepare --source config` reads from the integration. It recomputes the eligible origins with the build's rule (`eligibleIndexNowOrigins`) and keeps only those origins. |
+| `indexnow-provider.js` | The config-mode IndexNow prepare input, which `astro-aeo indexnow prepare --source config` reads from the integration. When the loaded Astro config has a usable `site`, it recomputes the eligible origins with the build's rule (`eligibleIndexNowOrigins`) and keeps only those origins; otherwise it retains the cached eligibility. |
 
 ### Allowed imports
 

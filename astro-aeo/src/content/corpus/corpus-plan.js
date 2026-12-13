@@ -163,12 +163,15 @@ export async function allocateSmallCorpus(input) {
   };
 }
 
+/** Counts that only decide a boundary; `finalize` counts each published chunk. */
+const TRANSIENT = Object.freeze({ transient: true });
+
 /**
  * Split one locale/section stream into deterministic chunks. A Markdown block
  * is indivisible; required continuation context can therefore make a chunk
  * exceed its configured maximum.
  *
- * @param {{ pages: readonly PlanPage[]; maxTokens: number; count: (text: string) => Promise<number> }} input
+ * @param {{ pages: readonly PlanPage[]; maxTokens: number; count: import('./corpus-tokenizer.js').CorpusCount }} input
  */
 export async function planSectionChunks(input) {
   validateBudget(input.maxTokens);
@@ -211,8 +214,8 @@ export async function planSectionChunks(input) {
         const combined = fragments.map((fragment) => ({ ...fragment, blocks: [...fragment.blocks] }));
         if (combined.at(-1)?.page.id === page.id) combined[combined.length - 1].blocks.push(...section.blocks);
         else combined.push(section);
-        const freshCount = await input.count(renderChunkFragments([section]));
-        if (freshCount <= input.maxTokens && (await input.count(renderChunkFragments(combined))) > input.maxTokens) {
+        const freshCount = await input.count(renderChunkFragments([section]), TRANSIENT);
+        if (freshCount <= input.maxTokens && (await input.count(renderChunkFragments(combined), TRANSIENT)) > input.maxTokens) {
           if (alreadyInChunk) emittedForPage = true;
           await finalize();
         }
@@ -231,7 +234,7 @@ export async function planSectionChunks(input) {
       }
 
       const candidateText = renderChunkFragments(proposed);
-      const candidateCount = await input.count(candidateText);
+      const candidateCount = await input.count(candidateText, TRANSIENT);
       if (candidateCount <= input.maxTokens) {
         fragments = proposed;
         continue;
@@ -251,7 +254,7 @@ export async function planSectionChunks(input) {
         },
       ];
       const indivisibleText = renderChunkFragments(fragments);
-      const indivisibleCount = await input.count(indivisibleText);
+      const indivisibleCount = await input.count(indivisibleText, TRANSIENT);
       if (indivisibleCount > input.maxTokens) {
         const part = chunks.length + 1;
         diagnostics.push({

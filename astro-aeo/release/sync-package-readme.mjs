@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // @ts-check
-// Writes the package's README.md and LICENSE from the repository's docs/README.md and
+// Writes the package's README.md and LICENSE from the repository's root README.md and
 // LICENSE, or with --check fails when the committed copies differ.
 //
-// docs/README.md is canonical: GitHub shows it on the repository's front page, and a
-// published error message links to its "Migrating to 2.0" anchor. npm shows the README
+// The root README.md is canonical: GitHub shows it on the repository's front page and
+// requires it for the action's Marketplace listing, and a published error message links
+// to its "Migrating to 2.0" anchor. npm shows the README
 // inside the published folder, astro-aeo/, and resolves its relative links from
 // that folder (through `repository.directory`). The copy is therefore the source README
 // with its relative links re-based: each target is resolved against the source file's
@@ -17,7 +18,7 @@ import { isEntryPoint } from '../ops/lib/entry.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
 
 /** Files the package ships as copies, by package file name, with their repository-relative source. */
-export const SOURCES = /** @type {const} */ ({ 'README.md': 'docs/README.md', LICENSE: 'LICENSE' });
+export const SOURCES = /** @type {const} */ ({ 'README.md': 'README.md', LICENSE: 'LICENSE' });
 
 /** Package file names of the synced copies. */
 export const SYNCED = /** @type {Array<keyof typeof SOURCES>} */ (Object.keys(SOURCES));

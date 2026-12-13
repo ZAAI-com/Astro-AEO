@@ -93,7 +93,8 @@ development server. Enforced by `testing/checks/architecture.test.js` (rules and
 - A thrown value never crosses into a diagnostic: `recoveredHookDiagnostic` records the sanitized
   plugin name and the stage, and an isolated hook's diagnostic carries no thrown value either.
   `sanitizeDiagnostics` keeps the code of a diagnostic a plugin returns but never persists its
-  free-form text.
+  free-form text. It reads each diagnostic's `code`, `message` and `severity` once, so a getter
+  cannot pass validation and then return another value.
 - The runtime half is checked against the build: `loadRuntimePlugins` rejects a module whose
   registered stages, hook count, cache declarations, recovery settings or artifact claims differ
   from the `runtimeManifest`, and that plugin's stages isolate. Modules load once per server graph
@@ -120,7 +121,7 @@ development server. Enforced by `testing/checks/architecture.test.js` (rules and
 
 | Test | Project | Covers |
 | --- | --- | --- |
-| `build/dispatcher.test.js` | `unit` | Sequential hooks with frozen values, isolation without persisting thrown values, page-loss codes. |
+| `build/dispatcher.test.js` | `unit` | Sequential hooks with frozen values, isolation without persisting thrown values, diagnostic fields read once, page-loss codes. |
 | `build/runtime-modules.test.js` | `unit` | Manifest order, project-root resolution, omitted versus `null` options, rejection of remote URLs. |
 | `runtime/runtime-plugins.test.js` | `unit` | Exact claims, ownership and replacement, encoded pathnames, duplicate claims and a content type without a slash failing closed. |
 | `plugin-validation.test.js` | `unit` | The shape guards for pages, descriptors, metadata, extraction envelopes and artifact representations. |

@@ -930,8 +930,8 @@ describe('published report contracts match their producers', () => {
     for (const pathname of ['//host', '/../secret', '/a\\b', '/a\u2028/../secret', '/' + 'a'.repeat(2048)]) expect(() => assertContract(report([{ ...page, metadata: { ...page.metadata, pathname } }]), 'rag-report-v1')).toThrow();
     for (const url of ['file:///etc/passwd', 'https://user:secret@example.test/']) expect(() => assertContract(report([{ ...page, metadata: { ...page.metadata, url } }]), 'rag-report-v1')).toThrow();
     // The host and port rule of the configuration schema: no port the URL parser rejects.
-    for (const url of ['https://example.com:99999/', 'https://example.com:65536/', 'https://exa:mple.com:80/']) expect(() => assertContract(report([{ ...page, metadata: { ...page.metadata, url } }]), 'rag-report-v1')).toThrow();
-    for (const url of ['https://[::1]:8080/a', 'https://example.com:65535/', 'http://example.test/guide/']) expect(() => assertContract(report([{ ...page, metadata: { ...page.metadata, url } }]), 'rag-report-v1')).not.toThrow();
+    for (const url of ['https://example.com:99999/', 'https://example.com:65536/', 'https://example.com:0065536/', 'https://exa:mple.com:80/']) expect(() => assertContract(report([{ ...page, metadata: { ...page.metadata, url } }]), 'rag-report-v1')).toThrow();
+    for (const url of ['https://[::1]:8080/a', 'https://example.com:65535/', 'https://example.com:00080/', 'http://example.test/guide/']) expect(() => assertContract(report([{ ...page, metadata: { ...page.metadata, url } }]), 'rag-report-v1')).not.toThrow();
   });
   it('accepts a processing trace with more than 100,000 stages', () => {
     const stages = Array.from({ length: 100001 }, () => ({

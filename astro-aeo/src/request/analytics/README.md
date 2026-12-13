@@ -34,11 +34,18 @@ Delivery options:
 | `module` | `{ type: 'module', module: './analytics.mjs', options: { ... } }`; strict JSON options and a default export `{ apiVersion: 1, createSink(options) }` returning a function `(event) => void | Promise<void>`. Setup is preflighted. |
 
 The OTLP endpoint receives one monotonic delta sum point, `astro_aeo.requests` with value 1, per
-event. Each attribute set is one delta stream, kept per sink (one per server instance): a point
-starts at the previous point's time for that stream, the first at the time the sink was created,
-so intervals are contiguous, never overlap and are never empty. Two events on the same millisecond
-get times one nanosecond apart. This follows the OpenTelemetry metrics data model; it has not been
-checked against a particular collector.
+event. Each attribute set is one delta stream, kept per sink (one per server instance). A point's
+interval is taken when the sink handles the event: it starts at the end of the stream's previous
+point, the first at the time the sink was created, so the intervals are contiguous, never overlap
+and are never empty as generated. Two events on the same millisecond get times one nanosecond
+apart. Each event is posted on its own, concurrently with the others, so points of one stream can
+reach the endpoint out of order. A failed post loses its count and leaves a gap in the stream,
+which delta temporality allows. A collector that needs delta points in order (for example a
+delta-to-cumulative conversion) can drop a point that arrives late. For ordered, batched export,
+use a meter-backed sink instead: without an `endpoint`, the sink counts through the optional
+`@opentelemetry/api` peer, which an OpenTelemetry SDK meter provider with its own exporter
+aggregates and exports, and edge helpers can inject such a sink. This follows the OpenTelemetry
+metrics data model; it has not been checked against a particular collector.
 
 Strict preflight failures reject configuration; non-strict failures disable delivery with
 sanitized advice. Runtime failures are caught and reported once (strict: error; otherwise:

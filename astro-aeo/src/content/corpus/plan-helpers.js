@@ -133,6 +133,54 @@ export function finding(code, severity, message) {
   return { code, severity, message };
 }
 
+/**
+ * The one diagnostic for public RAG files left out of a plan because no page in
+ * their scope yields a record. `pathnames` are app-relative like every plan path;
+ * a versioned plan merges the findings of its versions into one.
+ * @param {readonly string[]} pathnames
+ */
+export function ragNoEligiblePagesFinding(pathnames) {
+  const files = pathnames.length === 1 ? '1 public RAG file was' : `${pathnames.length} public RAG files were`;
+  const held = pathnames.length === 1 ? 'it would hold' : 'each would hold';
+  return {
+    code: 'rag-no-eligible-pages',
+    severity: /** @type {const} */ ('info'),
+    message: `${files} not published because ${held} no record: no page in its scope is eligible (noindex, no-llms, no-llms-full or excluded from the corpus), or a rag:record hook dropped every record.`,
+    details: { pathnames: [...pathnames] },
+  };
+}
+
+/**
+ * Whether any page passes the page-level corpus checks: not excluded from the corpus, not
+ * `noindex` and not opted out with `no-llms` or `no-llms-full` (tokens or directives). It does
+ * not read the configuration, so a page that only the enabled families leave out still counts:
+ * a manifest without a canonical artifact for it is a misconfiguration, not an empty scope.
+ * `plan-manifest.js` asks only when no enabled family lists a page of the scope.
+ * @param {readonly any[]} pages
+ */
+export function hasCorpusEligiblePage(pages) {
+  return pages.some((page) => isRagEligible(page));
+}
+
+/**
+ * The one diagnostic for corpus manifests left out because no page in their scope is eligible
+ * (`hasCorpusEligiblePage`), or because a `rag:record` hook dropped every record of a RAG file
+ * the host manifest needs as a canonical artifact; the archive manifests of versions are cut
+ * from the host manifest and go with it. `pathnames` are app-relative manifest paths; a
+ * versioned plan merges the findings of its versions into one.
+ * @param {readonly string[]} pathnames
+ */
+export function manifestNoEligiblePagesFinding(pathnames) {
+  const files = pathnames.length === 1 ? '1 corpus manifest was' : `${pathnames.length} corpus manifests were`;
+  const scope = pathnames.length === 1 ? 'its scope' : 'their scope';
+  return {
+    code: 'corpus-manifest-no-eligible-pages',
+    severity: /** @type {const} */ ('info'),
+    message: `${files} not written because no page in ${scope} is eligible for the corpus (noindex, no-llms, no-llms-full or excluded from the corpus), or because a rag:record hook dropped every record of a RAG file that the host manifest needs as a canonical artifact (archive manifests of versions are cut from it).`,
+    details: { pathnames: [...pathnames] },
+  };
+}
+
 /** @param {any} page */
 export function pageId(page) {
   return page.id;

@@ -7,13 +7,16 @@
 // pnpm links that range to astro-aeo only while the range includes the package's
 // version (linkWorkspacePackages). Once a release moves the version outside the range, pnpm
 // would quietly download the published package instead, and `test:examples` would test the
-// last release rather than the code under review. This check fails first. For each folder
-// under examples/ it requires:
+// last release rather than the code under review. This check fails first. An example is a folder
+// under examples/ whose package.json git tracks and the checkout has (the starter's rule, so a
+// stray `node_modules` or `dist` left by a branch without that example is not one). For each
+// example it requires:
 // - a package.json whose astro-aeo dependency is a plain range, never `workspace:` or a path;
 // - an importer in pnpm-lock.yaml, so the folder is a workspace member;
 // - that importer resolving astro-aeo to a link to the package folder;
 // - node_modules/astro-aeo in the example being the package folder itself (after install).
-import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { parse } from 'yaml';
 import { isEntryPoint } from '../../ops/lib/entry.mjs';
@@ -88,20 +91,16 @@ export function readRepositoryFacts(repoRoot = REPO_ROOT, packageRoot = PACKAGE_
   const lockfile = parse(readFileSync(join(repoRoot, 'pnpm-lock.yaml'), 'utf8'));
   const examplesRoot = join(repoRoot, 'examples');
   /** @type {ExampleFacts[]} */
-  const examples = readdirSync(examplesRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
-    .map((entry) => entry.name)
-    .sort()
-    .map((name) => {
-      const folder = join(examplesRoot, name);
-      const manifestFile = join(folder, 'package.json');
-      const link = join(folder, 'node_modules', pkg.name);
-      return {
-        path: `examples/${name}`,
-        manifest: existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : null,
-        installed: existsSync(link) ? realpathSync(link) : null,
-      };
-    });
+  const examples = trackedExampleNames(repoRoot).map((name) => {
+    const folder = join(examplesRoot, name);
+    const manifestFile = join(folder, 'package.json');
+    const link = join(folder, 'node_modules', pkg.name);
+    return {
+      path: `examples/${name}`,
+      manifest: existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : null,
+      installed: existsSync(link) ? realpathSync(link) : null,
+    };
+  });
   return {
     examples,
     importers: lockfile?.importers ?? {},
@@ -109,6 +108,27 @@ export function readRepositoryFacts(repoRoot = REPO_ROOT, packageRoot = PACKAGE_
     packagePath: relative(repoRoot, packageRoot).split(sep).join('/'),
     packageRoot: realpathSync(packageRoot),
   };
+}
+
+/**
+ * The examples' folder names, sorted: the folders of `examples/` whose `package.json` git tracks
+ * and the checkout has, as `trackedExampleFolders` in the starter's `templates.js` decides. A
+ * folder git does not track (the ignored `node_modules`, `dist` and `.astro` a removed example
+ * leaves behind) is not an example, and neither is one deleted from disk but not yet from git.
+ *
+ * @param {string} repoRoot
+ * @returns {string[]}
+ */
+function trackedExampleNames(repoRoot) {
+  const listed = spawnSync('git', ['ls-files', '-z', '--', 'examples'], { cwd: repoRoot, encoding: 'utf8' });
+  if (listed.error || listed.status !== 0) throw new Error(`git ls-files failed in ${repoRoot}: ${listed.error?.message ?? listed.stderr.trim()}`);
+  const names = listed.stdout
+    .split('\0')
+    .filter((path) => /^examples\/[^/]+\/package\.json$/.test(path))
+    .map((path) => path.split('/')[1])
+    .filter((name) => existsSync(join(repoRoot, 'examples', name, 'package.json')));
+  // A file in conflict is listed once per merge stage.
+  return [...new Set(names)].sort();
 }
 
 if (isEntryPoint(import.meta.url)) {

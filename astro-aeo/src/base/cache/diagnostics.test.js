@@ -1,8 +1,16 @@
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { writeDiagnosticsManifest } from './diagnostics.js';
+
+// The writer names its temporary file with randomUUID(); delegating to the real one keeps every
+// name unique, and one test pins a name to plant a link exactly where the writer will open.
+vi.mock('node:crypto', async (importOriginal) => {
+  const actual = /** @type {typeof import('node:crypto')} */ (await importOriginal());
+  return { ...actual, randomUUID: vi.fn(actual.randomUUID) };
+});
 
 const roots = [];
 /** Whether this platform lets the tests create symbolic links (Windows may not). */
@@ -125,5 +133,21 @@ describe('writeDiagnosticsManifest', () => {
 
     expect(readFileSync(target, 'utf8')).toBe('untouched');
     expect(JSON.parse(readFileSync(output, 'utf8')).version).toBe(1);
+  });
+
+  test.skipIf(!canSymlink)('refuses a symlink planted at the exact temporary name it opens', () => {
+    const root = temporaryRoot();
+    const outside = temporaryRoot('astro-aeo-diagnostics-outside-');
+    const target = join(outside, 'target.txt');
+    writeFileSync(target, 'untouched');
+    const directory = join(root, '.astro', 'aeo-cache');
+    mkdirSync(directory, { recursive: true });
+    vi.mocked(randomUUID).mockReturnValueOnce('fixed');
+    symlinkSync(target, join(directory, `.diagnostics-v1.${process.pid}.fixed.tmp`));
+
+    // O_CREAT | O_EXCL fails on any existing entry, a link included, before anything is written.
+    expect(() => writeDiagnosticsManifest(root, [page])).toThrow(expect.objectContaining({ code: 'EEXIST' }));
+    expect(readFileSync(target, 'utf8')).toBe('untouched');
+    expect(readdirSync(directory)).toEqual([`.diagnostics-v1.${process.pid}.fixed.tmp`]);
   });
 });

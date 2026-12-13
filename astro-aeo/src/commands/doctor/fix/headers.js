@@ -7,6 +7,8 @@ export const END_MARKER = '# astro-aeo:end markdown-mime';
 /**
  * Maintain one managed block in a `_headers` file (Cloudflare Pages, Netlify).
  * Every byte outside the block is preserved, including the file's line endings.
+ * Without a block, a hand-written `/*.md` rule that already sets the Markdown type
+ * (and no `.md` rule setting another) leaves the file unchanged.
  *
  * @param {string} text Current contents, or `''` for a file that does not exist.
  * @returns {import('./fix-shared.js').FixResult}
@@ -26,9 +28,11 @@ export function fixHeadersFile(text) {
     return next === text ? { status: 'unchanged', text } : { status: 'changed', text: next };
   }
 
-  // A rule for the same path outside the block would fight the managed one.
-  const outside = lines.some((line, index) => /^\/\*\.md\s*$/.test(line) || (/^\s+content-type\s*:/i.test(line) && /\.md\s*$/.test(precedingPath(lines, index))));
-  if (outside) {
+  // A rule for the same path outside the block would fight the managed one, unless
+  // the hand-written rules already do exactly what the block would.
+  const rules = markdownRules(lines);
+  if (rules.some((rule) => rule.path === '/*.md' || rule.types.length > 0)) {
+    if (servesMarkdown(rules)) return { status: 'unchanged', text };
     throw new FixRefusal('_headers already sets headers for .md paths outside an astro-aeo block; merge them by hand');
   }
   const body = text === '' || /\r?\n$/.test(text) ? text : `${text}${newline}`;
@@ -36,10 +40,37 @@ export function fixHeadersFile(text) {
   return { status: 'changed', text: `${body}${separator}${block.join(newline)}${newline}` };
 }
 
-/** @param {string[]} lines @param {number} index */
-function precedingPath(lines, index) {
-  for (let cursor = index - 1; cursor >= 0; cursor--) {
-    if (lines[cursor].trim() !== '' && !/^\s/.test(lines[cursor]) && !lines[cursor].startsWith('#')) return lines[cursor];
+/**
+ * The rules for `.md` paths, each with the `Content-Type` values it sets. A path is an
+ * unindented line; its headers are the indented lines below it. Comments and blank
+ * lines belong to no rule.
+ * @param {string[]} lines
+ * @returns {Array<{ path: string; types: string[] }>}
+ */
+function markdownRules(lines) {
+  /** @type {Array<{ path: string; types: string[] }>} */
+  const rules = [];
+  /** @type {{ path: string; types: string[] } | undefined} */
+  let current;
+  for (const line of lines) {
+    if (line.trim() === '' || line.trimStart().startsWith('#')) continue;
+    if (!/^\s/.test(line)) {
+      current = { path: line.trim(), types: [] };
+      rules.push(current);
+      continue;
+    }
+    const header = /^\s+([^:]+):(.*)$/.exec(line);
+    if (current && header && header[1].trim().toLowerCase() === 'content-type') current.types.push(header[2].trim());
   }
-  return '';
+  return rules.filter((rule) => /\.md$/.test(rule.path));
+}
+
+/**
+ * Hand-written rules already do the job when exactly `/*.md` sets the Markdown type
+ * and no `.md` rule sets any other type. Anything else is left to a person.
+ * @param {Array<{ path: string; types: string[] }>} rules
+ */
+function servesMarkdown(rules) {
+  const markdown = (/** @type {string} */ type) => type.toLowerCase() === MARKDOWN_MIME.toLowerCase();
+  return rules.some((rule) => rule.path === '/*.md' && rule.types.length > 0) && rules.every((rule) => rule.types.every(markdown));
 }
