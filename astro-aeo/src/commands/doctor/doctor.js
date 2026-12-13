@@ -155,6 +155,14 @@ function linkedBelow(root, target) {
 }
 
 /**
+ * A command-line argument written so a POSIX shell reads it back unchanged.
+ * @param {string} value
+ */
+function shellArgument(value) {
+  return /^[\w./:@%+=,-]+$/u.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`;
+}
+
+/**
  * Would `astro-aeo fix` change anything? The same editors answer, so the two
  * commands cannot disagree. A given provider wins over detection. Without one,
  * and without any provider file, a `_headers` file in the public directory is
@@ -195,8 +203,11 @@ async function mimeCheck(projectDir, publicDir, linkedParent = false, requested 
   if (target === 'render.yaml' && text === null) {
     return { id, status: 'missing', message: 'render.yaml does not exist', hint: 'create the static site service first, then run `astro-aeo fix --provider render --write`' };
   }
-  // fix finds no provider from `_headers` alone, so the command names one (both edit this file).
-  const fixCommand = `\`astro-aeo fix${requested !== undefined ? ` --provider ${requested}` : headersOnly ? ' --provider cloudflare' : ''} --write\`${headersOnly ? ' (or --provider netlify, which edits the same file)' : ''}`;
+  // fix finds no provider from `_headers` alone, so the command names one (both edit this file). A
+  // public directory other than the default is passed on, so fix edits the file checked here.
+  const providerOption = requested !== undefined ? ` --provider ${requested}` : headersOnly ? ' --provider cloudflare' : '';
+  const publicOption = publicDir === 'public' ? '' : ` --public-dir ${shellArgument(publicDir)}`;
+  const fixCommand = `\`astro-aeo fix${providerOption}${publicOption} --write\`${headersOnly ? ' (or --provider netlify, which edits the same file)' : ''}`;
   try {
     const result = target === 'vercel.json' ? fixVercelJson(text ?? '') : target === 'render.yaml' ? await fixRenderYaml(text ?? '') : fixHeadersFile(text ?? '');
     return result.status === 'unchanged'

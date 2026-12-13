@@ -652,7 +652,7 @@ describe('astro-aeo/components', () => {
     for (const name of files) {
       const text = readFileSync(join(src, name), 'utf8');
       expect(text, name).not.toMatch(/<style[\s>]/iu);
-      expect(text, name).not.toMatch(/rel=["']?stylesheet/iu);
+      expect(text, name).not.toMatch(/\brel\s*=\s*(?:["'][^"']*\bstylesheet\b[^"']*["']|stylesheet\b)/iu);
       expect(text, name).not.toMatch(/\bimport\b[^;'"]*['"][^'"]+\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:\?[^'"]*)?['"]/u);
     }
   });

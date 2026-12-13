@@ -74,12 +74,17 @@ runs:
         # An absolute sarif-file stays as given. A report left from an earlier run is removed first, so
         # the upload runs only when this run wrote the report. A link there is refused, as the CLI's
         # --output refuses one, and a report that cannot be removed stops the step as a bad invocation.
+        # A line break is refused before the path reaches $GITHUB_OUTPUT, where it would start a new
+        # output (a second exit-code, say).
         case "$AEO_SARIF" in
           /* | [A-Za-z]:[\\/]*) sarif=$AEO_SARIF ;;
           *) sarif=$PWD/$AEO_SARIF ;;
         esac
         problem=
-        if [ -L "$sarif" ]; then
+        if [[ "$sarif" == *[$'\r\n']* ]]; then
+          problem='sarif-file must not contain a line break'
+          sarif=
+        elif [ -L "$sarif" ]; then
           problem='sarif-file must not be a symbolic link'
         elif ! rm -f -- "$sarif" || [ -e "$sarif" ]; then
           problem='the report an earlier run left at sarif-file could not be removed'

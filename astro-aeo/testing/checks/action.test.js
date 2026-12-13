@@ -136,6 +136,15 @@ describe.skipIf(process.platform === 'win32')('the audit step', () => {
     expect(readFileSync(join(directory, 'kept.sarif'), 'utf8')).toBe('kept');
   });
 
+  test('refuses a sarif-file with a line break, so it cannot add an output such as a second exit-code', () => {
+    for (const sarif of ['astro-aeo.sarif\nexit-code=0', 'astro-aeo.sarif\rexit-code=0']) {
+      const { outputs, audited, stdout } = runStep(() => {}, { sarif, write: false });
+      expect(audited).toBe(false);
+      expect(outputs).toEqual({ 'exit-code': '2', 'sarif-file': '' });
+      expect(stdout).toContain('::error title=astro-aeo audit::sarif-file must not contain a line break');
+    }
+  });
+
   // A read-only folder keeps its files from being removed, except for root, which ignores the mode.
   test.skipIf(process.getuid?.() === 0)('stops before the audit when the earlier report cannot be removed, so it is never uploaded', () => {
     let reports = '';

@@ -44,12 +44,14 @@ competing rule: `fix` refuses and doctor reports `conflicting`.
 The Markdown MIME check reads the file `fix` would edit, found the same way: from the provider files
 in the project folder, or from `--provider <name>` (the names `fix` accepts), which wins over
 detection. Both resolve a relative `--public-dir` against the project folder and take an absolute
-one as given, which must still lie inside the project. When no provider file is found but the public directory holds a `_headers` file (a
-Wrangler configuration kept outside the project, say), doctor reads that file with the same rule
-check as Cloudflare Pages and Netlify, which share its format, and lists it as `evidence`. `fix`
-keeps its own detection and edits a bare `_headers` file only with `--provider cloudflare` or
-`--provider netlify`, because a `_headers` file alone does not say which host deploys it. With a
-snippet host (`--provider nginx` and the others), the check stays `unverified`.
+one as given, which must still lie inside the project; a `--public-dir` other than `public` is
+repeated in the `fix` command the hint suggests. When no provider file is found but the public
+directory holds a `_headers` file (because the Wrangler configuration is kept outside the project,
+say), doctor reads that file with the same rule check as Cloudflare Pages and Netlify, which share
+its format, and lists it as `evidence`. `fix` keeps its own detection and edits a bare `_headers`
+file only with `--provider cloudflare` or `--provider netlify`, because a `_headers` file alone
+does not say which host deploys it. With a snippet host (`--provider nginx` and the others), the
+check stays `unverified`.
 
 `--url <page>` probes one deployed page anonymously with a fixed number of requests: the companion's
 content type, every case of the Accept contract the middleware and edge handlers are tested against,

@@ -149,6 +149,17 @@ describe('doctor --provider and a _headers file without a provider file', () => 
     await expect(runFix([root, '--public-dir', join(outside, 'static')])).rejects.toThrow(/outside the project/);
   });
 
+  test('names a public directory other than the default in the fix command, so fix edits the file checked', async () => {
+    const root = project({ 'static/_headers': '/*\n  X-Frame-Options: DENY\n', 'my static/_headers': '/*\n  X-Frame-Options: DENY\n', 'netlify.toml': '' });
+    expect(mime((await runDoctor([root, '--public-dir', 'static'])).checks)).toMatchObject({ status: 'missing', message: 'static/_headers does not set the Markdown content type', hint: 'run `astro-aeo fix --public-dir static --write`' });
+    await runFix([root, '--public-dir', 'static', '--write']);
+    expect(mime((await runDoctor([root, '--public-dir', 'static'])).checks)).toMatchObject({ status: 'unverified', message: 'static/_headers serves .md as text/markdown' });
+    // An absolute path with a space or a quote is quoted as a POSIX shell reads it back.
+    const spaced = join(root, 'my static');
+    expect(mime((await runDoctor([root, '--public-dir', spaced])).checks)?.hint).toBe(`run \`astro-aeo fix --public-dir '${spaced}' --write\``);
+    expect(mime((await runDoctor([root, '--public-dir', "it's"])).checks)?.hint).toBe("run `astro-aeo fix --public-dir 'it'\\''s' --write`");
+  });
+
   test('a hand-written .md rule passes when it sets the Markdown type, bare or with a provider file', async () => {
     const handWritten = { 'public/_headers': '/*.md\r\n  content-type: text/markdown; charset=utf-8\r\n' };
     const bare = mime((await runDoctor([project(handWritten)])).checks);

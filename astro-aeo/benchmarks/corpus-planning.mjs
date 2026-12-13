@@ -2,6 +2,7 @@
 // @ts-check
 import { performance } from 'node:perf_hooks';
 import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 import { resolveConfig } from '../src/engine/config/config.js';
 import { planCorpusArtifacts } from '../src/content/corpus/corpus-artifacts.js';
 import { generateMarkdownCorpus } from './corpus-fixture.mjs';
@@ -78,12 +79,24 @@ function round(value) {
   return Math.round(value * 1000) / 1000;
 }
 
+/**
+ * The command line of a run alone. `--samples N` and `--samples=N` both work; an unknown option
+ * throws, and so does a sample count that is not a positive integer, before anything is planned.
+ * @param {readonly string[]} args the arguments after the script path
+ */
+export function parseCorpusPlanningArgs(args) {
+  const { values } = parseArgs({ args: [...args], options: { samples: { type: 'string', default: '3' }, enforce: { type: 'boolean', default: false } }, strict: true, allowPositionals: false });
+  const samples = /^\d+$/u.test(values.samples) ? Number(values.samples) : Number.NaN;
+  if (!Number.isInteger(samples) || samples < 1) throw new RangeError(`Expected a positive integer number of samples, received ${values.samples}`);
+  return { samples, enforce: values.enforce };
+}
+
 // Run alone: `node benchmarks/corpus-planning.mjs [--samples 3] [--enforce]`.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const samplesFlag = process.argv.indexOf('--samples');
-  const measured = await benchmarkCorpusPlanning({ samples: samplesFlag > 0 ? Number(process.argv[samplesFlag + 1]) : 3 });
+  const { samples, enforce } = parseCorpusPlanningArgs(process.argv.slice(2));
+  const measured = await benchmarkCorpusPlanning({ samples });
   console.log(JSON.stringify(measured, null, 2));
   const failures = corpusPlanningFailures(measured, RELEASE_THRESHOLDS);
-  for (const failure of failures) console.error(`${process.argv.includes('--enforce') ? 'FAILED' : 'WOULD FAIL WITH --enforce'}: ${failure}`);
-  if (failures.length && process.argv.includes('--enforce')) process.exitCode = 1;
+  for (const failure of failures) console.error(`${enforce ? 'FAILED' : 'WOULD FAIL WITH --enforce'}: ${failure}`);
+  if (failures.length && enforce) process.exitCode = 1;
 }

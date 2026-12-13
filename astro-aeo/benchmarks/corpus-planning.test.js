@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateMarkdownCorpus } from './corpus-fixture.mjs';
-import { benchmarkCorpusPlanning, corpusPlanningFailures } from './corpus-planning.mjs';
+import { benchmarkCorpusPlanning, corpusPlanningFailures, parseCorpusPlanningArgs } from './corpus-planning.mjs';
 import { RELEASE_THRESHOLDS } from './thresholds.mjs';
 
 describe('3 MB corpus planning benchmark', () => {
@@ -21,6 +21,16 @@ describe('3 MB corpus planning benchmark', () => {
     for (const samples of [0, -1, 1.5, Number.NaN]) {
       await expect(benchmarkCorpusPlanning({ samples })).rejects.toThrow(`Expected a positive integer number of samples, received ${samples}`);
     }
+  });
+
+  it('reads --samples in both forms and refuses a bad count or an unknown option before planning', () => {
+    expect(parseCorpusPlanningArgs([])).toEqual({ samples: 3, enforce: false });
+    expect(parseCorpusPlanningArgs(['--samples', '5', '--enforce'])).toEqual({ samples: 5, enforce: true });
+    expect(parseCorpusPlanningArgs(['--samples=7'])).toEqual({ samples: 7, enforce: false });
+    for (const value of ['0', '-1', '1.5', 'abc', '']) {
+      expect(() => parseCorpusPlanningArgs([`--samples=${value}`])).toThrow(`Expected a positive integer number of samples, received ${value}`);
+    }
+    expect(() => parseCorpusPlanningArgs(['--sample', '5'])).toThrow(/Unknown option/);
   });
 
   it('fails only a median above the ceiling', () => {

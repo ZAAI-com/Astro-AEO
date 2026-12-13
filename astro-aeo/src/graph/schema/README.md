@@ -124,9 +124,9 @@ of further Schema.org type names. The entity's `@type` is then the component's o
 that list, in the caller's order, so `additionalTypes={['Product']}` on `SoftwareApplicationJsonLd`
 writes `"@type": ["SoftwareApplication", "Product"]`. A list that names a type twice, names the
 component's own type, or holds a blank name or one with whitespace around it, throws a `TypeError`
-when the page renders; a type with its own parent is allowed. Without the prop, or with an empty list, the output is unchanged. `ItemListJsonLd`,
-`ProfilePageJsonLd` and the components that build a list or page wrapper take no `additionalTypes`
-(one passed anyway is dropped). With `eligibility="google"`, every listed type that has a Google
+when the page renders; a type with its own parent is allowed. Without the prop, or with an
+empty list, the output is unchanged. `ItemListJsonLd`, `ProfilePageJsonLd` and the components
+that build a list or page wrapper take no `additionalTypes` (one passed anyway is dropped). With `eligibility="google"`, every listed type that has a Google
 profile is checked (see below).
 
 `astro check` checks the props of every component in a `.astro` template, like the props of the
