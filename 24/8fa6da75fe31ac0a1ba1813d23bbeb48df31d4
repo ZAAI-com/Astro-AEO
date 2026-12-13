@@ -1,0 +1,25 @@
+astro-aeo/CHANGELOG.md
+  s_c54a7fa4deace4::t_a6c9943a67fe88 8
+astro-aeo/release/evidence/2.3.0-compatibility-report.json
+  s_c54a7fa4deace4::t_d760746751d40d 4,231-232
+astro-aeo/release/evidence/2.3.0-compatibility-report.md
+  s_c54a7fa4deace4::t_ea94749d20aef5 4,93
+astro-aeo/release/evidence/2.3.0-semantic-validation.md
+  s_c54a7fa4deace4::t_0be391173a6f3d 6,19-21,27-28,75,94,101-102,106,168-171,177-188,201,227-231,235,259-263,268-270,276
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "248fa6da75fe31ac0a1ba1813d23bbeb48df31d4",
+  "prompts": {},
+  "sessions": {
+    "s_c54a7fa4deace4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9d9be91-4384-4955-a438-2621930fa1e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
