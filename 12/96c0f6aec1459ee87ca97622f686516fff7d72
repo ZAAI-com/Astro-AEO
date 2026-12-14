@@ -1,0 +1,25 @@
+.changeset/commands-find-build-folder.md
+  s_e4ca969cff1aef::t_c54b15459bc649 2
+.changeset/cloudflare-15-projects.md
+  s_e4ca969cff1aef::t_c54b15459bc649 2
+.changeset/reports-find-build-folder.md
+  s_e4ca969cff1aef::t_c54b15459bc649 2
+.changeset/doctor-finds-build-folder.md
+  s_e4ca969cff1aef::t_c54b15459bc649 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1296c0f6aec1459ee87ca97622f686516fff7d72",
+  "prompts": {},
+  "sessions": {
+    "s_e4ca969cff1aef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3efd24a-ceb5-40e4-a900-6b72008fac0c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
