@@ -1,0 +1,41 @@
+bundles/create-astro-aeo/src/cli.test.js
+  s_d59675a8b74258::t_9d48b860384c6a 278,359
+.claude/CLAUDE.md
+  s_d59675a8b74258::t_9d48b860384c6a 161
+package.json
+  s_d59675a8b74258::t_9d48b860384c6a 10
+astro-aeo/testing/README.md
+  s_d59675a8b74258::t_9d48b860384c6a 28
+.conductor/scripts/run-demo.sh
+  s_d59675a8b74258::t_9d48b860384c6a 3
+astro-aeo/testing/checks/check-example-links.test.js
+  s_d59675a8b74258::t_9d48b860384c6a 110-130
+.github/ISSUE_TEMPLATE/bug_report.yml
+  s_d59675a8b74258::t_9d48b860384c6a 101
+astro-aeo/testing/checks/check-example-links.mjs
+  s_d59675a8b74258::t_9d48b860384c6a 21,91-95
+bundles/create-astro-aeo/src/package-manager.js
+  s_d59675a8b74258::t_9d48b860384c6a 4
+.github/CONTRIBUTING.md
+  s_d59675a8b74258::t_9d48b860384c6a 19-20
+bundles/create-astro-aeo/src/package-manager.test.js
+  s_d59675a8b74258::t_9d48b860384c6a 8
+pnpm-lock.yaml
+  s_d59675a8b74258::t_89fa32a32e1819 1-177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ca0c485d2f983ce50f65464c1f02de791783ccd8",
+  "prompts": {},
+  "sessions": {
+    "s_d59675a8b74258": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9cf44ce-9e3f-4ac9-80b3-0bf34a61c552",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
