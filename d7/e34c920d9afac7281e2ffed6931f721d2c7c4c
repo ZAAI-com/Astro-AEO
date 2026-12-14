@@ -1,0 +1,23 @@
+pnpm-workspace.yaml
+  s_d59675a8b74258::t_926924d5f16322 38-39
+  s_d59675a8b74258::t_435e0b34b3ad5b 33-37
+  s_d59675a8b74258::t_a1712654573153 32
+pnpm-lock.yaml
+  s_d59675a8b74258::t_f8e223b24791a6 184-186,625
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d7e34c920d9afac7281e2ffed6931f721d2c7c4c",
+  "prompts": {},
+  "sessions": {
+    "s_d59675a8b74258": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9cf44ce-9e3f-4ac9-80b3-0bf34a61c552",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
