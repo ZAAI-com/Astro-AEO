@@ -29,3 +29,11 @@ allowBuilds:
   # Cloudflare's local production preview executes the generated Worker in
   # workerd. Its package installs the platform-specific runtime binary here.
   workerd: true
+
+# Starlight 0.43.3 depends on @astrojs/markdown-satteri ^0.4, while the @astrojs/mdx 8.2
+# it pulls in declares a ^0.5 peer, so pnpm reported an unmet peer. The Starlight
+# fixtures and example build and pass on the pair, so the peer range of @astrojs/mdx
+# is widened here (a `:peer` override changes no resolved version). Remove this once a
+# Starlight release moves to ^0.5: https://github.com/withastro/starlight/issues/4487
+overrides:
+  '@astrojs/mdx>@astrojs/markdown-satteri:peer': '^0.4.0 || ^0.5.0'
