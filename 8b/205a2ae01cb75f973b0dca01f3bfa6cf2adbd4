@@ -1,0 +1,25 @@
+action.yml
+  s_d59675a8b74258::t_6e93c48a7d49fb 109
+kit/config/.tool-versions
+  s_d59675a8b74258::t_6e93c48a7d49fb 1-2
+astro-aeo/testing/check-runtime-version.mjs
+  s_d59675a8b74258::t_6e93c48a7d49fb 9
+astro-aeo/testing/README.md
+  s_d59675a8b74258::t_6e93c48a7d49fb 30,199
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8b205a2ae01cb75f973b0dca01f3bfa6cf2adbd4",
+  "prompts": {},
+  "sessions": {
+    "s_d59675a8b74258": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9cf44ce-9e3f-4ac9-80b3-0bf34a61c552",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
