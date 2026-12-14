@@ -36,10 +36,11 @@ describe('installedBin', () => {
     expect(() => installedBin(root, 'none')).toThrow('has no "none" bin');
   });
 
-  test('finds the installed Astro and wrangler entries the release scripts run', () => {
+  test('finds the installed Astro, wrangler and cf entries the release scripts and tests run', () => {
     for (const [name, expected] of [
       ['astro', /node_modules[\\/]astro[\\/].+\.[cm]?js$/],
       ['wrangler', /node_modules[\\/]wrangler[\\/]bin[\\/]wrangler\.js$/],
+      ['cf', /node_modules[\\/]cf[\\/]bin[\\/]cf$/],
     ]) {
       const bin = installedBin(PACKAGE_ROOT, name);
       expect(bin).toMatch(expected);

@@ -18,8 +18,9 @@ Extraction uses 50 samples for 10 KB, 100 for 100 KB, and 20 for 1 MB after warm
 These minimums keep nearest-rank p95 measurements from being decided by one incidental pause.
 
 `node benchmarks/run-release-benchmark.mjs` boots the built Node adapter fixture and the Cloudflare
-fixture through the workerd-backed `astro preview` command. It also runs `wrangler check startup`
-against the built Worker and records the profile's active module-initialization CPU time. The full
+fixture through the workerd-backed `astro preview` command. It also runs
+`cf workers check --prebuilt` (Cloudflare's `cf` CLI) against the built Worker in
+`.cloudflare/output/v1/` and records the profile's active module-initialization CPU time. The full
 release check uses this path so request latency, conditional responses, local Worker startup, and a
 successful workerd-backed request are all measured rather than skipped. Local CPU profiles are
 reproducible on equivalent runners, but production Cloudflare hardware can differ.

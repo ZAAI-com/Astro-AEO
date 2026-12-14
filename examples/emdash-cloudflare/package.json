@@ -10,11 +10,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler deploy",
-    "audit": "astro-aeo audit dist/client"
+    "deploy": "astro build && cf deploy --prebuilt",
+    "audit": "astro-aeo audit .cloudflare/output/v1/workers/default/assets"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.11",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/react": "^7.1.10",
     "@emdash-cms/cloudflare": "1.7.1",
     "astro": "^7.5.1",
@@ -24,6 +24,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "cf": "^1.1.0",
     "wrangler": "^4.173.1"
   }
 }

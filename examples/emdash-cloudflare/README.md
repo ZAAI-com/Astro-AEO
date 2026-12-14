@@ -26,15 +26,17 @@ integrations: [
   through that same session, so there is no database file or build-time export to maintain.
 - Entries published in the admin appear in `llms.txt` within 10 seconds (`revalidate`), without a
   redeploy.
-- `wrangler.jsonc` names the `DB` (D1) and `MEDIA` (R2) bindings and points `main` at
-  `src/worker.js`, EmDash's Worker entry with its scheduled maintenance handler.
+- `cloudflare.config.ts` (the configuration `@astrojs/cloudflare` 15 reads in place of a Wrangler
+  file) names the `DB` (D1) and `MEDIA` (R2) bindings and points `entrypoint` at `src/worker.js`,
+  EmDash's Worker entry with its scheduled maintenance handler.
 - `server.allowedHosts` lets `astro preview` answer for `www.example.com`, because `llms.txt` is
   only served for the configured `site` origin.
 
 ## Run it locally
 
 `astro preview` runs the built Worker in workerd, with D1 and R2 simulated by Miniflare under
-`.wrangler/`. No Cloudflare account is needed.
+`.cloudflare/state/`. The build itself lands in `.cloudflare/output/v1/`. No Cloudflare account is
+needed.
 
 Run these in the folder that holds this README:
 
@@ -47,9 +49,9 @@ EmDash applies the schema on the first request. Add the sample content through t
 wizard (`/_emdash/admin`), or seed the local D1 file with EmDash's CLI:
 
 ```bash
-npx emdash seed seed/seed.json --database .wrangler/state/v3/d1/miniflare-D1DatabaseObject/<hash>.sqlite
+npx emdash seed seed/seed.json --database .cloudflare/state/v3/d1/miniflare-D1DatabaseObject/<hash>.sqlite
 curl -H "Host: www.example.com" http://127.0.0.1:4321/llms.txt
 ```
 
-Deploy with `npm run deploy` after creating the D1 database and R2 bucket named in
-`wrangler.jsonc` in your Cloudflare account.
+Deploy with `npm run deploy` (Cloudflare's `cf` CLI) after creating the D1 database and R2 bucket
+named in `cloudflare.config.ts` in your Cloudflare account.

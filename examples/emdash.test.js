@@ -134,8 +134,19 @@ function resetDatabase(root) {
   for (const suffix of ['', '-journal', '-shm', '-wal']) {
     rmSync(join(root, `data.db${suffix}`), { force: true });
   }
-  // Miniflare keeps the local D1 database, R2 bucket and KV state here.
-  rmSync(join(root, '.wrangler'), { recursive: true, force: true });
+  // Miniflare keeps the local D1 database, R2 bucket and KV state here
+  // (`.cloudflare/state` from @astrojs/cloudflare 15 on).
+  rmSync(join(root, '.cloudflare/state'), { recursive: true, force: true });
+}
+
+/**
+ * The folder a build's static files land in: `dist/client` for the Node adapter, and the
+ * deployed Worker's assets in the Cloudflare Vite plugin's Build Output for Cloudflare.
+ * @param {string} root
+ * @param {boolean} cloudflare
+ */
+function clientDir(root, cloudflare) {
+  return join(root, cloudflare ? '.cloudflare/output/v1/workers/default/assets' : 'dist/client');
 }
 
 /**
@@ -144,7 +155,7 @@ function resetDatabase(root) {
  * @param {string} root
  */
 function localD1File(root) {
-  const directory = join(root, '.wrangler/state/v3/d1/miniflare-D1DatabaseObject');
+  const directory = join(root, '.cloudflare/state/v3/d1/miniflare-D1DatabaseObject');
   const [file] = readdirSync(directory).filter((name) => name.endsWith('.sqlite') && name !== 'metadata.sqlite');
   expect(file, 'local D1 database').toBeTruthy();
   return join(directory, file);
@@ -245,7 +256,9 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name example', (example) => {
   });
 
   test('audits with no errors beyond the absent build HTML', () => {
-    const { findings } = auditDist(join(root, 'dist/client'), { projectRoot: root });
+    const client = clientDir(root, cloudflare);
+    expect(existsSync(client), client).toBe(true);
+    const { findings } = auditDist(client, { projectRoot: root });
     const errors = findings.filter((finding) => finding.severity === 'error' && finding.ruleId !== 'no-html');
     expect(errors.map((finding) => `${finding.ruleId} ${finding.url ?? finding.file ?? ''}: ${finding.message}`)).toEqual([]);
   });
@@ -312,7 +325,7 @@ describe.skipIf(!SUPPORTED).each(CASES)('$name example', (example) => {
   });
 
   test('the build emitted no corpus files and no database outside the example', () => {
-    expect(existsSync(join(root, 'dist/client/llms.txt'))).toBe(false);
+    expect(existsSync(join(clientDir(root, cloudflare), 'llms.txt'))).toBe(false);
     // A `file:./data.db` resolved against the runner's folder would land in one of these: the
     // package scripts run Vitest from astro-aeo/, a run started at the repository root from there.
     for (const folder of [REPO_ROOT, PACKAGE_ROOT]) expect(existsSync(join(folder, 'data.db')), folder).toBe(false);

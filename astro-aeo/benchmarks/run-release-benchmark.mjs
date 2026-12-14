@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { installedBin } from '../ops/lib/commands.mjs';
 import { PACKAGE_ROOT } from '../ops/lib/paths.mjs';
 import { spawnProcessTree, stopProcessTree } from '../ops/lib/process-tree.mjs';
 
@@ -10,7 +11,10 @@ const cloudflarePort = 4582;
 const origin = `http://127.0.0.1:${nodePort}`;
 const astroPackage = JSON.parse(readFileSync(resolve(PACKAGE_ROOT, 'node_modules/astro/package.json'), 'utf8'));
 const astroBin = resolve(PACKAGE_ROOT, 'node_modules/astro', typeof astroPackage.bin === 'string' ? astroPackage.bin : astroPackage.bin.astro);
-const wranglerBin = resolve(PACKAGE_ROOT, 'node_modules/wrangler/bin/wrangler.js');
+const cfBin = installedBin(PACKAGE_ROOT, 'cf');
+// From @astrojs/cloudflare 15 the deployed Worker's bundle sits in the Cloudflare Vite plugin's
+// Build Output, not in dist/server.
+const cloudflareBundle = 'workers/default/bundle';
 
 for (const adapter of ['node', 'cloudflare']) rebuildAdapter(adapter);
 
@@ -63,9 +67,9 @@ try {
       '--node-baseline-bundle',
       'fixtures/adapters/node-baseline/dist/server',
       '--cloudflare-bundle',
-      'fixtures/adapters/cloudflare/dist/server',
+      `fixtures/adapters/cloudflare/.cloudflare/output/v1/${cloudflareBundle}`,
       '--cloudflare-baseline-bundle',
-      'fixtures/adapters/cloudflare-baseline/dist/server',
+      `fixtures/adapters/cloudflare-baseline/.cloudflare/output/v1/${cloudflareBundle}`,
       '--cloudflare-startup-ms',
       String(cloudflareStartupMs),
       ...process.argv.slice(2),
@@ -118,16 +122,21 @@ function measureCloudflareStartup() {
   const profile = resolve(PACKAGE_ROOT, '.astro/aeo-benchmarks/cloudflare-startup.cpuprofile');
   mkdirSync(dirname(profile), { recursive: true });
   rmSync(profile, { force: true });
-  const result = spawnSync(process.execPath, [wranglerBin, 'check', 'startup', '--cwd', resolve(PACKAGE_ROOT, 'fixtures/adapters/cloudflare'), '--config', 'dist/server/wrangler.json', '--args=--no-bundle', '--outfile', profile], {
-    cwd: PACKAGE_ROOT,
+  // `cf workers check --prebuilt` profiles the Worker the build already wrote (it finds the
+  // fixture's cloudflare.config.ts from its working directory) and prints a JSON report.
+  const result = spawnSync(process.execPath, [cfBin, 'workers', 'check', '--prebuilt', '--outfile', profile], {
+    cwd: resolve(PACKAGE_ROOT, 'fixtures/adapters/cloudflare'),
     encoding: 'utf8',
     env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' },
   });
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
   if (result.status !== 0) throw new Error(`Cloudflare startup profiling failed:\n${output}`);
-  const active = output.match(/\bActive:\s+([0-9.]+)\s*ms\b/i);
-  if (!active) throw new Error(`Cloudflare startup profile did not report active time:\n${output}`);
-  return Number(active[1]);
+  let active;
+  try {
+    active = JSON.parse(result.stdout).startup?.activeTimeMs;
+  } catch {}
+  if (!Number.isFinite(active)) throw new Error(`Cloudflare startup profile did not report active time:\n${output}`);
+  return Number(active);
 }
 
 async function stop(child) {
@@ -136,7 +145,7 @@ async function stop(child) {
 
 function rebuildAdapter(adapter) {
   const fixture = resolve(PACKAGE_ROOT, 'fixtures/adapters', adapter);
-  for (const generated of ['dist', '.wrangler']) {
+  for (const generated of ['dist', '.cloudflare', '.wrangler']) {
     rmSync(resolve(fixture, generated), {
       recursive: true,
       force: true,

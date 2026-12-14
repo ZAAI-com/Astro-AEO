@@ -175,7 +175,7 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/cloudflare": "15.0.0",
     "@astrojs/netlify": "8.2.15",
     "@astrojs/node": "^11.2.0",
     "@astrojs/react": "^7.1.10",
@@ -188,6 +188,7 @@
     "@types/turndown": "^5.0.6",
     "astro": "^7.5.1",
     "astro-aeo": "link:.",
+    "cf": "^1.1.0",
     "defuddle": "^0.19.13",
     "emdash": "1.7.1",
     "react": "19.3.1",

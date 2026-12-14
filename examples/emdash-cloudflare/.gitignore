@@ -10,4 +10,4 @@ emdash-env.d.ts
 dist/
 .astro/
 node_modules/
-.wrangler/
+.cloudflare/

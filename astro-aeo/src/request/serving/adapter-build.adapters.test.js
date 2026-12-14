@@ -2,18 +2,18 @@ import { describe, expect, test } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { buildAdapter, emittedJavaScript, fixture, nonEmptyFile, readJson, unresolvedRelativeImports } from '../../../testing/adapter-helpers.js';
+import { buildAdapter, cloudflareOutput, emittedJavaScript, fixture, nonEmptyFile, readJson, serverOutput, unresolvedRelativeImports } from '../../../testing/adapter-helpers.js';
 import { DEVELOPMENT_DYNAMIC_ROUTE_LOADER_SENTINEL, DEVELOPMENT_LOOPBACK_SENTINEL } from './build/virtual-plugin.js';
 
 const serverEntryAdapters = ['node', 'cloudflare', 'deno'];
 
 const productionBundleRoots = {
   node: join(fixture('node'), 'dist/server'),
-  cloudflare: join(fixture('cloudflare'), 'dist/server'),
+  cloudflare: cloudflareOutput('cloudflare').bundle,
   deno: join(fixture('deno'), 'dist/server'),
   vercel: join(fixture('vercel'), '.vercel/output'),
   netlify: join(fixture('netlify'), '.netlify'),
-  'static-cloudflare': join(fixture('static-cloudflare'), 'dist/server'),
+  'static-cloudflare': cloudflareOutput('static-cloudflare').bundle,
 };
 
 const developmentDynamicRouteLoaderSentinels = [
@@ -61,14 +61,15 @@ describe('adapter build gates', () => {
   });
 
   test.each(serverEntryAdapters)('%s emits a complete server module graph', (name) => {
-    const server = join(fixture(name), 'dist/server');
+    const { server } = serverOutput(name);
     expect(nonEmptyFile(join(server, 'entry.mjs'))).toBe(true);
     expect(nonEmptyFile(join(server, 'virtual_astro_middleware.mjs'))).toBe(true);
     expect(unresolvedRelativeImports(server)).toEqual([]);
   });
 
   test.each(serverEntryAdapters)('%s leaves runtime corpus paths out of static assets', (name) => {
-    const client = join(fixture(name), 'dist/client');
+    const { client } = serverOutput(name);
+    expect(existsSync(client), client).toBe(true);
     for (const path of ['llms.txt', 'llms-full.txt', 'docs/llms.txt', 'docs/llms-full.txt']) {
       expect(existsSync(join(client, path)), path).toBe(false);
     }
@@ -79,9 +80,9 @@ describe('adapter build gates', () => {
   // files must land in the directory the worker's ASSETS binding serves from, and they
   // must carry the getStaticPaths() results that a request-time render cannot see.
   test('static output on Cloudflare emits the corpus into the assets directory', () => {
-    const client = join(fixture('static-cloudflare'), 'dist/client');
-    const config = readJson(join(fixture('static-cloudflare'), 'dist/server/wrangler.json'));
-    expect(config.assets?.directory).toBe('../client');
+    const { assets: client, config: configFile } = cloudflareOutput('static-cloudflare');
+    const config = readJson(configFile);
+    expect(config.env?.ASSETS).toEqual({ type: 'assets' });
 
     for (const name of ['llms.txt', 'llms-full.txt']) {
       const artifact = join(client, name);
@@ -102,18 +103,18 @@ describe('adapter build gates', () => {
   });
 
   test('Cloudflare emits a workerd configuration and an edge-safe bundle', () => {
-    const server = join(fixture('cloudflare'), 'dist/server');
-    const config = readJson(join(server, 'wrangler.json'));
-    expect(config.main).toBe('entry.mjs');
-    expect(config.assets?.directory).toBe('../client');
-    expect(config.compatibility_flags).toContain('nodejs_compat');
+    const { bundle: server, config: configFile } = cloudflareOutput('cloudflare');
+    const config = readJson(configFile);
+    expect(config.manifest?.mainModule).toBe('entry.mjs');
+    expect(config.env?.ASSETS).toEqual({ type: 'assets' });
+    expect(config.compatibilityFlags).toContain('nodejs_compat');
 
     const output = emittedJavaScript(server);
     expect(output).toContain('astro-aeo');
   });
 
   test.each(['cloudflare', 'deno'])("%s bundle boots without Turndown's CommonJS parser fallback", (name) => {
-    const output = emittedJavaScript(join(fixture(name), 'dist/server'));
+    const output = emittedJavaScript(serverOutput(name).server);
     expect(output).toContain('DOMParser');
     expect(output).not.toMatch(/require\(["']@mixmark-io\/domino["']\)/);
   });
