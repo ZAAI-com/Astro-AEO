@@ -9,11 +9,6 @@ crawler policies, and domain identity metadata with no external services or clie
 
 It is the Astro sibling of [Jekyll-AEO](https://github.com/ZAAI-com/Jekyll-AEO).
 
-> **New in 1.5: [EmDash CMS](src/platforms/emdash/README.md) support.** Running a site on
-> [EmDash](https://emdashcms.com/)? Add `emdashAeo()` and every published post, page, and project
-> gets a Markdown copy and a place in `llms.txt`, updated within seconds of publishing. It works
-> with the Blog, Marketing, Portfolio, and Starter templates, on Node and Cloudflare.
-
 ## What is AEO
 
 Answer engines (ChatGPT, Claude, Perplexity, Google AI Overviews, and others) read your pages to answer questions and cite sources. They do better with clean, structured text than with a page of HTML, scripts, and styles. AEO is the practice of publishing machine-readable companions to your site so those systems can find and quote your content accurately.
@@ -171,12 +166,15 @@ editing one file. Both are described in
 
 ## GitHub Action
 
+The [Astro-AEO action](https://github.com/marketplace/actions/astro-aeo), listed on the GitHub
+Marketplace, audits your build in a workflow:
+
 ```yaml
 permissions:
   contents: read
   security-events: write   # only needed for the SARIF upload
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
   - run: npm ci && npm run build
   - uses: ZAAI-com/Astro-AEO@2.4.0
     with:
