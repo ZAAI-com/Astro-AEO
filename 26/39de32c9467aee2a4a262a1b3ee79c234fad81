@@ -1,0 +1,33 @@
+astro-aeo/src/commands/cli/astro-aeo.js
+  s_d59675a8b74258::t_afb5f6804bd4b6 72
+.changeset/cloudflare-15-projects.md
+  s_d59675a8b74258::t_afb5f6804bd4b6 11-13
+astro-aeo/src/commands/doctor/doctor.test.js
+  s_d59675a8b74258::t_31f0cdea9e4b5e 293-294,300,321-346
+  s_d59675a8b74258::t_9aff2e9bf51da4 310
+  s_d59675a8b74258::t_602d7a4ebf5ecc 347
+astro-aeo/src/commands/doctor/README.md
+  s_d59675a8b74258::t_afb5f6804bd4b6 138-143
+  s_d59675a8b74258::t_bbe6d1a7b9d9cd 86
+.changeset/doctor-finds-build-folder.md
+  s_d59675a8b74258::t_afb5f6804bd4b6 1-10
+astro-aeo/src/commands/doctor/doctor.js
+  s_d59675a8b74258::t_f6b0aa4e0a47bb 38-44,71,96,129-149
+  s_d59675a8b74258::t_bc93c70d9a62da 150-151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2639de32c9467aee2a4a262a1b3ee79c234fad81",
+  "prompts": {},
+  "sessions": {
+    "s_d59675a8b74258": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9cf44ce-9e3f-4ac9-80b3-0bf34a61c552",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
