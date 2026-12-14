@@ -1,6 +1,5 @@
 // @ts-check
 import { parseArgs } from 'node:util';
-import { realpath } from 'node:fs/promises';
 import { resolve, join, relative, sep, isAbsolute } from 'node:path';
 import { ReportInvocationError, readText, readJson, readStream, readBaseline, writeOutput, optionalJson, sameFile } from '../cli/io.js';
 import { trafficReport } from './traffic.js';
@@ -10,7 +9,7 @@ import { graphReport } from './graph.js';
 import { ragReport } from './rag.js';
 import { assertContract } from './contracts.js';
 import { renderDataReport } from './report-formats.js';
-import { recordedOutputFolder } from '../../base/output/build/ownership.js';
+import { readRecordedOutputFolder } from '../../base/output/build/ownership.js';
 export { ReportInvocationError } from '../cli/io.js';
 
 /** Read-only inspection unless --output is explicit. Never execute a consumer configuration.
@@ -67,7 +66,9 @@ export async function runReport(args, environment = {}) {
   const path = (/** @type {string} */ value) => resolve(cwd, value);
   const input = parsed.positionals[0];
   // inspect and rag read one build folder: --dist, else the one the last build recorded.
-  const dist = ['inspect', 'rag'].includes(kind) ? (values.dist ? path(values.dist) : await recordedDist(path(input ?? '.'))) : '';
+  const dist = ['inspect', 'rag'].includes(kind) ? (values.dist ? path(values.dist) : buildFolder(path(input ?? '.'))) : '';
+  // graph reads its file from the build folder of the project it runs in, unless one is named.
+  const graphFile = kind === 'graph' ? (input ? path(input) : join(buildFolder(cwd), 'schema', 'graph.jsonld')) : '';
   /** @type {import('../../entries/index.js').AeoDataReportV1} */
   let report;
   let exitCode = 0;
@@ -95,7 +96,7 @@ export async function runReport(args, environment = {}) {
     if (manifest) await checkManifestEvidence(manifest, root, report);
   } else if (kind === 'graph') {
     const depth = integerOption(values.depth, 1, 0, 3, '--depth');
-    report = graphReport(await readJson(path(input ?? 'dist/schema/graph.jsonld')), {
+    report = graphReport(await readJson(graphFile), {
       type: values.type,
       node: values.node,
       depth,
@@ -122,7 +123,7 @@ export async function runReport(args, environment = {}) {
     const consumed = [
       ...(input && !['inspect', 'rag'].includes(kind) && input !== '-' ? [path(input)] : []),
       ...(kind === 'changes' ? [path(input ?? '.astro/aeo-cache/pages-v1.json'), ...(/^https?:\/\//i.test(values.baseline) ? [] : [path(values.baseline)])] : []),
-      ...(kind === 'graph' ? [path(input ?? 'dist/schema/graph.jsonld')] : []),
+      ...(kind === 'graph' ? [graphFile] : []),
       ...(values.manifest ? [path(values.manifest)] : []),
       ...(['inspect', 'rag'].includes(kind) ? [join(dist, 'llms', 'manifest.json')] : []),
     ];
@@ -137,20 +138,11 @@ export async function runReport(args, environment = {}) {
   }
   return { output, exitCode, warnings: report.warnings, report };
 }
-/**
- * The build folder when `--dist` is not given: the one the ownership ledger records as the build's
- * output, so a server build or a Cloudflare 15 build is found without the flag, else `dist`.
- * The reports still validate the ledger and the folder when they read them.
- * @param {string} project
- */
-async function recordedDist(project) {
-  try {
-    const ledger = await optionalJson(join(project, '.astro', 'aeo-cache', 'ownership-v1.json'), project);
-    const real = await realpath(project);
-    return join(project, recordedOutputFolder(ledger?.outputRootId, ledger?.base, [real, project]) ?? 'dist');
-  } catch {
-    return join(project, 'dist');
-  }
+/** The build folder the project's ledger records (`dist/client`, a Cloudflare 15 assets folder),
+ * else `dist`. The reports still validate the ledger and the folder when they read them.
+ * @param {string} project */
+function buildFolder(project) {
+  return join(project, readRecordedOutputFolder(project) ?? 'dist');
 }
 /** Lexical containment. On Windows a path on another drive is relative-absolute, never inside.
  * @param {string} parent @param {string} child */

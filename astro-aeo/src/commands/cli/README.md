@@ -22,11 +22,11 @@ Every command of the `astro-aeo` CLI, as `astro-aeo --help` lists it:
 | Command | What it does | Documentation |
 |---|---|---|
 | `astro-aeo validate [distDir]` | Validate AEO outputs in a build directory (default: `./dist`). | [Validator CLI](#validator-cli) |
-| `astro-aeo audit [distDir\|URL]` | Audit a build directory (default: `./dist`) or a deployed site. | [Audit](../audit/README.md) |
+| `astro-aeo audit [distDir\|URL]` | Audit a build directory (default: the folder the last build recorded, else `./dist`) or a deployed site. | [Audit](../audit/README.md) |
 | `astro-aeo report traffic\|changes\|inspect\|graph\|rag [input]` | Read observations, build evidence, or published artifacts. | [Reports](../reports/README.md) |
 | `astro-aeo doctor [projectDir]` | Check how this project is set up to deploy (default: `.`). | [Doctor and fix](../doctor/README.md) |
 | `astro-aeo fix [projectDir]` | Make a static host serve `.md` as `text/markdown` (dry run by default). | [Doctor and fix](../doctor/README.md) |
-| `astro-aeo indexnow prepare [distDir] [--source cache\|config] [--input <file>]` | Prepare the private IndexNow queue (default: `./dist`). | [IndexNow](../../discovery/indexnow/README.md) |
+| `astro-aeo indexnow prepare [distDir] [--source cache\|config] [--input <file>]` | Prepare the private IndexNow queue (default: the folder the last build recorded, else `./dist`). | [IndexNow](../../discovery/indexnow/README.md) |
 | `astro-aeo indexnow submit [queueFile]` | Submit pending IndexNow work after deployment. | [IndexNow](../../discovery/indexnow/README.md) |
 | `astro-aeo --help` | Show the help. | |
 | `astro-aeo --version` | Show the version. | |

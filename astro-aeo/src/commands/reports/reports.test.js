@@ -716,6 +716,10 @@ describe('report identities and malformed contracts', () => {
     // The found folder's companions stay protected from an export, and an explicit --dist still wins.
     await expect(runReport(['rag', '--origin', 'https://example.test', '--output', join(folder, 'out.md')], { cwd: root })).rejects.toThrow('build companions');
     expect((await runReport(['inspect', '--dist', 'dist', '--format', 'json'], { cwd: root })).warnings).toContain(mismatch);
+    // graph reads schema/graph.jsonld from the same folder when no file is named.
+    await mkdir(join(root, folder, 'schema'));
+    await writeFile(join(root, folder, 'schema', 'graph.jsonld'), JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@id': 'https://example.test/a', '@type': 'Article', name: 'A' }] }));
+    expect((await runReport(['graph', '--format', 'json'], { cwd: root })).report.nodes).toHaveLength(1);
   });
   it('flags artifacts present only in ownership and differing byte lengths', async () => {
     const owned = {

@@ -4,7 +4,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSyn
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { deploymentFactsPath } from '../../base/cache/deployment-facts.js';
-import { fileEtag, isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest, recordedOutputFolder, resolveRecordedOutputPath } from '../../base/output/build/ownership.js';
+import { fileEtag, isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest, readRecordedOutputFolder, resolveRecordedOutputPath } from '../../base/output/build/ownership.js';
 import { extractPageFacts } from '../audit/facts.js';
 import { EDGE_MANIFEST_PATHNAME, readEdgeManifest } from '../../request/edge/runtime/handler.js';
 import { ACCEPT_CONTRACT } from '../../base/shared/http/accept-contract.js';
@@ -92,7 +92,8 @@ export async function runDoctor(args, context = {}) {
   const linkedParent = projectDir !== requested;
 
   const facts = readFacts(projectDir);
-  const typedDist = resolve(requested, parsed.values.dist ?? defaultDist(requested, projectDir));
+  // Without --dist, the build folder the ledger records (`dist/client`, a Cloudflare 15 assets folder).
+  const typedDist = resolve(requested, parsed.values.dist ?? readRecordedOutputFolder(requested) ?? 'dist');
   // A build folder linked at or below the project keeps its typed path, so its
   // artifacts stay unread. Only linked folders above the project are resolved.
   const distDir = existsSync(typedDist) && !linkedBelow(requested, typedDist) ? realpathSync(typedDist) : typedDist;
@@ -123,24 +124,6 @@ export async function runDoctor(args, context = {}) {
   const advice = parsed.values.print ? adviceFor(checks) : undefined;
   const output = parsed.values.json ? `${JSON.stringify({ version: 1, ...(parsed.values.url ? { url: parsed.values.url } : {}), checks, ...(advice ? { advice } : {}) }, null, 2)}\n` : render(checks, Boolean(parsed.values.url)) + (advice ? renderAdvice(advice) : '');
   return { exitCode: failed ? 1 : 0, output, checks };
-}
-
-/**
- * The build folder to read when `--dist` is not given: the one the ownership ledger records as the
- * build's output (`recordedOutputFolder`), so a server build or a Cloudflare 15 build is found
- * without the flag. `dist` when there is no readable ledger or no folder matches.
- * `ownershipChecks` still validates the ledger before drawing conclusions.
- *
- * @param {string} requested The project folder as typed. @param {string} projectDir Its real path.
- */
-function defaultDist(requested, projectDir) {
-  let ledger;
-  try {
-    ledger = JSON.parse(readLocalText(projectDir, ownershipManifestPath(projectDir), 16 * MAX_EVIDENCE_BYTES) ?? 'null');
-  } catch {
-    return 'dist';
-  }
-  return recordedOutputFolder(ledger?.outputRootId, ledger?.base, [projectDir, requested]) ?? 'dist';
 }
 
 /** @param {string} projectDir @returns {Record<string, any> | null} */

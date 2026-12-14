@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import { UnsafeAuditRootError, auditDist } from '../local.js';
 import { AuditTargetError, LIVE_DEFAULTS, auditLive } from '../live.js';
 import { createAuditReport } from '../report.js';
+import { readRecordedOutputFolder } from '../../../base/output/build/ownership.js';
 import { isAuditFormat, renderAuditReport } from './formats/audit-formats.js';
 import { sameFile, writeOutput } from '../../cli/io.js';
 import { failsGate } from '../../cli/formatting.js';
@@ -68,7 +69,10 @@ export async function runAudit(args, context) {
   if (schemaTarget !== 'schema' && schemaTarget !== 'google') {
     throw new AuditInvocationError('--schema-target must be schema or google');
   }
-  const target = positionals[0] ?? 'dist';
+  // The build folder the ledger of the project the audit runs in records (`dist/client`, a
+  // Cloudflare 15 assets folder): the default target, and the sign that a target is this project's.
+  const recorded = readRecordedOutputFolder(cwd);
+  const target = positionals[0] ?? recorded ?? 'dist';
   const live = /^https?:\/\//i.test(target);
   // GitHub reads SARIF and annotation paths alike from the repository root. An empty
   // --github-output writes nothing (as the exports below skip it), so it does not count.
@@ -110,7 +114,9 @@ export async function runAudit(args, context) {
       throw new AuditInvocationError(`build directory not found: ${target}`);
     }
     try {
-      result = auditDist(distDir, { base: values.base, heuristics: values.heuristics, schemaTarget, allowLoopback: values['allow-loopback'] });
+      // The build evidence sits in the project, not always in the build folder's parent.
+      const projectRoot = recorded !== null && resolve(cwd, recorded) === distDir ? resolve(cwd) : undefined;
+      result = auditDist(distDir, { base: values.base, heuristics: values.heuristics, schemaTarget, allowLoopback: values['allow-loopback'], ...(projectRoot ? { projectRoot } : {}) });
     } catch (error) {
       if (error instanceof UnsafeAuditRootError) throw new AuditInvocationError(error.message);
       throw error;

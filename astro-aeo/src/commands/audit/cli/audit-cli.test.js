@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { AuditInvocationError, runAudit } from './audit.js';
 import { CLI_BIN, PACKAGE_ROOT, fixture } from '../../../../testing/paths.js';
+import { outputRootId } from '../../../base/output/build/ownership.js';
 
 const VALID = fixture('prebuilt', 'dist-valid');
 const BROKEN = fixture('prebuilt', 'dist-broken');
@@ -45,6 +46,23 @@ describe('audit CLI', () => {
     expect(validate.status, validate.stdout + validate.stderr).toBe(0);
     const report = JSON.parse(audit([dist, '--format', 'json', '--fail-on', 'none']).stdout);
     expect(report.findings.filter((finding) => finding.ruleId === 'robots-unknown-line')).toEqual([]);
+  });
+
+  test.each(['dist/client', '.cloudflare/output/v1/workers/default/assets'])('audits the build folder the ledger records (%s) with its build evidence', async (folder) => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-recorded-')));
+    roots.push(root);
+    cpSync(VALID, join(root, folder), { recursive: true });
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(join(root, folder)), base: '/', artifacts: [], groups: [] }));
+    const context = { version: '2.0.0', cwd: root };
+    const unavailable = 'Private build evidence is unavailable.';
+    const found = JSON.parse((await runAudit(['--format', 'json', '--fail-on', 'none'], context)).output);
+    expect(found.target).toEqual({ kind: 'dist', value: folder });
+    expect(JSON.stringify(found.scores.applicability)).not.toContain(unavailable);
+    // Named explicitly, the folder still takes its evidence from the project, not from its parent.
+    const named = JSON.parse((await runAudit([folder, '--format', 'json', '--fail-on', 'none'], context)).output);
+    expect(named.findings).toEqual(found.findings);
+    expect(JSON.stringify(named.scores.applicability)).not.toContain(unavailable);
   });
 
   test('refuses a symlinked build root with invocation status 2', () => {

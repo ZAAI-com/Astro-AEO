@@ -19,6 +19,7 @@ import { IndexNowInvocationError, attachWarnings, errorMessage, readJsonFile, wr
 import { createSafeHttpsTransport, MAX_INDEXNOW_STATE_BYTES } from './indexnow-submit.js';
 import { INDEXNOW_PREPARE_PROVIDER, acquireIndexNowLock, indexNowLockReleaseDiagnostic } from '../build/indexnow.js';
 import { compareCodeUnits } from '../../../base/shared/compare.js';
+import { readRecordedOutputFolder } from '../../../base/output/build/ownership.js';
 
 /**
  * @typedef {{
@@ -35,7 +36,8 @@ import { compareCodeUnits } from '../../../base/shared/compare.js';
  * Recompute the pending queue without resolving any key material. Builds call
  * the same state helpers directly; this command exists for deployment jobs that
  * need to refresh acknowledgment input before transferring the private queue.
- * @param {string} distDir
+ * @param {string | undefined} distDir The build folder; without one, the folder the project's
+ * ledger records (`dist/client`, a Cloudflare 15 assets folder), else `dist`.
  * @param {PrepareOptions} [options]
  */
 export async function prepareIndexNow(distDir, options = {}) {
@@ -55,7 +57,7 @@ export async function prepareIndexNow(distDir, options = {}) {
   const lockWarnings = (errors) => errors.map((error) => indexNowLockReleaseDiagnostic(error).message);
   let result;
   try {
-    result = await prepareIndexNowLocked(distDir, options, source, root);
+    result = await prepareIndexNowLocked(distDir ?? join(root, readRecordedOutputFolder(root) ?? 'dist'), options, source, root);
   } catch (error) {
     release();
     // A failed run can leave the lock behind too; report it with the error.

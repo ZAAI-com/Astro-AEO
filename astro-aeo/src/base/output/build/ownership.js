@@ -81,6 +81,30 @@ export function recordedOutputFolder(identity, base, projectRoots) {
 }
 
 /**
+ * The build folder, relative to the project, that the project's own ledger records
+ * (`recordedOutputFolder`), or null: what a command reads when it is given no build folder. A
+ * project that is itself a link is refused; links above it, such as macOS `/tmp`, are resolved.
+ * The ledger is read only as a regular file of at most 16 MiB with no link below the project,
+ * and only in its complete versioned shape.
+ * @param {string} projectRoot
+ * @returns {string | null}
+ */
+export function readRecordedOutputFolder(projectRoot) {
+  try {
+    const typed = resolve(projectRoot);
+    if (lstatSync(typed).isSymbolicLink()) return null;
+    const real = realpathSync(typed);
+    const path = ownershipManifestPath(real);
+    const stat = lstatSync(path);
+    if (!isSafeOutputPath(real, path) || !stat.isFile() || stat.size > 16 * 1024 * 1024) return null;
+    const ledger = readOwnershipManifest(real);
+    return ledger ? recordedOutputFolder(ledger.outputRootId, ledger.base, [real, typed]) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Load only the narrow, versioned shape needed for stale-output arbitration.
  * A malformed or future manifest never grants overwrite/delete authority.
  * @param {string | undefined} projectRoot

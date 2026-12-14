@@ -1,7 +1,7 @@
 # Audit and content advice
 
 ```bash
-npx astro-aeo audit                          # audits ./dist
+npx astro-aeo audit                          # audits the last build's folder
 npx astro-aeo audit dist --format sarif --output aeo.sarif
 npx astro-aeo audit https://example.com/ --max-pages 200
 ```
@@ -19,6 +19,13 @@ local origin is known from the generated `llms/manifest.json` or, as a fallback,
 internal callers. Without this metadata, relative links are still checked, but absolute URLs are
 skipped: a canonical link alone does not establish the deployment's origin. External links are
 never fetched by an offline audit.
+
+Without a target, `audit` reads the build folder the ownership ledger of the project it runs in
+names: `dist` (a static build), `dist/client` (the static half of a server build) or
+`.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build), each also tried
+with the base path appended, else `dist`. When that ledger names the folder being audited, given
+or not, the build evidence is read from the project the audit runs in rather than from the folder's
+parent, so a nested build folder still has its diagnostics and ownership checked.
 
 Markdown quality checks use the generated companion paths (`/guide.md` for `/guide/index.html`).
 An offline audit refuses a build directory reached through a symbolic link, including a linked parent.

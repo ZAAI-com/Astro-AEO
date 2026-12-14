@@ -114,8 +114,9 @@ compared with snapshot ownership etags instead. Selection does not rewrite or de
 
 ### Graph
 
-`report graph [file]` defaults to `dist/schema/graph.jsonld`; choose an explicit path when
-your graph artifact uses a custom destination. It extracts JSON-LD nodes and references
+`report graph [file]` defaults to `schema/graph.jsonld` in the build folder of the project it runs
+in (found as for `inspect`, else `dist`); choose an explicit path when your graph artifact uses a
+custom destination. It extracts JSON-LD nodes and references
 without resolving `@context` or fetching linked IDs. A typed or named entity without an
 `@id`, such as an embedded author, becomes its own node with a content-derived `_:` ID and
 an edge from the entity that contains it. `--type <type>`, `--node <ID>`, and
