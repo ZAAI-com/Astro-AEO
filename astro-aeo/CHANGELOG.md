@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 2.4.0
+
+### Minor Changes
+
+- Finding the build folder:
+
+  - `doctor`, `audit`, `report inspect`, `report rag`, `report graph` and `indexnow prepare` find the build folder when none is given. They read the folder the last build's ownership ledger names, out of `dist`, `dist/client` (the static half of a server build) and `.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build), each also with the base path appended, and fall back to `dist`. A folder given on the command line, such as `--dist`, still wins. Before, they always read `dist`, so on a server build or a Cloudflare 15 build `audit` stopped with "build directory not found: dist" or audited both halves of a server build together, `doctor` reported the build evidence as `conflicting`, `report inspect` warned "Ownership and selected build output digest mismatch." and `report rag` failed, until the right folder was named.
+  - `audit` reads the build evidence from the project it runs in whenever that project's ledger names the audited folder, given or not. Before, it looked in the folder's parent, so an audit of `dist/client` or of a Cloudflare 15 assets folder reported "Private build evidence is unavailable." and skipped the build's diagnostics and ownership checks. Such an audit can now report build findings and a `build` score.
+  - `validate` keeps `./dist` as its default.
+
+- Cloudflare adapter 15:
+
+  - `doctor` and `fix` recognize a project with a `cloudflare.config.ts`, the file that replaces the Wrangler configuration from `@astrojs/cloudflare` 15 on, as a Cloudflare project. They read or edit `public/_headers` for it, as they do for a Wrangler project. Before, such a project counted as having no provider configuration.
+  - Astro-AEO's build output needs no change: its companions, `llms.txt` and the other artifacts already land in `.cloudflare/output/v1/workers/default/assets`, the folder Cloudflare 15 deploys.
+
+### Patch Changes
+
+- The GitHub Action is now named Astro-AEO, ready for its GitHub Marketplace listing, and the README's action example uses `@2.4.0`.
+- `@astrojs/sitemap` is required at `^3.7.8` (was `^3.7.6`).
+
 ## 2.3.0
 
 Benchmark regression explanation: against 2.2.0 the package tarball grows by about 59 kB packed
