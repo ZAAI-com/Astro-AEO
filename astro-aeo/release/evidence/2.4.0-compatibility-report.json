@@ -1,7 +1,7 @@
 {
   "version": "2.4.0",
   "base": "2.3.0",
-  "head": "c3b53fe1",
+  "head": "e45a9540",
   "surfaces": {
     "artifactOwners": {
       "before": 8,
@@ -213,8 +213,8 @@
   ],
   "sizes": {
     "current": {
-      "packed": 663029,
-      "unpacked": 2417725,
+      "packed": 663603,
+      "unpacked": 2419413,
       "files": 338
     },
     "base": {
