@@ -139,10 +139,11 @@ Without `--dist`, doctor reads the build folder the ownership ledger names, out 
 build), `dist/client` (the static half of a server build) and
 `.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build, which writes no
 `dist/`), each also tried with the base path appended, because a Cloudflare 15 build with a `base`
-hands Astro-AEO that subfolder of its assets. The base path is read decoded; one with an empty, `.`
-or `..` part, a backslash or a NUL is not appended, and a folder with a link at or below the project
-is not used, so a ledger cannot lead doctor outside the project. When none of them matches, or there
-is no ledger, it reads `dist`. Pass `--dist` for any other output folder; it always wins.
+hands Astro-AEO that subfolder of its assets. The base path is read decoded; one with a malformed
+escape, or with an empty, `.` or `..` part or a part holding a slash (`%2F`), a backslash or a NUL,
+is not appended. A folder that is missing (deleted since the build) or has a link at or below the
+project is not used, so a ledger cannot lead doctor outside the project. When none of them is used,
+or there is no ledger, it reads `dist`. Pass `--dist` for any other output folder; it always wins.
 
 Emitted artifacts are checked against recorded etags. Missing or unsafe files are
 `missing`; altered bytes are `conflicting`. Matching bytes remain `unverified`

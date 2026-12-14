@@ -118,9 +118,9 @@ export function recordedOutputFolder(identity, base, projectRoots) {
  * undefined.
  * A project that is itself a link is refused; links above it, such as macOS `/tmp`, are resolved.
  * The ledger is read only as a regular file of at most 16 MiB with no link below the project,
- * and only in its complete versioned shape. A folder with a link at or below the project (a
- * linked `dist` above `dist/client`) is refused, so the ledger cannot lead a command's reads
- * outside the project.
+ * and only in its complete versioned shape. A folder that is missing, or has a link at or below
+ * the project (a linked `dist` above `dist/client`), is refused, so the ledger cannot lead a
+ * command's reads outside the project or to a folder deleted since the build.
  * @param {string} projectRoot
  * @returns {{ folder: string; base: string | undefined } | null}
  */
@@ -134,7 +134,7 @@ export function readRecordedBuild(projectRoot) {
     if (!isSafeOutputPath(real, path) || !stat.isFile() || stat.size > 16 * 1024 * 1024) return null;
     const ledger = readOwnershipManifest(real);
     const folder = ledger ? recordedOutputFolder(ledger.outputRootId, ledger.base, [real, typed]) : null;
-    if (folder === null || !unlinkedFolder(real, folder)) return null;
+    if (folder === null || !usableFolder(real, folder)) return null;
     const parts = baseFolders(ledger.base);
     return { folder, base: parts?.length ? `/${parts.join('/')}` : undefined };
   } catch {
@@ -153,19 +153,19 @@ export function readRecordedOutputFolder(projectRoot) {
 }
 
 /**
- * Whether every existing part of `folder` below `root` is a folder and not a link. A missing part
- * ends the check: there is nothing below it to read.
+ * Whether `folder` exists below `root` with every part a folder and not a link. A recorded folder
+ * that is gone (deleted since the build) is not usable either, so the commands read `dist`.
  * @param {string} root @param {string} folder
  */
-function unlinkedFolder(root, folder) {
+function usableFolder(root, folder) {
   let current = root;
   for (const part of folder.split(/[\\/]/)) {
     current = join(current, part);
     try {
       const stat = lstatSync(current);
       if (stat.isSymbolicLink() || !stat.isDirectory()) return false;
-    } catch (error) {
-      return /** @type {any} */ (error)?.code === 'ENOENT';
+    } catch {
+      return false;
     }
   }
   return true;

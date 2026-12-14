@@ -23,12 +23,14 @@ never fetched by an offline audit.
 Without a target, `audit` reads the build folder the ownership ledger of the project it runs in
 names: `dist` (a static build), `dist/client` (the static half of a server build) or
 `.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build), each also tried
-with the base path appended, else `dist`. The base path is read decoded; one with an empty, `.` or
-`..` part, a backslash or a NUL is not appended, and a folder with a link at or below the project is
-not used, so a ledger cannot lead the audit outside the project. When that ledger names the folder
-being audited, given or not, the build evidence is read from the project the audit runs in rather
-than from the folder's parent, so a nested build folder still has its diagnostics and ownership
-checked, and the folder is audited with the build's base path unless `--base` names another.
+with the base path appended, else `dist`. The base path is read decoded; one with a malformed
+escape, or with an empty, `.` or `..` part or a part holding a slash (`%2F`), a backslash or a NUL,
+is not appended. A folder that is missing (deleted since the build) or has a link at or below the
+project is not used, so a ledger cannot lead the audit outside the project. When that ledger names
+the folder being audited, given or not, the build evidence is read from the project the audit runs
+in rather than from the folder's parent, so a nested build folder still has its diagnostics and
+ownership checked, and the folder is audited with the build's base path unless `--base` names
+another.
 
 Markdown quality checks use the generated companion paths (`/guide.md` for `/guide/index.html`).
 An offline audit refuses a build directory reached through a symbolic link, including a linked parent.

@@ -15,6 +15,11 @@ function project() {
   return root;
 }
 
+/** The build folder itself: a ledger names only a folder that still exists. */
+function built(/** @type {string} */ root, /** @type {string} */ folder) {
+  mkdirSync(join(root, folder), { recursive: true });
+}
+
 /** @param {string} root @param {string} folder @param {Record<string, unknown>} [over] */
 function ledger(root, folder, over = {}) {
   mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
@@ -29,13 +34,27 @@ describe('readRecordedOutputFolder', () => {
     ['.cloudflare/output/v1/workers/default/assets/docs', '/docs/'],
   ])('finds %s', (folder, base) => {
     const root = project();
+    built(root, folder);
     ledger(root, folder, { base });
     expect(readRecordedOutputFolder(root)).toBe(folder);
+  });
+
+  // A folder deleted since the build cannot be read; the commands then fall back to `dist`.
+  test('is null when the recorded folder is gone', () => {
+    const root = project();
+    built(root, 'dist/client');
+    ledger(root, 'dist/client');
+    expect(readRecordedOutputFolder(root)).toBe('dist/client');
+    rmSync(join(root, 'dist', 'client'), { recursive: true });
+    expect(readRecordedOutputFolder(root)).toBeNull();
+    expect(readRecordedBuild(root)).toBeNull();
   });
 
   test('is null without a ledger, for an unknown folder or a malformed ledger', () => {
     const root = project();
     expect(readRecordedOutputFolder(root)).toBeNull();
+    built(root, 'build');
+    built(root, 'dist/client');
     ledger(root, 'build');
     expect(readRecordedOutputFolder(root)).toBeNull();
     ledger(root, 'dist/client', { groups: undefined });
@@ -47,7 +66,7 @@ describe('readRecordedOutputFolder', () => {
     const root = project();
     const recordedAt = (/** @type {string} */ path) => ({ outputRootId: outputRootId(join(path, 'dist/client')) });
     const linkedProject = join(root, 'linked');
-    mkdirSync(join(root, 'real'));
+    built(join(root, 'real'), 'dist/client');
     ledger(join(root, 'real'), 'dist/client', recordedAt(linkedProject));
     symlinkSync(join(root, 'real'), linkedProject);
     expect(readRecordedOutputFolder(linkedProject)).toBeNull();
@@ -55,7 +74,7 @@ describe('readRecordedOutputFolder', () => {
     const throughCache = join(root, 'cache-link');
     mkdirSync(join(root, 'cache-target'));
     ledger(join(root, 'cache-target'), 'dist/client', recordedAt(throughCache));
-    mkdirSync(throughCache);
+    built(throughCache, 'dist/client');
     symlinkSync(join(root, 'cache-target', '.astro'), join(throughCache, '.astro'));
     expect(readRecordedOutputFolder(throughCache)).toBeNull();
 
@@ -63,6 +82,7 @@ describe('readRecordedOutputFolder', () => {
     mkdirSync(join(root, 'file-target'));
     ledger(join(root, 'file-target'), 'dist/client', recordedAt(throughFile));
     mkdirSync(join(throughFile, '.astro', 'aeo-cache'), { recursive: true });
+    built(throughFile, 'dist/client');
     symlinkSync(ownershipManifestPath(join(root, 'file-target')), ownershipManifestPath(throughFile));
     expect(readRecordedOutputFolder(throughFile)).toBeNull();
   });
@@ -83,6 +103,7 @@ describe('readRecordedOutputFolder', () => {
 
   test('takes the plain folders of a base with a bad part, and keeps them for a good one', () => {
     const root = project();
+    built(root, 'dist');
     ledger(root, 'dist', { base: '/../outside/' });
     expect(readRecordedBuild(root)).toEqual({ folder: 'dist', base: undefined });
     ledger(root, 'dist', { base: '/docs/' });
@@ -95,12 +116,15 @@ describe('readRecordedOutputFolder', () => {
   test('finds a folder under a base the ledger records encoded, and returns the base decoded', () => {
     const root = project();
     const assets = '.cloudflare/output/v1/workers/default/assets';
+    built(root, `${assets}/café/docs a`);
     ledger(root, `${assets}/café/docs a`, { base: '/caf%C3%A9/docs%20a/' });
     expect(readRecordedBuild(root)).toEqual({ folder: `${assets}/café/docs a`, base: '/café/docs a' });
   });
 
   test('refuses a base whose decoded parts would leave the folder, and one with a malformed escape', () => {
     const root = project();
+    built(root, 'dist');
+    built(root, 'outside');
     for (const base of ['/%2E%2E/outside', '/docs/%2e%2e/%2e%2e/outside', '/a%2F..%2F..%2Foutside', '/a%5C..%5Coutside', '/x%00']) {
       ledger(root, '', { base, outputRootId: outputRootId(join(root, 'dist', ...decodeURIComponent(base).split(/[\\/]/).filter(Boolean))) });
       expect(readRecordedBuild(root), base).toBeNull();
@@ -112,6 +136,7 @@ describe('readRecordedOutputFolder', () => {
   test('reads a base with a long run of slashes in one pass', () => {
     const root = project();
     const base = `/docs${'/'.repeat(200_000)}x`;
+    built(root, 'dist');
     ledger(root, 'dist', { base });
     const started = performance.now();
     expect(readRecordedBuild(root)).toEqual({ folder: 'dist', base: undefined });
@@ -148,7 +173,7 @@ describe('readRecordedOutputFolder', () => {
 
   test('follows a link above the project to the path the build recorded', () => {
     const root = realpathSync(project());
-    mkdirSync(join(root, 'real', 'site'), { recursive: true });
+    built(join(root, 'real', 'site'), 'dist/client');
     ledger(join(root, 'real', 'site'), 'dist/client');
     symlinkSync(join(root, 'real'), join(root, 'above'));
     expect(readRecordedOutputFolder(join(root, 'above', 'site'))).toBe('dist/client');

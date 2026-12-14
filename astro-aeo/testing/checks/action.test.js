@@ -152,6 +152,15 @@ describe.skipIf(process.platform === 'win32')('the audit step', () => {
     expect(runStep(() => {}, { target: '' }).auditedTarget).toBe('dist');
   });
 
+  test('without a target audits dist when the recorded folder was deleted since the build', () => {
+    const deleted = (/** @type {string} */ directory) => {
+      installed(directory, '.cloudflare/output/v1/workers/default/assets');
+      rmSync(join(directory, '.cloudflare'), { recursive: true });
+      mkdirSync(join(directory, 'dist'));
+    };
+    expect(runStep(deleted, { target: '' }).auditedTarget).toBe('dist');
+  });
+
   test('audits the target it is given, whatever the last build recorded', () => {
     expect(runStep((directory) => installed(directory, 'dist/client'), { target: 'out' }).auditedTarget).toBe('out');
   });
