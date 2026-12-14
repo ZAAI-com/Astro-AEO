@@ -1,0 +1,42 @@
+README.md
+  s_e4ca969cff1aef::t_c0b1c347b54716 192-195
+astro-aeo/README.md
+  s_e4ca969cff1aef::t_c0b1c347b54716 192-195
+astro-aeo/src/base/output/build/ownership.test.js
+  s_e4ca969cff1aef::t_34d8d257647c3f 18-22,37,42-50,106,119,126-127,139,176
+  s_e4ca969cff1aef::t_5d761b85cf5879 56-57,69,77,85
+  s_e4ca969cff1aef::t_b0da401d49a36a 51-52
+astro-aeo/testing/checks/action.test.js
+  s_e4ca969cff1aef::t_43c30f1283ffc1 155-163
+astro-aeo/src/commands/audit/README.md
+  s_e4ca969cff1aef::t_c0b1c347b54716 26-33
+astro-aeo/src/base/output/build/ownership.js
+  s_e4ca969cff1aef::t_4dcad70a0c712f 121-123
+  s_e4ca969cff1aef::t_b5c69dfcf865b8 137,156-157,160,167-168
+astro-aeo/src/commands/doctor/README.md
+  s_e4ca969cff1aef::t_c0b1c347b54716 142-146
+astro-aeo/CHANGELOG.md
+  s_e4ca969cff1aef::t_c0b1c347b54716 14,17
+astro-aeo/src/base/output/README.md
+  s_e4ca969cff1aef::t_c0b1c347b54716 27
+astro-aeo/src/discovery/indexnow/README.md
+  s_e4ca969cff1aef::t_c0b1c347b54716 20-24
+astro-aeo/src/commands/reports/README.md
+  s_e4ca969cff1aef::t_c0b1c347b54716 105-109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c3b53fe1f1c24ace55ccf34ea407bede69ba4899",
+  "prompts": {},
+  "sessions": {
+    "s_e4ca969cff1aef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3efd24a-ceb5-40e4-a900-6b72008fac0c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
