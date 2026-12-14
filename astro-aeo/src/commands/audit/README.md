@@ -23,9 +23,12 @@ never fetched by an offline audit.
 Without a target, `audit` reads the build folder the ownership ledger of the project it runs in
 names: `dist` (a static build), `dist/client` (the static half of a server build) or
 `.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build), each also tried
-with the base path appended, else `dist`. When that ledger names the folder being audited, given
-or not, the build evidence is read from the project the audit runs in rather than from the folder's
-parent, so a nested build folder still has its diagnostics and ownership checked.
+with the base path appended, else `dist`. A base path with an empty, `.` or `..` part is not
+appended, and a folder with a link at or below the project is not used, so a ledger cannot lead the
+audit outside the project. When that ledger names the folder being audited, given or not, the build
+evidence is read from the project the audit runs in rather than from the folder's parent, so a
+nested build folder still has its diagnostics and ownership checked, and the folder is audited with
+the build's base path unless `--base` names another.
 
 Markdown quality checks use the generated companion paths (`/guide.md` for `/guide/index.html`).
 An offline audit refuses a build directory reached through a symbolic link, including a linked parent.
@@ -43,7 +46,7 @@ attributes are checked both offline and live, except on noindex pages.
 | `--discovery` | URL only. Opt in to bounded discovery, sitemap, and manifest/content checks. |
 | `--discovery-base <path>` | URL only, requires `--discovery`. Deployment base (default `/`). |
 | `--no-score` | Omit scores and per-finding deductions. |
-| `--base <path>` | Base path of a build directory. |
+| `--base <path>` | Base path of a build directory. Without it, the base the project's ledger records for the audited folder, if any. |
 | `--max-pages <n>` | URL only. Page cap, default `500`, or `unlimited`. |
 | `--allow-origin <origin>` | URL only, repeatable. Another origin the crawl may follow. |
 | `--timeout <ms>` | URL only. Per-request timeout, default `10000`. |

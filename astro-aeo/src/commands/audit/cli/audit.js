@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { UnsafeAuditRootError, auditDist } from '../local.js';
 import { AuditTargetError, LIVE_DEFAULTS, auditLive } from '../live.js';
 import { createAuditReport } from '../report.js';
-import { readRecordedOutputFolder } from '../../../base/output/build/ownership.js';
+import { readRecordedBuild } from '../../../base/output/build/ownership.js';
 import { isAuditFormat, renderAuditReport } from './formats/audit-formats.js';
 import { sameFile, writeOutput } from '../../cli/io.js';
 import { failsGate } from '../../cli/formatting.js';
@@ -69,9 +69,10 @@ export async function runAudit(args, context) {
   if (schemaTarget !== 'schema' && schemaTarget !== 'google') {
     throw new AuditInvocationError('--schema-target must be schema or google');
   }
-  // The build folder the ledger of the project the audit runs in records (`dist/client`, a
-  // Cloudflare 15 assets folder): the default target, and the sign that a target is this project's.
-  const recorded = readRecordedOutputFolder(cwd);
+  // The build the ledger of the project the audit runs in records: its folder (`dist/client`, a
+  // Cloudflare 15 assets folder) is the default target and the sign that a target is this project's.
+  const recordedBuild = readRecordedBuild(cwd);
+  const recorded = recordedBuild?.folder ?? null;
   const target = positionals[0] ?? recorded ?? 'dist';
   const live = /^https?:\/\//i.test(target);
   // GitHub reads SARIF and annotation paths alike from the repository root. An empty
@@ -116,7 +117,9 @@ export async function runAudit(args, context) {
     try {
       // The build evidence sits in the project, not always in the build folder's parent.
       const projectRoot = recorded !== null && resolve(cwd, recorded) === distDir ? resolve(cwd) : undefined;
-      result = auditDist(distDir, { base: values.base, heuristics: values.heuristics, schemaTarget, allowLoopback: values['allow-loopback'], ...(projectRoot ? { projectRoot } : {}) });
+      // That build's base path applies to its folder unless --base names another.
+      const base = values.base ?? (projectRoot ? recordedBuild?.base : undefined);
+      result = auditDist(distDir, { base, heuristics: values.heuristics, schemaTarget, allowLoopback: values['allow-loopback'], ...(projectRoot ? { projectRoot } : {}) });
     } catch (error) {
       if (error instanceof UnsafeAuditRootError) throw new AuditInvocationError(error.message);
       throw error;

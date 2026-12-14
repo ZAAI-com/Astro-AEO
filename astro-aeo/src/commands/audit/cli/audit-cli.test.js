@@ -65,6 +65,20 @@ describe('audit CLI', () => {
     expect(JSON.stringify(named.scores.applicability)).not.toContain(unavailable);
   });
 
+  test.each(['dist', '.cloudflare/output/v1/workers/default/assets/docs'])('audits the folder the ledger records (%s) with its base path unless --base names another', async (folder) => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-base-')));
+    roots.push(root);
+    cpSync(VALID, join(root, folder), { recursive: true });
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(join(root, folder)), base: '/docs/', artifacts: [], groups: [] }));
+    const context = { version: '2.0.0', cwd: root };
+    const findings = async (/** @type {string[]} */ args) => JSON.parse((await runAudit([...args, '--format', 'json', '--fail-on', 'none'], context)).output).findings;
+    const recorded = await findings([]);
+    expect(recorded).toEqual(await findings(['--base', '/docs']));
+    expect(await findings([folder])).toEqual(recorded);
+    expect(await findings(['--base', '/'])).not.toEqual(recorded);
+  });
+
   test('refuses a symlinked build root with invocation status 2', () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-cli-')));
     roots.push(root);
