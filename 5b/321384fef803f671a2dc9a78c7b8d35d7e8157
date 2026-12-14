@@ -1,0 +1,57 @@
+examples/emdash-cloudflare/cloudflare.config.ts
+  s_d59675a8b74258::t_496c831700382e 1-16
+examples/emdash.test.js
+  s_d59675a8b74258::t_496c831700382e 137-149,158,259-261,328
+examples/emdash-cloudflare/README.md
+  s_d59675a8b74258::t_496c831700382e 29-31,38-39,52,56-57
+astro-aeo/fixtures/adapters/static-cloudflare/astro.config.mjs
+  s_d59675a8b74258::t_496c831700382e 7
+astro-aeo/fixtures/README.md
+  s_d59675a8b74258::t_496c831700382e 17
+examples/emdash-cloudflare/package.json
+  s_d59675a8b74258::t_496c831700382e 13-14,17,27
+astro-aeo/testing/checks/paths.test.js
+  s_d59675a8b74258::t_496c831700382e 32
+astro-aeo/package.json
+  s_d59675a8b74258::t_496c831700382e 178,191
+astro-aeo/src/request/serving/static-cloudflare.adapters.test.js
+  s_d59675a8b74258::t_496c831700382e 6-8
+astro-aeo/fixtures/adapters/cloudflare/cloudflare.config.ts
+  s_d59675a8b74258::t_496c831700382e 1-9
+examples/emdash-cloudflare/.gitignore
+  s_d59675a8b74258::t_496c831700382e 13
+astro-aeo/fixtures/adapters/static-cloudflare/cloudflare.config.ts
+  s_d59675a8b74258::t_496c831700382e 1-9
+astro-aeo/testing/adapter-helpers.js
+  s_d59675a8b74258::t_496c831700382e 19-45,51
+astro-aeo/benchmarks/run-release-benchmark.mjs
+  s_d59675a8b74258::t_496c831700382e 5,14-17,70,72,125-128,134-139,148
+.gitignore
+  s_d59675a8b74258::t_496c831700382e 7-8
+astro-aeo/src/request/serving/adapter-build.adapters.test.js
+  s_d59675a8b74258::t_496c831700382e 5,12,16,64,71-72,83-85,106-110,117
+astro-aeo/ops/lib/commands.test.js
+  s_d59675a8b74258::t_496c831700382e 39,43
+astro-aeo/benchmarks/README.md
+  s_d59675a8b74258::t_496c831700382e 21-23
+bundles/create-astro-aeo/src/templates.js
+  s_d59675a8b74258::t_496c831700382e 63
+pnpm-lock.yaml
+  s_d59675a8b74258::t_b346e64d91ba5b 217-218,239,255-257,364-365,371,388-390,529-530,532,1073-1078,1098-1100,1110-1111,1113,3747-3751,7105,7109,7132,7136,7851-7858,7884-7893,7900,7902-7904,7906,8200,8202,8205-8206,8218,8220,8223-8224,10758-10769
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5b321384fef803f671a2dc9a78c7b8d35d7e8157",
+  "prompts": {},
+  "sessions": {
+    "s_d59675a8b74258": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9cf44ce-9e3f-4ac9-80b3-0bf34a61c552",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
