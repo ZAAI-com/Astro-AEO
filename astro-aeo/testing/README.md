@@ -25,7 +25,7 @@ the rules that span features. Notable changes are tracked in
 
 ## Quick start
 
-Contributors need pnpm 11 (`packageManager` pins `pnpm@11.17.0`) and Node 22.23.4 or newer, the
+Contributors need pnpm 12 (`packageManager` pins `pnpm@12.29.0`) and Node 22.23.4 or newer, the
 floor of the locked Astro 7.4 development dependency. CI installs the Node version pinned in
 `kit/config/.tool-versions` (`nodejs 24.23.0`). The published package itself runs on Node 22.22.1
 or newer.

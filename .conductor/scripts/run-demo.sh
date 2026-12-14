@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Live-preview the demo Astro site on this workspace's assigned Conductor port.
-# Calls the Astro CLI directly with an absolute root: pnpm 11 forwards "--" verbatim
+# Calls the Astro CLI directly with an absolute root: pnpm (11 and 12) forwards "--" verbatim
 # (astro dev rejects it as an unknown subcommand), and Astro re-resolves a relative
 # --root inside its own child process, which lands on fixtures/sites/demo/fixtures/sites/demo.
 # Astro is a dependency of the astro-aeo package, so the CLI runs from that workspace member.

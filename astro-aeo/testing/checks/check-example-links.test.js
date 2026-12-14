@@ -107,6 +107,27 @@ describe('readRepositoryFacts', () => {
       rmSync(repo, { recursive: true, force: true });
     }
   });
+
+  test('reads the importers from the last document when pnpm pins itself in the lockfile', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'astro-aeo-example-links-'));
+    try {
+      /** @param {string} path @param {string} text */
+      const put = (path, text) => {
+        mkdirSync(dirname(join(repo, path)), { recursive: true });
+        writeFileSync(join(repo, path), text);
+      };
+      put('astro-aeo/package.json', JSON.stringify({ name: 'astro-aeo', version: '2.0.0' }));
+      const pin = `---\nlockfileVersion: '9.0'\n\nimporters:\n\n  .:\n    packageManagerDependencies:\n      pnpm:\n        specifier: 12.29.0\n        version: 12.29.0\n`;
+      const graph = `---\nlockfileVersion: '9.0'\n\nimporters:\n  examples/blog:\n    dependencies:\n      astro-aeo:\n        specifier: ^2.0.0\n        version: ${LINK}\n`;
+      put('pnpm-lock.yaml', `${pin}\n${graph}`);
+      execFileSync('git', ['init', '--quiet'], { cwd: repo });
+
+      const facts = readRepositoryFacts(repo, join(repo, 'astro-aeo'));
+      expect(facts.importers['examples/blog'].dependencies['astro-aeo'].version).toBe(LINK);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('this repository', () => {

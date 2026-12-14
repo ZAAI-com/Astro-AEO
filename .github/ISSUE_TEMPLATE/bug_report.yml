@@ -98,7 +98,7 @@ body:
     attributes:
       label: Node version and package manager
       description: Also name Bun or Deno here if they serve your site, and say which adapter you meant if you picked "Other" above.
-      placeholder: Node 22.22.1, pnpm 11
+      placeholder: Node 22.22.1, pnpm 12
     validations:
       required: true
 

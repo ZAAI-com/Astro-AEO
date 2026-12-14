@@ -18,7 +18,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { parse } from 'yaml';
+import { parseAllDocuments } from 'yaml';
 import { isEntryPoint } from '../../ops/lib/entry.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../../ops/lib/paths.mjs';
 
@@ -88,7 +88,11 @@ export function checkExampleLinks({ examples, importers, packageName, packagePat
  */
 export function readRepositoryFacts(repoRoot = REPO_ROOT, packageRoot = PACKAGE_ROOT) {
   const pkg = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
-  const lockfile = parse(readFileSync(join(repoRoot, 'pnpm-lock.yaml'), 'utf8'));
+  // pnpm 12 writes the pinned package manager as a document of its own before the
+  // dependency graph, so the graph is the last document of the file.
+  const lockfile = parseAllDocuments(readFileSync(join(repoRoot, 'pnpm-lock.yaml'), 'utf8'))
+    .at(-1)
+    ?.toJS();
   const examplesRoot = join(repoRoot, 'examples');
   /** @type {ExampleFacts[]} */
   const examples = trackedExampleNames(repoRoot).map((name) => {

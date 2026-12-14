@@ -275,7 +275,7 @@ describe('scaffolding', () => {
 
   test('defaults to marketing with --yes, and names the next steps for pnpm', async () => {
     const { code, out } = await cli(['quick', '--yes'], {
-      env: { npm_config_user_agent: 'pnpm/11.17.0 npm/? node/v24.15.0 darwin arm64' },
+      env: { npm_config_user_agent: 'pnpm/12.29.0 npm/? node/v24.15.0 darwin arm64' },
     });
     assert.equal(code, 0);
     assert.match(out, /from the marketing template/);
@@ -356,7 +356,7 @@ describe('the command', () => {
       env: {
         ...process.env,
         PATH: `${bin}:${process.env.PATH}`,
-        npm_config_user_agent: 'pnpm/11.17.0 npm/? node/v24 linux x64',
+        npm_config_user_agent: 'pnpm/12.29.0 npm/? node/v24 linux x64',
       },
     });
     assert.equal(result.status, 0, result.stderr);

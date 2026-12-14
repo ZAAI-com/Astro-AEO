@@ -5,7 +5,7 @@ import { detectPackageManager, installCommand, runScript } from './package-manag
 
 test('detects the package manager from npm_config_user_agent', () => {
   assert.equal(detectPackageManager('npm/11.12.1 node/v24.15.0 darwin arm64 workspaces/false'), 'npm');
-  assert.equal(detectPackageManager('pnpm/11.17.0 npm/? node/v24.15.0 darwin arm64'), 'pnpm');
+  assert.equal(detectPackageManager('pnpm/12.29.0 npm/? node/v24.15.0 darwin arm64'), 'pnpm');
   assert.equal(detectPackageManager('yarn/4.9.2 npm/? node/v24.15.0 linux x64'), 'yarn');
   assert.equal(detectPackageManager('bun/1.4.5 npm/? node/v24.3.0 linux x64'), 'bun');
 });
