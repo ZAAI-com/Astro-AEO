@@ -6,10 +6,24 @@ import { link, mkdir, mkdtemp, open, readFile, readdir, rm, symlink, writeFile }
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
-import { FALLBACK_NAME, assertSafePath, insideFolder, inspectTarget, projectFiles, sanitizePackageName, writeFileAt, writeProject } from './scaffold.js';
+import { FALLBACK_NAME, assertSafePath, assertSameFile, insideFolder, inspectTarget, projectFiles, sanitizePackageName, writeFileAt, writeProject } from './scaffold.js';
 
 const scratch = await mkdtemp(join(tmpdir(), 'create-astro-aeo-scaffold-'));
 after(() => rm(scratch, { recursive: true, force: true }));
+
+/**
+ * The stats of a handle opened at `path` with an open that follows a symbolic link there, as
+ * every open on Windows does.
+ * @param {string} path
+ */
+async function openedStats(path) {
+  const handle = await open(path, 'r');
+  try {
+    return await handle.stat({ bigint: true });
+  } finally {
+    await handle.close();
+  }
+}
 
 describe('sanitizePackageName', () => {
   test('keeps a valid name', () => {
@@ -149,6 +163,29 @@ describe('writeProject', () => {
     await assert.rejects(writeFileAt('dangling.txt', join(target, 'dangling.txt'), Buffer.from('x')), /dangling\.txt: something other than a file is there/);
     assert.equal(await readFile(join(outside, 'victim.txt'), 'utf8'), 'safe');
     assert.deepEqual(await readdir(outside), ['victim.txt']);
+  });
+
+  // On Windows the open follows a link at the file's name, so the check after the open is what
+  // refuses a link planted between writeProject's checks and the open. Fed the stats of a handle
+  // opened through such a link, it shows that case on every platform.
+  test('refuses after the open a name that no longer holds the opened file', async () => {
+    const outside = join(scratch, 'outside-same');
+    await mkdir(outside);
+    const victim = join(outside, 'victim.txt');
+    await writeFile(victim, 'safe');
+    const target = join(scratch, 'same-file');
+    await mkdir(target);
+    const destination = join(target, 'victim.txt');
+    await symlink(victim, destination);
+    const throughLink = await openedStats(destination);
+    await assert.rejects(assertSameFile('victim.txt', destination, throughLink), /victim\.txt: something other than a file is there/);
+    await rm(destination);
+    await writeFile(destination, 'other');
+    await assert.rejects(assertSameFile('victim.txt', destination, throughLink), /victim\.txt: the file there changed while it was opened/);
+    await assertSameFile('victim.txt', destination, await openedStats(destination));
+    await rm(destination);
+    await assert.rejects(assertSameFile('victim.txt', destination, throughLink), /victim\.txt: something other than a file is there/);
+    assert.equal(await readFile(victim, 'utf8'), 'safe');
   });
 
   test('refuses at the open a hard link planted after the checks, before truncating it', async () => {

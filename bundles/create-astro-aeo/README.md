@@ -85,11 +85,13 @@ nothing is installed unless `--install` is given.
    `node_modules`, `dist` or other build output), and never writes outside it: every file is
    checked before the first is written, so a refusal (a symbolic link in the folder that leads
    outside it, say) leaves the folder as it was. Each file is opened without following a link at
-   its own name (except on Windows, which lacks that open flag, so there the check just before the
-   open refuses a link) and must be a file no other name links to. The containment is checked, not
-   atomic against a concurrent writer: Node cannot open a file relative to a checked folder, so
-   another process that swaps a folder for a link while the starter runs (or, on Windows, plants a
-   link at a file's name) could still redirect a write.
+   its own name (except on Windows, which lacks that open flag) and must be a file no other name
+   links to. After the open, the starter writes only when that name still holds the opened file,
+   which on Windows refuses a link planted there before anything is written through it. The
+   containment is checked, not atomic against a concurrent writer: Node cannot open a file relative
+   to a checked folder, so another process that swaps a folder for a link while the starter runs
+   could still redirect a write (and, on Windows, a link to a missing file planted at a file's name
+   could still leave an empty file where it leads).
 3. Sets the `name` in `package.json` and pins its `astro-aeo` dependency to
    `^<version in astro-aeo/package.json>`. Relative Markdown links that leave the example (to a sibling
    example, say) become GitHub URLs, because the copy has no siblings. The rest of the example stays

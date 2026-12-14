@@ -86,12 +86,14 @@ export function assertSafePath(path) {
  * file that is also linked from elsewhere (a hard link), is never written through. So a refusal
  * leaves the folder as it was, and nothing outside it changes even with `--force`. Each file is
  * then written through `writeFileAt`, whose open does not follow a link at the file's own name
- * where the platform has `O_NOFOLLOW`; on Windows the check just before the open is the guard.
+ * where the platform has `O_NOFOLLOW`, and which writes only when that name still holds the file
+ * it opened (the guard on Windows, which lacks the flag).
  *
  * The containment is checked, not atomic against a concurrent writer: Node has no `openat`, so a
  * process that replaces a folder on the way with a symbolic link between the last check and the
- * open can still redirect a write, and on Windows so can one that plants a link at the file's own
- * name there. Such a process can already write in the target folder.
+ * open can still redirect a write, and on Windows one that plants a link to a missing file at the
+ * file's own name there can still leave an empty file where the link leads. Such a process can
+ * already write in the target folder.
  *
  * @param {string} target Absolute path.
  * @param {import('./templates.js').TemplateFile[]} files
@@ -133,7 +135,9 @@ export async function writeProject(target, files) {
  * regular file that no other name links to before it is truncated and written, so a link planted
  * after `assertFileOrMissing` is refused and the file it leads to is untouched. Windows lacks
  * `O_NOFOLLOW` and Node offers no other open that refuses a link there, so on Windows the open
- * follows such a link and only `assertFileOrMissing`, just before it, refuses one.
+ * follows such a link; `assertSameFile` then refuses it before anything is written, because the
+ * name holds the link and not the opened file. A link there to a missing file still makes the open
+ * create that file, empty.
  * The truncation waits for that check, unlike `O_TRUNC`, so a refused hard link keeps its content.
  * The open never blocks (`O_NONBLOCK`, where the platform has it): a named pipe with no
  * reader fails it at once (`ENXIO`) instead of blocking until one appears, and one with a reader is
@@ -151,14 +155,32 @@ export async function writeFileAt(path, destination, data) {
     throw error;
   });
   try {
-    const opened = await handle.stat();
+    const opened = await handle.stat({ bigint: true });
     if (!opened.isFile()) throw new Error(`refusing to write ${path}: something other than a file is there`);
-    if (opened.nlink !== 1) throw new Error(`refusing to write ${path}: the file there is also linked from elsewhere`);
+    if (opened.nlink !== 1n) throw new Error(`refusing to write ${path}: the file there is also linked from elsewhere`);
+    await assertSameFile(path, destination, opened);
     await handle.truncate(0);
     await handle.writeFile(data);
   } finally {
     await handle.close();
   }
+}
+
+/**
+ * Refuses to write `path` unless `destination` still names the file that `opened` describes: a
+ * regular file there (not a link to it) with the same device and file ID. Read as bigints, because
+ * Windows file IDs can exceed what a number holds exactly. It catches a link planted at the name
+ * between `assertFileOrMissing` and an open that follows links (Windows), and a file swapped in
+ * after the open.
+ *
+ * @param {string} path Template-relative, for the message.
+ * @param {string} destination Absolute.
+ * @param {import('node:fs').BigIntStats} opened The open handle's `stat({ bigint: true })`.
+ */
+export async function assertSameFile(path, destination, opened) {
+  const named = await lstat(destination, { bigint: true }).catch(() => null);
+  if (!named || !named.isFile()) throw new Error(`refusing to write ${path}: something other than a file is there`);
+  if (named.dev !== opened.dev || named.ino !== opened.ino) throw new Error(`refusing to write ${path}: the file there changed while it was opened`);
 }
 
 /**
