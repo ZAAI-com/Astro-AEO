@@ -83,7 +83,7 @@ reach the deployment or receives a non-2xx page response.
 ```sh
 astro-aeo doctor . --print
 astro-aeo doctor . --print --json
-astro-aeo doctor . --dist dist/client --url https://example.com/
+astro-aeo doctor . --url https://example.com/
 ```
 
 `--print` adds manual configuration advice and examples. It never writes a
@@ -135,9 +135,12 @@ selected or rebuilt. Existing writer decisions determine ownership conflicts,
 including skipped artifact groups. Preserved external ownership is not itself a
 collision. Doctor never creates a new competing output or changes arbitration.
 
-`--dist` defaults to `dist`. A build with `@astrojs/cloudflare` 15 or later writes no `dist/`: its
-pages and Astro-AEO's artifacts land in `.cloudflare/output/v1/workers/default/assets`, the folder
-Cloudflare deploys, so pass that folder as `--dist`.
+Without `--dist`, doctor reads the build folder the ownership ledger names, out of `dist` (a static
+build), `dist/client` (the static half of a server build) and
+`.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build, which writes no
+`dist/`), each also tried with the base path appended, because a Cloudflare 15 build with a `base`
+hands Astro-AEO that subfolder of its assets. When none of them matches, or there is no ledger, it
+reads `dist`. Pass `--dist` for any other output folder; it always wins.
 
 Emitted artifacts are checked against recorded etags. Missing or unsafe files are
 `missing`; altered bytes are `conflicting`. Matching bytes remain `unverified`

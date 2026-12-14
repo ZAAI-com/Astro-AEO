@@ -69,7 +69,7 @@ Options for "report":
 
 Options for "doctor":
   --url <page>      Also probe one deployed page. Without it, local files prove nothing deployed
-  --dist <dir>      Build output directory (default: dist)
+  --dist <dir>      Build output directory (default: the one the last build recorded, else dist)
   --public-dir <d>  Public directory (default: public)
   --provider <name> Check this host's file instead of detecting one (the names "fix" accepts)
   --print           Print evidence-based manual advice without executing or writing config
