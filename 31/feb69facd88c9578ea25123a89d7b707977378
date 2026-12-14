@@ -1,0 +1,42 @@
+examples/README.md
+  s_e4ca969cff1aef::t_1123135667b5c3 31
+astro-aeo/release/README.md
+  s_e4ca969cff1aef::t_1123135667b5c3 338-340
+bundles/create-astro-aeo/src/scaffold.test.js
+  s_e4ca969cff1aef::t_bced34e0b80f76 5
+  s_e4ca969cff1aef::t_714fbb47dedcfb 191-211
+  s_e4ca969cff1aef::t_ebd61d0ae4fbfd 212-213
+astro-aeo/docs/STANDARDS_AND_COMPATIBILITY.md
+  s_e4ca969cff1aef::t_1123135667b5c3 31-32,41
+astro-aeo/release/compatibility-report.mjs
+  s_e4ca969cff1aef::t_1123135667b5c3 48,65
+astro-aeo/src/commands/doctor/fix/fix.test.js
+  s_e4ca969cff1aef::t_2dda2126eccc36 230,235-237
+  s_e4ca969cff1aef::t_798cb184095161 238-240
+astro-aeo/src/commands/doctor/doctor.test.js
+  s_e4ca969cff1aef::t_5d095b315cbd26 331-332
+examples/emdash-starter/README.md
+  s_e4ca969cff1aef::t_051609f7b5f823 6-9
+  s_e4ca969cff1aef::t_2f9d2ad0485a46 5
+  s_e4ca969cff1aef::t_1123135667b5c3 3-4
+astro-aeo/testing/checks/check-example-links.test.js
+  s_e4ca969cff1aef::t_15d2e7e13c8b2a 131-144
+astro-aeo/testing/checks/check-example-links.mjs
+  s_e4ca969cff1aef::t_aed3173596a440 92-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "31feb69facd88c9578ea25123a89d7b707977378",
+  "prompts": {},
+  "sessions": {
+    "s_e4ca969cff1aef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3efd24a-ceb5-40e4-a900-6b72008fac0c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
