@@ -1,0 +1,27 @@
+astro-aeo/src/commands/audit/cli/audit.js
+  s_e4ca969cff1aef::t_cbcc4863e79a65 118-123,125-126
+  s_e4ca969cff1aef::t_a71bb5d88b67b8 198-213
+  s_e4ca969cff1aef::t_14efec4c17effe 214
+astro-aeo/src/commands/audit/README.md
+  s_e4ca969cff1aef::t_aeefd12411b84f 26-31
+astro-aeo/src/commands/audit/cli/audit-cli.test.js
+  s_e4ca969cff1aef::t_8f58378c976f58 2
+  s_e4ca969cff1aef::t_ca7e4a953db686 82-106
+  s_e4ca969cff1aef::t_f731c3134ed165 107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6c912d3aaea9d89abdfc7653302d587a27be9d15",
+  "prompts": {},
+  "sessions": {
+    "s_e4ca969cff1aef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3efd24a-ceb5-40e4-a900-6b72008fac0c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
