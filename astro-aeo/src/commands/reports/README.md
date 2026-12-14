@@ -95,9 +95,19 @@ timestamps or raw diagnostics.
 
 ### Inspect
 
-`report inspect [project]` joins snapshot v1, optional trace v1, and the default
-`dist/llms/manifest.json` when available. Use `--manifest <file>` for another emitted manifest,
+`report inspect [project]` joins snapshot v1, optional trace v1, and the build folder's
+`llms/manifest.json` when available. Use `--manifest <file>` for another emitted manifest,
 `--dist <dir>` for a custom output location, and repeatable `--page <glob>` to select routes.
+
+Without `--dist`, `inspect` and `rag` read the build folder the ownership ledger names, out of
+`dist` (a static build), `dist/client` (the static half of a server build) and
+`.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build), each also tried
+with the base path appended. The base path is read decoded; one with a malformed escape, or with an
+empty, `.` or `..` part or a part holding a slash (`%2F`), a backslash or a NUL, is not appended. A
+folder that is missing (deleted since the build) or has a link at or below the project is not used,
+so a ledger cannot lead a report outside the project. When none of them is used, or there is no
+ledger, they read `dist`. An explicit `--dist` always wins. The ledger only names the folder: the reports
+still validate it, and a mismatch stays a warning.
 
 The report exposes component hashes, sanitized stage outcomes, renderer/source strategies,
 graph provenance counts, transform owners, diagnostic counts, companion hashes and token
@@ -107,8 +117,9 @@ compared with snapshot ownership etags instead. Selection does not rewrite or de
 
 ### Graph
 
-`report graph [file]` defaults to `dist/schema/graph.jsonld`; choose an explicit path when
-your graph artifact uses a custom destination. It extracts JSON-LD nodes and references
+`report graph [file]` defaults to `schema/graph.jsonld` in the build folder of the project it runs
+in (found as for `inspect`, else `dist`); choose an explicit path when your graph artifact uses a
+custom destination. It extracts JSON-LD nodes and references
 without resolving `@context` or fetching linked IDs. A typed or named entity without an
 `@id`, such as an embedded author, becomes its own node with a content-derived `_:` ID and
 an edge from the entity that contains it. `--type <type>`, `--node <ID>`, and

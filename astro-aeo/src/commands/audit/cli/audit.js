@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import { UnsafeAuditRootError, auditDist } from '../local.js';
 import { AuditTargetError, LIVE_DEFAULTS, auditLive } from '../live.js';
 import { createAuditReport } from '../report.js';
+import { isUnlinkedDirectory, readRecordedBuild } from '../../../base/output/build/ownership.js';
 import { isAuditFormat, renderAuditReport } from './formats/audit-formats.js';
 import { sameFile, writeOutput } from '../../cli/io.js';
 import { failsGate } from '../../cli/formatting.js';
@@ -68,7 +69,11 @@ export async function runAudit(args, context) {
   if (schemaTarget !== 'schema' && schemaTarget !== 'google') {
     throw new AuditInvocationError('--schema-target must be schema or google');
   }
-  const target = positionals[0] ?? 'dist';
+  // The build the ledger of the project the audit runs in records: its folder (`dist/client`, a
+  // Cloudflare 15 assets folder) is the default target and the sign that a target is this project's.
+  const recordedBuild = readRecordedBuild(cwd);
+  const recorded = recordedBuild?.folder ?? null;
+  const target = positionals[0] ?? recorded ?? 'dist';
   const live = /^https?:\/\//i.test(target);
   // GitHub reads SARIF and annotation paths alike from the repository root. An empty
   // --github-output writes nothing (as the exports below skip it), so it does not count.
@@ -110,7 +115,16 @@ export async function runAudit(args, context) {
       throw new AuditInvocationError(`build directory not found: ${target}`);
     }
     try {
-      result = auditDist(distDir, { base: values.base, heuristics: values.heuristics, schemaTarget, allowLoopback: values['allow-loopback'] });
+      // The folder the ledger records, however the target spells it (`DIST` for `dist` on a
+      // case-insensitive file system), is audited by the recorded path, which the ledger's identity
+      // hashes. Its build evidence sits in the project, not always in the folder's parent. A link
+      // to it is not that folder: auditDist refuses a build folder reached through a link.
+      const recordedDir = recorded === null ? null : resolve(cwd, recorded);
+      const isRecorded = recordedDir !== null && sameFolder(recordedDir, distDir) && isUnlinkedDirectory(distDir);
+      const projectRoot = isRecorded ? resolve(cwd) : undefined;
+      // That build's base path applies to its folder unless --base names another.
+      const base = values.base ?? (isRecorded ? recordedBuild?.base : undefined);
+      result = auditDist(isRecorded && recordedDir ? recordedDir : distDir, { base, heuristics: values.heuristics, schemaTarget, allowLoopback: values['allow-loopback'], ...(projectRoot ? { projectRoot } : {}) });
     } catch (error) {
       if (error instanceof UnsafeAuditRootError) throw new AuditInvocationError(error.message);
       throw error;
@@ -181,4 +195,21 @@ function integer(flag, value, fallback, minimum, maximum) {
     throw new AuditInvocationError(`${flag} must be a whole number ${range}${flag === '--max-pages' ? ', or "unlimited"' : ''}`);
   }
   return number;
+}
+
+/**
+ * Whether two paths name one folder: the same string, or the same device and file ID, as `DIST` and
+ * `dist` do on a case-insensitive file system. Read as bigints, because Windows file IDs can exceed
+ * what a number holds exactly.
+ * @param {string} a @param {string} b
+ */
+function sameFolder(a, b) {
+  if (a === b) return true;
+  try {
+    const first = statSync(a, { bigint: true });
+    const second = statSync(b, { bigint: true });
+    return first.isDirectory() && first.dev === second.dev && first.ino === second.ino;
+  } catch {
+    return false;
+  }
 }

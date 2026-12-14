@@ -178,20 +178,24 @@ permissions:
 steps:
   - uses: actions/checkout@v4
   - run: npm ci && npm run build
-  - uses: ZAAI-com/Astro-AEO@2.3.0
+  - uses: ZAAI-com/Astro-AEO@2.4.0
     with:
-      target: dist            # or a deployed URL
       fail-on: error          # error, warning or none
 ```
 
 The action runs the `astro-aeo` your project installed, writes a SARIF report, uploads it to GitHub code
 scanning, adds a Markdown summary to the job, and only then reports the audit's exit status, so findings
 are uploaded even when they fail the job. Set `upload-sarif: 'false'` where the workflow lacks
-`security-events: write`, such as a pull request from a fork. Other inputs: `working-directory`,
-`sarif-file`, and `args` for extra `audit` flags.
+`security-events: write`, such as a pull request from a fork. Without `target`, the action audits
+the folder your last build recorded, as `astro-aeo audit` does without one: `dist`, `dist/client`
+for a server build, or the assets folder of an `@astrojs/cloudflare` 15 build. It audits `dist` when
+no build is recorded, when the record cannot be used (its folder was deleted since the build, for
+one), or when your `astro-aeo` is older than 2.4.0. Set `target` for a build folder of your own (a
+custom `outDir`) or a deployed URL. Other inputs: `working-directory`, `sarif-file`, and `args` for
+extra `audit` flags.
 
 Code scanning reads SARIF file paths from the repository root, and GitHub reads annotation paths the
-same way. When `target` is a folder inside the repository and your project has `astro-aeo` 2.2.0
+same way. When the audited folder is inside the repository and your project has `astro-aeo` 2.2.0
 or later, the action passes that folder's path from the repository root as `--sarif-root`, so
 `working-directory: site` with `target: dist` reports `site/dist/blog/index.html`, and a source
 file named by a build diagnostic as `site/src/...`. With `astro-aeo` 2.3.0 or later the pull

@@ -1,4 +1,4 @@
-name: Astro-AEO audit
+name: Astro-AEO
 description: Audit an Astro build for Answer Engine Optimization and report the findings to GitHub code scanning.
 author: ZAAI
 branding:
@@ -7,8 +7,8 @@ branding:
 
 inputs:
   target:
-    description: Build directory or deployed URL to audit.
-    default: dist
+    description: 'Build directory or deployed URL to audit. Empty (the default): the folder the last build recorded, as `astro-aeo audit` picks it without a target (`dist`, `dist/client` for a server build, or the assets folder of an `@astrojs/cloudflare` 15 build), else `dist`.'
+    default: ''
   working-directory:
     description: Directory of the Astro project, where astro-aeo is installed.
     default: .
@@ -51,6 +51,24 @@ runs:
         annotations=$(mktemp)
         summary=$(mktemp)
         trap 'rm -f "$annotations" "$summary"' EXIT
+        # An empty target is the folder the project's last build recorded, found by the installed
+        # package's own code, so the SARIF paths below can name it. A package older than 2.4.0, or no
+        # recorded build, means dist, the CLI's own default.
+        if [ -z "$AEO_TARGET" ]; then
+          AEO_TARGET=$(node --input-type=module -e '
+            import { createRequire } from "node:module";
+            import { dirname, join } from "node:path";
+            import { pathToFileURL } from "node:url";
+            try {
+              const manifest = createRequire(join(process.cwd(), "package.json")).resolve("astro-aeo/package.json");
+              const { readRecordedOutputFolder } = await import(pathToFileURL(join(dirname(manifest), "src/base/output/build/ownership.js")).href);
+              const folder = typeof readRecordedOutputFolder === "function" ? readRecordedOutputFolder(process.cwd()) : null;
+              if (typeof folder === "string" && folder) process.stdout.write(folder);
+            } catch {}
+          ' 2>/dev/null)
+          [ -n "$AEO_TARGET" ] || AEO_TARGET=dist
+          export AEO_TARGET
+        fi
         # Code scanning reads SARIF paths from the repository root. When the target is a folder inside
         # the repository and the installed CLI knows --sarif-root (2.2.0 and later), pass the folder's
         # path from there. A URL target has no files; --sarif-root in args overrides this.
@@ -106,7 +124,7 @@ runs:
         exit 0
 
     - if: ${{ inputs.upload-sarif == 'true' && steps.audit.outputs.sarif-written == 'true' }}
-      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
       with:
         sarif_file: ${{ steps.audit.outputs.sarif-file }}
         category: astro-aeo

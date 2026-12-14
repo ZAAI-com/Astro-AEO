@@ -14,6 +14,15 @@ deployed digest before submission. `private` uses only the transferred CI acknow
 there; an explicit `submit: "changed"` is resolved to `"all"` with a warning. The default queue is
 `.astro/aeo-cache/indexnow/pending-v1.json`.
 
+Without a build folder, `indexnow prepare` reads the one the project's ownership ledger names:
+`dist`, `dist/client` (the static half of a server build) or
+`.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build), each also tried
+with the base path appended, else `dist`. The base path is read decoded; one with a malformed
+escape, or with an empty, `.` or `..` part or a part holding a slash (`%2F`), a backslash or a NUL,
+is not appended. A folder that is missing (deleted since the build) or has a link at or below the
+project is not used, so a ledger cannot lead the command outside the project. It looks for the
+built public state file there.
+
 `indexnow prepare --source config` reuses the last build's cached input with the options of the
 configuration it loads. It recomputes the origins it may notify from that configuration exactly as
 a build does (only the primary origin in `public` mode), and leaves out any other origin, such as

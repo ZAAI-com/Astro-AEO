@@ -1,7 +1,7 @@
 # Audit and content advice
 
 ```bash
-npx astro-aeo audit                          # audits ./dist
+npx astro-aeo audit                          # audits the last build's folder
 npx astro-aeo audit dist --format sarif --output aeo.sarif
 npx astro-aeo audit https://example.com/ --max-pages 200
 ```
@@ -20,6 +20,21 @@ internal callers. Without this metadata, relative links are still checked, but a
 skipped: a canonical link alone does not establish the deployment's origin. External links are
 never fetched by an offline audit.
 
+Without a target, `audit` reads the build folder the ownership ledger of the project it runs in
+names: `dist` (a static build), `dist/client` (the static half of a server build) or
+`.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build), each also tried
+with the base path appended, else `dist`. The base path is read decoded; one with a malformed
+escape, or with an empty, `.` or `..` part or a part holding a slash (`%2F`), a backslash or a NUL,
+is not appended. A folder that is missing (deleted since the build) or has a link at or below the
+project is not used, so a ledger cannot lead the audit outside the project. When that ledger names
+the folder being audited, given or not, the build evidence is read from the project the audit runs
+in rather than from the folder's parent, so a nested build folder still has its diagnostics and
+ownership checked, and the folder is audited with the build's base path unless `--base` names
+another. Another spelling of that folder (`DIST` on a case-insensitive file system) counts as it; a
+link to it does not, and is refused like any linked build folder. A corpus manifest that writes the
+same base encoded (`/caf%C3%A9` for `/café`, as a config may spell it) is not reported as a base
+mismatch; `validate` still compares the two spellings exactly.
+
 Markdown quality checks use the generated companion paths (`/guide.md` for `/guide/index.html`).
 An offline audit refuses a build directory reached through a symbolic link, including a linked parent.
 Live audits report failed advertised companions and isolate response-body timeouts to the affected
@@ -36,7 +51,7 @@ attributes are checked both offline and live, except on noindex pages.
 | `--discovery` | URL only. Opt in to bounded discovery, sitemap, and manifest/content checks. |
 | `--discovery-base <path>` | URL only, requires `--discovery`. Deployment base (default `/`). |
 | `--no-score` | Omit scores and per-finding deductions. |
-| `--base <path>` | Base path of a build directory. |
+| `--base <path>` | Base path of a build directory. Without it, the base the project's ledger records for the audited folder, if any. |
 | `--max-pages <n>` | URL only. Page cap, default `500`, or `unlimited`. |
 | `--allow-origin <origin>` | URL only, repeatable. Another origin the crawl may follow. |
 | `--timeout <ms>` | URL only. Per-request timeout, default `10000`. |

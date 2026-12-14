@@ -1,11 +1,12 @@
 # EmDash Starter template example
 
-A thin mirror of EmDash's **Starter** template (`npm create emdash@latest -- --template starter`) at
-EmDash 1.0.1: the same routes, collections, and seed content, with plain markup instead of the
-template's styling and without the remote sample images. It shows what `emdashAeo()` does for a site
-scaffolded from that template. The [emdash](../emdash/) example shows a site that mixes templates,
-and [emdash-cloudflare](../emdash-cloudflare/) shows the Cloudflare wiring, which leaves these
-options unchanged.
+A thin mirror of EmDash's **Starter** template (`npm create emdash@latest -- --template starter`) as
+it was at EmDash 1.0.1 (the example runs on the EmDash its `package.json` names): the same routes,
+collections, and seed content, with plain markup instead of the template's styling and without the
+remote sample images. It shows what `emdashAeo()` does for a site scaffolded from that template.
+The [emdash](../emdash/) example shows a site that mixes templates, and
+[emdash-cloudflare](../emdash-cloudflare/) shows the Cloudflare wiring, which leaves these options
+unchanged.
 
 To add Astro-AEO to your own Starter site, install `astro-aeo` and add one integration after
 `emdash()`:

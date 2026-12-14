@@ -4,7 +4,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSyn
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { deploymentFactsPath } from '../../base/cache/deployment-facts.js';
-import { fileEtag, isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest, resolveRecordedOutputPath } from '../../base/output/build/ownership.js';
+import { fileEtag, isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest, readRecordedOutputFolder, resolveRecordedOutputPath } from '../../base/output/build/ownership.js';
 import { extractPageFacts } from '../audit/facts.js';
 import { EDGE_MANIFEST_PATHNAME, readEdgeManifest } from '../../request/edge/runtime/handler.js';
 import { ACCEPT_CONTRACT } from '../../base/shared/http/accept-contract.js';
@@ -61,7 +61,7 @@ export async function runDoctor(args, context = {}) {
       allowPositionals: true,
       options: {
         url: { type: 'string' },
-        dist: { type: 'string', default: 'dist' },
+        dist: { type: 'string' },
         'public-dir': { type: 'string', default: 'public' },
         provider: { type: 'string' },
         json: { type: 'boolean', default: false },
@@ -86,7 +86,8 @@ export async function runDoctor(args, context = {}) {
   const linkedParent = projectDir !== requested;
 
   const facts = readFacts(projectDir);
-  const typedDist = resolve(requested, parsed.values.dist ?? 'dist');
+  // Without --dist, the build folder the ledger records (`dist/client`, a Cloudflare 15 assets folder).
+  const typedDist = resolve(requested, parsed.values.dist ?? readRecordedOutputFolder(requested) ?? 'dist');
   // A build folder linked at or below the project keeps its typed path, so its
   // artifacts stay unread. Only linked folders above the project are resolved.
   const distDir = existsSync(typedDist) && !linkedBelow(requested, typedDist) ? realpathSync(typedDist) : typedDist;

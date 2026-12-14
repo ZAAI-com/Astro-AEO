@@ -4,6 +4,8 @@ dist/
 .netlify/
 .vercel/
 .wrangler/
+# @astrojs/cloudflare 15 writes its build output and local state here.
+.cloudflare/
 # The config-compat fixture builds twice, once per configuration era, and diffs them.
 dist-legacy/
 dist-canonical/

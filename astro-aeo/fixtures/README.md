@@ -14,7 +14,7 @@ Biome and Vitest's file search both leave this folder alone, so neither tool rew
 | `html/` | `extract-real`: markup copied from live pages, with the Markdown each one converts to | `src/content/extract/real-pages.test.js` |
 | `corpus/` | `plan-matrix`: one text snapshot per cell of the corpus planner matrix, plus the hook order | `src/content/corpus/corpus-plan-matrix.test.js` |
 | `consumers/` | `types-consumer` (TypeScript 5.5) and `js-consumer` (JavaScript with JSDoc) | `pnpm run test:types`, `pnpm run test:types:js` |
-| `adapters/` | One project per adapter (`node`, `cloudflare`, `deno`, `netlify`, `vercel`, `static-cloudflare`), the two benchmark baseline apps, and `shared/` (pages and modules the adapter projects import) | `src/request/serving/adapter-build.adapters.test.js`, `adapter-runtime.adapters.test.js`, `static-cloudflare.adapters.test.js`, `testing/test-node-server-compat.mjs`, the benchmark scripts |
+| `adapters/` | One project per adapter (`node`, `cloudflare`, `deno`, `netlify`, `vercel`, `static-cloudflare`), the two benchmark baseline apps, and `shared/` (pages and modules the adapter projects import). The two Cloudflare projects configure their Worker in `cloudflare.config.ts` and build into `.cloudflare/output/v1/` (`@astrojs/cloudflare` 15) | `src/request/serving/adapter-build.adapters.test.js`, `adapter-runtime.adapters.test.js`, `static-cloudflare.adapters.test.js`, `testing/test-node-server-compat.mjs`, the benchmark scripts |
 | `shared/` | `TabPanels.astro`, imported by the `demo` and `ssr-node` sites | The tab panel contract in `testing/contracts/tab-panels.js` |
 
 | Site | Used by |

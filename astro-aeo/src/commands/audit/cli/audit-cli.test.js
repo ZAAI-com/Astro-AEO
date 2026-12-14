@@ -1,11 +1,12 @@
 // @ts-check
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { AuditInvocationError, runAudit } from './audit.js';
 import { CLI_BIN, PACKAGE_ROOT, fixture } from '../../../../testing/paths.js';
+import { outputRootId } from '../../../base/output/build/ownership.js';
 
 const VALID = fixture('prebuilt', 'dist-valid');
 const BROKEN = fixture('prebuilt', 'dist-broken');
@@ -45,6 +46,116 @@ describe('audit CLI', () => {
     expect(validate.status, validate.stdout + validate.stderr).toBe(0);
     const report = JSON.parse(audit([dist, '--format', 'json', '--fail-on', 'none']).stdout);
     expect(report.findings.filter((finding) => finding.ruleId === 'robots-unknown-line')).toEqual([]);
+  });
+
+  test.each(['dist/client', '.cloudflare/output/v1/workers/default/assets'])('audits the build folder the ledger records (%s) with its build evidence', async (folder) => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-recorded-')));
+    roots.push(root);
+    cpSync(VALID, join(root, folder), { recursive: true });
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(join(root, folder)), base: '/', artifacts: [], groups: [] }));
+    const context = { version: '2.0.0', cwd: root };
+    const unavailable = 'Private build evidence is unavailable.';
+    const found = JSON.parse((await runAudit(['--format', 'json', '--fail-on', 'none'], context)).output);
+    expect(found.target).toEqual({ kind: 'dist', value: folder });
+    expect(JSON.stringify(found.scores.applicability)).not.toContain(unavailable);
+    // Named explicitly, the folder still takes its evidence from the project, not from its parent.
+    const named = JSON.parse((await runAudit([folder, '--format', 'json', '--fail-on', 'none'], context)).output);
+    expect(named.findings).toEqual(found.findings);
+    expect(JSON.stringify(named.scores.applicability)).not.toContain(unavailable);
+  });
+
+  test.each(['dist', '.cloudflare/output/v1/workers/default/assets/docs'])('audits the folder the ledger records (%s) with its base path unless --base names another', async (folder) => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-base-')));
+    roots.push(root);
+    cpSync(VALID, join(root, folder), { recursive: true });
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(join(root, folder)), base: '/docs/', artifacts: [], groups: [] }));
+    const context = { version: '2.0.0', cwd: root };
+    const findings = async (/** @type {string[]} */ args) => JSON.parse((await runAudit([...args, '--format', 'json', '--fail-on', 'none'], context)).output).findings;
+    const recorded = await findings([]);
+    expect(recorded).toEqual(await findings(['--base', '/docs']));
+    expect(await findings([folder])).toEqual(recorded);
+    expect(await findings(['--base', '/'])).not.toEqual(recorded);
+  });
+
+  test('takes a base the ledger records encoded in its decoded form, as --base spells it', async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-encoded-')));
+    roots.push(root);
+    cpSync(VALID, join(root, 'dist'), { recursive: true });
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(join(root, 'dist')), base: '/caf%C3%A9/', artifacts: [], groups: [] }));
+    const context = { version: '2.0.0', cwd: root };
+    const findings = async (/** @type {string[]} */ args) => JSON.parse((await runAudit([...args, '--format', 'json', '--fail-on', 'none'], context)).output).findings;
+    expect(await findings([])).toEqual(await findings(['--base', '/café']));
+  });
+
+  // Links carry the base encoded; the audit compares them decoded, so a link under the base is checked.
+  test('reports a broken link under a base the ledger records encoded, and finds the home page under it', async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-encoded-links-')));
+    roots.push(root);
+    cpSync(VALID, join(root, 'dist'), { recursive: true });
+    const index = join(root, 'dist', 'index.html');
+    writeFileSync(index, readFileSync(index, 'utf8').replace('</body>', '<p><a href="/caf%C3%A9/missing/">Missing</a> <a href="/caf%C3%A9/">Home</a></p></body>'));
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(join(root, 'dist')), base: '/caf%C3%A9/', artifacts: [], groups: [] }));
+    const report = JSON.parse((await runAudit(['--format', 'json', '--fail-on', 'none'], { version: '2.0.0', cwd: root })).output);
+    const broken = report.findings.filter((/** @type {any} */ finding) => finding.ruleId === 'link-internal-broken').map((/** @type {any} */ finding) => finding.evidence);
+    expect(broken).toContain('/caf%C3%A9/missing/');
+    expect(broken).not.toContain('/caf%C3%A9/');
+  });
+
+  // A config may write the base encoded: the corpus manifest keeps that spelling, the audit reads
+  // the ledger's base decoded, and both name the same path. `validate` still compares them exactly.
+  test('accepts a corpus manifest that writes the recorded base encoded', async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-manifest-base-')));
+    roots.push(root);
+    const dist = join(root, 'dist');
+    cpSync(VALID, dist, { recursive: true });
+    mkdirSync(join(dist, 'llms'));
+    const manifest = { version: 1, origin: 'https://example.test', base: '/caf%C3%A9', tokenizer: { name: 't', version: '1', approximate: true }, locales: ['en'], pages: [], artifacts: [{}] };
+    writeFileSync(join(dist, 'llms', 'manifest.json'), JSON.stringify(manifest));
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(dist), base: '/caf%C3%A9/', artifacts: [], groups: [] }));
+    const ruleIds = async (/** @type {string[]} */ args) => JSON.parse((await runAudit([...args, '--format', 'json', '--fail-on', 'none'], { version: '2.0.0', cwd: root })).output).findings.map((/** @type {any} */ finding) => finding.ruleId);
+    expect(await ruleIds([])).not.toContain('corpus-manifest-base');
+    expect(await ruleIds(['--base', '/café'])).not.toContain('corpus-manifest-base');
+    expect(await ruleIds(['--base', '/other'])).toContain('corpus-manifest-base');
+    const validate = spawnSync(process.execPath, [CLI_BIN, 'validate', dist, '--base', '/café', '--json'], { encoding: 'utf8' });
+    expect(validate.stdout).toContain('corpus-manifest-base');
+
+    // An ASCII base can be written encoded too: the ledger records `/d%6Fcs` as `/docs`.
+    writeFileSync(join(dist, 'llms', 'manifest.json'), JSON.stringify({ ...manifest, base: '/d%6Fcs' }));
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(dist), base: '/docs/', artifacts: [], groups: [] }));
+    expect(await ruleIds([])).not.toContain('corpus-manifest-base');
+  });
+
+  // On a case-insensitive file system `DIST` is the folder the ledger records as `dist`.
+  test('treats another spelling of the recorded folder as that folder', async (context) => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-case-')));
+    roots.push(root);
+    cpSync(VALID, join(root, 'dist'), { recursive: true });
+    if (!existsSync(join(root, 'DIST'))) context.skip();
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(join(root, 'dist')), base: '/docs/', artifacts: [], groups: [] }));
+    const audit = async (/** @type {string[]} */ args) => JSON.parse((await runAudit([...args, '--format', 'json', '--fail-on', 'none'], { version: '2.0.0', cwd: root })).output);
+    const recorded = await audit([]);
+    const spelled = await audit(['DIST']);
+    expect(spelled.findings).toEqual(recorded.findings);
+    expect(spelled.scores).toEqual(recorded.scores);
+  });
+
+  test('refuses a link to the recorded build folder, as it refuses any linked build folder', async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-alias-')));
+    roots.push(root);
+    cpSync(VALID, join(root, 'dist'), { recursive: true });
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(join(root, 'dist')), base: '/', artifacts: [], groups: [] }));
+    symlinkSync(join(root, 'dist'), join(root, 'alias'));
+    const result = spawnSync(process.execPath, [CLI_BIN, 'audit', 'alias'], { encoding: 'utf8', cwd: root });
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('symbolic link');
+    expect(spawnSync(process.execPath, [CLI_BIN, 'audit', '--fail-on', 'none'], { encoding: 'utf8', cwd: root }).status).toBe(0);
   });
 
   test('refuses a symlinked build root with invocation status 2', () => {

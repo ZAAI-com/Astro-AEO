@@ -1,7 +1,7 @@
 // @ts-check
 // The package manager that started this CLI, for the install step and the next steps.
 // A package manager running a script sets `npm_config_user_agent`, which starts with the
-// manager's name, for example `pnpm/11.17.0 npm/? node/v24.15.0 darwin arm64` for
+// manager's name, for example `pnpm/12.29.0 npm/? node/v24.15.0 darwin arm64` for
 // `pnpm run create`. Started with `node` directly, the CLI has no agent and assumes npm.
 
 /** @typedef {'npm' | 'pnpm' | 'yarn' | 'bun'} PackageManager */

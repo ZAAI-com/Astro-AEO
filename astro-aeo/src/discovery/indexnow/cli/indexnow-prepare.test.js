@@ -6,6 +6,7 @@ import * as privateLock from '../../../base/cache/private-lock.js';
 import { createIndexNowStateManifest, parseIndexNowAcknowledgment, parseIndexNowQueue, serializeIndexNowPrepareInput, sha256 } from '../build/indexnow-state.js';
 import { writePrivateFile } from './indexnow-io.js';
 import { prepareIndexNow } from './indexnow-prepare.js';
+import { outputRootId } from '../../../base/output/build/ownership.js';
 
 const roots = [];
 afterEach(() => {
@@ -244,6 +245,39 @@ describe('indexnow prepare', () => {
     const result = await prepareIndexNow(dist, {
       projectRoot: root,
       fetch: async () => new Response(JSON.stringify(built), { status: 200 }),
+    });
+    const queue = parseIndexNowQueue(JSON.parse(readFileSync(result.queuePath, 'utf8')));
+    expect(queue.origins[0].targetDigest).toBe(built.digest);
+  });
+
+  test('reads the build folder the ledger records when none is given', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'astro-aeo-indexnow-'));
+    roots.push(root);
+    const dist = join(root, 'dist', 'client');
+    writePrivateFile(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(dist), base: '/', artifacts: [], groups: [] }));
+    writePrivateFile(
+      join(root, '.astro', 'aeo-cache', 'indexnow', 'prepare-input-v1.json'),
+      serializeIndexNowPrepareInput({
+        version: 1,
+        projectRoot: root,
+        mode: 'public',
+        submit: 'changed',
+        strict: false,
+        base: '',
+        statePathname: '/.well-known/astro-aeo-indexnow-v1.json',
+        key: { source: 'env' },
+        origins: [{ origin: 'https://example.com' }],
+        current: [fp('a')],
+      }),
+    );
+    // The built state differs from the deployed one, so the target shows which file was read.
+    const built = createIndexNowStateManifest('https://example.com', [fp('a')], [fp('newer-ack')]);
+    writePrivateFile(join(dist, '.well-known', 'astro-aeo-indexnow-v1.json'), `${JSON.stringify(built, null, 2)}\n`);
+    const deployed = createIndexNowStateManifest('https://example.com', [fp('old')], [fp('older-ack')]);
+
+    const result = await prepareIndexNow(undefined, {
+      projectRoot: root,
+      fetch: async () => new Response(JSON.stringify(deployed), { status: 200 }),
     });
     const queue = parseIndexNowQueue(JSON.parse(readFileSync(result.queuePath, 'utf8')));
     expect(queue.origins[0].targetDigest).toBe(built.digest);

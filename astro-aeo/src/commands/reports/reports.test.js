@@ -19,6 +19,7 @@ import { BUILTIN_TOKENIZER_IDENTITY, countApproximateTokens } from '../../conten
 import { renderMarkdownDocument } from '../../content/markdown/markdown-doc.js';
 import { resolveConfig } from '../../engine/config/config.js';
 import { renderHtml } from '../audit/cli/formats/html.js';
+import { outputRootId } from '../../base/output/build/ownership.js';
 import { createAuditReport } from '../audit/report.js';
 
 let root;
@@ -698,6 +699,27 @@ describe('report identities and malformed contracts', () => {
     expect(result.warnings).toEqual(expect.arrayContaining(['Ownership and selected build output digest mismatch.', 'Deployment and ownership digest mismatch.', 'Snapshot and ownership artifact evidence mismatch.']));
     expect(result.output).not.toContain(root);
     expect(result.output).not.toContain('outputRootId');
+  });
+  it.each([
+    ['dist/client', '/'],
+    ['.cloudflare/output/v1/workers/default/assets', '/'],
+    ['.cloudflare/output/v1/workers/default/assets/docs', '/docs'],
+  ])('inspect and rag read the recorded build folder %s without --dist', async (folder, base) => {
+    const mismatch = 'Ownership and selected build output digest mismatch.';
+    await seed('pages-v1.json', snapshot());
+    await seed('ownership-v1.json', { version: 1, outputRootId: outputRootId(join(root, folder)), base, artifacts: [], groups: [] });
+    await mkdir(join(root, folder), { recursive: true });
+    await writeFile(join(root, folder, 'guide.md'), '# Guide\n');
+    expect((await runReport(['inspect', '--format', 'json'], { cwd: root })).warnings).not.toContain(mismatch);
+    const rag = await runReport(['rag', '--origin', 'https://example.test', '--format', 'json'], { cwd: root });
+    expect(rag.report.records.map((record) => record.metadata.pathname)).toContain('/guide');
+    // The found folder's companions stay protected from an export, and an explicit --dist still wins.
+    await expect(runReport(['rag', '--origin', 'https://example.test', '--output', join(folder, 'out.md')], { cwd: root })).rejects.toThrow('build companions');
+    expect((await runReport(['inspect', '--dist', 'dist', '--format', 'json'], { cwd: root })).warnings).toContain(mismatch);
+    // graph reads schema/graph.jsonld from the same folder when no file is named.
+    await mkdir(join(root, folder, 'schema'));
+    await writeFile(join(root, folder, 'schema', 'graph.jsonld'), JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@id': 'https://example.test/a', '@type': 'Article', name: 'A' }] }));
+    expect((await runReport(['graph', '--format', 'json'], { cwd: root })).report.nodes).toHaveLength(1);
   });
   it('flags artifacts present only in ownership and differing byte lengths', async () => {
     const owned = {

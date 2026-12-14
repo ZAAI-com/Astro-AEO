@@ -16,8 +16,8 @@ gates). Read a folder's README before you change it.
 ## Development setup
 
 The published package supports Node 22.22.1 or newer. Contributors need Node 22.23.4 or
-newer, because the locked Astro 7.4 development dependency requires it (pnpm 11 alone needs
-22.13); Node 24 is recommended and matches the primary CI environment.
+newer, because the locked Astro 7.5 development dependency requires it (pnpm 12 itself is a
+native binary); Node 24 is recommended and matches the primary CI environment.
 
 Run these from the repository root; each delegates to the package:
 

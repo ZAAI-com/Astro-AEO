@@ -2,6 +2,30 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 2.4.0
+
+### Minor Changes
+
+- Finding the build folder:
+
+  - `doctor`, `audit`, `report inspect`, `report rag`, `report graph` and `indexnow prepare` find the build folder when none is given. They read the folder the last build's ownership ledger names, out of `dist`, `dist/client` (the static half of a server build) and `.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build), each also with the base path appended, and fall back to `dist`. A folder given on the command line, such as `--dist`, still wins. Before, they always read `dist`, so on a server build or a Cloudflare 15 build `audit` stopped with "build directory not found: dist" or audited both halves of a server build together, `doctor` reported the build evidence as `conflicting`, `report inspect` warned "Ownership and selected build output digest mismatch." and `report rag` failed, until the right folder was named.
+  - `audit` reads the build evidence from the project it runs in whenever that project's ledger names the audited folder, given or not. Before, it looked in the folder's parent, so an audit of `dist/client` or of a Cloudflare 15 assets folder reported "Private build evidence is unavailable." and skipped the build's diagnostics and ownership checks. Such an audit can now report build findings and a `build` score.
+  - `audit` also takes that build's base path when `--base` is not given, so a build under a `base` such as `/docs/` is audited with it. Before, it was audited as if at the root unless `--base` was passed. The folder counts as the recorded one however the command line spells it, such as `DIST` on a case-insensitive file system, but a link to it is refused like any linked build folder. A corpus manifest that writes the same base encoded (`/caf%C3%A9` for `/café`) is not reported as a base mismatch.
+  - The recorded base path is read decoded, so a Cloudflare 15 build under a base such as `/café/` is found. A base with a malformed escape, or with an empty, `.` or `..` part or a part holding a slash (`%2F`), a backslash or a NUL, is never appended, and a folder that is missing (deleted since the build) or has a link at or below the project is never used, so a ledger cannot lead these commands outside the project or to a folder that is gone; they read `dist` instead.
+  - `validate` keeps `./dist` as its default.
+
+- The GitHub Action's `target` input defaults to empty: the action audits the folder the last build recorded, as `astro-aeo audit` does without a target, so a server build or an `@astrojs/cloudflare` 15 build needs no `target`. Before, it audited `dist`. It still audits `dist` when no build is recorded, when the recorded folder cannot be used (deleted since the build, for one), or with an `astro-aeo` older than 2.4.0 installed.
+
+- Cloudflare adapter 15:
+
+  - `doctor` and `fix` recognize a project with a `cloudflare.config.ts`, the file that replaces the Wrangler configuration from `@astrojs/cloudflare` 15 on, as a Cloudflare project. They read or edit `public/_headers` for it, as they do for a Wrangler project. Before, such a project counted as having no provider configuration.
+  - Astro-AEO's build output needs no change: its companions, `llms.txt` and the other artifacts already land in `.cloudflare/output/v1/workers/default/assets`, the folder Cloudflare 15 deploys.
+
+### Patch Changes
+
+- The GitHub Action is now named Astro-AEO, ready for its GitHub Marketplace listing, and the README's action example uses `@2.4.0`.
+- `@astrojs/sitemap` is required at `^3.7.8` (was `^3.7.6`).
+
 ## 2.3.0
 
 Benchmark regression explanation: against 2.2.0 the package tarball grows by about 59 kB packed

@@ -17,11 +17,38 @@ export function fixture(name) {
 }
 
 /**
+ * Where a Cloudflare fixture's build lands. From `@astrojs/cloudflare` 15 the Cloudflare Vite
+ * plugin writes one folder per Worker under `.cloudflare/output/v1/workers/`: the deployed Worker
+ * is `default`, with its server bundle in `bundle/`, the files its `ASSETS` binding serves in
+ * `assets/` (the `dir` Astro hands `astro:build:done`) and its generated configuration in
+ * `worker.config.json`.
+ *
+ * @param {string} name
+ */
+export function cloudflareOutput(name) {
+  const worker = join(fixture(name), '.cloudflare/output/v1/workers/default');
+  return { bundle: join(worker, 'bundle'), assets: join(worker, 'assets'), config: join(worker, 'worker.config.json') };
+}
+
+/**
+ * The server bundle and static assets of an adapter fixture's build.
+ *
+ * @param {string} name
+ */
+export function serverOutput(name) {
+  if (name === 'cloudflare' || name === 'static-cloudflare') {
+    const { bundle, assets } = cloudflareOutput(name);
+    return { server: bundle, client: assets };
+  }
+  return { server: join(fixture(name), 'dist/server'), client: join(fixture(name), 'dist/client') };
+}
+
+/**
  * @param {string} name
  * @param {{ config?: string }} [options]
  */
 export function buildAdapter(name, options = {}) {
-  for (const generated of ['dist', '.wrangler', '.vercel', '.netlify']) {
+  for (const generated of ['dist', '.cloudflare', '.wrangler', '.vercel', '.netlify']) {
     rmSync(join(fixture(name), generated), {
       recursive: true,
       force: true,

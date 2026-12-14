@@ -9,6 +9,7 @@ import { graphReport } from './graph.js';
 import { ragReport } from './rag.js';
 import { assertContract } from './contracts.js';
 import { renderDataReport } from './report-formats.js';
+import { readRecordedOutputFolder } from '../../base/output/build/ownership.js';
 export { ReportInvocationError } from '../cli/io.js';
 
 /** Read-only inspection unless --output is explicit. Never execute a consumer configuration.
@@ -64,6 +65,10 @@ export async function runReport(args, environment = {}) {
   if (!['terminal', 'json', 'markdown', 'html', ...(kind === 'rag' ? ['jsonl'] : [])].includes(format)) throw new ReportInvocationError('Unsupported report format.');
   const path = (/** @type {string} */ value) => resolve(cwd, value);
   const input = parsed.positionals[0];
+  // inspect and rag read one build folder: --dist, else the one the last build recorded.
+  const dist = ['inspect', 'rag'].includes(kind) ? (values.dist ? path(values.dist) : buildFolder(path(input ?? '.'))) : '';
+  // graph reads its file from the build folder of the project it runs in, unless one is named.
+  const graphFile = kind === 'graph' ? (input ? path(input) : join(buildFolder(cwd), 'schema', 'graph.jsonld')) : '';
   /** @type {import('../../entries/index.js').AeoDataReportV1} */
   let report;
   let exitCode = 0;
@@ -86,20 +91,18 @@ export async function runReport(args, environment = {}) {
   } else if (kind === 'inspect') {
     const root = path(input ?? '.');
     let manifest = values.manifest ? path(values.manifest) : undefined;
-    const dist = values.dist ? path(values.dist) : join(root, 'dist');
     if (!manifest && (await optionalJson(join(dist, 'llms', 'manifest.json')))) manifest = join(dist, 'llms', 'manifest.json');
     report = await inspectReport(root, { manifest, pages: values.page, dist });
     if (manifest) await checkManifestEvidence(manifest, root, report);
   } else if (kind === 'graph') {
     const depth = integerOption(values.depth, 1, 0, 3, '--depth');
-    report = graphReport(await readJson(path(input ?? 'dist/schema/graph.jsonld')), {
+    report = graphReport(await readJson(graphFile), {
       type: values.type,
       node: values.node,
       depth,
     });
   } else {
     const root = path(input ?? '.');
-    const dist = path(values.dist ?? join(input ?? '.', 'dist'));
     const manifest = values.manifest ? path(values.manifest) : undefined;
     const maxTokens = values['max-tokens'] === undefined ? undefined : integerOption(values['max-tokens'], 512, 1, 1000000, '--max-tokens');
     report = await ragReport(root, {
@@ -120,21 +123,26 @@ export async function runReport(args, environment = {}) {
     const consumed = [
       ...(input && !['inspect', 'rag'].includes(kind) && input !== '-' ? [path(input)] : []),
       ...(kind === 'changes' ? [path(input ?? '.astro/aeo-cache/pages-v1.json'), ...(/^https?:\/\//i.test(values.baseline) ? [] : [path(values.baseline)])] : []),
-      ...(kind === 'graph' ? [path(input ?? 'dist/schema/graph.jsonld')] : []),
+      ...(kind === 'graph' ? [graphFile] : []),
       ...(values.manifest ? [path(values.manifest)] : []),
-      ...(['inspect', 'rag'].includes(kind) ? [join(values.dist ? path(values.dist) : join(project, 'dist'), 'llms', 'manifest.json')] : []),
+      ...(['inspect', 'rag'].includes(kind) ? [join(dist, 'llms', 'manifest.json')] : []),
     ];
     const overwritesInput = (await Promise.all(consumed.map((file) => sameFile(file, target)))).some(Boolean);
     if (inside(cache, target) || overwritesInput) throw new ReportInvocationError('Report output must not overwrite input or private build evidence.');
     // Companion discovery reads Markdown under this output root; do not replace an input companion.
     if (kind === 'rag' && target.endsWith('.md')) {
-      const dist = values.dist ? path(values.dist) : join(project, 'dist');
       if (inside(dist, target)) throw new ReportInvocationError('Report output must not overwrite build companions.');
     }
     await writeOutput(target, output);
     return { output: '', exitCode, warnings: report.warnings, written: values.output, report };
   }
   return { output, exitCode, warnings: report.warnings, report };
+}
+/** The build folder the project's ledger records (`dist/client`, a Cloudflare 15 assets folder),
+ * else `dist`. The reports still validate the ledger and the folder when they read them.
+ * @param {string} project */
+function buildFolder(project) {
+  return join(project, readRecordedOutputFolder(project) ?? 'dist');
 }
 /** Lexical containment. On Windows a path on another drive is relative-absolute, never inside.
  * @param {string} parent @param {string} child */

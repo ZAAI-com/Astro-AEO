@@ -158,7 +158,7 @@ never versioned, tagged or published.
   never needs the network except to install a scaffolded project's dependencies when asked, and
   starts the package manager with an argument array. Keep it that way.
 - `astro-aeo` and the starter run on Node 22.22.1+ (the floor of `sitemap` 10, which
-  `@astrojs/sitemap` uses); `astro-aeo` also needs Astro 6+. Contributors use pnpm 11 and Node 22.23.4+ (Astro 7.4's floor).
+  `@astrojs/sitemap` uses); `astro-aeo` also needs Astro 6+. Contributors use pnpm 12 and Node 22.23.4+ (Astro 7.5's floor).
 - No em dashes anywhere, code comments and commit messages included: use a colon, comma or
   parentheses.
 

@@ -29,7 +29,7 @@ import { PACKAGE_ROOT, REPO_ROOT } from '../paths.js';
  */
 
 /** Segments under which build output appears; only the part before them must exist. */
-const GENERATED = new Set(['dist', '.astro', 'coverage', '.wrangler', '.vercel', '.netlify']);
+const GENERATED = new Set(['dist', '.astro', 'coverage', '.cloudflare', '.wrangler', '.vercel', '.netlify']);
 
 /**
  * Folders of the package that earlier layouts had and the current one does not: the

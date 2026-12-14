@@ -60,7 +60,7 @@ import { dirname, join, posix } from 'node:path';
  * Path segments that only build output, installs or local state produce. Git never tracks
  * them in an example; a template that would contain one is refused instead of scaffolded.
  */
-const GENERATED = new Set(['node_modules', 'dist', '.astro', '.wrangler', '.vercel', '.netlify', '.emdash']);
+const GENERATED = new Set(['node_modules', 'dist', '.astro', '.cloudflare', '.wrangler', '.vercel', '.netlify', '.emdash']);
 
 /**
  * An example's `package.json` with its `astro-aeo` dependency set to `^<version>`. Everything

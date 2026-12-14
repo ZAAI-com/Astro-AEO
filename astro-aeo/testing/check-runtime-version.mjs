@@ -6,7 +6,7 @@ import { REPO_ROOT } from '../ops/lib/paths.mjs';
 const TOOL_VERSIONS = readFileSync(join(REPO_ROOT, 'kit/config/.tool-versions'), 'utf8');
 
 // Each pinned runtime prints its version differently: `deno --version` starts
-// with "deno 2.9.8", while `bun --version` prints the bare "1.4.5".
+// with "deno 2.9.9", while `bun --version` prints the bare "1.4.5".
 const RUNTIMES = {
   deno: { label: 'Deno', parse: (/** @type {string} */ stdout) => stdout.match(/^deno (\S+)/)?.[1] },
   bun: { label: 'Bun', parse: (/** @type {string} */ stdout) => stdout.match(/^(\d+\.\d+\.\d+\S*)\s*$/m)?.[1] },

@@ -17,6 +17,11 @@ Static hosts often serve `.md` files as `text/plain` or as a download. `fix` mak
 | Vercel | `vercel.json` | one `headers` rule; unknown fields, key order and indentation are kept |
 | Render | `render.yaml` | root (`/*.md`) and nested (`/**/*.md`) headers on one static site service; comments, anchors and key order are kept |
 
+The provider comes from the files in the project folder. For Cloudflare that is `cloudflare.config.ts`
+(the configuration of `@astrojs/cloudflare` 15 and later), a Wrangler file (`wrangler.toml`,
+`wrangler.json`, `wrangler.jsonc`) or a `functions/` folder. For Netlify it is `netlify.toml` or
+`netlify/`, for Vercel `vercel.json` or `.vercel/`, and for Render `render.yaml`.
+
 It is a dry run unless you pass `--write`. Before writing, the original is copied with its file mode to
 `.astro/aeo-backups/<UTC timestamp>/`. A second `--write` finds nothing to do and makes no backup. `fix`
 refuses, without writing anything, when it finds several providers (choose one with `--provider`),
@@ -46,7 +51,7 @@ in the project folder, or from `--provider <name>` (the names `fix` accepts), wh
 detection. Both resolve a relative `--public-dir` against the project folder and take an absolute
 one as given, which must still lie inside the project; a `--public-dir` other than `public` is
 repeated in the `fix` command the hint suggests. When no provider file is found but the public
-directory holds a `_headers` file (because the Wrangler configuration is kept outside the project,
+directory holds a `_headers` file (because the Cloudflare configuration is kept outside the project,
 say), doctor reads that file with the same rule check as Cloudflare Pages and Netlify, which share
 its format, and lists it as `evidence`. `fix` keeps its own detection and edits a bare `_headers`
 file only with `--provider cloudflare` or `--provider netlify`, because a `_headers` file alone
@@ -78,7 +83,7 @@ reach the deployment or receives a non-2xx page response.
 ```sh
 astro-aeo doctor . --print
 astro-aeo doctor . --print --json
-astro-aeo doctor . --dist dist/client --url https://example.com/
+astro-aeo doctor . --url https://example.com/
 ```
 
 `--print` adds manual configuration advice and examples. It never writes a
@@ -129,6 +134,16 @@ When an ownership ledger is available, doctor checks its output identity against
 selected or rebuilt. Existing writer decisions determine ownership conflicts,
 including skipped artifact groups. Preserved external ownership is not itself a
 collision. Doctor never creates a new competing output or changes arbitration.
+
+Without `--dist`, doctor reads the build folder the ownership ledger names, out of `dist` (a static
+build), `dist/client` (the static half of a server build) and
+`.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build, which writes no
+`dist/`), each also tried with the base path appended, because a Cloudflare 15 build with a `base`
+hands Astro-AEO that subfolder of its assets. The base path is read decoded; one with a malformed
+escape, or with an empty, `.` or `..` part or a part holding a slash (`%2F`), a backslash or a NUL,
+is not appended. A folder that is missing (deleted since the build) or has a link at or below the
+project is not used, so a ledger cannot lead doctor outside the project. When none of them is used,
+or there is no ledger, it reads `dist`. Pass `--dist` for any other output folder; it always wins.
 
 Emitted artifacts are checked against recorded etags. Missing or unsafe files are
 `missing`; altered bytes are `conflicting`. Matching bytes remain `unverified`

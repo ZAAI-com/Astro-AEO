@@ -56,6 +56,7 @@ describe('doctor, local files only', () => {
   test.each([
     ['netlify', { 'netlify.toml': '' }],
     ['cloudflare', { 'wrangler.toml': '' }],
+    ['cloudflare 15', { 'cloudflare.config.ts': '' }],
     ['vercel', { 'vercel.json': '{}' }],
     ['render', { 'render.yaml': 'services:\n  - type: web\n    name: site\n    runtime: static\n' }],
   ])('%s: missing before fix, and only ever unverified after it', async (_provider, files) => {
@@ -289,14 +290,14 @@ describe('doctor evidence and read-only advice', () => {
     expect(result.checks.some((check) => check.id.startsWith('package-overlap:'))).toBe(false);
   });
 
-  /** @param {string} root @param {any[]} artifacts @param {string} [dist] */
-  function ledger(root, artifacts, dist = 'dist') {
+  /** @param {string} root @param {any[]} artifacts @param {string} [dist] @param {string} [base] */
+  function ledger(root, artifacts, dist = 'dist', base = '/') {
     writeFileSync(
       join(root, '.astro/aeo-cache/ownership-v1.json'),
       JSON.stringify({
         version: 1,
         outputRootId: outputRootId(join(root, dist)),
-        base: '/',
+        base,
         artifacts,
         groups: [],
       }),
@@ -306,7 +307,7 @@ describe('doctor evidence and read-only advice', () => {
       serializeDeploymentFacts({
         output: 'static',
         adapter: null,
-        base: '/',
+        base,
         buildFormat: 'directory',
         trailingSlash: 'ignore',
         negotiation: 'off',
@@ -316,6 +317,34 @@ describe('doctor evidence and read-only advice', () => {
     );
   }
   const emitted = { pathname: '/index.md', status: 'emitted', owner: { kind: 'core', name: 'markdown' }, outputPath: 'index.md', representation: { contentType: 'text/markdown', ...representationMetadata('# t') } };
+
+  const CLOUDFLARE_ASSETS = '.cloudflare/output/v1/workers/default/assets';
+
+  test.each([
+    ['a static build', 'dist', '/'],
+    ['a server build', 'dist/client', '/'],
+    ['an @astrojs/cloudflare 15 build', CLOUDFLARE_ASSETS, '/'],
+    // Cloudflare 15 hands Astro-AEO the base folder inside its assets.
+    ['an @astrojs/cloudflare 15 build under a base path', `${CLOUDFLARE_ASSETS}/docs`, '/docs/'],
+  ])('finds %s without --dist', async (_kind, dist, base) => {
+    const root = project({ [`${dist}/index.md`]: '# t' });
+    // The writer records the served pathname, so under a base it starts with the base.
+    ledger(root, [{ ...emitted, pathname: base === '/' ? emitted.pathname : `${base.replace(/\/+$/, '')}${emitted.pathname}` }], dist, base);
+    expect(statuses((await runDoctor([root])).checks)).toMatchObject({ 'build-evidence': 'unverified', 'emitted-artifacts': 'unverified' });
+  });
+
+  test('an explicit --dist wins over the folder the ledger names', async () => {
+    const root = project({ 'dist/client/index.md': '# t' });
+    ledger(root, [emitted], 'dist/client');
+    expect(statuses((await runDoctor([root, '--dist', 'dist'])).checks)['build-evidence']).toBe('conflicting');
+  });
+
+  test('falls back to dist when the ledger names no known build folder', async () => {
+    const root = project({ 'out/index.md': '# t' });
+    ledger(root, [emitted], 'out');
+    expect(statuses((await runDoctor([root])).checks)['build-evidence']).toBe('conflicting');
+    expect(statuses((await runDoctor([root, '--dist', 'out'])).checks)['build-evidence']).toBe('unverified');
+  });
 
   test('checks emitted bytes locally and detects changed or missing artifacts', async () => {
     const root = project({ 'dist/index.md': '# t' });

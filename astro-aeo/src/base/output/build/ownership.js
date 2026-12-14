@@ -58,6 +58,119 @@ export function matchesOutputRootId(identity, outputRoot) {
   return identity === outputRootId(root) || identity === outputRootId(root.endsWith(sep) ? root : root + sep);
 }
 
+/** Where a build writes its files, relative to the project: Astro's `dist`, the client half of a
+ * server build, and the assets folder @astrojs/cloudflare 15 deploys. */
+export const OUTPUT_FOLDERS = Object.freeze(['dist', 'dist/client', '.cloudflare/output/v1/workers/default/assets']);
+
+/**
+ * The folders of a ledger's base path (`/docs/` is `['docs']`, `/` is none), decoded as the file
+ * system names them (the ledger records `/café/` as `/caf%C3%A9/`), or null when the base is not a
+ * plain path: a part that decodes to nothing (`//`), `.`, `..`, or holds a slash, a backslash or a
+ * NUL could lead out of the output folder, and a malformed escape names no folder. The slashes
+ * around it are trimmed by index, so a long run of them costs one pass.
+ * @param {unknown} base
+ * @returns {string[] | null}
+ */
+function baseFolders(base) {
+  if (typeof base !== 'string') return null;
+  let start = 0;
+  let end = base.length;
+  while (start < end && base[start] === '/') start++;
+  while (end > start && base[end - 1] === '/') end--;
+  if (start === end) return [];
+  const parts = [];
+  for (const raw of base.slice(start, end).split('/')) {
+    let part;
+    try {
+      part = decodeURIComponent(raw);
+    } catch {
+      return null;
+    }
+    if (part === '' || part === '.' || part === '..' || part.includes('/') || part.includes('\\') || part.includes('\0')) return null;
+    parts.push(part);
+  }
+  return parts;
+}
+
+/**
+ * The output folder, relative to the project, whose path the ledger records as the build's output,
+ * or null when none of `OUTPUT_FOLDERS` matches. Each is tried as is and with the base appended
+ * (Cloudflare 15 builds into `assets/<base>`), the base only when it is a plain path
+ * (`baseFolders`), so a ledger cannot name a folder outside them. Astro hashes the path it built
+ * with: usually the real one, the typed one through a link, so callers pass both.
+ * The ledger only names the folder here; callers still validate what they read from it.
+ *
+ * @param {unknown} identity The ledger's `outputRootId`. @param {unknown} base The ledger's `base`.
+ * @param {string[]} projectRoots The project folder, as real and as typed.
+ * @returns {string | null}
+ */
+export function recordedOutputFolder(identity, base, projectRoots) {
+  if (typeof identity !== 'string') return null;
+  const parts = baseFolders(base);
+  const candidates = OUTPUT_FOLDERS.flatMap((folder) => (parts?.length ? [folder, join(folder, ...parts)] : [folder]));
+  return candidates.find((candidate) => projectRoots.some((root) => matchesOutputRootId(identity, resolve(root, candidate)))) ?? null;
+}
+
+/**
+ * The build the project's own ledger records, or null: what a command reads when it is given no
+ * build folder. `folder` is relative to the project (`recordedOutputFolder`); `base` is the
+ * ledger's base path, decoded, when it is a plain path below the root (`/docs`, `/café`), else
+ * undefined.
+ * A project that is itself a link is refused; links above it, such as macOS `/tmp`, are resolved.
+ * The ledger is read only as a regular file of at most 16 MiB with no link below the project,
+ * and only in its complete versioned shape. A folder that is missing, or has a link at or below
+ * the project (a linked `dist` above `dist/client`), is refused, so the ledger cannot lead a
+ * command's reads outside the project or to a folder deleted since the build.
+ * @param {string} projectRoot
+ * @returns {{ folder: string; base: string | undefined } | null}
+ */
+export function readRecordedBuild(projectRoot) {
+  try {
+    const typed = resolve(projectRoot);
+    if (lstatSync(typed).isSymbolicLink()) return null;
+    const real = realpathSync(typed);
+    const path = ownershipManifestPath(real);
+    const stat = lstatSync(path);
+    if (!isSafeOutputPath(real, path) || !stat.isFile() || stat.size > 16 * 1024 * 1024) return null;
+    const ledger = readOwnershipManifest(real);
+    const folder = ledger ? recordedOutputFolder(ledger.outputRootId, ledger.base, [real, typed]) : null;
+    if (folder === null || !usableFolder(real, folder)) return null;
+    const parts = baseFolders(ledger.base);
+    return { folder, base: parts?.length ? `/${parts.join('/')}` : undefined };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The build folder, relative to the project, that the project's own ledger records, or null
+ * (`readRecordedBuild`).
+ * @param {string} projectRoot
+ * @returns {string | null}
+ */
+export function readRecordedOutputFolder(projectRoot) {
+  return readRecordedBuild(projectRoot)?.folder ?? null;
+}
+
+/**
+ * Whether `folder` exists below `root` with every part a folder and not a link. A recorded folder
+ * that is gone (deleted since the build) is not usable either, so the commands read `dist`.
+ * @param {string} root @param {string} folder
+ */
+function usableFolder(root, folder) {
+  let current = root;
+  for (const part of folder.split(/[\\/]/)) {
+    current = join(current, part);
+    try {
+      const stat = lstatSync(current);
+      if (stat.isSymbolicLink() || !stat.isDirectory()) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
 /**
  * Load only the narrow, versioned shape needed for stale-output arbitration.
  * A malformed or future manifest never grants overwrite/delete authority.

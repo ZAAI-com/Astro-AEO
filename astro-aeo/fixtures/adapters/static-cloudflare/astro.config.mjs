@@ -4,7 +4,7 @@ import aeo from 'astro-aeo';
 
 // Issue #8 was reported on this adapter. Static output plus an adapter, every page
 // route prerendered, one on-demand endpoint. Astro-AEO's injected fallback routes
-// promote the build to server output, so a worker and a wrangler config are still
+// promote the build to server output, so a worker and its configuration are still
 // emitted, but the corpus belongs to the build. No `base`, so the corpus lands at the
 // root of the assets directory the worker serves from.
 export default defineConfig({

@@ -18,13 +18,15 @@ const HELP = `astro-aeo - Answer Engine Optimization for Astro
 
 Usage:
   astro-aeo validate [distDir]   Validate AEO outputs in a build directory (default: ./dist)
-  astro-aeo audit [distDir|URL]  Audit a build directory (default: ./dist) or a deployed site
+  astro-aeo audit [distDir|URL]  Audit a build directory or a deployed site
+                               (default: the folder the last build recorded, else ./dist)
   astro-aeo report traffic|changes|inspect|graph|rag [input]
                                Read observations, build evidence, or published artifacts
   astro-aeo doctor [projectDir]  Check how this project is set up to deploy (default: .)
   astro-aeo fix [projectDir]     Make a static host serve .md as text/markdown (dry run by default)
   astro-aeo indexnow prepare [distDir] [--source cache|config] [--input <file>]
-                               Prepare the private IndexNow queue (default: ./dist)
+                               Prepare the private IndexNow queue
+                               (default: the folder the last build recorded, else ./dist)
   astro-aeo indexnow submit [queueFile]
                                Submit pending IndexNow work after deployment
   astro-aeo --help               Show this help
@@ -69,7 +71,7 @@ Options for "report":
 
 Options for "doctor":
   --url <page>      Also probe one deployed page. Without it, local files prove nothing deployed
-  --dist <dir>      Build output directory (default: dist)
+  --dist <dir>      Build output directory (default: the one the last build recorded, else dist)
   --public-dir <d>  Public directory (default: public)
   --provider <name> Check this host's file instead of detecting one (the names "fix" accepts)
   --print           Print evidence-based manual advice without executing or writing config
@@ -185,7 +187,7 @@ async function runIndexNow(args) {
       if (parsed.values.input && parsed.values.source !== 'cache') {
         throw new IndexNowInvocationError('--input is valid only with --source cache');
       }
-      const result = await prepareIndexNow(resolve(parsed.positionals[0] ?? 'dist'), {
+      const result = await prepareIndexNow(parsed.positionals[0] === undefined ? undefined : resolve(parsed.positionals[0]), {
         source: parsed.values.source,
         ...(parsed.values.input ? { input: resolve(parsed.values.input) } : {}),
       });

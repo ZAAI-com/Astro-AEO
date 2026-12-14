@@ -3,9 +3,9 @@ import { ASTRO_BIN, buildAdapter, fetchWithHost, fixture, startProcess, stopProc
 
 // Issue #8 was reported against @astrojs/cloudflare, and its author could not confirm
 // whether /llms-full.txt ever reached the worker. `astro preview` on this adapter runs
-// real workerd through Miniflare with dist/client bound to ASSETS and neither
-// not_found_handling nor run_worker_first set, so asset-before-worker precedence is
-// exactly what a deployment does. This file proves the reported request now succeeds.
+// real workerd through Miniflare with the build's assets folder bound to ASSETS and the
+// default routing, so asset-before-worker precedence is exactly what a deployment does.
+// This file proves the reported request now succeeds.
 //
 // It lives outside adapter-runtime.adapters.test.js on purpose: that file's shared describe body
 // runs the full request contract against fixtures/adapters/shared, which this minimal fixture
