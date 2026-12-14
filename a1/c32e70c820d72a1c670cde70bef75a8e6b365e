@@ -1,0 +1,23 @@
+.changeset/readme-listing-opening.md
+  s_830e9bebcb19a5::t_4fe4fa7729236a 1-7
+astro-aeo/README.md
+  s_830e9bebcb19a5::t_6f67766f98f0fb 169-171,177
+README.md
+  s_830e9bebcb19a5::t_97afc5a63823a8 169-171,177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a1c32e70c820d72a1c670cde70bef75a8e6b365e",
+  "prompts": {},
+  "sessions": {
+    "s_830e9bebcb19a5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcb49a34-3fe8-433e-ace1-18dcf022a647",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
