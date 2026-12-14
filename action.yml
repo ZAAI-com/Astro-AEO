@@ -1,4 +1,4 @@
-name: Astro-AEO audit
+name: Astro-AEO
 description: Audit an Astro build for Answer Engine Optimization and report the findings to GitHub code scanning.
 author: ZAAI
 branding:

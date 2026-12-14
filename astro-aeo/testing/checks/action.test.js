@@ -11,6 +11,14 @@ const action = parse(readFileSync(join(REPO_ROOT, 'action.yml'), 'utf8'));
 const steps = action.runs.steps;
 
 describe('action.yml', () => {
+  // The GitHub Marketplace listing shows these: a change here renames or restyles the listing.
+  test('keeps the name, description and icon of its Marketplace listing', () => {
+    expect(action.name).toBe('Astro-AEO');
+    expect(typeof action.description).toBe('string');
+    expect(action.description.trim()).not.toBe('');
+    expect(action.branding).toEqual({ icon: 'check-circle', color: 'blue' });
+  });
+
   test('is a composite action with the documented inputs and outputs', () => {
     expect(action.runs.using).toBe('composite');
     expect(Object.keys(action.inputs)).toEqual(['target', 'working-directory', 'fail-on', 'upload-sarif', 'sarif-file', 'args']);

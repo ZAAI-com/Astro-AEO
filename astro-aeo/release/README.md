@@ -14,7 +14,9 @@ the shared `kit/config/` bases are at the repository root.
 - **Contributors** add a changeset with every change to the published package and run
   `pnpm run release:check -- --quick` before handing off.
 - **The maintainer** versions the release, writes its evidence record, merges to `main` and pushes
-  the version tag. The tag starts publication; nothing else publishes.
+  the version tag. The tag starts the npm publication; nothing else publishes to npm. Afterwards
+  the maintainer creates the GitHub Release that moves the action's
+  [Marketplace listing](#the-github-marketplace-listing) to the new version.
 
 Never run two full release gates on one machine at the same time. Their servers bind fixed
 loopback ports (the release benchmark uses 4581 and 4582, the adapter runtime suites 4513 and 4571
@@ -270,7 +272,9 @@ describes. The compatibility report files for the version are written by the rep
 1. Run `pnpm changeset version` at the repository root. It consumes the pending changesets, bumps
    the version in `astro-aeo/package.json` and writes the `## <version>` section of
    `astro-aeo/CHANGELOG.md`, the repository's only changelog. The private
-   root, starter and examples are never versioned.
+   root, starter and examples are never versioned. Then set the action example in the "GitHub
+   Action" section of the root `README.md` to the new version
+   (`uses: ZAAI-com/Astro-AEO@<version>`) and run `pnpm run readme:sync`.
 2. Write `release/evidence/<version>-semantic-validation.md` and complete its sign-off.
    Optionally write the compatibility report with `pnpm run compat:report` or
    `pnpm run release:check -- --compat-report`.
@@ -279,6 +283,8 @@ describes. The compatibility report files for the version are written by the rep
    `release:check -- --require-clean` without publishing.
 4. The maintainer merges to `main` and pushes a numeric tag equal to the version, such as
    `2.0.1`, with no leading `v`.
+5. Once `W2-Release` (below) has published the version to npm, the maintainer creates the
+   GitHub Release for the [Marketplace listing](#the-github-marketplace-listing).
 
 The tag triggers [`W2-Release.yml`](../../.github/workflows/W2-Release.yml) (tags
 matching `[0-9]*.[0-9]*.[0-9]*`):
@@ -297,6 +303,34 @@ matching `[0-9]*.[0-9]*.[0-9]*`):
 The workflow holds no npm token. It has `id-token: write` and publishes through npm Trusted
 Publishing over OIDC, with provenance. The trusted publisher configured on npm is bound to this
 workflow's file name, so renaming `W2-Release.yml` stops publication until npm is updated.
+
+## The GitHub Marketplace listing
+
+The GitHub Action, `action.yml` at the repository root, is listed on the GitHub Marketplace as
+"Astro-AEO" (`https://github.com/marketplace/actions/astro-aeo`). The listing takes its name,
+description and icon from `action.yml`, which `testing/checks/action.test.js` pins, and the
+release form refuses to publish without a `README.md` at the repository root. The listing shows
+the version of the latest GitHub Release published to the Marketplace, so every release repeats
+the steps below; without them the listing stays on the previous version. Only the browser can do
+this: `gh release create` cannot publish to the Marketplace.
+
+After the tag is pushed and `W2-Release` has published the version to npm:
+
+1. Open `action.yml` on GitHub and click "Draft a release" (the form is also at
+   `https://github.com/ZAAI-com/Astro-AEO/releases/new?marketplace=true`).
+2. Tick "Publish this Action to the GitHub Marketplace". Both checks, `action.yml` and README,
+   must be green. The categories are "Code quality" (primary) and "Continuous integration".
+3. Pick the version's tag from the list of existing tags; the form then says "Existing tag".
+   Never click "Create new tag" and never type a tag name: `W2-Release.yml` runs the npm release
+   on every new version tag, so a tag made in this form would start one.
+4. Title `Astro-AEO <version>`. Notes: one sentence, the action example from the README's "GitHub
+   Action" section, and a link to the version's changelog at the tag,
+   `https://github.com/ZAAI-com/Astro-AEO/blob/<version>/astro-aeo/CHANGELOG.md#<version without dots>`.
+   Leave it a full release (not a pre-release), set as the latest release.
+5. Publish. The listing updates at once, and the repository's watchers get an email.
+
+To take the action off the Marketplace, edit the release and untick the Marketplace box. Deleting
+a release does not delete its tag; never delete a tag.
 
 ## Scripts
 
