@@ -1,0 +1,28 @@
+astro-aeo/src/commands/doctor/README.md
+  s_d59675a8b74258::t_73f39a46c22903 20-24,54,138-140
+  s_d59675a8b74258::t_527f735cdb63a7 141
+astro-aeo/src/commands/doctor/fix/fix.test.js
+  s_d59675a8b74258::t_73f39a46c22903 230-234
+astro-aeo/src/commands/doctor/doctor.test.js
+  s_d59675a8b74258::t_73f39a46c22903 59
+astro-aeo/src/commands/doctor/fix/fix.js
+  s_d59675a8b74258::t_73f39a46c22903 31-32
+.changeset/cloudflare-15-projects.md
+  s_d59675a8b74258::t_73f39a46c22903 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3d0d8bc73fd326e54a0d2f1becac5ae3f1dd4d38",
+  "prompts": {},
+  "sessions": {
+    "s_d59675a8b74258": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9cf44ce-9e3f-4ac9-80b3-0bf34a61c552",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
