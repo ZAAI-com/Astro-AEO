@@ -1,0 +1,21 @@
+astro-aeo/src/commands/audit/cli/audit-cli.test.js
+  s_e4ca969cff1aef::t_25431f6bd83b20 93-107,126-130
+astro-aeo/src/commands/audit/local.js
+  s_e4ca969cff1aef::t_25431f6bd83b20 187-189,193
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fbd924e10bdce19c68cce02eee79ee04f5e4f45a",
+  "prompts": {},
+  "sessions": {
+    "s_e4ca969cff1aef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3efd24a-ceb5-40e4-a900-6b72008fac0c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
