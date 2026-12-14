@@ -45,7 +45,7 @@ const FALLBACK_ROOTS = ['src', 'components', 'bin', 'cli', 'schema'];
 /**
  * The removals this release makes on purpose. Keys are surface names; values are
  * exact entries or `prefix*` patterns; a declaration is `<subpath>#<Name>`, such as
- * `./page#CatalogPage`. Empty for 2.3.x: a minor or patch release removes nothing. The
+ * `./page#CatalogPage`. Empty since 2.3.0: a minor or patch release removes nothing. The
  * 2.0.0 list is in git history and in its compatibility report (spelled by file there).
  * `--print-changes` prints the current lists.
  * @type {Record<string, string[]>}
@@ -62,7 +62,7 @@ export const EXPECTED_CHANGES = {};
 
 /**
  * Member-level declaration changes this release makes on purpose. The surface diff
- * sees exported names only, so these are listed by hand. Empty for 2.3.x. The 2.3.0
+ * sees exported names only, so these are listed by hand. Empty since 2.3.0. The 2.3.0
  * entry (the `./components` values take one typed call over their props) is in git
  * history and in its compatibility report.
  * @type {string[]}

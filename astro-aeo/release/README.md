@@ -335,8 +335,9 @@ After the tag is pushed and `W2-Release` has published the version to npm:
    Leave it a full release (not a pre-release), set as the latest release.
 5. Publish. The listing updates at once, and the repository's watchers get an email.
 
-To take the action off the Marketplace, edit the release and untick the Marketplace box. Deleting
-a release does not delete its tag; never delete a tag.
+To take the action off the Marketplace, edit every release published there and untick its
+Marketplace box: GitHub lists the action while any of them is still published. Deleting a release
+does not delete its tag; never delete a tag.
 
 ## Scripts
 

@@ -227,8 +227,14 @@ describe('astro-aeo fix', () => {
     expect(existsSync(join(root, '.astro'))).toBe(false);
   });
 
-  test.each(['cloudflare.config.ts', 'wrangler.toml', 'wrangler.json', 'wrangler.jsonc', 'functions'])('%s marks a Cloudflare project', (file) => {
+  test.each(['cloudflare.config.ts', 'wrangler.toml', 'wrangler.json', 'wrangler.jsonc'])('%s marks a Cloudflare project', (file) => {
     const root = project({ [file]: '' });
+    expect(detectProviders(root)).toEqual(['cloudflare']);
+  });
+
+  test('a functions/ folder marks a Cloudflare project', () => {
+    const root = project({});
+    mkdirSync(join(root, 'functions'));
     expect(detectProviders(root)).toEqual(['cloudflare']);
   });
 

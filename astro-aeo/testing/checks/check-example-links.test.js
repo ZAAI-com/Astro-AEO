@@ -128,6 +128,20 @@ describe('readRepositoryFacts', () => {
       rmSync(repo, { recursive: true, force: true });
     }
   });
+
+  // The YAML parser collects errors instead of throwing, which would leave a partial graph.
+  test('refuses a lockfile with a syntax error in any document', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'astro-aeo-example-links-'));
+    try {
+      mkdirSync(join(repo, 'astro-aeo'));
+      writeFileSync(join(repo, 'astro-aeo', 'package.json'), JSON.stringify({ name: 'astro-aeo', version: '2.0.0' }));
+      writeFileSync(join(repo, 'pnpm-lock.yaml'), `---\nlockfileVersion: '9.0'\n---\nimporters:\n  examples/blog:\n    dependencies: [unclosed\n`);
+      execFileSync('git', ['init', '--quiet'], { cwd: repo });
+      expect(() => readRepositoryFacts(repo, join(repo, 'astro-aeo'))).toThrow();
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('this repository', () => {

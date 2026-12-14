@@ -35,12 +35,6 @@ const ENTRY_FILES = Object.freeze({
 });
 const PROBE_TIMEOUT = 10_000;
 const MAX_EVIDENCE_BYTES = 1024 * 1024;
-/**
- * Build output folders, relative to the project, that doctor tries when `--dist` is not given:
- * a static build, a server build's static half, and the deployed Worker's assets of an
- * `@astrojs/cloudflare` 15 build. Each is also tried with the base path appended, because a
- * Cloudflare 15 build hands Astro-AEO the base folder inside its assets.
- */
 const CONFIG_FILES = ['astro.config.mjs', 'astro.config.js', 'astro.config.ts', 'astro.config.mts', 'astro.config.cjs', 'astro.config.cts'];
 const OVERLAPPING_PACKAGES = Object.freeze({
   '@astrojs/sitemap': { feature: 'sitemap', advice: 'Astro-AEO detects an already registered sitemap integration. Keep its options; use discovery.sitemap.mode: "external" if another integration owns registration.' },

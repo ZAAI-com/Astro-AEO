@@ -328,7 +328,8 @@ describe('doctor evidence and read-only advice', () => {
     ['an @astrojs/cloudflare 15 build under a base path', `${CLOUDFLARE_ASSETS}/docs`, '/docs/'],
   ])('finds %s without --dist', async (_kind, dist, base) => {
     const root = project({ [`${dist}/index.md`]: '# t' });
-    ledger(root, [emitted], dist, base);
+    // The writer records the served pathname, so under a base it starts with the base.
+    ledger(root, [{ ...emitted, pathname: base === '/' ? emitted.pathname : `${base.replace(/\/+$/, '')}${emitted.pathname}` }], dist, base);
     expect(statuses((await runDoctor([root])).checks)).toMatchObject({ 'build-evidence': 'unverified', 'emitted-artifacts': 'unverified' });
   });
 

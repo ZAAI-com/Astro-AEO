@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { constants } from 'node:fs';
-import { link, mkdir, mkdtemp, open, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { link, mkdir, mkdtemp, open, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
@@ -186,6 +186,29 @@ describe('writeProject', () => {
     await rm(destination);
     await assert.rejects(assertSameFile('victim.txt', destination, throughLink), /victim\.txt: something other than a file is there/);
     assert.equal(await readFile(victim, 'utf8'), 'safe');
+  });
+
+  // The same race through writeFileAt itself: another file is renamed over the name right after the
+  // open, so only the check the writer makes before truncating can refuse it.
+  test('writeFileAt refuses, before truncating, a name swapped to another file after the open', async (t) => {
+    const target = join(scratch, 'swapped-after-open');
+    await mkdir(target);
+    const destination = join(target, 'victim.txt');
+    await writeFile(destination, 'opened');
+    await writeFile(join(target, 'swap.txt'), 'swapped in');
+    const probe = await open(destination, 'r');
+    const FileHandle = Object.getPrototypeOf(probe);
+    await probe.close();
+    const stat = FileHandle.stat;
+    t.mock.method(FileHandle, 'stat', async function (/** @type {any[]} */ ...args) {
+      const stats = await stat.apply(this, args);
+      await rename(join(target, 'swap.txt'), destination);
+      return stats;
+    });
+    const truncate = t.mock.method(FileHandle, 'truncate');
+    await assert.rejects(writeFileAt('victim.txt', destination, Buffer.from('x')), /victim\.txt: the file there changed while it was opened/);
+    assert.equal(truncate.mock.callCount(), 0);
+    assert.equal(await readFile(destination, 'utf8'), 'swapped in');
   });
 
   test('refuses at the open a hard link planted after the checks, before truncating it', async () => {

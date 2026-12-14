@@ -89,10 +89,12 @@ export function checkExampleLinks({ examples, importers, packageName, packagePat
 export function readRepositoryFacts(repoRoot = REPO_ROOT, packageRoot = PACKAGE_ROOT) {
   const pkg = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
   // pnpm 12 writes the pinned package manager as a document of its own before the
-  // dependency graph, so the graph is the last document of the file.
-  const lockfile = parseAllDocuments(readFileSync(join(repoRoot, 'pnpm-lock.yaml'), 'utf8'))
-    .at(-1)
-    ?.toJS();
+  // dependency graph, so the graph is the last document of the file. parseAllDocuments
+  // collects syntax errors instead of throwing them, so a broken lockfile is refused here.
+  const documents = parseAllDocuments(readFileSync(join(repoRoot, 'pnpm-lock.yaml'), 'utf8'));
+  const broken = documents.find((document) => document.errors.length > 0);
+  if (broken) throw broken.errors[0];
+  const lockfile = documents.at(-1)?.toJS();
   const examplesRoot = join(repoRoot, 'examples');
   /** @type {ExampleFacts[]} */
   const examples = trackedExampleNames(repoRoot).map((name) => {

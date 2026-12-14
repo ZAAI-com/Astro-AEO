@@ -28,8 +28,8 @@ third-party benchmark or hosted verification was performed.
 ## Supported surfaces
 
 The published floors are Node **22.22.1** and Astro **6** since 2.0.0 (1.6.x supports Node
-20.19.5 and Astro 5). Contributor tooling requires Node **22.23.4** (Astro 7.4's floor) and pnpm
-**11**. 2.0.0 also removed the 1.0 configuration aliases; a configuration that still uses one
+20.19.5 and Astro 5). Contributor tooling requires Node **22.23.4** (Astro 7.5's floor) and pnpm
+**12**. 2.0.0 also removed the 1.0 configuration aliases; a configuration that still uses one
 fails with the canonical replacement.
 
 | Matrix | Contract |
@@ -38,7 +38,7 @@ fails with the canonical replacement.
 | Astro 6.3.0 + Node adapter 10.1.0 + Node 22.22.1 | Disposable rewrite state enables serial anonymous live corpora for rewriteable pages. |
 | Astro 7.2.0 + Node adapter 11.1.0, and Astro 7.3.1 + Node adapter 11.1.5 + Node 24 | Pinned request-state boundaries in CI. |
 | Astro 7.4.13 + Node adapter 11.1.14 + Node 24 | Pinned Host-trust boundary in CI: from Astro 7.4 the Node adapter builds the request URL from `Host` only for `security.allowedDomains`, so the fixture lists its site host. Astro 7.4 requires Node 22.23.4 or newer. |
-| Astro 6, 7 | Default output and declaration consumers in CI. Node 22.22.1, 24 and 26 run plain public imports and the default suite, build e2e included: Node 24 and 26 on the locked Astro 7, Node 22.22.1 on Astro 6 with Vite 7, because Astro 7.4 requires Node 22.23.4. |
+| Astro 6, 7 | Default output and declaration consumers in CI. Node 22.22.1, 24 and 26 run plain public imports and the default suite, build e2e included: Node 24 and 26 on the locked Astro 7, Node 22.22.1 on Astro 6 with Vite 7, because Astro 7.4 and later require Node 22.23.4. |
 | Node, workerd, Deno, Bun | Local request contracts. Bun runs the Node adapter's standalone build, because Astro has no official Bun adapter. Deno and Bun are pinned exactly in `kit/config/.tool-versions`; a different installed version fails the contract. |
 | Vercel and Netlify | Local emitted-handler contracts and build/artifact checks, not deployed certification. |
 | Git and tarball dependencies | Plain ESM source, Astro builds, optional-peer isolation, TypeScript 5.5 and JS/JSDoc consumers. Git evidence names the tested committed revision. |
