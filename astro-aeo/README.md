@@ -188,9 +188,10 @@ scanning, adds a Markdown summary to the job, and only then reports the audit's 
 are uploaded even when they fail the job. Set `upload-sarif: 'false'` where the workflow lacks
 `security-events: write`, such as a pull request from a fork. Without `target`, the action audits
 the folder your last build recorded, as `astro-aeo audit` does without one: `dist`, `dist/client`
-for a server build, or the assets folder of an `@astrojs/cloudflare` 15 build; with an `astro-aeo`
-older than 2.4.0, `dist`. Set `target` to audit another build folder or a deployed URL.
-Other inputs: `working-directory`, `sarif-file`, and `args` for extra `audit` flags.
+for a server build, or the assets folder of an `@astrojs/cloudflare` 15 build. It audits `dist` when
+no build is recorded, when the record cannot be used, or when your `astro-aeo` is older than 2.4.0.
+Set `target` for a build folder of your own (a custom `outDir`) or a deployed URL. Other inputs:
+`working-directory`, `sarif-file`, and `args` for extra `audit` flags.
 
 Code scanning reads SARIF file paths from the repository root, and GitHub reads annotation paths the
 same way. When the audited folder is inside the repository and your project has `astro-aeo` 2.2.0
