@@ -7,8 +7,8 @@ branding:
 
 inputs:
   target:
-    description: Build directory or deployed URL to audit.
-    default: dist
+    description: 'Build directory or deployed URL to audit. Empty (the default): the folder the last build recorded, as `astro-aeo audit` picks it without a target (`dist`, `dist/client` for a server build, or the assets folder of an `@astrojs/cloudflare` 15 build), else `dist`.'
+    default: ''
   working-directory:
     description: Directory of the Astro project, where astro-aeo is installed.
     default: .
@@ -51,6 +51,24 @@ runs:
         annotations=$(mktemp)
         summary=$(mktemp)
         trap 'rm -f "$annotations" "$summary"' EXIT
+        # An empty target is the folder the project's last build recorded, found by the installed
+        # package's own code, so the SARIF paths below can name it. A package older than 2.4.0, or no
+        # recorded build, means dist, the CLI's own default.
+        if [ -z "$AEO_TARGET" ]; then
+          AEO_TARGET=$(node --input-type=module -e '
+            import { createRequire } from "node:module";
+            import { dirname, join } from "node:path";
+            import { pathToFileURL } from "node:url";
+            try {
+              const manifest = createRequire(join(process.cwd(), "package.json")).resolve("astro-aeo/package.json");
+              const { readRecordedOutputFolder } = await import(pathToFileURL(join(dirname(manifest), "src/base/output/build/ownership.js")).href);
+              const folder = typeof readRecordedOutputFolder === "function" ? readRecordedOutputFolder(process.cwd()) : null;
+              if (typeof folder === "string" && folder) process.stdout.write(folder);
+            } catch {}
+          ' 2>/dev/null)
+          [ -n "$AEO_TARGET" ] || AEO_TARGET=dist
+          export AEO_TARGET
+        fi
         # Code scanning reads SARIF paths from the repository root. When the target is a folder inside
         # the repository and the installed CLI knows --sarif-root (2.2.0 and later), pass the folder's
         # path from there. A URL target has no files; --sarif-root in args overrides this.
