@@ -1,5 +1,5 @@
 // @ts-check
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -77,6 +77,32 @@ describe('audit CLI', () => {
     expect(recorded).toEqual(await findings(['--base', '/docs']));
     expect(await findings([folder])).toEqual(recorded);
     expect(await findings(['--base', '/'])).not.toEqual(recorded);
+  });
+
+  test('takes a base the ledger records encoded in its decoded form, as --base spells it', async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-encoded-')));
+    roots.push(root);
+    cpSync(VALID, join(root, 'dist'), { recursive: true });
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(join(root, 'dist')), base: '/caf%C3%A9/', artifacts: [], groups: [] }));
+    const context = { version: '2.0.0', cwd: root };
+    const findings = async (/** @type {string[]} */ args) => JSON.parse((await runAudit([...args, '--format', 'json', '--fail-on', 'none'], context)).output).findings;
+    expect(await findings([])).toEqual(await findings(['--base', '/café']));
+  });
+
+  // On a case-insensitive file system `DIST` is the folder the ledger records as `dist`.
+  test('treats another spelling of the recorded folder as that folder', async (context) => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-case-')));
+    roots.push(root);
+    cpSync(VALID, join(root, 'dist'), { recursive: true });
+    if (!existsSync(join(root, 'DIST'))) context.skip();
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(join(root, 'dist')), base: '/docs/', artifacts: [], groups: [] }));
+    const audit = async (/** @type {string[]} */ args) => JSON.parse((await runAudit([...args, '--format', 'json', '--fail-on', 'none'], { version: '2.0.0', cwd: root })).output);
+    const recorded = await audit([]);
+    const spelled = await audit(['DIST']);
+    expect(spelled.findings).toEqual(recorded.findings);
+    expect(spelled.scores).toEqual(recorded.scores);
   });
 
   test('refuses a symlinked build root with invocation status 2', () => {

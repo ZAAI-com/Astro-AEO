@@ -115,11 +115,15 @@ export async function runAudit(args, context) {
       throw new AuditInvocationError(`build directory not found: ${target}`);
     }
     try {
-      // The build evidence sits in the project, not always in the build folder's parent.
-      const projectRoot = recorded !== null && resolve(cwd, recorded) === distDir ? resolve(cwd) : undefined;
+      // The folder the ledger records, however the target spells it (`DIST` for `dist` on a
+      // case-insensitive file system), is audited by the recorded path, which the ledger's identity
+      // hashes. Its build evidence sits in the project, not always in the folder's parent.
+      const recordedDir = recorded === null ? null : resolve(cwd, recorded);
+      const isRecorded = recordedDir !== null && sameFolder(recordedDir, distDir);
+      const projectRoot = isRecorded ? resolve(cwd) : undefined;
       // That build's base path applies to its folder unless --base names another.
-      const base = values.base ?? (projectRoot ? recordedBuild?.base : undefined);
-      result = auditDist(distDir, { base, heuristics: values.heuristics, schemaTarget, allowLoopback: values['allow-loopback'], ...(projectRoot ? { projectRoot } : {}) });
+      const base = values.base ?? (isRecorded ? recordedBuild?.base : undefined);
+      result = auditDist(isRecorded && recordedDir ? recordedDir : distDir, { base, heuristics: values.heuristics, schemaTarget, allowLoopback: values['allow-loopback'], ...(projectRoot ? { projectRoot } : {}) });
     } catch (error) {
       if (error instanceof UnsafeAuditRootError) throw new AuditInvocationError(error.message);
       throw error;
@@ -190,4 +194,21 @@ function integer(flag, value, fallback, minimum, maximum) {
     throw new AuditInvocationError(`${flag} must be a whole number ${range}${flag === '--max-pages' ? ', or "unlimited"' : ''}`);
   }
   return number;
+}
+
+/**
+ * Whether two paths name one folder: the same string, or the same device and file ID, as `DIST` and
+ * `dist` do on a case-insensitive file system. Read as bigints, because Windows file IDs can exceed
+ * what a number holds exactly.
+ * @param {string} a @param {string} b
+ */
+function sameFolder(a, b) {
+  if (a === b) return true;
+  try {
+    const first = statSync(a, { bigint: true });
+    const second = statSync(b, { bigint: true });
+    return first.isDirectory() && first.dev === second.dev && first.ino === second.ino;
+  } catch {
+    return false;
+  }
 }
