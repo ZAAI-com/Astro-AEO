@@ -102,8 +102,10 @@ timestamps or raw diagnostics.
 Without `--dist`, `inspect` and `rag` read the build folder the ownership ledger names, out of
 `dist` (a static build), `dist/client` (the static half of a server build) and
 `.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build), each also
-tried with the base path appended. When none of them matches, or there is no ledger, they read
-`dist`. An explicit `--dist` always wins. The ledger only names the folder: the reports still
+tried with the base path appended. A base path with an empty, `.` or `..` part is not appended,
+and a folder with a link at or below the project is not used, so a ledger cannot lead a report
+outside the project. When none of them matches, or there is no ledger, they read `dist`. An explicit
+`--dist` always wins. The ledger only names the folder: the reports still
 validate it, and a mismatch stays a warning.
 
 The report exposes component hashes, sanitized stage outcomes, renderer/source strategies,

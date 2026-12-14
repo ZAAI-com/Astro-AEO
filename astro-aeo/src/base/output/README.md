@@ -24,7 +24,7 @@ wrote in a private ownership ledger, so a later build can refresh or remove exac
 | `build/immediate-writer.js` | Node | Writes each artifact at once, for callers that do not ask for `deferred` (for example `src/engine/integration/sitemap-finalizer.js`) |
 | `build/claim-resolution.js` | Node | `resolveClaimSet`: arbitrates every claim against its peers, project routes, `public/` and existing output |
 | `build/stale-outputs.js` | Node | Finds outputs the prior ledger recorded that this build no longer claims, and the ledger a read-only build keeps |
-| `build/ownership.js` | Node | The ownership manifest: path, version, output-root digest, reading, ETags, safe recorded paths, and the build folder a ledger names (`readRecordedOutputFolder`, the default of `audit`, `doctor`, `report` and `indexnow prepare`) |
+| `build/ownership.js` | Node | The ownership manifest: path, version, output-root digest, reading, ETags, safe recorded paths, and the build a ledger names (`readRecordedBuild`, `readRecordedOutputFolder`: the default folder of `audit`, `doctor`, `report` and `indexnow prepare`, and the default base of `audit`). A base with an empty, `.` or `..` part is not appended, and a folder with a link at or below the project is refused |
 | `build/transaction.js` | Node | `commitFileTransaction`: staged writes and deletes with rollback |
 | `build/writer-content.js` | Node | `OWNER_ORDER`, owner normalization and labels, content snapshots |
 | `build/writer-paths.js` | Node | Served-path, base, label and filesystem helpers, and the route pattern matcher |

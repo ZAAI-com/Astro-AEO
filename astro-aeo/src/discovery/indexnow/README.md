@@ -17,7 +17,9 @@ there; an explicit `submit: "changed"` is resolved to `"all"` with a warning. Th
 Without a build folder, `indexnow prepare` reads the one the project's ownership ledger names:
 `dist`, `dist/client` (the static half of a server build) or
 `.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build), each also tried
-with the base path appended, else `dist`. It looks for the built public state file there.
+with the base path appended, else `dist`. A base path with an empty, `.` or `..` part is not
+appended, and a folder with a link at or below the project is not used, so a ledger cannot lead the
+command outside the project. It looks for the built public state file there.
 
 `indexnow prepare --source config` reuses the last build's cached input with the options of the
 configuration it loads. It recomputes the origins it may notify from that configuration exactly as

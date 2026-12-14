@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { outputRootId, ownershipManifestPath, readRecordedOutputFolder } from './ownership.js';
+import { outputRootId, ownershipManifestPath, readRecordedBuild, readRecordedOutputFolder } from './ownership.js';
 
 const roots = [];
 afterEach(() => {
@@ -65,6 +65,67 @@ describe('readRecordedOutputFolder', () => {
     mkdirSync(join(throughFile, '.astro', 'aeo-cache'), { recursive: true });
     symlinkSync(ownershipManifestPath(join(root, 'file-target')), ownershipManifestPath(throughFile));
     expect(readRecordedOutputFolder(throughFile)).toBeNull();
+  });
+
+  // A ledger is a file in the project; one made by hand must not lead a command out of it.
+  test('never names a folder outside the output folders, whatever the base', () => {
+    const root = project();
+    mkdirSync(join(root, 'outside'));
+    for (const base of ['/../outside', '/../../outside', '/docs/../../outside', '/./x', '/docs//x', '/a\\..\\..\\outside', '/x\0']) {
+      // Each ledger records the escaped folder exactly as joining the base would reach it.
+      ledger(root, '', { base, outputRootId: outputRootId(join(root, 'dist', ...base.split('/').filter(Boolean))) });
+      expect(readRecordedOutputFolder(root), base).toBeNull();
+      expect(readRecordedBuild(root), base).toBeNull();
+    }
+    ledger(root, 'outside', { base: '/../outside' });
+    expect(readRecordedOutputFolder(root)).toBeNull();
+  });
+
+  test('takes the plain folders of a base with a bad part, and keeps them for a good one', () => {
+    const root = project();
+    ledger(root, 'dist', { base: '/../outside/' });
+    expect(readRecordedBuild(root)).toEqual({ folder: 'dist', base: undefined });
+    ledger(root, 'dist', { base: '/docs/' });
+    expect(readRecordedBuild(root)).toEqual({ folder: 'dist', base: '/docs' });
+    ledger(root, 'dist', { base: '/' });
+    expect(readRecordedBuild(root)).toEqual({ folder: 'dist', base: undefined });
+  });
+
+  test('reads a base with a long run of slashes in one pass', () => {
+    const root = project();
+    const base = `/docs${'/'.repeat(200_000)}x`;
+    ledger(root, 'dist', { base });
+    const started = performance.now();
+    expect(readRecordedBuild(root)).toEqual({ folder: 'dist', base: undefined });
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
+  test('refuses a recorded folder with a link at or below the project', () => {
+    const root = realpathSync(project());
+    const elsewhere = join(root, 'elsewhere');
+    mkdirSync(join(elsewhere, 'client'), { recursive: true });
+    const site = join(root, 'site');
+    mkdirSync(site);
+    symlinkSync(elsewhere, join(site, 'dist'));
+    ledger(site, 'dist/client');
+    expect(readRecordedOutputFolder(site)).toBeNull();
+
+    const linkedLeaf = join(root, 'leaf');
+    mkdirSync(join(linkedLeaf, 'dist'), { recursive: true });
+    symlinkSync(join(elsewhere, 'client'), join(linkedLeaf, 'dist', 'client'));
+    ledger(linkedLeaf, 'dist/client');
+    expect(readRecordedOutputFolder(linkedLeaf)).toBeNull();
+
+    const fileInPath = join(root, 'file');
+    mkdirSync(fileInPath);
+    writeFileSync(join(fileInPath, 'dist'), '');
+    ledger(fileInPath, 'dist/client');
+    expect(readRecordedOutputFolder(fileInPath)).toBeNull();
+
+    const plain = join(root, 'plain');
+    mkdirSync(join(plain, 'dist', 'client'), { recursive: true });
+    ledger(plain, 'dist/client');
+    expect(readRecordedOutputFolder(plain)).toBe('dist/client');
   });
 
   test('follows a link above the project to the path the build recorded', () => {
