@@ -121,8 +121,8 @@ describe('metrics a baseline does not have', () => {
     expect(compareBenchmarkReports(current, baseline).regressions).toEqual([expect.objectContaining({ metric: '3 MB corpus chunk planning median', changePercent: 25 })]);
   });
 
-  it('compares a current report with the committed 2.2.0 baseline, which lacks the metric', () => {
-    const baseline = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'benchmarks', 'baselines', 'baseline-2.2.0.json'), 'utf8'));
+  it('compares a current report with the committed 2.3.0 baseline, which lacks the metric', () => {
+    const baseline = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'benchmarks', 'baselines', 'baseline-2.3.0.json'), 'utf8'));
     expect(baseline.corpusPlanning).toBeUndefined();
     const current = { ...structuredClone(baseline), corpusPlanning: { chunks: { medianMs: 2_500 } } };
 

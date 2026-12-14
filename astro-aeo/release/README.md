@@ -145,7 +145,7 @@ its SHA-256 against the checksum published with it, and put its folder first on 
 
 [`release/compatibility-report.mjs`](compatibility-report.mjs)
 compares what a consumer sees in the working tree with a release tag (default `DEFAULT_BASE`,
-currently `2.2.0`; override with `--base <tag>`). It reads each tree through its own
+currently `2.3.0`; override with `--base <tag>`). It reads each tree through its own
 `package.json` and compares these surfaces: `exports`, `bin`, dependency names, peer dependencies,
 `engines`, exported declaration names per subpath, configuration schema paths, CLI commands, audit
 rule IDs and artifact owners. Every surface is keyed by public name, not by file, so moving a file
@@ -220,7 +220,7 @@ with the `astro-aeo` tarball in place of the registry version, and requires `ast
 ## Benchmarks
 
 The two performance steps measure the current tree against published releases: the project
-benchmark against `1.6.0`, the release benchmark against sizes measured from `2.2.0`. Their
+benchmark against `1.6.0`, the release benchmark against sizes measured from `2.3.0`. Their
 ceilings and the comparison rules are documented in
 [`benchmarks/README.md`](../benchmarks/README.md); this section is the summary.
 
@@ -232,8 +232,8 @@ ceilings and the comparison rules are documented in
 - **`run-release-benchmark.mjs`** rebuilds the Node and Cloudflare adapter fixtures, serves them on
   `127.0.0.1:4581` (Node) and `127.0.0.1:4582` (workerd through `astro preview`), profiles Worker
   startup, then runs `benchmarks/run.mjs --enforce --require-complete`. That run compares with
-  `benchmarks/baselines/baseline-2.2.0.json`, a size-only reference measured from a checkout
-  whose package bytes equal the published `2.2.0` tarball.
+  `benchmarks/baselines/baseline-2.3.0.json`, a size-only reference measured from a checkout
+  whose package bytes equal the published `2.3.0` tarball.
 
 The absolute safety ceilings in `benchmarks/thresholds.mjs` always fail the gate. A relative
 regression is a compared metric more than 10 percent above the baseline. Package and build output

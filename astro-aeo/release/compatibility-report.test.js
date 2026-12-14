@@ -198,12 +198,11 @@ describe('comparison', () => {
     expect(result.engines.unexpected).toEqual([]);
   });
 
-  test('the defaults compare with 2.2.0 and expect no removal or change', () => {
-    expect(DEFAULT_BASE).toBe('2.2.0');
+  test('the defaults compare with 2.3.0 and expect no removal or change', () => {
+    expect(DEFAULT_BASE).toBe('2.3.0');
     expect(EXPECTED_REMOVALS).toEqual({});
     expect(EXPECTED_CHANGES).toEqual({});
-    expect(MEMBER_LEVEL_NOTES).toHaveLength(1);
-    expect(MEMBER_LEVEL_NOTES[0]).toContain('`./components`');
+    expect(MEMBER_LEVEL_NOTES).toEqual([]);
     // Every export and bin target of the current package.json exists, so an empty table
     // does not hide a target that points nowhere.
     const pkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
