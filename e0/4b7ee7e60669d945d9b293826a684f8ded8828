@@ -1,0 +1,58 @@
+.changeset/commands-find-build-folder.md
+  s_d59675a8b74258::t_aaa1afd655a840 1-19
+astro-aeo/src/commands/reports/run-report.js
+  s_d59675a8b74258::t_1e4b80870f3267 12,69-71,99,126,141-145
+astro-aeo/src/discovery/indexnow/cli/indexnow-prepare.test.js
+  s_d59675a8b74258::t_4862819f3910df 273-274,276,280
+  s_d59675a8b74258::t_c0a882ac2a565b 9
+  s_d59675a8b74258::t_c073940212c04b 253-272,275,277-279,281-283
+  s_d59675a8b74258::t_7f114a1a5b5242 251-252
+astro-aeo/src/base/output/build/ownership.test.js
+  s_d59675a8b74258::t_ba998250e629a9 45,48-53,56-57,59,63-64,66
+  s_d59675a8b74258::t_6db91643681647 2-44,46-47,54-55,58,60-62,65,67-69,72-77
+  s_d59675a8b74258::t_2e5fac4f4e26cb 1,70-71
+astro-aeo/src/commands/audit/README.md
+  s_d59675a8b74258::t_a1dada3878dc76 4,23-28
+  s_d59675a8b74258::t_053713d5772835 29
+astro-aeo/src/base/output/build/ownership.js
+  s_d59675a8b74258::t_e98e5eb806e567 84-106
+  s_d59675a8b74258::t_69621355a2ebc1 83
+astro-aeo/src/discovery/indexnow/cli/indexnow-prepare.js
+  s_d59675a8b74258::t_7f52b2f847112c 22,39-40,60
+astro-aeo/src/commands/audit/cli/audit-cli.test.js
+  s_d59675a8b74258::t_60a21ca23f310d 9
+  s_d59675a8b74258::t_7b756b93b1850c 51-67
+astro-aeo/src/commands/audit/cli/audit.js
+  s_d59675a8b74258::t_7f52b2f847112c 8,72-75,117-119
+astro-aeo/src/base/output/README.md
+  s_d59675a8b74258::t_a1dada3878dc76 27
+astro-aeo/src/commands/reports/README.md
+  s_d59675a8b74258::t_a1dada3878dc76 117-119
+astro-aeo/src/commands/cli/astro-aeo.js
+  s_d59675a8b74258::t_a1dada3878dc76 21-22,28-29
+  s_d59675a8b74258::t_7f52b2f847112c 190
+astro-aeo/src/commands/cli/README.md
+  s_d59675a8b74258::t_a1dada3878dc76 25,29
+astro-aeo/src/commands/doctor/doctor.js
+  s_d59675a8b74258::t_1e4b80870f3267 7,95-96
+astro-aeo/src/discovery/indexnow/README.md
+  s_d59675a8b74258::t_a1dada3878dc76 17-21
+astro-aeo/src/commands/reports/reports.test.js
+  s_d59675a8b74258::t_a9ffd24ca5aa5d 719-722
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e04b7ee7e60669d945d9b293826a684f8ded8828",
+  "prompts": {},
+  "sessions": {
+    "s_d59675a8b74258": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9cf44ce-9e3f-4ac9-80b3-0bf34a61c552",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
