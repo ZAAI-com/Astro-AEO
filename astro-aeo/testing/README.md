@@ -27,7 +27,7 @@ the rules that span features. Notable changes are tracked in
 
 Contributors need pnpm 12 (`packageManager` pins `pnpm@12.29.0`) and Node 22.23.4 or newer, the
 floor of the locked Astro 7.4 development dependency. CI installs the Node version pinned in
-`kit/config/.tool-versions` (`nodejs 24.23.0`). The published package itself runs on Node 22.22.1
+`kit/config/.tool-versions` (`nodejs 24.24.0`). The published package itself runs on Node 22.22.1
 or newer.
 
 ```bash
@@ -196,7 +196,7 @@ has no official Bun adapter.
 a comma-separated subset of `node,cloudflare,deno,bun` (the default when unset); any other name
 is an error. When the variable is unset, a missing Deno or Bun skips that runtime's suite. When it
 is set, a selected runtime that is missing fails. Deno and Bun are pinned exactly in
-`kit/config/.tool-versions` (`deno 2.9.8`, `bun 1.4.5`), and
+`kit/config/.tool-versions` (`deno 2.9.9`, `bun 1.4.5`), and
 `testing/check-runtime-version.mjs` checks the installed version before their suites
 run. workerd is not in that file: it comes from the npm dependencies (Wrangler and the Cloudflare
 adapter) at the version the lockfile resolves.
