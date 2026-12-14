@@ -184,13 +184,13 @@ function createResolver(root, base, pages, origin) {
 
 /**
  * The base the shared validator compares with the corpus manifest's: the manifest's own spelling
- * when both name the same path (`/caf%C3%A9` for `/café`, as a config may write its base encoded),
- * else `base`. The audit's link checks keep `base` decoded, and `validate` still compares the two
- * spellings exactly. Only a base with an escape, a space or a non-ASCII character has two spellings.
+ * when both name the same path (`/caf%C3%A9` for `/café`, `/d%6Fcs` for `/docs`, as a config may
+ * write its base encoded), else `base`. The audit's link checks keep `base` decoded, and `validate`
+ * still compares the two spellings exactly.
  * @param {string} root @param {string | undefined} base
  */
 function validatorBase(root, base) {
-  if (!base || !/[^\x21-\x7e]|%/.test(base)) return base;
+  if (!base) return base;
   const path = join(root, 'llms/manifest.json');
   try {
     if (!isSafeOutputPath(root, path) || !lstatSync(path).isFile()) return base;

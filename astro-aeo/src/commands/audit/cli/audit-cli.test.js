@@ -90,6 +90,21 @@ describe('audit CLI', () => {
     expect(await findings([])).toEqual(await findings(['--base', '/café']));
   });
 
+  // Links carry the base encoded; the audit compares them decoded, so a link under the base is checked.
+  test('reports a broken link under a base the ledger records encoded, and finds the home page under it', async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-encoded-links-')));
+    roots.push(root);
+    cpSync(VALID, join(root, 'dist'), { recursive: true });
+    const index = join(root, 'dist', 'index.html');
+    writeFileSync(index, readFileSync(index, 'utf8').replace('</body>', '<p><a href="/caf%C3%A9/missing/">Missing</a> <a href="/caf%C3%A9/">Home</a></p></body>'));
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(join(root, 'dist')), base: '/caf%C3%A9/', artifacts: [], groups: [] }));
+    const report = JSON.parse((await runAudit(['--format', 'json', '--fail-on', 'none'], { version: '2.0.0', cwd: root })).output);
+    const broken = report.findings.filter((/** @type {any} */ finding) => finding.ruleId === 'link-internal-broken').map((/** @type {any} */ finding) => finding.evidence);
+    expect(broken).toContain('/caf%C3%A9/missing/');
+    expect(broken).not.toContain('/caf%C3%A9/');
+  });
+
   // A config may write the base encoded: the corpus manifest keeps that spelling, the audit reads
   // the ledger's base decoded, and both name the same path. `validate` still compares them exactly.
   test('accepts a corpus manifest that writes the recorded base encoded', async () => {
@@ -108,6 +123,11 @@ describe('audit CLI', () => {
     expect(await ruleIds(['--base', '/other'])).toContain('corpus-manifest-base');
     const validate = spawnSync(process.execPath, [CLI_BIN, 'validate', dist, '--base', '/café', '--json'], { encoding: 'utf8' });
     expect(validate.stdout).toContain('corpus-manifest-base');
+
+    // An ASCII base can be written encoded too: the ledger records `/d%6Fcs` as `/docs`.
+    writeFileSync(join(dist, 'llms', 'manifest.json'), JSON.stringify({ ...manifest, base: '/d%6Fcs' }));
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(dist), base: '/docs/', artifacts: [], groups: [] }));
+    expect(await ruleIds([])).not.toContain('corpus-manifest-base');
   });
 
   // On a case-insensitive file system `DIST` is the folder the ledger records as `dist`.
