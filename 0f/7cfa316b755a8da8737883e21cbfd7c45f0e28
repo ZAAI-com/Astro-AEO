@@ -1,0 +1,25 @@
+astro-aeo/README.md
+  s_e4ca969cff1aef::t_4dd1908a3a0981 191,194
+  s_e4ca969cff1aef::t_847e70d2fe50f5 192-193
+astro-aeo/CHANGELOG.md
+  s_e4ca969cff1aef::t_847e70d2fe50f5 13-14,17
+README.md
+  s_e4ca969cff1aef::t_4dd1908a3a0981 191,194
+  s_e4ca969cff1aef::t_847e70d2fe50f5 192-193
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0f7cfa316b755a8da8737883e21cbfd7c45f0e28",
+  "prompts": {},
+  "sessions": {
+    "s_e4ca969cff1aef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3efd24a-ceb5-40e4-a900-6b72008fac0c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
