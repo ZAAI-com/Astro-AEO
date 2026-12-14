@@ -135,6 +135,12 @@ The full gate first requires `package.json` to define every script it calls, the
 With `--compat-report`, the last step of either mode runs `compatibility-report.mjs --sizes`
 instead of `--check`.
 
+The adapter local-runtime step needs exactly the Deno and Bun versions that
+`kit/config/.tool-versions` pins (`testing/check-runtime-version.mjs` checks them before their
+suites run), so a local full gate fails when the machine's Deno or Bun is another version, for
+example after Homebrew moves past the pin. Download that version's official release binary, check
+its SHA-256 against the checksum published with it, and put its folder first on `PATH` for the run.
+
 ## The compatibility report
 
 [`release/compatibility-report.mjs`](compatibility-report.mjs)
