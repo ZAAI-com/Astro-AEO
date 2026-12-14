@@ -95,9 +95,16 @@ timestamps or raw diagnostics.
 
 ### Inspect
 
-`report inspect [project]` joins snapshot v1, optional trace v1, and the default
-`dist/llms/manifest.json` when available. Use `--manifest <file>` for another emitted manifest,
+`report inspect [project]` joins snapshot v1, optional trace v1, and the build folder's
+`llms/manifest.json` when available. Use `--manifest <file>` for another emitted manifest,
 `--dist <dir>` for a custom output location, and repeatable `--page <glob>` to select routes.
+
+Without `--dist`, `inspect` and `rag` read the build folder the ownership ledger names, out of
+`dist` (a static build), `dist/client` (the static half of a server build) and
+`.cloudflare/output/v1/workers/default/assets` (an `@astrojs/cloudflare` 15 build), each also
+tried with the base path appended. When none of them matches, or there is no ledger, they read
+`dist`. An explicit `--dist` always wins. The ledger only names the folder: the reports still
+validate it, and a mismatch stays a warning.
 
 The report exposes component hashes, sanitized stage outcomes, renderer/source strategies,
 graph provenance counts, transform owners, diagnostic counts, companion hashes and token

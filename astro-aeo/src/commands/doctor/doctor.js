@@ -4,7 +4,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSyn
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { deploymentFactsPath } from '../../base/cache/deployment-facts.js';
-import { fileEtag, isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest, resolveRecordedOutputPath } from '../../base/output/build/ownership.js';
+import { fileEtag, isSafeOutputPath, isUnlinkedDirectory, matchesOutputRootId, ownershipManifestPath, readOwnershipManifest, recordedOutputFolder, resolveRecordedOutputPath } from '../../base/output/build/ownership.js';
 import { extractPageFacts } from '../audit/facts.js';
 import { EDGE_MANIFEST_PATHNAME, readEdgeManifest } from '../../request/edge/runtime/handler.js';
 import { ACCEPT_CONTRACT } from '../../base/shared/http/accept-contract.js';
@@ -41,7 +41,6 @@ const MAX_EVIDENCE_BYTES = 1024 * 1024;
  * `@astrojs/cloudflare` 15 build. Each is also tried with the base path appended, because a
  * Cloudflare 15 build hands Astro-AEO the base folder inside its assets.
  */
-const DIST_CANDIDATES = Object.freeze(['dist', 'dist/client', '.cloudflare/output/v1/workers/default/assets']);
 const CONFIG_FILES = ['astro.config.mjs', 'astro.config.js', 'astro.config.ts', 'astro.config.mts', 'astro.config.cjs', 'astro.config.cts'];
 const OVERLAPPING_PACKAGES = Object.freeze({
   '@astrojs/sitemap': { feature: 'sitemap', advice: 'Astro-AEO detects an already registered sitemap integration. Keep its options; use discovery.sitemap.mode: "external" if another integration owns registration.' },
@@ -93,7 +92,7 @@ export async function runDoctor(args, context = {}) {
   const linkedParent = projectDir !== requested;
 
   const facts = readFacts(projectDir);
-  const typedDist = resolve(requested, parsed.values.dist ?? defaultDist(requested, projectDir, facts));
+  const typedDist = resolve(requested, parsed.values.dist ?? defaultDist(requested, projectDir));
   // A build folder linked at or below the project keeps its typed path, so its
   // artifacts stay unread. Only linked folders above the project are resolved.
   const distDir = existsSync(typedDist) && !linkedBelow(requested, typedDist) ? realpathSync(typedDist) : typedDist;
@@ -127,26 +126,21 @@ export async function runDoctor(args, context = {}) {
 }
 
 /**
- * The build folder to read when `--dist` is not given: the candidate whose path the ownership
- * ledger records as the build's output, so a server build or a Cloudflare 15 build is found
- * without the flag. `dist` when there is no readable ledger or no candidate matches. The ledger
- * only names the folder here; `ownershipChecks` still validates it before drawing conclusions.
+ * The build folder to read when `--dist` is not given: the one the ownership ledger records as the
+ * build's output (`recordedOutputFolder`), so a server build or a Cloudflare 15 build is found
+ * without the flag. `dist` when there is no readable ledger or no folder matches.
+ * `ownershipChecks` still validates the ledger before drawing conclusions.
  *
  * @param {string} requested The project folder as typed. @param {string} projectDir Its real path.
- * @param {Record<string, any> | null} facts
  */
-function defaultDist(requested, projectDir, facts) {
-  let identity;
+function defaultDist(requested, projectDir) {
+  let ledger;
   try {
-    identity = JSON.parse(readLocalText(projectDir, ownershipManifestPath(projectDir), 16 * MAX_EVIDENCE_BYTES) ?? 'null')?.outputRootId;
+    ledger = JSON.parse(readLocalText(projectDir, ownershipManifestPath(projectDir), 16 * MAX_EVIDENCE_BYTES) ?? 'null');
   } catch {
     return 'dist';
   }
-  if (typeof identity !== 'string') return 'dist';
-  const base = typeof facts?.base === 'string' ? facts.base.replace(/^\/+|\/+$/g, '') : '';
-  const candidates = DIST_CANDIDATES.flatMap((folder) => (base ? [folder, join(folder, base)] : [folder]));
-  // Astro hashes the path it built with: usually the real one, the typed one through a link.
-  return candidates.find((candidate) => matchesOutputRootId(identity, resolve(projectDir, candidate)) || matchesOutputRootId(identity, resolve(requested, candidate))) ?? 'dist';
+  return recordedOutputFolder(ledger?.outputRootId, ledger?.base, [projectDir, requested]) ?? 'dist';
 }
 
 /** @param {string} projectDir @returns {Record<string, any> | null} */

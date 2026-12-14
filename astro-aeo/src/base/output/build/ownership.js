@@ -58,6 +58,28 @@ export function matchesOutputRootId(identity, outputRoot) {
   return identity === outputRootId(root) || identity === outputRootId(root.endsWith(sep) ? root : root + sep);
 }
 
+/** Where a build writes its files, relative to the project: Astro's `dist`, the client half of a
+ * server build, and the assets folder @astrojs/cloudflare 15 deploys. */
+export const OUTPUT_FOLDERS = Object.freeze(['dist', 'dist/client', '.cloudflare/output/v1/workers/default/assets']);
+
+/**
+ * The output folder, relative to the project, whose path the ledger records as the build's output,
+ * or null when none of `OUTPUT_FOLDERS` matches. Each is tried as is and with the base appended
+ * (Cloudflare 15 builds into `assets/<base>`). Astro hashes the path it built with: usually the
+ * real one, the typed one through a link, so callers pass both.
+ * The ledger only names the folder here; callers still validate what they read from it.
+ *
+ * @param {unknown} identity The ledger's `outputRootId`. @param {unknown} base The ledger's `base`.
+ * @param {string[]} projectRoots The project folder, as real and as typed.
+ * @returns {string | null}
+ */
+export function recordedOutputFolder(identity, base, projectRoots) {
+  if (typeof identity !== 'string') return null;
+  const segment = typeof base === 'string' ? base.replace(/^\/+|\/+$/g, '') : '';
+  const candidates = OUTPUT_FOLDERS.flatMap((folder) => (segment ? [folder, join(folder, segment)] : [folder]));
+  return candidates.find((candidate) => projectRoots.some((root) => matchesOutputRootId(identity, resolve(root, candidate)))) ?? null;
+}
+
 /**
  * Load only the narrow, versioned shape needed for stale-output arbitration.
  * A malformed or future manifest never grants overwrite/delete authority.
