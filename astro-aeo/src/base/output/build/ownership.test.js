@@ -91,6 +91,24 @@ describe('readRecordedOutputFolder', () => {
     expect(readRecordedBuild(root)).toEqual({ folder: 'dist', base: undefined });
   });
 
+  // The ledger records the base encoded; Cloudflare 15 nests its assets under the decoded name.
+  test('finds a folder under a base the ledger records encoded, and returns the base decoded', () => {
+    const root = project();
+    const assets = '.cloudflare/output/v1/workers/default/assets';
+    ledger(root, `${assets}/café/docs a`, { base: '/caf%C3%A9/docs%20a/' });
+    expect(readRecordedBuild(root)).toEqual({ folder: `${assets}/café/docs a`, base: '/café/docs a' });
+  });
+
+  test('refuses a base whose decoded parts would leave the folder, and one with a malformed escape', () => {
+    const root = project();
+    for (const base of ['/%2E%2E/outside', '/docs/%2e%2e/%2e%2e/outside', '/a%2F..%2F..%2Foutside', '/a%5C..%5Coutside', '/x%00']) {
+      ledger(root, '', { base, outputRootId: outputRootId(join(root, 'dist', ...decodeURIComponent(base).split(/[\\/]/).filter(Boolean))) });
+      expect(readRecordedBuild(root), base).toBeNull();
+    }
+    ledger(root, 'dist', { base: '/%E0%A4%A/' });
+    expect(readRecordedBuild(root)).toEqual({ folder: 'dist', base: undefined });
+  });
+
   test('reads a base with a long run of slashes in one pass', () => {
     const root = project();
     const base = `/docs${'/'.repeat(200_000)}x`;

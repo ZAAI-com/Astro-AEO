@@ -63,9 +63,11 @@ export function matchesOutputRootId(identity, outputRoot) {
 export const OUTPUT_FOLDERS = Object.freeze(['dist', 'dist/client', '.cloudflare/output/v1/workers/default/assets']);
 
 /**
- * The folders of a ledger's base path (`/docs/` is `['docs']`, `/` is none), or null when the base
- * is not a plain path: an empty part (`//`), `.`, `..`, a backslash or a NUL could lead out of the
- * output folder. The slashes around it are trimmed by index, so a long run of them costs one pass.
+ * The folders of a ledger's base path (`/docs/` is `['docs']`, `/` is none), decoded as the file
+ * system names them (the ledger records `/café/` as `/caf%C3%A9/`), or null when the base is not a
+ * plain path: a part that decodes to nothing (`//`), `.`, `..`, or holds a slash, a backslash or a
+ * NUL could lead out of the output folder, and a malformed escape names no folder. The slashes
+ * around it are trimmed by index, so a long run of them costs one pass.
  * @param {unknown} base
  * @returns {string[] | null}
  */
@@ -76,8 +78,18 @@ function baseFolders(base) {
   while (start < end && base[start] === '/') start++;
   while (end > start && base[end - 1] === '/') end--;
   if (start === end) return [];
-  const parts = base.slice(start, end).split('/');
-  return parts.every((part) => part !== '' && part !== '.' && part !== '..' && !part.includes('\\') && !part.includes('\0')) ? parts : null;
+  const parts = [];
+  for (const raw of base.slice(start, end).split('/')) {
+    let part;
+    try {
+      part = decodeURIComponent(raw);
+    } catch {
+      return null;
+    }
+    if (part === '' || part === '.' || part === '..' || part.includes('/') || part.includes('\\') || part.includes('\0')) return null;
+    parts.push(part);
+  }
+  return parts;
 }
 
 /**
@@ -102,7 +114,8 @@ export function recordedOutputFolder(identity, base, projectRoots) {
 /**
  * The build the project's own ledger records, or null: what a command reads when it is given no
  * build folder. `folder` is relative to the project (`recordedOutputFolder`); `base` is the
- * ledger's base path when it is a plain path below the root (`/docs`), else undefined.
+ * ledger's base path, decoded, when it is a plain path below the root (`/docs`, `/café`), else
+ * undefined.
  * A project that is itself a link is refused; links above it, such as macOS `/tmp`, are resolved.
  * The ledger is read only as a regular file of at most 16 MiB with no link below the project,
  * and only in its complete versioned shape. A folder with a link at or below the project (a
