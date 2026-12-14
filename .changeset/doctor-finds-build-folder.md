@@ -1,5 +1,5 @@
 ---
-'astro-aeo': patch
+'astro-aeo': minor
 ---
 
 `doctor` finds the build folder without `--dist`. It reads the folder the last build's ownership

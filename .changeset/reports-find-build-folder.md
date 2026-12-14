@@ -1,5 +1,5 @@
 ---
-'astro-aeo': patch
+'astro-aeo': minor
 ---
 
 `report inspect` and `report rag` find the build folder without `--dist`, the same way `doctor`

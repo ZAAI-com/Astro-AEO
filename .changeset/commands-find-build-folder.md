@@ -1,5 +1,5 @@
 ---
-'astro-aeo': patch
+'astro-aeo': minor
 ---
 
 `audit`, `indexnow prepare` and `report graph` find the build folder when none is given, as

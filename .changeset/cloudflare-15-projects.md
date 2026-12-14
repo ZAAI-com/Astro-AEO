@@ -1,5 +1,5 @@
 ---
-'astro-aeo': patch
+'astro-aeo': minor
 ---
 
 Support `@astrojs/cloudflare` 15 projects in `doctor` and `fix`:
