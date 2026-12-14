@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { UnsafeAuditRootError, auditDist } from '../local.js';
 import { AuditTargetError, LIVE_DEFAULTS, auditLive } from '../live.js';
 import { createAuditReport } from '../report.js';
-import { readRecordedBuild } from '../../../base/output/build/ownership.js';
+import { isUnlinkedDirectory, readRecordedBuild } from '../../../base/output/build/ownership.js';
 import { isAuditFormat, renderAuditReport } from './formats/audit-formats.js';
 import { sameFile, writeOutput } from '../../cli/io.js';
 import { failsGate } from '../../cli/formatting.js';
@@ -117,9 +117,10 @@ export async function runAudit(args, context) {
     try {
       // The folder the ledger records, however the target spells it (`DIST` for `dist` on a
       // case-insensitive file system), is audited by the recorded path, which the ledger's identity
-      // hashes. Its build evidence sits in the project, not always in the folder's parent.
+      // hashes. Its build evidence sits in the project, not always in the folder's parent. A link
+      // to it is not that folder: auditDist refuses a build folder reached through a link.
       const recordedDir = recorded === null ? null : resolve(cwd, recorded);
-      const isRecorded = recordedDir !== null && sameFolder(recordedDir, distDir);
+      const isRecorded = recordedDir !== null && sameFolder(recordedDir, distDir) && isUnlinkedDirectory(distDir);
       const projectRoot = isRecorded ? resolve(cwd) : undefined;
       // That build's base path applies to its folder unless --base names another.
       const base = values.base ?? (isRecorded ? recordedBuild?.base : undefined);

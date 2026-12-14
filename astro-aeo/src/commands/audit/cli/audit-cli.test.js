@@ -90,6 +90,26 @@ describe('audit CLI', () => {
     expect(await findings([])).toEqual(await findings(['--base', '/café']));
   });
 
+  // A config may write the base encoded: the corpus manifest keeps that spelling, the audit reads
+  // the ledger's base decoded, and both name the same path. `validate` still compares them exactly.
+  test('accepts a corpus manifest that writes the recorded base encoded', async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-manifest-base-')));
+    roots.push(root);
+    const dist = join(root, 'dist');
+    cpSync(VALID, dist, { recursive: true });
+    mkdirSync(join(dist, 'llms'));
+    const manifest = { version: 1, origin: 'https://example.test', base: '/caf%C3%A9', tokenizer: { name: 't', version: '1', approximate: true }, locales: ['en'], pages: [], artifacts: [{}] };
+    writeFileSync(join(dist, 'llms', 'manifest.json'), JSON.stringify(manifest));
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(dist), base: '/caf%C3%A9/', artifacts: [], groups: [] }));
+    const ruleIds = async (/** @type {string[]} */ args) => JSON.parse((await runAudit([...args, '--format', 'json', '--fail-on', 'none'], { version: '2.0.0', cwd: root })).output).findings.map((/** @type {any} */ finding) => finding.ruleId);
+    expect(await ruleIds([])).not.toContain('corpus-manifest-base');
+    expect(await ruleIds(['--base', '/café'])).not.toContain('corpus-manifest-base');
+    expect(await ruleIds(['--base', '/other'])).toContain('corpus-manifest-base');
+    const validate = spawnSync(process.execPath, [CLI_BIN, 'validate', dist, '--base', '/café', '--json'], { encoding: 'utf8' });
+    expect(validate.stdout).toContain('corpus-manifest-base');
+  });
+
   // On a case-insensitive file system `DIST` is the folder the ledger records as `dist`.
   test('treats another spelling of the recorded folder as that folder', async (context) => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-case-')));
@@ -103,6 +123,19 @@ describe('audit CLI', () => {
     const spelled = await audit(['DIST']);
     expect(spelled.findings).toEqual(recorded.findings);
     expect(spelled.scores).toEqual(recorded.scores);
+  });
+
+  test('refuses a link to the recorded build folder, as it refuses any linked build folder', async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'astro-aeo-audit-alias-')));
+    roots.push(root);
+    cpSync(VALID, join(root, 'dist'), { recursive: true });
+    mkdirSync(join(root, '.astro', 'aeo-cache'), { recursive: true });
+    writeFileSync(join(root, '.astro', 'aeo-cache', 'ownership-v1.json'), JSON.stringify({ version: 1, outputRootId: outputRootId(join(root, 'dist')), base: '/', artifacts: [], groups: [] }));
+    symlinkSync(join(root, 'dist'), join(root, 'alias'));
+    const result = spawnSync(process.execPath, [CLI_BIN, 'audit', 'alias'], { encoding: 'utf8', cwd: root });
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('symbolic link');
+    expect(spawnSync(process.execPath, [CLI_BIN, 'audit', '--fail-on', 'none'], { encoding: 'utf8', cwd: root }).status).toBe(0);
   });
 
   test('refuses a symlinked build root with invocation status 2', () => {

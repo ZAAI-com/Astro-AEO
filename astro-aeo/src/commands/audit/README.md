@@ -30,7 +30,10 @@ project is not used, so a ledger cannot lead the audit outside the project. When
 the folder being audited, given or not, the build evidence is read from the project the audit runs
 in rather than from the folder's parent, so a nested build folder still has its diagnostics and
 ownership checked, and the folder is audited with the build's base path unless `--base` names
-another.
+another. Another spelling of that folder (`DIST` on a case-insensitive file system) counts as it; a
+link to it does not, and is refused like any linked build folder. A corpus manifest that writes the
+same base encoded (`/caf%C3%A9` for `/café`, as a config may spell it) is not reported as a base
+mismatch; `validate` still compares the two spellings exactly.
 
 Markdown quality checks use the generated companion paths (`/guide.md` for `/guide/index.html`).
 An offline audit refuses a build directory reached through a symbolic link, including a linked parent.
