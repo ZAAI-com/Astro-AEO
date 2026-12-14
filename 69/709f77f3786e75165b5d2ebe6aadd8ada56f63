@@ -1,0 +1,25 @@
+bundles/create-astro-aeo/src/scaffold.js
+  s_e4ca969cff1aef::t_db1f758c1aa822 89-90,94-96,138-140,158,160-161,169-183
+  s_e4ca969cff1aef::t_38248260c7d985 184-185
+bundles/create-astro-aeo/README.md
+  s_e4ca969cff1aef::t_db1f758c1aa822 88-94
+bundles/create-astro-aeo/src/scaffold.test.js
+  s_e4ca969cff1aef::t_b1d57ed94b8f2f 9,14-27,168-188
+  s_e4ca969cff1aef::t_013ca168114038 189-190
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "69709f77f3786e75165b5d2ebe6aadd8ada56f63",
+  "prompts": {},
+  "sessions": {
+    "s_e4ca969cff1aef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3efd24a-ceb5-40e4-a900-6b72008fac0c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
