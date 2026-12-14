@@ -26,7 +26,7 @@ the rules that span features. Notable changes are tracked in
 ## Quick start
 
 Contributors need pnpm 12 (`packageManager` pins `pnpm@12.29.0`) and Node 22.23.4 or newer, the
-floor of the locked Astro 7.4 development dependency. CI installs the Node version pinned in
+floor of the locked Astro 7.5 development dependency. CI installs the Node version pinned in
 `kit/config/.tool-versions` (`nodejs 24.24.0`). The published package itself runs on Node 22.22.1
 or newer.
 
@@ -305,7 +305,7 @@ same change as the code.
 
 ## Lint and format
 
-Biome 2.6.9 formats and lints the whole repository from its root with the configuration in
+Biome 2.6.11 formats and lints the whole repository from its root with the configuration in
 `kit/config/biome.base.jsonc` (2-space indent, 300-column lines, single quotes, the
 `recommended` lint preset), which the root scripts pass as `--config-path`. The root holds no
 Biome configuration, so an editor's Biome extension has to be pointed at that file (in VS Code,
