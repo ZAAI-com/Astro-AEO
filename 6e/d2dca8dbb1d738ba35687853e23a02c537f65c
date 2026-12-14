@@ -1,0 +1,36 @@
+astro-aeo/benchmarks/comparison.test.js
+  s_e4ca969cff1aef::t_2e83f799c5b400 124-125
+astro-aeo/release/README.md
+  s_e4ca969cff1aef::t_2e83f799c5b400 148,223,235-236
+astro-aeo/benchmarks/update-benchmark-baseline.mjs
+  s_e4ca969cff1aef::t_2e83f799c5b400 20
+astro-aeo/benchmarks/baselines/baseline-2.3.0.json
+  s_e4ca969cff1aef::t_b6f1edc629b185 1-48
+astro-aeo/release/compatibility-report.test.js
+  s_e4ca969cff1aef::t_ffbad374351f7e 201-202,205
+astro-aeo/benchmarks/run.mjs
+  s_e4ca969cff1aef::t_2e83f799c5b400 23
+astro-aeo/benchmarks/README.md
+  s_e4ca969cff1aef::t_b6f1edc629b185 158,185-193
+  s_e4ca969cff1aef::t_2e83f799c5b400 100,135-137,166-168,172,277
+.github/ISSUE_TEMPLATE/bug_report.yml
+  s_e4ca969cff1aef::t_2e83f799c5b400 45
+astro-aeo/release/compatibility-report.mjs
+  s_e4ca969cff1aef::t_ffbad374351f7e 29,48,57,65-67,70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6ed2dca8dbb1d738ba35687853e23a02c537f65c",
+  "prompts": {},
+  "sessions": {
+    "s_e4ca969cff1aef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3efd24a-ceb5-40e4-a900-6b72008fac0c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
