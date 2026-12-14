@@ -1,0 +1,20 @@
+astro-aeo/CHANGELOG.md
+  s_e4ca969cff1aef::t_e7ef72f85347f0 13-14,17
+  s_e4ca969cff1aef::t_3703f05ea38e9d 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ffbdfdedf8d0a9838c12fb519683f59669cc7530",
+  "prompts": {},
+  "sessions": {
+    "s_e4ca969cff1aef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3efd24a-ceb5-40e4-a900-6b72008fac0c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
