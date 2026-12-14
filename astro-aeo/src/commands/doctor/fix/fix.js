@@ -28,7 +28,8 @@ export function detectProviders(projectDir) {
   return EDITABLE.filter(
     (provider) =>
       ({
-        cloudflare: ['wrangler.toml', 'wrangler.json', 'wrangler.jsonc', 'functions'].some(has),
+        // `cloudflare.config.ts` replaces the Wrangler files from @astrojs/cloudflare 15 on.
+        cloudflare: ['cloudflare.config.ts', 'wrangler.toml', 'wrangler.json', 'wrangler.jsonc', 'functions'].some(has),
         netlify: has('netlify.toml') || has('netlify'),
         vercel: has('vercel.json') || has('.vercel'),
         render: has('render.yaml'),

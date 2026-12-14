@@ -17,6 +17,11 @@ Static hosts often serve `.md` files as `text/plain` or as a download. `fix` mak
 | Vercel | `vercel.json` | one `headers` rule; unknown fields, key order and indentation are kept |
 | Render | `render.yaml` | root (`/*.md`) and nested (`/**/*.md`) headers on one static site service; comments, anchors and key order are kept |
 
+The provider comes from the files in the project folder. For Cloudflare that is `cloudflare.config.ts`
+(the configuration of `@astrojs/cloudflare` 15 and later), a Wrangler file (`wrangler.toml`,
+`wrangler.json`, `wrangler.jsonc`) or a `functions/` folder. For Netlify it is `netlify.toml` or
+`netlify/`, for Vercel `vercel.json` or `.vercel/`, and for Render `render.yaml`.
+
 It is a dry run unless you pass `--write`. Before writing, the original is copied with its file mode to
 `.astro/aeo-backups/<UTC timestamp>/`. A second `--write` finds nothing to do and makes no backup. `fix`
 refuses, without writing anything, when it finds several providers (choose one with `--provider`),
@@ -46,7 +51,7 @@ in the project folder, or from `--provider <name>` (the names `fix` accepts), wh
 detection. Both resolve a relative `--public-dir` against the project folder and take an absolute
 one as given, which must still lie inside the project; a `--public-dir` other than `public` is
 repeated in the `fix` command the hint suggests. When no provider file is found but the public
-directory holds a `_headers` file (because the Wrangler configuration is kept outside the project,
+directory holds a `_headers` file (because the Cloudflare configuration is kept outside the project,
 say), doctor reads that file with the same rule check as Cloudflare Pages and Netlify, which share
 its format, and lists it as `evidence`. `fix` keeps its own detection and edits a bare `_headers`
 file only with `--provider cloudflare` or `--provider netlify`, because a `_headers` file alone
@@ -129,6 +134,10 @@ When an ownership ledger is available, doctor checks its output identity against
 selected or rebuilt. Existing writer decisions determine ownership conflicts,
 including skipped artifact groups. Preserved external ownership is not itself a
 collision. Doctor never creates a new competing output or changes arbitration.
+
+`--dist` defaults to `dist`. A build with `@astrojs/cloudflare` 15 or later writes no `dist/`: its
+pages and Astro-AEO's artifacts land in `.cloudflare/output/v1/workers/default/assets`, the folder
+Cloudflare deploys, so pass that folder as `--dist`.
 
 Emitted artifacts are checked against recorded etags. Missing or unsafe files are
 `missing`; altered bytes are `conflicting`. Matching bytes remain `unverified`

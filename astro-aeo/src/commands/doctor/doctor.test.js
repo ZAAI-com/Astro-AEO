@@ -56,6 +56,7 @@ describe('doctor, local files only', () => {
   test.each([
     ['netlify', { 'netlify.toml': '' }],
     ['cloudflare', { 'wrangler.toml': '' }],
+    ['cloudflare 15', { 'cloudflare.config.ts': '' }],
     ['vercel', { 'vercel.json': '{}' }],
     ['render', { 'render.yaml': 'services:\n  - type: web\n    name: site\n    runtime: static\n' }],
   ])('%s: missing before fix, and only ever unverified after it', async (_provider, files) => {
