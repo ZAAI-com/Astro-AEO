@@ -31,6 +31,13 @@ quotes, colons) with text on both sides in the same inline run, or a box-drawing
 verbatim; an arrow directly after a link stays dropped. Emoji, stars, and check marks are never
 kept, since they usually repeat visually hidden text.
 
+A heading's permalink is dropped: a link whose fragment names the heading it sits in or beside,
+such as the `#` or `¶` after a heading's text, or Starlight's anchor link after each heading,
+whose hidden label ("Section titled …") would otherwise follow every heading as a link. That is
+an `<a href="#id">` inside the heading with that `id` (unless the link is the heading's whole
+text, which stays a link), or the heading's next or previous element. Links to other fragments,
+including a link back to the heading from a paragraph, stay.
+
 Inactive `role="tabpanel"` content survives `hidden` and `aria-hidden="true"`, including
 nested panels and their images. Only the panel's own hiding is ignored: unrelated hidden
 chrome and hidden descendants still follow the cleanup rules, and explicit removals win.
@@ -103,6 +110,7 @@ modules.
 | `extractor.js` | The pipeline: selector validation (`assertValidSelectors`, `assertValidExtractionOptions`), content-root selection with the `body` and `document` fallbacks, the cleanup sequence `cleanRoot`, and `extractMarkdown`, which also returns the extraction diagnostics. |
 | `html-to-md.js` | Builds the shared Turndown converter (`createTurndown`) and loads `turndown` lazily, once, under a temporary `linkedom` `DOMParser`. Also `htmlToMarkdown`, `htmlToMarkdownWithDiagnostics` and `DEFAULT_EXTRACTION`. |
 | `dom.js` | Helpers the passes share: `NEVER_CONTENT`, the internal `data-astro-aeo-*` marking attributes, root-inclusive matching, spacing between adjacent parts, tag replacement and accessible names. |
+| `heading-links.js` | Pass: removes heading permalinks, the links whose fragment names the heading they sit in or beside. |
 | `tabs.js` | Pass: ARIA tab panels become labelled sections. |
 | `chrome.js` | Pass: removes interface chrome (copy buttons, icons, decorative hidden elements, templates) but keeps `aria-hidden` glyphs that read as content. |
 | `sanitize.js` | Passes: removes event handlers, `style`, `srcdoc`, `srcset`, `ping` and non-HTTP(S), non-`mailto`, non-`tel` URLs; resolves relative URLs against a base; adds accessible names to links and images. |
@@ -130,9 +138,10 @@ not import `node:` modules or any Node-zone file, and its only bare imports are 
 - The middleware entry's import closure must reach `extractor.js` (`MIDDLEWARE_REACHES` in
   `architecture.config.js`), so the extractor has to stay edge-safe.
 - `cleanRoot` runs its passes in a fixed order: never-content and `removeSelectors` removal,
-  `keepSelectors` marking, tab panels, unhiding of panels, chrome, sanitizing, code blocks,
-  figures, definition lists, then raw-HTML marking of tables, video and audio. Later passes read
-  attributes the earlier ones set, so a reorder changes output; the real-page snapshots show it.
+  `keepSelectors` marking, heading permalinks, tab panels, unhiding of panels, chrome, sanitizing,
+  code blocks, figures, definition lists, then raw-HTML marking of tables, video and audio. Later
+  passes read attributes the earlier ones set, so a reorder changes output; the real-page
+  snapshots show it.
 - Root selection skips any candidate inside `NEVER_CONTENT` or `removeSelectors`, and the first
   selector with a usable match wins. When none matches, `body` and then the whole document are
   used, and the diagnostics carry a `fallbackReason`.
@@ -148,7 +157,7 @@ not import `node:` modules or any Node-zone file, and its only bare imports are 
 
 | Test | Covers |
 | --- | --- |
-| `extractor.test.js` | Selector validation, root selection, `cleanRoot` and `extractMarkdown`. |
+| `extractor.test.js` | Selector validation, root selection, `cleanRoot` and `extractMarkdown`, including the heading permalinks it drops and the fragment links it keeps. |
 | `html-to-md.test.js` | The lazy Turndown loader (shared import, shim restored, retry after failure) and the conversion rules. |
 | `tabs.test.js` | ARIA tab panels. |
 | `extract.test.js` | The public `extractHtml` entry. |

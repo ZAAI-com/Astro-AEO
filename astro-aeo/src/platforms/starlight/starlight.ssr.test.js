@@ -68,7 +68,7 @@ describe('Starlight plugin on demand', () => {
   test('unconvertible MDX falls back to the rendered content region, framed like a converted page', async () => {
     const response = await get('/guides/dynamic.md');
     expect(response.status).toBe(200);
-    expect(response.body).toBe(['# Dynamic page', '', 'The rendered year is 2026.', '', '---', '', '- Previous: [Fixture Docs Home](/)', '- Next: [Install](/guides/install/)', ''].join('\n'));
+    expect(response.body).toBe(['# Dynamic page', '', 'The rendered year is 2026.', '', '## Where the year comes from', '', 'An `export` in the page sets it.', '', '---', '', '- Previous: [Fixture Docs Home](/)', '- Next: [Install](/guides/install/)', ''].join('\n'));
   });
 
   test('content negotiation serves the same companion', async () => {

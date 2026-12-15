@@ -30,7 +30,8 @@ Each docs page publishes its authored Markdown, not a conversion of the rendered
   at run time) is not guessed at. It falls back to extracting the rendered `.sl-markdown-content` region
   and records the `authored-source-fallback` diagnostic. Its companion is framed like a converted page:
   the page title as the top-level heading (unless the rendered content already has one) and the same
-  footer links.
+  footer links. The anchor link Starlight puts after each heading, with its hidden label ("Section
+  titled …"), is dropped (see [Extraction](../../content/extract/README.md)).
 - An explicit `<AeoPage>` on a page always wins over what the plugin infers.
 
 | Option | Default | Meaning |

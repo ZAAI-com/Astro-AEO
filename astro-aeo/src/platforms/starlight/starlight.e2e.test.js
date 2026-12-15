@@ -57,9 +57,25 @@ describe.skipIf(!SUPPORTED)('Starlight plugin build', () => {
 
   test('falls back to the rendered content for MDX it cannot convert, framed like a converted page, and records why', () => {
     // Extraction is scoped to the content region, so the sidebar is not part of the companion;
-    // the title and the footer frame it as they frame a converted page.
+    // the title and the footer frame it as they frame a converted page, and the heading's anchor
+    // link ("Section titled …") is dropped.
     expect(read('guides/dynamic.md')).toBe(
-      ['# Dynamic page', '', 'The rendered year is 2026.', '', '---', '', '- Previous: [Package managers](/guides/tabs/)', '- Next: [Explicit page](/guides/explicit/)', '- Edit this page: <https://example.com/edit/src/content/docs/guides/dynamic.mdx>', ''].join('\n'),
+      [
+        '# Dynamic page',
+        '',
+        'The rendered year is 2026.',
+        '',
+        '## Where the year comes from',
+        '',
+        'An `export` in the page sets it.',
+        '',
+        '---',
+        '',
+        '- Previous: [Package managers](/guides/tabs/)',
+        '- Next: [Explicit page](/guides/explicit/)',
+        '- Edit this page: <https://example.com/edit/src/content/docs/guides/dynamic.mdx>',
+        '',
+      ].join('\n'),
     );
     const manifest = JSON.parse(readFileSync(join(FIXTURE, '.astro', 'aeo-cache', 'diagnostics-v1.json'), 'utf8'));
     const page = manifest.pages.find((entry) => entry.pathname === '/guides/dynamic');

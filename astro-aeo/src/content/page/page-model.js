@@ -221,7 +221,7 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
       // The fallback extraction identity is independent of renderer purity and
       // output policies. An unsafe renderer still runs on every build, but its
       // decline does not force an identical HTML conversion again.
-      const key = extractionCache?.key('extraction-v2', {
+      const key = extractionCache?.key('extraction-v3', {
         html: document.toString(),
         extraction: config.markdown.extraction,
         baseUrl: url,

@@ -9,3 +9,11 @@ Previous, Next, edit and source links follow the content as `links` configures t
 such a companion started with the first paragraph, so the audit raised `markdown-no-h1` for it,
 and it had no footer. Rendered content that already has a top-level heading keeps its own,
 once. Companions, `llms-full.txt`, chunk files and RAG records change for these pages only.
+
+Companions extracted from rendered HTML drop a heading's permalink: a link whose fragment names
+the heading it sits in or beside. Starlight puts such a link after every heading, and its hidden
+label came through as a line like `[Section titled “Current integrations”](#current-integrations)`
+(`[Abschnitt betitelt „…“](#…)` in German) under each heading. The same applies to a `#` or `¶`
+link inside a heading from other tools. A link that is the heading's whole text, and links to any
+other fragment, stay. This changes the companions of every site whose headings carry such links;
+the extraction cache is recomputed.
