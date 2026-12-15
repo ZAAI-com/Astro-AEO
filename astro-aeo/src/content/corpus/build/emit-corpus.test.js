@@ -189,7 +189,7 @@ describe('stageCorpusArtifacts', () => {
     expect(keyed).toHaveLength(result.artifacts.length + chunks.length);
   });
 
-  test('caches RAG records under rag-records-v2, so no record cached before splitting is reused', async () => {
+  test('caches RAG records under rag-records-v3, so no record cached before HTML tables were split is reused', async () => {
     const entries = new Map();
     const stages = new Set();
     const cache = {
@@ -201,7 +201,8 @@ describe('stageCorpusArtifacts', () => {
       put: (key, value) => entries.set(key, value),
     };
     await stageCorpusArtifacts([page('/en/guide', 'en')], resolveConfig({ corpus: { rag: { enabled: true } } }), environment({ cache, i18n: undefined }));
-    expect(stages.has('rag-records-v2')).toBe(true);
+    expect(stages.has('rag-records-v3')).toBe(true);
+    expect(stages.has('rag-records-v2')).toBe(false);
     expect(stages.has('rag-records-v1')).toBe(false);
   });
 

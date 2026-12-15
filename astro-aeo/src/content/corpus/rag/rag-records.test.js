@@ -136,6 +136,36 @@ test('splits an oversized table into records of its own and leaves its neighbour
   expect(records.filter((record) => record.metadata.pathname === '/other')).toEqual((await planRagRecords([page('/other')], budget)).records);
 });
 
+test('splits an oversized HTML table between body rows and leaves its neighbours byte for byte', async () => {
+  const prefix = '<table><thead><tr><th scope="col">Integration</th><th scope="col">Capabilities</th><th scope="col">Boundary</th></tr></thead><tbody>';
+  const suffix = '</tbody></table>';
+  const rows = Array.from(
+    { length: 8 },
+    (_, index) => `<tr><th scope="row">Device ${index + 1} telemetry and controls for one device family.</th><td><ul><li>Energy telemetry</li><li>State of charge</li><li>Controls</li></ul></td><td>Available controls depend on the live capability response.</td></tr>`,
+  );
+  const markdown = `# Home\n\nIntro paragraph.\n\n## Integrations\n\n${prefix}${rows.join('')}${suffix}\n\n## After\n\nOutro paragraph.`;
+  const { records, diagnostics } = await planRagRecords([page('/', { markdown })], budget);
+  const chunks = records.filter((record) => record.kind === 'chunk');
+  expect(chunks.length).toBeGreaterThan(3);
+  expect(chunks[0].text).toBe('# Home\n\nIntro paragraph.');
+  expect(chunks.at(-1)?.text).toBe('## After\n\nOutro paragraph.');
+  const pieces = chunks.slice(1, -1);
+  expect(pieces[0].text.startsWith(`## Integrations\n\n${prefix}${rows[0]}`)).toBe(true);
+  expect(pieces.slice(1).every((record) => record.text.startsWith(`(continued)\n\n${prefix}`))).toBe(true);
+  expect(pieces.every((record) => record.text.endsWith(suffix) && record.headings.join() === '# Home,## Integrations')).toBe(true);
+  for (const record of chunks) {
+    expect(isRagRecord(record)).toBe(true);
+    expect(record.oversized).toBe(false);
+    expect(record.tokenCount).toBeLessThanOrEqual(512);
+  }
+  expect(diagnostics).toEqual([]);
+  // The same table with a footer cannot be cut: it stays whole and flagged, as before.
+  const footed = markdown.replace(suffix, '</tbody><tfoot><tr><td>Total</td></tr></tfoot></table>');
+  const kept = await planRagRecords([page('/', { markdown: footed })], budget);
+  expect(kept.records.filter((record) => record.kind === 'chunk' && record.oversized)).toHaveLength(1);
+  expect(kept.diagnostics.map((item) => item.code)).toEqual(['rag-chunk-over-budget']);
+});
+
 test('keeps an oversized prose paragraph or costly header whole, and flags only a single row over budget', async () => {
   const prose = 'A long paragraph. '.repeat(400).trim();
   const proseRun = await planRagRecords([page('/prose', { markdown: `Before.\n\n${prose}\n\nAfter.` })], budget);
