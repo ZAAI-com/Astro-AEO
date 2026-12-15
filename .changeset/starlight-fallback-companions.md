@@ -17,3 +17,9 @@ label came through as a line like `[Section titled “Current integrations”](#
 link inside a heading from other tools. A link that is the heading's whole text, and links to any
 other fragment, stay. This changes the companions of every site whose headings carry such links;
 the extraction cache is recomputed.
+
+The audit README now says which pages `editorial-missing-attribution` (an `audit --heuristics`
+note) treats as articles. Every Starlight page counts, because Starlight sets `og:type` to
+`article` and the plugin adds a `TechArticle`, and `metadata: { fillMissing: true, defaults: {
+author } }` satisfies the rule for the whole site. It used to say that generic pages are not
+treated as articles.

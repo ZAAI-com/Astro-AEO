@@ -271,7 +271,14 @@ In der Stichprobe wählten 42 Prozent die statische Variante
 
 Articles should name their author in a Person/Organization JSON-LD author, visible author markup
 (`rel="author"` or `itemprop="author"`), or author metadata. Same-page structured author references
-are resolved where possible. Generic pages are not automatically treated as articles.
+are resolved where possible. A page counts as an article when it has an `Article`, `BlogPosting`,
+`TechArticle` or `NewsArticle` entity, an `<article>` element, or `og:type` set to `article`; a page
+with none of these is not checked. Starlight sets `og:type` to `article` on every page and its cards
+render `<article>` elements, and `astro-aeo/starlight` adds a `TechArticle` (unless `techArticle:
+false`), so every Starlight page counts, the splash home pages included. Naming the site's team or
+organization once in configuration satisfies the rule for every page:
+`metadata: { fillMissing: true, defaults: { author: { name: 'Docs team', url: 'https://example.com/team' } } }`
+adds `<meta name="author">` (and `<link rel="author">` with a `url`) wherever a page has none.
 
 ### Genuine dates
 
