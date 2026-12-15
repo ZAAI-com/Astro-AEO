@@ -1,0 +1,41 @@
+astro-aeo/src/platforms/starlight/starlight.ssr.test.js
+  s_eb572fab590d83::t_a18b4691e265ae 71
+  s_eb572fab590d83::t_ab6217778ebed9 68
+astro-aeo/src/platforms/starlight/README.md
+  s_eb572fab590d83::t_1f3832df387031 33
+  s_eb572fab590d83::t_e6cb157085c4b4 31-32,102,131-135,152,154,156
+astro-aeo/src/content/page/page-model.js
+  s_eb572fab590d83::t_b7eb2f8cb8f75a 240-243,359-390
+  s_eb572fab590d83::t_8e2fe5d3691e9b 391
+astro-aeo/src/platforms/starlight/starlight.e2e.test.js
+  s_eb572fab590d83::t_ab6217778ebed9 58-63
+.changeset/starlight-fallback-companions.md
+  s_eb572fab590d83::t_9b08ad791f1827 1-11
+astro-aeo/src/content/page/page-marker.js
+  s_eb572fab590d83::t_b7eb2f8cb8f75a 34
+  s_eb572fab590d83::t_63a63d0e3b1f60 35
+astro-aeo/src/platforms/starlight/marker.js
+  s_eb572fab590d83::t_b7eb2f8cb8f75a 50-51,53-54
+astro-aeo/src/content/page/page-model.test.js
+  s_eb572fab590d83::t_2ced17732f2f2c 432-451
+astro-aeo/src/platforms/starlight/marker.test.js
+  s_eb572fab590d83::t_2ced17732f2f2c 71,74-75,77-79
+astro-aeo/src/content/page/README.md
+  s_eb572fab590d83::t_d05aedc8381d1f 260-264,289
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a327041fafaf7640aa3aed94efe83509653cb4a2",
+  "prompts": {},
+  "sessions": {
+    "s_eb572fab590d83": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8e2a5df5-8182-42f9-812b-da80176f2385",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
