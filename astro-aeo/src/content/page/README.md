@@ -257,6 +257,11 @@ in the Node zone and is the only part that may read the filesystem, run git, imp
   survives.
 - An MDX entry body (`sourceBody`) is never published as Markdown. Only a registered renderer such
   as `astro-aeo/mdx` may convert it; otherwise the rendered HTML is extracted.
+- A marker whose plugin could not supply Markdown (`sourceFallback`, set by the Starlight plugin)
+  gets the frame of a converted page around the renderer or extraction output: `# title` on top
+  unless the output already has a top-level heading outside code fences, and the marker's
+  `fallbackFooter` lines below. This happens in `buildPage`, after the extraction cache, so the
+  build and request-time serving frame alike.
 - Catalog modules are preflighted in `astro:config:done`, before Vite creates the server graph.
   A catalog that cannot load, or that is a `.ts`, `.tsx`, `.mts`, `.cts`, `.jsx` or `.astro` file,
   is omitted, warns and records a diagnostic instead of breaking the consumer build or server
@@ -281,7 +286,7 @@ in the Node zone and is the only part that may read the filesystem, run git, imp
 
 | Test | Covers |
 | --- | --- |
-| `page-model.test.js` | URL helpers and `buildPage`: skip reasons, marker, authored and catalog source precedence, and renderer order. |
+| `page-model.test.js` | URL helpers and `buildPage`: skip reasons, marker, authored and catalog source precedence, renderer order, and the frame of a fallback page. |
 | `page-marker.test.js` | `defineAeoPage`, `readMarker`, marker removal and `loadCatalogPages`. |
 | `page-meta.test.js` | The HTML metadata readers and the title-suffix stripper. |
 | `route-facts.test.js` | Route patterns without concrete slugs. |

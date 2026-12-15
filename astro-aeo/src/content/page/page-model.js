@@ -237,6 +237,10 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
   }
 
   const title = marker?.title || authored?.title || meta.title;
+  // A plugin marker that could not supply Markdown frames the rendered or renderer output the
+  // way its converted pages are framed: the title as the top-level heading (unless the output
+  // already has one) and the plugin's footer lines.
+  if (typeof marker?.sourceFallback === 'string' && !markerWins) markdown = frameFallbackMarkdown(markdown, title, marker.fallbackFooter);
   const description = marker?.description || authored?.description || meta.description;
   const image = marker?.image || authored?.image || extractMetaContent(cleanHtml, { property: 'og:image' });
   const declaredLanguage = marker?.language || authored?.language || undefined;
@@ -350,6 +354,39 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
       ],
     },
   };
+}
+
+/**
+ * The layout a plugin gives the Markdown it converts, applied to a page it could not convert:
+ * `# title`, a blank line, the body, the footer lines and a final newline. The heading is left
+ * out when the body already has one.
+ * @param {string} body @param {string | undefined} title @param {unknown} footer
+ */
+function frameFallbackMarkdown(body, title, footer) {
+  const lines = Array.isArray(footer) && footer.every((line) => typeof line === 'string') ? footer : [];
+  const text = body.trimEnd();
+  const heading = title && !hasTopLevelHeading(text) ? [`# ${title}`, ''] : [];
+  if (!text && heading.length === 0 && lines.length === 0) return body;
+  return [...heading, ...(text ? [text] : []), ...lines, ''].join('\n');
+}
+
+const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
+
+/**
+ * Whether Markdown has a `# ` heading outside fenced code, read as the `markdown-no-h1` audit
+ * rule reads it.
+ * @param {string} markdown
+ */
+function hasTopLevelHeading(markdown) {
+  let fence = '';
+  for (const line of markdown.split('\n')) {
+    const match = FENCE.exec(line);
+    if (fence) {
+      if (match && match[1][0] === fence[0] && match[1].length >= fence.length && match[2].trim() === '') fence = '';
+    } else if (match && !(match[1][0] === '`' && match[2].includes('`'))) fence = match[1];
+    else if (/^#[ \t]+\S/.test(line)) return true;
+  }
+  return false;
 }
 
 /** @param {Document} document */

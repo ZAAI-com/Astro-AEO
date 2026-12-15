@@ -68,12 +68,15 @@ describe('Starlight marker', () => {
     expect(starlightMarker(route(), { links: { pagination: false, edit: false }, techArticle: false })?.markdown).toBe('# Install\n\nRun it.\n');
   });
 
-  it('records a fallback instead of partial Markdown', () => {
+  it('records a fallback instead of partial Markdown, with the footer a converted page gets', () => {
     const entry = { ...route().entry, filePath: 'src/content/docs/x.mdx', body: 'Value: {value}' };
     const marker = starlightMarker(route({ entry }), options);
-    expect(marker).toMatchObject({ sourceFallback: 'dynamic-mdx', sourceKind: 'mdx', title: 'Install' });
+    const fallbackFooter = ['', '---', '', '- Previous: [Intro \\[v2\\]](/intro/)', '- Next: [Next](/guides/next%20page/)'];
+    expect(marker).toMatchObject({ sourceFallback: 'dynamic-mdx', sourceKind: 'mdx', title: 'Install', fallbackFooter });
     expect(marker).not.toHaveProperty('markdown');
-    expect(starlightMarker(route({ entry: { ...entry, body: undefined } }), options)).toMatchObject({ sourceFallback: 'no-source' });
+    expect(starlightMarker(route({ entry: { ...entry, body: undefined } }), options)).toMatchObject({ sourceFallback: 'no-source', fallbackFooter });
+    // No footer lines, no field.
+    expect(starlightMarker(route({ entry }), { links: { pagination: false, edit: false }, techArticle: true })).not.toHaveProperty('fallbackFooter');
   });
 
   it('skips the 404 page and routes without an entry title', () => {

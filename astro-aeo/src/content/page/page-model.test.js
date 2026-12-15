@@ -429,6 +429,26 @@ describe('buildPage', () => {
     expect(fallbackLoader).not.toHaveBeenCalled();
   });
 
+  test('frames the rendered output of a page whose plugin marker fell back like a converted page', async () => {
+    const inferred = (/** @type {Record<string, unknown>} */ facts) => `<script type="application/vnd.astro-aeo+json" data-astro-aeo-marker="inferred">${serializeJsonLd({ title: 'Connect a charger', sourceKind: 'mdx', sourceFallback: 'dynamic-mdx', ...facts })}</script>`;
+    const fallbackFooter = ['', '---', '', '- Previous: [Overview](/overview/)'];
+    const framed = await buildPage({ pathname: '/charger', html: page(`${inferred({ fallbackFooter })}<p>Body.</p><h2>Steps</h2><p>Plug it in.</p>`), config, site });
+    expect(framed.page.markdown).toBe('# Connect a charger\n\nBody.\n\n## Steps\n\nPlug it in.\n\n---\n\n- Previous: [Overview](/overview/)\n');
+    expect(framed.page.diagnostics).toEqual([expect.objectContaining({ code: 'authored-source-fallback' })]);
+    // Output that has its own top-level heading keeps it, once; a heading inside a fence does not count.
+    const own = await buildPage({ pathname: '/reference', html: page(`${inferred({})}<h1>API reference</h1><p>Body.</p>`), config, site });
+    expect(own.page.markdown).toBe('# API reference\n\nBody.\n');
+    const fenced = await buildPage({ pathname: '/fenced', html: page(`${inferred({})}<pre><code># not a heading</code></pre>`), config, site });
+    expect(fenced.page.markdown).toBe('# Connect a charger\n\n```\n# not a heading\n```\n');
+    // Footer lines that are not strings are ignored; a renderer's output is framed too.
+    const renderer = { name: 'mdx-like', render: () => ({ status: 'rendered', markdown: 'Rendered by a renderer.' }) };
+    const rendered = await buildPage({ pathname: '/renderer', html: page(`${inferred({ fallbackFooter: [1, 2], sourceBody: 'Value: {x}' })}<p>HTML.</p>`), config, site, renderers: [renderer] });
+    expect(rendered.page.markdown).toBe('# Connect a charger\n\nRendered by a renderer.\n');
+    // A page without the fallback is not framed.
+    const plain = await buildPage({ pathname: '/plain', html: page(`${inferred({ sourceFallback: undefined })}<p>Body.</p>`), config, site });
+    expect(plain.page.markdown).toBe('Body.');
+  });
+
   test('continues to rendered HTML after renderer diagnostics or fallback requests', async () => {
     const result = await buildPage({
       pathname: '/fallback',

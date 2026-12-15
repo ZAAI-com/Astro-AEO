@@ -47,7 +47,11 @@ export function starlightMarker(route, options) {
   if ('markdown' in converted) {
     marker.markdown = [`# ${title}`, '', converted.markdown.trimEnd(), ...footer(route, options), ''].join('\n');
   } else {
+    // The page falls back to its rendered content, which the page model frames like the
+    // converted pages: the title as the top-level heading and these footer lines.
     marker.sourceFallback = converted.fallback;
+    const lines = footer(route, options);
+    if (lines.length > 0) marker.fallbackFooter = lines;
   }
 
   if (options.techArticle) {

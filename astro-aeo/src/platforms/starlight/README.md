@@ -28,7 +28,9 @@ Each docs page publishes its authored Markdown, not a conversion of the rendered
   `<LinkCard>` are converted, and `import` lines are dropped. Code fences are never touched.
 - A page that renders a value (an expression, an `export`, any other component, or an attribute computed
   at run time) is not guessed at. It falls back to extracting the rendered `.sl-markdown-content` region
-  and records the `authored-source-fallback` diagnostic.
+  and records the `authored-source-fallback` diagnostic. Its companion is framed like a converted page:
+  the page title as the top-level heading (unless the rendered content already has one) and the same
+  footer links.
 - An explicit `<AeoPage>` on a page always wins over what the plugin infers.
 
 | Option | Default | Meaning |
@@ -97,7 +99,7 @@ Paths are relative to this folder. Entry files in `src/entries/` are named from 
 | `src/entries/starlight.js` | Entry for `astro-aeo/starlight`. The Starlight plugin: validates its options, registers `aeo()` with the Starlight defaults (`starlightDefaults`), declares the `/[...slug]` content route, serves the options module and adds the route middleware. Config time, Node zone. |
 | `src/entries/starlight.d.ts` | Hand-written public types for `astro-aeo/starlight`. |
 | `route-data.js` | Published as `astro-aeo/starlight/route-data`. Starlight route middleware that adds the inferred source marker to the page head while Astro-AEO collects the page. Request time, edge-safe. |
-| `marker.js` | Builds the inferred marker for one route from `Astro.locals.starlightRoute`: title, description, language, version, locale fallback, Markdown or a fallback reason, link footer and an optional `TechArticle`. Edge-safe. |
+| `marker.js` | Builds the inferred marker for one route from `Astro.locals.starlightRoute`: title, description, language, version, locale fallback, Markdown or a fallback reason with the footer lines, link footer and an optional `TechArticle`. Edge-safe. |
 | `markdown.js` | Converts Starlight Markdown or MDX source to portable Markdown, line by line (asides, tabs, cards), or returns a fallback reason. Edge-safe, imports nothing. |
 | `versions.js` | Reads a page's version and version group from the public `route.id` and the configured prefixes. Edge-safe. |
 
@@ -126,8 +128,11 @@ Enforced by `testing/checks/architecture.test.js`.
   inferred one, copies only a missing `version`, `versionGroup` or `versionLinks` from the inferred
   marker, and always keeps the inferred `localeFallback`.
 - `markdown.js` never evaluates anything. For a construct it cannot represent it returns
-  `{ fallback }`, never partial Markdown; `marker.js` stores that as `sourceFallback` and the page
-  falls back to rendered extraction.
+  `{ fallback }`, never partial Markdown; `marker.js` stores that as `sourceFallback`, with the
+  footer lines a converted page would get as `fallbackFooter`, and the page falls back to rendered
+  extraction. `buildPage` (`src/content/page/page-model.js`) puts the title above the rendered
+  output as its top-level heading, unless the output already has one outside code fences, and
+  appends the footer, so both kinds of companion have the same frame at build and request time.
 - `src/entries/starlight.js` declares the `/[...slug]` route shape through `declareContentRoutes`
   (`src/engine/integration/content-routes.js`). Starlight's external page routes then count as
   content routes for corpus ownership, and no other integration's routes are opted in.
@@ -144,11 +149,11 @@ Enforced by `testing/checks/architecture.test.js`.
 | Test | Project | Covers |
 |---|---|---|
 | `markdown.test.js` | `unit` | Conversion rules, code fences and fallbacks. |
-| `marker.test.js` | `unit` | Marker facts, source links, pagination link encoding, and marker precedence through `readMarker`. |
+| `marker.test.js` | `unit` | Marker facts, source links, pagination link encoding, the fallback footer, and marker precedence through `readMarker`. |
 | `starlight.test.js` | `unit` | Registration, the options module, version prefixes, defaults and rejected setups. |
-| `starlight.e2e.test.js` | `unit` | `astro build` of `fixtures/sites/starlight-static`. |
+| `starlight.e2e.test.js` | `unit` | `astro build` of `fixtures/sites/starlight-static`, including the exact companion of a page that falls back. |
 | `starlight-versions.e2e.test.js` | `unit` | Multilingual versioned build of `sites/starlight-versions-static`. |
-| `starlight.ssr.test.js` | `ssr` | Builds and serves `sites/starlight-node`. |
+| `starlight.ssr.test.js` | `ssr` | Builds and serves `sites/starlight-node`, including the exact companion of a page that falls back. |
 | `starlight-versions.ssr.test.js` | `ssr` | Builds and serves `sites/starlight-versions-node`. |
 
 The four fixtures need Astro 7, because the pinned Starlight requires it; the two e2e files skip

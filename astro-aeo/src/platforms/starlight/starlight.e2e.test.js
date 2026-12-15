@@ -55,12 +55,12 @@ describe.skipIf(!SUPPORTED)('Starlight plugin build', () => {
     expect(markdown).toContain('- Edit this page: <https://example.com/edit/src/content/docs/guides/install.md>');
   });
 
-  test('falls back to the rendered content for MDX it cannot convert, and records why', () => {
-    const markdown = read('guides/dynamic.md');
-    expect(markdown).toContain('The rendered year is 2026.');
-    expect(markdown).not.toContain('export const');
-    // Extraction is scoped to the content region, so the sidebar is not part of the companion.
-    expect(markdown).not.toContain('Package managers');
+  test('falls back to the rendered content for MDX it cannot convert, framed like a converted page, and records why', () => {
+    // Extraction is scoped to the content region, so the sidebar is not part of the companion;
+    // the title and the footer frame it as they frame a converted page.
+    expect(read('guides/dynamic.md')).toBe(
+      ['# Dynamic page', '', 'The rendered year is 2026.', '', '---', '', '- Previous: [Package managers](/guides/tabs/)', '- Next: [Explicit page](/guides/explicit/)', '- Edit this page: <https://example.com/edit/src/content/docs/guides/dynamic.mdx>', ''].join('\n'),
+    );
     const manifest = JSON.parse(readFileSync(join(FIXTURE, '.astro', 'aeo-cache', 'diagnostics-v1.json'), 'utf8'));
     const page = manifest.pages.find((entry) => entry.pathname === '/guides/dynamic');
     expect(page.diagnostics).toEqual([expect.objectContaining({ code: 'authored-source-fallback', severity: 'info' })]);
