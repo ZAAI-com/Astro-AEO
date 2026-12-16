@@ -1,0 +1,83 @@
+.claude/CLAUDE.md
+  s_55c6e014bea1e1::t_708846fcad277a 42-45,80-86
+  s_55c6e014bea1e1::t_8d450d6c73f40d 19-22,27-28,54-60,76-79,87-100,102,104-108,183-184,228-229,244-245,265-266
+  s_55c6e014bea1e1::t_0b5281dbc89d1d 101,103
+bundles/docs-site/src/sync/transform.test.js
+  s_55c6e014bea1e1::t_e2a5eb741fe05d 1-56,58-60,63-75,81-83,88-130,143-148
+  s_55c6e014bea1e1::t_fe1eb51b2fc423 131-142
+  s_55c6e014bea1e1::t_595703c01f4e67 57,61-62
+  s_55c6e014bea1e1::t_2571535e1a80a2 76-80,84-87
+bundles/docs-site/src/styles/brand.css
+  s_55c6e014bea1e1::t_fe1eb51b2fc423 1-12
+pnpm-workspace.yaml
+  s_55c6e014bea1e1::t_3355697ce3c8c5 2
+bundles/docs-site/src/sync/site.test.js
+  s_55c6e014bea1e1::t_595703c01f4e67 142-143,149-151
+  s_55c6e014bea1e1::t_0b5281dbc89d1d 15-16,24-25,64-67,115-119,167-168
+  s_55c6e014bea1e1::t_e2a5eb741fe05d 1-14,17-23,26-42,58-63,68-114,120-141,144-148,152-163,171-193
+  s_55c6e014bea1e1::t_fe1eb51b2fc423 43-57,164-166,169-170
+bundles/docs-site/src/sync/sync.js
+  s_55c6e014bea1e1::t_f3636e531c2850 1-68
+kit/config/README.md
+  s_55c6e014bea1e1::t_8d450d6c73f40d 11
+bundles/docs-site/src/sync/transform.js
+  s_55c6e014bea1e1::t_fe1eb51b2fc423 319-322
+  s_55c6e014bea1e1::t_f3636e531c2850 1-27,31-34,36-43,69-182,186-188,190-195,197,199-214,216-227,229,234,236-318,323-362
+  s_55c6e014bea1e1::t_595703c01f4e67 183-185,189,198
+  s_55c6e014bea1e1::t_2571535e1a80a2 28-30,35,44-68,196,215,228,230-233,235
+bundles/docs-site/src/sync/repository.test.js
+  s_55c6e014bea1e1::t_3355697ce3c8c5 1-106
+package.json
+  s_55c6e014bea1e1::t_3355697ce3c8c5 4,34-37
+.github/workflows/W1-Test.yml
+  s_55c6e014bea1e1::t_3355697ce3c8c5 63-79
+.github/CONTRIBUTING.md
+  s_55c6e014bea1e1::t_9f4dfb61832e66 59-60,65-69,71,73-78
+  s_55c6e014bea1e1::t_708846fcad277a 61-64
+  s_55c6e014bea1e1::t_0b5281dbc89d1d 70,72
+astro-aeo/testing/checks/paths.test.js
+  s_55c6e014bea1e1::t_3355697ce3c8c5 344
+  s_55c6e014bea1e1::t_d495aa297a810b 297
+bundles/docs-site/README.md
+  s_55c6e014bea1e1::t_3355697ce3c8c5 1-48,59-97
+  s_55c6e014bea1e1::t_f3f3aa57d96dae 49-58
+bundles/docs-site/src/sync/site.js
+  s_55c6e014bea1e1::t_595703c01f4e67 32-34,63-64,123-128
+  s_55c6e014bea1e1::t_f3636e531c2850 1-31,35-62,65-122,129-171
+astro-aeo/src/README.md
+  s_55c6e014bea1e1::t_cf2632b5e6909f 13-20
+astro-aeo/testing/README.md
+  s_55c6e014bea1e1::t_73834745db71e8 50-51,155-156,292-308,366
+bundles/docs-site/.gitignore
+  s_55c6e014bea1e1::t_52150e4b737026 1-8
+bundles/docs-site/astro.config.mjs
+  s_55c6e014bea1e1::t_ce0f75a0148e63 1-31
+bundles/docs-site/package.json
+  s_55c6e014bea1e1::t_98ce4cdbfa9534 1-28
+bundles/docs-site/src/content.config.ts
+  s_55c6e014bea1e1::t_22ae479edf225b 1-7
+bundles/docs-site/src/sync/pages.js
+  s_55c6e014bea1e1::t_35e3a3d06168e5 1-112
+bundles/docs-site/src/sync/sidebar.js
+  s_55c6e014bea1e1::t_ca87af2bb6431d 1-54
+bundles/docs-site/src/tsconfig.json
+  s_55c6e014bea1e1::t_9a7f5c7e875593 1-5
+pnpm-lock.yaml
+  s_55c6e014bea1e1::t_75322f66531623 294-312
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0aa5e67a6564246b4714aae7e30021c6c769f954",
+  "prompts": {},
+  "sessions": {
+    "s_55c6e014bea1e1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0da73d7f-2b11-46bd-9247-c39e648a1f7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
