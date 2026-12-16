@@ -1,16 +1,90 @@
-# Corpus: llms.txt, chunks and manifests
+# llms.txt and llms-full.txt
 
-RAG records (`corpus.rag`) are documented in [Private RAG records](rag/README.md). A public
-`rag.jsonl` file whose scope has no eligible page, or whose every record a `rag:record` hook
-drops, is not published at all, and the build reports it once as `rag-no-eligible-pages`.
+Astro-AEO writes two files at the root of your site: `llms.txt`, an index with one line per page, and `llms-full.txt`, the content of every page in one file. An AI assistant reads the first to learn what your site holds and the second to take it in at once. Together with the optional files on this page they are the site's corpus.
 
-## Sections
+Both files are on by default. Read this page to group the index into sections, to add smaller or split files, to keep versions of your docs apart, or to learn how a server builds these files on request.
 
-`corpus.index.sections` groups pages in `llms.txt`. Each rule has a `title` and a `match` that is a glob string, an array of globs, a RegExp, a `{ locale, path }` object, or a predicate `(page) => boolean`. Rules are evaluated in order, first match wins. Empty sections are dropped. Pages matching no rule fall into `defaultSection`.
+## Example
 
-On a multilingual site, path rules are evaluated against the locale-relative pathname: a page grouped under locale `de` and served at `/de/blog/post` is matched as `/blog/post`, so one rule such as `/blog/**` applies inside every locale. Write rules without the locale prefix. A predicate still receives the page with its full `pathname`, plus `page.locale`: the locale the page is grouped under, or `null` or absent without i18n.
+With one option, the [blog example](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples/blog) builds this `llms.txt`:
 
-A `{ locale, path }` object holds when every key it gives holds, and needs at least one. `locale` is the locale the page is grouped under, compared exactly (a list means any of them), so a page without a locale never matches it. `path` is a glob or a list of globs, tested like a string rule against the locale-relative pathname. Any other key, an empty object, or an empty string or list is a configuration error. Prefer it to a predicate such as `(page) => page.locale === 'en'`: a function cannot cross into the server build, so it applies only in `astro build`, warns on every build, and is skipped in `astro dev` and at request time, where those pages fall through to the default section.
+```markdown
+# Field Notes: A Blog About Static Sites
+
+## Posts
+
+- [Why Static Sites Still Win in Practice](/blog/first-post.md): The case for shipping plain files.
+
+## Pages
+
+- [Field Notes: A Blog About Static Sites](/index.md): Notes on building fast static sites.
+```
+
+Each line is one page: its title, a link to its companion (the Markdown copy of the page), and its description. The "Posts" heading comes from the option:
+
+```js
+// astro.config.mjs
+aeo({
+  corpus: { index: { sections: [{ title: 'Posts', match: '/blog/**' }] } },
+});
+```
+
+`llms-full.txt` holds the same pages in full, each under its title, URL and description:
+
+```markdown
+# Field Notes: A Blog About Static Sites
+
+---
+
+# Why Static Sites Still Win in Practice
+
+URL: https://www.example.com/blog/first-post/
+Description: The case for shipping plain files.
+
+# Why Static Sites Still Win in Practice
+
+This example page carries enough plain prose for a useful Markdown companion. ...
+```
+
+## Check it works
+
+```bash
+astro build
+cat dist/llms.txt
+npx astro-aeo audit
+```
+
+Every page you expect has a line in `dist/llms.txt`. In `astro dev` both files are served live, at `/llms.txt` and `/llms-full.txt`.
+
+## Options
+
+All of these sit under `corpus` in the integration's options. The [configuration reference](../../engine/config/README.md) shows them in one block.
+
+| Option | Default | What it changes |
+|---|---|---|
+| `index.enabled` | `true` | Writes `llms.txt` |
+| `index.sections` | `[{ title: 'Home', match: '/' }]` | Groups pages under headings; the first rule that matches wins |
+| `index.defaultSection` | `'Pages'` | The heading for pages no rule matches; `false` leaves those pages out |
+| `index.includeDescriptions` | `true` | Adds each page's description to its line |
+| `index.showLastModified` | `false` | Adds each page's last-modified date to its line |
+| `index.includeHtmlOnly` | `false` | Lists a page that has no companion, with a link to its HTML, instead of leaving it out |
+| `full.enabled` | `true` | Writes `llms-full.txt` |
+| `full.mode` | `'all'` | Which pages the full file holds: `'all'`, `'index'` (the home page of each locale) or `'first-page-only'` (the first page) |
+| `small.enabled`, `small.maxTokens` | `false`, `20_000` | Writes `llms-small.txt`, the opening of each page within a token budget |
+| `chunks.enabled`, `chunks.maxTokensPerFile` | `false`, `100_000` | Splits the full content into files under `/llms/`, one series per section |
+| `manifest.enabled` | `false` | Writes `/llms/manifest.json`, a list of every file and page with hashes |
+| `versions` | not set | Keeps versions of your docs apart, for example `{ current: 'v2', order: ['v1'] }` |
+| `tokenizer` | not set | A module of your own that counts tokens, `{ module, options? }` |
+| `compression.gzip` | `false` | Adds a `.gz` file beside each text file of a static build |
+| `runtime.maxPages` | `50` | The largest site a server builds these files for on request, or `'unlimited'` |
+
+RAG records (`corpus.rag`) have their own page: [RAG records](rag/README.md).
+
+<a id="sections"></a>
+
+## How do I group pages into sections?
+
+Give `corpus.index.sections` a list of rules. Each rule has a `title` and a `match`. Rules are tried in order and the first match wins. A section with no page is dropped, and a page that matches no rule goes to `defaultSection`.
 
 ```js
 corpus: {
@@ -27,77 +101,92 @@ corpus: {
 }
 ```
 
-Globs are segment-aware: `*` stays inside one path segment, `**` crosses segments and matches the base (`/blog/**` matches `/blog` and `/blog/post`). `/error` matches `/error` but not `/error-log`.
+A `match` is one of:
 
-## Small corpora, chunks, manifests, and gzip
+- **A glob, or a list of globs.** Globs follow the parts of a path: `*` stays inside one part, `**` crosses parts and also matches the base, so `/blog/**` matches `/blog` and `/blog/post`. `/error` matches `/error` but not `/error-log`.
+- **A regular expression.**
+- **A `{ locale, path }` object.** It matches when every key it gives matches, and it needs at least one key. `locale` is the locale the page is grouped under, compared exactly (a list means any of them), so a page without a locale never matches it. `path` is a glob or a list of globs. Any other key, an empty object, or an empty string or list is a configuration error.
+- **A function `(page) => boolean`.** A function works in `astro build` only: it cannot cross into the server build, so it warns on every build and is skipped in `astro dev` and on the server, where its pages fall into the default section. Prefer `{ locale, path }` to a function such as `(page) => page.locale === 'en'`.
 
-`corpus.small` builds a strict token-budgeted `llms-small.txt` from contiguous leading source
-blocks. It uses stable round-robin allocation across locales, sections, and pages, counts wrappers
-against the limit, and never summarizes or rewrites content. A page cut short by the budget is
-reported as `small-corpus-truncated` with severity `info`, since that is the budget working; a page
-whose first block does not fit (`small-corpus-first-block-omitted`) is a warning. `corpus.chunks`
-splits full-corpus content at page, heading, paragraph, and fenced-code boundaries. Fences remain
-indivisible and an oversized unit is emitted with a diagnostic rather than silently truncated.
-Consecutive headings stay with their first content block. A complete heading section moves to
-a fresh chunk when it fits there but not in the current chunk; trailing headings never form
-an orphan chunk. Small-corpus allocation uses the same indivisible units. Only RAG records split
-an oversized table, list or fence (see [Private RAG records](rag/README.md#oversized-tables-lists-and-code)).
+## How do I write section rules for a site in several languages?
 
-Every decision against a chunk or small-corpus budget is taken on an exact count of the complete
-candidate text, for any counter. The built-in counter gets there fast: within one plan it resumes
-each count from the longest prefix it shares with a recently counted text, which gives the same
-number as counting from the start (see `createApproximateTokenCounter`). A custom counter is
-called on every complete candidate.
+Write the path without the locale prefix. Path rules are tested against the path inside the locale: a page grouped under locale `de` and served at `/de/blog/post` is matched as `/blog/post`, so one rule such as `/blog/**` applies in every locale. To aim at one locale, use `{ locale: 'fr', path: '/blog/**' }`.
 
-The built-in `astro-aeo-approx@1` counter is deterministic and explicitly approximate. A custom
-local tokenizer module must default-export API version 1 with stable `name`, `version`,
-`approximate`, and `count()` fields. It is probed twice. A load or preflight failure plans with the
-built-in tokenizer from the start, and a count failure restarts the whole plan with it, so a
-manifest never mixes identities. The `corpus-tokenizer-fallback` warning names which of the two
-happened. The manifest records
-`tokenizerFallback: { reason: "preflight" | "count" }` when this happens, without module paths,
-exception messages, or options. Successful and unconfigured plans omit the field.
+A function still receives the page with its full `pathname`, plus `page.locale`: the locale the page is grouped under, or `null` or absent on a site without i18n.
 
-When enabled, `/llms/manifest.json` records locales, canonical artifacts, pages, and exact SHA-256
-byte hashes of published companions. Pages without a `.md` companion (Markdown disabled, `no-dotmd`,
-or `generateMarkdown: false`) keep a page record with `markdownUrl`, `tokenCount`, and `hash` set to
-`null`. When a companion exists, `hash` and `tokenCount` match the emitted `.md` bytes after
-`renderMarkdownDocument` (frontmatter, trailing newline, and last-modified footer included). Static
-`corpus.compression.gzip` adds deterministic level-9 siblings for text corpus artifacts. Runtime
-middleware serves every logical artifact except precompressed gzip and relies on provider transport
-compression.
+<a id="small-corpora-chunks-manifests-and-gzip"></a>
 
-A manifest whose scope holds no eligible page (every page `noindex`, opted out with `no-llms` or
-`no-llms-full`, or excluded from the corpus, as on a staging site) has nothing to describe, so it
-is not written, and a request for its path answers `404`. The same holds when a `rag:record` hook
-drops every record of a RAG file the host manifest needs as a canonical artifact; the archive
-manifests of versions (`/v1/llms/manifest.json`) are cut from the host manifest and are left out
-with it. A static build reports the skipped manifests once, in one
-`corpus-manifest-no-eligible-pages` finding (severity `info`) that lists their paths across
-versions; the build does not fail. Eligibility is a page-level fact: indexable pages that the
-configuration keeps out of every enabled family (Markdown companions off with only `llms.txt` on,
-for example) are eligible, so a manifest without a canonical artifact for them still fails the
-build with `corpus-manifest-canonical-missing`. The reverse holds too: a page that an enabled
-family lists keeps the manifest. With the default `pages.respectNoindex` a `noindex` page never
-reaches the corpus, but a page kept with `index: false` (an authored directive, or `noindex` with
-`pages.respectNoindex: false`) is still listed by `llms.txt` and `llms-full.txt`, which do not
-read that directive, so the manifest describes it; only RAG leaves it out.
+## How do I make a smaller file for a model with a small context?
 
-## Page versions
+Turn on `corpus.small`. It writes `llms-small.txt`: the opening blocks of each page, within a strict token budget (`maxTokens`, 20,000 by default).
 
-Version labels remain metadata-only unless `corpus.versions` is explicitly configured.
-Opt in with `corpus: { versions: { current: 'v2', order: ['v1'] } }`: `current` is required,
-unlabelled pages belong to it, and `order` lists unique safe version labels.
+- The budget is shared in turns between locales, sections and pages, and the headings and separators around the pages count against it.
+- Your text is never summarized or rewritten. Headings, paragraphs and code blocks stay whole.
+- A page cut short by the budget is reported as `small-corpus-truncated` (an `info`: that is the budget working). A page whose first block does not fit is reported as `small-corpus-first-block-omitted` (a warning).
 
-A page may carry a documentation version label: `version: 'v2'` on a catalog descriptor, on
-`defineAeoPage`, or as `data.version` on a content entry. A label is one path segment of letters,
-digits, `.`, `_` or `-` (at most 64 characters); anything else is ignored, and a catalog reports
-`catalog-invalid-version`. The label appears on `AeoPageRecord`, on plugin page records, and on the
-page's corpus manifest entry. Without `corpus.versions`, labels remain metadata-only and change
-no generated artifact; an unversioned site keeps its existing bytes.
+## How do I split a large site into several files?
 
-With version partitioning enabled, current-version corpus paths stay unchanged. Archives insert
-one version segment beneath the existing base and locale topology:
+Turn on `corpus.chunks`. It splits the full content into files of at most `maxTokensPerFile` tokens, such as `/llms/posts-0001.txt`, one series per section.
+
+- A split falls between pages, headings, paragraphs or code blocks. A code block is never divided.
+- A heading stays with the first block under it, and several headings in a row stay together. A whole heading section moves to a new file when it fits there but not in the current one, and a file never ends with headings alone.
+- A single block larger than the budget is written whole and reported, never cut silently. Only RAG records divide an oversized table, list or code block (see [RAG records](rag/README.md#oversized-tables-lists-and-code)).
+
+`llms-small.txt` uses the same indivisible blocks.
+
+## How are tokens counted?
+
+The built-in counter, `astro-aeo-approx@1`, is deterministic and approximate. Every decision against a budget counts the complete candidate text exactly with the counter in use.
+
+To count with a model's own tokenizer, set `corpus.tokenizer` to a local module. The module default-exports an object of API version 1 with stable `name`, `version`, `approximate` and `count()` fields, and its `count()` is called on every complete candidate. Astro-AEO probes the module twice before it trusts it:
+
+- If the module fails to load or fails the probe, the whole plan uses the built-in counter from the start.
+- If a count fails later, the whole plan starts again with the built-in counter.
+
+Either way no manifest mixes two counters. The `corpus-tokenizer-fallback` warning says which of the two happened, and the manifest records `tokenizerFallback: { reason: "preflight" | "count" }`, without module paths, exception messages or options. A plan that succeeds, or has no tokenizer configured, omits the field.
+
+## How do I publish a list of every file with hashes?
+
+Turn on `corpus.manifest`. `/llms/manifest.json` records the locales, the main file of each, every page, and the exact SHA-256 hash of each published companion:
+
+```json
+{
+  "version": 1,
+  "origin": "https://www.example.com",
+  "base": "/",
+  "tokenizer": { "name": "astro-aeo-approx", "version": "1", "approximate": true },
+  "locales": [{ "origin": "https://www.example.com", "locale": "en", "language": "en", "canonicalArtifact": "/llms.txt" }],
+  "pages": [
+    {
+      "id": "/",
+      "canonicalUrl": "https://www.example.com/",
+      "markdownUrl": "https://www.example.com/index.md",
+      "section": "Pages",
+      "tokenCount": 132,
+      "hash": "sha256:51b85611f7be6741ff009b694e7259cc2d4b0607702e3901bb2e31fc1683f6aa",
+      "chunks": ["/llms/pages-0001.txt"]
+    }
+  ]
+}
+```
+
+(Shortened: each page record also carries its origin, locale, language, source strategy and modified date.)
+
+- `hash` and `tokenCount` describe the bytes of the published `.md` file, with its frontmatter, trailing newline and last-modified footer.
+- A page without a companion (Markdown turned off, `no-dotmd`, or `generateMarkdown: false`) keeps its record, with `markdownUrl`, `tokenCount` and `hash` set to `null`.
+- `corpus.compression.gzip` adds a deterministic level-9 `.gz` file beside each text file of a static build. A server serves every file except those `.gz` copies and leaves compression to the host.
+
+<a id="page-versions"></a>
+
+## How do I keep versions of my docs apart?
+
+Set `corpus: { versions: { current: 'v2', order: ['v1'] } }` and label your pages. `current` is required, pages without a label belong to it, and `order` lists the other version labels, each once.
+
+A page carries its label as `version: 'v2'` on a catalog descriptor, on `defineAeoPage`, or as `data.version` on a content entry. A label is one path segment of letters, digits, `.`, `_` or `-` (at most 64 characters); anything else is ignored, and a catalog reports `catalog-invalid-version`. The label appears on `AeoPageRecord`, on plugin page records, and on the page's manifest entry.
+
+Without `corpus.versions`, labels are information only: they change no generated file, and a site without versions keeps its existing bytes.
+
+With it, the files of the current version stay where they are. Each older version gets its own files, one version segment below the existing base and locale:
 
 | Family | Current | Archived `v1` |
 | --- | --- | --- |
@@ -106,84 +195,57 @@ one version segment beneath the existing base and locale topology:
 | Locale chunk | `/docs/fr/llms/guide-0001.txt` | `/docs/fr/v1/llms/guide-0001.txt` |
 | Compatibility alias (`both`) | `/docs/llms-fr.txt` | `/docs/v1/llms-fr.txt` |
 
-A global or single-locale root family uses `/docs/v1/llms.txt` for the archive. Static gzip
-siblings append `.gz` to these same paths. This partitions corpus artifacts, not project routes
-or companion URLs. Locale topology is selected from the complete inventory, not independently
-per version. Configured `order` sorts observed archives; other observed versions follow in
-code-unit order. A configured archive with no inventory does not invent pages.
+- A site with one locale, or one global family, uses `/docs/v1/llms.txt` for the archive. Static gzip files append `.gz` to these same paths.
+- This divides the corpus files only, not your routes and not the companion URLs.
+- The locale layout is chosen from all pages together, not per version.
+- `order` sorts the archives that exist; other versions found on pages follow in code-unit order. A version named in `order` with no page creates nothing.
 
-`/llms/manifest.json` joins all versions with `versions`, scoped locale/artifact records, and page
-`versionAlternates`. Each observed archive also has `/v1/llms/manifest.json`, restricted to its
-own records. Both include only artifacts that win ownership arbitration. An incomplete live
-inventory still fails closed, and runtime manifests omit static gzip siblings.
+`/llms/manifest.json` joins all versions with `versions`, scoped locale and file records, and page `versionAlternates`. Each archive also has its own `/v1/llms/manifest.json`, limited to its own records. Both list only files that win ownership arbitration (the build's check of who may write a path). On a server, an incomplete page list still answers `503` (see below), and the manifest omits the static gzip files.
 
-Cross-version page matching removes only the configured base, configured locale prefix and
-matching version prefix, each at most once. It matches within a locale, never between languages.
-When routes have different names, supply `versionGroup` on `defineAeoPage`, a catalog descriptor,
-or content-entry data:
+### Matching a page across versions
+
+To find the same page in another version, Astro-AEO removes only the configured base, the configured locale prefix and the matching version prefix from its path, each at most once. It matches inside one locale, never between languages. When the routes have different names, give both pages the same `versionGroup`, on `defineAeoPage`, a catalog descriptor or content-entry data:
 
 ```js
 defineAeoPage({ source: entry, version: 'v1', versionGroup: 'installation' });
 ```
 
-Generated alternatives use `{ kind: 'version', version: 'v1', url: 'https://example.com/v1/install/' }`.
-Existing `{ language: 'fr', url: '...' }` hreflang alternatives are unchanged and never treated as
-version links. Version metadata crosses immutable plugin page boundaries; build hooks and live
-corpus hooks see reciprocal alternatives after collection. Ambiguous logical identities and
-conflicting declared version alternatives are errors, not guessed links. Audits check reciprocity
-and locale/version identity among known records. Authored canonicals and graph identities remain
-authoritative.
+Generated alternatives use `{ kind: 'version', version: 'v1', url: 'https://example.com/v1/install/' }`. Existing `{ language: 'fr', url: '...' }` hreflang alternatives are unchanged and are never treated as version links. Version data reaches plugins: build hooks and live corpus hooks see alternatives that point both ways once the pages are collected. An ambiguous identity, or declared version alternatives that conflict, is an error, not a guess. Audits check that known records point back at each other and agree on locale and version. Canonical URLs and graph identities you wrote stay authoritative.
 
-## Request-time corpora
+<a id="request-time-corpora"></a>
 
-Request-time middleware owns `llms.txt` and `llms-full.txt` when at least one project page
-route renders on demand, because those pages are outside the build's reach. When every page
-route is prerendered the build emits both files even if an adapter is installed, and they
-contain every `getStaticPaths()` result.
+## How does this work on a server-rendered site?
 
-In that case the middleware declines those paths, along with the schema corpus, rather than
-answering with a second and shorter list: a request-time render cannot expand
-`getStaticPaths()`. Every supported adapter serves static assets before the application, so
-the emitted file answers. A deployment that reaches the application first, such as
-`@astrojs/node` in middleware mode mounted ahead of its own static handler, receives `404`
-instead. Serve your static output before the Astro handler.
+If every page route is prerendered, the build writes the files, with or without an adapter, and they contain every `getStaticPaths()` result. The server then leaves those paths (and the schema corpus) to the files: a render on request cannot expand `getStaticPaths()`, so it would answer with a second, shorter list. Every supported adapter serves static files before the application, so the built file answers. A deployment that reaches the application first, such as `@astrojs/node` in middleware mode mounted ahead of its own static handler, gets `404` instead: serve your static output before the Astro handler.
 
-Once middleware owns them, both files render each known route through the
-application so page markers behave normally. Each route is rendered serially through
-Astro's in-process rewrite pipeline: no network destination is derived from the Host
-header, the trusted rewrite capability exists only in process, and caller credentials
-are not copied into corpus renders. The one exception is the development rewrite
-fallback described under [Dynamic routes and catalogs](../page/README.md#dynamic-routes-and-catalogs), which re-requests a single page
-from the development server's own bound address after an in-process rewrite has failed,
-and which is never present in a production or adapter build. `corpus.runtime.maxPages` defaults to 50. A larger
-corpus returns `503` with `Cache-Control: no-store`, without partial output. Raise the
-limit or select `'unlimited'` only when the deployment can safely absorb that work.
-A hybrid inventory containing a prerendered page that Astro cannot rewrite also returns `503`,
-rather than silently dropping that known page. Its build-time `.md` companion remains available.
-No production loopback fallback bypasses this restriction.
+If at least one page route renders on demand, the server builds `llms.txt` and `llms-full.txt` on request, because the build cannot know those pages.
 
-Temporary source failures also return a sanitized, non-cacheable `503`, never a successful
-shorter text or schema corpus. This includes rendering, transport and body-read failures,
-server errors and partial or unusably encoded HTML. GET and HEAD share the
-failure status. Anonymous authorization denials, redirects, missing routes, non-HTML routes
-and explicit page opt-outs remain valid exclusions; plugin and semantic errors retain `500`.
-Astro 6.0-6.2 receives `503` for request-time corpora because those
-versions do not expose a disposable request state. Their closure-held client address,
-cookies, and session cannot be replaced securely for an anonymous corpus render. The
-response reports an unrecognized request state rather than an Astro version, because the
-middleware can only observe the shape it was handed.
-Build-time corpus artifacts and authenticated direct `.md` requests are unaffected.
-Production and preview also return `503` with `Cache-Control: no-store` when a known page
-cannot be collected: a failed rewrite, upstream server error, or unusable HTML response
-must not produce a successful but incomplete corpus. This covers index/full/small corpora,
-aliases, chunks, manifests, and schema graph/map. Authentication denials, redirects,
-non-content responses, `noindex`, and opted-out pages remain intentional exclusions.
-A mixed static/server site also fails closed if its adapter cannot render a known
-prerendered page during collection; its built Markdown companion remains available.
-Astro 6.3 and newer use a separate disposable request state for every serialized
-corpus render, including streams whose cancellation never settles. This requirement
-also applies when a live corpus uses automatic dynamic-route discovery. Ordinary HTML
-and direct `.md` requests remain independent of aggregate discovery.
+- Each known route is rendered through the application, one after another, inside the process, so page markers behave normally.
+- No network address is derived from the `Host` header, and the caller's credentials are not copied into these renders.
+- The one exception is in development: after a render inside the process has failed, the dev server asks its own bound address for that single page (see [Dynamic routes and catalogs](../page/README.md#dynamic-routes-and-catalogs)). That fallback is never part of a production or adapter build.
+- Ordinary HTML requests and direct `.md` requests do not depend on any of this.
+
+<a id="when-the-server-answers-503"></a>
+
+### When the server answers 503
+
+A server never answers with a list that has pages missing. It answers `503` with `Cache-Control: no-store`, for GET and HEAD alike, and with no partial output, in these cases:
+
+- **The site is larger than `corpus.runtime.maxPages`** (50 by default). Raise the limit, or set `'unlimited'`, only when the deployment can absorb that work.
+- **A known page cannot be collected**: a failed render, a transport or body-read failure, a server error, or HTML that is partial or cannot be decoded. The message is sanitized.
+- **A mixed static and server site whose adapter cannot render a known prerendered page** while collecting. Nothing falls back to a network request in production.
+- **Astro 6.0 to 6.2.** Those versions offer no disposable request state, so the client address, cookies and session of the caller cannot be replaced safely for an anonymous render. The response reports an unrecognized request state rather than an Astro version, because the middleware can only see the shape it was handed. Astro 6.3 and newer use a separate disposable request state for every render, including streams whose cancellation never settles. The same requirement applies when a live corpus discovers dynamic routes automatically.
+
+This covers the index, full and small files, aliases, chunks, manifests, and the schema graph and map. In every case the companions the build wrote stay available, and so do direct `.md` requests with the caller's own credentials.
+
+Left out on purpose, without an error: pages that deny anonymous access, redirects, missing routes, responses that are not HTML content, `noindex` pages and pages that opted out. Plugin and semantic errors keep their `500`.
+
+## Good to know
+
+- **A file with nothing in it is not written.** A manifest whose scope holds no eligible page (every page is `noindex`, opted out with `no-llms` or `no-llms-full`, or excluded, as on a staging site) is not written, and a request for its path answers `404`. A static build reports the skipped manifests once, in one `corpus-manifest-no-eligible-pages` finding (`info`) that lists their paths across versions; the build does not fail.
+- **The same holds for RAG files.** A public `rag.jsonl` file whose scope has no eligible page, or whose every record a `rag:record` hook drops, is not published, and the build reports it once as `rag-no-eligible-pages`. When the manifest needs that file as a locale's main file, the manifest is left out too, together with the manifests of archived versions, which are cut from it.
+- **Eligible is a fact about the page.** A page that can be indexed is eligible even when your configuration keeps it out of every enabled file (companions off with only `llms.txt` on, for example). A manifest that has no main file for such pages still fails the build with `corpus-manifest-canonical-missing`. The reverse also holds: a page that an enabled file lists keeps the manifest.
+- **`noindex` and the files.** With the default `pages.respectNoindex`, a `noindex` page never reaches the corpus. A page kept with `index: false` (a directive you wrote, or `noindex` with `pages.respectNoindex: false`) is still listed by `llms.txt` and `llms-full.txt`, which do not read that directive, so the manifest describes it. Only RAG leaves it out.
 
 ## Working on this code
 

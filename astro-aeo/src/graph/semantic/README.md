@@ -1,7 +1,12 @@
 # AeoHead and managed metadata
 
-`AeoHead` is the primary interface for metadata and one managed graph script. Place it inside the
-page's `<head>`:
+`AeoHead` is one component for a page's `<head>`. It writes the page's metadata (title, description, canonical URL, Open Graph and Twitter tags) and puts the page's entities into the managed graph script: the one JSON-LD script Astro-AEO writes and keeps in each page.
+
+Read this page to use `AeoHead`, to learn which canonical URL a page gets, or to fill in missing metadata for a whole site. Without `AeoHead`, every page that can be indexed still gets a managed graph script that describes the site and the page.
+
+## Example
+
+`AeoHead` is the primary interface for metadata and one managed graph script. Place it inside the page's `<head>`:
 
 ```astro
 ---
@@ -29,32 +34,105 @@ const graph = createGraph([article]);
 </head>
 ```
 
-For Article rich results, [Google prefers](https://developers.google.com/search/docs/appearance/structured-data/article)
-ISO 8601 datetimes with timezone information for `datePublished` and `dateModified`, such as an
-explicit offset or a `Z` suffix. A bare ISO date such as `2026-08-11` remains a valid
-[Schema.org `Date`](https://schema.org/datePublished), but Google's Rich Results Test may report
-non-critical date warnings. These warnings do not affect eligibility. Astro-AEO passes each
-authored value through unchanged without normalizing it or adding a timezone.
+Built as `/guide/` on `https://www.example.com`, the page's `<head>` holds these tags (one per line here; the page has them on one line):
 
-Its typed props cover `title`, `description`, `canonical`, `robots`, `openGraph`, `twitter`,
-`locale`, `hreflang`, `feeds`, `pagination`, `markdownAlternate`, `themeColor`, `authors`, `graph`,
-and `infer`, and `astro check` checks them in a template. The singular `author` prop was removed in
-2.0: `astro check` reports it, and a page that still passes it gets the warning
-`aeo-head-author-removed` at build time, and the value is ignored.
+```html
+<title>A stable semantic page</title>
+<meta name="description" content="Metadata and JSON-LD from one component.">
+<link rel="canonical" href="https://www.example.com/guide/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A stable semantic page">
+<meta property="og:description" content="Metadata and JSON-LD from one component.">
+<meta property="og:url" content="https://www.example.com/guide/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="A stable semantic page">
+<meta name="twitter:description" content="Metadata and JSON-LD from one component.">
+<script type="application/ld+json" data-astro-aeo-graph>{"@context":"https://schema.org","@graph":[{"@id":"https://www.example.com/guide/#article","@type":"Article","dateModified":"2026-08-18T12:00:00Z","datePublished":"2026-08-11T09:30:00+02:00","headline":"A stable semantic page"},{"@id":"https://www.example.com/#website","@type":"WebSite","inLanguage":"en","url":"https://www.example.com/"},{"@id":"https://www.example.com/guide/#webpage","@type":"WebPage","description":"Metadata and JSON-LD from one component.","inLanguage":"en","name":"A stable semantic page","url":"https://www.example.com/guide/"}]}</script>
+<link rel="alternate" type="text/markdown" href="/guide.md">
+```
 
-An explicit component works even when `schema.autoInject` is false. `infer={false}` disables
-inference for that page while retaining its explicit metadata and graph. Canonicals resolve in
-this order: explicit `AeoHead`, one valid authored canonical, then Astro `site` plus the normalized
-route. Astro-AEO never derives graph identity from localhost or an arbitrary request host. If no
-stable canonical exists, the page is preserved, managed graph output is skipped, and one warning
-explains how to fix it.
+The script marked `data-astro-aeo-graph` is the managed graph script. It holds the `Article` you passed and two entities Astro-AEO inferred, the `WebSite` and the `WebPage`. The last line does not come from `AeoHead`: it links the page's companion (the Markdown copy of the page, at the page's URL with `.md`).
 
-Explicit property families replace only the tags they own. Omitted families leave authored bytes
-alone. `metadata.fillMissing: true` can add only absent canonical, `og:title`, `og:description`,
-`og:url`, and explicitly configured defaults. It does not invent images, authors, publishers, or
-robots policies. Supported defaults are `title`, `description`, `robots`, `openGraph`, `twitter`,
-`locale`, `themeColor`, and `author`; each value must be explicit JSON data. Existing JSON-LD
-scripts are inspected for graph assembly but never rewritten.
+The graph is built with `astro-aeo/schema`: see [JSON-LD components and the schema API](../schema/README.md#schema-graph-api).
+
+## Check it works
+
+```bash
+astro build
+grep -o '<script type="application/ld+json" data-astro-aeo-graph>[^<]*</script>' dist/guide/index.html
+npx astro-aeo audit
+```
+
+The `grep` prints the managed graph script of one page (name one of your own), and there is one per page. The audit reports what it finds in your metadata and JSON-LD under `metadata` and `structured-data`.
+
+## Options
+
+`AeoHead` takes props, listed in the next section. These options of the integration change what Astro-AEO writes into every page; the [configuration reference](../../engine/config/README.md) shows them in one block.
+
+| Option | Default | What it changes |
+|---|---|---|
+| `schema.autoInject` | `true` | Writes the managed graph script into every page that can be indexed, with or without `AeoHead` |
+| `schema.infer` | `['website', 'webpage', 'breadcrumbs']` | Which entities Astro-AEO may infer for the managed graph |
+| `schema.strictReferences` | `true` | A reference to an `@id` on the same page or the same site that nothing defines is an error. `false` makes it a warning |
+| `site.organization` | not set | A Schema.org entity for your organization, or an `{ '@id' }` reference to one, added to the managed graph |
+| `metadata.fillMissing` | `false` | Adds metadata tags a page lacks. It never replaces a tag you wrote |
+| `metadata.defaults` | `{}` | The fallback values `fillMissing` may use |
+
+## Which props does `AeoHead` take?
+
+Its typed props cover `title`, `description`, `canonical`, `robots`, `openGraph`, `twitter`, `locale`, `hreflang`, `feeds`, `pagination`, `markdownAlternate`, `themeColor`, `authors`, `graph`, and `infer`, and `astro check` checks them in a template.
+
+- **Only what you pass.** Explicit property families replace only the tags they own. Omitted families leave authored bytes alone.
+- **`infer={false}`** disables inference for that page while retaining its explicit metadata and graph.
+- **`authors`, not `author`.** There is no singular `author` prop: `astro check` reports it, and at build time a page that passes it gets the warning `aeo-head-author-removed` and the value is ignored.
+- **With `schema.autoInject` off.** An explicit component works even when `schema.autoInject` is false.
+- **One per page.** A second `AeoHead` on a page is the error `aeo-head-multiple`, which stops the build.
+
+## Which canonical URL does a page get?
+
+Canonicals resolve in this order:
+
+1. The `canonical` you pass to `AeoHead`.
+2. One valid canonical link you wrote in the page.
+3. Astro's `site` plus the normalized route.
+
+Astro-AEO never derives graph identity from localhost or an arbitrary request host. If no stable canonical exists, the page is preserved, managed graph output is skipped, and one warning (`managed-graph-canonical-missing`) explains how to fix it: configure Astro's `site`, or pass `canonical` to `AeoHead`.
+
+## How do I fill in missing metadata for the whole site?
+
+Set `metadata.fillMissing: true`. It can add only absent canonical, `og:title`, `og:description`, `og:url`, and explicitly configured defaults:
+
+```js
+aeo({
+  metadata: { fillMissing: true, defaults: { description: 'Notes on building fast static sites.' } },
+});
+```
+
+A page whose `<head>` holds nothing but a `<title>` then gets:
+
+```html
+<title>A plain page without any metadata tags</title>
+<meta name="description" content="Notes on building fast static sites.">
+<link rel="canonical" href="https://www.example.com/plain/">
+<meta property="og:title" content="A plain page without any metadata tags">
+<meta property="og:description" content="Notes on building fast static sites.">
+<meta property="og:url" content="https://www.example.com/plain/">
+```
+
+(Shortened: the managed graph script and the companion link follow.)
+
+- It does not invent images, authors, publishers, or robots policies.
+- Supported defaults are `title`, `description`, `robots`, `openGraph`, `twitter`, `locale`, `themeColor`, and `author`; each value must be explicit JSON data.
+
+## Which date format should an article use?
+
+For Article rich results, [Google prefers](https://developers.google.com/search/docs/appearance/structured-data/article) ISO 8601 datetimes with timezone information for `datePublished` and `dateModified`, such as an explicit offset or a `Z` suffix. A bare ISO date such as `2026-08-11` remains a valid [Schema.org `Date`](https://schema.org/datePublished), but Google's Rich Results Test may report non-critical date warnings. These warnings do not affect eligibility. Astro-AEO passes each authored value through unchanged without normalizing it or adding a timezone.
+
+## Good to know
+
+- **Your JSON-LD is never rewritten.** Existing JSON-LD scripts are inspected for graph assembly but never rewritten. The managed graph script is the only script Astro-AEO writes.
+- **A page needs a `<head>`.** Managed metadata and the managed graph go into a real `<head>` element. A page without one is left as it is, with the warning `managed-head-missing`.
+- **Pages that cannot be indexed.** A `noindex` page gets no managed graph script by itself. `AeoHead` on that page still works.
 
 ## Working on this code
 

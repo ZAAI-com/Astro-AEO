@@ -1,79 +1,87 @@
-# Serving: .md companions and content negotiation
+# Serving .md companions and content negotiation
 
-## Serving .md companions
+Every eligible page (a page that can be indexed and has not opted out) gets a companion: the Markdown copy of the page, at the page's URL with `.md`. This page is about how a companion reaches the client that asks for it, and about content negotiation: answering a request that asks for `text/markdown` at the page's own URL.
 
-On a project with an adapter, `.md` requests are served by Astro-AEO's own middleware,
-which sets the content type itself and re-enters your routing, so your own middleware
-and its authentication apply to a `.md` request exactly as they do to the HTML.
+Companions need no setup. On a static host they are files in the build folder (the folder `astro build` writes, `dist`), and with an adapter the server answers `.md` requests itself. Read this page to make a static host send them as Markdown, to turn on content negotiation, or when a server does not answer a `.md` path or `llms.txt` the way you expect.
 
-Configuring an adapter authorizes Astro-AEO to inject on-demand fallback routes for catch-all
-`.md` requests and every enabled runtime artifact. This can turn an otherwise static adapter
-build into server or hybrid output. That promotion does not move the corpus: `llms.txt` and
-`llms-full.txt` are still emitted at build time unless one of your own page routes renders on
-demand. The endpoints return `404` when pre-middleware declines and
-exist so provider routing reaches that middleware before a custom-404 fallback. Literal project
-`.md` routes retain ownership unless their exact served pathname is listed in
-`artifacts.replace`.
+## Example
 
-`astro dev` receives the same routes, adapter or not, when the project routes its own `/404` to a
-redirect (`redirects: { '/404/': '/error/' }`). Astro resolves a redirect route in its routing
-layer, before middleware runs, so such a project would otherwise answer `llms.txt`, `robots.txt`,
-`/.well-known/domain-profile.json`, and every `.md` companion with that redirect instead of letting
-Astro-AEO respond. Two consequences apply to those development servers only: an unclaimed `.md`
-path returns a bodyless `404` rather than reaching the 404 route, and companions of prerendered
-pages are rendered through a loopback request to the development server, which the terminal log
-shows. Any other `/404`, including none at all, dispatches middleware on its own, so nothing is
-injected and nothing changes. Build output is never affected: a build without an adapter still
-injects nothing.
+A build with no adapter writes each companion as a file beside its page. The [blog example](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples/blog) builds:
 
-One combination stays out of reach on Astro 6 and older: a project that sets
-`trailingSlash: 'always'` and redirects its own `/404`. Those Astro versions derive a dynamic
-route's trailing-slash pattern from the project configuration alone, so the injected `.md`
-catch-all matches `/about.md/` but not `/about.md`, and the redirect answers the slashless
-spelling. The exact artifact paths (`llms.txt`, `llms-full.txt`, `robots.txt`,
-`/.well-known/domain-profile.json`, `/llms/manifest.json`) are unaffected on every supported
-Astro, because a static endpoint path carrying a file extension is already exempt. Astro 7 extends
-that exemption to dynamic endpoint patterns, so companions work there too.
-
-Release gates build Node, Cloudflare, Deno, Vercel, and Netlify fixtures. The full request
-contract runs locally for Node, Cloudflare in workerd, Deno, and Bun (serving the Node adapter's
-standalone build, since Astro has no official Bun adapter). The emitted Vercel and Netlify
-handlers run in process against a smaller set: `.md` `GET`, `HEAD` and `304`, the runtime
-artifacts, `robots.txt` passthrough, and the Markdown `404` for an unknown `.md`. Separate
-assertions verify that Vercel routes runtime artifacts to `_render` before its catch-all 404 fallback
-and that Netlify does not short-circuit `.md` through custom-404 content in the build output.
-
-The stock `@astrojs/cloudflare()` adapter needs no extra wiring. If you replace its worker
-entrypoint with a hand-written `astro/fetch` handler, wrap the app response in
-`finalize(state, response)` from `@astrojs/cloudflare/fetch` (Astro 7.3 and newer). Without it
-cookies set during the request, including the ones Astro-AEO merges when it rewrites a direct
-`.md` request into your route, may never reach the client. The `@astrojs/cloudflare/hono`
-middleware applies those headers already.
-
-Origin-scoped runtime artifacts (`llms.txt`, `llms-full.txt`, the corpus paths, and
-`/.well-known/domain-profile.json`) are served only when the request origin matches the configured
-`site` or one of the configured i18n domains. `astro dev` and `astro preview` additionally accept
-their loopback origin; a deployed server does not, so a spoofed `Host: localhost` cannot claim the
-configured site. On Astro 6, and again from Astro 7.4, the Node adapter rewrites the request host to
-`localhost` unless the domain is allowed, so those projects need Astro's own host trust for the
-artifacts to be reachable:
-
-```js
-export default defineConfig({
-  site: 'https://example.com',
-  security: { allowedDomains: [{ hostname: 'example.com' }] },
-});
+```text
+dist/blog/first-post.md
+dist/blog/first-post/index.html
+dist/index.html
+dist/index.md
+dist/llms-full.txt
+dist/llms.txt
 ```
 
-List every i18n domain too. A Node build whose corpus is served at request time warns and names
-each missing hostname. Astro 7.0 through 7.3 keep the request `Host` header without the setting.
-Allowed domains also let Astro trust matching `X-Forwarded-Host` values, so list only hosts your
-proxy actually serves.
+Any static host serves these files as they are. Some hosts need one header rule to send the Markdown content type: see [How do I make a static host serve .md as Markdown?](#serving-md-companions)
 
-On static hosting the companions are plain files, and many hosts serve unknown
-extensions as `text/plain`, `application/octet-stream`, or a download. To keep answer
-engines consuming them as Markdown, set `Content-Type: text/markdown; charset=utf-8`
-for `*.md`:
+With an adapter, the server answers a `.md` request and sets the content type itself. A page that renders on demand (a page the server renders per request) has no file at all. The [ssr example](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples/ssr) uses the Node adapter and renders every page on demand. Built and started on your machine, it answers:
+
+```bash
+curl -i http://localhost:4321/index.md
+```
+
+```text
+HTTP/1.1 200 OK
+content-type: text/markdown; charset=utf-8
+etag: "43bbe3826257a9f8619c7a4b917b3eeb61234dc5772e4d1579d1f84a595431f4"
+link: <https://www.example.com/>; rel="canonical"
+
+# Ledger: Live Inventory for Small Warehouses
+
+This example page carries enough plain prose for a useful Markdown companion. ...
+
+[The widget](https://www.example.com/items/widget/)
+```
+
+(Shortened: the `Date` and connection headers and most of the paragraph are left out.)
+
+## Check it works
+
+Ask your deployed site for a companion and look at the content type:
+
+```bash
+curl -sI https://yoursite.com/index.md | grep -i content-type
+```
+
+```text
+content-type: text/markdown; charset=utf-8
+```
+
+`astro-aeo doctor` makes the same request for you. With content negotiation on, it also tries every `Accept` case:
+
+```bash
+npx astro-aeo doctor --url https://yoursite.com/
+```
+
+```text
+  ok markdown-mime  configured   /index.md is served as text/markdown; charset=utf-8
+  ok negotiation    configured   the deployment matches all 26 Accept cases for negotiation "response"
+```
+
+(Shortened to the two checks this page is about. The rest is in [Doctor and fix](../../commands/doctor/README.md).)
+
+In `astro dev` the companions are served live at the same URLs.
+
+## Options
+
+These sit in the integration's options. The [configuration reference](../../engine/config/README.md) shows them in one block.
+
+| Option | Default | What it changes |
+|---|---|---|
+| `markdown.negotiation` | `'off'` | Content negotiation on pages that render on demand: `'response'` answers with Markdown at the page's own URL, `'redirect'` answers with a `303` to the `.md` URL |
+| `markdown.cacheControl` | not set | The `Cache-Control` value of Markdown responses. Not set, they keep the policy they inherit |
+| `artifacts.replace` | `[]` | Exact served pathnames that Astro-AEO may take over from your project, such as a literal `.md` route |
+
+<a id="serving-md-companions"></a>
+
+## How do I make a static host serve .md as Markdown?
+
+On a static host the companions are plain files, and many hosts send a file with an unknown extension as `text/plain`, as `application/octet-stream`, or as a download. To keep answer engines reading them as Markdown, set `Content-Type: text/markdown; charset=utf-8` for `*.md`:
 
 **Render** (`render.yaml`):
 
@@ -120,47 +128,174 @@ location ~ \.md$ {
 }
 ```
 
-## Content negotiation
+`npx astro-aeo fix` can make the Render, Netlify, Cloudflare Pages and Vercel edit for you. It shows the change first and writes only when you pass `--write`: see [Doctor and fix](../../commands/doctor/README.md).
 
-`markdown.negotiation` lets a client ask for Markdown at a page's own URL instead of
-its `.md` path. `'response'` returns Markdown at the original URL; `'redirect'` sends
-a 303 to the `.md` URL. Default is `'off'`.
+<a id="content-negotiation"></a>
 
-Markdown has to be asked for explicitly and outrank HTML strictly. A wildcard
-(`*/*`), a tie, a missing header, and a malformed one all resolve to HTML, so
-browsers, curl, and crawlers that send `*/*` are unaffected. Media parameters must
-match the emitted `text/markdown; charset=utf-8` representation. The legacy
-`text/x-markdown` type is distinct and does not opt a client into `text/markdown`.
+## How do I serve Markdown at a page's own URL?
 
-Negotiated responses inherit the page's cache policy unless `markdown.cacheControl`
-explicitly overrides it. The override also applies to generated direct companions and
-known static companions served through the edge helpers; application HTML, redirects and
-unlisted assets keep their own policy. It replaces the policy of successful (`2xx`) and
-`304` responses only: Markdown rendered from an error page keeps that page's policy. Omission preserves inherited behavior. Vercel's
-helper performs an anonymous, bounded companion HEAD before a rewrite or negotiation
-redirect and falls back to HTML if the asset is missing or unavailable. These helpers
-are tested locally, not as deployed-provider verification.
+Set `markdown.negotiation`. It lets a client ask for Markdown at a page's own URL instead of its `.md` path. `'response'` returns Markdown at the original URL; `'redirect'` sends a `303` to the `.md` URL. The default is `'off'`.
 
-Negotiated responses merge `Vary: Accept`, use a
-full SHA-256 ETag, and support `HEAD` and `If-None-Match`. A `304` avoids response
-bytes but currently still calculates the Markdown representation. A source `304` is
-re-evaluated with a sanitized GET only when Markdown is strictly preferred; otherwise
-it passes through unchanged. Redirects, API responses, negotiated error pages, and
-`204`/`205` responses retain the application's original behavior.
-Astro 7.3's `memoryCache()` skips caching a response that carries `Vary: Cookie` or
-`Vary: *`. Negotiated responses vary on `Accept`, so they stay cacheable; a drop in
-hit rate comes from cookie-varying responses your own site emits, not from
-content negotiation.
-An explicit `.md` request may convert an HTML error body while preserving its status.
-Encoded and partial (`206`) HTML responses are not transformed.
+```js
+// astro.config.mjs
+aeo({ markdown: { negotiation: 'response' } });
+```
 
-**This applies to on-demand routes only.** Astro does not expose request headers to
-a prerendered route, deliberately: those pages become static files, so honouring a
-request header would work in `astro dev` and then silently stop working once
-deployed. A project with no adapter prerenders everything and cannot negotiate
-anywhere, and Astro-AEO warns if you configure it there. The `.md` companions are
-unaffected and work on any hosting. A fully static site can still negotiate in its host's
-edge layer: see [Static edge negotiation](../edge/README.md).
+The ssr example has it on. A request that asks for `text/markdown` gets the companion at the page's URL:
+
+```bash
+curl -i -H 'Accept: text/markdown' http://localhost:4321/
+```
+
+```text
+HTTP/1.1 200 OK
+content-type: text/markdown; charset=utf-8
+etag: "43bbe3826257a9f8619c7a4b917b3eeb61234dc5772e4d1579d1f84a595431f4"
+link: <https://www.example.com/>; rel="canonical"
+vary: Accept
+
+# Ledger: Live Inventory for Small Warehouses
+```
+
+(Shortened: the `Date` and connection headers and the rest of the body are left out.)
+
+With `'redirect'`, the same kind of request for `/items/widget/?ref=a` is answered with a redirect to the `.md` URL, and the query is kept (shortened the same way):
+
+```text
+HTTP/1.1 303 See Other
+link: <https://www.example.com/items/widget/>; rel="canonical"
+location: /items/widget.md?ref=a
+vary: Accept
+```
+
+The `Accept` header decides. Markdown has to be asked for explicitly, and it has to outrank HTML strictly:
+
+- **Anything less resolves to HTML.** A wildcard (`*/*` or `text/*`), a tie, a missing header, and a malformed one all resolve to HTML, so browsers, curl, and crawlers that send `*/*` are unaffected.
+- **Media parameters must match.** They are compared with the `text/markdown; charset=utf-8` that the server sends. Another charset, or a parameter the server does not know, is not a match.
+- **`text/x-markdown` is another type.** The legacy type is distinct and does not opt a client into `text/markdown`.
+
+| `Accept` header | Answer |
+|---|---|
+| `text/markdown` | Markdown |
+| `text/markdown, text/html;q=0.5` | Markdown |
+| `text/markdown;charset=UTF-8, text/html;q=0.5` | Markdown |
+| `text/markdown, text/html` (a tie) | HTML |
+| `text/html, text/markdown;q=0.8` | HTML |
+| `*/*`, `text/*`, or no header | HTML |
+| `text/markdown;q=0` (a refusal) | HTML |
+| `text/markdown;q=notanumber` (malformed) | HTML |
+| `text/markdown;charset=iso-8859-1, text/html;q=0.5` | HTML |
+| `text/markdown;q=0.5, application/xhtml+xml;q=0.9` (XHTML counts as HTML) | HTML |
+| `text/x-markdown` | HTML |
+
+## Why does a prerendered page not negotiate?
+
+Content negotiation applies to on-demand routes only. Astro does not expose request headers to a prerendered route, deliberately: those pages become static files, so honouring a request header would work in `astro dev` and then silently stop working once deployed.
+
+- **A project with no adapter cannot negotiate anywhere.** It prerenders everything, and Astro-AEO warns if you configure negotiation there:
+
+  ```text
+  [WARN] [astro-aeo] astro-aeo: markdown.negotiation is "response" but this project has no adapter, so every route is prerendered and none can negotiate. Astro does not expose request headers to a prerendered route. Add an adapter and mark the routes that should negotiate with `export const prerender = false`, or set markdown.negotiation to "off". The .md companions are unaffected.
+  ```
+
+- **The `.md` companions are unaffected** and work on any hosting.
+- **A fully static site can still negotiate** in its host's edge layer: see [Static edge negotiation](../edge/README.md).
+
+## How do I set the cache policy of Markdown responses?
+
+Negotiated responses inherit the page's cache policy. To override it, set `markdown.cacheControl` to a `Cache-Control` value:
+
+```js
+aeo({ markdown: { negotiation: 'response', cacheControl: 'public, max-age=300' } });
+```
+
+- The override also applies to the companions a server generates for a direct `.md` request, and to known static companions served through the [edge helpers](../edge/README.md). Application HTML, redirects and unlisted assets keep their own policy.
+- It replaces the policy of successful (`2xx`) and `304` responses only: Markdown rendered from an error page keeps that page's policy.
+- Leaving the option out preserves the inherited behavior.
+
+## What does an adapter change?
+
+With an adapter, Astro-AEO's pre-middleware (middleware that runs before the project's own) answers `.md` requests. It sets the content type itself and sends the request back through your routing, so your own middleware and its authentication apply to a `.md` request exactly as they do to the HTML.
+
+- **Fallback routes.** Configuring an adapter authorizes Astro-AEO to inject on-demand fallback routes: a catch-all for `.md` requests, and one for every enabled file it serves on request. These endpoints exist so the host's routing reaches the pre-middleware before a custom 404 page does. They return `404` when the pre-middleware declines the request.
+- **Output mode.** The fallback routes can turn an otherwise static adapter build into server or hybrid output. That does not move the corpus (the `llms.txt` family of files): `llms.txt` and `llms-full.txt` are still written at build time unless one of your own page routes renders on demand (see [How does this work on a server-rendered site?](../../content/corpus/README.md#request-time-corpora)).
+- **Your own `.md` routes.** A literal `.md` route of your project keeps its path unless its exact served pathname is listed in `artifacts.replace`.
+- **Cloudflare.** The stock `@astrojs/cloudflare()` adapter needs no extra wiring. If you replace its worker entrypoint with a hand-written `astro/fetch` handler, wrap the app response in `finalize(state, response)` from `@astrojs/cloudflare/fetch` (Astro 7.3 and newer). Without it, cookies set during the request may never reach the client, including the ones Astro-AEO merges when it sends a direct `.md` request through your route. The `@astrojs/cloudflare/hono` middleware applies those headers already.
+
+## Why does my server answer 404 for llms.txt?
+
+Some files belong to one origin: `llms.txt`, `llms-full.txt`, the other corpus paths, and the domain profile (the identity file at `/.well-known/domain-profile.json`). A server answers them only when the origin of the request matches the configured `site` or one of the configured i18n domains.
+
+`astro dev` and `astro preview` also accept their loopback origin. A deployed server does not, so a spoofed `Host: localhost` cannot claim the configured site. The built server of the ssr example, started locally, shows the rule. It answers `404` for the loopback origin and `200` for the site's host name:
+
+```bash
+curl -i http://localhost:4321/llms.txt
+```
+
+```text
+HTTP/1.1 404 Not Found
+cache-control: no-store
+```
+
+```bash
+curl -i -H 'Host: www.example.com' http://localhost:4321/llms.txt
+```
+
+```text
+HTTP/1.1 200 OK
+content-type: text/plain; charset=utf-8
+etag: "bf0253370f64d1ddf1940228c5d6472d01b10b281c83e56c02e5fa8ab85b730a"
+
+# Ledger: Live Inventory for Small Warehouses
+
+## Home
+
+- [Ledger: Live Inventory for Small Warehouses](/index.md): Ledger shows live stock levels.
+
+## Pages
+
+- [Ledger Inventory Item Detail and Stock Page](/items/widget.md): Live stock for one item.
+```
+
+(Shortened: the `Date` and connection headers are left out.)
+
+On Astro 6, and again from Astro 7.4, the Node adapter rewrites the request host to `localhost` unless the domain is allowed, so those projects need Astro's own host trust for these files to be reachable:
+
+```js
+export default defineConfig({
+  site: 'https://www.example.com',
+  security: { allowedDomains: [{ hostname: 'www.example.com' }] },
+});
+```
+
+- List every i18n domain too. A Node build whose corpus is served on request warns and names each missing hostname.
+- Astro 7.0 through 7.3 keep the request `Host` header without the setting.
+- Allowed domains also let Astro trust matching `X-Forwarded-Host` values, so list only hosts your proxy actually serves.
+
+A `503` for these files has other causes: see [When the server answers 503](../../content/corpus/README.md#when-the-server-answers-503).
+
+## What changes in astro dev when my project redirects its own /404?
+
+`astro dev` receives the same fallback routes, adapter or not, when the project routes its own `/404` to a redirect (`redirects: { '/404/': '/error/' }`). Astro resolves a redirect route in its routing layer, before middleware runs, so such a project would otherwise answer `llms.txt`, `robots.txt`, `/.well-known/domain-profile.json`, and every `.md` companion with that redirect instead of letting Astro-AEO respond.
+
+Two consequences apply to those development servers only:
+
+- An unclaimed `.md` path returns a bodyless `404` rather than reaching the 404 route.
+- Companions of prerendered pages are rendered through a loopback request to the development server, which the terminal log shows.
+
+Any other `/404`, including none at all, dispatches middleware on its own, so nothing is injected and nothing changes. Build output is never affected: a build without an adapter still injects nothing.
+
+One combination stays out of reach on Astro 6 and older: a project that sets `trailingSlash: 'always'` and redirects its own `/404`. Those Astro versions derive a dynamic route's trailing-slash pattern from the project configuration alone, so the injected `.md` catch-all matches `/about.md/` but not `/about.md`, and the redirect answers the slashless spelling. The exact artifact paths (`llms.txt`, `llms-full.txt`, `robots.txt`, `/.well-known/domain-profile.json`, `/llms/manifest.json`) are unaffected on every supported Astro, because a static endpoint path carrying a file extension is already exempt. Astro 7 extends that exemption to dynamic endpoint patterns, so companions work there too.
+
+## Good to know
+
+- **Negotiated responses can be cached and revalidated.** They merge `Vary: Accept`, use a full SHA-256 `ETag`, and support `HEAD` and `If-None-Match`. A `304` avoids response bytes but currently still calculates the Markdown.
+- **A `304` from your own page.** It is re-evaluated with a sanitized GET only when Markdown is strictly preferred; otherwise it passes through unchanged.
+- **What negotiation leaves alone.** Redirects, API responses, negotiated error pages, and `204`/`205` responses retain the application's original behavior. Encoded and partial (`206`) HTML responses are not transformed.
+- **Error pages.** An explicit `.md` request may convert an HTML error body while preserving its status. An unknown `.md` path answers a Markdown `404`.
+- **Astro's `memoryCache()`.** Astro 7.3's `memoryCache()` skips caching a response that carries `Vary: Cookie` or `Vary: *`. Negotiated responses vary on `Accept`, so they stay cacheable; a drop in hit rate comes from cookie-varying responses your own site emits, not from content negotiation.
+- **Vercel's edge helper.** It performs an anonymous, bounded `HEAD` request for the companion before a rewrite or negotiation redirect, and falls back to HTML if the asset is missing or unavailable.
+- **Adapters.** The behavior on this page is tested with the Node, Cloudflare, Deno, Vercel and Netlify adapters, and on Bun through the Node adapter's standalone build (Astro has no official Bun adapter). The edge helpers are tested locally, not as deployed-provider verification.
 
 ## Working on this code
 
@@ -316,6 +451,14 @@ The development rewrite fallback:
 | `adapter-build.adapters.test.js` | `adapters-build` | Builds the Node, Cloudflare, Deno, Vercel, Netlify and static Cloudflare fixtures: no development sentinels, and the provider artifacts. |
 | `adapter-runtime.adapters.test.js` | `adapters-runtime` | The request contract on Node, workerd, Deno and Bun. |
 | `static-cloudflare.adapters.test.js` | `adapters-runtime` | A static build with the Cloudflare adapter in workerd, when `cloudflare` is among the selected runtimes. |
+
+Release gates build Node, Cloudflare, Deno, Vercel, and Netlify fixtures. The full request
+contract runs locally for Node, Cloudflare in workerd, Deno, and Bun (serving the Node adapter's
+standalone build, since Astro has no official Bun adapter). The emitted Vercel and Netlify
+handlers run in process against a smaller set: `.md` `GET`, `HEAD` and `304`, the runtime
+artifacts, `robots.txt` passthrough, and the Markdown `404` for an unknown `.md`. Separate
+assertions verify that Vercel routes runtime artifacts to `_render` before its catch-all 404 fallback
+and that Netlify does not short-circuit `.md` through custom-404 content in the build output.
 
 The Accept table is `ACCEPT_CONTRACT` in `src/base/shared/http/accept-contract.js`. The middleware's
 negotiation (`src/base/shared/http/negotiate.test.js`) and the static edge handlers are tested

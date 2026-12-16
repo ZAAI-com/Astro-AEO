@@ -1,62 +1,137 @@
-# Privacy-first request analytics
+# Request analytics
 
-Analytics is disabled by default. On an observable on-demand Astro middleware surface:
+Analytics tells you which crawlers and AI agents ask your site for what. It records one small event per request for a page, a companion (the Markdown copy of a page, at the page's URL with `.md`) or a file such as `llms.txt`: the path, the status, and the crawler that the `User-Agent` header claims to be. It collects nothing that identifies a visitor and installs no browser script.
+
+Analytics is off by default. Read this page to turn it on, to choose where the events go, or to observe a static site.
+
+## Example
+
+```js
+// astro.config.mjs
+aeo({ analytics: { enabled: true } });
+```
+
+With that, a server prints one line per recorded request. The [ssr example](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples/ssr) (the Node adapter, every page rendered on demand) printed these lines for a `.md` request, a page request that claims to be GPTBot, a request for `llms.txt` that claims to be ClaudeBot, and a request for Markdown at a page it does not list:
+
+```text
+astro-aeo:analytics-v1 {"version":1,"type":"request","timestamp":"2026-12-16T09:47:00.000Z","registryVersion":"2","method":"GET","status":200,"path":"/items/widget.md","pathKind":"artifact","crawler":{"identity":"unknown","classification":"unclassified"},"representation":"markdown","cache":"unknown","surface":"node","sampleRate":1,"scope":"agents","coverage":"observable-only"}
+astro-aeo:analytics-v1 {"version":1,"type":"request","timestamp":"2026-12-16T09:47:00.000Z","registryVersion":"2","method":"GET","status":200,"path":"/items/widget","pathKind":"inventory","crawler":{"identity":"GPTBot","classification":"claimed"},"representation":"html","cache":"unknown","surface":"node","sampleRate":1,"scope":"agents","coverage":"observable-only"}
+astro-aeo:analytics-v1 {"version":1,"type":"request","timestamp":"2026-12-16T09:47:00.000Z","registryVersion":"2","method":"GET","status":200,"path":"/llms.txt","pathKind":"artifact","crawler":{"identity":"ClaudeBot","classification":"claimed"},"representation":"artifact","cache":"unknown","surface":"node","sampleRate":1,"scope":"agents","coverage":"observable-only"}
+astro-aeo:analytics-v1 {"version":1,"type":"request","timestamp":"2026-12-16T09:47:00.000Z","registryVersion":"2","method":"GET","status":200,"path":"/items/[slug]","pathKind":"pattern","crawler":{"identity":"unknown","classification":"unclassified"},"representation":"markdown","cache":"unknown","surface":"node","sampleRate":1,"scope":"agents","coverage":"observable-only"}
+```
+
+The last request asked for `/items/other/`, and the event holds the route pattern instead. Two requests from an ordinary browser, one of them with a query string, printed nothing: the default scope records agents only.
+
+## Check it works
+
+Build, start the server (here the Node adapter's standalone server), and send one request with a crawler's `User-Agent`:
+
+```bash
+astro build
+node dist/server/entry.mjs
+curl -s -o /dev/null -A 'Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)' http://localhost:4321/items/widget/
+```
+
+The terminal of the server prints a line that starts with `astro-aeo:analytics-v1 `. Development always uses the console, including when another adapter is configured.
+
+To turn the events into a traffic report, see [Reports](../../commands/reports/README.md).
+
+## Options
+
+All of these sit under `analytics` in the integration's options (see the [configuration reference](../../engine/config/README.md)).
+
+| Option | Default | What it changes |
+|---|---|---|
+| `enabled` | `false` | Turns analytics on |
+| `scope` | `'agents'` | `'agents'` records requests for Astro-AEO's files, Markdown responses, and HTML requests from claimed crawlers. `'all'` explicitly includes ordinary traffic |
+| `sampleRate` | `1` | The share of matching requests to record, from `0` to `1` |
+| `adapter` | `{ type: 'console' }` | Where the events go: `console`, `jsonl`, `webhook`, `opentelemetry` or `module` (see [How do I choose where the events go?](#how-do-i-choose-where-the-events-go)) |
+| `strict` | `false` | Makes a delivery problem an error: a failed check of the adapter rejects the configuration, and a failed delivery is logged as an error instead of a warning |
+| `privacy` | `{ ip: 'omit', query: 'omit', referrer: 'omit' }` | Each key accepts only `'omit'` |
+
+## What does an event hold, and what is never collected?
+
+An event is an `AnalyticsEventV1` (exported from `astro-aeo/analytics`, with the JSON schema `astro-aeo/analytics-event.schema.json`):
+
+| Field | What it holds |
+|---|---|
+| `timestamp` | The time in UTC, rounded down to the minute |
+| `registryVersion` | The version of the crawler list used to classify the request |
+| `method`, `status` | `GET` or `HEAD`, and the response status |
+| `path`, `pathKind` | A known page (`inventory`), one of Astro-AEO's files (`artifact`), a route pattern such as `/items/[slug]` (`pattern`), or `(unlisted)` (`unlisted`) |
+| `crawler` | `{ identity, classification }`: the crawler the `User-Agent` names and `claimed`, or `unknown` and `unclassified` |
+| `representation` | What was served: `html`, `markdown`, `artifact`, `redirect` or `other` |
+| `cache` | `not-modified` for an HTTP `304`, otherwise `unknown` |
+| `surface` | Where the request was observed: `development`, `preview`, `node`, `deno`, `astro`, `cloudflare`, `netlify` or `vercel` |
+| `sampleRate`, `scope` | The configured values |
+| `coverage` | Always `observable-only` |
+
+The rules behind those fields:
+
+- **Only public requests.** Only public `GET` and `HEAD` requests inside the site's `base` are observed. Requests that Astro-AEO makes itself are excluded: collection during a build, prerendering, the anonymous renders that build a corpus (the `llms.txt` family of files) on request, and the development loopback.
+- **A crawler name is a claim.** `User-Agent` classifications are **claims, not verified identities**. They come from a versioned crawler registry (see [Crawler identity](../../discovery/README.md)).
+- **Paths are bounded.** Known paths take priority over declared route patterns, then `(unlisted)`. Route parameter values and arbitrary requested paths are never logged.
+- **No visitor data.** IP, query, referrer, cookies, authorization, raw request headers and response bodies are not collected. `User-Agent` is the only request header read.
+- **No guessed cache results.** Cache outcomes are `not-modified` for HTTP `304` or `unknown`, never an inferred provider hit or miss.
+- **Coarse time, honest rates.** Events use minute-rounded UTC and carry the configured inclusion rate.
+
+## Which requests can analytics see?
+
+Analytics sees only the requests that pass through code Astro-AEO runs. Such a place is called a surface, and there are two kinds:
+
+- **The Astro middleware**, on a site with at least one page or endpoint that renders on demand (the server renders it per request). Enabling analytics is all it takes.
+- **A static edge handler** that you hand an observer: see [How do I observe a static site?](#how-do-i-observe-a-static-site)
+
+What follows from that:
+
+- **Prerendered pages are invisible to the middleware.** Prerendered HTML served directly by an asset layer does not pass through Astro middleware.
+- **A site with no surface is rejected.** Analytics with no observable on-demand route and no declared edge surface stops the build:
+
+  ```text
+  astro-aeo: enabled analytics requires an observable on-demand route middleware or an explicitly declared static edge surface. Integration configuration does not install deployment handlers.
+  ```
+
+- **This is not a host log.** Observers report only traffic reaching their declared surface, not whole-host logs or verified visitors.
+- **Off means absent.** Disabled and omitted analytics have identical analytics-free server builds. No browser script is installed.
+
+## How do I choose where the events go?
+
+Set `analytics.adapter`:
 
 ```js
 aeo({ analytics: { enabled: true, scope: 'agents', sampleRate: 1,
   adapter: { type: 'console' }, strict: false } })
 ```
 
-Only public in-base GET/HEAD requests are observed. Collection, prerendering, anonymous
-corpus fan-out and development loopback requests are excluded. `agents` includes AEO
-artifact requests and claimed crawler HTML requests; `all` explicitly includes ordinary
-traffic. Events use minute-rounded UTC, configured inclusion rates and the versioned
-crawler registry. User-Agent classifications are **claims, not verified identities**.
-Known paths take priority over declared route patterns, then `(unlisted)`; route parameter
-values and arbitrary requested paths are never logged. IP, query, referrer, cookies,
-authorization, raw request headers and response bodies are not collected. Cache outcomes
-are `not-modified` for HTTP 304 or `unknown`, never an inferred provider hit/miss.
-
-The `astro-aeo/analytics` export includes `AnalyticsEventV1` (and `astro-aeo/analytics-event.schema.json`), `AnalyticsAdapterModule`,
-`createAnalytics`, `createConsoleSink`, `createWebhookSink` and `createOpenTelemetrySink`.
-Console events start with `astro-aeo:analytics-v1 `. Development always uses console,
-including when another sink is configured. Disabled and omitted analytics have identical
-analytics-free server builds. No browser script is installed.
-
-Delivery options:
-
 | Adapter | Configuration and constraints |
 | --- | --- |
-| `console` | Default; marked one-event JSON lines. |
+| `console` | Default; marked one-event JSON lines. Console events start with `astro-aeo:analytics-v1 `. |
 | `jsonl` | Node adapter, Node-based development or preview only (not workerd/Deno); default `.astro/aeo-analytics/events-v1.jsonl`, mode `0600`, serialized appends, no symlinks or paths escaping the project. The path is split into folders on the platform's separators only (`/` on macOS and Linux, `/` and `\` on Windows). |
 | `webhook` | `{ type: 'webhook', url: 'https://events.example.test', headers: { Authorization: { env: 'EVENT_TOKEN', prefix: 'Bearer ' } } }`; secrets resolved at request time, one-event envelopes, redirects rejected, two-second timeout. The sink always sends `content-type: application/json`: a configured `content-type` header (any letter case) is never resolved or sent, and the configuration warns that it is ignored. |
 | `opentelemetry` | An HTTPS `endpoint` for OTLP/HTTP JSON, or separately installed optional `@opentelemetry/api` peer. Counters have bounded attributes, never path attributes. Edge helpers can inject a meter-backed sink. |
 | `module` | `{ type: 'module', module: './analytics.mjs', options: { ... } }`; strict JSON options and a default export `{ apiVersion: 1, createSink(options) }` returning a function `(event) => void | Promise<void>`. Setup is preflighted. |
 
-The OTLP endpoint receives one monotonic delta sum point, `astro_aeo.requests` with value 1, per
-event. Each attribute set is one delta stream, kept per sink (one per server instance). A point's
-interval is taken when the sink handles the event: it starts at the end of the stream's previous
-point, the first at the time the sink was created, so the intervals are contiguous, never overlap
-and are never empty as generated. Two events on the same millisecond get times one nanosecond
-apart. Each event is posted on its own, concurrently with the others, so points of one stream can
-reach the endpoint out of order. A failed post loses its count and leaves a gap in the stream,
-which delta temporality allows. A collector that needs delta points in order (for example a
-delta-to-cumulative conversion) can drop a point that arrives late. For ordered, batched export,
-use a meter-backed sink instead: without an `endpoint`, the sink counts through the optional
-`@opentelemetry/api` peer, which an OpenTelemetry SDK meter provider with its own exporter
-aggregates and exports, and edge helpers can inject such a sink. This follows the OpenTelemetry
-metrics data model; it has not been checked against a particular collector.
+With `{ type: 'jsonl' }`, the ssr example wrote these two lines to `.astro/aeo-analytics/events-v1.jsonl`, the second for a conditional request that was answered `304`:
 
-Strict preflight failures reject configuration; non-strict failures disable delivery with
-sanitized advice. Runtime failures are caught and reported once (strict: error; otherwise:
-warning), never propagated into HTTP. Supported provider request-lifetime callbacks retain
-pending delivery. Without a callback, delivery is caught fire-and-forget and is best effort.
-Runtime module loading/setup failures disable delivery without preventing HTTP responses.
-Module sinks receive only sanitized events and are responsible for their own runtime portability.
+```json
+{"version":1,"type":"request","timestamp":"2026-12-16T10:00:00.000Z","registryVersion":"2","method":"GET","status":200,"path":"/items/widget","pathKind":"inventory","crawler":{"identity":"GPTBot","classification":"claimed"},"representation":"html","cache":"unknown","surface":"node","sampleRate":1,"scope":"agents","coverage":"observable-only"}
+{"version":1,"type":"request","timestamp":"2026-12-16T10:00:00.000Z","registryVersion":"2","method":"GET","status":304,"path":"/items/widget.md","pathKind":"artifact","crawler":{"identity":"unknown","classification":"unclassified"},"representation":"artifact","cache":"not-modified","surface":"node","sampleRate":1,"scope":"agents","coverage":"observable-only"}
+```
 
-A static deployment must explicitly declare an edge plugin and inject the observer into its
-handler. Integration configuration **does not install deployment middleware**. For example,
-with the Cloudflare edge plugin already configured:
+The `astro-aeo/analytics` export includes `AnalyticsEventV1` (and `astro-aeo/analytics-event.schema.json`), `AnalyticsAdapterModule`, `createAnalytics`, `createConsoleSink`, `createWebhookSink` and `createOpenTelemetrySink`.
+
+## What happens when delivery fails?
+
+A delivery problem never changes what a visitor receives.
+
+- **When the configuration loads.** Astro-AEO checks the adapter before the build (the preflight). Strict preflight failures reject the configuration; non-strict failures disable delivery with sanitized advice.
+- **On request.** Runtime failures are caught and reported once (strict: error; otherwise: warning), never propagated into HTTP.
+- **After the response.** Supported provider request-lifetime callbacks (such as `waitUntil`) retain pending delivery. Without a callback, delivery is caught fire-and-forget and is best effort.
+- **Module adapters.** Runtime module loading or setup failures disable delivery without preventing HTTP responses. Module sinks receive only sanitized events and are responsible for their own runtime portability.
+
+## How do I observe a static site?
+
+A static deployment must explicitly declare an edge plugin and inject the observer into its handler. Integration configuration **does not install deployment middleware**. For example, with the [Cloudflare edge plugin](../edge/README.md) already configured:
 
 ```js
 import { createCloudflareHandler } from 'astro-aeo/edge/cloudflare';
@@ -79,13 +154,21 @@ export default {
 };
 ```
 
-Cloudflare Pages/Workers and Netlify use supplied context lifetimes; Vercel accepts
-`waitUntil` alongside its `next`/`rewrite` helpers. These observers report only traffic
-reaching their declared surface, not whole-host logs or verified visitors. Vercel observations
-are routing-middleware responses, not the final origin status. Prerendered HTML served directly
-by an asset layer does not pass through Astro middleware. Provider checks are local contracts,
-not deployed verification. Analytics with no observable on-demand route and no declared edge
-surface is rejected.
+- **Request lifetime.** Cloudflare Pages/Workers and Netlify use supplied context lifetimes; Vercel accepts `waitUntil` alongside its `next`/`rewrite` helpers.
+- **Vercel sees its own answer only.** Vercel observations are routing-middleware responses, not the final origin status.
+- **Tested locally.** Provider checks are local contracts, not deployed verification.
+
+## How does the OpenTelemetry endpoint receive counts?
+
+The OTLP endpoint receives one monotonic delta sum point, `astro_aeo.requests` with value 1, per event.
+
+- **Streams.** Each attribute set is one delta stream, kept per sink (one per server instance).
+- **Intervals.** A point's interval is taken when the sink handles the event: it starts at the end of the stream's previous point, the first at the time the sink was created, so the intervals are contiguous, never overlap and are never empty as generated. Two events on the same millisecond get times one nanosecond apart.
+- **Order.** Each event is posted on its own, concurrently with the others, so points of one stream can reach the endpoint out of order. A collector that needs delta points in order (for example a delta-to-cumulative conversion) can drop a point that arrives late.
+- **Loss.** A failed post loses its count and leaves a gap in the stream, which delta temporality allows.
+- **Ordered, batched export.** Use a meter-backed sink instead: without an `endpoint`, the sink counts through the optional `@opentelemetry/api` peer, which an OpenTelemetry SDK meter provider with its own exporter aggregates and exports, and edge helpers can inject such a sink.
+
+This follows the OpenTelemetry metrics data model; it has not been checked against a particular collector.
 
 ## Working on this code
 

@@ -1,12 +1,102 @@
 # Configuration reference
 
-All options are optional. Defaults are shown.
+Every option of `aeo()` with its default, in one block. All options are optional: set only what you want to change.
+
+Read this page to look up an option's name, its default and the values it accepts. What an option does is explained on the page of its feature, and the table [below](#where-each-option-is-explained) sends you there. `starlightAeo()` and `emdashAeo()` take the same options under their `aeo` key.
+
+## Example
+
+Three options, on a site with a home page, one post and one draft:
+
+```js
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+import aeo from 'astro-aeo';
+
+export default defineConfig({
+  site: 'https://www.example.com',
+  integrations: [
+    aeo({
+      pages: { exclude: ['/drafts/**'] },
+      discovery: { robots: { enabled: true } },
+      site: { profile: { enabled: true, name: 'Field Notes' } },
+    }),
+  ],
+});
+```
+
+`astro build` then ends with these lines (shortened: timestamps and other lines are left out):
+
+```text
+[astro-aeo] astro-aeo: emitted 2 .md companion files
+[astro-aeo] astro-aeo: emitted /.well-known/domain-profile.json
+[astro-aeo/sitemap-finalizer] astro-aeo: emitted /robots.txt
+[astro-aeo] astro-aeo: artifact registry wrote 7 artifact(s): domainProfile=1, dotmd=2, llmsFullTxt=1, llmsTxt=1, robotsTxt=1, sitemapAlias=1
+```
+
+The draft has no companion (the Markdown copy of a page) and no line in `llms.txt`. The other two options each added a file. `dist/robots.txt`:
+
+```text
+User-agent: *
+Allow: /
+
+Sitemap: https://www.example.com/sitemap-index.xml
+# llms.txt: https://www.example.com/llms.txt
+```
+
+`dist/.well-known/domain-profile.json`:
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Field Notes",
+  "url": "https://www.example.com"
+}
+```
+
+## Check it works
+
+Build. A key that Astro-AEO does not know (here `discovery.robot`, a typing mistake) does not stop the build: it is ignored, with a warning that names its path.
+
+```text
+[WARN] [astro-aeo] astro-aeo: unknown config key "discovery.robot" (ignored)
+```
+
+A value that an option does not accept (here `validation: { failOn: 'warn' }`) stops the build and names the option (shortened: the stack trace is left out):
+
+```text
+[ERROR] [astro-aeo] An unhandled error occurred while running the "astro:config:setup" hook
+astro-aeo: validation.failOn must be "error" or "warning".
+```
+
+## Where each option is explained
+
+| Key | What it configures | Explained on |
+|---|---|---|
+| `site` | The site's name and description in `llms.txt`, its default locale, its organization and its domain profile (the identity file at `/.well-known/domain-profile.json`) | [llms.txt and llms-full.txt](../../content/corpus/README.md) for `name` and `description`, [robots.txt and the domain profile](../../discovery/README.md#domain-profile) for `profile`, [AeoHead and managed metadata](../../graph/semantic/README.md) for `organization` |
+| `pages` | Which pages take part, how titles are cleaned, dynamic routes and catalogs | [Pages](../../content/page/README.md) |
+| `markdown` | The companions | [Markdown companions](../../content/markdown/README.md), [Extraction](../../content/extract/README.md) for `extraction`, [Markdown renderers](../../content/renderers/README.md) for `renderers`, [Serving](../../request/serving/README.md) for `negotiation` and `cacheControl` |
+| `corpus` | The corpus (the `llms.txt` family of files) and the URL map | [llms.txt and llms-full.txt](../../content/corpus/README.md), [RAG records](../../content/corpus/rag/README.md) for `rag`, [robots.txt and the domain profile](../../discovery/README.md) for `urlMap` |
+| `i18n` | Where the corpus files go on a site in several languages | [llms.txt and llms-full.txt](../../content/corpus/README.md) |
+| `cache` | Reuse of page processing between builds | [Build cache](../../base/cache/README.md) |
+| `discovery` | The sitemap, `robots.txt` and IndexNow | [Sitemap](../../discovery/sitemap/README.md), [robots.txt and the domain profile](../../discovery/README.md), [IndexNow](../../discovery/indexnow/README.md) |
+| `artifacts` | Paths your project already writes that Astro-AEO may replace | [Serving](../../request/serving/README.md) |
+| `metadata` | Filling in head metadata that a page lacks | [AeoHead and managed metadata](../../graph/semantic/README.md) |
+| `schema` | The managed Schema.org graph and the schema files | [Schema](../../graph/schema/README.md) |
+| `validation` | What can fail a build | [How do I choose what fails a build?](#how-do-i-choose-what-fails-a-build) |
+| `analytics` | Request analytics | [Analytics](../../request/analytics/README.md) |
+| `plugins` | Plugins, among them the static edge plugins | [Plugin API](../../request/plugins/README.md), [Static edge negotiation](../../request/edge/README.md) |
+
+## Options and defaults
+
+Defaults are shown. A commented-out line shows an option that is unset by default, or another form an option can take.
 
 ```js
 aeo({
   site: {
     name: '',                        // llms.txt heading; falls back to profile, <title>, hostname
-    description: '',
+    description: '',                 // llms.txt description; falls back to the profile description
     defaultLocale: undefined,        // BCP 47 locale used when a page supplies none
     organization: undefined,         // explicit Schema.org entity or { '@id': ... } reference
 
@@ -17,8 +107,8 @@ aeo({
       website: '',                       // defaults to the Astro `site`
       email: '',                         // '@' -> email, http(s) -> contactPoint, else telephone
       logo: '',
-      sameAs: [],
-      entityType: 'Organization',        // Organization | Person | Blog | ...
+      sameAs: [],                        // related profile URLs (Schema.org sameAs)
+      entityType: 'Organization',        // Organization | Person | Blog | NGO | Community | Project | CreativeWork | SoftwareApplication | Thing
       origins: {},                       // origin-keyed overrides of profile fields (not enabled)
     },
   },
@@ -34,13 +124,15 @@ aeo({
 
   markdown: {                        // the .md companions
     enabled: true,
-    strategy: 'auto',
+    strategy: 'auto',                // 'auto' is the only value
     renderers: [],                   // importable modules; inline functions are prerender-only
     alternateLink: 'auto',           // 'auto' | 'always' | 'never'
-    includeLastModified: true,
+    includeLastModified: true,       // append a "Last modified" line to .md files
     frontmatter: false,              // prepend YAML frontmatter to .md files
 
     negotiation: 'off',              // 'off' | 'response' | 'redirect', on-demand routes only
+    cacheControl: undefined,         // Cache-Control of successful Markdown responses, e.g. 'public, max-age=300';
+                                     // unset inherits the page's own
 
     extraction: {
       selectors: ['article', 'main'],     // tried in order, first with a match wins
@@ -55,8 +147,8 @@ aeo({
       sections: [{ title: 'Home', match: '/' }],  // ordered, first match wins; match: a glob, globs,
                                      // a RegExp, { locale, path } or a function (build only)
       defaultSection: 'Pages',       // section for unmatched pages, or false to drop them
-      includeDescriptions: true,
-      showLastModified: false,
+      includeDescriptions: true,     // add each page's description to its line
+      showLastModified: false,       // add " _(updated YYYY-MM-DD)_" to each line
       includeHtmlOnly: false,        // list no-dotmd pages (linking to HTML) instead of omitting them
     },
 
@@ -65,8 +157,8 @@ aeo({
       mode: 'all',                   // 'all' | 'index' | 'first-page-only'
     },
 
-    small: { enabled: false, maxTokens: 20_000 },
-    chunks: { enabled: false, maxTokensPerFile: 100_000, by: 'section' },
+    small: { enabled: false, maxTokens: 20_000 },  // llms-small.txt
+    chunks: { enabled: false, maxTokensPerFile: 100_000, by: 'section' },  // 'section' is the only value of `by`
     manifest: { enabled: false },    // /llms/manifest.json
     versions: undefined,             // { current: 'v2', order: ['v1'] }; opt-in partitions
     rag: { enabled: false, maxTokens: 512, publish: false }, // private locale/version JSONL
@@ -84,11 +176,11 @@ aeo({
   },
 
   i18n: {
-    indexes: 'auto',                 // 'auto' | 'global' | 'locale' | 'both'
-    unresolvedLanguage: 'default',  // 'default' | 'error' | 'exclude'
+    indexes: 'auto',                 // where global and per-locale corpus files go: 'auto' | 'global' | 'locale' | 'both'
+    unresolvedLanguage: 'default',   // a page whose language cannot be resolved: 'default' | 'error' | 'exclude'
   },
 
-  cache: { enabled: true },
+  cache: { enabled: true },          // reuse page-processing results between builds
 
   discovery: {
     sitemap: {
@@ -110,35 +202,36 @@ aeo({
       disallow: [],                       // e.g. ['GPTBot', 'ClaudeBot', 'Google-Extended']
       includeSitemap: undefined,          // omitted = auto-detect; true = force; false = omit
       sitemapPath: '/sitemap-index.xml',  // defaults to the @astrojs/sitemap output name (tracks filenameBase)
-      includeLlmsTxt: true,
-      extraLines: [],
-      // contentSignals: { search: true, aiInput: true, aiTrain: false },
+      includeLlmsTxt: true,               // add a "# llms.txt:" comment line
+      extraLines: [],                     // lines appended verbatim at the end
+      // contentSignals: { search: true, aiInput: true, aiTrain: false },  // experimental; all three keys are required
     },
 
     indexNow: {
       enabled: false,
       submit: 'changed',              // 'changed' | 'all'; 'all' when state is 'stateless'
       state: 'public',                // 'public' | 'private' | 'stateless'
-      strict: false,
-      key: { source: 'env', name: 'ASTRO_AEO_INDEXNOW_KEY' },
-      // keyLocation: '/indexnow-key.txt',
-      origins: [],
+      strict: false,                  // true: a failed remote submission exits unsuccessfully
+      key: { source: 'env', name: 'ASTRO_AEO_INDEXNOW_KEY' },  // or { source: 'file', path }; never the key itself
+      // keyLocation: '/indexnow-key.txt',   // defaults to /<key>.txt
+      origins: [],                    // per-origin overrides: { origin, key?, keyLocation? }
     },
   },
 
   artifacts: {
-    replace: [],                     // exact served pathnames only; no globs
+    replace: [],                     // exact served pathnames of existing output that Astro-AEO may replace; no globs
   },
 
   metadata: {
     fillMissing: false,              // never replaces authored metadata
-    defaults: {},                    // explicit fallback values only
+    defaults: {},                    // explicit fallback values only: title, description, robots, openGraph,
+                                     // twitter, locale, themeColor, author
   },
 
   schema: {
-    autoInject: true,
-    infer: ['website', 'webpage', 'breadcrumbs'],
-    strictReferences: true,
+    autoInject: true,                // one managed graph on each eligible page
+    infer: ['website', 'webpage', 'breadcrumbs'],  // any of these three, each at most once
+    strictReferences: true,          // an unresolved reference is an error; false makes it a warning
     corpus: {
       enabled: false,
       graphPath: '/schema/graph.jsonld',   // exact pathnames; a path ending in .gz warns (written
@@ -151,16 +244,24 @@ aeo({
     failOn: 'error',                 // 'error' | 'warning'
   },
 
+  analytics: {                       // request analytics
+    enabled: false,
+    scope: 'agents',                 // 'agents' | 'all'
+    sampleRate: 1,                   // a number from 0 to 1
+    strict: false,                   // true: a delivery setup that fails its check is a configuration error
+    adapter: { type: 'console' },    // or one of the four below
+    // adapter: { type: 'jsonl', path: '.astro/aeo-analytics/events-v1.jsonl' },   // `path` defaults to this value
+    // adapter: { type: 'webhook', url: 'https://...', headers: { Authorization: { env: 'AEO_TOKEN', prefix: 'Bearer ' } } },
+    // adapter: { type: 'opentelemetry', endpoint: 'https://...', headers: { ... } },  // both keys optional
+    // adapter: { type: 'module', module: './analytics.mjs', options: { ... } },      // `options` is optional, strict JSON
+    privacy: { ip: 'omit', query: 'omit', referrer: 'omit' },  // 'omit' is the only value
+  },
+
   plugins: [],
 });
 ```
 
-All 1.3 corpus, i18n, cache, crawler, and IndexNow outputs shown above are implemented. New corpus
-families, gzip, crawler presets, Content Signals, and IndexNow remain disabled until configured. The
-1.4 `audit` command and its SARIF, JUnit, HTML, Markdown, and GitHub report formats are implemented
-(see [Audit](../../commands/audit/README.md)), and so are
-[static edge negotiation](../../request/edge/README.md) and the
-[`doctor` and `fix`](../../commands/doctor/README.md) deployment commands.
+## How do I choose what fails a build?
 
 `validation.onBuild` decides what can fail a build, at the severity chosen by `validation.failOn`:
 
@@ -173,19 +274,44 @@ families, gzip, crawler presets, Content Signals, and IndexNow remain disabled u
   anchor and hreflang rules need the rendered site and run only in `astro-aeo audit`.
 - `'off'`: nothing optional. Artifact integrity errors that would corrupt output still stop the build.
 
-The additional opt-in configuration contracts are `markdown.cacheControl` (an HTTP header
-value, omitted to inherit), `corpus.rag` (`enabled: false`, `maxTokens: 512`, `publish: false`),
-and `analytics` (`enabled: false`, `scope: 'agents'`, `sampleRate: 1`, `strict: false`).
-Analytics adapters use a `type` of `console`, `jsonl`, `webhook`, `opentelemetry`, or `module`.
-IP, query and referrer privacy settings accept only `'omit'`. Delivery headers use runtime
-environment references such as `{ Authorization: { env: 'AEO_TOKEN', prefix: 'Bearer ' } }`,
-never build-time secret values. A `content-type` header is ignored with a warning: delivery always
-sends its own. Invalid booleans, enum values and new options report their
-configuration path through `AeoConfigError`, and so does a `{ locale, path }` section match with an
-unknown key, no key, or a `locale` or `path` that is not a non-empty string or a non-empty list of
-them (`corpus.index.sections[0].match.lang is not supported`). A module option (`corpus.tokenizer.module`,
-`analytics.adapter.module`) accepts a relative or absolute path, a Windows drive or UNC path, a
-`file:` URL in any letter case, or a package specifier, and rejects any other scheme.
+## What happens with a wrong value
+
+- **An unknown key is ignored with a warning.** The build goes on (see [Check it works](#check-it-works)).
+- **An invalid value stops the build.** Invalid booleans, invalid enum values and the other invalid values report their configuration path through `AeoConfigError`.
+- **A `{ locale, path }` section match is checked too.** One with an unknown key, with no key, or with a `locale` or `path` that is not a non-empty string or a non-empty list of them reports its path the same way (`corpus.index.sections[0].match.lang is not supported`).
+- **A module option takes a local module.** `corpus.tokenizer.module` and `analytics.adapter.module` accept a relative or absolute path, a Windows drive or UNC path, a `file:` URL in any letter case, or a package specifier, and reject any other scheme.
+- **`undefined` and `null`.** A key set to `undefined` counts as absent. A whole section (such as `cache` or `corpus.rag`) set to `null` counts as omitted.
+- **An option name that 2.0 removed stops the build.** See the next section.
+
+## How do I replace an option name that 2.0 removed?
+
+Build. A configuration that still uses a 1.x option name stops with one error that names every such key with its replacement and gives a block to paste (shortened: the stack trace is left out):
+
+```text
+[ERROR] [astro-aeo] An unhandled error occurred while running the "astro:config:setup" hook
+astro-aeo: these 1.0 configuration keys were removed in 2.0:
+  exclude -> pages.exclude
+  robotsTxt.enabled -> discovery.robots.enabled
+Replace them with:
+
+  pages: {
+    exclude: ["/drafts/**"],
+  },
+  discovery: {
+    robots: {
+      enabled: true,
+    },
+  },
+
+See "Migrating to 2.0" in the astro-aeo README: https://github.com/ZAAI-com/Astro-AEO#migrating-to-20
+```
+
+## Good to know
+
+- **Off until you configure them.** The corpus files beyond `llms.txt` and `llms-full.txt` (small, chunks, manifest, RAG records), gzip, the crawler policy presets, Content Signals and IndexNow.
+- **Analytics secrets are references, never values.** Delivery headers name an environment variable that is read on the server, such as `{ Authorization: { env: 'AEO_TOKEN', prefix: 'Bearer ' } }`, never a secret value known at build time. A `content-type` header is ignored with a warning: delivery always sends its own.
+- **Analytics privacy cannot be loosened.** The IP, query and referrer settings accept only `'omit'`.
+- **Commands and static hosts have their own pages.** The [`audit` command](../../commands/audit/README.md) with its SARIF, JUnit, HTML, Markdown and GitHub report formats, [static edge negotiation](../../request/edge/README.md) (a plugin for `plugins` plus a handler you deploy), and the [`doctor` and `fix`](../../commands/doctor/README.md) deployment commands.
 
 ## Working on this code
 

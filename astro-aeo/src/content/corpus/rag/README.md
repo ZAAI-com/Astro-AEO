@@ -1,147 +1,150 @@
-# Private RAG records
+# RAG records
 
-Enable `corpus.rag: { enabled: true, maxTokens: 512, publish: false }` to write private
-page and heading-aware chunk records under `.astro/aeo-cache/rag-v1/`. The index identifies
-locale/version files, their hashes, the shared snapshot/trace build digest, and build-time
-incompleteness. Every file uses mode `0600`. Unlike sanitized evidence, these exports contain
-published Markdown text. Held MDX bodies and rendered HTML never enter the records.
-Records need absolute canonical URLs, so RAG requires a configured Astro `site`. Without one,
-the build reports `corpus-rag-origin-missing` and plans the other corpus families without RAG.
+RAG records are your pages cut into chunks for a retrieval system (RAG, retrieval-augmented generation): one line of JSON per page and per chunk, with the text, its token count, hashes and the headings it sits under. An ingestion script reads them and no longer has to crawl and split the site itself.
 
-Set `publish: true` explicitly to generate ownership-managed `/llms/rag.jsonl` artifacts.
-Global, locale, combined and automatic layouts follow the corpus topology, including archive
-prefixes below locale prefixes and the Astro base. Enabled static gzip adds deterministic siblings;
-runtime uses transport compression. Public JSONL uses `application/x-ndjson; charset=utf-8`.
-A file whose scope holds no eligible page (every page `noindex`, opted out with `no-llms` or
-`no-llms-full`, or excluded from the corpus) would hold no record, so it is not published at all:
-no file, no gzip sibling and no manifest entry, and a request for its path answers `404` like any
-other corpus path the plan does not hold. The same holds for a file whose every record a
-`rag:record` hook drops, at build and at request time. Each locale file is decided on its own, so
-a locale with records keeps its file. A static build reports the skipped files once, in one
-`rag-no-eligible-pages` finding (severity `info`) that counts them, names both causes and lists
-their paths. When request-time middleware owns the corpus, the build keeps the paths reserved and
-reports nothing, because the request-time plan decides.
-On-demand inventories generate complete public exports at request time, subject to the same
-live-corpus compatibility and completeness limits. Their private build index declares
-`buildTimeIncomplete: true`, even when it contains no records.
+Records are off by default, and private when on. Read this page to turn them on, to read them from a script, to learn how a page is cut, or to publish them at `/llms/rag.jsonl`.
 
-Records expose stable page/chunk IDs, published text, actual tokenizer counts, approximation and
-fallback identity, content/page hashes, headings, oversized status and flat metadata. The chunk
-budget counts complete candidate text, including non-additive custom counters. Headings stay with
-their first block. A table (Markdown or HTML), list or code fence that alone exceeds `maxTokens` is split, where it
-can be, into records of its own (see [Oversized tables, lists and code](#oversized-tables-lists-and-code));
-prose and any other unit over the budget stay whole, `oversized`, with `rag-chunk-over-budget`. Page records are complete and not subject to the chunk budget. RAG respects
-indexing, corpus and locale-fallback exclusions, but does not inherit `full.mode` truncation.
+## Example
 
-`rag:record` hooks may drop one record or replace it to enrich flat metadata. Identity, URL/locale/
-version topology, text, headings, and measurements stay immutable. Use `page:transform` for text
-changes before tokenization. Invalid replacements and isolation withhold the export; only explicitly
-recoverable thrown exceptions keep the last valid record. Hooks receive a complete tokenizer plan. A custom counter failure on replacement metadata
-restarts every family/version with the fallback counter and revalidates hooks.
-Exported schemas are `astro-aeo/rag-record.schema.json` and `astro-aeo/rag-index.schema.json`;
-root declarations expose `RagRecordV1` and `RagIndexV1`.
-
-See [RAG ingestion examples](#framework-mappings) for LangChain and LlamaIndex mappings without adding
-framework dependencies to Astro-AEO.
-
-## Oversized tables, lists and code
-
-A unit (a block with the headings in front of it) that alone exceeds `corpus.rag.maxTokens` is
-split when it is a table, a list or a code fence, so that each part fits the budget:
-
-- A table (a block whose first two lines are a header row and a delimiter row such as
-  `| --- |`) is split between rows. Every piece repeats the header and delimiter rows.
-- An HTML table (a block that is exactly one `<table>` element, as a companion keeps a table
-  with merged cells or lists in its cells) is split between the rows of its body. Every piece
-  repeats everything before the first body row (the `<table>` tag, a caption, the header rows
-  and `<tbody>`) and everything after the last (`</tbody></table>`), so each piece is a complete
-  table. The header rows are those of `<thead>`, or without one the leading rows of only `<th>`
-  cells. Rows that a body cell's `rowspan` covers stay together in one piece (`rowspan="0"`
-  keeps the rest of the body together). Rows are cut from the text as written, never rebuilt.
-- A list (a block that starts with a list item) is split between top-level items. Nested items
-  and continuation lines stay with their item, and a numbered list keeps its numbers, so a later
-  piece may start at `21.`.
-- A code fence is split between lines. Every piece is wrapped in the original opening fence line
-  (language and info string kept) and a matching closing fence.
-
-Every piece after the first starts with the line `(continued)` and a blank line, in English on
-every locale. Pieces are filled greedily: each candidate is measured with the configured counter
-on its complete text, marker and repeated header included, so a custom counter need not be
-additive. Each piece is its own chunk record. The records before and after the block keep their
-text and hash; only the ordinals, and so the IDs, of later chunks move. Headings in front of the
-block go with the first piece, and every piece carries the heading path in `headings`. A piece of
-a split table is no longer a verbatim slice of the page, since the marker and the header rows are
-added. For example, the second piece of an HTML table reads:
-
-```
-(continued)
-
-<table><thead><tr><th scope="col">Integration</th><th scope="col">Connection</th></tr></thead><tbody><tr><th scope="row">Easee</th><td>Cloud API</td></tr><tr><th scope="row">Shelly</th><td>Cloud API</td></tr></tbody></table>
-```
-
-`oversized: true` and `rag-chunk-over-budget` remain for what cannot be split: a piece that is a
-single row, item or code line over the budget, a prose paragraph or heading (there is no safe place
-to cut prose), a block with a single row, item or code line, a table or fence whose repeated part
-(the marker plus the header and delimiter rows, or the marker plus the two fence lines) alone
-costs more than half of `maxTokens`, since most of every piece would be that repeat, and a block
-whose first or last piece would exceed the budget only because of the headings it carries (those
-in front of the block, or those ending the page after it), since no cut makes that piece fit.
-Such a block stays whole as one record. An HTML table also stays whole when the cut could not
-repeat or keep it intact: a nested table, a `<tfoot>`, a second `<thead>` or `<tbody>`, a
-comment, `<script>`, `<style>`, `<template>` or `<textarea>` inside it, a row without its end
-tag, text between body rows or around the table, or (without `<thead>`) a header `rowspan` that
-reaches the body. So does a table with a blank line inside it (a `<pre>` cell, say), because
-the corpus already reads it as several blocks. Page records and the chunk files of
-`corpus.chunks` are never split this way.
-
-## RAG ingestion
-
-Enable private exports with `corpus.rag.enabled: true` and a configured Astro `site` (without
-one, the build reports `corpus-rag-origin-missing` and skips RAG). Read
-`.astro/aeo-cache/rag-v1/index-v1.json`, then its listed relative JSONL files. The filenames encode
-locale/version tuples without trusting labels as filesystem paths. Check `buildTimeIncomplete`
-and `inventoryComplete` before claiming full coverage. Match `buildDigest` against the page
-snapshot or trace. Ignore orphaned files not listed by the current index.
-
-The records contain full-page and chunk text. Select only `kind: 'chunk'` for ordinary embedding
-ingestion, or only `kind: 'page'` if your application will do its own chunking. Embedding both
-kinds duplicates content. An oversized table (Markdown or HTML), list or fence arrives in pieces,
-each after the first starting with `(continued)`; a chunk still flagged `oversized` (prose, a single row, item or
-code line, or a block whose repeated header or attached headings are too costly) exceeds the
-budget, so decide explicitly how your model handles it. `tokenizer.approximate` distinguishes
-approximate counts from a configured counter, and
-`tokenizerFallback.reason` discloses a configured counter's failure. Counts refer to the exact
-record text, not a model prompt with extra instructions or metadata.
-
-A page ID hashes its public canonical URL, route pathname, locale and version. Distinct routes
-sharing an authored canonical remain distinct records. A chunk ID appends its ordinal,
-so preceding insertions can move later chunk identities. Hashes disclose changed text even when
-IDs remain stable. Query strings and fragments are removed from URL identity; a canonical URL with
-credentials or a non-HTTP(S) scheme fails RAG planning instead of being ignored. Metadata
-replacements preserve URL/path/locale/version identity and all measured fields. For example:
+Records need a configured Astro `site` and one option:
 
 ```js
-const labels = {
-  name: 'rag-labels', apiVersion: 1,
-  setup(api) {
-    api.on('rag:record', ({ value }) => ({
-      action: 'replace',
-      value: { ...value, metadata: { ...value.metadata, category: 'documentation' } },
-    }), { cache: { pure: true, version: '1' } });
-  },
-};
+// astro.config.mjs
+export default defineConfig({
+  site: 'https://www.example.com',
+  integrations: [aeo({ corpus: { rag: { enabled: true } } })],
+});
 ```
 
-Trusted runtime hooks must register the same hook in an importable API-version-1 runtime module.
-Malformed replacements or explicit isolation withhold the affected export rather than pretending
-a partial answer is complete. `drop` removes only the current record, not its page's other records.
+The [blog example](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples/blog), built with that option, gets two private files in `.astro/aeo-cache/rag-v1/`: an index, and one JSONL file (one JSON record per line) for its single locale. This is `index-v1.json`:
 
-### Framework mappings
+```json
+{
+  "buildDigest": "sha256:e3c9071da0b04b1017f2a3a900a27ab863ac88d0dc8d469cb968064ecc235612",
+  "buildTimeIncomplete": false,
+  "files": [
+    {
+      "contentVersion": null,
+      "file": "5b22656e222c6e756c6c5d.jsonl",
+      "hash": "sha256:b82b56f4bfb95173bda398fca0eb6669021003172f1398a5fd96e752e313ef40",
+      "locale": "en",
+      "records": 4
+    }
+  ],
+  "inventoryComplete": true,
+  "version": 1
+}
+```
 
-These examples run in your ingestion application with its own framework dependencies. Astro-AEO
-adds neither framework. They only construct documents: no model requests, embeddings or uploads
-are performed. Select a file from the private index, or a public JSONL artifact after explicitly
-setting `publish: true`.
+The four records are a page record and a chunk record for each of the two pages. This is the chunk of `/blog/first-post/`:
+
+```json
+{
+  "chunkIndex": 1,
+  "hash": "sha256:0ac603e80d8a387bf48d0b998c4990847821bdebb613375bec4838972ff2e1d2",
+  "headings": ["# Why Static Sites Still Win in Practice"],
+  "id": "page:e1602b42ab06441cdec306a412298c46eaf99250f2a0e47294f98c6a4ee09964:chunk:0001",
+  "kind": "chunk",
+  "metadata": {
+    "contentVersion": null,
+    "language": "en",
+    "locale": "en",
+    "pathname": "/blog/first-post",
+    "section": "Pages",
+    "title": "Why Static Sites Still Win in Practice",
+    "url": "https://www.example.com/blog/first-post/",
+    "versionGroup": null
+  },
+  "oversized": false,
+  "pageHash": "sha256:0ac603e80d8a387bf48d0b998c4990847821bdebb613375bec4838972ff2e1d2",
+  "pageId": "page:e1602b42ab06441cdec306a412298c46eaf99250f2a0e47294f98c6a4ee09964",
+  "text": "# Why Static Sites Still Win in Practice\n\nThis example page carries enough plain prose for a useful Markdown companion. ...",
+  "tokenCount": 92,
+  "tokenizer": { "approximate": true, "name": "astro-aeo-approx", "version": "1" },
+  "version": 1
+}
+```
+
+(Both files hold each object on one line; they are wrapped here, and the `text` is shortened.) The page is short, so its one chunk holds the whole page and has the same hash as the page.
+
+## Check it works
+
+```bash
+astro build
+ls .astro/aeo-cache/rag-v1/
+npx astro-aeo report rag --format terminal
+```
+
+The folder holds `index-v1.json` and one `.jsonl` file per locale and version. The report reads them and starts like this:
+
+```text
+Astro-AEO rag
+
+Source: private
+Build digest: sha256:e3c9071da0b04b1017f2a3a900a27ab863ac88d0dc8d469cb968064ecc235612
+Build-time incomplete: false
+Records: 4
+```
+
+Without `--format terminal` the command prints the records themselves, one per line (see [Reports](../../../commands/reports/README.md)).
+
+## Options
+
+All three sit under `corpus.rag` in the integration's options, listed in the [configuration reference](../../../engine/config/README.md).
+
+| Option | Default | What it changes |
+|---|---|---|
+| `enabled` | `false` | Writes private page and chunk records under `.astro/aeo-cache/rag-v1/` |
+| `maxTokens` | `512` | The token budget of one chunk, a positive integer |
+| `publish` | `false` | Also publishes the records as `/llms/rag.jsonl` |
+
+Records need absolute canonical URLs, so RAG requires a configured Astro `site`. Without one, the build reports the error `corpus-rag-origin-missing`. Under the default `validation` settings that error stops the build; with `validation.onBuild: 'off'` the build goes on and plans the other corpus files (the `llms.txt` family) without RAG.
+
+## What does a record hold?
+
+A file holds two kinds of record. A page record is the complete page and is not subject to the chunk budget. A chunk record is one piece of the page within `maxTokens`.
+
+| Field | What it holds |
+|---|---|
+| `kind` | `'page'` or `'chunk'` |
+| `id`, `pageId`, `chunkIndex` | Stable IDs. A page ID hashes the page's public canonical URL, route pathname, locale and version. A chunk ID appends its ordinal (`:chunk:0001`); `chunkIndex` is that number, or `null` on a page record |
+| `text` | The published Markdown of the page or chunk |
+| `tokenCount` | The count of exactly this `text`, by the tokenizer named in `tokenizer` |
+| `tokenizer` | The counter's `name` and `version`. `approximate` distinguishes approximate counts from a configured counter |
+| `tokenizerFallback` | Present only when a configured counter failed: `{ reason: 'preflight' }` or `{ reason: 'count' }` |
+| `hash`, `pageHash` | The SHA-256 of this `text`, and of the text of the whole page |
+| `headings` | The headings the text sits under and the ones inside it, as written (`## Hosts`) |
+| `oversized` | `true` for a chunk that exceeds `maxTokens` and could not be split |
+| `metadata` | Flat values: `url`, `pathname`, `title`, `locale`, `language`, `contentVersion`, `versionGroup` and `section`, plus what your hooks add |
+
+- **Only published text.** The text is the published Markdown of the page, the same text its companion (the Markdown copy of the page, at the page's URL with `.md`) carries. Held MDX bodies and rendered HTML never enter the records.
+- **Counts refer to the exact record text**, not a model prompt with extra instructions or metadata.
+- **IDs do not depend on the text.** Distinct routes sharing an authored canonical remain distinct records. A chunk ID appends its ordinal, so preceding insertions can move later chunk identities. Hashes disclose changed text even when IDs remain stable.
+- **Only public URL parts.** Query strings and fragments are removed from URL identity; a canonical URL with credentials or a non-HTTP(S) scheme fails RAG planning instead of being ignored.
+- **Schemas and types.** Exported schemas are `astro-aeo/rag-record.schema.json` and `astro-aeo/rag-index.schema.json`; the root declarations of `astro-aeo` expose `RagRecordV1` and `RagIndexV1`.
+
+<a id="rag-ingestion"></a>
+
+## How do I read the records in an ingestion script?
+
+Enable private exports with `corpus.rag.enabled: true` and a configured Astro `site`. Then:
+
+1. Read `.astro/aeo-cache/rag-v1/index-v1.json`.
+2. Read the JSONL files it lists, by their relative names. The filenames encode the locale and version of each file as hexadecimal, so no label is ever trusted as a filesystem path. Ignore orphaned files not listed by the current index.
+3. Check `buildTimeIncomplete` and `inventoryComplete` before claiming full coverage.
+4. Match `buildDigest` against the page snapshot or trace of the same build (see [Build cache](../../../base/cache/README.md)) when you need to prove which build the records come from.
+
+The index identifies the file of each locale and version, its hash and record count, the build digest it shares with the snapshot and trace, and whether the build could see every page.
+
+The records contain full-page and chunk text. Select only `kind: 'chunk'` for ordinary embedding ingestion, or only `kind: 'page'` if your application will do its own chunking. Embedding both kinds duplicates content.
+
+An oversized table (Markdown or HTML), list or fence arrives in pieces, each after the first starting with `(continued)`; a chunk still flagged `oversized` (prose, a single row, item or code line, or a block whose repeated header or attached headings are too costly) exceeds the budget, so decide explicitly how your model handles it.
+
+<a id="framework-mappings"></a>
+
+### How do I load the records into LangChain or LlamaIndex?
+
+These examples run in your ingestion application with its own framework dependencies. Astro-AEO adds neither framework. They only construct documents: no model requests, embeddings or uploads are performed. Select a file from the private index, or a public JSONL artifact after explicitly setting `publish: true`.
 
 ```python
 import json
@@ -166,10 +169,130 @@ for document, record in zip(llama_documents, chunks):
     document.id_ = record["id"]
 ```
 
-Mappings checked against the primary [LangChain document reference](https://reference.langchain.com/python/langchain-core/documents/base/Document)
-and [LlamaIndex document guide](https://developers.llamaindex.ai/python/framework/module_guides/loading/documents_and_nodes/usage_documents/)
-on 2026-10-03. Filter null metadata values if your vector store does not accept them. Reuse the
-provided chunks to avoid silently splitting fences again in a framework's default splitter.
+The mappings follow the [LangChain document reference](https://reference.langchain.com/python/langchain-core/documents/base/Document) and the [LlamaIndex document guide](https://developers.llamaindex.ai/python/framework/module_guides/loading/documents_and_nodes/usage_documents/). Filter null metadata values if your vector store does not accept them. Reuse the provided chunks to avoid silently splitting fences again in a framework's default splitter.
+
+## How is a page cut into chunks?
+
+A page is cut between blocks (a paragraph, a table, a list, a code fence), and a chunk gathers blocks for as long as they fit `maxTokens`.
+
+- **Headings stay with their first block.** A whole heading section starts a new chunk when it fits there but not in the current one.
+- **The budget is measured, not estimated.** The chunk budget counts complete candidate text, with the counter in use, so it also holds for a custom counter that is not additive (one where the count of two texts together is not the sum of their counts).
+- **A table (Markdown or HTML), list or code fence that alone exceeds `maxTokens` is split**, where it can be, into records of its own: see the next section.
+- **Prose and any other unit over the budget stay whole**, flagged `oversized`, with the warning `rag-chunk-over-budget`.
+- **Page records are complete** and not subject to the chunk budget.
+
+<a id="oversized-tables-lists-and-code"></a>
+
+## How are oversized tables, lists and code split?
+
+A unit (a block with the headings in front of it) that alone exceeds `corpus.rag.maxTokens` is
+split when it is a table, a list or a code fence, so that each part fits the budget:
+
+- A table (a block whose first two lines are a header row and a delimiter row such as
+  `| --- |`) is split between rows. Every piece repeats the header and delimiter rows.
+- An HTML table (a block that is exactly one `<table>` element, as a companion keeps a table
+  with merged cells or lists in its cells) is split between the rows of its body. Every piece
+  repeats everything before the first body row (the `<table>` tag, a caption, the header rows
+  and `<tbody>`) and everything after the last (`</tbody></table>`), so each piece is a complete
+  table. The header rows are those of `<thead>`, or without one the leading rows of only `<th>`
+  cells. Rows that a body cell's `rowspan` covers stay together in one piece (`rowspan="0"`
+  keeps the rest of the body together). Rows are cut from the text as written, never rebuilt.
+- A list (a block that starts with a list item) is split between top-level items. Nested items
+  and continuation lines stay with their item, and a numbered list keeps its numbers, so a later
+  piece may start at `21.`.
+- A code fence is split between lines. Every piece is wrapped in the original opening fence line
+  (language and info string kept) and a matching closing fence.
+
+What every piece has in common:
+
+- **The marker.** Every piece after the first starts with the line `(continued)` and a blank line, in English on every locale.
+- **Filled greedily, measured whole.** Each candidate is measured with the configured counter on its complete text, marker and repeated header included, so a custom counter need not be additive.
+- **Its own record.** Each piece is its own chunk record. The records before and after the block keep their text and hash; only the ordinals, and so the IDs, of later chunks move.
+- **Headings.** Headings in front of the block go with the first piece, and every piece carries the heading path in `headings`.
+- **Not a verbatim slice.** A piece of a split table is no longer a verbatim slice of the page, since the marker and the header rows are added.
+
+For example, the second piece of an HTML table reads:
+
+```
+(continued)
+
+<table><thead><tr><th scope="col">Integration</th><th scope="col">Connection</th></tr></thead><tbody><tr><th scope="row">Easee</th><td>Cloud API</td></tr><tr><th scope="row">Shelly</th><td>Cloud API</td></tr></tbody></table>
+```
+
+`oversized: true` and `rag-chunk-over-budget` remain for what cannot be split. Such a block stays whole as one record:
+
+- a piece that is a single row, item or code line over the budget;
+- a prose paragraph or heading (there is no safe place to cut prose);
+- a block with a single row, item or code line;
+- a table or fence whose repeated part (the marker plus the header and delimiter rows, or the marker plus the two fence lines) alone costs more than half of `maxTokens`, since most of every piece would be that repeat;
+- a block whose first or last piece would exceed the budget only because of the headings it carries (those in front of the block, or those ending the page after it), since no cut makes that piece fit.
+
+An HTML table also stays whole when the cut could not repeat or keep it intact:
+
+- a nested table, a `<tfoot>`, a second `<thead>` or `<tbody>`, a comment, `<script>`, `<style>`, `<template>` or `<textarea>` inside it, a row without its end tag, text between body rows or around the table, or (without `<thead>`) a header `rowspan` that reaches the body;
+- a table with a blank line inside it (a `<pre>` cell, say), because the corpus already reads it as several blocks.
+
+Page records and the chunk files of `corpus.chunks` are never split this way.
+
+## How do I publish the records?
+
+Set `publish: true` explicitly:
+
+```js
+corpus: { rag: { enabled: true, publish: true } }
+```
+
+The build then also writes `/llms/rag.jsonl`, which holds the same records. Public JSONL uses the content type `application/x-ndjson; charset=utf-8`.
+
+- **Ownership.** The public files go through ownership arbitration (the build's check of which feature or project file may write a path), like every other generated file.
+- **Several locales or versions.** Global, locale, combined and automatic layouts follow the layout of the other corpus files (`i18n.indexes`): `/llms/rag.jsonl` for the whole site, `/<locale>/llms/rag.jsonl` per locale, or both. An archived version puts its prefix below the locale prefix, and the Astro base comes in front. See [llms.txt and llms-full.txt](../README.md#page-versions).
+- **Gzip.** With `corpus.compression.gzip`, a static build adds a deterministic `.gz` file beside each public file; a server leaves compression to the host.
+- **On a site with on-demand pages** (pages the server renders per request), a server generates the complete public file on request, subject to the same compatibility and completeness limits as `llms.txt` (see [When the server answers 503](../README.md#when-the-server-answers-503)). The build cannot know those pages, so its private index declares `buildTimeIncomplete: true`, even when it contains no records.
+
+### When is a public file not published?
+
+A file whose scope holds no eligible page (every page `noindex`, opted out with `no-llms` or `no-llms-full`, or excluded from the corpus) would hold no record, so it is not published at all: no file, no gzip sibling and no manifest entry, and a request for its path answers `404` like any other corpus path that does not exist.
+
+- The same holds for a file whose every record a `rag:record` hook drops, at build and at request time.
+- Each locale file is decided on its own, so a locale with records keeps its file.
+- A static build reports the skipped files once, in one `rag-no-eligible-pages` finding (severity `info`) that counts them, names both causes and lists their paths.
+- When a server builds the corpus on request, the build keeps the paths reserved and reports nothing, because the server decides per request.
+
+## How do I add metadata to a record, or drop one?
+
+Register a `rag:record` hook in a plugin (see [Plugins](../../../request/plugins/README.md)). A hook may drop one record or replace it to enrich flat metadata:
+
+```js
+const labels = {
+  name: 'rag-labels', apiVersion: 1,
+  setup(api) {
+    api.on('rag:record', ({ value }) => ({
+      action: 'replace',
+      value: { ...value, metadata: { ...value.metadata, category: 'documentation' } },
+    }), { cache: { pure: true, version: '1' } });
+  },
+};
+```
+
+With `plugins: [labels]`, every record of the example gains the value:
+
+```json
+{"category":"documentation","contentVersion":null,"language":"en","locale":"en","pathname":"/blog/first-post","section":"Pages","title":"Why Static Sites Still Win in Practice","url":"https://www.example.com/blog/first-post/","versionGroup":null}
+```
+
+(The `metadata` of the record shown above.)
+
+- **Only metadata may change.** Identity, URL/locale/version topology, text, headings, and measurements stay immutable: metadata replacements preserve URL/path/locale/version identity and all measured fields. Use `page:transform` for text changes before tokenization.
+- **`drop` removes only the current record**, not its page's other records.
+- **A bad replacement withholds the export.** Malformed replacements or explicit isolation withhold the affected export rather than pretending a partial answer is complete; only explicitly recoverable thrown exceptions keep the last valid record.
+- **Hooks run on a finished count.** Hooks receive records that were all counted with one tokenizer. A custom counter failure on replacement metadata restarts every corpus file and version with the fallback counter and runs the hooks again.
+- **On a server.** Trusted runtime hooks must register the same hook in an importable API-version-1 runtime module.
+
+## Good to know
+
+- **The files are private.** Every file under `.astro/aeo-cache/rag-v1/` uses mode `0600`. Unlike the sanitized evidence beside them (the page snapshot and trace), these exports contain published Markdown text. To publish records, use the `publish` option.
+- **Which pages are left out.** RAG respects indexing, corpus and locale-fallback exclusions: a `noindex` page, a page with `no-llms` or `no-llms-full`, and a page excluded from the corpus (an untranslated Starlight page that shows the default language's content, for example) have no records. RAG does not inherit `full.mode` truncation, so a page that `llms-full.txt` leaves out for that reason still has records.
+- **No private records yet?** `astro-aeo report rag` also reconstructs records from the built companions, without `corpus.rag`: see [Reports](../../../commands/reports/README.md).
 
 ## Working on this code
 
@@ -243,6 +366,10 @@ Enforced by `testing/checks/architecture.test.js` (rules and allow table in
   and raises no `rag-no-eligible-pages`.
 - `rag-record-v1` and `rag-index-v1` schemas are generated by `ops/generators/rag-schema.mjs`
   through `pnpm run schema:generate`; never hand-edit them.
+- The LangChain and LlamaIndex mappings in the user half were checked against the primary
+  [LangChain document reference](https://reference.langchain.com/python/langchain-core/documents/base/Document)
+  and [LlamaIndex document guide](https://developers.llamaindex.ai/python/framework/module_guides/loading/documents_and_nodes/usage_documents/)
+  on 2026-10-03. Check them again when either framework changes its document class.
 
 ### Tests
 

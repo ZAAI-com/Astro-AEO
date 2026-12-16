@@ -1,44 +1,85 @@
-# Incremental processing cache
+# Build cache
 
-Build processing uses independent versioned extraction, page normalization, pure plugin
-transformation, graph, tokenization, and artifact entries under `.astro/aeo-cache/processing-v1`.
-Each stage keys its relevant content, configuration, producer, and declared extension versions.
-HTTP cache policy does not invalidate extraction. Tokenization keys the tokenizer identity,
-options, and normalized text; locale text and section chunks depend on their own participating
-pages, while global corpora depend on the full participating inventory. The built-in counter's
-intermediate chunk candidates are not stored, only the counts of published texts: they are cheap
-to recount and would otherwise add one entry per Markdown unit.
+Astro-AEO keeps the results of its work on each page between builds (extraction, page normalization, pure plugin hooks, graphs, token counts and generated files), so the next build redoes only what changed. The cache is on by default and needs no setup.
 
-Only pure/versioned hook stages and non-inline pure/versioned renderers are reused. Undeclared
-hooks, inline renderers, and function-dependent stages run again without disabling unrelated
-caches. A declining unsafe renderer can still reuse unchanged rendered-HTML fallback conversion.
-Thrown or malformed hook failures never become reusable successful plugin results. Parser and
-converter dependency refreshes invalidate affected stages, not unrelated tokenization/artifacts.
-Package upgrades and downgrades reset all entries. If you edit a git checkout or linked copy
-without changing its package or declared extension version, clear `processing-v1` before building.
-Git modification dates are merged after extraction. Incomplete inventories retain unseen cache
-entries and withhold stale output deletion. Identical output bytes retain their mtimes; missing
-owned artifacts are restored through the ordinary ownership transaction.
+Read this page to learn where the cache lives, which of its files are private, and how to clear it.
 
-An exclusive same-host process lock protects reusable state. A locked or invalid state makes the
-build run cold and read-only, with no stale deletion authority: stale files are kept, recorded for a
-later build to remove, and reported once, and IndexNow state does not advance. A lock ends with the
-build that holds it (a lock left by a dead process on the same host is reclaimed); an invalid state
-stays until `.astro/aeo-cache/processing-v1` is deleted. Project routes and `public/` files still
-win. A stale file is deleted only when the prior ledger names Astro-AEO, the path is confined, the
-file is regular and not a symlink, and its bytes still match the prior emitted hash. To clear the
-cache by hand, delete only `.astro/aeo-cache/processing-v1`: deleting all of `.astro/aeo-cache` also
-discards the artifact ownership and IndexNow ledgers. Set `cache.enabled: false` to stop reuse.
+## Example
 
-Builds also write private `pages-v1.json` and `trace-v1.json` under `.astro/aeo-cache`, both mode
-`0600`. Snapshots contain component hashes and ownership etags, not page content. Trace records
-cache outcomes/reasons, skips, plugin actions, source strategy/renderer identity, graph provenance
-counts, HTML transform names, and generated/restored/removed/preserved artifact decisions.
-Both carry the same content-derived `buildDigest`; timestamps, timings, and warm/cold outcomes
-are excluded from that identity. Evidence omits source bodies, source locations, absolute paths,
-credential-bearing URLs, and diagnostic messages. These files are not public artifacts and must
-not be copied into a deployed output directory. The exported `AeoPageSnapshotV1` and
-`AeoProcessingTraceV1` types describe their versioned contracts.
+There is nothing to configure. The first build of the [blog example](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples/blog) fills the cache, and the second build reuses it:
+
+```text
+[astro-aeo] astro-aeo: processing cache 0 hit(s), 14 miss(es), 63ms collection time
+```
+
+```text
+[astro-aeo] astro-aeo: processing cache 12 hit(s), 0 miss(es), 51ms collection time
+```
+
+The cache lives in `.astro/aeo-cache`, in your project folder:
+
+```bash
+ls .astro/aeo-cache
+```
+
+```text
+deployment-v1.json
+diagnostics-v1.json
+ownership-v1.json
+pages-v1.json
+processing-v1
+trace-v1.json
+```
+
+## Check it works
+
+Run `astro build` twice. The second build's `processing cache` line reports hits and no misses.
+
+## Options
+
+| Option | Default | What it changes |
+|---|---|---|
+| `cache.enabled` | `true` | Set `cache.enabled: false` to stop reuse. Every build then does all the work again and stores no results |
+
+The option is listed in the [configuration reference](../../engine/config/README.md). Two declarations decide what else can be reused:
+
+- A plugin hook is reused only when it declares itself pure: see [Plugin API](../../request/plugins/README.md).
+- A Markdown renderer is reused only when it is a module, not an inline function, and declares itself pure: see [Markdown renderers](../../content/renderers/README.md).
+
+## What is in the folder, and what is private?
+
+All of it is private. These files are not public artifacts and must not be copied into a deployed output directory. Do not commit them either: keep `.astro/` in your `.gitignore`. The build writes the files readable by your user only (mode `0600`).
+
+| Path | What it holds |
+|---|---|
+| `processing-v1/` | The reusable results. This is the cache itself, and the only part to delete by hand |
+| `ownership-v1.json` | The ownership ledger: the record of which generated files Astro-AEO wrote, so that a later build may replace or remove them |
+| `indexnow/` | The IndexNow ledgers, when IndexNow is on |
+| `pages-v1.json`, `trace-v1.json` | A snapshot of the pages and a trace of what the build decided. They hold hashes, labels and counts, not page content. The `report` commands read them (see [Reports](../../commands/reports/README.md)) |
+| `diagnostics-v1.json` | The diagnostics of the last build |
+| `deployment-v1.json` | Facts about the last build, such as the output mode and the adapter, that `doctor`, `audit` and `report inspect` read |
+| `rag-v1/` | Private RAG records, when `corpus.rag` is on |
+
+The exported `AeoPageSnapshotV1` and `AeoProcessingTraceV1` types describe the versioned contracts of `pages-v1.json` and `trace-v1.json`.
+
+## How do I clear the cache?
+
+To clear the cache by hand, delete only `.astro/aeo-cache/processing-v1`: deleting all of `.astro/aeo-cache` also discards the artifact ownership and IndexNow ledgers.
+
+```bash
+rm -rf .astro/aeo-cache/processing-v1
+```
+
+The next build starts from nothing (`0 hit(s)`) and fills the cache again. You need this in two cases:
+
+- **You changed the package without changing its version.** If you edit a git checkout or linked copy without changing its package or declared extension version, clear `processing-v1` before building. Package upgrades and downgrades reset all entries on their own.
+- **The cache state is invalid.** A build that finds an invalid state does not use the cache, and an invalid state stays until `.astro/aeo-cache/processing-v1` is deleted.
+
+## Good to know
+
+- **One build at a time.** A lock protects the cache from two builds on the same machine. A build that finds the cache locked or invalid runs without it and changes nothing in it. It also deletes no stale file: stale files are kept, recorded for a later build to remove, and reported once, and IndexNow state does not advance.
+- **Locks end by themselves.** A lock ends with the build that holds it (a lock left by a dead process on the same host is reclaimed).
+- **Your files win.** Project routes and `public/` files still win. Astro-AEO deletes a stale file only when it wrote that file itself and the file has not changed since.
 
 ## Working on this code
 
@@ -102,6 +143,25 @@ server or edge function) may import it, not even the pure `stage-cache.js`. Enfo
   proven-dead PID) is reclaimed only inside a `${path}.reclaim` mutex created with `O_EXCL`; a
   foreign-host lock is never reclaimed. A mutex left behind blocks reclamation but not ordinary
   claim and release: the lock fails closed.
+
+What is cached and what is reused:
+
+- Build processing uses independent versioned extraction, page normalization, pure plugin transformation, graph, tokenization, and artifact entries under `.astro/aeo-cache/processing-v1`. Each stage keys its relevant content, configuration, producer, and declared extension versions. HTTP cache policy does not invalidate extraction.
+- Tokenization keys the tokenizer identity, options, and normalized text; locale text and section chunks depend on their own participating pages, while global corpora depend on the full participating inventory. The built-in counter's intermediate chunk candidates are not stored, only the counts of published texts: they are cheap to recount and would otherwise add one entry per Markdown unit.
+- Only pure/versioned hook stages and non-inline pure/versioned renderers are reused. Undeclared hooks, inline renderers, and function-dependent stages run again without disabling unrelated caches. A declining unsafe renderer can still reuse unchanged rendered-HTML fallback conversion. Thrown or malformed hook failures never become reusable successful plugin results.
+- Parser and converter dependency refreshes invalidate affected stages, not unrelated tokenization/artifacts. Package upgrades and downgrades reset all entries.
+- Git modification dates are merged after extraction. Incomplete inventories retain unseen cache entries and withhold stale output deletion. Identical output bytes retain their mtimes; missing owned artifacts are restored through the ordinary ownership transaction.
+
+Locks, read-only builds and stale files:
+
+- An exclusive same-host process lock protects reusable state. A locked or invalid state makes the build run cold and read-only, with no stale deletion authority: stale files are kept, recorded for a later build to remove, and reported once, and IndexNow state does not advance. A lock ends with the build that holds it (a lock left by a dead process on the same host is reclaimed); an invalid state stays until `.astro/aeo-cache/processing-v1` is deleted.
+- Project routes and `public/` files still win. A stale file is deleted only when the prior ledger names Astro-AEO, the path is confined, the file is regular and not a symlink, and its bytes still match the prior emitted hash.
+
+Private build evidence:
+
+- Builds also write private `pages-v1.json` and `trace-v1.json` under `.astro/aeo-cache`, both mode `0600`. Snapshots contain component hashes and ownership etags, not page content.
+- Trace records cache outcomes/reasons, skips, plugin actions, source strategy/renderer identity, graph provenance counts, HTML transform names, and generated/restored/removed/preserved artifact decisions.
+- Both carry the same content-derived `buildDigest`; timestamps, timings, and warm/cold outcomes are excluded from that identity. Evidence omits source bodies, source locations, absolute paths, credential-bearing URLs, and diagnostic messages.
 
 ### Tests
 
