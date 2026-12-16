@@ -1,0 +1,46 @@
+bundles/create-astro-aeo/README.md
+  s_55c6e014bea1e1::t_48c5a1a5ccacba 36
+examples/README.md
+  s_55c6e014bea1e1::t_0a31df0260ce23 5-14,34,36,38-43
+  s_55c6e014bea1e1::t_f03acc68ce529c 3
+  s_55c6e014bea1e1::t_b257e8189b0dbc 15
+examples/local-business/README.md
+  s_55c6e014bea1e1::t_d2866121f20c03 1,3,10-76
+examples/saas/README.md
+  s_55c6e014bea1e1::t_50201cd0f1cc83 1,3,10-65
+examples/ssr/README.md
+  s_55c6e014bea1e1::t_5ecde8eb9b6a63 1,3,10-36,45-88
+examples/starlight/README.md
+  s_55c6e014bea1e1::t_60f17fa5c57752 86
+  s_55c6e014bea1e1::t_de6f4d239dc26c 1,3,10-15,17-44,47-78,80-85,87-88
+  s_55c6e014bea1e1::t_648ba1c867f916 45-46
+  s_55c6e014bea1e1::t_de32ff19da850f 16
+  s_55c6e014bea1e1::t_a07f9e20d049d0 79
+examples/blog/README.md
+  s_55c6e014bea1e1::t_b5581c2272e71b 1,3,10-60
+examples/commerce/README.md
+  s_55c6e014bea1e1::t_bd0f68c56a0c46 1,3,10-71
+bundles/create-astro-aeo/src/templates.test.js
+  s_55c6e014bea1e1::t_76000876b7a9a5 238-242
+examples/i18n/README.md
+  s_55c6e014bea1e1::t_4af9ef05db92f8 70
+  s_55c6e014bea1e1::t_df184a79802894 1,3,10-69,71-76
+examples/marketing/README.md
+  s_55c6e014bea1e1::t_a9d2a5ad8714ef 1,3,10-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "59e750447d82a9900ce480a3f9abd197b02f00b6",
+  "prompts": {},
+  "sessions": {
+    "s_55c6e014bea1e1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0da73d7f-2b11-46bd-9247-c39e648a1f7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
