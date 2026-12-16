@@ -10,6 +10,14 @@ and releasing have their own pages: the [test README](../testing/README.md) and 
 [release guide](../release/README.md). User documentation starts at the repository
 [README](../../README.md).
 
+A feature README has two halves. The first is the feature's documentation page for users, and
+every one opens the same way: what the feature does, `## Example` with real output,
+`## Check it works`, `## Options`, task sections named as questions, `## Good to know`. It holds
+the code the repository README links to, because that README shows none. The second half starts
+at `## Working on this code` (file map, allowed imports, invariants, tests) and is for
+maintainers. The [docs site](../../bundles/docs-site/README.md) is built from the first halves
+and stops at that heading, so its text is fixed.
+
 The layout is data in [`testing/checks/architecture.config.js`](../testing/checks/architecture.config.js),
 and [`testing/checks/architecture.test.js`](../testing/checks/architecture.test.js) enforces its zone,
 import and layout rules (see [the guard](#the-guard)).

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+
+# Written by `pnpm run sync` from the READMEs of this repository. Never edit or commit them:
+# change the README a page comes from instead.
+src/content/docs/
+public/readme/
