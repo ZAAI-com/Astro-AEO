@@ -1,0 +1,145 @@
+astro-aeo/docs/migrating.md
+  s_55c6e014bea1e1::t_d19ae2b50fb373 83
+astro-aeo/src/engine/integration/README.md
+  s_55c6e014bea1e1::t_2765e5807ecf22 22,120,129
+  s_55c6e014bea1e1::t_aaf530d60c45ce 1,5,7-21,23-119,121-128,130-169,171-197,352
+  s_55c6e014bea1e1::t_fa2b98b6a06685 3
+  s_55c6e014bea1e1::t_65246bb3e64dd8 170
+astro-aeo/src/content/extract/README.md
+  s_55c6e014bea1e1::t_5b9e8c7e66e16b 1-95,101-116,118-149,155-163,165-167,169-215,225-245
+  s_55c6e014bea1e1::t_3cad7b496a2321 246
+astro-aeo/src/platforms/starlight/README.md
+  s_55c6e014bea1e1::t_b3d1b8f18294b4 125-126
+  s_55c6e014bea1e1::t_4a5f88641c341f 3,74,131,160-161
+  s_55c6e014bea1e1::t_053b819778ae6f 80
+  s_55c6e014bea1e1::t_94bf3235fac216 4-8,15,18-19,25-73,76-78,83-93,110,112,127-130,132-159
+  s_55c6e014bea1e1::t_06fec24276dc5c 75,79,81-82
+astro-aeo/src/base/cache/README.md
+  s_55c6e014bea1e1::t_915cf1db26deda 1-82,147-164
+  s_55c6e014bea1e1::t_2a2c4b1644fc94 165
+astro-aeo/src/discovery/indexnow/README.md
+  s_55c6e014bea1e1::t_8830dc6d9f0aeb 47
+  s_55c6e014bea1e1::t_717c72d1329506 91
+  s_55c6e014bea1e1::t_98f616fa4c6636 44-46
+  s_55c6e014bea1e1::t_d9e8092c5d3154 48-49
+  s_55c6e014bea1e1::t_30eb1656ac347e 88-90
+  s_55c6e014bea1e1::t_f8eb89b8cb71cb 92-94
+  s_c30bd360b3f8d2::t_49ea4552bcc4f0 1,3-43,55-87,95-191,202,213-218,220,222,224,226-228,231-233,235,237,239,259-276
+astro-aeo/src/request/plugins/README.md
+  s_55c6e014bea1e1::t_6cb48f529ec0dd 3-9,12-14,17-23,25-32,34-73,75-178,181-185,187-197,200-252,258,260-262
+  s_55c6e014bea1e1::t_a643921e01ebb6 74
+astro-aeo/src/content/corpus/rag/README.md
+  s_55c6e014bea1e1::t_3020dbe991f1ef 135
+  s_55c6e014bea1e1::t_443f71766ad1ec 176,178,245,293-294
+  s_55c6e014bea1e1::t_cc094e923ff842 1-134,136-175,177,179-186,206-214,222-244,247-263,277,279-281,283,285-289,291,295,369-372
+  s_55c6e014bea1e1::t_269d4cd47d7562 246
+astro-aeo/src/content/corpus/README.md
+  s_55c6e014bea1e1::t_028bd32770b9fe 72,83-84,116-117,179-180,214-215
+  s_55c6e014bea1e1::t_a4fb99f052c198 1,3,5,7,9,11-71,73-82,85-87,104-115,118-178,181-189,198-203,205,207,213,216-248
+astro-aeo/src/request/serving/README.md
+  s_55c6e014bea1e1::t_ebc27e4db849ad 162
+  s_55c6e014bea1e1::t_64af9ebcb848bc 173
+  s_55c6e014bea1e1::t_eac54dbc37554d 266-267
+  s_55c6e014bea1e1::t_2c38f14d6c8fc2 1,3,5,7-63,66,68-84,131-161,163-172,174-265,268-298,455-462
+astro-aeo/src/commands/reports/README.md
+  s_55c6e014bea1e1::t_cf6572eae57c96 1,3-9,17-23,26-33,36-74,76,78-110,117-155,157-161,163-219,221-255,257-301,303,305,307-344
+  s_55c6e014bea1e1::t_07db85169b2cc8 16
+  s_55c6e014bea1e1::t_055996f18caebf 302
+  s_55c6e014bea1e1::t_825f54be455af5 156,220,256
+  s_55c6e014bea1e1::t_86ee4573af4630 24-25,162,304,306
+astro-aeo/src/commands/audit/README.md
+  s_55c6e014bea1e1::t_055996f18caebf 211
+  s_55c6e014bea1e1::t_908db6c1bb62a5 1-9,12,14-38,40-46,49-111,113-194,197,200-209,213-226,230,233-255,287,352-468,470,473-476,583-585
+  s_55c6e014bea1e1::t_a7582299bc45df 472
+  s_55c6e014bea1e1::t_eeb3e1dd0fb9a1 210,212
+astro-aeo/src/graph/semantic/README.md
+  s_55c6e014bea1e1::t_e2fd932c36e461 87
+  s_55c6e014bea1e1::t_c03229d84ad761 54
+  s_55c6e014bea1e1::t_0e676530de1c74 3-9,37-53,55-86,88-135
+astro-aeo/src/commands/doctor/README.md
+  s_55c6e014bea1e1::t_e29841a093d319 51
+  s_55c6e014bea1e1::t_df19ebff10ba07 3-10,13-30,32-47,52-65,67-102,104-105,113-128,131-135,137-158,160-186,188,190-197,204-216,220-242,244-252,254
+  s_55c6e014bea1e1::t_0551138cb355a9 253
+  s_55c6e014bea1e1::t_c6909ae4f80693 66,103,130,136,187,189,243
+  s_55c6e014bea1e1::t_8ed5149f9eb52e 129
+astro-aeo/src/discovery/README.md
+  s_55c6e014bea1e1::t_090e400bc3c3c4 413-414
+  s_55c6e014bea1e1::t_c532bcea6614c5 1,3,5,7,9,11,13-18,20,22-24,26-50,52-336,338-364,366-370
+  s_55c6e014bea1e1::t_cf1505f593855b 51,337,365
+astro-aeo/src/content/renderers/README.md
+  s_55c6e014bea1e1::t_f2a5d5abc5e9db 210
+  s_55c6e014bea1e1::t_18a6cd35b45673 137,139,156
+  s_55c6e014bea1e1::t_c6909ae4f80693 3,5-45,48,67-136,138,140-155,157-209,211-233
+astro-aeo/src/platforms/emdash/README.md
+  s_55c6e014bea1e1::t_94bf3235fac216 154,158
+  s_55c6e014bea1e1::t_2e6c139610e78b 3,5-9,22-23,37,40-44,46-49,51-59,62,64-65,67-71,73,77-86,92,106-137,148-152,155-157,159
+  s_55c6e014bea1e1::t_65919f3ff847aa 34,66
+  s_55c6e014bea1e1::t_1ae3ca045311ed 153
+astro-aeo/src/engine/config/README.md
+  s_55c6e014bea1e1::t_a62bf6dfc4e24e 89,314
+  s_55c6e014bea1e1::t_44b773b112fa8c 3-76,78-79,81,84-88,90-92,99,110-111,127,130,134-135,150-151,160-161,179-180,183,205-207,214-217,227-228,232-234,247-250,252-259,264,277-283,308-313
+  s_55c6e014bea1e1::t_7a8775bd45031a 93,222,251,284-307
+  s_55c6e014bea1e1::t_053b819778ae6f 77,80,83
+  s_55c6e014bea1e1::t_3020dbe991f1ef 82
+astro-aeo/src/request/edge/README.md
+  s_55c6e014bea1e1::t_6c3f86a9f75858 3,6-9,22-23,47-117
+  s_55c6e014bea1e1::t_4808a49033f8fa 5
+  s_55c6e014bea1e1::t_b8007d0ff5d7b9 17
+  s_55c6e014bea1e1::t_d9aec485491697 4
+astro-aeo/src/content/page/README.md
+  s_55c6e014bea1e1::t_af0fdc38edf80c 3,5-31,40-61,63,65-80,82-87,104-183,208-247,262-267,269,271,273,276-277,356-369
+  s_55c6e014bea1e1::t_f2a5d5abc5e9db 275
+  s_55c6e014bea1e1::t_51de24bb97af5a 81,274
+astro-aeo/src/commands/cli/README.md
+  s_55c6e014bea1e1::t_2f9b458b7a1da4 1-27,30,32-45,49-71,73,75-78,80,82,84,86-95,97-146,148-150,152-153
+  s_55c6e014bea1e1::t_c6909ae4f80693 96,147,184-187
+  s_55c6e014bea1e1::t_75c5b2f2328b3f 151
+astro-aeo/src/content/markdown/README.md
+  s_55c6e014bea1e1::t_e7aa34588d79b2 53,55-57,59,61-62
+  s_55c6e014bea1e1::t_529035899788b9 49
+  s_55c6e014bea1e1::t_9478313b4a6f2c 3-48,50-52,54,58,60,63-75,77-119,121-126,129-130
+  s_55c6e014bea1e1::t_b25be10b2ce799 76,120,127-128
+astro-aeo/src/graph/schema/README.md
+  s_55c6e014bea1e1::t_1c6a83a4f1d135 1,3,5,7,9-23,26-60,89-137,153-156,158,160-204,207,209-251,253-310,314-324,326-328,340,373,381-383,409-410,415-419
+  s_55c6e014bea1e1::t_38cdeb3ba2ef0e 487-488
+  s_55c6e014bea1e1::t_5d18e62ab31c82 252
+  s_ececdff0c8c20b::t_5c75c59428158c 420
+astro-aeo/src/discovery/sitemap/README.md
+  s_55c6e014bea1e1::t_66bdeefe7d34bd 140
+  s_55c6e014bea1e1::t_6c14c2a84a72a1 3,5-18,20-71,86-92,94-96,114-139,141-167,169-170
+  s_55c6e014bea1e1::t_52d48c7610f6b8 19
+astro-aeo/src/request/analytics/README.md
+  s_55c6e014bea1e1::t_e241f6bc5e318d 1,3-7,10-32,35-80,82-83,85-104,108,114-134,157-171
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b9a297d9b3c206ac7c9f54fc2e5878d7b2a465e2",
+  "prompts": {},
+  "sessions": {
+    "s_55c6e014bea1e1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0da73d7f-2b11-46bd-9247-c39e648a1f7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_c30bd360b3f8d2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a775fd013eb438e53",
+        "model": "unknown"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    },
+    "s_ececdff0c8c20b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "199d7925-a001-496f-9e4e-2c87dfecba29",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
