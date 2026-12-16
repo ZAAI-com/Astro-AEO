@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { documentUrlFor, extractPageFacts } from './facts.js';
+import { getRule } from './rules.js';
 import { auditPages } from './site-rules.js';
 
 const prose = `# Example\n\n${'ordinary words '.repeat(80)}`;
@@ -155,6 +156,27 @@ describe('structured data references', () => {
       }),
     ]);
     expect(findings.map((finding) => [finding.ruleId, finding.severity])).toEqual([['schema.unresolved-reference', 'warning']]);
+  });
+
+  // docs/rules.md says where each rule is raised, from the registry's applicability.
+  test('raises only codes the registry lists for offline and live audits', () => {
+    const thing = (/** @type {object} */ extra) => JSON.stringify({ '@context': 'https://schema.org', '@type': 'Thing', ...extra });
+    const scan = (/** @type {string} */ script, /** @type {string} */ url, canonical = '') =>
+      auditPages([extractPageFacts(`<html lang="en"><head><title>Example</title>${canonical && `<link rel="canonical" href="${canonical}">`}<script type="application/ld+json">${script}</script></head><body></body></html>`, { url, markdown: prose })])
+        .filter((finding) => finding.category === 'structured-data' && finding.ruleId !== 'schema.property-outside-domain')
+        .map((finding) => finding.ruleId);
+    const page = 'https://example.test/guide/';
+    const raised = new Set([
+      ...scan('{not json', page),
+      ...scan(JSON.stringify({ '@context': 'https://schema.org', name: 'No type' }), page),
+      ...scan(thing({ '@id': '#thing', subjectOf: { '@id': '#other' } }), '/guide/'),
+      ...scan(thing({ url: '/relative/' }), '/guide/'),
+      ...scan(thing({ url: 'javascript:alert(1)' }), page),
+      ...scan(thing({ subjectOf: { '@id': '#missing' } }), page),
+      ...scan(thing({ name: 'Credentials' }), page, 'https://user:secret@example.test/guide/'),
+    ]);
+    expect([...raised].sort()).toEqual(['authored-jsonld-malformed', 'schema.invalid-graph', 'schema.invalid-id', 'schema.invalid-reference', 'schema.invalid-validation-url', 'schema.relative-url-base-missing', 'schema.unresolved-reference', 'schema.unsafe-url']);
+    for (const ruleId of raised) expect(getRule(ruleId)?.applicability, ruleId).toEqual(expect.arrayContaining(['offline', 'live']));
   });
 });
 
