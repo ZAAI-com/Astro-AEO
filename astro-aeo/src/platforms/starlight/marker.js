@@ -1,5 +1,6 @@
 // @ts-check
 import { createTechArticle } from '../../entries/schema.js';
+import { hasTopLevelHeading } from '../../content/page/top-level-heading.js';
 import { starlightMarkdown } from './markdown.js';
 import { starlightVersion } from './versions.js';
 
@@ -45,7 +46,9 @@ export function starlightMarker(route, options) {
 
   const converted = typeof entry.body === 'string' ? starlightMarkdown(entry.body, { mdx }) : { fallback: 'no-source' };
   if ('markdown' in converted) {
-    marker.markdown = [`# ${title}`, '', converted.markdown.trimEnd(), ...footer(route, options), ''].join('\n');
+    // The title is the top-level heading unless the body already has one, as on fallback pages.
+    const heading = hasTopLevelHeading(converted.markdown) ? [] : [`# ${title}`, ''];
+    marker.markdown = [...heading, converted.markdown.trimEnd(), ...footer(route, options), ''].join('\n');
   } else {
     // The page falls back to its rendered content, which the page model frames like the
     // converted pages: the title as the top-level heading and these footer lines.

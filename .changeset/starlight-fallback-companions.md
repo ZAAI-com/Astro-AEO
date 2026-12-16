@@ -9,6 +9,9 @@ Previous, Next, edit and source links follow the content as `links` configures t
 such a companion started with the first paragraph, so the audit raised `markdown-no-h1` for it,
 and it had no footer. Rendered content that already has a top-level heading keeps its own,
 once. Companions, `llms-full.txt`, chunk files and RAG records change for these pages only.
+A converted page now follows the same rule: when its Markdown body has its own `# ` heading
+outside code fences, the title is no longer added above it, so the companion has one top-level
+heading, not two.
 
 Companions extracted from rendered HTML drop a heading's permalink: a link whose fragment names
 the heading it sits in or beside. Starlight puts such a link after every heading, and its hidden

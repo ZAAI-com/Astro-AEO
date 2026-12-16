@@ -68,6 +68,15 @@ describe('Starlight marker', () => {
     expect(starlightMarker(route(), { links: { pagination: false, edit: false }, techArticle: false })?.markdown).toBe('# Install\n\nRun it.\n');
   });
 
+  it('leaves the title out when the body has its own top-level heading, as a fallback page does', () => {
+    const plain = { links: { pagination: false, edit: false }, techArticle: false };
+    const withBody = (/** @type {string} */ body) => starlightMarker(route({ entry: { ...route().entry, body } }), plain)?.markdown;
+    expect(withBody('# Setup\n\nRun it.\n')).toBe('# Setup\n\nRun it.\n');
+    // A `#` line inside a code fence is not a heading, and neither is a second-level one.
+    expect(withBody('```sh\n# comment\n```\n')).toBe('# Install\n\n```sh\n# comment\n```\n');
+    expect(withBody('## Steps\n\nRun it.\n')).toBe('# Install\n\n## Steps\n\nRun it.\n');
+  });
+
   it('records a fallback instead of partial Markdown, with the footer a converted page gets', () => {
     const entry = { ...route().entry, filePath: 'src/content/docs/x.mdx', body: 'Value: {value}' };
     const marker = starlightMarker(route({ entry }), options);

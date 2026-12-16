@@ -22,8 +22,9 @@ integration's options as `aeo`.
 
 Each docs page publishes its authored Markdown, not a conversion of the rendered HTML:
 
-- The page title becomes the top-level heading, and `:::note`, `:::tip`, `:::caution` and `:::danger`
-  asides become labeled blockquotes (`> **Caution: Back up first**`).
+- The page title becomes the top-level heading (unless the body already has one), and `:::note`,
+  `:::tip`, `:::caution` and `:::danger` asides become labeled blockquotes
+  (`> **Caution: Back up first**`).
 - In MDX, `<Tabs>` and `<TabItem label="...">` become labeled sections, `<Aside>`, `<Card>` and
   `<LinkCard>` are converted, and `import` lines are dropped. Code fences are never touched.
 - A page that renders a value (an expression, an `export`, any other component, or an attribute computed
@@ -134,6 +135,8 @@ Enforced by `testing/checks/architecture.test.js`.
   extraction. `buildPage` (`src/content/page/page-model.js`) puts the title above the rendered
   output as its top-level heading, unless the output already has one outside code fences, and
   appends the footer, so both kinds of companion have the same frame at build and request time.
+  Both paths decide the heading with `hasTopLevelHeading` (`src/content/page/top-level-heading.js`),
+  so a page keeps one top-level heading whichever path it takes.
 - `src/entries/starlight.js` declares the `/[...slug]` route shape through `declareContentRoutes`
   (`src/engine/integration/content-routes.js`). Starlight's external page routes then count as
   content routes for corpus ownership, and no other integration's routes are opted in.
