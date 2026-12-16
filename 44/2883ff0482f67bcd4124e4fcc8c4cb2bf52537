@@ -1,0 +1,31 @@
+astro-aeo/src/content/page/page-model.js
+  s_67c5ed9a371d36::t_b6110dcd9bef65 12
+astro-aeo/src/platforms/starlight/marker.test.js
+  s_67c5ed9a371d36::t_ef88b1702c45cc 71-79
+astro-aeo/src/content/page/top-level-heading.js
+  s_67c5ed9a371d36::t_ce5a55b68b5235 1-21
+astro-aeo/src/platforms/starlight/README.md
+  s_67c5ed9a371d36::t_10cf44aacf0b9f 25-27,138-139
+astro-aeo/src/content/page/README.md
+  s_67c5ed9a371d36::t_10cf44aacf0b9f 210
+.changeset/starlight-fallback-companions.md
+  s_67c5ed9a371d36::t_d75dc1499dc835 12-14
+astro-aeo/src/platforms/starlight/marker.js
+  s_67c5ed9a371d36::t_11fd875eee1864 3,49-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "442883ff0482f67bcd4124e4fcc8c4cb2bf52537",
+  "prompts": {},
+  "sessions": {
+    "s_67c5ed9a371d36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a1bae495-b226-4749-91f1-26c237c1c53b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
