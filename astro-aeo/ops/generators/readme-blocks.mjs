@@ -32,6 +32,13 @@ const orNewer = (range) => `${range.replace(/^>=/, '')} or newer`;
 /** @param {string} from Repository-relative README. @param {string} to Repository-relative target. */
 const relative = (from, to) => posix.relative(posix.dirname(from), to);
 
+/** `3,157`. @param {number} value */
+const num = (value) => value.toLocaleString('en-US');
+/** How many percent smaller `after` is than `before`, rounded down so it never overstates. @param {number} before @param {number} after */
+const smaller = (before, after) => Math.floor(100 * (1 - after / before));
+/** Where the corpus page explains the built-in token counter. */
+const TOKENS_PAGE = 'astro-aeo/src/content/corpus/README.md#how-are-tokens-counted';
+
 /** @param {string} text */
 const inNumbers = (text) => `**In numbers:** ${text}`;
 /** @param {(string | false | null | undefined)[]} lines */
@@ -84,7 +91,26 @@ function frontPage(facts) {
   const kinds = { static: 0, server: 0, emdash: 0 };
   for (const example of facts.examples) kinds[example.integration === 'emdashAeo' ? 'emdash' : example.adapter ? 'server' : 'static']++;
   const astro = Number.parseInt(facts.peers.astro.replace(/^>=/, ''), 10);
+  const sites = Object.values(facts.measured.examples);
+  const when = `measured on ${facts.measured.measured} with ${facts.measured.version}`;
+  /** The lowest and highest saving over the measured sites, such as `72 to 98 percent`. @param {'Bytes' | 'Tokens'} unit */
+  const saving = (unit) => {
+    const shares = sites.map((site) => smaller(site[`html${unit}`], site[`markdown${unit}`]));
+    return `${Math.min(...shares)} to ${Math.max(...shares)} percent`;
+  };
   return {
+    'numbers-build': () =>
+      inNumbers(
+        `${count(sites.length, 'static example site')}, ${count(
+          sites.reduce((sum, site) => sum + site.pages, 0),
+          'page',
+        )} with a Markdown copy, ${count(sites.filter((site) => site.files.includes('llms.txt')).length, '`llms.txt` file')} and ${count(
+          sites.reduce((sum, site) => sum + site.auditErrors, 0),
+          'audit error',
+        )} (${when}).`,
+      ),
+    'numbers-why': () =>
+      inNumbers(`a site's Markdown copies have ${saving('Bytes')} fewer bytes than its HTML pages, and ${saving('Tokens')} fewer tokens by Astro-AEO's [approximate count](${TOKENS_PAGE}), over the ${count(sites.length, 'static example site')} (${when}). Your own pages will differ.`),
     'numbers-quick-start': () => inNumbers(`1 integration to add and ${count(facts.options.total, 'option')}, none required. Astro ${astro} or newer, Node ${facts.node} or newer, ${count(facts.dependencies.length, 'runtime dependency', 'runtime dependencies')}.`),
     'numbers-features': () => inNumbers(`${count(facts.components.length, 'JSON-LD component')}, ${count(facts.rules.total, 'audit rule')}, ${count(facts.commands.top.length, 'command')} and ${count(facts.options.total, 'option')}.`),
     'numbers-works-with': () =>
@@ -200,18 +226,24 @@ function examples(facts) {
   /** @type {Record<string, Record<string, Block>>} */
   const blocks = {};
   for (const example of facts.examples) {
+    const page = `examples/${example.name}/README.md`;
     const emdash = example.integration === 'emdashAeo';
-    blocks[`examples/${example.name}/README.md`] = {
+    // A static example has a measured build; one that renders on demand writes no page files.
+    const site = facts.measured.examples[example.name];
+    if (!emdash && !example.adapter && !site) throw new Error(`readme-blocks: examples/${example.name} has no measured build; run pnpm run measure:examples`);
+    blocks[page] = {
       numbers: () =>
         section([
           `**Kind:** ${emdash ? `an EmDash site on \`${example.adapter}\`, rendered on demand` : example.adapter ? `rendered on demand with \`${example.adapter}\`` : 'a static site, with no adapter'}.`,
           `**Integration:** \`${example.integration}()\`.`,
           example.components.length > 0 && `**JSON-LD components:** ${example.components.length} (${list(code(example.components))}).`,
+          site &&
+            `**Measured:** ${count(site.pages, 'page')} with a Markdown copy, ${num(site.htmlBytes)} bytes and ${num(site.htmlTokens)} tokens as HTML, ${num(site.markdownBytes)} bytes and ${num(site.markdownTokens)} tokens as Markdown: ${smaller(site.htmlBytes, site.markdownBytes)} percent fewer bytes and ${smaller(site.htmlTokens, site.markdownTokens)} percent fewer tokens ([approximate count](${relative(page, TOKENS_PAGE)})). Taken on ${facts.measured.measured} with ${facts.measured.version}.`,
           emdash
             ? '**Checked:** every release builds it, audits it and serves it from a seeded database (`examples/emdash.test.js`).'
-            : example.adapter
-              ? '**Checked:** every release builds it (`examples/examples.test.js`). Its pages render on demand, so the build has no page files to audit.'
-              : '**Checked:** every release builds it and audits the build with no errors (`examples/examples.test.js`).',
+            : site
+              ? `**Checked:** every release builds it, audits it (${count(site.auditErrors, 'error')}, ${count(site.auditWarnings, 'warning')}) and compares the build with the figures above (\`examples/examples.test.js\`).`
+              : '**Checked:** every release builds it (`examples/examples.test.js`). Its pages render on demand, so the build has no page files to audit.',
         ]),
     };
   }

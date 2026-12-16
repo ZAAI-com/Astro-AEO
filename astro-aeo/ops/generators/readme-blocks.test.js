@@ -16,7 +16,7 @@ const table = blocksOf(facts);
 const read = (path) => readFileSync(join(REPO_ROOT, path), 'utf8');
 
 /** The sections of the front page that show no number: they hold no claim to back. */
-const WITHOUT_NUMBERS = ['What your build now contains', 'Why', 'Contributing', 'License'];
+const WITHOUT_NUMBERS = ['Contributing', 'License'];
 
 describe('applyBlocks', () => {
   const blocks = { numbers: () => '**In numbers:** 3.', action: () => '```yaml\nuses: x@1\n```' };
@@ -59,6 +59,14 @@ describe('the facts', () => {
     expect(facts.examples.map((example) => example.name)).toContain('blog');
     expect(facts.featurePages).toContain('astro-aeo/src/content/corpus/README.md');
     expect(facts.featurePages).not.toContain('astro-aeo/src/README.md');
+  });
+
+  test('measure every static example, and nothing else', () => {
+    // The examples test compares each fresh build with its entry; this keeps the list aligned
+    // in the unit suite too, where no example is built.
+    const statics = facts.examples.filter((example) => !example.adapter && example.integration !== 'emdashAeo').map((example) => example.name);
+    expect(Object.keys(facts.measured.examples)).toEqual(statics);
+    for (const site of Object.values(facts.measured.examples)) expect(site.markdownBytes).toBeLessThan(site.htmlBytes);
   });
 });
 

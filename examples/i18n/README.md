@@ -81,6 +81,7 @@ Next: [llms.txt and llms-full.txt](../../astro-aeo/src/content/corpus/README.md)
 
 - **Kind:** a static site, with no adapter.
 - **Integration:** `aeo()`.
-- **Checked:** every release builds it and audits the build with no errors (`examples/examples.test.js`).
+- **Measured:** 2 pages with a Markdown copy, 3,135 bytes and 1,336 tokens as HTML, 811 bytes and 246 tokens as Markdown: 74 percent fewer bytes and 81 percent fewer tokens ([approximate count](../../astro-aeo/src/content/corpus/README.md#how-are-tokens-counted)). Taken on 2026-12-16 with 2.4.0.
+- **Checked:** every release builds it, audits it (0 errors, 3 warnings) and compares the build with the figures above (`examples/examples.test.js`).
 
 <!-- /generated:numbers -->

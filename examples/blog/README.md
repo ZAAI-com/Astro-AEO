@@ -66,6 +66,7 @@ Next: [llms.txt sections](../../astro-aeo/src/content/corpus/README.md), [JSON-L
 - **Kind:** a static site, with no adapter.
 - **Integration:** `aeo()`.
 - **JSON-LD components:** 1 (`ArticleJsonLd`).
-- **Checked:** every release builds it and audits the build with no errors (`examples/examples.test.js`).
+- **Measured:** 2 pages with a Markdown copy, 3,157 bytes and 1,357 tokens as HTML, 789 bytes and 234 tokens as Markdown: 75 percent fewer bytes and 82 percent fewer tokens ([approximate count](../../astro-aeo/src/content/corpus/README.md#how-are-tokens-counted)). Taken on 2026-12-16 with 2.4.0.
+- **Checked:** every release builds it, audits it (0 errors, 2 warnings) and compares the build with the figures above (`examples/examples.test.js`).
 
 <!-- /generated:numbers -->

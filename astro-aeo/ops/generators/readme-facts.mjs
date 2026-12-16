@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { RESULTS_FILE, readResults } from '../../benchmarks/examples-markdown.mjs';
 import { AUDIT_CEILINGS, RELEASE_THRESHOLDS } from '../../benchmarks/thresholds.mjs';
 import { cliCommands } from '../../release/compatibility-report.mjs';
 import { AUDIT_FORMATS } from '../../src/commands/audit/cli/formats/audit-formats.js';
@@ -88,6 +89,10 @@ export function readFacts() {
   const unshipped = new Set(pkg.files.filter((/** @type {string} */ entry) => entry.startsWith('!') && entry.endsWith('README.md')).map((/** @type {string} */ entry) => `astro-aeo/${entry.slice(1)}`));
   const exportPaths = Object.keys(pkg.exports);
   const starter = JSON.parse(read('bundles/create-astro-aeo/package.json'));
+  // The builds of the static examples, measured by `pnpm run measure:examples`. The examples
+  // test compares every fresh build with this file, so a figure taken from it stays true.
+  const measured = readResults();
+  if (!measured) throw new Error(`readme-facts: ${RESULTS_FILE} is missing; run pnpm run measure:examples`);
   return {
     version: /** @type {string} */ (pkg.version),
     license: /** @type {string} */ (pkg.license),
@@ -143,6 +148,7 @@ export function readFacts() {
     adapters: ADAPTER_ORDER.filter((id) => fixtures.includes(id)),
     ceilings: { ...RELEASE_THRESHOLDS, audit: AUDIT_CEILINGS },
     examples: exampleNames.map((name) => exampleFacts(name, components)),
+    measured,
     starter: { dependencies: Object.keys(starter.dependencies ?? {}).length, node: /** @type {string} */ (starter.engines.node).replace(/^>=/, '') },
     featurePages: tracked('astro-aeo/src/**/README.md').filter((file) => !unshipped.has(file)),
     guides: existsSync(join(REPO_ROOT, 'docs/guides'))

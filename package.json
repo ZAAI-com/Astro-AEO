@@ -49,6 +49,7 @@
     "release:check": "pnpm --filter astro-aeo run release:check",
     "readme:sync": "pnpm --filter astro-aeo run readme:sync",
     "readme:numbers": "pnpm --filter astro-aeo run readme:numbers",
+    "measure:examples": "pnpm --filter astro-aeo run measure:examples",
     "compat:report": "pnpm --filter astro-aeo run compat:report",
     "demo:dev": "pnpm --filter astro-aeo run demo:dev",
     "demo:build": "pnpm --filter astro-aeo run demo:build",

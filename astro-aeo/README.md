@@ -56,6 +56,12 @@ After `astro build`, with nothing configured, your build folder holds beside you
 
 Each HTML page also gains a link to its Markdown copy and one Schema.org graph. A `robots.txt` with an AI crawler policy and an identity file at `/.well-known/domain-profile.json` are one option each.
 
+<!-- generated:numbers-build -->
+
+**In numbers:** 7 static example sites, 13 pages with a Markdown copy, 7 `llms.txt` files and 0 audit errors (measured on 2026-12-16 with 2.4.0).
+
+<!-- /generated:numbers-build -->
+
 ## Why
 
 <p align="center">
@@ -67,7 +73,13 @@ Each HTML page also gains a link to its Markdown copy and one Schema.org graph. 
 
 People now ask an AI assistant instead of typing a search. The assistant reads your pages to answer, and a web page is mostly menus, scripts and styles around the few lines that matter.
 
-Answer Engine Optimization (AEO) means publishing those lines in a form a machine reads well: the page as Markdown, the site as an index, the facts as structured data. A Markdown copy of a page is roughly 20 to 30 percent smaller in tokens than its HTML, and an `llms.txt` index is a fraction of the size of crawling every page. Smaller, cleaner input is cheaper for an assistant to read and easier to quote correctly.
+Answer Engine Optimization (AEO) means publishing those lines in a form a machine reads well: the page as Markdown, the site as an index, the facts as structured data. A Markdown copy holds what the page says without the markup around it, and an `llms.txt` index is a fraction of the size of crawling every page. Smaller, cleaner input is cheaper for an assistant to read and easier to quote correctly.
+
+<!-- generated:numbers-why -->
+
+**In numbers:** a site's Markdown copies have 72 to 98 percent fewer bytes than its HTML pages, and 80 to 98 percent fewer tokens by Astro-AEO's [approximate count](src/content/corpus/README.md#how-are-tokens-counted), over the 7 static example sites (measured on 2026-12-16 with 2.4.0). Your own pages will differ.
+
+<!-- /generated:numbers-why -->
 
 ## Features
 

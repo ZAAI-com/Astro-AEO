@@ -248,9 +248,30 @@ it. These archived reports failed the prior package ceilings at review. The new 
 1,900,000 ceilings are explicitly approved; subsequent gate results are recorded separately.
 Reference-runner relative timing and the 5% target remain unverified. See [release preparation](../release/evidence/1.6.0-release-preparation.md).
 
+## Example builds
+
+The READMEs say how much smaller a Markdown copy is than its page, and they take that figure from
+a measurement, not from an estimate. `examples-markdown.mjs` builds every static example (an
+example with no adapter and no EmDash: a site that renders on demand writes no page files) and
+records in `results/examples-markdown.json`, per example: the pages that got a Markdown copy, the
+bytes of those pages as HTML and as Markdown, the same in tokens counted with the package's own
+approximate counter (`astro-aeo-approx@1`), the site files it wrote (`llms.txt`, `llms-full.txt`,
+`sitemap.xml`, `robots.txt`) and the audit's errors and warnings. The file keeps the date and
+version of the measurement, and a run that finds the same figures leaves both alone.
+
+```bash
+pnpm run measure:examples   # then pnpm run readme:numbers
+```
+
+`examples/examples.test.js`, which builds every example in the full release gate, compares each
+fresh build with its entry: the counts and the file list must be equal and every size within 2
+percent (`SIZE_TOLERANCE`). A stale entry fails the gate, so a README never quotes a build that no
+longer exists. The example pages are small, so the figures describe these sites and nothing more:
+a page with more markup around the same content saves more, one with little markup saves less.
+
 ## Scripts
 
-Four more scripts live in this folder with the harness. Each takes its
+More scripts live in this folder with the harness. Each takes its
 roots from [`ops/lib/paths.mjs`](../ops/README.md#finding-the-roots). "release:check" means a step of
 [`release/release-check.mjs`](../release/release-check.mjs); the gate is described in the
 [release guide](../release/README.md#the-release-check).
@@ -261,6 +282,7 @@ roots from [`ops/lib/paths.mjs`](../ops/README.md#finding-the-roots). "release:c
 | `run-release-benchmark.mjs` | Rebuilds the Node and Cloudflare adapter fixtures, serves them, and runs the microbenchmark with requests, build output sizes and Worker startup, enforced and complete | release:check full, unless `--skip-performance` |
 | `update-benchmark-baseline.mjs` | Writes a committed baseline from a passing, complete benchmark report; needs the report and `--output`, never defaults | `pnpm run benchmark:baseline` |
 | `corpus-planning.mjs` | Times corpus planning on the corpus `corpus-fixture.mjs` generates; runs alone or from `run.mjs` | `run.mjs` |
+| `examples-markdown.mjs` | Builds every static example and records what its build holds in `results/examples-markdown.json` (see [Example builds](#example-builds)); exports `measureBuild` and `staleReason` | `pnpm run measure:examples`; `examples/examples.test.js` imports it (release:check full) |
 
 The commands that run the harness, from the repository root or inside `astro-aeo/`:
 
@@ -269,10 +291,11 @@ The commands that run the harness, from the repository root or inside `astro-aeo
 | `pnpm run benchmark` / `benchmark:check` | The microbenchmark, without or with its ceilings |
 | `pnpm run benchmark:audit` | The offline audit of 10,000 pages, with ceilings |
 | `pnpm run benchmark:projects` | Real-project and warm-cache evidence against `1.6.0` |
+| `pnpm run measure:examples` | Builds the static examples and rewrites `results/examples-markdown.json` when a figure changed |
 
 ## Data folders
 
 | Folder | Holds |
 | --- | --- |
 | `baselines/` | Committed reference measurements that a run compares against. `run.mjs` uses `baseline-2.3.0.json` unless `--baseline` names another file or `none`. `baseline-2.2.0.json`, `baseline-1.6.0.json`, `baseline-1.4.json` and `baseline-postfix-29729bb.json` are the historical references described above. Only `pnpm run benchmark:baseline` writes here, and only to the file `--output` names. |
-| `results/` | Reports recorded for earlier releases and kept as evidence: `1.6.0-local.json`, `1.6.0-projects.json` and `2.0.0-projects.json`. No run writes here by default. Release records written while this folder was `kit/benchmarks/` or `ops/benchmarks/` still name these files at those old paths. |
+| `results/` | Reports recorded for earlier releases and kept as evidence: `1.6.0-local.json`, `1.6.0-projects.json` and `2.0.0-projects.json`. Release records written while this folder was `kit/benchmarks/` or `ops/benchmarks/` still name these files at those old paths. Also `examples-markdown.json`, the measured example builds the READMEs quote, which only `pnpm run measure:examples` writes. No other run writes here by default. |

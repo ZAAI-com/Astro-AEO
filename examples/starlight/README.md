@@ -93,6 +93,7 @@ Next: [Starlight plugin](../../astro-aeo/src/platforms/starlight/README.md), [ll
 
 - **Kind:** a static site, with no adapter.
 - **Integration:** `starlightAeo()`.
-- **Checked:** every release builds it and audits the build with no errors (`examples/examples.test.js`).
+- **Measured:** 2 pages with a Markdown copy, 42,645 bytes and 19,861 tokens as HTML, 815 bytes and 249 tokens as Markdown: 98 percent fewer bytes and 98 percent fewer tokens ([approximate count](../../astro-aeo/src/content/corpus/README.md#how-are-tokens-counted)). Taken on 2026-12-16 with 2.4.0.
+- **Checked:** every release builds it, audits it (0 errors, 12 warnings) and compares the build with the figures above (`examples/examples.test.js`).
 
 <!-- /generated:numbers -->

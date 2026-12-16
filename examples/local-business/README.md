@@ -81,6 +81,7 @@ Next: [domain profile](../../astro-aeo/src/discovery/README.md), [schema graph A
 
 - **Kind:** a static site, with no adapter.
 - **Integration:** `aeo()`.
-- **Checked:** every release builds it and audits the build with no errors (`examples/examples.test.js`).
+- **Measured:** 1 page with a Markdown copy, 1,685 bytes and 720 tokens as HTML, 371 bytes and 106 tokens as Markdown: 77 percent fewer bytes and 85 percent fewer tokens ([approximate count](../../astro-aeo/src/content/corpus/README.md#how-are-tokens-counted)). Taken on 2026-12-16 with 2.4.0.
+- **Checked:** every release builds it, audits it (0 errors, 0 warnings) and compares the build with the figures above (`examples/examples.test.js`).
 
 <!-- /generated:numbers -->

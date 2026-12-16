@@ -121,6 +121,10 @@ Owner rules for every documentation change:
   fails while one is stale or a user-facing README has none. Do not type a count of rules,
   options, components, commands, examples or the like into prose: link to the page that lists them.
   A new feature README, example or guide needs its row in `readme-blocks.mjs` and the two markers.
+  Measured figures (the sizes of the example builds as HTML and as Markdown) come from
+  `benchmarks/results/examples-markdown.json`, which `pnpm run measure:examples` writes and
+  `examples/examples.test.js` compares with every fresh build; no README states a saving that
+  is not measured there.
 
 ## Invariants that span features
 
