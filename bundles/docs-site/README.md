@@ -13,6 +13,7 @@ The site has no text of its own. Every page is made from a README of this reposi
 | Home | the root [`README.md`](../../README.md), up to "Upgrading" |
 | One page per feature | the feature's README under [`astro-aeo/src/`](../../astro-aeo/src/README.md), up to "Working on this code" |
 | One page per example | the READMEs in [`examples/`](../../examples/README.md) |
+| Guides | the pages in [`docs/guides/`](../../docs/guides/) |
 | Audit rules | [`docs/rules.md`](../../docs/rules.md) |
 | Setup prompt, standards, upgrade notes | the pages in `astro-aeo/docs/` |
 | Migrating to 2.0 | the "Upgrading" part of the root README |

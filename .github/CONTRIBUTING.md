@@ -67,14 +67,16 @@ by hand.
   the smallest example with its real output, how to check it works, the options, then task
   sections. Maintainer notes start at "Working on this code".
 - **An example's README is a recipe**: what it shows, which files to read, what the build produces.
+- **A guide** in `docs/guides/` follows one task across features (first build, check it works,
+  deploy, troubleshooting) and links to the feature page that owns each topic.
 - **README images** are in `docs/assets/`, each as an SVG source and the PNG the README
   shows, in a light and a dark version. After changing an SVG, run
   `docs/assets/export-png.sh` (it needs Chrome) and commit both files.
 - After editing the root `README.md`, run `pnpm run readme:sync`: `astro-aeo/README.md` is its
   generated copy for npm.
 - The [docs site](../bundles/docs-site/README.md) is built from these same files, so nothing is
-  written twice. `pnpm run test:docs-site` fails when a feature or example README is not a page
-  of it.
+  written twice. `pnpm run test:docs-site` fails when a feature README, an example README or a
+  guide is not a page of it.
 
 ## Changesets and pull requests
 

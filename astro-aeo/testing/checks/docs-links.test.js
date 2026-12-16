@@ -49,6 +49,12 @@ function headingAnchor(heading, seen) {
   return count === 0 ? base : `${base}-${count}`;
 }
 
+/** An inline code span: a run of backticks up to the next run of the same length. */
+const CODE_SPAN = /(`+)(?:(?!\1)[\s\S])*?\1/g;
+
+/** @param {string} line The line with each inline code span replaced by spaces. */
+const blankCode = (line) => line.replace(CODE_SPAN, (span) => ' '.repeat(span.length));
+
 /**
  * Splits Markdown into lines outside fenced code, with inline code spans blanked.
  *
@@ -56,6 +62,17 @@ function headingAnchor(heading, seen) {
  * @returns {string[]}
  */
 function proseLines(text) {
+  return linesOutsideFences(text).map(blankCode);
+}
+
+/**
+ * The lines of Markdown outside fenced code, as written. A heading's anchor needs them: GitHub
+ * keeps the text of a code span in the anchor (`` `.md` `` becomes `md`).
+ *
+ * @param {string} text
+ * @returns {string[]}
+ */
+function linesOutsideFences(text) {
   /** @type {string[]} */
   const lines = [];
   /** @type {string | null} */
@@ -71,7 +88,7 @@ function proseLines(text) {
       fence = open[1];
       continue;
     }
-    lines.push(line.replace(/(`+)(?:(?!\1)[\s\S])*?\1/g, (span) => ' '.repeat(span.length)));
+    lines.push(line);
   }
   return lines;
 }
@@ -86,10 +103,10 @@ function proseLines(text) {
 function anchorsOf(text) {
   const anchors = new Set();
   const seen = new Map();
-  for (const line of proseLines(text)) {
+  for (const line of linesOutsideFences(text)) {
     const heading = /^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
     if (heading) anchors.add(headingAnchor(heading[1], seen));
-    for (const match of line.matchAll(/<a\s+(?:id|name)="([^"]+)"/g)) anchors.add(match[1]);
+    for (const match of blankCode(line).matchAll(/<a\s+(?:id|name)="([^"]+)"/g)) anchors.add(match[1]);
   }
   return anchors;
 }
@@ -190,6 +207,10 @@ describe('headingAnchor', () => {
     const html = '<picture><source srcset="a-dark.png 1x, a-dark@2x.png 2x"><img src="a.png" alt="A"></picture> <a href="b.md#c">b</a>';
     expect(linksOf(`${html}\n\n\`<img src="code.png">\`\n`)).toEqual(['a-dark.png', 'a-dark@2x.png', 'a.png', 'b.md#c']);
     expect(linksOf('[text](d.md "Title") and ![image](<e f.png>)\n\n[ref]: g.md\n')).toEqual(['d.md', 'e f.png', 'g.md']);
+  });
+
+  test('keeps the text of a code span in a heading, as GitHub does, and no anchor from code', () => {
+    expect([...anchorsOf('## How do I serve `.md` as Markdown?\n\nUse `<a id="not-an-anchor">` here.\n')]).toEqual(['how-do-i-serve-md-as-markdown']);
   });
 
   test('ignores headings inside fenced code', () => {

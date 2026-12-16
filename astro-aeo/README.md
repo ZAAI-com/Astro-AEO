@@ -115,7 +115,7 @@ Build this site and run npx astro-aeo audit. Fix every error it reports, and exp
 | Your site | What you do |
 |---|---|
 | Static files on any host | Nothing. If your host serves `.md` as plain text, [`astro-aeo fix`](src/commands/doctor/README.md) corrects it on Cloudflare Pages, Netlify, Vercel and Render. |
-| Server-rendered with the Node, Cloudflare, Netlify, Vercel or Deno adapter | Nothing. [Markdown is served on request](src/request/serving/README.md), also for pages that render on demand. |
+| Server-rendered with the Node, Cloudflare, Netlify, Vercel or Deno adapter | Nothing on Cloudflare, Netlify, Vercel and Deno. On Node, allow your host name in Astro's `security.allowedDomains`, or [`llms.txt` answers 404](src/request/serving/README.md#why-does-my-server-answer-404-for-llmstxt). [Markdown is served on request](src/request/serving/README.md), also for pages that render on demand. |
 | Static site on the Cloudflare, Netlify or Vercel edge | Add a [small edge handler](src/request/edge/README.md) to answer `Accept: text/markdown` at the page's own URL. |
 | [Starlight](src/platforms/starlight/README.md) docs | Use `starlightAeo()` as a Starlight plugin. Each docs page publishes the Markdown you wrote. |
 | [EmDash CMS](src/platforms/emdash/README.md) | Use `emdashAeo()`. An entry is in `llms.txt` seconds after an editor publishes it. |
@@ -168,6 +168,11 @@ The inputs, the outputs and the file paths in the reports are in [GitHub Action]
 
 | I want to | Read |
 |---|---|
+| Build my site with it for the first time | [Your first build](../docs/guides/first-build.md) |
+| Check that it works, locally and once deployed | [Check that it works](../docs/guides/check-it-works.md) |
+| Deploy on my host | [Deploy on your host](../docs/guides/deploy.md) |
+| Fix something that does not work | [Troubleshooting](../docs/guides/troubleshooting.md) |
+| Look up a word these docs use | [Words these docs use](../docs/guides/glossary.md) |
 | Install by hand and understand the build | [Getting started and how it works](src/engine/integration/README.md) |
 | See every option and its default | [Configuration](src/engine/config/README.md) |
 | Control one page: leave it out, give it its own Markdown | [Pages](src/content/page/README.md) |

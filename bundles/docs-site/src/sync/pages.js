@@ -66,6 +66,13 @@ export const PAGES = [
     [feature('engine/config'), 'configuration', 'Configuration'],
     ['astro-aeo/docs/SETUP_PROMPT.md', 'setup-prompt', 'AI setup prompt'],
   ]),
+  ...group('Guides', 'guides', [
+    ['docs/guides/first-build.md', 'first-build', 'Your first build'],
+    ['docs/guides/check-it-works.md', 'check-it-works', 'Check that it works'],
+    ['docs/guides/deploy.md', 'deploy', 'Deploy on your host'],
+    ['docs/guides/troubleshooting.md', 'troubleshooting', 'Troubleshooting'],
+    ['docs/guides/glossary.md', 'glossary', 'Words these docs use'],
+  ]),
   ...group('Publish for AI', 'publish', [
     [feature('content/markdown'), 'markdown-copies', 'Markdown copies'],
     [feature('content/corpus'), 'llms-txt', 'llms.txt'],
@@ -92,7 +99,7 @@ export const PAGES = [
     [feature('commands/reports'), 'reports', 'Reports'],
   ]),
   // The rule reference is generated, and opens with a note for maintainers: describe it here.
-  { source: 'docs/rules.md', route: 'check/audit-rules', label: 'Audit rules', group: 'Check your work', description: 'Every rule of astro-aeo audit: its ID, its usual severity, what it checks and how to fix a finding.' },
+  { source: 'docs/rules.md', route: 'check/audit-rules', label: 'Audit rules', group: 'Check your work', description: 'Every rule of astro-aeo audit by category, with its ID, its usual severity and where it is raised.' },
   ...group('Platforms', 'platforms', [
     [feature('platforms/starlight'), 'starlight', 'Starlight'],
     [feature('platforms/emdash'), 'emdash', 'EmDash CMS'],

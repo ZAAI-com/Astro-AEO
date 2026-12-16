@@ -52,6 +52,17 @@ suite('the page list', () => {
     );
   });
 
+  test('has a page for every guide', () => {
+    const guides = readdirSync(join(REPO_ROOT, 'docs', 'guides'))
+      .filter((name) => name.endsWith('.md'))
+      .map((name) => `docs/guides/${name}`);
+    assert.ok(guides.length > 0);
+    assert.deepEqual(
+      guides.filter((path) => !sources.has(path)),
+      [],
+    );
+  });
+
   test('puts every page but the home page in the sidebar, once', () => {
     const slugs = sidebarOf(PAGES).flatMap((group) => group.items.map((item) => item.slug));
     assert.equal(new Set(slugs).size, slugs.length);

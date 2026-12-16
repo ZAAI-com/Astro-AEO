@@ -40,7 +40,8 @@ compatibility page. Only `src`, `schema`, `README.md` and `LICENSE` ship; the pa
 and `LICENSE` are generated copies of the root `README.md` and `LICENSE`
 (`pnpm run readme:sync`). At the root: `README.md` (GitHub shows it on the repository's front
 page), `docs/`, which holds `rules.md`, the generated audit rule reference (both frozen, see
-below), and `assets/`, the images of the root README (see "Documentation"), `examples/` complete
+below), `guides/`, the task guides that cross features, and `assets/`, the images of the root
+README (see "Documentation"), `examples/` complete
 example projects (and the two tests that build them), `kit/config/` the TypeScript and Biome bases
 shared by packages, and `action.yml` the GitHub Action.
 
@@ -54,7 +55,8 @@ example turned into GitHub URLs), fails outside a clone and refuses a target fol
 The docs site, `bundles/docs-site/`, is a private Starlight site built with `starlightAeo()`,
 not deployed and never published. It has no text of its own: `pnpm run docs:build` first writes its
 pages from the READMEs (the root README, every shipped feature README up to "Working on this code",
-the example READMEs, `docs/rules.md` and `astro-aeo/docs/`), into folders git ignores.
+the example READMEs, the guides in `docs/guides/`, `docs/rules.md` and `astro-aeo/docs/`), into
+folders git ignores.
 `bundles/docs-site/src/sync/pages.js` is the page list, and the sidebar and the site's `llms.txt`
 sections come from it. [Its README](../bundles/docs-site/README.md) says how the pages are made.
 
@@ -85,7 +87,8 @@ Owner rules for every documentation change:
   "GitHub Action" (the Marketplace listing shows this page, and its visitor came for that YAML)
   and "Migrating to 2.0" (frozen, see below). Any other front page holds no code at all.
 - **Code snippets live on subpages**: the feature's `README.md` beside its code, the example
-  READMEs, the pages in `astro-aeo/docs/`. The prompts on the front page tell the assistant to read
+  READMEs, the guides in `docs/guides/`, the pages in `astro-aeo/docs/`. The prompts on the front
+  page tell the assistant to read
   those pages in the installed package (`node_modules/astro-aeo/src/<area>/<feature>/README.md`).
 - **The claim.** Astro-AEO makes an Astro website ready for AI search. As with SEO, that on-site
   work is the first step, not the whole job: never promise citations, rankings or traffic.
@@ -98,12 +101,15 @@ Owner rules for every documentation change:
   `<a id="old-anchor"></a>` above the new heading.
 - **An example README is a recipe**: what it shows, which files to read, what the build produces,
   how to make it yours.
+- **A guide is a path across features** for one task (first build, check it works, deploy,
+  troubleshooting, the glossary): numbered steps or symptoms, real output, and a link to the
+  feature page that owns each topic instead of repeating it.
 - **README images** are in `docs/assets/`: for each image an SVG source and the PNG the README
   shows, light and dark, placed with `<picture>`. After editing an SVG run
   `docs/assets/export-png.sh`. The README sync turns their paths into absolute
   `raw.githubusercontent.com` URLs on `main` in the npm copy, because that copy is read outside
   the repository.
-- **A new feature README, example or docs page needs a row** in
+- **A new feature README, example, guide or docs page needs a row** in
   `bundles/docs-site/src/sync/pages.js`; `pnpm run test:docs-site` fails without it.
 
 ## Invariants that span features
