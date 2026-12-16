@@ -38,7 +38,7 @@ npx astro-aeo validate            # validates ./dist
 astro-aeo validate: 0 error(s), 2 warning(s) across 2 page(s), 2 artifact(s), 0 sitemap document(s) - PASS
 ```
 
-A line that starts with `!` is a warning and one that starts with `x` is an error. The name in brackets is the rule ID, explained in the [rule reference](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md). The last line counts what was checked and ends with `PASS` or `FAIL`.
+A line that starts with `!` is a warning and one that starts with `x` is an error. The name in brackets is the rule ID, listed in the [rule reference](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md). The last line counts what was checked and ends with `PASS` or `FAIL`.
 
 With `--json` the same result is one JSON object. With `--strict` a warning fails the run, so this command exits `1` on the same build:
 
@@ -93,7 +93,7 @@ Exit codes: `0` pass, `1` validation errors (or warnings with `--strict`), `2` a
 
 ## When do I use validate, and when audit?
 
-Use [`audit`](../audit/README.md) for everyday checks and in CI. It runs everything `validate` checks, adds rules that look at the whole site (broken links, duplicate titles, invalid structured data, and thin companions, the Markdown copies of your pages), scores the result, writes seven report formats and can also check a deployed URL.
+Use [`audit`](../audit/README.md) for everyday checks and in CI. It runs everything `validate` checks, adds rules that look at the whole site (broken links, duplicate titles, invalid structured data, and thin companions, the Markdown copies of your pages), scores the result, writes it in the report format you choose and can also check a deployed URL.
 
 Use `validate` when a script of yours depends on its exact output. `validate` is the short check the package has had since 1.0. Its checks and its output, the JSON included, are frozen: they do not change between releases. New checks are added to `audit`.
 
@@ -151,6 +151,15 @@ The ledger only names the folder. Each command still checks what it reads there,
 - **Exit codes follow one pattern.** `0` means pass, `1` means findings or failed checks, and `2` means a bad command line or an input that cannot be used. An unexpected `audit` failure exits `2`, never `1`, because it is not a finding. `validate` differs in one case: a missing build folder is its finding `no-dist`, so it exits `1`.
 - **Machine-readable output is alone on standard output.** With `validate --json`, `doctor --json`, `audit --format json` or `indexnow submit --json`, nothing else is printed there. A bad command line (exit `2`) prints its message to standard error and nothing to standard output.
 - **No command, or an unknown one.** `astro-aeo` with no command prints the help and exits `1`. An unknown command prints an error and the help to standard error and exits `2`.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Commands:** 6 (`validate`, `audit`, `report`, `doctor`, `fix` and `indexnow`), 11 with their subcommands.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
 
 ## Working on this code
 

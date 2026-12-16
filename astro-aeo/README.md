@@ -30,7 +30,13 @@ Set up astro-aeo in this Astro project. Follow the setup prompt at https://raw.g
 
 The [setup prompt](docs/SETUP_PROMPT.md) installs the package, adds it to your config, builds the site and shows you the result. It detects Starlight and EmDash sites and sets them up the right way.
 
-It needs Astro 6 or newer and Node 22.22.1 or newer. To do it by hand, run `npx astro add astro-aeo` and read [Getting started](src/engine/integration/README.md#install): this page holds no code, each feature page does.
+To do it by hand, run `npx astro add astro-aeo` and read [Getting started](src/engine/integration/README.md#install): this page holds no code, each feature page does.
+
+<!-- generated:numbers-quick-start -->
+
+**In numbers:** 1 integration to add and 110 options, none required. Astro 6 or newer, Node 22.22.1 or newer, 5 runtime dependencies.
+
+<!-- /generated:numbers-quick-start -->
 
 ## What your build now contains
 
@@ -81,7 +87,7 @@ Read node_modules/astro-aeo/src/content/corpus/README.md, then group the pages o
 
 - **[AeoHead](src/graph/semantic/README.md)**: canonical, robots, Open Graph, locale and feed tags from one component.
 - **[Schema.org graph](src/graph/schema/README.md)**: one validated JSON-LD graph per page, with typed builders for any Schema.org type.
-- **[14 JSON-LD components](src/graph/schema/README.md#json-ld-components)**: FAQ, how-to, article, product, review, local business and more.
+- **[JSON-LD components](src/graph/schema/README.md#json-ld-components)**: FAQ, how-to, article, product, review, local business and more.
 - **[Domain profile](src/discovery/README.md#domain-profile)**: who runs the site, at `/.well-known/domain-profile.json`.
 
 ```text
@@ -100,13 +106,19 @@ Read node_modules/astro-aeo/src/discovery/README.md, then turn on robots.txt wit
 
 ### Check your work
 
-- **[Audit](src/commands/audit/README.md)**: [271 rules](../docs/rules.md) over a build folder or a live URL: broken links, duplicate metadata, invalid JSON-LD, hreflang.
+- **[Audit](src/commands/audit/README.md)**: checks a build folder or a live URL for broken links, duplicate metadata, invalid JSON-LD and hreflang mistakes. The [rule reference](../docs/rules.md) lists every rule.
 - **[Doctor and fix](src/commands/doctor/README.md)**: finds out whether your host serves `.md` files as Markdown, and corrects it with one edit.
 - **[Live in `astro dev`](src/request/serving/README.md)**: every generated file is served by the dev server, so you see it before you build.
 
 ```text
 Build this site and run npx astro-aeo audit. Fix every error it reports, and explain each warning before you change anything. Then run npx astro-aeo doctor and tell me whether my host will serve .md files as Markdown.
 ```
+
+<!-- generated:numbers-features -->
+
+**In numbers:** 14 JSON-LD components, 271 audit rules, 6 commands and 110 options.
+
+<!-- /generated:numbers-features -->
 
 ## Works with
 
@@ -120,9 +132,15 @@ Build this site and run npx astro-aeo audit. Fix every error it reports, and exp
 | [Starlight](src/platforms/starlight/README.md) docs | Use `starlightAeo()` as a Starlight plugin. Each docs page publishes the Markdown you wrote. |
 | [EmDash CMS](src/platforms/emdash/README.md) | Use `emdashAeo()`. An entry is in `llms.txt` seconds after an editor publishes it. |
 
+<!-- generated:numbers-works-with -->
+
+**In numbers:** 5 adapters (Node, Cloudflare, Netlify, Vercel and Deno): every release builds a test site with each one and checks its answers locally, not on the hosts themselves. 3 static hosts with an edge handler (Cloudflare, Netlify and Vercel). Starlight 0.32.0 or newer and EmDash 1.0.1 or newer.
+
+<!-- /generated:numbers-works-with -->
+
 ## Examples
 
-[`examples/`](../examples/) holds 14 small, complete projects. Copy the one closest to your site: it installs `astro-aeo` from npm, and its README says what it shows, which files to read and what the build produces. Every release builds and audits all of them.
+[`examples/`](../examples/) holds small, complete projects. Copy the one closest to your site: it installs `astro-aeo` from npm, and its README says what it shows, which files to read and what the build produces.
 
 | You are building | Start from | It shows |
 |---|---|---|
@@ -134,15 +152,23 @@ Build this site and run npx astro-aeo audit. Fix every error it reports, and exp
 | A local business | [local-business](../examples/local-business/) | a `LocalBusiness` graph and a domain profile |
 | A site in several languages | [i18n](../examples/i18n/) | locales, `hreflang`, one `llms.txt` per language |
 | A server-rendered site | [ssr](../examples/ssr/) | the Node adapter, Markdown on request, a page catalog |
-| An EmDash CMS site | [six EmDash examples](../examples/README.md) | one per EmDash template, plus Cloudflare |
+| An EmDash CMS site | [the EmDash examples](../examples/README.md) | one per EmDash template, plus Cloudflare |
 
 In a clone of this repository, [create-astro-aeo](../bundles/create-astro-aeo/README.md) copies an example into a new folder for you.
+
+<!-- generated:numbers-examples -->
+
+**In numbers:** 14 example projects: 7 static, 1 server-rendered and 6 on EmDash. Every release builds and audits each one.
+
+<!-- /generated:numbers-examples -->
 
 ## GitHub Action
 
 The [Astro-AEO action](https://github.com/marketplace/actions/astro-aeo), listed on the GitHub Marketplace, audits your build in a workflow. It runs the `astro-aeo` your project installed on the folder your build wrote, uploads the findings to GitHub code scanning, adds a summary to the job, and only then fails the job, so you see the findings either way.
 
 Add it after the step that builds your site:
+
+<!-- generated:action -->
 
 ```yaml
 permissions:
@@ -156,6 +182,8 @@ steps:
       fail-on: error          # error, warning or none
 ```
 
+<!-- /generated:action -->
+
 Or let your AI coding assistant add it:
 
 ```text
@@ -163,6 +191,12 @@ Add the Astro-AEO GitHub Action (ZAAI-com/Astro-AEO) to this repository's CI, so
 ```
 
 The inputs, the outputs and the file paths in the reports are in [GitHub Action](src/commands/audit/README.md#github-action).
+
+<!-- generated:numbers-github-action -->
+
+**In numbers:** 6 inputs, none required, and 2 outputs.
+
+<!-- /generated:numbers-github-action -->
 
 ## Documentation
 
@@ -187,6 +221,12 @@ The inputs, the outputs and the file paths in the reports are in [GitHub Action]
 | Extend or observe it | [Plugins](src/request/plugins/README.md), [analytics](src/request/analytics/README.md), [cache](src/base/cache/README.md) |
 | Know what is a standard and what is measured | [Standards and compatibility](docs/STANDARDS_AND_COMPATIBILITY.md), [benchmarks](benchmarks/README.md), [changelog](CHANGELOG.md) |
 
+<!-- generated:numbers-documentation -->
+
+**In numbers:** 24 feature pages, 5 guides, 14 example recipes and a rule reference that lists all 271 rules.
+
+<!-- /generated:numbers-documentation -->
+
 ## FAQ
 
 **Is AEO the same as SEO?**
@@ -206,6 +246,12 @@ It is a community proposal, not a web standard. It costs one small file, and Mar
 
 **Why does this page show no code?**
 Code lives beside the feature it belongs to, on that feature's page, where it is kept true by the tests next to it. This page says what Astro-AEO does and gives you prompts for an AI assistant, which reads those pages for you.
+
+<!-- generated:numbers-faq -->
+
+**In numbers:** 15 crawler names from 9 operators in the robots policy, 7 of them used for AI training, each taken from its operator's own documentation. 5 runtime dependencies, MIT license.
+
+<!-- /generated:numbers-faq -->
 
 ## Upgrading
 
@@ -286,6 +332,12 @@ Also removed:
 
 Kept: the flat `AeoPageRecord` fields (`url`, `mdHref`, `title`, `description`, `markdown`,
 `lastModified`, `aeoTokens`) and `source.strategy` are stable and are not deprecated.
+
+<!-- generated:numbers-upgrading -->
+
+**In numbers:** 41 configuration keys from 1.0 have a new place in 2.0, each listed above.
+
+<!-- /generated:numbers-upgrading -->
 
 ## Contributing
 

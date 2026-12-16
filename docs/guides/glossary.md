@@ -74,6 +74,14 @@ One line of JSON that holds a page, or one chunk of a page, for a retrieval syst
 
 A heading in `llms.txt` with the pages listed under it, such as "Posts". You define sections with `corpus.index.sections`, a list of rules tried in order, and a page that matches none goes to the default section, "Pages". See [How do I group pages into sections?](../../astro-aeo/src/content/corpus/README.md#sections)
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **On this page:** 18 terms.
+
+<!-- /generated:numbers -->
+
 ## Next
 
 - [Your first build](first-build.md): most of these words, in the order you meet them.

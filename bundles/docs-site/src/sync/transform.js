@@ -160,6 +160,19 @@ export function withoutMaintainerNotes(markdown, heading) {
 }
 
 /**
+ * Drops the marker comments around a generated block (`<!-- generated:numbers -->` and
+ * `<!-- /generated:numbers -->`, see `astro-aeo/ops/generators/readme-blocks.mjs`), each with
+ * the blank line after it. The block's text stays: only the markers mean nothing on a page, and
+ * a Markdown copy of the page should not carry them.
+ *
+ * @param {string} markdown
+ * @returns {string}
+ */
+export function withoutBlockMarkers(markdown) {
+  return markdown.replace(/^<!-- \/?generated:[a-z0-9-]+ -->\n(?:\n|$)/gm, '');
+}
+
+/**
  * Drops the HTML blocks a text opens with (the centered header image and the badges of the
  * root README), up to the first line of prose.
  *

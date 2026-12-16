@@ -80,3 +80,9 @@ export const RELEASE_THRESHOLDS = Object.freeze({
   // for slower or busier runners and still fails the 2.2.0 algorithm by more than half.
   corpusChunkPlanningMs: 20_000,
 });
+
+// The offline audit of a generated site (`benchmarks/audit.mjs --enforce`). Measured at 1.4.0 on
+// a developer laptop: 10,000 pages in under 3 s with a 69 MiB heap, and linear from 1,000 pages.
+// The ceilings leave a slow CI runner an order of magnitude. The READMEs quote them
+// (`ops/generators/readme-facts.mjs`).
+export const AUDIT_CEILINGS = Object.freeze({ secondsPer10k: 30, heapBytes: 512 * 1024 * 1024 });

@@ -60,11 +60,15 @@ Run them from any directory.
 | `generate-rule-docs.mjs` | Writes `docs/rules.md` | By hand: `node ops/generators/generate-rule-docs.mjs` in `astro-aeo/` (the header of `docs/rules.md` spells the command from the repository root) |
 | `schema-vocabulary.mjs` | `renderSchemaVocabulary`: reads the installed `schema-dts` declarations with the TypeScript 5.5 compiler API (`typescript-floor`) and renders the schema.org type table of the audit rule `schema.property-outside-domain`, laid out exactly as Biome formats it | Imported by `generate-schema-vocabulary.mjs` and its colocated `schema-vocabulary.test.js` (which fails when the table is stale) |
 | `generate-schema-vocabulary.mjs` | Writes `src/commands/audit/schema-vocabulary.js` | By hand after a `schema-dts` upgrade: `node ops/generators/generate-schema-vocabulary.mjs` in `astro-aeo/` |
+| `readme-facts.mjs` | `readFacts`: the numbers the READMEs show, each read from the code or the committed file that owns it (audit rules, options of `CONFIG_SHAPE`, JSON-LD components, CLI commands, report formats, the action's inputs, adapters with a fixture, benchmark ceilings, examples) | Imported by `generate-readme-blocks.mjs`, `readme-blocks.test.js` |
+| `readme-blocks.mjs` | `blocksOf` and `applyBlocks`: which generated blocks each README has (the "In numbers" lines of the front page, the "Numbers and proof" section of every other user-facing README, the action workflow of the front page and the audit page) and how a block is written between its markers, `<!-- generated:<id> -->` and `<!-- /generated:<id> -->` | Imported by `generate-readme-blocks.mjs`, `readme-blocks.test.js` (which fails when a README is stale or lacks a block it owes) |
+| `generate-readme-blocks.mjs` | Writes the generated blocks into the READMEs | `pnpm run readme:numbers`, which then runs the README sync |
 
 | Command | Does |
 | --- | --- |
 | `pnpm run schema:generate` | Regenerates the JSON schemas in `schema/` |
 | `pnpm run schema:check` | Fails if a committed schema is stale |
+| `pnpm run readme:numbers` | Rewrites the generated numbers and the action workflow in the READMEs, then syncs the package's README copy. Run it after a change to anything a README counts, and after a version bump |
 
 ## Helpers
 

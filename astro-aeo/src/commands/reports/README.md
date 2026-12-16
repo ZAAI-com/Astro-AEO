@@ -343,6 +343,16 @@ The matching TypeScript declarations of the reports and of the private evidence 
 - **Symbolic links.** Project evidence and discovered companions refuse symlinked folders and files. The check covers the selected project (or the working directory) and everything below it. Folders above it, such as a symlinked home directory, are the environment's choice and are not inspected.
 - **Output files.** `--output` writes through a temporary file beside the target that is renamed into place, with mode `0600`. It refuses a target that is a symbolic link and does not modify inputs. An output cannot overwrite an input it read, a companion or the private build evidence: `Report output must not overwrite input or private build evidence.`
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Reports:** 5 (`traffic`, `changes`, `inspect`, `graph` and `rag`).
+- **JSON Schemas:** 5 report schemas exported from the package, one per report.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

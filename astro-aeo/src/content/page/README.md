@@ -276,6 +276,16 @@ These catalogs load through the same failure isolation as a hand-written one: a 
 - **A page whose built HTML cannot be read** is skipped with a `page-html-unreadable` warning.
 - **What the companion, `llms.txt` and the other files do with a page** is on their own pages: [Markdown companions](../markdown/README.md) and [llms.txt and llms-full.txt](../corpus/README.md).
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Options:** 6 under `pages`, none required. They are listed in the [configuration reference](../../engine/config/README.md).
+- **Rules:** 17 rule IDs start with `page-` or `catalog-`: what the build and the audit report about this feature. Each is in the [rule reference](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md).
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

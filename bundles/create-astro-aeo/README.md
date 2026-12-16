@@ -119,3 +119,13 @@ full release gate scaffolds `blog` and `starlight` with it, installs them with t
 
 Node 22.22.1 or newer runs the tool. The templates use Astro 7.4, which needs Node 22.23.4 or newer
 to build them.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Templates:** 14, one per example project.
+- **Runtime dependencies:** 0.
+- **Needs:** Node 22.22.1 or newer.
+
+<!-- /generated:numbers -->

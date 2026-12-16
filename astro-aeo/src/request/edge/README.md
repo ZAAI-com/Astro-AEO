@@ -116,6 +116,15 @@ The plugin is rejected with an error in three cases:
 
 Without the plugin nothing changes: no manifest is written and no output byte differs.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Hosts:** 3 (Cloudflare, Netlify and Vercel), each with its own handler.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

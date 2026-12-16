@@ -133,6 +133,16 @@ Run the audit on every pull request, so a broken link or invalid structured data
 - **On GitHub**, the Astro-AEO action audits the folder your build wrote, uploads the findings to GitHub code scanning, adds a summary to the job and only then fails the job. The workflow lines are in [GitHub Action](../../README.md#github-action) on the front page, and the inputs and outputs in [GitHub Action](../../astro-aeo/src/commands/audit/README.md#github-action) on the audit page.
 - **In any other pipeline**, run `npx astro-aeo audit` after the build step. It exits with status `1` when a finding is an error.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Rules:** 271 rules in 8 categories: 143 errors, 107 warnings and 21 notes. Each is in the [rule reference](../rules.md).
+- **Where a rule is raised:** 159 by the audit of a build folder and 71 by the audit of a deployed site. A rule can be raised in both.
+- **Report formats:** 7 (`terminal`, `json`, `sarif`, `html`, `markdown`, `github` and `junit`).
+
+<!-- /generated:numbers -->
+
 ## Next
 
 - [Deploy on your host](deploy.md): what each host needs to serve Markdown.

@@ -3,7 +3,7 @@
 // hands in how to read a file and how to tell a file from a folder, so the whole plan runs
 // against an in-memory repository in the tests and against the real one in `sync.js`.
 import { posix } from 'node:path';
-import { anchorsOf, describe, firstParagraph, pageFile, rewriteLinks, sliceSection, takeTitle, themeImages, withoutLeadingHtml, withoutMaintainerNotes } from './transform.js';
+import { anchorsOf, describe, firstParagraph, pageFile, rewriteLinks, sliceSection, takeTitle, themeImages, withoutBlockMarkers, withoutLeadingHtml, withoutMaintainerNotes } from './transform.js';
 
 /** @import { Page } from './pages.js' */
 
@@ -58,7 +58,7 @@ export function planSite({ pages, read, kind, repository, branch, maintainerHead
   // Every page's own text first: a link is resolved against the anchors of all of them.
   const prepared = pages.map((page) => {
     try {
-      let text = withoutMaintainerNotes(sliceSection(read(page.source), page.from, page.until), maintainerHeading);
+      let text = withoutBlockMarkers(withoutMaintainerNotes(sliceSection(read(page.source), page.from, page.until), maintainerHeading));
       if (page.splash) text = withoutLeadingHtml(text);
       const { title, body, anchor } = takeTitle(text, page.title);
       return { page, title, body, top: anchor, anchors: anchorsOf(body) };

@@ -224,6 +224,7 @@
     "package:smoke": "node release/package-smoke.mjs",
     "release:check": "node release/release-check.mjs",
     "readme:sync": "node release/sync-package-readme.mjs",
+    "readme:numbers": "node ops/generators/generate-readme-blocks.mjs && node release/sync-package-readme.mjs",
     "compat:report": "node release/compatibility-report.mjs --run-parity --sizes",
     "demo:dev": "cd fixtures/sites/demo && astro dev",
     "demo:build": "astro build --root fixtures/sites/demo",

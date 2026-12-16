@@ -86,3 +86,13 @@ It ends with `astro-aeo audit: 0 error(s), 0 warning(s), 1 note(s) across 2 page
 4. Delete `discovery: { sitemap: { mode: 'disabled' } }` to get a sitemap as well. It lists the home page only: a page that renders on request, such as `/items/widget/`, is not in it.
 
 Next: [content negotiation](../../astro-aeo/src/request/serving/README.md), [catalogs](../../astro-aeo/src/content/page/README.md), [llms.txt on a server](../../astro-aeo/src/content/corpus/README.md), [audit](../../astro-aeo/src/commands/audit/README.md), [all examples](../README.md).
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Kind:** rendered on demand with `@astrojs/node`.
+- **Integration:** `aeo()`.
+- **Checked:** every release builds it (`examples/examples.test.js`). Its pages render on demand, so the build has no page files to audit.
+
+<!-- /generated:numbers -->

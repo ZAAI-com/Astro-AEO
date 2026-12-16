@@ -170,6 +170,17 @@ The OTLP endpoint receives one monotonic delta sum point, `astro_aeo.requests` w
 
 This follows the OpenTelemetry metrics data model; it has not been checked against a particular collector.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Options:** 14 under `analytics`, none required. They are listed in the [configuration reference](../../engine/config/README.md).
+- **Crawlers:** 16 crawler and AI agents recognized by name.
+- **JSON Schema:** `astro-aeo/analytics-event.schema.json`, exported from the package.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

@@ -169,6 +169,17 @@ Astro-AEO decides after sitemap generation finishes, from what the build folder 
 - **In `astro dev`.** Automatic mode recognizes public files and concrete Astro routes but does not advertise the build-only `@astrojs/sitemap` output, so `robots.txt` in development has no `Sitemap:` line for a generated sitemap.
 - **An empty sitemap.** When every page is filtered out, `@astrojs/sitemap` writes no index (`No pages found!`). Astro-AEO then warns that the expected source was not generated, makes no copy and leaves the `Sitemap:` line out.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Options:** 5 under `discovery.sitemap`, none required. They are listed in the [configuration reference](../../engine/config/README.md).
+- **Rules:** 29 rule IDs start with `sitemap-`: what the build and the audit report about this feature. Each is in the [rule reference](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md).
+- **Follows:** the [Sitemap protocol](https://www.sitemaps.org/protocol.html): a discovery format, not an indexing guarantee.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 This is a sub-area of [discovery](../README.md#working-on-this-code): it follows the same import

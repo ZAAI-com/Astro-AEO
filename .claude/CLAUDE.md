@@ -111,6 +111,16 @@ Owner rules for every documentation change:
   the repository.
 - **A new feature README, example, guide or docs page needs a row** in
   `bundles/docs-site/src/sync/pages.js`; `pnpm run test:docs-site` fails without it.
+- **Numbers are generated, never typed.** Each section of the front page ends with an "In numbers"
+  line, and every other user-facing README (feature pages, examples, guides, the examples index,
+  the starter, the docs site, the upgrade notes, the standards page) ends its user half with
+  `## Numbers and proof`. Both sit between `<!-- generated:<id> -->` and `<!-- /generated:<id> -->`
+  markers, and so does the action workflow on the front page and the audit page. `pnpm run
+  readme:numbers` writes them from the code (`ops/generators/readme-facts.mjs`, the rows in
+  `ops/generators/readme-blocks.mjs`), then syncs the npm copy; `ops/generators/readme-blocks.test.js`
+  fails while one is stale or a user-facing README has none. Do not type a count of rules,
+  options, components, commands, examples or the like into prose: link to the page that lists them.
+  A new feature README, example or guide needs its row in `readme-blocks.mjs` and the two markers.
 
 ## Invariants that span features
 
@@ -252,6 +262,7 @@ pnpm run docs:build                      # write the docs site's pages from the 
 pnpm run create -- ../my-site            # scaffold a project from an example with the starter
 pnpm run format                          # Biome over the whole repository; `pnpm run check` is what CI runs
 pnpm run readme:sync                     # after editing the root README.md or LICENSE
+pnpm run readme:numbers                  # after a change that moves a README number (syncs too)
 pnpm run schema:generate                 # after a configuration or report contract change
 pnpm run release:check -- --quick        # the broad gate before handoff
 ```

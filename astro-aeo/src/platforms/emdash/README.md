@@ -158,6 +158,16 @@ Each row has a complete, tested project under [`examples/`](https://github.com/Z
 - **Minimum versions.** Building `llms.txt` on request needs Astro 6.3 or newer (see [when the server answers 503](../../content/corpus/README.md#when-the-server-answers-503)), and EmDash needs Node 22.16 or newer.
 - **Cloudflare.** The catalog reads D1 through EmDash's own per-request session, so the options are the same as on Node. [`emdash-cloudflare`](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples/emdash-cloudflare) runs the mixed site in workerd on a local D1 database.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Needs:** EmDash 1.0.1 or newer.
+- **Examples:** 6 EmDash example projects in the repository. Every release builds, audits and serves each one.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

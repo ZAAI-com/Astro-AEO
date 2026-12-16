@@ -244,6 +244,16 @@ and `diagnostics` says which selector won and how much was dropped:
 - **A build and a server extract alike.** The companion a server answers with on request comes from the same extractor as the file a build writes.
 - **A wrong selector stops the build.** An invalid or empty selector, or a value that is not an array, is a configuration error that names the option, for example `astro-aeo: markdown.extraction.selectors contains an invalid CSS selector: "main[".`
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Options:** 3 under `markdown.extraction`, none required. They are listed in the [configuration reference](../../engine/config/README.md).
+- **Performance:** a release fails if converting a 100 KB page to Markdown takes more than 150 ms, or 300 ms for a page dense with figures and code (95th percentile).
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

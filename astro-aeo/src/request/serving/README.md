@@ -297,6 +297,17 @@ One combination stays out of reach on Astro 6 and older: a project that sets `tr
 - **Vercel's edge helper.** It performs an anonymous, bounded `HEAD` request for the companion before a rewrite or negotiation redirect, and falls back to HTML if the asset is missing or unavailable.
 - **Adapters.** The behavior on this page is tested with the Node, Cloudflare, Deno, Vercel and Netlify adapters, and on Bun through the Node adapter's standalone build (Astro has no official Bun adapter). The edge helpers are tested locally, not as deployed-provider verification.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Adapters:** 5 (Node, Cloudflare, Netlify, Vercel and Deno). Every release builds a test site with each one and checks its answers locally, not on the hosts themselves.
+- **Performance:** a release fails if a request for a Markdown copy takes more than 10 ms longer than the same page as HTML (95th percentile).
+- **Follows:** standard HTTP semantics for negotiation, `HEAD` and validators ([RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)).
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

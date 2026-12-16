@@ -134,6 +134,16 @@ You do not have to build to see these files. In `astro dev`, `llms.txt` and the 
 - **Sections in `llms.txt`.** Headings of your own, such as "Posts" or "Guides", for groups of pages: [How do I group pages into sections?](../../astro-aeo/src/content/corpus/README.md#sections)
 - **JSON-LD components.** Structured data for an FAQ, an article, a product and more: [JSON-LD components](../../astro-aeo/src/graph/schema/README.md#json-ld-components).
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Needs:** Astro 6.0.0 or newer and Node 22.22.1 or newer.
+- **Options:** 110, none required.
+- **Runtime dependencies:** 5.
+
+<!-- /generated:numbers -->
+
 ## Next
 
 - [Check that it works](check-it-works.md): audit the build, then ask the deployed site.

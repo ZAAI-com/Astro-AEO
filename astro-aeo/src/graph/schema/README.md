@@ -1,6 +1,6 @@
 # JSON-LD components and the schema API
 
-Astro-AEO gives you 14 components that write structured data into a page as JSON-LD, the format search engines and AI assistants read to learn what a page is about: an FAQ, an article, a product, a breadcrumb trail and more. For entities that point at each other, `astro-aeo/schema` is an API that builds, checks and serializes a Schema.org graph.
+Astro-AEO gives you components that write structured data into a page as JSON-LD, the format search engines and AI assistants read to learn what a page is about: an FAQ, an article, a product, a breadcrumb trail and more. For entities that point at each other, `astro-aeo/schema` is an API that builds, checks and serializes a Schema.org graph.
 
 Read this page to pick a component, to give an entity a second type, to build a graph in code, or to check your data against Google's documented fields. The components need no configuration.
 
@@ -417,6 +417,19 @@ and `google-schema-incomplete`. Messages identify fields and documentation witho
 - **The components ship no CSS.** None has a `<style>` block or imports a stylesheet, so where you place the `astro-aeo/components` import does not add a stylesheet to the page.
 - **One script per component.** A component writes its own script and knows nothing of the other scripts on the page. Astro-AEO also writes one graph script of its own into each page: see [AeoHead and managed metadata](../semantic/README.md).
 - **Nothing is invented.** A component writes what you pass. Dates pass through unchanged, and no ID, price, rating or business detail is added.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Components:** 14 JSON-LD components.
+- **Options:** 6 under `schema`, none required. They are listed in the [configuration reference](../../engine/config/README.md).
+- **Rules:** 28 rules in the [structured-data category](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md#category-structured-data) of the rule reference.
+- **Google profiles:** 9 types checked against Google's documented fields (`Article`, `BlogPosting`, `NewsArticle`, `Product`, `SoftwareApplication`, `Review`, `Dataset`, `ProfilePage` and `LocalBusiness`).
+- **Follows:** [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/) and the [Schema.org](https://schema.org/docs/schemas.html) vocabulary. Google's feature policies are additional requirements.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
 
 ## Working on this code
 

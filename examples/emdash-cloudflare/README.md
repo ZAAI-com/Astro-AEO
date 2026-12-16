@@ -55,3 +55,14 @@ curl -H "Host: www.example.com" http://127.0.0.1:4321/llms.txt
 
 Deploy with `npm run deploy` (Cloudflare's `cf` CLI) after creating the D1 database and R2 bucket
 named in `cloudflare.config.ts` in your Cloudflare account.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Kind:** an EmDash site on `@astrojs/cloudflare`, rendered on demand.
+- **Integration:** `emdashAeo()`.
+- **JSON-LD components:** 3 (`ArticleJsonLd`, `FaqJsonLd` and `OrganizationJsonLd`).
+- **Checked:** every release builds it, audits it and serves it from a seeded database (`examples/emdash.test.js`).
+
+<!-- /generated:numbers -->

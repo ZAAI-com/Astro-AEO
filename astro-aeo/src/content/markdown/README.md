@@ -129,6 +129,16 @@ Unless the option is `'never'`, each eligible page with HTML (built, or rendered
 - **Links to other versions.** With the Starlight plugin's `links.versions` option, a companion ends with a list of links to the same page in its other known versions (see [Starlight plugin](../../platforms/starlight/README.md)). Only public `http` and `https` URLs without credentials, query or fragment are listed, the text you wrote is not changed, and `llms-full.txt` and the chunk files carry the same list.
 - **`llms.txt` without companions.** A page with `no-dotmd` is left out of `llms.txt` unless `corpus.index.includeHtmlOnly` lists it with a link to its HTML: see [llms.txt and llms-full.txt](../corpus/README.md).
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Options:** 11 under `markdown`, none required. They are listed in the [configuration reference](../../engine/config/README.md).
+- **Rules:** 27 rules in the [markdown category](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md#category-markdown) of the rule reference.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

@@ -247,6 +247,18 @@ Left out on purpose, without an error: pages that deny anonymous access, redirec
 - **Eligible is a fact about the page.** A page that can be indexed is eligible even when your configuration keeps it out of every enabled file (companions off with only `llms.txt` on, for example). A manifest that has no main file for such pages still fails the build with `corpus-manifest-canonical-missing`. The reverse also holds: a page that an enabled file lists keeps the manifest.
 - **`noindex` and the files.** With the default `pages.respectNoindex`, a `noindex` page never reaches the corpus. A page kept with `index: false` (a directive you wrote, or `noindex` with `pages.respectNoindex: false`) is still listed by `llms.txt` and `llms-full.txt`, which do not read that directive, so the manifest describes it. Only RAG leaves it out.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Options:** 22 under `corpus` (those of RAG records aside), none required. They are listed in the [configuration reference](../../engine/config/README.md).
+- **Rules:** 56 rules in the [corpus category](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md#category-corpus) of the rule reference.
+- **Follows:** the [llms.txt proposal](https://llmstxt.org/), a community proposal and not an IETF or W3C standard.
+- **Performance:** a release fails if planning the chunks of a generated 360-page corpus takes more than 20 seconds.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

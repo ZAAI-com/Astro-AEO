@@ -294,6 +294,17 @@ With `plugins: [labels]`, every record of the example gains the value:
 - **Which pages are left out.** RAG respects indexing, corpus and locale-fallback exclusions: a `noindex` page, a page with `no-llms` or `no-llms-full`, and a page excluded from the corpus (an untranslated Starlight page that shows the default language's content, for example) have no records. RAG does not inherit `full.mode` truncation, so a page that `llms-full.txt` leaves out for that reason still has records.
 - **No private records yet?** `astro-aeo report rag` also reconstructs records from the built companions, without `corpus.rag`: see [Reports](../../../commands/reports/README.md).
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Options:** 3 under `corpus.rag`, none required. They are listed in the [configuration reference](../../../engine/config/README.md).
+- **Rules:** 2 rule IDs start with `rag-`: what the build and the audit report about this feature. Each is in the [rule reference](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md).
+- **JSON Schemas:** `rag-record.schema.json` and `rag-index.schema.json`, exported from the package.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

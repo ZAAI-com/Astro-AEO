@@ -74,3 +74,13 @@ The business data in `dist/index.html`:
 5. Delete `sitemap: { mode: 'disabled' }` to get a sitemap as well: the example switches it off, a real site wants it.
 
 Next: [domain profile](../../astro-aeo/src/discovery/README.md), [schema graph API](../../astro-aeo/src/graph/schema/README.md), [all examples](../README.md).
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Kind:** a static site, with no adapter.
+- **Integration:** `aeo()`.
+- **Checked:** every release builds it and audits the build with no errors (`examples/examples.test.js`).
+
+<!-- /generated:numbers -->

@@ -1,7 +1,7 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { describe as suite, test } from 'node:test';
-import { anchorsOf, describe, firstParagraph, headingAnchor, pageFile, rewriteLinks, sliceSection, takeTitle, themeImages, toYaml, withoutLeadingHtml, withoutMaintainerNotes } from './transform.js';
+import { anchorsOf, describe, firstParagraph, headingAnchor, pageFile, rewriteLinks, sliceSection, takeTitle, themeImages, toYaml, withoutBlockMarkers, withoutLeadingHtml, withoutMaintainerNotes } from './transform.js';
 
 suite('headingAnchor', () => {
   test('names an anchor the way GitHub does', () => {
@@ -35,6 +35,19 @@ suite('sliceSection', () => {
   test('fails on a heading the text does not have', () => {
     assert.throws(() => sliceSection(text, '## Upgrade'), /No heading "## Upgrade"/);
     assert.throws(() => sliceSection(text, '## Contributing', '## Upgrading'), /comes before/);
+  });
+});
+
+suite('withoutBlockMarkers', () => {
+  test('drops the markers of a generated block and keeps its text', () => {
+    const page = 'Text.\n\n<!-- generated:numbers -->\n\n## Numbers and proof\n\n- One.\n\n<!-- /generated:numbers -->\n\n## Next\n';
+    assert.equal(withoutBlockMarkers(page), 'Text.\n\n## Numbers and proof\n\n- One.\n\n## Next\n');
+    assert.equal(withoutBlockMarkers('End.\n\n<!-- generated:a-1 -->\n\n**In numbers:** 1.\n\n<!-- /generated:a-1 -->\n'), 'End.\n\n**In numbers:** 1.\n\n');
+  });
+
+  test('leaves any other comment and a marker quoted in a sentence', () => {
+    const page = '<!-- a note -->\n\nWrite `<!-- generated:numbers -->` above the heading.\n';
+    assert.equal(withoutBlockMarkers(page), page);
   });
 });
 

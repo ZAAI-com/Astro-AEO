@@ -196,6 +196,17 @@ What cannot be covered:
 - **A process that is killed by a signal.** No code runs. The locks free themselves, because a later build reclaims a lock whose process is gone. The markers stay in the failed output until the next build replaces it.
 - **A host program that catches the build error and keeps running** (for example a script that calls Astro's `build()` and continues). The cleanup then happens only when that process exits.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Needs:** Astro 6.0.0 or newer and Node 22.22.1 or newer.
+- **Runtime dependencies:** 5 (`@astrojs/sitemap`, `linkedom`, `schema-dts`, `turndown` and `yaml`).
+- **Options:** 110, none required.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 This folder is the Astro integration itself: the hooks `aeo()` registers and the build-time

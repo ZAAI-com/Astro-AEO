@@ -67,7 +67,7 @@ Every rule ID is listed in the [rule reference](https://github.com/ZAAI-com/Astr
 
 The scores are advice. They never change the exit status: only the severity of the findings does.
 
-- The scheme is named `astro-aeo-readiness-v2`. It has eight categories: `discovery`, `metadata`, `markdown`, `corpus`, `structured-data`, `internationalization`, `links` and `build`.
+- The scheme is named `astro-aeo-readiness-v2`. Its categories are `discovery`, `metadata`, `markdown`, `corpus`, `structured-data`, `internationalization`, `links` and `build`.
 - Each category that applies and was observed starts at 100. An error removes 15 points and a warning 5, and one rule can remove at most 30 points (its errors count first). In the example, two warnings of one rule take `metadata` to 90.
 - A category the audit could not observe is `unknown`, and one that does not apply to the site is `not-applicable`. Both are shown with the reason, and both are left out of the overall score. In the example, `corpus` is `unknown` because the build has no `llms/manifest.json` to inspect (`corpus.manifest.enabled` writes one).
 - `overall` is the mean of the scored categories. With no applicable category it is `null`, shown as `unknown`.
@@ -106,7 +106,7 @@ npx astro-aeo audit --fail-on warning
 
 ## Report formats
 
-All seven formats render the same report.
+All formats render the same report.
 
 | Format | What you get |
 |---|---|
@@ -157,6 +157,8 @@ The JSON report of the example (shortened and reflowed: the full report lists si
 
 The [Astro-AEO action](https://github.com/marketplace/actions/astro-aeo), listed on the GitHub Marketplace, audits your build in a workflow:
 
+<!-- generated:action -->
+
 ```yaml
 permissions:
   contents: read
@@ -168,6 +170,8 @@ steps:
     with:
       fail-on: error          # error, warning or none
 ```
+
+<!-- /generated:action -->
 
 The action runs the `astro-aeo` your project installed, so the audit matches the version that built the site. It writes a SARIF report, uploads it to GitHub code scanning, adds a Markdown summary to the job, and only then reports the audit's exit status, so findings are uploaded even when they fail the job. The SARIF report, the annotations and the summary all come from one audit.
 
@@ -475,6 +479,19 @@ The limit: code scanning can only show a file that is in the commit. Build outpu
 - **Companion paths.** Markdown quality checks use the generated companion paths (`/guide.md` for `/guide/index.html`).
 - **JSON-LD across pages.** A reference from one page to an entity defined on another is resolved against the definitions on all observed pages.
 - **Duplicate content.** Exact duplicate visible main content is warned only for substantial, indexable pages within the same locale and version, excluding shared chrome and shared-canonical aliases. Source bodies are not included in duplicate findings.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Rules:** 271 rules in 8 categories: 143 errors, 107 warnings and 21 notes. Each is in the [rule reference](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md).
+- **Where a rule is raised:** 132 by the build, 159 by the audit of a build folder and 71 by the audit of a deployed site. A rule can be raised in more than one place.
+- **Report formats:** 7 (`terminal`, `json`, `sarif`, `html`, `markdown`, `github` and `junit`), all from one audit.
+- **GitHub Action:** 6 inputs and 2 outputs.
+- **Performance:** a release fails if auditing a generated site of 10,000 pages takes more than 30 seconds or more than 512 MiB of memory.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
 
 ## Working on this code
 

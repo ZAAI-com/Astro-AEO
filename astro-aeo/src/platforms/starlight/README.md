@@ -160,6 +160,17 @@ When a page has no translation, Starlight shows the default language's content a
 - **`<AeoPage>` on a docs page.** The content and metadata you wrote there still win. Version facts it does not give are filled in from what the plugin infers from the route.
 - **Only Starlight's public API.** Everything the plugin knows about a page (its title, language, fallback, version and links) comes from Starlight's [public route-data API](https://starlight.astro.build/reference/route-data/).
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Needs:** Starlight 0.32.0 or newer.
+- **Rules:** 1 rule ID starts with `starlight-`: what the build and the audit report about this feature. It is in the [rule reference](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md).
+- **Examples:** 1 Starlight example project in the repository. Every release builds and audits it.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

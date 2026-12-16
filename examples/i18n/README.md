@@ -74,3 +74,13 @@ Every file starts with the title of the English home page, the German one too, b
 6. `indexes: 'auto'` is the default, so you can delete it. Its other values are in the list of every option, below.
 
 Next: [llms.txt and llms-full.txt](../../astro-aeo/src/content/corpus/README.md), [every option](../../astro-aeo/src/engine/config/README.md), [all examples](../README.md).
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Kind:** a static site, with no adapter.
+- **Integration:** `aeo()`.
+- **Checked:** every release builds it and audits the build with no errors (`examples/examples.test.js`).
+
+<!-- /generated:numbers -->

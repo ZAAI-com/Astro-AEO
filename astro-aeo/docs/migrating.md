@@ -112,3 +112,11 @@ aeo({
   schema: { autoInject: false },
 });
 ```
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Removed in 2.0:** 41 configuration keys from 1.0, each with its new place in the [table of the front page](../../README.md#migrating-to-20).
+
+<!-- /generated:numbers -->

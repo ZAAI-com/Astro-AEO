@@ -261,6 +261,16 @@ With the processing cache enabled (see [Build cache](../../base/cache/README.md)
 - **When to change `version`.** Bump `version` whenever the output can change for any other reason, such as options captured only in the plugin factory's closure or an upgraded dependency.
 - **Servers check the declaration.** The declaration is recorded in the build's hook manifest and checked when the runtime module loads.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Stages:** 9 (`page:discovered`, `page:extract`, `page:transform`, `page:metadata`, `graph:build`, `rag:record`, `artifact:generate`, `artifact:validate` and `build:complete`).
+- **Rules:** 6 rule IDs start with `plugin-`: what the build and the audit report about this feature. Each is in the [rule reference](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md).
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 The public plugin types (`AstroAeoPlugin`, the stage union, `CacheDeclaration` and the artifact

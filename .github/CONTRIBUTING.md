@@ -74,6 +74,12 @@ by hand.
   `docs/assets/export-png.sh` (it needs Chrome) and commit both files.
 - After editing the root `README.md`, run `pnpm run readme:sync`: `astro-aeo/README.md` is its
   generated copy for npm.
+- **Numbers in the READMEs are generated.** The "In numbers" lines of the front page, the
+  "Numbers and proof" section of every other user-facing README and the action workflow sit
+  between `<!-- generated:... -->` markers. Never edit them by hand and never type a count into
+  the text around them: run `pnpm run readme:numbers`, which writes them from the code and syncs
+  the npm copy. `pnpm test` fails while one is out of date. A new feature README, example or
+  guide needs its row in `astro-aeo/ops/generators/readme-blocks.mjs` and the two markers.
 - The [docs site](../bundles/docs-site/README.md) is built from these same files, so nothing is
   written twice. `pnpm run test:docs-site` fails when a feature README, an example README or a
   guide is not a page of it.

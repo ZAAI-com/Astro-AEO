@@ -134,6 +134,16 @@ For Article rich results, [Google prefers](https://developers.google.com/search/
 - **A page needs a `<head>`.** Managed metadata and the managed graph go into a real `<head>` element. A page without one is left as it is, with the warning `managed-head-missing`.
 - **Pages that cannot be indexed.** A `noindex` page gets no managed graph script by itself. `AeoHead` on that page still works.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Options:** 2 under `metadata`, none required. They are listed in the [configuration reference](../../engine/config/README.md).
+- **Rules:** 22 rules in the [metadata category](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md#category-metadata) of the rule reference.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

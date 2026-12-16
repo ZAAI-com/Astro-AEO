@@ -69,3 +69,14 @@ Allow: /
 5. The example allows every crawler. To allow or refuse crawlers by name, add to the `robots` option: see the robots.txt page below.
 
 Next: [robots.txt](../../astro-aeo/src/discovery/README.md), [JSON-LD components](../../astro-aeo/src/graph/schema/README.md#json-ld-components), [all examples](../README.md).
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Kind:** a static site, with no adapter.
+- **Integration:** `aeo()`.
+- **JSON-LD components:** 1 (`OrganizationJsonLd`).
+- **Checked:** every release builds it and audits the build with no errors (`examples/examples.test.js`).
+
+<!-- /generated:numbers -->

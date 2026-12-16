@@ -275,6 +275,17 @@ The exit status is the same with and without `--json`. An invocation error (exit
 - **Removals need a complete build.** A removal is inferred from a URL's absence, so it is only trustworthy when the build saw every page. When a build cannot, because a catalog entry was rejected, a plugin failed, or a page's built HTML could not be read, removals are withheld for that build and a warning names the cause. New and changed pages are queued normally, so a broken catalog never stops you announcing new content. Removals resume on the next build with a complete inventory.
 - **Astro's `site` is required.** It must be a public HTTPS origin. Without one the build fails with `indexnow-site-required`.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Options:** 9 under `discovery.indexNow`, none required. They are listed in the [configuration reference](../../engine/config/README.md).
+- **Rules:** 14 rule IDs start with `indexnow-`: what the build and the audit report about this feature. Each is in the [rule reference](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md).
+- **Follows:** the [IndexNow protocol](https://www.indexnow.org/).
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 This is a sub-area of [discovery](../README.md#working-on-this-code): it follows the same import

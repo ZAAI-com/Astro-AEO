@@ -68,6 +68,15 @@ What `astro-aeo audit` says about the build today (2026-12-16), to settle before
 
 A link that leads nowhere, or an anchor the target does not have, stops the sync with the file and the link.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Pages:** 50 in 10 groups, each written from a Markdown file of the repository and none by hand.
+- **Sources:** 24 feature pages, 14 examples and 5 guides.
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 | File | Holds |

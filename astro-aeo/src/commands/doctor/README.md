@@ -253,6 +253,16 @@ The record is the build's ownership ledger: the private file `.astro/aeo-cache/o
 - **Symbolic links.** `doctor` resolves a project path that passes through a symlinked parent folder (a symlinked home directory, or macOS `/tmp`) to its real location first, and refuses a project folder that is itself a symbolic link. `fix` refuses both: when the path to your project passes through a link, run `fix` from inside the project folder.
 - **Local evidence is not the deployment.** These checks and examples are local evidence. They are not a verification of what the hosting provider serves.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Hosts `fix` edits a file for:** 4 (`cloudflare`, `netlify`, `vercel` and `render`).
+- **Hosts it prints a snippet for:** 5 (`nginx`, `apache`, `node`, `workers` and `deno`).
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

@@ -164,6 +164,16 @@ npx astro-aeo doctor --url https://www.example.com/
 
 Details: [How do I check the deployed site?](../../astro-aeo/src/commands/doctor/README.md#how-do-i-check-the-deployed-site) and [What the statuses mean](../../astro-aeo/src/commands/doctor/README.md#what-the-statuses-mean).
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Adapters:** 5 (Node, Cloudflare, Netlify, Vercel and Deno). Every release builds a test site with each one and checks its answers locally, not on the hosts themselves.
+- **Static edge hosts:** 3 (Cloudflare, Netlify and Vercel).
+- **Hosts `fix` edits a file for:** 4 (`cloudflare`, `netlify`, `vercel` and `render`). It prints a snippet for 5 more (`nginx`, `apache`, `node`, `workers` and `deno`).
+
+<!-- /generated:numbers -->
+
 ## Next
 
 - [Check that it works](check-it-works.md): the build, the audit and the deployed site, one check each.

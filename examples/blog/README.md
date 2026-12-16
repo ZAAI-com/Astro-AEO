@@ -58,3 +58,14 @@ dist/
 4. Delete `discovery: { sitemap: { mode: 'disabled' } }` to get a sitemap as well: the example switches it off, a real site wants it.
 
 Next: [llms.txt sections](../../astro-aeo/src/content/corpus/README.md), [JSON-LD components](../../astro-aeo/src/graph/schema/README.md#json-ld-components), [all examples](../README.md).
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Kind:** a static site, with no adapter.
+- **Integration:** `aeo()`.
+- **JSON-LD components:** 1 (`ArticleJsonLd`).
+- **Checked:** every release builds it and audits the build with no errors (`examples/examples.test.js`).
+
+<!-- /generated:numbers -->

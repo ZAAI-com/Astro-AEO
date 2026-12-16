@@ -69,3 +69,13 @@ The product data in `dist/products/mug/index.html`:
 5. Delete `discovery: { sitemap: { mode: 'disabled' } }` to get a sitemap as well: the example switches it off, a real site wants it.
 
 Next: [schema graph API](../../astro-aeo/src/graph/schema/README.md), [every option](../../astro-aeo/src/engine/config/README.md), [all examples](../README.md).
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Kind:** a static site, with no adapter.
+- **Integration:** `aeo()`.
+- **Checked:** every release builds it and audits the build with no errors (`examples/examples.test.js`).
+
+<!-- /generated:numbers -->

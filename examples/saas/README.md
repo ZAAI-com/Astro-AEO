@@ -63,3 +63,14 @@ The dashboard is still built as HTML. It has no `.md` copy and is in neither tex
 5. Delete `discovery: { sitemap: { mode: 'disabled' } }` to get a sitemap as well: the example switches it off, a real site wants it.
 
 Next: [every option](../../astro-aeo/src/engine/config/README.md), [JSON-LD components](../../astro-aeo/src/graph/schema/README.md#json-ld-components), [all examples](../README.md).
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Kind:** a static site, with no adapter.
+- **Integration:** `aeo()`.
+- **JSON-LD components:** 1 (`FaqJsonLd`).
+- **Checked:** every release builds it and audits the build with no errors (`examples/examples.test.js`).
+
+<!-- /generated:numbers -->

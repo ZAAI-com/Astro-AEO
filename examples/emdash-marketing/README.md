@@ -42,3 +42,14 @@ Aggregate files are answered for the configured
 `site` origin, hence the `Host` header. The Node adapter builds the request URL from that
 header only because `astro.config.mjs` lists the host in `security.allowedDomains`; the raw header
 itself still reaches `request.headers` either way.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Kind:** an EmDash site on `@astrojs/node`, rendered on demand.
+- **Integration:** `emdashAeo()`.
+- **JSON-LD components:** 1 (`OrganizationJsonLd`).
+- **Checked:** every release builds it, audits it and serves it from a seeded database (`examples/emdash.test.js`).
+
+<!-- /generated:numbers -->

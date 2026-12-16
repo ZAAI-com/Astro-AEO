@@ -313,6 +313,17 @@ See "Migrating to 2.0" in the astro-aeo README: https://github.com/ZAAI-com/Astr
 - **Analytics privacy cannot be loosened.** The IP, query and referrer settings accept only `'omit'`.
 - **Commands and static hosts have their own pages.** The [`audit` command](../../commands/audit/README.md) with its SARIF, JUnit, HTML, Markdown and GitHub report formats, [static edge negotiation](../../request/edge/README.md) (a plugin for `plugins` plus a handler you deploy), and the [`doctor` and `fix`](../../commands/doctor/README.md) deployment commands.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Options:** 110 in 13 sections (`pages`, `markdown`, `corpus`, `i18n`, `cache`, `analytics`, `site`, `artifacts`, `metadata`, `schema`, `validation`, `plugins` and `discovery`), none required.
+- **Removed in 2.0:** 41 keys from 1.0. A build that still sets one stops with an error that names the new place.
+- **JSON Schema:** `astro-aeo/schema.json` describes the same options for editors and validators.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

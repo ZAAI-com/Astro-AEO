@@ -86,3 +86,13 @@ This example page carries enough plain prose for a useful Markdown companion. It
 4. Nothing is switched off in this example: the sitemap is already there.
 
 Next: [Starlight plugin](../../astro-aeo/src/platforms/starlight/README.md), [llms.txt and llms-full.txt](../../astro-aeo/src/content/corpus/README.md), [all examples](../README.md).
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Kind:** a static site, with no adapter.
+- **Integration:** `starlightAeo()`.
+- **Checked:** every release builds it and audits the build with no errors (`examples/examples.test.js`).
+
+<!-- /generated:numbers -->

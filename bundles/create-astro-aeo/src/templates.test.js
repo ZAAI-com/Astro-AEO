@@ -6,7 +6,7 @@ import { devNull, tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, describe, test } from 'node:test';
-import { findRepository, known, openTemplates, outsideLinkTarget, pinAstroAeo, readExampleIndex, exampleDescriptions, repositoryWebUrl, rewriteMarkdownLinks, trackedExampleFolders } from './templates.js';
+import { findRepository, known, openTemplates, outsideLinkTarget, pinAstroAeo, readExampleIndex, exampleDescriptions, repositoryWebUrl, rewriteMarkdownLinks, trackedExampleFolders, withoutGeneratedBlocks } from './templates.js';
 
 const PACKAGE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const repository = await findRepository(PACKAGE_ROOT);
@@ -207,6 +207,25 @@ describe('links that leave the example', () => {
         '```',
       ].join('\n'),
     );
+  });
+});
+
+describe('generated blocks', () => {
+  const block = '<!-- generated:numbers -->\n\n## Numbers and proof\n\n- **Checked:** the release gate builds it.\n\n<!-- /generated:numbers -->';
+
+  test('leave a README that ends with one, and one between two sections', () => {
+    assert.equal(withoutGeneratedBlocks(`# Blog\n\nNext: the index.\n\n${block}\n`), '# Blog\n\nNext: the index.\n');
+    assert.equal(withoutGeneratedBlocks(`# Blog\n\nText.\n\n${block}\n\n## More\n`), '# Blog\n\nText.\n\n## More\n');
+    assert.equal(withoutGeneratedBlocks('# Blog\n\n<!-- a note -->\n'), '# Blog\n\n<!-- a note -->\n');
+  });
+
+  test('are in no file of a real template', async () => {
+    const source = await openTemplates(PACKAGE_ROOT);
+    for (const entry of source.entries) {
+      for (const file of await source.files(entry.name)) {
+        if (/\.mdx?$/.test(file.path)) assert.doesNotMatch(String(file.data), /generated:|^## Numbers and proof$/m, `${entry.name}/${file.path}`);
+      }
+    }
   });
 });
 

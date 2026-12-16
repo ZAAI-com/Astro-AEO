@@ -33,6 +33,15 @@ Leave out `--template` and the tool asks which example to use.
 
 **Using [EmDash](https://emdashcms.com/)?** Start with the example for the template you scaffolded (`npm create emdash@latest -- --template blog`, for example): each shows the one `emdashAeo()` line to add and exactly which pages end up in `llms.txt`. If your site mixes content types, start with [emdash](emdash/); on Cloudflare, with [emdash-cloudflare](emdash-cloudflare/).
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Examples:** 14: 7 static, 1 server-rendered and 6 on EmDash.
+- **Checked:** every release builds and audits each one (`examples/examples.test.js` and `examples/emdash.test.js`).
+
+<!-- /generated:numbers -->
+
 ## For maintainers
 
 - **The examples are not part of the published `astro-aeo` package.** In this repository each one builds against the `astro-aeo` of the working tree.

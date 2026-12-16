@@ -278,11 +278,13 @@ describes. The compatibility report files for the version are written by the rep
 1. Run `pnpm changeset version` at the repository root. It consumes the pending changesets, bumps
    the version in `astro-aeo/package.json` and writes the `## <version>` section of
    `astro-aeo/CHANGELOG.md`, the repository's only changelog. The private
-   root, starter, docs site and examples are never versioned. Then set the action example to the
-   new version (`uses: ZAAI-com/Astro-AEO@<version>`) in both places that show it: the
-   "GitHub Action" section of the root `README.md`, which the Marketplace listing shows, and the
-   ["GitHub Action" section of the audit page](../src/commands/audit/README.md#github-action).
-   Run `pnpm run readme:sync` afterwards.
+   root, starter, docs site and examples are never versioned. Then run `pnpm run readme:numbers`:
+   it writes the new version into the action example (`uses: ZAAI-com/Astro-AEO@<version>`) in
+   both places that show it, the "GitHub Action" section of the root `README.md`, which the
+   Marketplace listing shows, and the
+   ["GitHub Action" section of the audit page](../src/commands/audit/README.md#github-action),
+   and syncs the package's README copy. The unit suite fails until it has run
+   (`ops/generators/readme-blocks.test.js`).
 2. Write `release/evidence/<version>-semantic-validation.md` and complete its sign-off.
    Optionally write the compatibility report with `pnpm run compat:report` or
    `pnpm run release:check -- --compat-report`.

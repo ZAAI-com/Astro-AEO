@@ -178,6 +178,15 @@ It serves the Markdown copies, `llms.txt`, `robots.txt` and the domain profile l
 **Can I commit or deploy `.astro/aeo-cache`?**
 No. Everything in it is private: keep `.astro/` in your `.gitignore`, and never copy the folder into the output you deploy. See [What is in the folder, and what is private?](../../astro-aeo/src/base/cache/README.md#what-is-in-the-folder-and-what-is-private)
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **On this page:** 15 symptoms.
+- **Rules:** 271, each listed in the [rule reference](../rules.md) under the ID that a finding shows in brackets.
+
+<!-- /generated:numbers -->
+
 ## Next
 
 - [Check that it works](check-it-works.md): the audit and `doctor`, step by step.

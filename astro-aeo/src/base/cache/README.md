@@ -81,6 +81,16 @@ The next build starts from nothing (`0 hit(s)`) and fills the cache again. You n
 - **Locks end by themselves.** A lock ends with the build that holds it (a lock left by a dead process on the same host is reclaimed).
 - **Your files win.** Project routes and `public/` files still win. Astro-AEO deletes a stale file only when it wrote that file itself and the file has not changed since.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Options:** 1 under `cache`, none required. They are listed in the [configuration reference](../../engine/config/README.md).
+- **Rules:** 2 rule IDs start with `processing-cache-`: what the build and the audit report about this feature. Each is in the [rule reference](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md).
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map

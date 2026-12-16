@@ -232,6 +232,16 @@ A missing module reads like this in the build log:
 - **On a server**, the renderer modules are bundled into the server build and run on request for the companions the server answers with.
 - **Missing optional peers warn and retain normal extraction.** `@mdx-js/mdx` and `defuddle` are optional peers of `astro-aeo`; install only the one whose adapter you register.
 
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Rules:** 9 rule IDs start with `markdown-renderer-`, `mdx-` or `defuddle-`: what the build and the audit report about this feature. Each is in the [rule reference](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md).
+- **Optional packages:** `@mdx-js/mdx` ^3.1.1 for `astro-aeo/mdx` and `defuddle` ^0.19.2 for `astro-aeo/defuddle`. Both are optional peers: install one only when you use its adapter.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
+
 ## Working on this code
 
 ### File map
