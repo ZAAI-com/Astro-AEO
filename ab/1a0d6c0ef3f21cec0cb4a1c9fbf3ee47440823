@@ -1,0 +1,69 @@
+README.md
+  s_55c6e014bea1e1::t_85867895672210 118
+  s_55c6e014bea1e1::t_0b48fc9b6a4d66 171-175
+docs/guides/glossary.md
+  s_55c6e014bea1e1::t_5192a827b5adcb 1-46,48-54,56-81
+  s_55c6e014bea1e1::t_8e66a8bee6d1e8 47,55
+bundles/docs-site/README.md
+  s_55c6e014bea1e1::t_72a4ffe4a827ee 16
+astro-aeo/README.md
+  s_55c6e014bea1e1::t_0b48fc9b6a4d66 118,171-175
+bundles/docs-site/src/sync/pages.js
+  s_55c6e014bea1e1::t_0b48fc9b6a4d66 69-75,102
+.github/CONTRIBUTING.md
+  s_55c6e014bea1e1::t_0b48fc9b6a4d66 70-71,78-79
+bundles/docs-site/src/sync/repository.test.js
+  s_55c6e014bea1e1::t_0b48fc9b6a4d66 55-65
+.claude/CLAUDE.md
+  s_55c6e014bea1e1::t_0b48fc9b6a4d66 43-44,58-59,90-91,104-106,112
+astro-aeo/testing/checks/docs-links.test.js
+  s_55c6e014bea1e1::t_1b8bd1cd4c7608 52-57,65-75,91,106,109,212-213
+  s_55c6e014bea1e1::t_bdfcde1f5ede8f 214-215
+docs/guides/troubleshooting.md
+  s_55c6e014bea1e1::t_8e66a8bee6d1e8 25,31
+  s_55c6e014bea1e1::t_cf33281997368a 21,59,69,78,87,93,110,126,136,170
+  s_55c6e014bea1e1::t_44025baf830a14 3,9,42-43,45-47,85,114,172-173,175-176
+  s_55c6e014bea1e1::t_c7bdfb2c2dc260 1-2,4-8,10-20,22-24,26-30,32-41,44,48-58,60-68,70-77,79-84,86,88-92,94-109,111-113,115-125,127-135,137-169,171,174,177-185
+docs/guides/first-build.md
+  s_55c6e014bea1e1::t_bff0126a6da198 3,59,77,97
+  s_55c6e014bea1e1::t_db2b16712b515a 7-8,20
+  s_55c6e014bea1e1::t_f0ff95ffc38e99 1-2,4-6,9-19,21-58,60-76,78-96,98-140
+docs/guides/deploy.md
+  s_55c6e014bea1e1::t_ed5cf0cb8f5e5d 36
+  s_55c6e014bea1e1::t_9dfa1bc29ede9f 170
+  s_55c6e014bea1e1::t_1de1daa5687bd7 16,18
+  s_55c6e014bea1e1::t_a2ccb1f50b4acc 53
+  s_55c6e014bea1e1::t_807993fc21081f 72,122,169
+  s_55c6e014bea1e1::t_3e0b79896d758d 46
+  s_55c6e014bea1e1::t_1616832691865f 89
+  s_55c6e014bea1e1::t_7a40be1a5f369a 10
+  s_55c6e014bea1e1::t_f2d675603eae93 25-27
+  s_55c6e014bea1e1::t_2cc4e3a79cdc2d 1-9,11-15,17,19-24,28-35,37-45,47-52,54-69,71,73-79,81-88,90-115,117,119-121,124-125,127-134,136-158,162-168
+  s_55c6e014bea1e1::t_c300c09b8f6dfb 80
+  s_55c6e014bea1e1::t_77f6e12579fb83 126
+  s_55c6e014bea1e1::t_62dc42eb6320b0 159-161
+  s_55c6e014bea1e1::t_1d9a0913745991 116,123
+  s_55c6e014bea1e1::t_2303502f73f517 135
+  s_55c6e014bea1e1::t_f281d9d6d9da12 70
+  s_55c6e014bea1e1::t_2995aaaefd6891 118
+docs/guides/check-it-works.md
+  s_55c6e014bea1e1::t_bff0126a6da198 25,69,82,103-104
+  s_55c6e014bea1e1::t_a0ec5cc0bb67be 75,84-85,107
+  s_55c6e014bea1e1::t_cd5e618b7c059e 1-24,26-68,70-74,76-81,83,86-102,105-106,108-139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ab1a0d6c0ef3f21cec0cb4a1c9fbf3ee47440823",
+  "prompts": {},
+  "sessions": {
+    "s_55c6e014bea1e1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0da73d7f-2b11-46bd-9247-c39e648a1f7c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
