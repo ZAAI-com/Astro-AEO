@@ -95,7 +95,9 @@ function anchorsOf(text) {
 }
 
 /**
- * Link targets in prose: inline links and images, and reference definitions.
+ * Link targets in prose: inline links and images, reference definitions, and the `href`,
+ * `src` and `srcset` of inline HTML (a README places its images with `<picture>`, which no
+ * Markdown link names).
  *
  * @param {string} text
  * @returns {string[]}
@@ -107,6 +109,11 @@ function linksOf(text) {
     for (const match of line.matchAll(/\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+"[^"]*")?\s*\)/g)) targets.push(match[1].replace(/^<|>$/g, ''));
     const definition = /^\s{0,3}\[[^\]]+\]:\s+(<[^>]*>|\S+)/.exec(line);
     if (definition) targets.push(definition[1].replace(/^<|>$/g, ''));
+    for (const match of line.matchAll(/\s(href|src|srcset)="([^"]*)"/g)) {
+      // A srcset is a comma-separated list of `address descriptor` candidates.
+      const addresses = match[1] === 'srcset' ? match[2].split(',').map((candidate) => candidate.trim().split(/\s+/)[0]) : [match[2].trim()];
+      targets.push(...addresses.filter(Boolean));
+    }
   }
   return targets;
 }
@@ -177,6 +184,12 @@ describe('headingAnchor', () => {
   test('numbers repeated headings from -1', () => {
     const seen = new Map();
     expect(['Options', 'Options', 'Options'].map((heading) => headingAnchor(heading, seen))).toEqual(['options', 'options-1', 'options-2']);
+  });
+
+  test('reads the links of inline HTML, and none from code', () => {
+    const html = '<picture><source srcset="a-dark.png 1x, a-dark@2x.png 2x"><img src="a.png" alt="A"></picture> <a href="b.md#c">b</a>';
+    expect(linksOf(`${html}\n\n\`<img src="code.png">\`\n`)).toEqual(['a-dark.png', 'a-dark@2x.png', 'a.png', 'b.md#c']);
+    expect(linksOf('[text](d.md "Title") and ![image](<e f.png>)\n\n[ref]: g.md\n')).toEqual(['d.md', 'e f.png', 'g.md']);
   });
 
   test('ignores headings inside fenced code', () => {

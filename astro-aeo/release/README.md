@@ -94,7 +94,7 @@ Both modes start with these steps:
 | Configuration schema freshness | `ops/generators/check-schema.mjs` | Every committed `schema/*.json` equals its generator's output, the configuration schema covers every resolved option, and its defaults match `resolveConfig()`. Fix with `pnpm run schema:generate`; never hand-edit the schema files. |
 | Migration documentation freshness | `testing/checks/check-migration-docs.mjs` | The "Migrating to 2.0" section of the root `README.md` names both sides of every removed 1.0 key. |
 | Examples link the working tree | `testing/checks/check-example-links.mjs` | Every folder under `examples/` is a workspace member whose plain `astro-aeo` range resolves to `astro-aeo/` in the lockfile and in its `node_modules`, so `test:examples` never tests a registry copy. |
-| Package README and LICENSE match their sources | `release/sync-package-readme.mjs --check` | `astro-aeo/README.md` is the root `README.md` with its relative links re-based for the package folder, and `LICENSE` a byte copy of the root's. Fix with `pnpm run readme:sync`. |
+| Package README and LICENSE match their sources | `release/sync-package-readme.mjs --check` | `astro-aeo/README.md` is the root `README.md` with its relative links re-based for the package folder and its images addressed absolutely, and `LICENSE` a byte copy of the root's. Fix with `pnpm run readme:sync`. |
 | Changeset coverage | `check-changesets.mjs --since origin/main` | See [changesets](#changesets). Skipped with `--require-tag`. |
 | Release metadata | `release/check-release-metadata.mjs` | `package.json` holds a publishable SemVer version (SemVer 2.0.0: no leading zeros in numeric identifiers, no `+build` metadata), `CHANGELOG.md` has an exact `## <version>` heading, and a given tag equals the version. |
 | Current TypeScript declarations | `pnpm run typecheck` | JSDoc types across `src/` |
@@ -278,9 +278,11 @@ describes. The compatibility report files for the version are written by the rep
 1. Run `pnpm changeset version` at the repository root. It consumes the pending changesets, bumps
    the version in `astro-aeo/package.json` and writes the `## <version>` section of
    `astro-aeo/CHANGELOG.md`, the repository's only changelog. The private
-   root, starter and examples are never versioned. Then set the action example in the "GitHub
-   Action" section of the root `README.md` to the new version
-   (`uses: ZAAI-com/Astro-AEO@<version>`) and run `pnpm run readme:sync`.
+   root, starter, docs site and examples are never versioned. Then set the action example to the
+   new version (`uses: ZAAI-com/Astro-AEO@<version>`) in both places that show it: the
+   "GitHub Action" section of the root `README.md`, which the Marketplace listing shows, and the
+   ["GitHub Action" section of the audit page](../src/commands/audit/README.md#github-action).
+   Run `pnpm run readme:sync` afterwards.
 2. Write `release/evidence/<version>-semantic-validation.md` and complete its sign-off.
    Optionally write the compatibility report with `pnpm run compat:report` or
    `pnpm run release:check -- --compat-report`.
@@ -329,8 +331,8 @@ After the tag is pushed and `W2-Release` has published the version to npm:
 3. Pick the version's tag from the list of existing tags; the form then says "Existing tag".
    Never click "Create new tag" and never type a tag name: `W2-Release.yml` runs the npm release
    on every new version tag, so a tag made in this form would start one.
-4. Title `Astro-AEO <version>`. Notes: one sentence, the action example from the README's "GitHub
-   Action" section, and a link to the version's changelog at the tag,
+4. Title `Astro-AEO <version>`. Notes: one sentence, the action example from the
+   "GitHub Action" section of the root `README.md`, and a link to the version's changelog at the tag,
    `https://github.com/ZAAI-com/Astro-AEO/blob/<version>/astro-aeo/CHANGELOG.md#<version without dots>`.
    Leave it a full release (not a pre-release), set as the latest release.
 5. Publish. The listing updates at once, and the repository's watchers get an email.
@@ -351,7 +353,7 @@ are in [`benchmarks/`](../benchmarks/README.md#scripts).
 | --- | --- | --- |
 | `release-check.mjs` | Runs the release gate: each step in order, stopping at the first failure | `pnpm run release:check`; `W1-Test.yml` manual run (`--require-clean`); `W2-Release.yml` (`--tag`, `--require-tag`, `--require-clean`) |
 | `check-changesets.mjs` | Passes when `changeset status` finds coverage since a Git ref, or when the changesets were already consumed into a new version and its changelog heading | `pnpm run changeset:check`; release:check, quick and full, unless `--require-tag`; `W1-Test.yml` pull request job |
-| `sync-package-readme.mjs` | Writes `astro-aeo/README.md` from the repository's root `README.md` with its relative links re-based for the package folder, and `LICENSE` as a byte copy of the root's; `--check` fails when a committed copy differs | `pnpm run readme:sync`; release:check, quick and full (`--check`) |
+| `sync-package-readme.mjs` | Writes `astro-aeo/README.md` from the repository's root `README.md` with its relative links re-based for the package folder, and `LICENSE` as a byte copy of the root's. An image outside the package folder (the README images in `docs/assets/`) gets its absolute `raw.githubusercontent.com` address on `main`, because npm shows the copy away from the repository; such an image shows on npm once it is on `main`. `--check` fails when a committed copy differs | `pnpm run readme:sync`; release:check, quick and full (`--check`) |
 | `check-release-metadata.mjs` | Checks the version is SemVer with an exact `CHANGELOG.md` heading and matches the tag; with `--require-tag`, also no pending changesets and a passed semantic validation record | release:check, quick and full |
 | `release-evidence.mjs` | `releaseEvidenceErrors`: validates a `<version>-semantic-validation.md` record (heading, release row, `Passed`, no `Pending`); `EVIDENCE_DIR`: the records folder, `release/evidence/` | Imported by `check-release-metadata.mjs`, `compatibility-report.mjs` |
 | `compatibility-report.mjs` | Diffs the published surface of the working tree against a release tag; fails on an unexpected removal or change, or writes the report | release:check, last step (`--check`, or `--sizes` with `--compat-report`); `pnpm run compat:report` |
