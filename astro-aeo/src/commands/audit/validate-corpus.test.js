@@ -112,3 +112,53 @@ test.each([
   expect(validateCorpusArtifacts(dist, requested, out).base).toBe(expected);
   expect(out.errors.filter((finding) => finding.code === 'corpus-manifest-base').map((finding) => finding.message)).toEqual(requested && requested !== expected ? [`manifest base ${manifestBase} does not match requested base ${requested}`] : []);
 });
+
+// A docs page about llms.txt quotes one, links and all, and llms-full.txt carries the page. The
+// audit reads a link in code as text; `validate` follows every link, because its output is frozen.
+test('skipCodeLinks leaves a link quoted in code unfollowed, and follows every link outside code', () => {
+  const dist = mkdtempSync(join(tmpdir(), 'aeo-validate-code-links-'));
+  roots.push(dist);
+  writeFileSync(join(dist, 'guide.md'), '# Guide\n');
+  writeFileSync(join(dist, 'llms.txt'), '# Docs\n\n- [Guide](/guide.md): The guide.\n');
+  writeFileSync(
+    join(dist, 'llms-full.txt'),
+    [
+      '# Docs',
+      '',
+      'A sample index:',
+      '',
+      '```markdown',
+      '- [First post](/blog/first-post.md): A post.',
+      '- [The sample itself](/sample/llms.txt)',
+      '- [Quoted and linked](/twice.md)',
+      '```',
+      '',
+      'In a sentence: `[Second post](/blog/second-post.md)`.',
+      '',
+      'Real links: [a missing page](/gone.md), [quoted above too](/twice.md) and [the guide](/guide.md).',
+      '',
+    ].join('\n'),
+  );
+  /** @param {{ skipCodeLinks?: boolean }} [options] */
+  const run = (options) => {
+    const out = { errors: [], warnings: [] };
+    const result = validateCorpusArtifacts(dist, '', out, options);
+    const missing = out.errors.filter((finding) => finding.code === 'missing-md' || finding.code === 'corpus-link-missing');
+    return { referenced: [...result.referencedMarkdown].sort(), missing: missing.map((finding) => `${finding.code} ${finding.message}`) };
+  };
+  const validator = run();
+  expect(validator.missing).toEqual([
+    'missing-md /llms-full.txt references a missing file: /blog/first-post.md',
+    'corpus-link-missing /llms-full.txt references a missing file: /sample/llms.txt',
+    'missing-md /llms-full.txt references a missing file: /twice.md',
+    'missing-md /llms-full.txt references a missing file: /blog/second-post.md',
+    'missing-md /llms-full.txt references a missing file: /gone.md',
+    'missing-md /llms-full.txt references a missing file: /twice.md',
+  ]);
+  const audit = run({ skipCodeLinks: true });
+  // `/twice.md` is named by a link outside code, so both of its occurrences are still followed.
+  expect(audit.missing).toEqual(['missing-md /llms-full.txt references a missing file: /twice.md', 'missing-md /llms-full.txt references a missing file: /gone.md', 'missing-md /llms-full.txt references a missing file: /twice.md']);
+  // Which companions count as referenced (for `orphan-md`) does not change.
+  expect(audit.referenced).toEqual(validator.referenced);
+  expect(run({ skipCodeLinks: false })).toEqual(validator);
+});

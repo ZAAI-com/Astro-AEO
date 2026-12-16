@@ -48,10 +48,9 @@ Nothing deploys the site: no workflow builds or uploads it.
 
 What `astro-aeo audit` says about the build today (2026-12-16), to settle before it goes live:
 
-- **16 errors, all one false positive.** The pages quote sample `llms.txt` output in code blocks,
-  `llms-full.txt` carries those blocks, and the audit's link check for corpus files
-  (`missing-md`, `corpus-link-missing`) reads a link inside a code block as a real one, such as
-  `/blog/first-post.md`. The site is not missing a file; the check needs to skip code blocks.
+- **No errors.** The pages quote sample `llms.txt` output in code blocks, and the audit reads a
+  link quoted in code as text, not as a link to follow. `astro-aeo validate` still follows such
+  links (its output is frozen) and reports 16 `missing-md` and `corpus-link-missing` errors here.
 - **No social image.** Every page gets the `og-image-missing` warning: the site needs an
   `og:image`, set once in the `head` option of `astro.config.mjs`.
 - **Short titles.** Some page titles are shorter than the audit recommends for a search result.

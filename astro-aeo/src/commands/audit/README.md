@@ -400,6 +400,7 @@ Without a target, `audit` reads the folder the last build of the project it runs
 - **Spelling.** Another spelling of that folder (`DIST` on a case-insensitive file system) counts as it. A link to it does not, and is refused like any linked build folder.
 - **Encoded base.** A corpus manifest that writes the same base encoded (`/caf%C3%A9` for `/café`, as a config may spell it) is not reported as a base mismatch. `validate` still compares the two spellings exactly.
 - **Links.** An offline audit refuses a build folder reached through a symbolic link, including a linked parent.
+- **Links quoted in code.** A page may quote a link inside a fenced code block or a code span, such as a sample `llms.txt`, and `llms-full.txt` carries that text. The audit reads it as text and does not report its target as missing (`missing-md`, `corpus-link-missing`). `validate` still follows every link, in code or not.
 
 <a id="loopback-development-builds"></a>
 
@@ -587,6 +588,10 @@ Enforced by `testing/checks/architecture.test.js`.
   `script-src 'none'`.
 - `validate.js`, `ValidateResult` and `cli/validate-report.js` are frozen, output included. New
   checks go to `audit`. Standalone validation never imports a configured custom tokenizer.
+- Where the audit must differ from `validate` inside a shared check, it passes an option that
+  `validate` never sets: `skipCodeLinks` makes `validate-corpus.js` leave a link quoted in code
+  unfollowed (`maskMarkdownCode` of `regions.js` finds the code). The set of referenced companions,
+  which decides `orphan-md`, is the same either way.
 
 ### Tests
 

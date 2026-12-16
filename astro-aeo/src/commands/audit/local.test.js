@@ -203,6 +203,21 @@ describe('offline audit', () => {
     ).toEqual(['/']);
   });
 
+  it('does not follow a link that a corpus file quotes in code', () => {
+    const sample = '```markdown\n- [First post](/blog/first-post.md): A post.\n```';
+    const project = site({
+      'dist/index.html': html({ title: 'Home', head: '<link rel="alternate" type="text/markdown" href="/index.md">' }),
+      'dist/index.md': `# Home\n\n${sample}\n`,
+      'dist/llms.txt': '# Site\n\n- [Home](/index.md): The home page.\n',
+      'dist/llms-full.txt': `# Site\n\n---\n\n# Home\n\n${sample}\n\nSee [the missing page](/gone.md).\n`,
+    });
+    const missing = () =>
+      rulesOf(project)
+        .filter((finding) => finding.ruleId === 'missing-md')
+        .map((finding) => finding.message);
+    expect(missing()).toEqual(['/llms-full.txt references a missing file: /gone.md']);
+  });
+
   it('reports the legacy validator findings under their original codes', () => {
     const findings = auditDist(fixture('prebuilt', 'dist-broken')).findings;
     expect(findings.map((finding) => finding.ruleId)).toEqual(expect.arrayContaining(['missing-md', 'orphan-md', 'no-llms-full']));
