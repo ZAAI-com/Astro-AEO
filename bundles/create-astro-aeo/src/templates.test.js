@@ -235,8 +235,11 @@ describe('every real template', () => {
         });
       }
     }
-    // The EmDash READMEs link to each other: 2 in each of four, 1 in emdash-cloudflare, 5 in emdash.
-    assert.equal(rewritten, 14);
+    // The EmDash READMEs link to each other: 2 in each of four, 1 in emdash-cloudflare, 5 in emdash
+    // (14). Each of the eight recipes links to feature pages and to the examples index: 3 in each
+    // of seven (two feature pages and ../README.md), 5 in ssr (four feature pages and
+    // ../README.md) (26).
+    assert.equal(rewritten, 40);
   });
 
   test('tracks a .gitignore that keeps installs, builds and secrets out of a new repository', async () => {

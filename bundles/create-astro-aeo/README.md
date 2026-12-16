@@ -33,7 +33,7 @@ ask for it.
 ## Templates
 
 Every template is one of the projects in [`examples/`](../../examples/README.md): a small, complete
-Astro site that builds on its own and passes `astro-aeo audit` with no errors. Print them with
+Astro site that builds on its own, and that every release builds and audits. Print them with
 `--list`:
 
 ```bash
