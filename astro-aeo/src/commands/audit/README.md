@@ -166,7 +166,7 @@ permissions:
 steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
   - run: npm ci && npm run build
-  - uses: ZAAI-com/Astro-AEO@2.5.0
+  - uses: ZAAI-com/Astro-AEO@2.5.1
     with:
       fail-on: error          # error, warning or none
 ```

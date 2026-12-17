@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 2.5.1
+
+### Patch Changes
+
+- Split the copyable Quick start prompt into two lines and use the canonical setup prompt URL throughout the documentation.
+
+  Benchmark regression explanation: The 2.3.0 baseline still shows the package size increase
+  documented in 2.5.0, primarily from the expanded feature READMEs shipped for offline reference.
+  This patch slightly reduces both package sizes compared with 2.5.0, and both remain below the
+  absolute release ceilings.
+
 ## 2.5.0
 
 ### Minor Changes
