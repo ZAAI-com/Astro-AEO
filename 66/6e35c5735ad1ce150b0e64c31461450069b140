@@ -1,0 +1,27 @@
+astro-aeo/README.md
+  s_a4564d295f666c::t_a5df33cabdaf50 28-30,33
+docs/guides/first-build.md
+  s_a4564d295f666c::t_2b2df0cf5d209b 7
+README.md
+  s_a4564d295f666c::t_2b2df0cf5d209b 28-30,33
+astro-aeo/src/engine/integration/README.md
+  s_a4564d295f666c::t_2b2df0cf5d209b 42
+.changeset/clear-setup-prompt.md
+  s_a4564d295f666c::t_2b2df0cf5d209b 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "666e35c5735ad1ce150b0e64c31461450069b140",
+  "prompts": {},
+  "sessions": {
+    "s_a4564d295f666c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a285a7-4ffd-7f12-93cf-f4969741a43c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
