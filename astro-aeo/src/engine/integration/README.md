@@ -39,7 +39,7 @@ astro build
 ```
 
 - **Starlight and EmDash sites** use [`starlightAeo()`](../../platforms/starlight/README.md) or [`emdashAeo()`](../../platforms/emdash/README.md) instead of `aeo()`. Each registers Astro-AEO with the right defaults for that framework.
-- **With an AI assistant.** Paste the [setup prompt](https://github.com/ZAAI-com/Astro-AEO/blob/main/astro-aeo/docs/SETUP_PROMPT.md) into Claude Code, Cursor or a similar assistant pointed at your Astro project, and it installs and configures Astro-AEO for you. It detects Starlight and EmDash sites and sets them up with `starlightAeo()` or `emdashAeo()`.
+- **With an AI assistant.** Paste the [setup prompt](https://zaai.com/astro-aeo/setup-prompt/) into Claude Code, Cursor or a similar assistant pointed at your Astro project, and it installs and configures Astro-AEO for you. It detects Starlight and EmDash sites and sets them up with `starlightAeo()` or `emdashAeo()`.
 
 **Installing from git.** Install from the npm registry as shown above. Astro-AEO ships as plain ESM with no build step, so pnpm can also install it straight from git. The package lives in the repository's `astro-aeo/` folder, which pnpm selects with `path:` (add a branch, tag or commit before it, as in `#main&path:/astro-aeo`):
 

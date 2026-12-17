@@ -25,10 +25,11 @@ Use it as an Astro integration, a command line tool or a [GitHub Action](#github
 Paste this into your AI coding assistant (Claude Code, Cursor, Codex or a similar one) while it is pointed at your Astro project:
 
 ```text
-Set up astro-aeo in this Astro project. Follow the setup prompt at https://raw.githubusercontent.com/ZAAI-com/Astro-AEO/main/astro-aeo/docs/SETUP_PROMPT.md
+Set up astro-aeo in this Astro project.
+Follow the agent instructions at https://zaai.com/astro-aeo/setup-prompt/
 ```
 
-The [setup prompt](astro-aeo/docs/SETUP_PROMPT.md) installs the package, adds it to your config, builds the site and shows you the result. It detects Starlight and EmDash sites and sets them up the right way.
+The [setup prompt](https://zaai.com/astro-aeo/setup-prompt/) installs the package, adds it to your config, builds the site and shows you the result. It detects Starlight and EmDash sites and sets them up the right way.
 
 To do it by hand, run `npx astro add astro-aeo` and read [Getting started](astro-aeo/src/engine/integration/README.md#install): this page holds no code, each feature page does.
 

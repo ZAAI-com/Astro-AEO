@@ -4,7 +4,7 @@ At the end of this guide your build folder (the folder `astro build` writes, `di
 
 You need an Astro site on Astro 6 or newer, Node 22.22.1 or newer, and about five minutes.
 
-- **With an AI coding assistant.** Paste the [setup prompt](../../astro-aeo/docs/SETUP_PROMPT.md) into Claude Code, Cursor or a similar assistant while it is pointed at your project. It does the steps below for you. It also turns on a `robots.txt` and a file that says who runs the site (the domain profile), which this guide leaves to its last section.
+- **With an AI coding assistant.** Paste the [setup prompt](https://zaai.com/astro-aeo/setup-prompt/) into Claude Code, Cursor or a similar assistant while it is pointed at your project. It does the steps below for you. It also turns on a `robots.txt` and a file that says who runs the site (the domain profile), which this guide leaves to its last section.
 - **Starlight and EmDash sites** are set up differently, with `starlightAeo()` or `emdashAeo()` in place of `aeo()`. Start from [Starlight](../../astro-aeo/src/platforms/starlight/README.md) or [EmDash CMS](../../astro-aeo/src/platforms/emdash/README.md) instead of this guide.
 
 ## 1. Install the package
