@@ -1,0 +1,29 @@
+astro-aeo/src/content/extract/extractor.test.js
+  s_55e2580a44bef6::t_b8c163866618cf 652-653,662
+.changeset/starlight-fallback-companions.md
+  s_55e2580a44bef6::t_b8c163866618cf 20-23
+astro-aeo/src/content/extract/README.md
+  s_55e2580a44bef6::t_b8c163866618cf 126
+docs/guides/glossary.md
+  s_55e2580a44bef6::t_b8c163866618cf 23
+astro-aeo/src/content/extract/heading-links.js
+  s_55e2580a44bef6::t_b8c163866618cf 2,6-7,10-14,26,50-54
+examples/examples.test.js
+  s_55e2580a44bef6::t_b8c163866618cf 39-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2855cb2d9b8aeaaf82a5ea6b73f823958144a808",
+  "prompts": {},
+  "sessions": {
+    "s_55e2580a44bef6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28523-cff9-7ff1-ae8d-c95337574faf",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
