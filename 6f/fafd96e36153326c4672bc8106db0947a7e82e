@@ -1,0 +1,66 @@
+examples/i18n/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 12
+README.md
+  s_a4564d295f666c::t_db4addaaf4b122 193
+astro-aeo/src/commands/audit/README.md
+  s_a4564d295f666c::t_db4addaaf4b122 169
+examples/starlight/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 12
+astro-aeo/README.md
+  s_a4564d295f666c::t_db4addaaf4b122 193
+astro-aeo/release/evidence/2.5.1-semantic-validation.md
+  s_a4564d295f666c::t_2cb6560f36d4a4 47
+  s_a4564d295f666c::t_5c01523b1b8d76 3,13,20-21
+  s_a4564d295f666c::t_bfaa6c263d5854 26-28
+  s_a4564d295f666c::t_0c9b4d596bb453 1-2,4-10,12,16-19,22-24,29-45
+  s_a4564d295f666c::t_3695804defa0b7 11,14-15,46
+  s_a4564d295f666c::t_09ab047f9b682a 25
+examples/saas/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 12
+examples/emdash-blog/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 21
+examples/local-business/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 12
+examples/emdash-portfolio/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 21
+examples/emdash/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 21
+astro-aeo/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 3
+examples/commerce/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 12
+astro-aeo/CHANGELOG.md
+  s_a4564d295f666c::t_db4addaaf4b122 5-8,10
+  s_a4564d295f666c::t_5c01523b1b8d76 9
+  s_a4564d295f666c::t_23f7d6438fb4c8 11-15
+examples/blog/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 12
+examples/marketing/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 12
+examples/ssr/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 12
+examples/emdash-marketing/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 21
+examples/emdash-cloudflare/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 21
+examples/emdash-starter/package.json
+  s_a4564d295f666c::t_db4addaaf4b122 21
+pnpm-lock.yaml
+  s_a4564d295f666c::t_09763df390bb61 323,332,347,371,398,429,453,477,495,504,513,522,534,546
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6ffafd96e36153326c4672bc8106db0947a7e82e",
+  "prompts": {},
+  "sessions": {
+    "s_a4564d295f666c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a285a7-4ffd-7f12-93cf-f4969741a43c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Manuel <m@manuelgruber.com>"
+    }
+  }
+}
