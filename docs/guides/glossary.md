@@ -20,7 +20,7 @@ A file Astro-AEO generates: a Markdown copy, `llms.txt`, `llms-full.txt`, `robot
 
 ## build folder
 
-The folder `astro build` writes: `dist` on a static site. The commands read it, and when you name none they look up where the last build wrote, because a server build keeps its files elsewhere (`dist/client`). See [The build folder](../../astro-aeo/src/commands/cli/README.md#the-build-folder).
+The folder `astro build` writes: `dist` on a static site. Most commands read it and, when you do not name a folder, look up where the last build wrote, because a server build keeps its files elsewhere (`dist/client`). `validate` defaults to `./dist` without looking up the last build. `fix`, `report traffic`, and `report changes` read no build folder. See [The build folder](../../astro-aeo/src/commands/cli/README.md#the-build-folder).
 
 ## catalog
 

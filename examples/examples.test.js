@@ -31,14 +31,14 @@ describe('examples', () => {
     }
   });
 
-  // Each example is a workspace member and builds with its own dependencies. Its plain
-  // semver range for astro-aeo must still resolve to this working tree, or every build
-  // below would test a registry copy instead of the code under review.
   test('have a committed measurement for each static example, and for no other', () => {
     expect(STATIC).toEqual(names.filter((name) => !isEmDash(name) && !ON_DEMAND.has(name)));
     expect(Object.keys(MEASURED)).toEqual(STATIC);
   });
 
+  // Each example is a workspace member and builds with its own dependencies. Its plain
+  // semver range for astro-aeo must still resolve to this working tree, or every build
+  // below would test a registry copy instead of the code under review.
   test('link astro-aeo from the working tree', () => {
     expect(checkExampleLinks(readRepositoryFacts())).toEqual([]);
   });

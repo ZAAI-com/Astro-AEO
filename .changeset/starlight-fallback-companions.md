@@ -17,9 +17,10 @@ Companions extracted from rendered HTML drop a heading's permalink: a link whose
 the heading it sits in or beside. Starlight puts such a link after every heading, and its hidden
 label came through as a line like `[Section titled “Current integrations”](#current-integrations)`
 (`[Abschnitt betitelt „…“](#…)` in German) under each heading. The same applies to a `#` or `¶`
-link inside a heading from other tools. A link that is the heading's whole text, and links to any
-other fragment, stay. This changes the companions of every site whose headings carry such links;
-the extraction cache is recomputed.
+link inside a heading from other tools. An inline permalink with letters or numbers of its own,
+not counting hidden icons or screen-reader labels, stays a link. Links to other fragments stay
+too. This changes the companions of every site whose headings carry such links; the extraction
+cache is recomputed.
 
 The audit README now says which pages `editorial-missing-attribution` (an `audit --heuristics`
 note) treats as articles. Every Starlight page counts, because Starlight sets `og:type` to

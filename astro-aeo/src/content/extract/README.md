@@ -123,7 +123,7 @@ Some things are dropped without any setting:
 
 - **Never content.** `script`, `style`, `noscript`, `iframe`, and `head` are always dropped, in addition to `removeSelectors`.
 - **Interface controls.** Buttons (except disclosure toggles with `aria-expanded` or `aria-controls`), `svg`, `template`, `[hidden]`, and `[aria-hidden="true"]` elements are dropped, unless they wrap an image with alt text.
-- **Heading permalinks.** A heading's permalink is dropped: a link whose fragment names the heading it sits in or beside, such as the `#` or `¶` after a heading's text, or Starlight's anchor link after each heading, whose hidden label ("Section titled …") would otherwise follow every heading as a link. That is an `<a href="#id">` inside the heading with that `id` (unless the link is the heading's whole text, which stays a link), or the heading's next or previous element. Links to other fragments, including a link back to the heading from a paragraph, stay.
+- **Heading permalinks.** A heading's permalink is a link whose fragment names the heading it sits in or beside. Inside the heading, a permalink is dropped only if it has no letters or numbers after hidden icons and screen-reader labels are ignored. A `#` or `¶` is dropped, but linked title text stays a link. A permalink that is the heading's next or previous element is dropped, including Starlight's anchor link with its hidden "Section titled …" label. Links to other fragments and links back to the heading from a paragraph stay.
 
 For example, `<h2 id="install">Install <a href="#install">#</a></h2>` followed by `<p>Back to <a href="#install">Install</a>.</p>` becomes:
 

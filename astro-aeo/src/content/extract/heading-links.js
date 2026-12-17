@@ -1,17 +1,17 @@
 // @ts-check
-// Extraction pass: heading permalinks removed, so their symbol or screen-reader label
-// (Starlight's "Section titled …") does not follow every heading as a link.
+// Extraction pass: drop decorative heading permalinks without removing linked title text.
 import { KEEP_ATTRIBUTE, matchingElements } from './dom.js';
 
 const HEADINGS = 'h1, h2, h3, h4, h5, h6';
+const HIDDEN_LABEL = '[aria-hidden="true"], svg, .sr-only, .visually-hidden, .screen-reader-text';
+const WORD = /[\p{L}\p{N}]/u;
 
 /**
- * Remove the links that point at the heading they sit in or beside. Such a link repeats the
- * heading for a reader who already has it: removed is an `<a href="#id">` inside the heading with
- * that `id` that is not the heading's whole text (a link that is the whole text stays a link), or
- * one that is the heading's next or previous element sibling with only whitespace or comments
- * between them (Starlight's `.sl-anchor-link`, `rehype-autolink-headings` with `before` or
- * `after`). A link to any other fragment, and anything in kept HTML, stays as authored.
+ * Remove permalinks that point at the heading they sit in or beside. A link inside the heading
+ * is removed only if it has no visible letters or numbers, ignoring hidden icons and
+ * screen-reader labels. A link that is the heading's next or previous element sibling is
+ * removed when only whitespace or comments separate them (Starlight's `.sl-anchor-link`,
+ * `rehype-autolink-headings` with `before` or `after`). Other fragment links stay as authored.
  *
  * @param {Element} root
  * @returns {number} links removed
@@ -22,9 +22,8 @@ export function removeHeadingSelfLinks(root) {
   for (const heading of matchingElements(root, HEADINGS)) {
     const id = heading.getAttribute('id');
     if (!id || heading.closest(`[${KEEP_ATTRIBUTE}]`)) continue;
-    const whole = text(heading);
     for (const link of heading.querySelectorAll('a[href]')) {
-      if (pointsAt(link, id) && text(link) !== whole) links.add(link);
+      if (pointsAt(link, id) && !hasWords(link)) links.add(link);
     }
     for (const sibling of [adjacent(heading, 'nextSibling'), adjacent(heading, 'previousSibling')]) {
       // A heading that is the root itself has its siblings outside the content.
@@ -48,9 +47,11 @@ function pointsAt(link, id) {
   }
 }
 
-/** @param {Element} element */
-function text(element) {
-  return (element.textContent ?? '').replace(/\s+/g, ' ').trim();
+/** @param {Element} link */
+function hasWords(link) {
+  const clone = /** @type {Element} */ (link.cloneNode(true));
+  for (const hidden of clone.querySelectorAll(HIDDEN_LABEL)) hidden.remove();
+  return WORD.test(clone.textContent ?? '');
 }
 
 /**
