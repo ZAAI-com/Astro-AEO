@@ -54,3 +54,14 @@ header only because `astro.config.mjs` lists the host in `security.allowedDomain
 itself still reaches `request.headers` either way.
 EmDash stamps seeded posts with the time of seeding, so their dated URLs carry the current year and month.
 To use the admin, complete EmDash's one-time setup wizard (passkey registration) in the browser.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Kind:** an EmDash site on `@astrojs/node`, rendered on demand.
+- **Integration:** `emdashAeo()`.
+- **JSON-LD components:** 3 (`ArticleJsonLd`, `FaqJsonLd` and `OrganizationJsonLd`).
+- **Checked:** every release builds it, audits it and serves it from a seeded database (`examples/emdash.test.js`).
+
+<!-- /generated:numbers -->

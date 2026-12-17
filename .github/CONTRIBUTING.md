@@ -56,6 +56,34 @@ reference in `src/engine/config/README.md`, the changelog (through a changeset) 
 type fixture, then regenerate the JSON schema with `pnpm run schema:generate` instead of editing it
 by hand.
 
+## Documentation
+
+- **The root `README.md` holds no code, with two exceptions.** It says what Astro-AEO does, gives
+  prompts for an AI coding assistant and links to the pages below. The exceptions are the action's
+  workflow under "GitHub Action", because the Marketplace listing shows that page, and "Migrating
+  to 2.0", which the error message of a 2.0 build links to.
+- **Code lives on the page of its feature**: the `README.md` in the feature's folder under
+  `astro-aeo/src/`, beside the code and its tests. Each opens the same way: what the feature does,
+  the smallest example with its real output, how to check it works, the options, then task
+  sections. Maintainer notes start at "Working on this code".
+- **An example's README is a recipe**: what it shows, which files to read, what the build produces.
+- **A guide** in `docs/guides/` follows one task across features (first build, check it works,
+  deploy, troubleshooting) and links to the feature page that owns each topic.
+- **README images** are in `docs/assets/`, each as an SVG source and the PNG the README
+  shows, in a light and a dark version. After changing an SVG, run
+  `docs/assets/export-png.sh` (it needs Chrome) and commit both files.
+- After editing the root `README.md`, run `pnpm run readme:sync`: `astro-aeo/README.md` is its
+  generated copy for npm.
+- **Numbers in the READMEs are generated.** The "In numbers" lines of the front page, the
+  "Numbers and proof" section of every other user-facing README and the action workflow sit
+  between `<!-- generated:... -->` markers. Never edit them by hand and never type a count into
+  the text around them: run `pnpm run readme:numbers`, which writes them from the code and syncs
+  the npm copy. `pnpm test` fails while one is out of date. A new feature README, example or
+  guide needs its row in `astro-aeo/ops/generators/readme-blocks.mjs` and the two markers.
+- The [docs site](../bundles/docs-site/README.md) is built from these same files, so nothing is
+  written twice. `pnpm run test:docs-site` fails when a feature README, an example README or a
+  guide is not a page of it.
+
 ## Changesets and pull requests
 
 Run `pnpm changeset` for every user-visible package change. The summary should explain the outcome

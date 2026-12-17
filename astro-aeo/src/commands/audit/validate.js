@@ -27,8 +27,11 @@ import { validateCorpusArtifacts } from './validate-corpus.js';
 /**
  * Validate a built dist directory for AEO output correctness.
  *
+ * `skipCodeLinks` is set by the audit only (see `validateCorpusArtifacts`); the `validate`
+ * command never sets it, so its output stays as it is.
+ *
  * @param {string} distDir
- * @param {{ base?: string }} [opts]
+ * @param {{ base?: string; skipCodeLinks?: boolean }} [opts]
  * @returns {ValidateResult}
  */
 export function validateDist(distDir, opts = {}) {
@@ -43,7 +46,7 @@ export function validateDist(distDir, opts = {}) {
     return { ok: false, errors, warnings, pagesChecked: 0, artifactsChecked: 0, sitemapsChecked: 0 };
   }
 
-  const corpus = validateCorpusArtifacts(distDir, requestedBase, { errors, warnings });
+  const corpus = validateCorpusArtifacts(distDir, requestedBase, { errors, warnings }, { skipCodeLinks: opts.skipCodeLinks });
   const base = corpus.base;
   const htmlFiles = walk(distDir, '.html');
   if (htmlFiles.length === 0) {

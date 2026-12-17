@@ -60,6 +60,23 @@ jobs:
       - name: Starter CLI and scaffolding tests
         run: pnpm run test:starter
 
+  # The docs site, a private member that is not deployed: its node:test suite proves that
+  # every feature and example README is a page and that every link in them leads somewhere.
+  docs-site:
+    name: docs site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-ci
+      - name: Docs site types
+        run: pnpm run typecheck:docs-site
+      - name: Docs site sync tests
+        run: pnpm run test:docs-site
+
   test:
     name: test (astro ${{ matrix.astro }})
     runs-on: ubuntu-latest

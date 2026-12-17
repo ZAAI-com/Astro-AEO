@@ -1,0 +1,28 @@
+{
+  "name": "astro-aeo-docs-site",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Documentation website of Astro-AEO: a Starlight site built with Astro-AEO from the READMEs of this repository. Not deployed and never published.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.1",
+    "astro-aeo": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  },
+  "scripts": {
+    "sync": "node src/sync/sync.js",
+    "dev": "node src/sync/sync.js && astro dev",
+    "build": "node src/sync/sync.js && astro build",
+    "audit": "astro-aeo audit dist",
+    "test": "node --test \"src/**/*.test.js\"",
+    "typecheck": "tsc --noEmit -p src"
+  }
+}

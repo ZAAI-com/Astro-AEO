@@ -1,0 +1,13 @@
+<!-- Source of readme-header-dark.png, an image of the repository's README. After a change, export the PNG again with docs/assets/export-png.sh. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" width="1280" height="440" role="img" aria-label="Astro-AEO: your Astro site, ready for every AI search">
+<defs><radialGradient id="glow" cx="88%" cy="0%" r="75%"><stop offset="0" stop-color="#8D46E7" stop-opacity="0.34"/><stop offset="1" stop-color="#8D46E7" stop-opacity="0"/></radialGradient><clipPath id="card"><rect width="1280" height="440" rx="28"/></clipPath></defs>
+<rect width="1280" height="440" rx="28" fill="#030712"/>
+<rect width="1280" height="440" fill="url(#glow)" clip-path="url(#card)"/>
+<rect x="0.5" y="0.5" width="1279" height="439" rx="28" fill="none" stroke="#243044"/>
+<text x="640" y="186" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="116" text-anchor="middle" xml:space="preserve"><tspan fill="#f9fafb" font-weight="800">Astro-AEO</tspan></text>
+<text x="640" y="256" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="33" text-anchor="middle" xml:space="preserve"><tspan fill="#a3acba" font-weight="400">Your Astro site, ready for every AI search.</tspan></text>
+<rect x="351.5" y="318" width="95" height="52" rx="26" fill="#161f33" stroke="#243044"/><text x="399" y="351" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="21" text-anchor="middle" xml:space="preserve"><tspan fill="#b68cf5" font-weight="600">.md</tspan></text>
+<rect x="464.5" y="318" width="160" height="52" rx="26" fill="#161f33" stroke="#243044"/><text x="544.5" y="351" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="21" text-anchor="middle" xml:space="preserve"><tspan fill="#b68cf5" font-weight="600">llms.txt</tspan></text>
+<rect x="642.5" y="318" width="147" height="52" rx="26" fill="#161f33" stroke="#243044"/><text x="716" y="351" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="21" text-anchor="middle" xml:space="preserve"><tspan fill="#b68cf5" font-weight="600">JSON-LD</tspan></text>
+<rect x="807.5" y="318" width="121" height="52" rx="26" fill="#161f33" stroke="#243044"/><text x="868" y="351" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="21" text-anchor="middle" xml:space="preserve"><tspan fill="#b68cf5" font-weight="600">audit</tspan></text>
+</svg>

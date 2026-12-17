@@ -1,5 +1,6 @@
 // @ts-check
 import { closesFence, isListItem, openingFence } from '../corpus-blocks.js';
+import { htmlTableShape, isHtmlTableBlock } from './html-table.js';
 
 /** The line that opens every piece after the first, in English on every locale. */
 export const CONTINUED_MARKER = '(continued)';
@@ -16,12 +17,14 @@ const LIST_ITEM = /^( {0,3})([-+*]|\d{1,9}[.)])(?:[ \t]+|$)/;
 /**
  * Split a Markdown unit that alone exceeds the RAG token budget into pieces
  * that each start a record. Only a table (between rows, the header and
- * delimiter rows repeated), a list (between top-level items, nested and
- * continuation lines kept with their item, numbers kept) or a code fence
- * (between lines, each piece wrapped in the original opening fence and a
- * closing fence) is split; prose and headings never are. Every piece after
- * the first starts with `(continued)` and a blank line. The headings in front
- * of the block go with the first piece, headings trailing it with the last.
+ * delimiter rows repeated), an HTML table (between body rows, everything
+ * before and after them repeated, see `html-table.js`), a list (between
+ * top-level items, nested and continuation lines kept with their item,
+ * numbers kept) or a code fence (between lines, each piece wrapped in the
+ * original opening fence and a closing fence) is split; prose and headings
+ * never are. Every piece after the first starts with `(continued)` and a
+ * blank line. The headings in front of the block go with the first piece,
+ * headings trailing it with the last.
  * Pieces are filled greedily, each candidate measured on its complete text, so
  * a custom counter need not be additive. A piece over the budget is therefore
  * a single row, item or code line. A table or fence whose repeated part alone
@@ -94,6 +97,12 @@ function blockShape(kind, block) {
     return { items: lines.slice(1, closed ? -1 : undefined), repeated: `${open}\n${close}`, render: (items) => [open, ...items, close].join('\n') };
   }
   if (kind !== 'paragraph') return null;
+  if (isHtmlTableBlock(block)) {
+    const table = htmlTableShape(block);
+    if (!table) return null;
+    const { prefix, separator, suffix } = table;
+    return { items: table.items, repeated: `${prefix}${suffix}`, render: (items) => `${prefix}${items.join(separator)}${suffix}` };
+  }
   if (lines.length > 2 && lines[0].includes('|') && lines[1].includes('|') && TABLE_DELIMITER.test(lines[1])) {
     const header = `${lines[0]}\n${lines[1]}`;
     return { items: lines.slice(2), repeated: header, render: (items) => [header, ...items].join('\n') };

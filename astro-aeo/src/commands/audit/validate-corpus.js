@@ -10,6 +10,7 @@ import { normalizeCorpusManifest } from '../../content/corpus/corpus-manifest.js
 import { canonicalLanguage } from '../../base/shared/locale.js';
 import { isRecord } from '../../base/shared/object.js';
 import { compareCodeUnits } from '../../base/shared/compare.js';
+import { maskMarkdownCode } from './regions.js';
 
 const HASH = /^sha256:[a-f\d]{64}$/;
 const ARTIFACT_KINDS = new Set(['index', 'full', 'small', 'chunk', 'alias', 'rag']);
@@ -25,11 +26,16 @@ const decoder = new TextDecoder('utf-8', { fatal: true });
  * family and chunk from the filesystem. The standalone validator never imports
  * a configured custom tokenizer.
  *
+ * `skipCodeLinks` is the audit's: a link inside a fenced code block or a code span is a quoted
+ * sample, so its target is not reported as missing. `validate` leaves it off and follows every
+ * link, because its output is frozen.
+ *
  * @param {string} distDir
  * @param {string} requestedBase
  * @param {FindingOutput} out
+ * @param {{ skipCodeLinks?: boolean }} [options]
  */
-export function validateCorpusArtifacts(distDir, requestedBase, out) {
+export function validateCorpusArtifacts(distDir, requestedBase, out, options = {}) {
   const manifestPath = join(distDir, 'llms', 'manifest.json');
   const corpusFiles = discoverCorpusFiles(distDir, requestedBase);
   /** @type {Set<string>} */
@@ -63,7 +69,7 @@ export function validateCorpusArtifacts(distDir, requestedBase, out) {
     validateManifestFormatting(manifestPath, manifest, out);
     artifactsChecked += validateManifestRecords(distDir, manifest, manifestBase, referencedMarkdown, out);
   } else {
-    artifactsChecked += validateDiscoveredFiles(distDir, corpusFiles, requestedBase, referencedMarkdown, out);
+    artifactsChecked += validateDiscoveredFiles(distDir, corpusFiles, requestedBase, referencedMarkdown, out, options.skipCodeLinks === true);
   }
 
   return {
@@ -304,8 +310,9 @@ function validateManifestRecords(distDir, manifest, base, referencedMarkdown, ou
  * @param {string} base
  * @param {Set<string>} referencedMarkdown
  * @param {FindingOutput} out
+ * @param {boolean} skipCodeLinks
  */
-function validateDiscoveredFiles(distDir, files, base, referencedMarkdown, out) {
+function validateDiscoveredFiles(distDir, files, base, referencedMarkdown, out, skipCodeLinks) {
   let checked = 0;
   const byPathname = new Map(files.map((entry) => [entry.pathname, entry]));
   for (const file of files) {
@@ -345,10 +352,14 @@ function validateDiscoveredFiles(distDir, files, base, referencedMarkdown, out) 
     if (unclosedFence(text)) {
       error(out, 'corpus-chunk-fence', `corpus file contains an unclosed fenced code block: ${file.pathname}`, file.pathname);
     }
+    // A page may quote a link in code, such as a sample `llms.txt` in a fenced block. For the
+    // audit that is text, not a link: only a target that some link outside code names is followed.
+    const followed = skipCodeLinks ? new Set(extractLinks(maskMarkdownCode(text))) : null;
     for (const href of extractLinks(text)) {
       const pathname = localLinkPath(href);
       if (!pathname) continue;
       if (pathname.endsWith('.md')) referencedMarkdown.add(pathname);
+      if (followed && !followed.has(href)) continue;
       if ((pathname.endsWith('.md') || pathname.endsWith('.txt')) && !regularNonSymlink(deployedPathToFile(distDir, pathname, base))) {
         error(out, pathname.endsWith('.md') ? 'missing-md' : 'corpus-link-missing', `${file.pathname} references a missing file: ${href}`, file.pathname);
       }

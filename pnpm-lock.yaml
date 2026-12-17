@@ -295,13 +295,32 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
+  bundles/docs-site:
+    dependencies:
+      '@astrojs/starlight':
+        specifier: ^0.43.3
+        version: 0.43.3(astro@7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.0.2)
+      astro:
+        specifier: ^7.5.1
+        version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(yaml@2.9.1)
+      astro-aeo:
+        specifier: workspace:*
+        version: link:../../astro-aeo
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
   examples/blog:
     dependencies:
       astro:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
 
   examples/commerce:
@@ -310,7 +329,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
 
   examples/emdash:
@@ -325,7 +344,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
       emdash:
         specifier: 1.7.1
@@ -349,7 +368,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
       emdash:
         specifier: 1.7.1
@@ -376,7 +395,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
       emdash:
         specifier: 1.7.1
@@ -407,7 +426,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
       emdash:
         specifier: 1.7.1
@@ -431,7 +450,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
       emdash:
         specifier: 1.7.1
@@ -455,7 +474,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
       emdash:
         specifier: 1.7.1
@@ -473,7 +492,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
 
   examples/local-business:
@@ -482,7 +501,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
 
   examples/marketing:
@@ -491,7 +510,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
 
   examples/saas:
@@ -500,7 +519,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
 
   examples/ssr:
@@ -512,7 +531,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
 
   examples/starlight:
@@ -524,7 +543,7 @@ importers:
         specifier: ^7.5.1
         version: 7.5.1(@netlify/blobs@11.1.13(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/functions@3.13.0(ws@8.23.1))(esbuild@0.28.2)(yaml@2.9.1)
       astro-aeo:
-        specifier: ^2.0.0
+        specifier: ^2.5.0
         version: link:../../astro-aeo
 
 packages:

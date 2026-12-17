@@ -11,11 +11,17 @@
 // with its relative links re-based: each target is resolved against the source file's
 // folder, then written relative to the package folder, while absolute URLs, root-absolute
 // paths and pure `#anchors` stay. Fenced code and inline code spans are never touched.
+// An image outside the package folder is the exception: the published folder does not hold
+// it and a path that climbs out of that folder is not known to load on npm, so the copy
+// names it by its address on the default branch (`raw.githubusercontent.com/<repository>/main/`).
 // LICENSE is copied byte for byte.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, posix, relative, sep } from 'node:path';
 import { isEntryPoint } from '../ops/lib/entry.mjs';
 import { PACKAGE_ROOT, REPO_ROOT } from '../ops/lib/paths.mjs';
+
+/** The branch whose files the package README's images are loaded from. */
+export const IMAGE_BRANCH = 'main';
 
 /** Files the package ships as copies, by package file name, with their repository-relative source. */
 export const SOURCES = /** @type {const} */ ({ 'README.md': 'README.md', LICENSE: 'LICENSE' });
@@ -48,18 +54,81 @@ export function rebaseTarget(target, folder, sourceFolder = '') {
 }
 
 /**
+ * Where a GitHub repository serves the bytes of its files on a branch, from the
+ * `repository.url` of a manifest.
+ *
+ * @param {string} repositoryUrl For example `git+https://github.com/ZAAI-com/Astro-AEO.git`.
+ * @param {string} [branch]
+ * @returns {string} Without a trailing slash.
+ */
+export function rawBaseUrl(repositoryUrl, branch = IMAGE_BRANCH) {
+  const match = /github\.com[/:]([^/]+)\/([^/#]+?)(?:\.git)?\/?$/.exec(repositoryUrl);
+  if (!match) throw new Error(`Not a GitHub repository URL: ${repositoryUrl}`);
+  return `https://raw.githubusercontent.com/${match[1]}/${match[2]}/${branch}`;
+}
+
+/**
+ * One image source re-based like a link, except that an image outside the package folder
+ * is named by its address under `rawBase`.
+ *
+ * @param {string} target The image source as written.
+ * @param {string} folder The package folder, repository-relative.
+ * @param {string} [sourceFolder] The source file's folder; empty for the repository root.
+ * @param {string} [rawBase] From `rawBaseUrl`. Without it the image is re-based like a link.
+ * @returns {string}
+ */
+export function rebaseImageTarget(target, folder, sourceFolder = '', rawBase = '') {
+  const rebased = rebaseTarget(target, folder, sourceFolder);
+  if (!rawBase || !rebased.startsWith('../')) return rebased;
+  const fromRoot = posix.normalize(posix.join(folder, rebased));
+  // A path that leaves the repository has no address there: leave it as a link would be.
+  return fromRoot.startsWith('..') ? rebased : `${rawBase}/${fromRoot}`;
+}
+
+/**
+ * Whether the `](` at `close` ends the label of an image (`![alt](`), not of a link. Walks
+ * back to the bracket that opens the label, so the link around a badge,
+ * `[![alt](image)](link)`, is told apart from the badge in it.
+ *
+ * @param {string} text
+ * @param {number} close Index of the `]`.
+ */
+function closesImageLabel(text, close) {
+  let depth = 0;
+  for (let index = close; index >= 0; index -= 1) {
+    if (text[index] === ']') depth += 1;
+    else if (text[index] === '[') {
+      depth -= 1;
+      if (depth === 0) return index > 0 && text[index - 1] === '!';
+    }
+  }
+  return false;
+}
+
+/**
  * Re-bases every relative link of a Markdown document in `sourceFolder` for a copy in
- * `folder`: inline links and images, reference definitions, and `href`/`src` attributes of
- * inline HTML.
+ * `folder`: inline links and images, reference definitions, and the `href`, `src` and
+ * `srcset` attributes of inline HTML. With `rawBase`, an image outside `folder` (a Markdown
+ * image, `src` or `srcset`) is written as an absolute address instead.
  *
  * @param {string} markdown
  * @param {string} folder
  * @param {string} [sourceFolder] Empty for the repository root.
+ * @param {string} [rawBase] From `rawBaseUrl`.
  * @returns {string}
  */
-export function rebaseMarkdownLinks(markdown, folder, sourceFolder = '') {
+export function rebaseMarkdownLinks(markdown, folder, sourceFolder = '', rawBase = '') {
   /** @param {string} target */
   const rebase = (target) => rebaseTarget(target, folder, sourceFolder);
+  /** @param {string} target */
+  const rebaseImage = (target) => rebaseImageTarget(target, folder, sourceFolder, rawBase);
+  // `srcset` lists candidates, each a source and an optional width or density.
+  /** @param {string} value */
+  const rebaseSrcset = (value) =>
+    value
+      .split(',')
+      .map((candidate) => candidate.replace(/^(\s*)(\S+)/, (_match, space, source) => `${space}${rebaseImage(source)}`))
+      .join(',');
   /** @type {string | null} */
   let fence = null;
   return markdown
@@ -86,7 +155,9 @@ export function rebaseMarkdownLinks(markdown, folder, sourceFolder = '') {
         .map((part, index) => {
           // split() with two groups yields text, span, inner backticks, text, ...
           if (index % 3 !== 0) return index % 3 === 1 ? part : '';
-          return part.replace(/(\]\(\s*)(<[^>]*>|[^)\s]+)/g, (_match, head, raw) => `${head}${rewrap(raw, rebase)}`).replace(/(\b(?:href|src)=")([^"]*)(")/g, (_match, head, target, tail) => `${head}${rebase(target)}${tail}`);
+          return part
+            .replace(/(\]\(\s*)(<[^>]*>|[^)\s]+)/g, (_match, head, raw, offset, whole) => `${head}${rewrap(raw, closesImageLabel(whole, offset) ? rebaseImage : rebase)}`)
+            .replace(/(\b(href|src|srcset)=")([^"]*)(")/g, (_match, head, name, target, tail) => `${head}${name === 'href' ? rebase(target) : name === 'src' ? rebaseImage(target) : rebaseSrcset(target)}${tail}`);
         })
         .join('');
     })
@@ -112,6 +183,19 @@ function rewrap(raw, change) {
  */
 export function expectedCopies(repoRoot = REPO_ROOT, packageRoot = PACKAGE_ROOT) {
   const folder = relative(repoRoot, packageRoot).split(sep).join('/');
+  /** @type {string | undefined} */
+  let rawBase;
+  /** The image base of the package, read only when a README is synced (a scratch package may have no manifest). */
+  const imageBase = () => {
+    if (rawBase === undefined) {
+      try {
+        rawBase = rawBaseUrl(JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')).repository?.url ?? '');
+      } catch {
+        rawBase = '';
+      }
+    }
+    return rawBase;
+  };
   return SYNCED.map((file) => {
     const source = SOURCES[file];
     const text = readFileSync(join(repoRoot, source), 'utf8');
@@ -119,7 +203,7 @@ export function expectedCopies(repoRoot = REPO_ROOT, packageRoot = PACKAGE_ROOT)
     return {
       file,
       source,
-      expected: file === 'README.md' ? rebaseMarkdownLinks(text, folder, sourceFolder) : text,
+      expected: file === 'README.md' ? rebaseMarkdownLinks(text, folder, sourceFolder, imageBase()) : text,
       path: join(packageRoot, file),
     };
   });

@@ -2,6 +2,88 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 2.5.0
+
+### Minor Changes
+
+- aa42e63: RAG records now also split an HTML table that alone exceeds `corpus.rag.maxTokens`, as they split
+  a Markdown table. Companions keep a table as HTML when it has merged cells (`colspan`,
+  `rowspan`) or lists and paragraphs in its cells, and such a table used to stay whole as one
+  `oversized` record with a `rag-chunk-over-budget` warning. It is now cut between the rows of its
+  body. Every piece repeats the opening `<table>` tag, any caption, the header rows and `<tbody>`
+  before its rows and `</tbody></table>` after them, so each piece is a complete table, and every
+  piece after the first starts with the line `(continued)`. The header rows are those of
+  `<thead>`, or without one the leading rows of only `<th>` cells. Rows that a body cell's
+  `rowspan` covers stay in one piece. A table the cut cannot keep intact (a nested table, a
+  `<tfoot>`, a second `<thead>` or `<tbody>`, a comment or script inside it, a row without its end
+  tag) stays whole and flagged as before. Only pages with such a table get different records (that
+  table's text and hashes, and the ordinals and IDs of the chunks after it). The processing cache
+  stage moves to `rag-records-v3`, so records cached by 2.4.0 are recomputed.
+
+### Patch Changes
+
+- a544f9d: `astro-aeo audit` no longer reports a link that a page only quotes in code as a missing file. A
+  page that shows a sample `llms.txt` in a fenced code block, or a link in a code span, puts that
+  text into `llms-full.txt`, and the audit followed it as a real link: `missing-md` or
+  `corpus-link-missing` for a file the site never meant to have. The audit now follows only targets
+  that a link outside code names. `astro-aeo validate` is unchanged and still follows every link.
+- a1c32e7: The README is a new front page: a header image, a quick start that is one prompt for an AI coding
+  assistant, pictures of what a build contains and of a page before and after, features grouped by
+  what they do, a documentation table grouped by task, and a short FAQ. It says plainly that making a
+  site ready for AI search is the first step, as on-site work is for SEO. Apart from the GitHub
+  Action workflow and the 2.0 migration notes it holds no code any more: every other snippet moved to
+  the page of its feature, and each of those pages (`src/<area>/<feature>/README.md`, shipped in the
+  package) now opens the same way, with the smallest example and its real output, how to check it
+  works and an options table. The GitHub Action example, also on the audit page
+  (`src/commands/audit/README.md`), pins `actions/checkout` v7.0.1 by commit SHA (was `@v4`). No
+  behavior changes.
+- 858d15e: The README no longer says that a Markdown copy is "roughly 20 to 30 percent smaller in tokens"
+  than its HTML, a figure nothing in the repository measured. It now quotes a measurement: the
+  static example projects are built and their pages compared as HTML and as Markdown, in bytes and
+  in tokens counted with the package's approximate counter (`pnpm run measure:examples`, in the
+  repository). The front page shows the range over those sites with the date and version of the
+  measurement, and each example's README shows its own figures. The full release gate fails when an
+  example's build no longer matches what its README quotes. No behavior changes.
+- 19ffa6e: The README and every feature page (`src/<area>/<feature>/README.md`, shipped in the package) now
+  back their claims with numbers: the front page ends each section with a line "In numbers", and
+  each feature page has a section "Numbers and proof" with its options, its audit rules, the standard
+  it follows and the limits a release must pass. A generator reads every number from the code (the
+  rule registry, the configuration shape, the CLI, `action.yml`, the benchmark ceilings), and a test
+  fails when a README is out of date, so none is typed by hand. The GitHub Action example on the
+  front page and on the audit page comes from the same generator and always names the current
+  version. No behavior changes.
+
+  Benchmark regression explanation: The npm tarball is about 11% larger packed and 10% larger
+  unpacked than the 2.3.0 baseline, primarily because it ships expanded feature READMEs. We keep
+  the examples and troubleshooting guidance available to installed-package users; the tarball
+  remains under the 1 MB packed and 3 MB unpacked release ceilings.
+
+- a327041: Starlight: a page that falls back to its rendered content (`authored-source-fallback`, for example
+  MDX that renders a component or an expression) now gets the same frame in its companion as a page
+  whose source is converted. The page title comes first as the top-level heading, and the
+  Previous, Next, edit and source links follow the content as `links` configures them. Before,
+  such a companion started with the first paragraph, so the audit raised `markdown-no-h1` for it,
+  and it had no footer. Rendered content that already has a top-level heading keeps its own,
+  once. Companions, `llms-full.txt`, chunk files and RAG records change for these pages only.
+  A converted page now follows the same rule: when its Markdown body has its own `# ` heading
+  outside code fences, the title is no longer added above it, so the companion has one top-level
+  heading, not two.
+
+  Companions extracted from rendered HTML drop a heading's permalink: a link whose fragment names
+  the heading it sits in or beside. Starlight puts such a link after every heading, and its hidden
+  label came through as a line like `[Section titled “Current integrations”](#current-integrations)`
+  (`[Abschnitt betitelt „…“](#…)` in German) under each heading. The same applies to a `#` or `¶`
+  link inside a heading from other tools. An inline permalink with letters or numbers of its own,
+  not counting hidden icons or screen-reader labels, stays a link. Links to other fragments stay
+  too. This changes the companions of every site whose headings carry such links; the extraction
+  cache is recomputed.
+
+  The audit README now says which pages `editorial-missing-attribution` (an `audit --heuristics`
+  note) treats as articles. Every Starlight page counts, because Starlight sets `og:type` to
+  `article` and the plugin adds a `TechArticle`, and `metadata: { fillMissing: true, defaults: {
+  author } }` satisfies the rule for the whole site. It used to say that generic pages are not
+  treated as articles.
+
 ## 2.4.0
 
 ### Minor Changes

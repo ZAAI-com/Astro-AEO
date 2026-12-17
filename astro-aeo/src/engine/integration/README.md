@@ -1,14 +1,211 @@
-# How It Works
+# Getting started and how it works
 
-Astro-AEO hooks into Astro's standard integration lifecycle. Build and runtime processing share the
-same staged discovery, extraction, normalization, metadata, graph, validation, and artifact logic.
-On `astro build`, generated files and targeted HTML enrichments are buffered until validation and
-ownership checks finish, then committed atomically. No separate package build step, external
-service, or network self-fetch is required. Redirect stubs and non-HTML outputs are skipped.
+Astro-AEO is an Astro integration: add it to your Astro configuration, and every build writes a Markdown copy of each page, an `llms.txt` index, an `llms-full.txt` with all your content and a sitemap beside your HTML. AI assistants and answer engines can read those files instead of picking your content out of the HTML. That makes the site ready for AI search; as with SEO, this on-site work is the first step, not the whole job.
 
-In `astro dev`, a middleware serves `robots.txt`, `domain-profile.json`, and `.md` companions live, and renders the aggregate corpora on request. `pages.devDynamicDiscovery` defaults to `'startup'`, so prerendered dynamic routes are enumerated in development as well; see [Dynamic routes and catalogs](../../content/page/README.md#dynamic-routes-and-catalogs) for what each mode does, when a restart is needed, and how overlapping dynamic route patterns are handled. On-demand, CMS-only, and other externally inventoried paths still need a `pages.catalogs` module, and the build output remains the source of truth. If your project redirects its own `/404`, those paths are matched by development-only injected routes so the redirect cannot intercept them; see [Serving .md companions](../../request/serving/README.md#serving-md-companions).
+Read this page to install the package, to see what the first build writes, and to learn what Astro-AEO does in a build, in `astro dev` and when a build fails. Nothing needs configuring: `aeo()` with no options works.
 
-Last-modified dates come from `<meta property="article:modified_time">` when present, otherwise from the git commit history of a static route's source file. Emit `article:modified_time` for precise dates on content-collection pages.
+## Install
+
+Add the package to an Astro project:
+
+```bash
+# with Astro's installer (adds the integration to your config)
+npx astro add astro-aeo
+
+# or install manually
+bun add astro-aeo
+# npm install astro-aeo
+```
+
+Astro-AEO requires Astro 6 or newer and Node 22.22.1 or newer. Projects on Astro 5 or Node 20 can stay on Astro-AEO 1.6.x.
+
+If you installed manually, add the integration yourself. Set Astro's `site` as well: without it no sitemap can be generated.
+
+```js
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+import aeo from 'astro-aeo';
+
+export default defineConfig({
+  site: 'https://yoursite.com',
+  integrations: [aeo()],
+});
+```
+
+Then build:
+
+```bash
+astro build
+```
+
+- **Starlight and EmDash sites** use [`starlightAeo()`](../../platforms/starlight/README.md) or [`emdashAeo()`](../../platforms/emdash/README.md) instead of `aeo()`. Each registers Astro-AEO with the right defaults for that framework.
+- **With an AI assistant.** Paste the [setup prompt](https://github.com/ZAAI-com/Astro-AEO/blob/main/astro-aeo/docs/SETUP_PROMPT.md) into Claude Code, Cursor or a similar assistant pointed at your Astro project, and it installs and configures Astro-AEO for you. It detects Starlight and EmDash sites and sets them up with `starlightAeo()` or `emdashAeo()`.
+
+**Installing from git.** Install from the npm registry as shown above. Astro-AEO ships as plain ESM with no build step, so pnpm can also install it straight from git. The package lives in the repository's `astro-aeo/` folder, which pnpm selects with `path:` (add a branch, tag or commit before it, as in `#main&path:/astro-aeo`):
+
+```bash
+pnpm add "github:ZAAI-com/Astro-AEO#path:/astro-aeo"
+```
+
+npm, yarn and Bun cannot install a package from a folder inside a git repository, so use the registry with them.
+
+## Example
+
+The [blog example](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples/blog) has two pages, `/` and `/blog/first-post/`. With `aeo()` and no options, `astro build` ends with these lines (shortened: timestamps and Astro's own lines are left out):
+
+```text
+[astro-aeo] astro-aeo: emitted 2 .md companion files
+[astro-aeo] astro-aeo: planned 2 corpus artifact(s)
+[@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+[astro-aeo/sitemap-finalizer] astro-aeo: emitted /sitemap.xml
+[astro-aeo] astro-aeo: artifact registry wrote 5 artifact(s): dotmd=2, llmsFullTxt=1, llmsTxt=1, sitemapAlias=1
+```
+
+The build folder (the folder `astro build` writes, `dist`) now holds seven new files beside the two HTML pages:
+
+```text
+$ find dist -type f | sort
+dist/blog/first-post.md
+dist/blog/first-post/index.html
+dist/index.html
+dist/index.md
+dist/llms-full.txt
+dist/llms.txt
+dist/sitemap-0.xml
+dist/sitemap-index.xml
+dist/sitemap.xml
+```
+
+| File | What it is | Explained on |
+|---|---|---|
+| `index.md`, `blog/first-post.md` | The companion of each page: its Markdown copy, at the page's URL with `.md` | [Markdown companions](../../content/markdown/README.md) |
+| `llms.txt` | An index with one line per page | [llms.txt and llms-full.txt](../../content/corpus/README.md) |
+| `llms-full.txt` | The content of every page in one file | the same page |
+| `sitemap-index.xml`, `sitemap-0.xml` | The sitemap, written by the official `@astrojs/sitemap`, which Astro-AEO registers for you | [Sitemap](../../discovery/sitemap/README.md) |
+| `sitemap.xml` | A copy of the sitemap index at the conventional path | the same page |
+
+`dist/index.md` is the home page as Markdown:
+
+```markdown
+# Field Notes: A Blog About Static Sites
+
+This example page carries enough plain prose for a useful Markdown companion. It explains what the page is for, who it helps, and what a reader can do next, in ordinary sentences an answer engine can quote. Replace this text with your own content and keep each page focused on one question.
+
+[Read the first post](https://www.example.com/blog/first-post/)
+
+_Last modified: 2026-12-16_
+```
+
+`dist/llms.txt` lists both pages:
+
+```markdown
+# Field Notes: A Blog About Static Sites
+
+## Home
+
+- [Field Notes: A Blog About Static Sites](/index.md): Notes on building fast static sites.
+
+## Pages
+
+- [Why Static Sites Still Win in Practice](/blog/first-post.md): The case for shipping plain files.
+```
+
+Each eligible page (one that can be indexed and has not opted out) also gains two elements in its `<head>`: a managed Schema.org graph with a stable canonical URL, and a link to its companion. In `dist/index.html`:
+
+```html
+<script type="application/ld+json" data-astro-aeo-graph>{"@context":"https://schema.org","@graph":[{"@id":"https://www.example.com/#website","@type":"WebSite","inLanguage":"en","url":"https://www.example.com/"},{"@id":"https://www.example.com/#webpage","@type":"WebPage","description":"Notes on building fast static sites.","inLanguage":"en","name":"Field Notes: A Blog About Static Sites","url":"https://www.example.com/"}]}</script>
+<link rel="alternate" type="text/markdown" href="/index.md">
+```
+
+That is everything the defaults write. `robots.txt` (`discovery.robots`), the domain profile (`site.profile`, the identity file at `/.well-known/domain-profile.json`), the URL map (`corpus.urlMap`) and the experimental schema files (`schema.corpus`) are off until you turn them on. Every option is optional, and the [configuration reference](../config/README.md) lists each one with its default.
+
+## Check it works
+
+```bash
+astro build
+npx astro-aeo audit
+```
+
+`audit` reads the build folder and reports what it finds, by category. Given no path, it finds the build folder itself (see [the build folder](../../commands/cli/README.md#the-build-folder)). For the example above:
+
+```text
+metadata
+  ! [og-description-length] og:description length should be 50-200 characters (found 36): / (/)
+  ! [og-description-length] og:description length should be 50-200 characters (found 34): /blog/first-post (/blog/first-post)
+
+  discovery                100
+  metadata                  90
+  markdown                 100
+  structured-data          100
+  links                    100
+  build                    100
+  corpus: unknown (Corpus artifacts were not inspected.)
+  internationalization: not-applicable (A multilingual inventory was not established.)
+  overall (advisory)     98.33
+
+astro-aeo audit: 0 error(s), 2 warning(s), 0 note(s) across 2 page(s) in dist
+```
+
+No errors: the build output is sound. The two warnings are about the example's own short descriptions. [Audit](../../commands/audit/README.md) explains every part of this report.
+
+In `astro dev`, `llms.txt` and the companions are served live: open `/llms.txt` or `/index.md` on the dev server.
+
+## How it works
+
+Astro-AEO hooks into Astro's standard integration lifecycle, so it runs inside `astro build` and `astro dev`. It requires no separate package build step, no external service and no request to your own site over the network.
+
+### What happens in a build
+
+- **One set of logic.** The build and the server (`astro dev`, or a deployed server answering a request) share the same staged logic: discovery, extraction, normalization, metadata, graph, validation and artifacts.
+- **One commit.** On `astro build`, the generated files and the targeted additions to your HTML (such as the two elements above) are held back until validation and the ownership checks finish. Ownership is which feature or project file may write a path. Then everything is committed atomically: all of it or none of it.
+- **What is skipped.** Redirect stubs and outputs that are not HTML.
+
+### What the dev server serves
+
+In `astro dev`, a middleware (code that answers a request before your pages do) serves `robots.txt`, the domain profile (`/.well-known/domain-profile.json`) and the `.md` companions live, and builds `llms.txt` and the rest of the corpus (the `llms.txt` family of files) on request.
+
+- **Dynamic routes.** `pages.devDynamicDiscovery` defaults to `'startup'`, so prerendered dynamic routes are listed in development as well. [Dynamic routes and catalogs](../../content/page/README.md#dynamic-routes-and-catalogs) says what each mode does, when a restart is needed, and how overlapping dynamic route patterns are handled.
+- **Pages only a catalog can list.** Pages that render on demand, pages that exist only in a CMS and other paths whose list lives outside the project still need a `pages.catalogs` module.
+- **The build output remains the source of truth.** The dev server shows a preview of it.
+- **A project that redirects its own `/404`.** Astro-AEO's paths are then matched by routes that are injected in development only, so the redirect cannot intercept them. See [what changes in `astro dev` when a project redirects its own /404](../../request/serving/README.md#what-changes-in-astro-dev-when-my-project-redirects-its-own-404).
+
+### Where last-modified dates come from
+
+The "Last modified" line of a companion comes from `<meta property="article:modified_time">` when the page has one. Otherwise it comes from the git commit history of a static route's source file (a route without parameters, such as `src/pages/about.astro`). When git has no history for that file (git is not installed, the project is not a repository, or the file was never committed), the file's modification time on disk is used.
+
+Emit `article:modified_time` for precise dates on content-collection pages.
+
+## When a build fails
+
+Astro-AEO writes nothing until its last step, which commits every file at once. Until then, two things are pending:
+
+- **Private source markers are still in the built HTML** (`data-astro-aeo-marker`, `data-astro-aeo-head`). A marker carries a page's source and metadata from the page to the build, and it is always removed before anything is published (see [the source marker](../../content/page/README.md#source-marker)).
+- **The locks of the processing cache and of IndexNow are held.**
+
+Astro runs the end-of-build step (`astro:build:done`) of each integration one after another and stops at the first that throws. Each way a build can fail after Astro-AEO's step has started is cleaned up, and the error you see is always the original one:
+
+- **Astro-AEO's own build step throws.** It removes the markers straight from the built HTML and releases the locks, then rethrows the original error.
+- **The last step throws**, before or during the commit. That step is Astro-AEO's sitemap finalizer. It applies only the marker removals that were staged, releases the locks, then rethrows the original error.
+- **An integration listed after `aeo()` throws** (your project's own, or the sitemap integration Astro-AEO adds), so the last step never runs. The Astro CLI then exits with status 1, and Astro-AEO cleans up while the process exits: it removes the markers and releases the locks of every build that did not finish. This applies to `astro build` only, never to `astro dev` or `astro preview`.
+
+A page whose markers cannot be removed is reported as `artifact-redaction-failed`. That report never replaces the original error.
+
+What cannot be covered:
+
+- **An integration or adapter that fails before Astro-AEO's step runs.** Nothing was staged, so Astro-AEO has nothing to clean up, and the markers stay in the failed output.
+- **A process that is killed by a signal.** No code runs. The locks free themselves, because a later build reclaims a lock whose process is gone. The markers stay in the failed output until the next build replaces it.
+- **A host program that catches the build error and keeps running** (for example a script that calls Astro's `build()` and continues). The cleanup then happens only when that process exits.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Needs:** Astro 6.0.0 or newer and Node 22.22.1 or newer.
+- **Runtime dependencies:** 5 (`@astrojs/sitemap`, `linkedom`, `schema-dts`, `turndown` and `yaml`).
+- **Options:** 110, none required.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
 
 ## Working on this code
 
@@ -163,38 +360,7 @@ Build orchestration (`build-done.js` and `build-stages/`):
 - When the inventory is incomplete (a catalog failed or a descriptor was refused, a page's HTML was
   unreadable, or a plugin lost a page), the writer withholds stale deletion and the processing
   cache does not sweep.
-
-### When a build fails
-
-Nothing is written until the sitemap finalizer commits the writer, and Astro runs the
-`astro:build:done` hooks one after another, stopping at the first that throws. The private source
-markers (`data-astro-aeo-marker`, `data-astro-aeo-head`) are still in the built HTML until then,
-and the processing cache and IndexNow locks are held. Each way a build can fail after Astro-AEO's
-step is cleaned up:
-
-- **A stage inside `onBuildDone` throws.** Its catch removes the markers straight from the built
-  HTML and releases the locks, then rethrows the original error.
-- **The sitemap finalizer throws** before or inside `report()`. It calls `writer.abort(error)`,
-  which applies only the staged redactions and settles the writer (releasing the locks), then
-  rethrows the original error.
-- **An integration listed after `aeo()` throws** (a project's own, or the sitemap integration
-  Astro-AEO adds), so the finalizer never runs. `onBuildDone` arms `uncommitted-builds.js` once its
-  writer exists, only from `hooks/astro-build-done.js` (never in `astro dev` or `astro preview`).
-  The Astro CLI then ends with `process.exit(1)`, and the `'exit'` listener aborts every writer
-  that has not settled. The whole abort path is synchronous (file reads and writes, lock release,
-  the manifest rewrite), because an `'exit'` listener cannot wait. A writer that settles (it
-  committed, failed in its commit, or was aborted) disarms itself through `onSettled`. Nothing
-  drains the set at the next `astro:config:setup`, because two builds may run in one process.
-
-What cannot be covered:
-
-- An integration or adapter that fails before Astro-AEO's step runs. Nothing was staged, so
-  Astro-AEO has nothing to clean up, and the markers stay in the failed output.
-- A process that is killed by a signal. No code runs. The locks free themselves, because a later
-  build reclaims a lock whose process is gone; the markers stay in the failed output until the
-  next build replaces it.
-- A host program that catches the build error and keeps running (for example a script that calls
-  Astro's `build()` and continues). The cleanup then happens only when that process exits.
+- A build that fails after `onBuildDone` returned, because an integration listed after `aeo()` threw and the sitemap finalizer never ran, is cleaned up when the process exits. `onBuildDone` arms `uncommitted-builds.js` once its writer exists, only from `hooks/astro-build-done.js` (never in `astro dev` or `astro preview`). The Astro CLI then ends with `process.exit(1)`, and the `'exit'` listener aborts every writer that has not settled. The whole abort path is synchronous (file reads and writes, lock release, the manifest rewrite), because an `'exit'` listener cannot wait. A writer that settles (it committed, failed in its commit, or was aborted) disarms itself through `onSettled`. Nothing drains the set at the next `astro:config:setup`, because two builds may run in one process. [When a build fails](#when-a-build-fails) says the same for users.
 
 ### Tests
 

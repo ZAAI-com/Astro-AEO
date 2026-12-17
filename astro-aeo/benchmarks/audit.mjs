@@ -7,14 +7,13 @@ import { parseArgs } from 'node:util';
 import { auditDist } from '../src/commands/audit/local.js';
 import { createAuditReport, serializeAuditReport } from '../src/commands/audit/report.js';
 import { generateAuditFixture } from './audit-fixture.mjs';
+import { AUDIT_CEILINGS } from './thresholds.mjs';
 
 // Offline audit of a generated site: wall time, peak heap, and proof that two runs
 // serialize to the same bytes. `--enforce` applies the ceilings below.
 const { values } = parseArgs({ options: { pages: { type: 'string', default: '10000' }, enforce: { type: 'boolean', default: false } } });
 const pages = Number(values.pages);
-// Measured at 1.4.0 on a developer laptop: 10,000 pages in under 3 s with a 69 MiB heap, and
-// linear from 1,000 pages. The ceilings leave a slow CI runner an order of magnitude.
-const CEILINGS = { secondsPer10k: 30, heapBytes: 512 * 1024 * 1024 };
+const CEILINGS = AUDIT_CEILINGS;
 
 // The audit refuses a root reached through a symbolic link, and macOS's tmpdir() is one
 // (/var is a link to /private/var), so resolve it the way the audit tests do.

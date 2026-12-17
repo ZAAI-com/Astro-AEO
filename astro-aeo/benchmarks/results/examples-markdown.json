@@ -1,0 +1,99 @@
+{
+  "measured": "2026-12-16",
+  "version": "2.4.0",
+  "tokenizer": "astro-aeo-approx@1",
+  "examples": {
+    "blog": {
+      "pages": 2,
+      "htmlBytes": 3157,
+      "markdownBytes": 789,
+      "htmlTokens": 1357,
+      "markdownTokens": 234,
+      "files": [
+        "llms.txt",
+        "llms-full.txt"
+      ],
+      "auditErrors": 0,
+      "auditWarnings": 2
+    },
+    "commerce": {
+      "pages": 2,
+      "htmlBytes": 3144,
+      "markdownBytes": 788,
+      "htmlTokens": 1336,
+      "markdownTokens": 228,
+      "files": [
+        "llms.txt",
+        "llms-full.txt"
+      ],
+      "auditErrors": 0,
+      "auditWarnings": 4
+    },
+    "i18n": {
+      "pages": 2,
+      "htmlBytes": 3135,
+      "markdownBytes": 811,
+      "htmlTokens": 1336,
+      "markdownTokens": 246,
+      "files": [
+        "llms.txt"
+      ],
+      "auditErrors": 0,
+      "auditWarnings": 3
+    },
+    "local-business": {
+      "pages": 1,
+      "htmlBytes": 1685,
+      "markdownBytes": 371,
+      "htmlTokens": 720,
+      "markdownTokens": 106,
+      "files": [
+        "llms.txt",
+        "llms-full.txt"
+      ],
+      "auditErrors": 0,
+      "auditWarnings": 0
+    },
+    "marketing": {
+      "pages": 2,
+      "htmlBytes": 3039,
+      "markdownBytes": 821,
+      "htmlTokens": 1288,
+      "markdownTokens": 245,
+      "files": [
+        "llms.txt",
+        "llms-full.txt",
+        "robots.txt"
+      ],
+      "auditErrors": 0,
+      "auditWarnings": 3
+    },
+    "saas": {
+      "pages": 2,
+      "htmlBytes": 3142,
+      "markdownBytes": 787,
+      "htmlTokens": 1336,
+      "markdownTokens": 232,
+      "files": [
+        "llms.txt",
+        "llms-full.txt"
+      ],
+      "auditErrors": 0,
+      "auditWarnings": 3
+    },
+    "starlight": {
+      "pages": 2,
+      "htmlBytes": 42645,
+      "markdownBytes": 815,
+      "htmlTokens": 19861,
+      "markdownTokens": 249,
+      "files": [
+        "llms.txt",
+        "llms-full.txt",
+        "sitemap.xml"
+      ],
+      "auditErrors": 0,
+      "auditWarnings": 12
+    }
+  }
+}

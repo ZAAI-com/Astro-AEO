@@ -64,3 +64,14 @@ file in any folder, so it updates `kit/config/.tool-versions`, which also pins t
 
 No new mandatory runtime dependency was introduced by this release. Core/runtime/edge import
 closures stay Node-free; Node JSONL sinks enter only supported generated server modules.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Needs:** Astro 6.0.0 or newer and Node 22.22.1 or newer.
+- **Adapters:** 5 (Node, Cloudflare, Netlify, Vercel and Deno). Every release builds a test site with each one and checks its answers locally, not on the hosts themselves.
+- **Optional peers:** Starlight 0.32.0 or newer and EmDash 1.0.1 or newer.
+- **Runtime dependencies:** 5 (`@astrojs/sitemap`, `linkedom`, `schema-dts`, `turndown` and `yaml`).
+
+<!-- /generated:numbers -->

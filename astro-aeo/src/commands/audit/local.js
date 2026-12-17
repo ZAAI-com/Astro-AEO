@@ -38,7 +38,8 @@ export function auditDist(distDir, options = {}) {
   if (existsSync(root) && !isUnlinkedDirectory(root)) {
     throw new UnsafeAuditRootError('build directory is reached through a symbolic link');
   }
-  const legacy = validateDist(root, { base: validatorBase(root, options.base) });
+  // Unlike `validate`, the audit does not follow a link that a corpus file only quotes in code.
+  const legacy = validateDist(root, { base: validatorBase(root, options.base), skipCodeLinks: true });
   /** @type {Finding[]} */
   const findings = [...legacy.errors, ...legacy.warnings].map(fromLegacyFinding);
   if (legacy.errors.some((finding) => finding.code === 'no-dist')) {

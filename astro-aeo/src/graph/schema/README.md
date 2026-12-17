@@ -1,86 +1,63 @@
-# Schema: graph API, JSON-LD components and Google profiles
+# JSON-LD components and the schema API
 
-## Schema graph API
+Astro-AEO gives you components that write structured data into a page as JSON-LD, the format search engines and AI assistants read to learn what a page is about: an FAQ, an article, a product, a breadcrumb trail and more. For entities that point at each other, `astro-aeo/schema` is an API that builds, checks and serializes a Schema.org graph.
 
-`astro-aeo/schema` provides pure graph helpers and full public vocabulary types from `schema-dts`:
+Read this page to pick a component, to give an entity a second type, to build a graph in code, or to check your data against Google's documented fields. The components need no configuration.
 
-```js
-import {
-  connect,
-  createGraph,
-  createId,
-  createOrganization,
-  createWebSite,
-  ref,
-  serializeGraph,
-  validateGraph,
-} from 'astro-aeo/schema';
+## Example
 
-const organization = createOrganization({
-  '@id': createId('https://example.com/#organization'),
-  name: 'Example',
-});
-const website = connect(
-  createWebSite({ '@id': createId('https://example.com/#website'), name: 'Example' }),
-  'publisher',
-  ref(organization),
-);
-const graph = createGraph([organization, website]);
-const result = validateGraph(graph, { siteUrl: 'https://example.com/' });
-const jsonLd = serializeGraph(result.graph, { siteUrl: 'https://example.com/' });
+Import a component and put it in the page. This is the component on the FAQ page of the [saas example](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples/saas):
+
+```astro
+---
+import { FaqJsonLd } from 'astro-aeo/components';
+---
+<head>
+  <FaqJsonLd items={[{ question: 'How often does Beacon check?', answer: 'Every sixty seconds from three regions.' }]} />
+</head>
 ```
 
-The package exports builders for `WebSite`, `WebPage`, `Person`, `Organization`, `Article`,
-`BlogPosting`, `TechArticle`, `BreadcrumbList`, `ImageObject`, `VideoObject`, `Product`,
-`SoftwareApplication`, `Service`, `Offer`, `FAQPage`, `HowTo`, `Event`, and `LocalBusiness`, plus
-`createThing`, `createEntity`, `createGraph`, `createId`, `ref`, `connect`, `mergeGraph`,
-`deduplicateGraph`, `validateGraph`, and `serializeGraph`.
+The built page holds this script:
 
-`createThing(type, input)` builds an entity of any Schema.org type that `schema-dts` knows, such
-as `createThing('Brand', { name: 'Example' })`. It behaves like the named builders, which are
-`createThing` with a fixed type: the input must be a plain object, the builder owns `@type`, and
-`@context` is rejected. In TypeScript, `type` offers completion and rejects a name that is no
-Schema.org type, and the input accepts only the properties `schema-dts` defines for that type.
-`type` is one type name or a list of two or more different names, such as
-`['SoftwareApplication', 'Product']`: the entity then carries every listed type, its `@type` is
-the list in the caller's order, and the input accepts a property any of the listed types defines.
-A type may be listed with its own parent (`['LocalBusiness', 'Organization']`). A list of fewer
-than two names, a blank or non-string name, a name with whitespace around it (`' Brand '`), or a
-name listed twice throws a `TypeError`, and TypeScript rejects a short list and a repeated name too.
+```html
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How often does Beacon check?","acceptedAnswer":{"@type":"Answer","text":"Every sixty seconds from three regions."}}]}</script>
+```
 
-`createEntity(entity)` validates structure only: a plain object with a non-empty `@type`, JSON
-values, safe IDs and no `@context`. It checks no property against the type, in TypeScript or at
-run time, so it is the unchecked way to write any entity, a `@type` array included.
+## Check it works
 
-User-authored IDs win. Equal-ID objects merge recursively, arrays deduplicate in semantic order,
-and scalar conflicts error unless `first` or `last` is explicitly selected. Same-document
-references must resolve, known same-site references can resolve across collected pages, and
-external IDs remain valid without fetching. Provenance and conflict values remain outside emitted
-JSON-LD, and serialization is deterministic and safe for an inline script.
+```bash
+astro build
+grep -o '<script type="application/ld+json">[^<]*</script>' dist/faq/index.html
+npx astro-aeo audit
+```
 
-`createId` is the boundary that returns a branded, absolute identifier. Entity builders and
-`createEntity` may retain relative IDs and URL properties while a graph is being assembled;
-`validateGraph` resolves them against its explicit `documentCanonical` and returns the normalized
-graph. No request host is used as an implicit base.
+The `grep` prints the script above. The audit reads every JSON-LD script of the built site and reports what it finds under `structured-data`. With nothing to report, that score is 100:
 
-### Experimental schema corpus
+```text
+  discovery                100
+  metadata                  90
+  markdown                  95
+  structured-data          100
+  links                    100
+  build                    100
+```
 
-Set `schema.corpus.enabled: true` to emit the atomic pair `/schema/graph.jsonld` and
-`/schema/schema-map.xml`, or choose other exact paths. These files are experimental,
-Astro-AEO-specific discovery aids, not Schema.org, Google, or other standards. Their presence does
-not imply search-feature eligibility. JSON-LD retains anonymous entities; the XML map omits them
-with a diagnostic because it can list only stable IDs.
+(Shortened: the findings above the scores and the lines below them are left out.)
 
-Both corpus paths must use one exact, normalized, app-relative URL spelling below `/`: no query,
-fragment, glob, dot segment, encoded separator, ambiguous encoding, duplicate slash, or trailing
-slash. Cross-page reference validation is scoped to the configured Astro site and `base` path.
+## Options
 
-Runtime schema corpora use the same anonymous, serial, in-process renderer as the text corpora,
-including `GET`, `HEAD`, ETags, and conditional requests. Astro 6.0 through 6.2 return
-`503` with `Cache-Control: no-store` for full request-time corpora, reported as an unrecognized
-request state. Astro 6.3 or newer is required for disposable per-page request state.
+The components take props, listed in the next section. These options of the integration belong to this page; the [configuration reference](../../engine/config/README.md) shows them in one block.
 
-## JSON-LD Components
+| Option | Default | What it changes |
+|---|---|---|
+| `schema.corpus.enabled` | `false` | Writes the [schema corpus](#experimental-schema-corpus): the entities of every page in one file, and a map of them |
+| `schema.corpus.graphPath` | `'/schema/graph.jsonld'` | The path of the graph file |
+| `schema.corpus.mapPath` | `'/schema/schema-map.xml'` | The path of the map |
+| `schema.strictReferences` | `true` | A reference to an `@id` on the same page or the same site that nothing defines is an error. `false` makes it a warning |
+
+`schema.autoInject` and `schema.infer` belong to the graph Astro-AEO writes into each page by itself: see [AeoHead and managed metadata](../semantic/README.md).
+
+## JSON-LD components
 
 Import from `astro-aeo/components` and drop into any layout or page.
 
@@ -109,31 +86,55 @@ import { FaqJsonLd, BreadcrumbJsonLd, ArticleJsonLd } from 'astro-aeo/components
 | `ServiceJsonLd` | `entity`, `additionalTypes?` | Fixed `Service`; no speculative Google profile |
 | `LocalBusinessJsonLd` | `entity`, `additionalTypes?` | Fixed `LocalBusiness`; caller supplies business details |
 
-Each compatibility component renders a single, XSS-safe `<script type="application/ld+json">`.
-They use the graph builders internally while preserving their established props and serialized
-output. New semantic pages should prefer `AeoHead` and `astro-aeo/schema`.
+Each component renders a single, XSS-safe `<script type="application/ld+json">`, and their established props and serialized output are preserved from release to release. For a new page whose entities point at each other, prefer [`AeoHead`](../semantic/README.md) with the [graph API](#schema-graph-api) below.
 
-The eight entity-bag components supply their fixed `@type` and Schema.org context. Their required
-`entity` bag uses the Schema.org vocabulary types, omitting these reserved fields. They clone inputs,
-escape script-sensitive characters, and invent no IDs, prices, offers, ratings, or business details.
+### Components that take an `entity`
 
-The components that write one entity of their own type (`ProductJsonLd`,
-`SoftwareApplicationJsonLd`, `ReviewJsonLd`, `DatasetJsonLd`, `ServiceJsonLd`,
-`LocalBusinessJsonLd`, `OrganizationJsonLd` and `ArticleJsonLd`) also take `additionalTypes`, a list
-of further Schema.org type names. The entity's `@type` is then the component's own type followed by
-that list, in the caller's order, so `additionalTypes={['Product']}` on `SoftwareApplicationJsonLd`
-writes `"@type": ["SoftwareApplication", "Product"]`. A list that names a type twice, names the
-component's own type, or holds a blank name or one with whitespace around it, throws a `TypeError`
-when the page renders; a type with its own parent is allowed. Without the prop, or with an
-empty list, the output is unchanged. `ItemListJsonLd`, `ProfilePageJsonLd` and the components
-that build a list or page wrapper take no `additionalTypes` (one passed anyway is dropped). With `eligibility="google"`, every listed type that has a Google
-profile is checked (see below).
+The eight components with an `entity` prop (`ProductJsonLd`, `SoftwareApplicationJsonLd`, `ReviewJsonLd`, `ItemListJsonLd`, `DatasetJsonLd`, `ProfilePageJsonLd`, `ServiceJsonLd` and `LocalBusinessJsonLd`) supply their fixed `@type` and the Schema.org context. `entity` is required. It holds the properties of that Schema.org type, without the two reserved fields `@type` and `@context`. The components clone inputs, escape script-sensitive characters, and invent no IDs, prices, offers, ratings, or business details.
 
-`astro check` checks the props of every component in a `.astro` template, like the props of the
-project's own components: a misspelled prop, a missing required one or a value of the wrong type is
-an error. In TypeScript, `entity` takes the properties of the component's own type. A literal
-`additionalTypes` list gives it the properties of the further types too, whether it is written on
-the component or named as the props type's argument:
+```astro
+---
+import { ProductJsonLd, ArticleJsonLd } from 'astro-aeo/components';
+---
+<ProductJsonLd entity={{
+  name: 'The Everyday Mug',
+  offers: { '@type': 'Offer', price: 28, priceCurrency: 'EUR' },
+}} eligibility="google" />
+<ArticleJsonLd headline="Publishing guide" type="BlogPosting"
+  author={[{ name: 'Ada' }, { '@type': 'Organization', name: 'Editorial team' }]}
+  publisher={{ '@type': 'Organization', name: 'Publisher' }}
+  image={['https://www.example.com/cover.jpg']} keywords={['publishing', 'schema']}
+  datePublished="2026-08-11T09:30:00+02:00"
+  inLanguage="en" />
+```
+
+The two components render these scripts (the article was built at `/article/`):
+
+```html
+<script type="application/ld+json">{"@context":"https://schema.org","name":"The Everyday Mug","offers":{"@type":"Offer","price":28,"priceCurrency":"EUR"},"@type":"Product"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Publishing guide","datePublished":"2026-08-11T09:30:00+02:00","image":["https://www.example.com/cover.jpg"],"mainEntityOfPage":"https://www.example.com/article/","author":[{"@type":"Person","name":"Ada"},{"@type":"Organization","name":"Editorial team"}],"publisher":{"@type":"Organization","name":"Publisher"},"keywords":["publishing","schema"],"inLanguage":"en"}</script>
+```
+
+### How do I give an entity a second type?
+
+Use `additionalTypes`, a list of further Schema.org type names. The components that write one entity of their own type take it: `ProductJsonLd`, `SoftwareApplicationJsonLd`, `ReviewJsonLd`, `DatasetJsonLd`, `ServiceJsonLd`, `LocalBusinessJsonLd`, `OrganizationJsonLd` and `ArticleJsonLd`. The entity's `@type` is then the component's own type followed by that list, in the caller's order:
+
+```astro
+<SoftwareApplicationJsonLd additionalTypes={['Product']} entity={{ name: 'Beacon', operatingSystem: 'iOS', brand: { '@type': 'Brand', name: 'Beacon' } }} />
+```
+
+```html
+<script type="application/ld+json">{"@context":"https://schema.org","name":"Beacon","operatingSystem":"iOS","brand":{"@type":"Brand","name":"Beacon"},"@type":["SoftwareApplication","Product"]}</script>
+```
+
+- A list that names a type twice, names the component's own type, or holds a blank name or one with whitespace around it, throws a `TypeError` when the page renders. A type with its own parent is allowed.
+- Without the prop, or with an empty list, the output is unchanged.
+- `ItemListJsonLd`, `ProfilePageJsonLd` and the components that build a list or page wrapper take no `additionalTypes` (one passed anyway is dropped).
+- With `eligibility="google"`, every listed type that has a Google profile is checked (see [Google structured-data profile scope](#google-structured-data-profile-scope)).
+
+### How are my props checked?
+
+`astro check` checks the props of every component in a `.astro` template, like the props of the project's own components: a misspelled prop, a missing required one or a value of the wrong type is an error. In TypeScript, `entity` takes the properties of the component's own type. A literal `additionalTypes` list gives it the properties of the further types too, whether it is written on the component or named as the props type's argument:
 
 ```astro
 ---
@@ -149,51 +150,182 @@ const app: SoftwareApplicationJsonLdProps<['Product']> = {
 <SoftwareApplicationJsonLd {...app} />
 ```
 
-Without the list, `brand` on `SoftwareApplicationJsonLd` is an error. A list held in a variable of
-type `AdditionalSchemaTypes` (not a literal) keeps `entity` to the component's own type.
+- Without the list, `brand` on `SoftwareApplicationJsonLd` is an error.
+- A list held in a variable of type `AdditionalSchemaTypes` (not a literal) keeps `entity` to the component's own type.
+- The types refuse an unknown type name and, except on `ArticleJsonLd` (whose own type is the `type` prop), the component's own type in `additionalTypes`.
+- A name repeated inside a literal list is a type error too; in any other list it is caught when the page renders.
 
-The types refuse an unknown type name and, except on `ArticleJsonLd` (whose own type is the `type`
-prop), the component's own type in `additionalTypes`. A name repeated inside a literal list is a
-type error too; in any other list it is caught when the page renders.
+### How do I check a component against Google's fields?
 
-```astro
----
-import { ProductJsonLd, ArticleJsonLd } from 'astro-aeo/components';
----
-<ProductJsonLd entity={{
-  name: 'Published product',
-  offers: { '@type': 'Offer', price: 25, priceCurrency: 'EUR' },
-}} eligibility="google" />
-<ArticleJsonLd headline="Publishing guide" type="BlogPosting"
-  author={[{ name: 'Ada' }, { '@type': 'Organization', name: 'Editorial team' }]}
-  publisher={{ '@type': 'Organization', name: 'Publisher' }}
-  image={['https://example.com/cover.jpg']} keywords={['publishing', 'schema']}
-  inLanguage="en" />
+All schema components accept `eligibility="schema" | "google"`, defaulting to `schema`. With `google`, the component compares its entity with Google's documented fields and writes what it finds to the console while the page renders. For the `ProductJsonLd` above, `astro build` prints:
+
+```text
+[astro-aeo] info: Product: aggregateRating is missing or has an unsupported value shape. See https://developers.google.com/search/docs/appearance/structured-data/product-snippet
+[astro-aeo] info: Product: review is missing or has an unsupported value shape. See https://developers.google.com/search/docs/appearance/structured-data/product-snippet
+[astro-aeo] info: Product: availability is missing or has an unsupported value shape. See https://developers.google.com/search/docs/appearance/structured-data/product-snippet
+[astro-aeo] info: Product: priceValidUntil is missing or has an unsupported value shape. See https://developers.google.com/search/docs/appearance/structured-data/product-snippet
 ```
 
-All schema components accept `eligibility="schema" | "google"`, defaulting to `schema`.
-Despite its name, this prop only selects field checks: it never certifies eligibility, changes
-JSON-LD, throws for a Google finding, or suppresses output. A component can resolve references only
-within its own entity; use the audit to resolve references across the page's final scripts.
+Despite its name, this prop only selects field checks: it never certifies eligibility, changes JSON-LD, throws for a Google finding, or suppresses output. A component can resolve references only within its own entity; use the audit to resolve references across the page's final scripts. [Google structured-data profile scope](#google-structured-data-profile-scope) lists what is checked.
 
-The components ship no CSS: none has a `<style>` block or imports a stylesheet, so where you place
-the `astro-aeo/components` import does not add a stylesheet to the page. In a check by hand on
-Astro 7.4.13 (a minimal site outside this repository, not a test), `astro build` and `astro dev`
-gave the same stylesheet order with the import first, last or between the layout and the page's own
-components. If moving the import changes your stylesheet order, the cause is in the order Astro
-gives the page's other styled imports, not in these components.
+## Schema graph API
+
+`astro-aeo/schema` provides pure graph helpers and full public vocabulary types from `schema-dts`. Use it when entities refer to each other by `@id`, here a website and its publisher:
+
+```js
+import {
+  connect,
+  createGraph,
+  createId,
+  createOrganization,
+  createWebSite,
+  ref,
+  serializeGraph,
+  validateGraph,
+} from 'astro-aeo/schema';
+
+const organization = createOrganization({
+  '@id': createId('https://www.example.com/#organization'),
+  name: 'Example',
+});
+const website = connect(
+  createWebSite({ '@id': createId('https://www.example.com/#website'), name: 'Example' }),
+  'publisher',
+  ref(organization),
+);
+const graph = createGraph([organization, website]);
+const result = validateGraph(graph, { siteUrl: 'https://www.example.com/' });
+const jsonLd = serializeGraph(result.graph, { siteUrl: 'https://www.example.com/' });
+```
+
+`jsonLd` is this string:
+
+```json
+{"@context":"https://schema.org","@graph":[{"@id":"https://www.example.com/#organization","@type":"Organization","name":"Example"},{"@id":"https://www.example.com/#website","@type":"WebSite","name":"Example","publisher":{"@id":"https://www.example.com/#organization"}}]}
+```
+
+To put a graph into a page, pass it to [`AeoHead`](../semantic/README.md) as its `graph` prop.
+
+### Builders and helpers
+
+The package exports builders for `WebSite`, `WebPage`, `Person`, `Organization`, `Article`, `BlogPosting`, `TechArticle`, `BreadcrumbList`, `ImageObject`, `VideoObject`, `Product`, `SoftwareApplication`, `Service`, `Offer`, `FAQPage`, `HowTo`, `Event`, and `LocalBusiness`, plus `createThing`, `createEntity`, `createGraph`, `createId`, `ref`, `connect`, `mergeGraph`, `deduplicateGraph`, `validateGraph`, and `serializeGraph`.
+
+### `createThing`: any type, or several types
+
+`createThing(type, input)` builds an entity of any Schema.org type that `schema-dts` knows:
+
+```js
+createThing('Brand', { name: 'Example' });
+// {"@type":"Brand","name":"Example"}
+```
+
+It behaves like the named builders, which are `createThing` with a fixed type: the input must be a plain object, the builder owns `@type`, and `@context` is rejected. In TypeScript, `type` offers completion and rejects a name that is no Schema.org type, and the input accepts only the properties `schema-dts` defines for that type.
+
+`type` is one type name or a list of two or more different names. The entity then carries every listed type, its `@type` is the list in the caller's order, and the input accepts a property any of the listed types defines:
+
+```ts
+const app = createThing(['SoftwareApplication', 'Product'], {
+  name: 'Powerbeat',
+  operatingSystem: 'iOS',
+  brand: ref(organization),
+});
+```
+
+```json
+{
+  "@type": ["SoftwareApplication", "Product"],
+  "name": "Powerbeat",
+  "operatingSystem": "iOS",
+  "brand": { "@id": "https://www.example.com/#organization" }
+}
+```
+
+- A type may be listed with its own parent (`['LocalBusiness', 'Organization']`).
+- A list of fewer than two names, a blank or non-string name, a name with whitespace around it (`' Brand '`), or a name listed twice throws a `TypeError`, such as `createThing type list names "Brand" more than once`. TypeScript rejects a short list and a repeated name too.
+
+### `createEntity`: the unchecked way
+
+`createEntity(entity)` validates structure only: a plain object with a non-empty `@type`, JSON values, safe IDs and no `@context`. It checks no property against the type, in TypeScript or at run time, so it is the unchecked way to write any entity, a `@type` array included.
+
+### IDs, merging and references
+
+- **Your IDs win.** When an entity you wrote and one Astro-AEO inferred are merged, the `@id` you wrote is kept.
+- **Merging.** Equal-ID objects merge recursively, arrays deduplicate in semantic order, and scalar conflicts error unless `first` or `last` is explicitly selected.
+- **References.** Same-document references must resolve, known same-site references can resolve across collected pages, and external IDs remain valid without fetching. A reference that should resolve and does not is reported as `schema.unresolved-reference`: an error that stops the build, or a warning with `schema.strictReferences: false`.
+- **Output.** Provenance and conflict values remain outside emitted JSON-LD, and serialization is deterministic and safe for an inline script.
+- **Absolute IDs.** `createId` is the boundary that returns a branded, absolute identifier. Entity builders and `createEntity` may retain relative IDs and URL properties while a graph is being assembled; `validateGraph` resolves them against its explicit `documentCanonical` and returns the normalized graph. No request host is used as an implicit base.
+
+## Experimental schema corpus
+
+Set `schema.corpus.enabled: true` to emit the atomic pair `/schema/graph.jsonld` and `/schema/schema-map.xml`, or choose other exact paths:
+
+```js
+aeo({ schema: { corpus: { enabled: true } } });
+```
+
+`graph.jsonld` holds the entities of every page in one graph. For the two pages of the saas example (indented here, and shortened to two of its four entities):
+
+```json
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": "https://www.example.com/faq/#webpage",
+      "@type": "WebPage",
+      "description": "Answers about Beacon uptime monitoring.",
+      "inLanguage": "en",
+      "name": "Beacon Frequently Asked Questions Page",
+      "url": "https://www.example.com/faq/"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "acceptedAnswer": { "@type": "Answer", "text": "Every sixty seconds from three regions." },
+          "name": "How often does Beacon check?"
+        }
+      ]
+    }
+  ]
+}
+```
+
+`schema-map.xml` lists each entity that has an `@id`, with the page it is on:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<schema-map xmlns="https://zaai.com/astro-aeo/schema-map/1">
+  <entry graph="https://www.example.com/schema/graph.jsonld" page="https://www.example.com/" id="https://www.example.com/#webpage" type="WebPage"/>
+  <entry graph="https://www.example.com/schema/graph.jsonld" page="https://www.example.com/" id="https://www.example.com/#website" type="WebSite"/>
+  <entry graph="https://www.example.com/schema/graph.jsonld" page="https://www.example.com/faq/" id="https://www.example.com/#website" type="WebSite"/>
+  <entry graph="https://www.example.com/schema/graph.jsonld" page="https://www.example.com/faq/" id="https://www.example.com/faq/#webpage" type="WebPage"/>
+</schema-map>
+```
+
+- **Experimental, and specific to Astro-AEO.** These files are discovery aids, not Schema.org, Google, or other standards. Their presence does not imply search-feature eligibility.
+- **Entities without an `@id`.** JSON-LD retains anonymous entities; the XML map omits them with a diagnostic (`schema-map-anonymous-entity`) because it can list only stable IDs. The `FAQPage` above is one: give `FaqJsonLd` an `id` such as `#faq` and the map lists it as `https://www.example.com/faq/#faq`.
+- **The paths.** Both corpus paths must use one exact, normalized, app-relative URL spelling below `/`: no query, fragment, glob, dot segment, encoded separator, ambiguous encoding, duplicate slash, or trailing slash.
+- **References across pages.** Cross-page reference validation is scoped to the configured Astro site and `base` path.
+- **On a server.** When pages render on demand, the server builds both files on request, the same way it builds `llms.txt` (each page rendered inside the process, one after another, without the caller's credentials), and answers `GET`, `HEAD`, ETags and conditional requests. Rather than a graph with pages missing it answers `503`, on Astro 6.0 through 6.2 always: see [When the server answers 503](../../content/corpus/README.md#when-the-server-answers-503).
 
 ## Google structured-data profile scope
 
-Profiles were checked against Google's official documentation on **September 30, 2026**. They are
-committed, dependency-free field checks, never downloaded at runtime. Schema.org graph validation
-continues separately and is unchanged by default.
+A profile is the list of fields Google documents for one type. The profiles are committed, dependency-free field checks, never downloaded at runtime. Schema.org graph validation continues separately and is unchanged by default.
 
-Use `astro-aeo audit dist --schema-target google` or the same flag with a live URL. Schema
-components can opt in with `eligibility="google"`. Despite its name, `eligibility` only selects checks.
-Findings do not alter or suppress output. Required fields and unsupported required shapes are
-warnings; recommendations and unsupported profiles are information. Warnings use the existing
-readiness deductions and severity gates. Editorial advice is always score-neutral.
+Use `astro-aeo audit dist --schema-target google` or the same flag with a live URL. Schema components can opt in with `eligibility="google"`. Despite its name, `eligibility` only selects checks. For a `SoftwareApplicationJsonLd` with `additionalTypes={['Product']}` and no offer, the audit reports (shortened):
+
+```text
+structured-data
+  ! [google-schema-required] Product: review or aggregateRating or offers needs at least one supported entity. See https://developers.google.com/search/docs/appearance/structured-data/product-snippet (/app/index.html)
+  ! [google-schema-required] SoftwareApplication: offers.price is missing or has an unsupported value shape. See https://developers.google.com/search/docs/appearance/structured-data/software-app (/app/index.html)
+  ! [google-schema-required] SoftwareApplication: review or aggregateRating needs at least one supported entity. See https://developers.google.com/search/docs/appearance/structured-data/software-app (/app/index.html)
+  i [google-schema-recommended] SoftwareApplication: applicationCategory is missing or has an unsupported value shape. See https://developers.google.com/search/docs/appearance/structured-data/software-app (/app/index.html)
+```
+
+- Findings do not alter or suppress output.
+- Required fields and unsupported required shapes are warnings; recommendations and unsupported profiles are information.
+- Warnings use the existing readiness deductions and severity gates. Editorial advice is always score-neutral.
 
 | Profile | Scope | Official reference |
 | --- | --- | --- |
@@ -205,11 +337,7 @@ readiness deductions and severity gates. Editorial advice is always score-neutra
 | ProfilePage | Person/Organization main entity with name or alternateName; dates and entity recommendations | [Profile page](https://developers.google.com/search/docs/appearance/structured-data/profile-page) |
 | LocalBusiness | Name and PostalAddress; contact, location, hours, department and review recommendations | [Local business](https://developers.google.com/search/docs/appearance/structured-data/local-business) |
 
-A node with several types, such as `"@type": ["SoftwareApplication", "Product"]`, is checked
-against every listed type that has a profile, in the order of its `@type`, and each finding names
-the type it comes from. Such a node without `offers`, `review` or `aggregateRating` therefore gets
-the Product finding next to the SoftwareApplication ones. This applies to JSON-LD written by hand
-as well, so a page that already lists several types can get findings for its second type.
+A node with several types, such as `"@type": ["SoftwareApplication", "Product"]`, is checked against every listed type that has a profile, in the order of its `@type`, and each finding names the type it comes from. Such a node without `offers`, `review` or `aggregateRating` therefore gets the Product finding next to the SoftwareApplication ones, as in the output above. This applies to JSON-LD written by hand as well, so a page that already lists several types can get findings for its second type.
 
 ### Schema.org validity is separate
 
@@ -242,7 +370,7 @@ as well, so a page that already lists several types can get findings for its sec
   ```
 
   The components take the same pair through `additionalTypes` (see
-  [JSON-LD Components](#json-ld-components)). `createEntity` remains the unchecked way: it checks no
+  [JSON-LD components](#json-ld-components)). `createEntity` remains the unchecked way: it checks no
   property at all.
 
 Explicit component requests for unsupported types produce one informational explanation; when the
@@ -250,7 +378,9 @@ request names several types, only if none of them has a profile. Whole-site audi
 types, while still checking supported entities nested within them. Both FAQPage and TechArticle
 output is retained unchanged.
 
-### Boundaries
+<a id="boundaries"></a>
+
+### What the Google checks do not cover
 
 - Product checks cover product snippets, not merchant listings, shopping policies, or feeds.
 - Review checks cover the documented reviewed types. Self-serving Organization/LocalBusiness
@@ -276,10 +406,30 @@ output is retained unchanged.
   failure emits a page-scoped `google-schema-incomplete` warning rather than aborting the audit.
   No source content or exception details are included, and the remaining pages are still checked.
 - No field check certifies visible-content consistency, eligibility, indexing, rich results,
-  search ranking, or AI citations. Google may change these profiles after the verification date.
+  search ranking, or AI citations. Google may change its documentation after the date the profiles
+  were last checked against it; that date is under [Working on this code](#working-on-this-code).
 
 Stable codes are `google-schema-required`, `google-schema-recommended`, `google-schema-unsupported`,
 and `google-schema-incomplete`. Messages identify fields and documentation without copying page prose.
+
+## Good to know
+
+- **The components ship no CSS.** None has a `<style>` block or imports a stylesheet, so where you place the `astro-aeo/components` import does not add a stylesheet to the page.
+- **One script per component.** A component writes its own script and knows nothing of the other scripts on the page. Astro-AEO also writes one graph script of its own into each page: see [AeoHead and managed metadata](../semantic/README.md).
+- **Nothing is invented.** A component writes what you pass. Dates pass through unchanged, and no ID, price, rating or business detail is added.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Components:** 14 JSON-LD components.
+- **Options:** 6 under `schema`, none required. They are listed in the [configuration reference](../../engine/config/README.md).
+- **Rules:** 28 rules in the [structured-data category](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md#category-structured-data) of the rule reference.
+- **Google profiles:** 9 types checked against Google's documented fields (`Article`, `BlogPosting`, `NewsArticle`, `Product`, `SoftwareApplication`, `Review`, `Dataset`, `ProfilePage` and `LocalBusiness`).
+- **Follows:** [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/) and the [Schema.org](https://schema.org/docs/schemas.html) vocabulary. Google's feature policies are additional requirements.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
 
 ## Working on this code
 
@@ -347,6 +497,8 @@ Node-zone file. Enforced by `testing/checks/architecture.test.js` (rules and all
   `src/commands/audit/rules.test.js`. A new code needs a registry entry.
 - `GOOGLE_PROFILES` records the date the profiles were checked against Google's documentation
   (`VERIFIED` in `schema-google.js`). Update it when a profile changes.
+- The profiles were last checked against Google's official documentation on **September 30, 2026**. The user half of this page names no date and points here.
+- The components ship no CSS: none has a `<style>` block or imports a stylesheet (`schema.test.js` checks every `.astro` file under `src/`), so where a project places the `astro-aeo/components` import does not add a stylesheet to the page. In a check by hand on Astro 7.4.13 (a minimal site outside this repository, not a test), `astro build` and `astro dev` gave the same stylesheet order with the import first, last or between the layout and the page's own components. If moving the import changes a project's stylesheet order, the cause is in the order Astro gives the page's other styled imports, not in these components.
 
 ### Tests
 

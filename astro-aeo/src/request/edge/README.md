@@ -1,8 +1,12 @@
 # Static edge negotiation on Cloudflare, Netlify and Vercel
 
-A site with no adapter is only files, so Astro cannot negotiate for it. On Cloudflare, Netlify, and
-Vercel the host's edge layer can. This is opt-in and has two halves: a plugin that makes the build emit a
-manifest, and a small handler you deploy.
+A site with no adapter is only files, so Astro cannot negotiate for it. To negotiate is to answer a request that asks for `text/markdown` at a page's own URL with the page's companion (the Markdown copy of the page, at the page's URL with `.md`) instead of its HTML. On Cloudflare, Netlify, and Vercel the host's edge layer can do that.
+
+This is opt-in and has two halves: a plugin that makes the build emit a manifest (a list of your pages and their companions), and a small handler you deploy. Read this page when your site is static. A site with an adapter needs none of it, because there the Astro middleware negotiates: see [content negotiation](../serving/README.md#content-negotiation).
+
+## Example
+
+Add the plugin of your host and turn negotiation on:
 
 ```js
 // astro.config.mjs
@@ -10,10 +14,12 @@ import aeo from 'astro-aeo';
 import { cloudflareEdge } from 'astro-aeo/edge/cloudflare'; // or netlifyEdge, vercelEdge
 
 export default defineConfig({
-  site: 'https://example.com',
+  site: 'https://www.example.com',
   integrations: [aeo({ markdown: { negotiation: 'response' }, plugins: [cloudflareEdge()] })],
 });
 ```
+
+Then deploy the handler of the same host:
 
 ```js
 // Cloudflare Pages: functions/_middleware.js
@@ -38,30 +44,86 @@ export default createVercelHandler({ next, rewrite });
 
 Pass `{ base: '/docs' }` to a handler when the site sets Astro's `base`.
 
-The build writes `/.well-known/astro-aeo-edge-v1.json`: `{ version: 1, provider, mode, base, routes:
-[{ html, markdown }] }`, sorted, listing only the companions the build really emitted. A companion that a
-project route or a `public/` file displaced is never advertised. `mode` is your `markdown.negotiation`.
+The build writes the manifest at `/.well-known/astro-aeo-edge-v1.json`. The [blog example](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples/blog), built with `cloudflareEdge()` and `negotiation: 'response'`, produces:
 
-The handlers follow the Astro middleware's rules exactly, and one shared contract table tests both: `GET`
-and `HEAD` only, exact manifest routes only (with or without a trailing slash), Markdown only when it
-strictly outranks HTML, `303` with the query preserved in `'redirect'` mode, and `Vary: Accept` on every
-listed route whichever representation is chosen. They fail closed to the unmodified HTML response when
-the manifest is missing, malformed, or from a future version. On Cloudflare and Netlify the handler
-serves the companion itself as `text/markdown; charset=utf-8` with the asset's `ETag` and cache policy,
-`304` for a matching `If-None-Match`, and no body for `HEAD`, and it also falls back to the HTML when a
-stale manifest lists a companion that is gone. Vercel middleware cannot read a response, so there the
-handler rewrites to the companion and the platform serves it. Before it rewrites or redirects, it checks
-the companion with an anonymous `HEAD` request (no caller credentials, a two-second timeout): when that
-does not answer `200`, as for a companion that a stale manifest lists but that is gone, the negotiated
-request falls back to the HTML with `Vary: Accept`.
+```json
+{"version":1,"provider":"cloudflare","mode":"response","base":"/","routes":[{"html":"/","markdown":"/index.md"},{"html":"/blog/first-post/","markdown":"/blog/first-post.md"}]}
+```
 
-The plugin is rejected with an error when the project configures an adapter (the Astro middleware already
-negotiates there), when a page renders on demand, or when `markdown.negotiation` is `'off'`. Without the
-plugin nothing changes: no manifest is written and no output byte differs.
+- `routes` is sorted and lists only the companions the build really emitted. A companion that a project route or a `public/` file displaced is never advertised.
+- `mode` is your `markdown.negotiation`.
+- A `cacheControl` field is added when you set `markdown.cacheControl`.
 
-The Cloudflare handler is tested in real workerd and all three against the shared contract locally. None
-of them has been verified on a deployed provider yet, so treat a first deployment as your own check:
-`curl -H 'Accept: text/markdown' https://example.com/` should answer `text/markdown`.
+## Check it works
+
+After a build, `astro-aeo doctor` tells you whether the manifest and the handler file are both in place:
+
+```bash
+npx astro-aeo doctor
+```
+
+```text
+  ?? negotiation    unverified   cloudflare edge handler and a manifest of 2 route(s) are in place
+                                 local configuration only; pass --url to verify the deployment
+```
+
+(Shortened to the check this page is about.)
+
+The Cloudflare handler is tested in real workerd and all three against the shared contract locally. None of them has been verified on a deployed provider yet, so treat a first deployment as your own check: `curl -H 'Accept: text/markdown' https://yoursite.com/` should answer `text/markdown`.
+
+## Options
+
+Two integration options matter here (see the [configuration reference](../../engine/config/README.md)):
+
+| Option | Default | What it changes |
+|---|---|---|
+| `markdown.negotiation` | `'off'` | `'response'` makes a handler answer with the companion, `'redirect'` with a `303` to the `.md` URL. The plugin needs one of the two |
+| `markdown.cacheControl` | not set | A `Cache-Control` value the handlers set on the companions the manifest lists |
+
+Each handler takes its own options:
+
+| Option | Default | What it changes |
+|---|---|---|
+| `base` | not set | The Astro `base`, when the site is not served from the root |
+| `analytics` | not set | An observer that records requests. Nothing installs it for you: see [Request analytics](../analytics/README.md) |
+| `assetsBinding` (Cloudflare) | `'ASSETS'` | The name of the static assets binding the handler reads files through |
+| `next`, `rewrite` (Vercel) | required | The helpers from `@vercel/functions` |
+| `waitUntil` (Vercel) | not set | Vercel's `waitUntil`, so the delivery of an analytics event can finish after the response |
+| `fetch` (Vercel) | the global `fetch` | The `fetch` the handler uses to read the manifest and to check a companion |
+
+## How does a handler answer a request?
+
+The handlers follow the Astro middleware's rules exactly, and one shared contract table tests both:
+
+- `GET` and `HEAD` only.
+- Exact manifest routes only (with or without a trailing slash).
+- Markdown only when the `Accept` header ranks it strictly above HTML. The rules are the middleware's: see [content negotiation](../serving/README.md#content-negotiation).
+- `303` with the query preserved in `'redirect'` mode.
+- `Vary: Accept` on every listed route, whether the answer is the HTML or the Markdown.
+
+A handler answers with the unmodified HTML response when the manifest is missing, malformed, or from a future version. How it serves a companion depends on the host:
+
+- **Cloudflare and Netlify.** The handler serves the companion itself as `text/markdown; charset=utf-8` with the asset's `ETag` and cache policy, `304` for a matching `If-None-Match`, and no body for `HEAD`. It also falls back to the HTML when a stale manifest lists a companion that is gone.
+- **Vercel.** Vercel middleware cannot read a response, so there the handler rewrites to the companion and the platform serves it. Before it rewrites or redirects, it checks the companion with an anonymous `HEAD` request (no caller credentials, a two-second timeout). When that does not answer `200`, as for a companion that a stale manifest lists but that is gone, the negotiated request falls back to the HTML with `Vary: Accept`.
+
+## When the build rejects the plugin
+
+The plugin is rejected with an error in three cases:
+
+- The project configures an adapter. The Astro middleware already negotiates there.
+- A page renders on demand (the server renders it per request).
+- `markdown.negotiation` is `'off'`.
+
+Without the plugin nothing changes: no manifest is written and no output byte differs.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Hosts:** 3 (Cloudflare, Netlify and Vercel), each with its own handler.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
 
 ## Working on this code
 

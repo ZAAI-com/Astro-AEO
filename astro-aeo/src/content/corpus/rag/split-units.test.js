@@ -124,6 +124,54 @@ describe('splitOversizedUnit', () => {
     expect(over).toEqual([`${continued}${header}\n${long}`]);
   });
 
+  test('splits a one-line HTML table between body rows, repeating everything around them', async () => {
+    const prefix = '<table><thead><tr><th scope="col">Integration</th><th scope="col">Capabilities</th><th scope="col">Connection</th><th scope="col">Boundary</th></tr></thead><tbody>';
+    const suffix = '</tbody></table>';
+    const htmlRows = Array.from(
+      { length: 8 },
+      (_, index) => `<tr><th scope="row">Device ${index + 1} Pilot telemetry and controls for one device family.</th><td><ul><li>Energy telemetry</li><li>State of charge</li><li>Controls</li></ul></td><td>Cloud API</td><td>Available controls depend on the live capability response.</td></tr>`,
+    );
+    const html = `${prefix}${htmlRows.join('')}${suffix}`;
+    expect(countApproximateTokens(html)).toBeGreaterThan(512);
+    const { pieces } = await split(`## Integrations\n\n${html}`);
+    expect(pieces?.length).toBeGreaterThan(1);
+    expect(pieces?.[0].startsWith(`## Integrations\n\n${prefix}${htmlRows[0]}`)).toBe(true);
+    /** @type {string[]} */
+    const seen = [];
+    for (const [index, piece] of (pieces ?? []).entries()) {
+      expect(countApproximateTokens(piece)).toBeLessThanOrEqual(512);
+      const table = index ? piece.slice(continued.length) : piece.slice('## Integrations\n\n'.length);
+      if (index) expect(piece.startsWith(`${continued}${prefix}`)).toBe(true);
+      expect(table.startsWith(prefix) && table.endsWith(suffix)).toBe(true);
+      seen.push(table.slice(prefix.length, -suffix.length));
+    }
+    expect(seen.join('')).toBe(htmlRows.join(''));
+    // Greedy: the first piece could not take the next row.
+    const firstRows = seen[0].split('</tr>').length - 1;
+    expect(countApproximateTokens(`## Integrations\n\n${prefix}${htmlRows.slice(0, firstRows + 1).join('')}${suffix}`)).toBeGreaterThan(512);
+  });
+
+  test('splits an HTML table with a colspan header and keeps rows a rowspan binds together', async () => {
+    const prefix = '<table aria-label="Top generation days."><thead><tr><th scope="col">Rank</th><th scope="col">Day</th><th scope="col" colspan="2">Solar energy</th></tr></thead><tbody>';
+    const suffix = '</tbody></table>';
+    const day = (/** @type {number} */ index) => `<tr><td>${String(index + 1).padStart(2, '0')}</td><th scope="row">${index + 1} Jun</th><td></td><td>${180 - index},${String(index * 37).padStart(3, '0')} kWh</td></tr>`;
+    const bound = '<tr><td rowspan="2">Tie</td><th scope="row">1 Jul</th><td></td><td>99 kWh</td></tr><tr><th scope="row">2 Jul</th><td></td><td>99 kWh</td></tr>';
+    const items = [...Array.from({ length: 12 }, (_, index) => day(index)), bound, ...Array.from({ length: 12 }, (_, index) => day(index + 12))];
+    const { pieces } = await split(`${prefix}${items.join('')}${suffix}`, 260);
+    expect(pieces?.length).toBeGreaterThan(2);
+    for (const piece of pieces ?? []) expect(countApproximateTokens(piece)).toBeLessThanOrEqual(260);
+    expect(pieces?.filter((piece) => piece.includes('1 Jul'))).toEqual(pieces?.filter((piece) => piece.includes(bound)));
+  });
+
+  test('keeps an HTML table whole when it cannot be cut or its header costs more than half the budget', async () => {
+    const htmlRows = Array.from({ length: 20 }, (_, index) => `<tr><td>Row ${index + 1} with a few words of text.</td></tr>`);
+    const footed = `<table><tbody>${htmlRows.join('')}</tbody><tfoot><tr><td>Total</td></tr></tfoot></table>`;
+    expect(await split(footed, 60)).toEqual({ pieces: null, reason: 'indivisible' });
+    const wide = `<table><thead><tr>${Array.from({ length: 12 }, (_, index) => `<th scope="col">Column ${index}</th>`).join('')}</tr></thead><tbody>`;
+    expect(await split(`${wide}${htmlRows.join('')}</tbody></table>`, 200)).toEqual({ pieces: null, reason: 'header' });
+    expect((await split(`${wide}${htmlRows.join('')}</tbody></table>`, 500)).pieces?.length).toBeGreaterThan(1);
+  });
+
   test('measures complete candidates with a custom non-additive counter', async () => {
     /** @type {string[]} */
     const seen = [];

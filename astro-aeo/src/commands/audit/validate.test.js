@@ -22,6 +22,23 @@ describe('validateDist', () => {
     expect(r.pagesChecked).toBe(1);
   });
 
+  // Frozen: `validate` follows a link even where a corpus file only quotes it in code. The audit
+  // does not (`skipCodeLinks`, see local.test.js).
+  test('follows a link quoted in a code block of llms-full.txt', () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'aeo-validate-'));
+    try {
+      writeFileSync(join(tmp, 'index.html'), '<!doctype html><html lang="en"><head><title>Home</title></head><body></body></html>');
+      writeFileSync(join(tmp, 'index.md'), '# Home\n');
+      writeFileSync(join(tmp, 'llms.txt'), '# Site\n\n- [Home](/index.md): The home page.\n');
+      writeFileSync(join(tmp, 'llms-full.txt'), '# Site\n\n---\n\n# Home\n\n```markdown\n- [First post](/blog/first-post.md): A post.\n```\n');
+      const quoted = { level: 'error', code: 'missing-md', message: '/llms-full.txt references a missing file: /blog/first-post.md', file: '/llms-full.txt' };
+      expect(validateDist(tmp).errors).toContainEqual(quoted);
+      expect(validateDist(tmp, { skipCodeLinks: true }).errors).not.toContainEqual(quoted);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   test('broken dist reports the expected error codes', () => {
     const r = validateDist(join(FIX, 'dist-broken'));
     expect(r.ok).toBe(false);

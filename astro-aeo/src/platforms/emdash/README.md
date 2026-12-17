@@ -1,13 +1,12 @@
 # EmDash CMS integration
 
-**New in 1.5.** [EmDash](https://emdashcms.com/) is a full-stack CMS built on Astro: content lives
-in a database, editors publish in an admin at `/_emdash/admin`, and every page renders on demand.
-Astro-AEO supports it with one line. `emdashAeo()` finds every published post, page, and project,
-serves a Markdown copy of each, lists them in `llms.txt` and `llms-full.txt`, and picks up new
-entries within seconds of publishing, with no rebuild. It works with every EmDash template (Blog,
-Marketing, Portfolio, and Starter), with sites that mix them, and on Node and Cloudflare.
+[EmDash](https://emdashcms.com/) is a full-stack CMS built on Astro: content lives in a database, editors publish in an admin at `/_emdash/admin`, and every page renders on demand. Astro-AEO supports it with one line. `emdashAeo()` finds every published post, page, and project, serves a Markdown copy of each, lists them in `llms.txt` and `llms-full.txt`, and picks up new entries within seconds of publishing, with no rebuild.
 
-Install it in your EmDash project, then add `emdashAeo()` next to `emdash()` instead of `aeo()`:
+Read this page if your site runs on EmDash. `emdashAeo()` needs no options, and it works with every EmDash template (Blog, Marketing, Portfolio, and Starter), with sites that mix them, and on Node and Cloudflare.
+
+## Example
+
+Install the package in your EmDash project, then add `emdashAeo()` next to `emdash()` instead of `aeo()`:
 
 ```bash
 npm install astro-aeo   # not `astro add`, which would insert a plain aeo()
@@ -20,7 +19,8 @@ import { sqlite } from 'emdash/db';
 import emdashAeo from 'astro-aeo/emdash';
 
 export default defineConfig({
-  site: 'https://example.com',
+  site: 'https://www.example.com',
+  security: { allowedDomains: [{ hostname: 'www.example.com' }] }, // Node adapter: see "Good to know"
   output: 'server',
   adapter: node({ mode: 'standalone' }),
   integrations: [
@@ -31,50 +31,65 @@ export default defineConfig({
 });
 ```
 
-Publish a post in the admin, and a few seconds later your site answers with it:
+Publish a post in the admin, and a few seconds later your site answers with it. This is the [emdash-blog example](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples/emdash-blog) with `emdashAeo()` and no options, seeded, built and started on a local machine (shortened):
 
 ```text
-$ curl https://example.com/llms.txt
+$ curl -H "Host: www.example.com" http://127.0.0.1:4321/llms.txt
 # My Blog
 
-- [The Case for Static](/posts/the-case-for-static.md): Static sites aren't a step backwards.
-- [About](/pages/about.md)
-- [Development](/category/development.md): All posts in the Development category.
+## Home
 
-$ curl https://example.com/posts/the-case-for-static.md
-# The Case for Static
+- [My Blog](/index.md): Thoughts on building for the web.
+
+## Pages
+
+- [Posts](/posts.md): Every post on My Blog.
+- [About](/pages/about.md)
+- [Notes on Simplicity](/posts/notes-on-simplicity.md): Simplicity isn't the absence of complexity. It's the result of understanding a problem well enough to solve it cleanly.
+- [The Case for Static](/posts/the-case-for-static.md): Static sites aren't a step backwards. They're what you get when you take performance and simplicity seriously.
 ...
+
+$ curl http://127.0.0.1:4321/pages/about.md
+# About
+
+A place for writing about software, design, and the occasional stray thought. No posting schedule, no newsletter funnel. Just things I wanted to write down.
+
+Built with Astro and EmDash. The source is open if you want to see how it works.
+
+_Last modified: 2026-12-16_
 ```
 
-It registers Astro-AEO for you with these defaults. Anything you pass as `emdashAeo({ aeo: { ... } })`
-wins, and your own `pages.exclude` and `pages.catalogs` entries come first:
+The `Host` header stands in for the deployed address: a server answers `llms.txt` only for the configured `site`.
 
-| Setting | Default | Why |
-|---|---|---|
-| `pages.exclude` | adds `/_emdash/**` and `/404` | the admin, API, and 404 page are not content |
-| `pages.catalogs` | adds the EmDash catalog, `revalidate: 10` | EmDash pages exist only at request time |
-| `markdown.negotiation` | `'response'` | every EmDash page renders on demand |
-| `discovery.robots.enabled` | `false` | EmDash serves its own `robots.txt` |
-| `discovery.sitemap.mode` | `'disabled'` | EmDash serves its own sitemaps |
+## Check it works
 
-The catalog lists every published entry of every collection that has a URL pattern, at the URL
-EmDash itself builds from that pattern (`{slug}`, `{id}`, and the date tokens `{year}` to `{second}`).
-It follows EmDash's sitemap rules: collections with SEO turned off, drafts, deleted entries, entries
-without a slug, and entries marked noindex in the SEO panel are left out. A collection without a
-URL pattern, such as the Marketing template's `pages`, is skipped because fixed routes (`/`,
-`/pricing`) render it, and Astro-AEO already knows those. The catalog reads EmDash through its
-public read API from your own `emdash` install, so it works with any EmDash database and never
-opens one itself. Entries you publish appear within
-`revalidate` seconds without a restart.
+Build and start your server (`npm run build && npm start` in the examples), then ask for the index and for one entry as Markdown. Use your own host and one of your own pages:
+
+```bash
+curl -H "Host: www.example.com" http://127.0.0.1:4321/llms.txt
+curl -H "Accept: text/markdown" http://127.0.0.1:4321/pages/about
+```
+
+The first lists your published entries, as above. The second answers with the entry's Markdown (`# About` and the text that follows) instead of its HTML.
 
 ## Options
+
+`emdashAeo()` takes five options of its own. All are optional.
+
+| Option | Default | What it changes |
+|---|---|---|
+| `collections` | every collection with a URL pattern, without a section of its own | Per collection: `{ section }` puts its pages under their own `llms.txt` heading, and `false` keeps the collection out of the corpus (the `llms.txt` family of files) |
+| `taxonomies` | none | The archive routes to list, such as `{ category: '/category/{slug}' }` |
+| `revalidate` | `10` | Seconds until EmDash is read again, so new entries appear without a restart; `0` reads on every request, `false` once per server process |
+| `maxEntries` | `50000` | The most pages listed; it matches EmDash's sitemap limit |
+| `aeo` | `{}` | Any Astro-AEO option (see the [configuration reference](../../engine/config/README.md)) |
 
 ```js
 emdashAeo({
   collections: {
     posts: { section: 'Blog' },                          // an llms.txt heading; URLs from the seed urlPattern
     pages: { section: { title: 'Pages', match: ['/about', '/team'] } },
-    legal: false,                                        // keep a collection out of the corpora
+    legal: false,                                        // keep a collection out of the corpus
   },
   taxonomies: { category: '/category/{slug}', tag: '/tag/{slug}' }, // archive routes to list
   revalidate: 10,                                        // seconds; 0 = every request, false = once per process
@@ -88,6 +103,38 @@ A string `section` takes its URLs from the collection's `urlPattern` in the seed
 `/{slug}`, needs an explicit `match`. EmDash stores no URL for a taxonomy, so archive pages are listed
 only when `taxonomies` names their route, and only for terms that have published entries.
 
+With the `taxonomies` line above, the `llms.txt` of the same example gains one line per term (shortened):
+
+```markdown
+- [Development](/category/development.md): All posts in the Development category.
+- [Design](/category/design.md): All posts in the Design category.
+- [Web Development](/tag/webdev.md): All posts in the Web Development tag.
+```
+
+### What emdashAeo() sets for you
+
+It registers Astro-AEO for you with these defaults. Anything you pass as `emdashAeo({ aeo: { ... } })`
+wins, and your own `pages.exclude` and `pages.catalogs` entries come first:
+
+| Option | Default under EmDash | Why |
+|---|---|---|
+| `pages.exclude` | adds `/_emdash/**` and `/404` | the admin, API, and 404 page are not content |
+| `pages.catalogs` | adds the EmDash catalog, `revalidate: 10` | EmDash pages exist only at request time |
+| `markdown.negotiation` | `'response'` | every EmDash page renders on demand |
+| `discovery.robots.enabled` | `false` | EmDash serves its own `robots.txt` |
+| `discovery.sitemap.mode` | `'disabled'` | EmDash serves its own sitemaps |
+
+`markdown.negotiation: 'response'` turns on content negotiation: a request that asks for `text/markdown` at a page's own URL gets the Markdown (see [content negotiation](../../request/serving/README.md#content-negotiation)).
+
+## Which entries are listed
+
+The catalog (the module that lists a site's pages on request) lists every published entry of every collection that has a URL pattern, at the URL EmDash itself builds from that pattern (`{slug}`, `{id}`, and the date tokens `{year}` to `{second}`).
+
+- **It follows EmDash's sitemap rules.** Collections with SEO turned off, drafts, deleted entries, entries without a slug, and entries marked noindex in the SEO panel are left out.
+- **A collection without a URL pattern is skipped**, such as the Marketing template's `pages`, because fixed routes (`/`, `/pricing`) render it, and Astro-AEO already knows those.
+- **It never opens a database itself.** The catalog reads EmDash through its public read API from your own `emdash` install, so it works with any EmDash database.
+- **New entries need no restart.** Entries you publish appear within `revalidate` seconds.
+
 ## What each template gets
 
 | EmDash template | Listed automatically | Options worth setting |
@@ -98,23 +145,28 @@ only when `taxonomies` names their route, and only for terms that have published
 | Starter | `/posts/*`, root pages such as `/about` | `taxonomies` |
 | Your own mix | every collection with a URL pattern | `collections` for `llms.txt` sections or to leave one out |
 
-Each row has a complete, tested project under [`examples/`](../../../../examples/): `emdash-blog`,
-`emdash-marketing`, `emdash-portfolio`, `emdash-starter`, the mixed `emdash` site, and
-`emdash-cloudflare`.
+Each row has a complete, tested project under [`examples/`](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples): `emdash-blog`, `emdash-marketing`, `emdash-portfolio`, `emdash-starter`, the mixed `emdash` site, and `emdash-cloudflare`.
 
-## Things to know
+<a id="things-to-know"></a>
 
-- `emdashAeo()` throws if `aeo()` is also registered, or if `emdash()` is missing. It accepts the
-  current option names only, and it cannot enable IndexNow: the build has no page inventory for an
-  EmDash site, so IndexNow would read every page as removed.
-- With i18n enabled, the catalog lists the default locale only and warns once. Describe translated
-  entries in a catalog of your own.
-- Aggregate files are origin-scoped in production: a deployed server answers `llms.txt` for the
-  configured `site` origin, not for arbitrary `Host` headers.
-- Request-time corpora need Astro 6.3 or newer, and EmDash needs Node 22.16 or newer.
-- On Cloudflare the catalog reads D1 through EmDash's own per-request session, so the options are
-  the same as on Node. [`emdash-cloudflare`](../../../../examples/emdash-cloudflare/) runs the mixed
-  site in workerd on a local D1 database.
+## Good to know
+
+- **Use it instead of `aeo()`, together with `emdash()`.** `emdashAeo()` throws if `aeo()` is also registered, or if `emdash()` is missing. It accepts the current option names only.
+- **IndexNow cannot be enabled.** The build has no page inventory for an EmDash site, so IndexNow would read every page as removed.
+- **Translated entries.** With i18n enabled, the catalog lists the default locale only and warns once. Describe translated entries in a catalog of your own.
+- **`llms.txt` answers for your own address only.** In production a deployed server answers `llms.txt` and the other corpus files for the configured `site` origin, not for arbitrary `Host` headers. On the Node adapter, the request's host counts only when Astro's `security.allowedDomains` lists it: without that the server sees a `localhost` origin, and `llms.txt` and `llms-full.txt` answer `404`.
+- **Minimum versions.** Building `llms.txt` on request needs Astro 6.3 or newer (see [when the server answers 503](../../content/corpus/README.md#when-the-server-answers-503)), and EmDash needs Node 22.16 or newer.
+- **Cloudflare.** The catalog reads D1 through EmDash's own per-request session, so the options are the same as on Node. [`emdash-cloudflare`](https://github.com/ZAAI-com/Astro-AEO/tree/main/examples/emdash-cloudflare) runs the mixed site in workerd on a local D1 database.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Needs:** EmDash 1.0.1 or newer.
+- **Examples:** 6 EmDash example projects in the repository. Every release builds, audits and serves each one.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
 
 ## Working on this code
 

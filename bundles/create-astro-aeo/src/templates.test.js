@@ -6,7 +6,7 @@ import { devNull, tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, describe, test } from 'node:test';
-import { findRepository, known, openTemplates, outsideLinkTarget, pinAstroAeo, readExampleIndex, exampleDescriptions, repositoryWebUrl, rewriteMarkdownLinks, trackedExampleFolders } from './templates.js';
+import { findRepository, known, openTemplates, outsideLinkTarget, pinAstroAeo, readExampleIndex, exampleDescriptions, repositoryWebUrl, rewriteMarkdownLinks, trackedExampleFolders, withoutGeneratedBlocks } from './templates.js';
 
 const PACKAGE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const repository = await findRepository(PACKAGE_ROOT);
@@ -210,6 +210,25 @@ describe('links that leave the example', () => {
   });
 });
 
+describe('generated blocks', () => {
+  const block = '<!-- generated:numbers -->\n\n## Numbers and proof\n\n- **Checked:** the release gate builds it.\n\n<!-- /generated:numbers -->';
+
+  test('leave a README that ends with one, and one between two sections', () => {
+    assert.equal(withoutGeneratedBlocks(`# Blog\n\nNext: the index.\n\n${block}\n`), '# Blog\n\nNext: the index.\n');
+    assert.equal(withoutGeneratedBlocks(`# Blog\n\nText.\n\n${block}\n\n## More\n`), '# Blog\n\nText.\n\n## More\n');
+    assert.equal(withoutGeneratedBlocks('# Blog\n\n<!-- a note -->\n'), '# Blog\n\n<!-- a note -->\n');
+  });
+
+  test('are in no file of a real template', async () => {
+    const source = await openTemplates(PACKAGE_ROOT);
+    for (const entry of source.entries) {
+      for (const file of await source.files(entry.name)) {
+        if (/\.mdx?$/.test(file.path)) assert.doesNotMatch(String(file.data), /generated:|^## Numbers and proof$/m, `${entry.name}/${file.path}`);
+      }
+    }
+  });
+});
+
 describe('every real template', () => {
   test('has no Markdown link that leaves it and no README that says cd examples/', async () => {
     const source = await openTemplates(PACKAGE_ROOT);
@@ -235,8 +254,11 @@ describe('every real template', () => {
         });
       }
     }
-    // The EmDash READMEs link to each other: 2 in each of four, 1 in emdash-cloudflare, 5 in emdash.
-    assert.equal(rewritten, 14);
+    // The EmDash READMEs link to each other: 2 in each of four, 1 in emdash-cloudflare, 5 in emdash
+    // (14). Each of the eight recipes links to feature pages and to the examples index: 3 in each
+    // of seven (two feature pages and ../README.md), 5 in ssr (four feature pages and
+    // ../README.md) (26).
+    assert.equal(rewritten, 40);
   });
 
   test('tracks a .gitignore that keeps installs, builds and secrets out of a new repository', async () => {

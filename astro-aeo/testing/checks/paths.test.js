@@ -294,7 +294,7 @@ function localActionFiles() {
     .filter((file) => existsSync(join(REPO_ROOT, file)));
 }
 
-/** The package workspace members: the published package (`astro-aeo/`, the one package at the root) and every folder under `bundles/` with a manifest (the private starter tool). */
+/** The package workspace members: the published package (`astro-aeo/`, the one package at the root) and every folder under `bundles/` with a manifest (the private starter tool and the private docs site). */
 const MEMBER_ROOTS = [
   PACKAGE_ROOT,
   ...readdirSync(join(REPO_ROOT, 'bundles'))
@@ -341,7 +341,7 @@ describe('repository paths named by tooling', () => {
         return [pkg.name, pkg];
       }),
     );
-    expect([...members.keys()].sort()).toEqual(['astro-aeo', 'create-astro-aeo']);
+    expect([...members.keys()].sort()).toEqual(['astro-aeo', 'astro-aeo-docs-site', 'create-astro-aeo']);
     const delegates = Object.entries(root.scripts).flatMap(([name, command]) => {
       const match = /^pnpm --filter (\S+) run (\S+)$/.exec(String(command));
       return match ? [{ name, member: match[1], script: match[2] }] : [];

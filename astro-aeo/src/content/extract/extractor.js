@@ -4,6 +4,7 @@
 import { AeoConfigError } from '../../base/shared/errors.js';
 import { KEEP_ATTRIBUTE, matchingElements, NEVER_CONTENT } from './dom.js';
 import { normalizeTabPanels } from './tabs.js';
+import { removeHeadingSelfLinks } from './heading-links.js';
 import { removeChrome } from './chrome.js';
 import { normalizeCodeBlocks } from './code-blocks.js';
 import { normalizeDefinitionLists, normalizeFigures } from './figures.js';
@@ -144,6 +145,7 @@ export function cleanRoot(root, { removeSelectors, keepSelectors }) {
   for (const selector of keepSelectors) {
     for (const el of matchingElements(root, selector)) el.setAttribute(KEEP_ATTRIBUTE, '');
   }
+  removed += removeHeadingSelfLinks(root);
   removed += normalizeTabPanels(root, removeSelectors);
   // Inactive tabs are reading content, including nested panels and their images.
   // Keep selector matching above sees the authored attributes; only the panels'

@@ -3,9 +3,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { SOURCES, expectedCopies, rebaseMarkdownLinks, rebaseTarget, staleCopies } from './sync-package-readme.mjs';
+import { SOURCES, expectedCopies, rawBaseUrl, rebaseImageTarget, rebaseMarkdownLinks, rebaseTarget, staleCopies } from './sync-package-readme.mjs';
 
 const FOLDER = 'astro-aeo';
+const RAW = 'https://raw.githubusercontent.com/ZAAI-com/Astro-AEO/main';
 
 describe('rebaseTarget', () => {
   test('drops the package folder from a link into it', () => {
@@ -101,6 +102,49 @@ describe('rebaseMarkdownLinks', () => {
   });
 });
 
+describe('images outside the package folder', () => {
+  test('rawBaseUrl reads the owner and name of a GitHub repository URL', () => {
+    expect(rawBaseUrl('git+https://github.com/ZAAI-com/Astro-AEO.git')).toBe(RAW);
+    expect(rawBaseUrl('https://github.com/ZAAI-com/Astro-AEO')).toBe(RAW);
+    expect(rawBaseUrl('git@github.com:ZAAI-com/Astro-AEO.git', '2.4.0')).toBe('https://raw.githubusercontent.com/ZAAI-com/Astro-AEO/2.4.0');
+    expect(() => rawBaseUrl('')).toThrow(/Not a GitHub repository URL/);
+    expect(() => rawBaseUrl('https://example.com/x/y.git')).toThrow(/Not a GitHub repository URL/);
+  });
+
+  test('rebaseImageTarget names an image outside the folder by its address, and any other like a link', () => {
+    expect(rebaseImageTarget('docs/assets/header.png', FOLDER, '', RAW)).toBe(`${RAW}/docs/assets/header.png`);
+    expect(rebaseImageTarget('./docs/logo.png?v=2', FOLDER, '', RAW)).toBe(`${RAW}/docs/logo.png?v=2`);
+    expect(rebaseImageTarget('logo.png', FOLDER, 'docs', RAW)).toBe(`${RAW}/docs/logo.png`);
+    expect(rebaseImageTarget('astro-aeo/docs/logo.png', FOLDER, '', RAW)).toBe('docs/logo.png');
+    expect(rebaseImageTarget('https://img.shields.io/npm/v/astro-aeo', FOLDER, '', RAW)).toBe('https://img.shields.io/npm/v/astro-aeo');
+    expect(rebaseImageTarget('../outside.png', FOLDER, '', RAW)).toBe('../../outside.png');
+    expect(rebaseImageTarget('docs/assets/header.png', FOLDER)).toBe('../docs/assets/header.png');
+  });
+
+  test('rewrites Markdown images, src and srcset, and leaves links and the link around a badge relative', () => {
+    const source = [
+      '<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/a-dark.png"><img src="docs/assets/a-light.png" alt="A"></picture>',
+      '<source srcset="docs/assets/a.png 1x, docs/assets/a@2x.png 2x"> <a href=".github/CONTRIBUTING.md">c</a>',
+      '![logo](docs/logo.png) and [rules](docs/rules.md) and ![inside](astro-aeo/docs/x.png "X").',
+      '[![shot](docs/shot.png)](docs/rules.md) [![badge](https://img.shields.io/badge/a-b-blue)](LICENSE)',
+      '`![code](docs/logo.png)` stays.',
+    ].join('\n');
+    expect(rebaseMarkdownLinks(source, FOLDER, '', RAW)).toBe(
+      [
+        `<picture><source media="(prefers-color-scheme: dark)" srcset="${RAW}/docs/assets/a-dark.png"><img src="${RAW}/docs/assets/a-light.png" alt="A"></picture>`,
+        `<source srcset="${RAW}/docs/assets/a.png 1x, ${RAW}/docs/assets/a@2x.png 2x"> <a href="../.github/CONTRIBUTING.md">c</a>`,
+        `![logo](${RAW}/docs/logo.png) and [rules](../docs/rules.md) and ![inside](docs/x.png "X").`,
+        `[![shot](${RAW}/docs/shot.png)](../docs/rules.md) [![badge](https://img.shields.io/badge/a-b-blue)](../LICENSE)`,
+        '`![code](docs/logo.png)` stays.',
+      ].join('\n'),
+    );
+  });
+
+  test('without a base, srcset is re-based like src', () => {
+    expect(rebaseMarkdownLinks('<source srcset="docs/a.png 1x, docs/b.png 2x"><img src="docs/a.png">', FOLDER)).toBe('<source srcset="../docs/a.png 1x, ../docs/b.png 2x"><img src="../docs/a.png">');
+  });
+});
+
 describe('copies in a scratch repository', () => {
   const root = mkdtempSync(join(tmpdir(), 'astro-aeo-readme-sync-'));
   const packageRoot = join(root, FOLDER);
@@ -121,6 +165,13 @@ describe('copies in a scratch repository', () => {
   test('reports a copy edited by hand', () => {
     writeFileSync(join(packageRoot, 'LICENSE'), 'MIT, edited\n');
     expect(staleCopies(root, packageRoot)).toEqual(['LICENSE']);
+  });
+
+  test('takes the image address from the repository of the package manifest', () => {
+    writeFileSync(join(root, 'README.md'), '<img src="assets/a.png"> ![b](assets/b.png) [c](assets/c.md)\n');
+    expect(expectedCopies(root, packageRoot)[0].expected).toBe('<img src="../assets/a.png"> ![b](../assets/b.png) [c](../assets/c.md)\n');
+    writeFileSync(join(packageRoot, 'package.json'), JSON.stringify({ repository: { url: 'git+https://github.com/ZAAI-com/Astro-AEO.git' } }));
+    expect(expectedCopies(root, packageRoot)[0].expected).toBe(`<img src="${RAW}/assets/a.png"> ![b](${RAW}/assets/b.png) [c](../assets/c.md)\n`);
   });
 });
 

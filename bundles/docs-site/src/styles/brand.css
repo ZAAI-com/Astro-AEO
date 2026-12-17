@@ -1,0 +1,12 @@
+/* The purple of the Astro-AEO product page, as Starlight's accent color. */
+:root {
+  --sl-color-accent-low: #2a1650;
+  --sl-color-accent: #8d46e7;
+  --sl-color-accent-high: #d9c2fa;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #e6d8fb;
+  --sl-color-accent: #7a2fdc;
+  --sl-color-accent-high: #3b1575;
+}

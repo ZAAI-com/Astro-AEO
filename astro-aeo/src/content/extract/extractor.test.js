@@ -631,6 +631,52 @@ describe('conversion fidelity', () => {
   });
 });
 
+describe('heading permalinks', () => {
+  const convert = (/** @type {string} */ body, options = DEFAULT_EXTRACTION) => extractMarkdown(doc(page(body)), options, td).markdown;
+  const starlight = (/** @type {string} */ id, /** @type {string} */ title, /** @type {string} */ label, href = `#${id}`) =>
+    `<div class="sl-heading-wrapper level-h2"><h2 id="${id}">${title}</h2><a class="sl-anchor-link" href="${href}"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M1 1h2"/></svg></span><span class="sr-only" data-pagefind-ignore>${label}</span></a></div>`;
+
+  test("drop Starlight's anchor link and its screen-reader label after each heading, in any language", () => {
+    expect(convert(`<main>${starlight('current-integrations', 'Current integrations', 'Section titled “Current integrations”')}<p>Body.</p></main>`)).toBe('## Current integrations\n\nBody.');
+    expect(convert(`<main>${starlight('aktuelle-integrationen', 'Aktuelle Integrationen', 'Abschnitt betitelt „Aktuelle Integrationen“')}<p>Text.</p></main>`)).toBe('## Aktuelle Integrationen\n\nText.');
+    // The fragment may be percent-encoded or written as is.
+    expect(convert(`<main>${starlight('größe', 'Größe', 'Abschnitt betitelt „Größe“', '#gr%C3%B6%C3%9Fe')}</main>`)).toBe('## Größe');
+    expect(convert(`<main>${starlight('größe', 'Größe', 'Abschnitt betitelt „Größe“')}</main>`)).toBe('## Größe');
+    const { diagnostics } = extractMarkdown(doc(page(`<main>${starlight('a', 'A', 'Section titled “A”')}${starlight('b', 'B', 'Section titled “B”')}</main>`)), DEFAULT_EXTRACTION, td);
+    expect(diagnostics.removedNodes).toBe(2);
+  });
+
+  test.each([
+    ['a symbol link inside the heading', '<h2 id="setup">Setup <a href="#setup">¶</a></h2>', '## Setup'],
+    ['an empty icon link before the heading text', '<h2 id="setup"><a href="#setup"><span class="icon icon-link"></span></a>Setup</h2>', '## Setup'],
+    ['an inline link with only a hidden icon and a screen-reader label', '<h2 id="x">X<a href="#x"><span aria-hidden="true">#</span><span class="sr-only">Section titled X</span></a></h2>', '## X'],
+    ['a Docusaurus hash link with a zero-width space', '<h2 id="x">X<a class="hash-link" href="#x">\u200B</a></h2>', '## X'],
+    ['a link just before the heading', '<a href="#setup" class="anchor">#</a>\n<h3 id="setup">Setup</h3>', '### Setup'],
+    ['a link after the heading past a comment', '<h3 id="setup">Setup</h3> <!-- anchor --> <a href="#setup">Permalink to “Setup”</a>', '### Setup'],
+  ])('drop %s', (_name, body, expected) => {
+    expect(convert(`<main>${body}</main>`)).toBe(expected);
+  });
+
+  test.each([
+    ['a link that is the whole heading text', '<h2 id="setup"><a href="#setup">Setup</a></h2>', '## [Setup](#setup)'],
+    ['a link that is part of the heading text', '<h2 id="setup"><a href="#setup">Setup</a> (optional)</h2>', '## [Setup](#setup) (optional)'],
+    ['a link to another fragment', '<h2 id="setup">Setup</h2><a href="#install">Install next</a>', '## Setup\n\n[Install next](#install)'],
+    ['a link back to the heading in a paragraph', '<h2 id="setup">Setup</h2><p><a href="#setup">Back to Setup</a></p>', '## Setup\n\n[Back to Setup](#setup)'],
+    ['a link beside a heading without an id', '<h2>Setup</h2><a href="#setup">Section titled “Setup”</a>', '## Setup\n\n[Section titled “Setup”](#setup)'],
+    ['a link beside the heading of another id', '<h2 id="intro">Intro</h2><a href="#setup">Setup</a>', '## Intro\n\n[Setup](#setup)'],
+  ])('keep %s', (_name, body, expected) => {
+    expect(convert(`<main>${body}</main>`)).toBe(expected);
+  });
+
+  test('leave kept HTML and the siblings of a heading that is the content root as authored', () => {
+    const kept = convert(`<main><div class="widget"><h2 id="x">Widget</h2><a href="#x">#</a></div></main>`, { ...DEFAULT_EXTRACTION, keepSelectors: ['.widget'] });
+    expect(kept).toContain('<a href="#x">#</a>');
+    const root = doc(page('<h2 id="x" class="root">Title</h2><a href="#x">Section titled “Title”</a>'));
+    expect(extractMarkdown(root, { ...DEFAULT_EXTRACTION, selectors: ['.root'] }, td).markdown).toBe('## Title');
+    expect(root.querySelector('a[href="#x"]')).not.toBeNull();
+  });
+});
+
 describe('regressions the regex extractor could not handle', () => {
   // The previous implementation sliced <main> out of the source text with a
   // non-greedy regex, so it stopped at the first </main> wherever it appeared.

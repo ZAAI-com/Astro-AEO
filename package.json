@@ -1,7 +1,7 @@
 {
   "name": "astro-aeo-workspace",
   "private": true,
-  "description": "Workspace root of the astro-aeo repository. The published package is astro-aeo/, the only package at the root; bundles/create-astro-aeo is a private repository tool.",
+  "description": "Workspace root of the astro-aeo repository. The published package is astro-aeo/, the only package at the root; bundles/create-astro-aeo (the starter) and bundles/docs-site (the docs website) are private.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -31,6 +31,10 @@
     "test:watch": "pnpm --filter astro-aeo run test:watch",
     "test:starter": "pnpm --filter create-astro-aeo run test",
     "typecheck:starter": "pnpm --filter create-astro-aeo run typecheck",
+    "docs:dev": "pnpm --filter astro-aeo-docs-site run dev",
+    "docs:build": "pnpm --filter astro-aeo-docs-site run build",
+    "test:docs-site": "pnpm --filter astro-aeo-docs-site run test",
+    "typecheck:docs-site": "pnpm --filter astro-aeo-docs-site run typecheck",
     "typecheck": "pnpm --filter astro-aeo run typecheck",
     "test:types": "pnpm --filter astro-aeo run test:types",
     "schema:generate": "pnpm --filter astro-aeo run schema:generate",
@@ -44,6 +48,8 @@
     "package:smoke": "pnpm --filter astro-aeo run package:smoke",
     "release:check": "pnpm --filter astro-aeo run release:check",
     "readme:sync": "pnpm --filter astro-aeo run readme:sync",
+    "readme:numbers": "pnpm --filter astro-aeo run readme:numbers",
+    "measure:examples": "pnpm --filter astro-aeo run measure:examples",
     "compat:report": "pnpm --filter astro-aeo run compat:report",
     "demo:dev": "pnpm --filter astro-aeo run demo:dev",
     "demo:build": "pnpm --filter astro-aeo run demo:build",

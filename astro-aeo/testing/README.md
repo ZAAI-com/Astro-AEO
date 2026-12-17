@@ -47,6 +47,8 @@ pnpm run test:adapters # build six adapters; request-test Node, workerd, Deno, a
 pnpm run release:check # schema, compatibility, tarball, adapters, and benchmarks
 pnpm run test:starter      # the starter tool's node:test suite (see below)
 pnpm run typecheck:starter # the starter tool's JSDoc types
+pnpm run test:docs-site      # the docs site's node:test suite (see below)
+pnpm run typecheck:docs-site # the docs site's JSDoc types
 ```
 
 To run one file, pass its path (or part of it) as a filter. To run one test, add `-t`:
@@ -100,7 +102,7 @@ of `src/`, the test sits in the tool's folder.
 | `testing/` (this folder) | `vitest.config.js`, `paths.js`, the global setup `clear-processing-caches.js`, `adapter-helpers.js` (build an adapter fixture, start and stop its server, fetch with a host header), the two runners `check-runtime-version.mjs` and `test-node-server-compat.mjs`, and this guide |
 | `testing/contracts/` | Expectation tables several suites share, so they cannot disagree: `hreflang-url.js`, `schema-components.js`, `tab-panels.js`. They are not tests. The Accept table is not here: it ships as `src/base/shared/http/accept-contract.js`, which the middleware, the edge handlers and the workerd suite all import and test against directly |
 | `testing/checks/` | Repository checks: the architecture guard (`architecture.config.js`, `architecture.rules.js`, `architecture.test.js`), Markdown links, the path tripwire, the sort locale guard, the roots, the cache setup, the workflows and `action.yml`; and the example link and migration docs scripts |
-| `examples/` (repository root) | Not in the package: the two tests of the examples sit beside the projects they build. `examples.test.js` builds and audits each example; `emdash.test.js` builds the EmDash examples, seeds their databases and checks them on a running server |
+| `examples/` (repository root) | Not in the package: the two tests of the examples sit beside the projects they build. `examples.test.js` builds and audits each example and compares each static build with its committed measurement (`benchmarks/results/examples-markdown.json`, which the READMEs quote); `emdash.test.js` builds the EmDash examples, seeds their databases and checks them on a running server |
 | [`fixtures/`](../fixtures/README.md) | Not in this folder: it sits at the package top. Sites, frozen expected output, prebuilt build output, HTML samples, consumers, adapter projects |
 
 ## Paths
@@ -150,6 +152,8 @@ exist only at the root, because they cover the whole repository.
 | `pnpm run test:types` | Public declarations on TypeScript 5.5 (`fixtures/consumers/types-consumer`) |
 | `pnpm run test:types:js` | The same for a JavaScript consumer (`fixtures/consumers/js-consumer`) |
 | `pnpm run test:starter` / `typecheck:starter` | The starter tool's `node:test` suite and its types (root only: they delegate to `create-astro-aeo`) |
+| `pnpm run test:docs-site` / `typecheck:docs-site` | The docs site's `node:test` suite and its types (root only: they delegate to `astro-aeo-docs-site`) |
+| `pnpm run docs:dev` / `docs:build` | Syncs the pages of the docs site, `bundles/docs-site/`, from the READMEs, then starts its dev server or builds it (root only) |
 | `pnpm run create` | Runs the starter tool, `bundles/create-astro-aeo/`, to scaffold a project from an example: `pnpm run create -- ../my-site --template blog` (root only) |
 | `pnpm run format` / `lint` / `check` | Biome over the whole repository (root only): format in place, report lint violations, and the check CI enforces (formatting, lint errors and warnings) |
 
@@ -285,6 +289,23 @@ the working tree to scaffold `blog` and `starlight` outside the repository, inst
 `astro-aeo` tarball and requires `astro build` and an `astro-aeo audit` with no errors (see
 [the starter end to end](../release/README.md#the-starter-end-to-end)).
 
+## The docs site
+
+`bundles/docs-site/` (a private Starlight site built from the READMEs, not deployed) tests the
+same way as the starter: `node:test` files beside the code in `src/sync/`, no Vitest.
+
+```bash
+pnpm run test:docs-site      # node --test "src/**/*.test.js" in bundles/docs-site
+pnpm run typecheck:docs-site # tsc --noEmit -p src in bundles/docs-site
+```
+
+The suite covers the text transforms (anchors, cutting a part of a file, titles, descriptions,
+link rewriting, theme images) and the planner on a repository in memory. `repository.test.js`
+plans the real site: it fails when a feature or an example has a README that is no page of the
+site, and when a README links to a file or an anchor that does not exist. It builds nothing, so
+it is fast; `pnpm run docs:build` is the build, which no gate runs while the site is not
+deployed. [Its README](../../bundles/docs-site/README.md) says how the pages are made.
+
 ## Type checks
 
 | Script | Compiler | What it checks |
@@ -342,6 +363,7 @@ every push to `main`:
 | --- | --- |
 | `lint` | `pnpm run check`: Biome formatting and lint, warnings included |
 | `starter` | `typecheck:starter` and `test:starter`: the starter tool's types and its `node:test` suite |
+| `docs-site` | `typecheck:docs-site` and `test:docs-site`: the docs site's types and its `node:test` suite, which plans the site from the READMEs without building it |
 | `test` (Astro 6 and Astro 7 legs) | On pull requests, Astro 7 leg only: `release/check-changesets.mjs`. Both legs: `typecheck`, `test:types`, `test:types:js`, `pnpm test`, `test:dev`. Astro 7 leg only: `test:ssr`, `test:adapters:build`. The Astro 6 leg pins `astro@6` with `vite@7` in the package (`pnpm --filter astro-aeo add -D`). |
 | `adapter-runtime` | `test:adapters:runtime` with all four runtimes selected |
 | `edge-runtime` | `test:edge` |

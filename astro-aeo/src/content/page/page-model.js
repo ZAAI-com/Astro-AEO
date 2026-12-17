@@ -9,6 +9,7 @@ import { readMarker, removeMarkers, stripMarkersFromHtml } from './page-marker.j
 import { authoredCanonical, configuredCanonical, stableCanonical } from '../../base/shared/html/canonical.js';
 import { resolveMarkdownWithRenderers } from '../renderers/markdown-renderers.js';
 import { sourceKindFor } from './source-kind.js';
+import { hasTopLevelHeading } from './top-level-heading.js';
 import { sha256Digest } from '../../base/shared/hash.js';
 import { basePrefix } from '../../base/shared/base-path.js';
 
@@ -221,7 +222,7 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
       // The fallback extraction identity is independent of renderer purity and
       // output policies. An unsafe renderer still runs on every build, but its
       // decline does not force an identical HTML conversion again.
-      const key = extractionCache?.key('extraction-v2', {
+      const key = extractionCache?.key('extraction-v3', {
         html: document.toString(),
         extraction: config.markdown.extraction,
         baseUrl: url,
@@ -237,6 +238,10 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
   }
 
   const title = marker?.title || authored?.title || meta.title;
+  // A plugin marker that could not supply Markdown frames the rendered or renderer output the
+  // way its converted pages are framed: the title as the top-level heading (unless the output
+  // already has one) and the plugin's footer lines.
+  if (typeof marker?.sourceFallback === 'string' && !markerWins) markdown = frameFallbackMarkdown(markdown, title, marker.fallbackFooter);
   const description = marker?.description || authored?.description || meta.description;
   const image = marker?.image || authored?.image || extractMetaContent(cleanHtml, { property: 'og:image' });
   const declaredLanguage = marker?.language || authored?.language || undefined;
@@ -350,6 +355,20 @@ export async function buildPage({ pathname: rawPathname, html, config, site, td,
       ],
     },
   };
+}
+
+/**
+ * The layout a plugin gives the Markdown it converts, applied to a page it could not convert:
+ * `# title`, a blank line, the body, the footer lines and a final newline. The heading is left
+ * out when the body already has one.
+ * @param {string} body @param {string | undefined} title @param {unknown} footer
+ */
+function frameFallbackMarkdown(body, title, footer) {
+  const lines = Array.isArray(footer) && footer.every((line) => typeof line === 'string') ? footer : [];
+  const text = body.trimEnd();
+  const heading = title && !hasTopLevelHeading(text) ? [`# ${title}`, ''] : [];
+  if (!text && heading.length === 0 && lines.length === 0) return body;
+  return [...heading, ...(text ? [text] : []), ...lines, ''].join('\n');
 }
 
 /** @param {Document} document */

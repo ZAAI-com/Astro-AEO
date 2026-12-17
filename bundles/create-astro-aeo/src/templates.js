@@ -219,6 +219,21 @@ export function trackedExampleFolders(examplesDir) {
 }
 
 /**
+ * A Markdown text without its generated blocks: what sits between `<!-- generated:<id> -->` and
+ * `<!-- /generated:<id> -->`, markers included. An example's README ends with "Numbers and
+ * proof", which is about this repository (its release gate, its measured builds) and says
+ * nothing true about the project made from the example.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export function withoutGeneratedBlocks(text) {
+  // A block takes the blank lines around it along: one blank line stays between what was before
+  // and after it, and a text that ended with the block ends with one line break.
+  return text.replace(/\n*<!-- generated:([a-z0-9-]+) -->[\s\S]*?<!-- \/generated:\1 -->\n*/g, (block, _id, offset) => (offset + block.length >= text.length ? '\n' : '\n\n'));
+}
+
+/**
  * Turns an example folder into a template, its files in path order.
  *
  * @param {string} exampleDir Absolute path of `examples/<name>`.
@@ -244,7 +259,7 @@ export async function exampleTemplate(exampleDir, repository) {
           isDirectory,
         };
         const text = String(data);
-        const rewritten = rewriteMarkdownLinks(text, (target) => outsideLinkTarget(target, context));
+        const rewritten = rewriteMarkdownLinks(withoutGeneratedBlocks(text), (target) => outsideLinkTarget(target, context));
         if (rewritten !== text) data = Buffer.from(rewritten);
       }
       return { path, data };

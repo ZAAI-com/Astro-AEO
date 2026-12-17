@@ -734,7 +734,7 @@ Severity: warning. Raised by: build.
 
 ### authored-jsonld-malformed
 
-Severity: warning. Raised by: build.
+Severity: warning. Raised by: build, offline, live.
 
 ### google-schema-incomplete
 
@@ -790,11 +790,11 @@ Severity: error. Raised by: build.
 
 ### schema.invalid-graph
 
-Severity: error. Raised by: build.
+Severity: error. Raised by: build, offline, live.
 
 ### schema.invalid-id
 
-Severity: error. Raised by: build.
+Severity: error. Raised by: build, offline, live.
 
 ### schema.invalid-known-id
 
@@ -806,11 +806,11 @@ Severity: error. Raised by: build.
 
 ### schema.invalid-reference
 
-Severity: error. Raised by: build.
+Severity: error. Raised by: build, offline, live.
 
 ### schema.invalid-validation-url
 
-Severity: error. Raised by: build.
+Severity: error. Raised by: build, offline, live.
 
 ### schema.property-outside-domain
 
@@ -820,7 +820,7 @@ A property on a schema.org node whose types do not define it, either themselves 
 
 ### schema.relative-url-base-missing
 
-Severity: error. Raised by: build.
+Severity: error. Raised by: build, offline, live.
 
 ### schema.scalar-conflict
 
@@ -832,11 +832,11 @@ Severity: warning. Raised by: build.
 
 ### schema.unresolved-reference
 
-Severity: error. Raised by: build.
+Severity: error. Raised by: build, offline, live.
 
 ### schema.unsafe-url
 
-Severity: error. Raised by: build.
+Severity: error. Raised by: build, offline, live.
 
 ## Category: internationalization
 

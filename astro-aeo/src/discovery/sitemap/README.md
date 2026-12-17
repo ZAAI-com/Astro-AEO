@@ -1,9 +1,74 @@
 # Sitemap
 
-Astro-AEO does not generate sitemap XML itself; it defers to the official [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/) integration, which handles the hard parts (index splitting past 50k URLs, i18n alternates, `lastmod`). With `discovery.sitemap.mode: 'auto'` (the default) and Astro `site` set, Astro-AEO auto-registers `@astrojs/sitemap` when you have not added it yourself. After sitemap generation finishes, Astro-AEO verifies the configured file exists before adding the `Sitemap:` line to `robots.txt`. If filtering, serialization, or an empty site produces no index, the line is omitted instead of advertising a 404.
+Astro-AEO makes sure your site has a sitemap, that `/sitemap.xml` answers, and that `robots.txt` names the sitemap. It writes no sitemap XML itself: it relies on the official [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/) integration, which handles the hard parts (index splitting past 50k URLs, i18n alternates, `lastmod`).
 
-- Already using `@astrojs/sitemap`? Astro-AEO detects it and stays out of the way (no double registration); your configuration is used as-is.
-- Want to tune the auto-registered sitemap? Pass options straight through:
+With Astro's `site` set, this works with no setup. Read this page when you already have a sitemap, when another tool writes it, or to change what `/sitemap.xml` and the `Sitemap:` line of `robots.txt` do.
+
+## Example
+
+A project that sets `site` and adds the integration needs nothing else:
+
+```js
+// astro.config.mjs
+export default defineConfig({
+  site: 'https://www.example.com',
+  integrations: [aeo()],
+});
+```
+
+The build then puts three sitemap files into the build folder (the folder `astro build` writes, `dist`):
+
+```text
+dist/sitemap-0.xml
+dist/sitemap-index.xml
+dist/sitemap.xml
+```
+
+`sitemap-0.xml` lists your pages and `sitemap-index.xml` lists the sitemap files. Both come from `@astrojs/sitemap`, which Astro-AEO registered for you. `sitemap.xml` is Astro-AEO's copy of the index, so the conventional address `/sitemap.xml` answers too:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://www.example.com/sitemap-0.xml</loc></sitemap></sitemapindex>
+```
+
+When [`robots.txt`](../README.md) is turned on, it names the sitemap:
+
+```text
+Sitemap: https://www.example.com/sitemap-index.xml
+```
+
+## Check it works
+
+```bash
+astro build
+ls dist/*.xml
+grep Sitemap dist/robots.txt
+```
+
+You see the three files and, with `robots.txt` turned on, the `Sitemap:` line. The build log says the same (times removed):
+
+```text
+[@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+[astro-aeo/sitemap-finalizer] astro-aeo: emitted /sitemap.xml
+[astro-aeo/sitemap-finalizer] astro-aeo: emitted /robots.txt
+```
+
+## Options
+
+These sit under `discovery.sitemap`, and the last two under `discovery.robots`. The [configuration reference](../../engine/config/README.md) shows them in one block.
+
+| Option | Default | What it changes |
+|---|---|---|
+| `mode` | `'auto'` | `'auto'` registers `@astrojs/sitemap` when you have not. `'external'` never registers it. `'disabled'` turns all sitemap handling off |
+| `options` | `{}` | Passed to the `@astrojs/sitemap` that Astro-AEO registers. When you register it yourself, only `filenameBase` is read |
+| `alias.enabled` | `true` | Copies the sitemap index to `/sitemap.xml` when that path is free |
+| `alias.sourceFilename` | `'sitemap-index.xml'` | The file to copy. The default follows `options.filenameBase` |
+| `alias.outputFilename` | `'sitemap.xml'` | The name of the copy: a bare filename at the root of the build folder |
+| `discovery.robots.includeSitemap` | not set | The `Sitemap:` line of `robots.txt`. Not set: written when the sitemap exists in the build. `true`: always. `false`: never |
+| `discovery.robots.sitemapPath` | `'/sitemap-index.xml'` | The path the `Sitemap:` line names. The default follows `options.filenameBase` |
+
+## What happens when I have no sitemap yet?
+
+With `discovery.sitemap.mode: 'auto'` (the default) and Astro's `site` set, Astro-AEO registers `@astrojs/sitemap` for you, as in the example. To tune that sitemap, pass options straight through:
 
 ```js
 aeo({
@@ -18,9 +83,17 @@ aeo({
 });
 ```
 
-Set `discovery.sitemap.mode: 'external'` to disable auto-registration. A user-registered sitemap is still detected and finalized. Use `'disabled'` to opt out of sitemap handling entirely, including the alias and the `robots.txt` `Sitemap:` line.
+`@astrojs/sitemap` needs `site` to write anything. Without it, Astro-AEO registers nothing, `robots.txt` gets no `Sitemap:` line, and the build warns:
 
-For a separately registered sitemap with a custom `filenameBase`, repeat that value in Astro-AEO as the shared output-name hint. Other `discovery.sitemap.options` are ignored when the user owns the integration, but `filenameBase` keeps the alias source and default robots path aligned:
+```text
+astro-aeo: sitemap is enabled but Astro `site` is not set, so no sitemap can be generated (the robots.txt Sitemap line is omitted). Set `site` in astro.config, or add a static sitemap to `public/`.
+```
+
+## What if I already use `@astrojs/sitemap`?
+
+Astro-AEO detects it and stays out of the way: there is no double registration, and your configuration is used as it is. `/sitemap.xml` and the `Sitemap:` line work as in the example.
+
+If you gave your sitemap a custom `filenameBase`, repeat that value in Astro-AEO. It is the shared hint for the output name, and it keeps the alias source and the default robots path aligned:
 
 ```js
 import sitemap from '@astrojs/sitemap';
@@ -38,9 +111,74 @@ integrations: [
 ],
 ```
 
-By default `@astrojs/sitemap` names its index `sitemap-index.xml` (a custom `filenameBase` makes it `${filenameBase}-index.xml`), so a request for the conventional `/sitemap.xml` returns 404. With `discovery.sitemap.alias.enabled` (the default), Astro-AEO byte-copies the generated index to `/sitemap.xml` after generation. The copy is byte-identical, but it is created only when the source exists and the target does not. Any existing build output wins, including a file from `public/`, a prerendered Astro endpoint, or another integration. Remove that output if you want Astro-AEO to provide the alias instead. `alias.outputFilename` must be a bare filename at the build root, one that a URL can request under its own name: a name with a path separator (such as `maps/sitemap.xml`), a `?`, `#` or `%`, or a control character logs a configuration warning, is not written, and leaves that path to the project.
+That build writes `docs-index.xml` and `docs-0.xml` and copies the index to `sitemap.xml`, and `robots.txt`, when it is turned on, names `/docs-index.xml`. Without the hint, Astro-AEO looks for `sitemap-index.xml`, writes neither the copy nor the `Sitemap:` line, and warns:
 
-`discovery.robots.sitemapPath` defaults to the tracked sitemap output name (`/sitemap-index.xml`, or `/${filenameBase}-index.xml`). When `includeSitemap` is omitted, Astro-AEO automatically emits the line only if that path exists in the static build. Set `includeSitemap: true` to force the line for an SSR or runtime-only sitemap, or `false` to suppress it. In `astro dev`, automatic mode recognizes public files and concrete Astro routes but does not advertise the build-only `@astrojs/sitemap` output.
+```text
+astro-aeo: expected sitemap source "sitemap-index.xml" was not generated. Ensure the sitemap has at least one indexable page. If a user-registered @astrojs/sitemap uses a custom filenameBase, repeat it as `sitemap.options.filenameBase` so Astro-AEO can track the output.
+```
+
+- The other `discovery.sitemap.options` are ignored when you own the integration.
+- `mode: 'external'` turns off the automatic registration and nothing else. A sitemap you registered yourself is still detected and finalized, in `'auto'` and in `'external'`.
+
+## What if another tool writes my sitemap?
+
+Set `discovery.sitemap.mode: 'external'`, so Astro-AEO registers nothing, and tell `robots.txt` where the sitemap is:
+
+```js
+aeo({
+  discovery: {
+    sitemap: { mode: 'external' },
+    robots: { enabled: true, sitemapPath: '/sitemap.xml' },
+  },
+});
+```
+
+```text
+Sitemap: https://www.example.com/sitemap.xml
+```
+
+- **A file in the build.** The line is written only when that path exists in the build folder, for example because the file sits in `public/`.
+- **A file named `sitemap-index.xml`.** If the tool writes its index under that name at the root of the build folder, you need no `sitemapPath`: Astro-AEO finds it under the default name, copies it to `/sitemap.xml` and names it in `robots.txt`.
+- **A sitemap a server renders on request.** There is no file to find, so set `includeSitemap: true` to force the line.
+- **No sitemap handling at all.** `mode: 'disabled'` opts out entirely, including the `/sitemap.xml` alias and the `Sitemap:` line of `robots.txt`. A sitemap integration you registered yourself still writes its own files.
+
+## How does the `/sitemap.xml` alias work?
+
+By default `@astrojs/sitemap` names its index `sitemap-index.xml` (a custom `filenameBase` makes it `${filenameBase}-index.xml`), so a request for the conventional `/sitemap.xml` returns 404. With `discovery.sitemap.alias.enabled` (the default), Astro-AEO copies the generated index to `/sitemap.xml` once the sitemap is written.
+
+- **The copy is byte-identical.**
+- **It never replaces anything.** The copy is made only when the source exists and the target does not. Any existing build output wins, including a file from `public/`, a prerendered Astro endpoint, or another integration, and the build says who kept the path: `/sitemap.xml is owned by public/. The existing output was retained`. Remove that output if you want Astro-AEO to provide the alias instead.
+- **The name is a bare filename.** `alias.outputFilename` must be a bare filename at the root of the build folder, one that a URL can request under its own name. A name with a path separator (such as `maps/sitemap.xml`), a `?`, `#` or `%`, or a control character logs a configuration warning, is not written, and leaves that path to the project:
+
+```text
+astro-aeo: config key "discovery.sitemap.alias.outputFilename" is not a bare filename (the sitemap alias will not be written)
+```
+
+## When does `robots.txt` name the sitemap?
+
+Astro-AEO decides after sitemap generation finishes, from what the build folder holds. It verifies that the configured file exists before it adds the `Sitemap:` line, so the line does not advertise a 404.
+
+- **The path.** `discovery.robots.sitemapPath` defaults to the tracked sitemap output name: `/sitemap-index.xml`, or `/${filenameBase}-index.xml`.
+- **`includeSitemap` not set.** The line is written only if that path exists in the static build. If filtering, serialization or an empty site produces no index, the line is omitted.
+- **`includeSitemap: true`.** The line is forced, for a sitemap that a server renders on request (SSR or runtime-only) and that has no file in the build.
+- **`includeSitemap: false`.** The line is suppressed.
+- **A sitemap file that is wrong.** Astro-AEO checks a sitemap file it finds in the build folder, and every local file an index points to: the origin, the base path, the pages it lists and their hreflang alternates. A file with an error is never named, not even with `includeSitemap: true`, and with the default `validation` settings the error stops the build. A sitemap that lists another host, for example, stops it with `astro-aeo: Sitemap URL uses an unexpected origin: https://staging.example.com`.
+
+## Good to know
+
+- **In `astro dev`.** Automatic mode recognizes public files and concrete Astro routes but does not advertise the build-only `@astrojs/sitemap` output, so `robots.txt` in development has no `Sitemap:` line for a generated sitemap.
+- **An empty sitemap.** When every page is filtered out, `@astrojs/sitemap` writes no index (`No pages found!`). Astro-AEO then warns that the expected source was not generated, makes no copy and leaves the `Sitemap:` line out.
+
+<!-- generated:numbers -->
+
+## Numbers and proof
+
+- **Options:** 5 under `discovery.sitemap`, none required. They are listed in the [configuration reference](../../engine/config/README.md).
+- **Rules:** 29 rule IDs start with `sitemap-`: what the build and the audit report about this feature. Each is in the [rule reference](https://github.com/ZAAI-com/Astro-AEO/blob/main/docs/rules.md).
+- **Follows:** the [Sitemap protocol](https://www.sitemaps.org/protocol.html): a discovery format, not an indexing guarantee.
+- **Tests:** beside this code, listed under [Tests](#tests).
+
+<!-- /generated:numbers -->
 
 ## Working on this code
 

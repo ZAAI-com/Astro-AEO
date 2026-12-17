@@ -16,15 +16,16 @@ artifacts, and owns the corpus paths when a project page renders on demand.
 
 The repository is a pnpm workspace. Its root is a private manifest that holds the shared tooling
 (Biome, Changesets) and delegates every other script to a package. The members are the one
-published package, `astro-aeo/` (the only package folder at the root), the private starter tool
-`bundles/create-astro-aeo/` (every other package lives in `bundles/`), and the 14 private
-example projects in `examples/`, which link `astro-aeo` from the working tree.
+published package, `astro-aeo/` (the only package folder at the root), the two private packages in
+`bundles/` (every other package lives there): the starter tool `bundles/create-astro-aeo/` and the
+docs site `bundles/docs-site/`, and the 14 private example projects in `examples/`, which link
+`astro-aeo` from the working tree.
 
 **Paths in this file and in the feature, tool and test READMEs that start with `src/`, `schema/`,
 `release/`, `benchmarks/`, `testing/`, `fixtures/` or `ops/` are relative to `astro-aeo/`.**
 Everything else (`README.md`, `docs/`, `examples/`, `.github/`, `.changeset/`, `action.yml`, the
-shared `kit/config/` bases) is at the repository root, and paths in the starter are written in full
-(`bundles/create-astro-aeo/...`).
+shared `kit/config/` bases) is at the repository root, and paths in the starter and the docs site
+are written in full (`bundles/create-astro-aeo/...`, `bundles/docs-site/...`).
 
 In the package: `src/` is the shipped code, one folder per area (each holding the folders of its
 features), and `schema/` holds generated JSON schemas (also shipped). The maintainer tooling is
@@ -38,9 +39,11 @@ that no feature owns: the upgrade notes for 1.2 to 2.0, the AI setup prompt and 
 compatibility page. Only `src`, `schema`, `README.md` and `LICENSE` ship; the package's `README.md`
 and `LICENSE` are generated copies of the root `README.md` and `LICENSE`
 (`pnpm run readme:sync`). At the root: `README.md` (GitHub shows it on the repository's front
-page), `docs/`, which holds only `rules.md`, the generated audit rule reference (both frozen, see
-below), `examples/` complete example projects (and the two tests that build them), `kit/config/`
-the TypeScript and Biome bases shared by packages, and `action.yml` the GitHub Action.
+page), `docs/`, which holds `rules.md`, the generated audit rule reference (both frozen, see
+below), `guides/`, the task guides that cross features, and `assets/`, the images of the root
+README (see "Documentation"), `examples/` complete
+example projects (and the two tests that build them), `kit/config/` the TypeScript and Biome bases
+shared by packages, and `action.yml` the GitHub Action.
 
 The starter, `bundles/create-astro-aeo/`, is a private repository tool, never published: from a
 clone, `pnpm run create -- ../my-site --template blog` scaffolds a new project from one of the
@@ -48,6 +51,14 @@ examples. `src/` holds the CLI and its colocated tests. It reads `examples/` of 
 (the files git tracks, `astro-aeo` pinned to the current version, Markdown links that leave the
 example turned into GitHub URLs), fails outside a clone and refuses a target folder inside it.
 [Its README](../bundles/create-astro-aeo/README.md) is the user documentation.
+
+The docs site, `bundles/docs-site/`, is a private Starlight site built with `starlightAeo()`,
+not deployed and never published. It has no text of its own: `pnpm run docs:build` first writes its
+pages from the READMEs (the root README, every shipped feature README up to "Working on this code",
+the example READMEs, the guides in `docs/guides/`, `docs/rules.md` and `astro-aeo/docs/`), into
+folders git ignores.
+`bundles/docs-site/src/sync/pages.js` is the page list, and the sidebar and the site's `llms.txt`
+sections come from it. [Its README](../bundles/docs-site/README.md) says how the pages are made.
 
 | To learn | Read |
 | --- | --- |
@@ -63,6 +74,57 @@ example turned into GitHub URLs), fails outside a clone and refuses a target fol
 2. The tests are the authority. Where a README and a test disagree, the test is right and the
    README gets fixed in the same change.
 3. When behavior changes, update the feature README in the same change as the code and tests.
+
+## Documentation
+
+Owner rules for every documentation change:
+
+- **The root `README.md` holds no code, with two exceptions.** It says what Astro-AEO does, in the
+  shape of a landing page: header image, pitch, quick start, what the build contains, why, features
+  by job, examples, the action, a documentation table, a FAQ. To install or set up a feature it
+  gives a prompt for an AI coding assistant (a fenced `text` block) and points to the setup prompt,
+  `astro-aeo/docs/SETUP_PROMPT.md`. The two code blocks that stay are the action's workflow under
+  "GitHub Action" (the Marketplace listing shows this page, and its visitor came for that YAML)
+  and "Migrating to 2.0" (frozen, see below). Any other front page holds no code at all.
+- **Code snippets live on subpages**: the feature's `README.md` beside its code, the example
+  READMEs, the guides in `docs/guides/`, the pages in `astro-aeo/docs/`. The prompts on the front
+  page tell the assistant to read
+  those pages in the installed package (`node_modules/astro-aeo/src/<area>/<feature>/README.md`).
+- **The claim.** Astro-AEO makes an Astro website ready for AI search. As with SEO, that on-site
+  work is the first step, not the whole job: never promise citations, rankings or traffic.
+- **Every feature README opens the same way** for a user: a title in the user's words, one or two
+  sentences on what it does and when to read on, `## Example` (the smallest setup with its real
+  output), `## Check it works`, `## Options` (a table), task sections named as questions
+  (`## How do I ...?`), `## Good to know`. Then `## Working on this code`, the maintainer half; the
+  docs site stops before that heading, so its text must not change. Output shown in a README comes
+  from a real build, never from memory. When a heading is renamed, keep its old anchor alive with
+  `<a id="old-anchor"></a>` above the new heading.
+- **An example README is a recipe**: what it shows, which files to read, what the build produces,
+  how to make it yours.
+- **A guide is a path across features** for one task (first build, check it works, deploy,
+  troubleshooting, the glossary): numbered steps or symptoms, real output, and a link to the
+  feature page that owns each topic instead of repeating it.
+- **README images** are in `docs/assets/`: for each image an SVG source and the PNG the README
+  shows, light and dark, placed with `<picture>`. After editing an SVG run
+  `docs/assets/export-png.sh`. The README sync turns their paths into absolute
+  `raw.githubusercontent.com` URLs on `main` in the npm copy, because that copy is read outside
+  the repository.
+- **A new feature README, example, guide or docs page needs a row** in
+  `bundles/docs-site/src/sync/pages.js`; `pnpm run test:docs-site` fails without it.
+- **Numbers are generated, never typed.** Each section of the front page ends with an "In numbers"
+  line, and every other user-facing README (feature pages, examples, guides, the examples index,
+  the starter, the docs site, the upgrade notes, the standards page) ends its user half with
+  `## Numbers and proof`. Both sit between `<!-- generated:<id> -->` and `<!-- /generated:<id> -->`
+  markers, and so does the action workflow on the front page and the audit page. `pnpm run
+  readme:numbers` writes them from the code (`ops/generators/readme-facts.mjs`, the rows in
+  `ops/generators/readme-blocks.mjs`), then syncs the npm copy; `ops/generators/readme-blocks.test.js`
+  fails while one is stale or a user-facing README has none. Do not type a count of rules,
+  options, components, commands, examples or the like into prose: link to the page that lists them.
+  A new feature README, example or guide needs its row in `readme-blocks.mjs` and the two markers.
+  Measured figures (the sizes of the example builds as HTML and as Markdown) come from
+  `benchmarks/results/examples-markdown.json`, which `pnpm run measure:examples` writes and
+  `examples/examples.test.js` compares with every fresh build; no README states a saving that
+  is not measured there.
 
 ## Invariants that span features
 
@@ -138,8 +200,8 @@ Change none of these without an explicit owner decision; a removal also needs a 
 ## Package conventions
 
 One package is published: `astro-aeo`, from a numeric tag (`release/README.md`).
-The starter `create-astro-aeo` and the examples are private workspace members (version `0.0.0`),
-never versioned, tagged or published.
+The starter `create-astro-aeo`, the docs site `astro-aeo-docs-site` and the examples are private
+workspace members (version `0.0.0`), never versioned, tagged or published.
 
 - Plain ESM JavaScript with `// @ts-check` and JSDoc. Every shipped file runs as published, with
   no build step. Users install from the npm registry; because the package sits in a workspace
@@ -183,6 +245,8 @@ never versioned, tagged or published.
   Details: [`testing/README.md`](../astro-aeo/testing/README.md).
 - The starter has no Vitest: its colocated `*.test.js` files use `node:test` and run with
   `pnpm run test:starter`. They scaffold every example, so they run only inside the repository.
+- The docs site tests the same way (`pnpm run test:docs-site`): `node:test` files in
+  `bundles/docs-site/src/sync/` that plan the site from the READMEs without building it.
 
 ## Commands
 
@@ -197,9 +261,12 @@ pnpm test src/content/page/content.test.js       # one file; add -t "name" for o
 pnpm run typecheck                       # JSDoc types across src/
 pnpm run test:types                      # declarations on TypeScript 5.5 (also test:types:js)
 pnpm run test:starter                    # the starter's node:test suite (types: typecheck:starter)
+pnpm run test:docs-site                  # the docs site's node:test suite (types: typecheck:docs-site)
+pnpm run docs:build                      # write the docs site's pages from the READMEs and build it
 pnpm run create -- ../my-site            # scaffold a project from an example with the starter
 pnpm run format                          # Biome over the whole repository; `pnpm run check` is what CI runs
 pnpm run readme:sync                     # after editing the root README.md or LICENSE
+pnpm run readme:numbers                  # after a change that moves a README number (syncs too)
 pnpm run schema:generate                 # after a configuration or report contract change
 pnpm run release:check -- --quick        # the broad gate before handoff
 ```
@@ -216,8 +283,8 @@ pnpm run release:check -- --quick        # the broad gate before handoff
   feature README under `src/` ships, so editing it counts, and so does the root `README.md`,
   whose synced copy ships. `src/README.md`, `src/base/output/README.md` and `src/base/shared/README.md`
   are maintainer notes that `files` excludes. Changesets lives at the root; the root manifest,
-  the starter and the examples are private members that are never versioned or tagged, so a
-  change to them alone needs no changeset.
+  the starter, the docs site and the examples are private members that are never versioned or
+  tagged, so a change to them alone needs no changeset.
 - Before handoff, run checks proportional to the change, then `pnpm run release:check -- --quick`.
   Never run two full release gates on one machine at once: they bind fixed loopback ports and
   build into the same fixture folders. Versioning, the full gate and publication are in
